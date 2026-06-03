@@ -12,6 +12,14 @@ import structlog
 from sklearn.metrics import roc_auc_score
 
 from vanguard.analysis.bet_type_labels import bet_type_label_ja
+from vanguard.analysis.guide_backtest_metrics import (
+    build_equity_curve_jpy,
+    compute_advanced_risk_metrics,
+    compute_oof_ranking_metrics,
+    compute_rolling_roi_metrics,
+    render_equity_curve_svg,
+    summarize_skip_reason_roi,
+)
 from vanguard.analysis.object_coercion import as_dict, as_float, as_int, as_list
 from vanguard.analysis.performance_dashboard_perf4 import compute_model_metrics_from_oof
 from vanguard.analysis.performance_dashboard_preset_backtest import (
@@ -35,7 +43,7 @@ from vanguard.analysis.standard_v3_longterm_comparison import (
 
 logger = structlog.get_logger()
 
-REVIEW_APPROACH_VERSION = "standard_v3_backtest_review_v3"
+REVIEW_APPROACH_VERSION = "standard_v3_backtest_review_v4"
 GUIDE_PATH = "docs/guide/ai_keiba_backtest_guide.md"
 
 
@@ -48,7 +56,10 @@ class BacktestReviewArtifact(TypedDict, total=False):
     skip_metrics: dict[str, dict[str, object]]
     payout_concentration: dict[str, dict[str, object]]
     preset_guide_analysis: dict[str, dict[str, object]]
+    preset_extended: dict[str, dict[str, object]]
     guide_coverage: dict[str, bool]
+    unified: bool
+    column_order: list[list[str]]
 
 
 def _safe_roc_auc(y_true: pd.Series, y_score: pd.Series) -> float | None:
@@ -236,11 +247,11 @@ def _guide_coverage_flags() -> dict[str, bool]:
         "bet_type_comparison_delta": True,
         "window_split": True,
         "calibration_ece_detail": True,
-        "skip_reason_by_roi": False,
-        "equity_curve_plot": False,
-        "sortino_calmar_var": False,
-        "pr_auc_topk_ndcg": False,
-        "rolling_roi": False,
+        "skip_reason_by_roi": True,
+        "equity_curve_plot": True,
+        "sortino_calmar_var": True,
+        "pr_auc_topk_ndcg": True,
+        "rolling_roi": True,
     }
 
 
@@ -344,6 +355,7 @@ def build_backtest_review_artifact(
     skip_metrics: dict[str, dict[str, object]] = {}
     payout_concentration: dict[str, dict[str, object]] = {}
     preset_guide_analysis: dict[str, dict[str, object]] = {}
+    preset_extended: dict[str, dict[str, object]] = {}
 
     for spec in (standard_spec, v3_spec):
         logger.info("レビュー BT 開始", preset=spec.key)
@@ -365,12 +377,14 @@ def build_backtest_review_artifact(
             params = sync_candidate_from_budget(params, spec.candidate_tuning)
         race_budget = max(int(params.single_race_max_bet_per_race), 100)
         n_bet = int(tickets["race_id"].nunique()) if not tickets.empty and "race_id" in tickets.columns else 0
-        skip_metrics[spec.key] = _skip_metrics(
+        skip_block = _skip_metrics(
             n_bet_races=n_bet,
             oof_race_count=oof_total,
             skipped_df=skipped,
             audit_counters=audit_counters,
         )
+        skip_block["by_skip_reason"] = summarize_skip_reason_roi(skipped)
+        skip_metrics[spec.key] = skip_block
         payout_concentration[spec.key] = _payout_concentration(tickets)
         preset_guide_analysis[spec.key] = _preset_guide_analysis(purchased=tickets, skipped=skipped)
         metrics = build_extended_preset_metrics(
@@ -384,6 +398,15 @@ def build_backtest_review_artifact(
             selector_mode=str(params.single_race_selector_mode),
         )
         presets_out.append(metrics)
+        preset_extended[spec.key] = {
+            "risk_advanced": compute_advanced_risk_metrics(
+                tickets,
+                total_profit=as_int(metrics.get("total_profit")),
+                max_drawdown_ratio=as_float(metrics.get("max_drawdown")),
+            ),
+            "rolling_roi": compute_rolling_roi_metrics(tickets),
+            "equity_curve": build_equity_curve_jpy(tickets),
+        }
         if isinstance(metrics.get("by_window"), dict):
             by_window_metrics = as_dict(metrics.get("by_window"))
             for wk, wm in by_window_metrics.items():
@@ -397,7 +420,7 @@ def build_backtest_review_artifact(
         "approach": "standard_v3_longterm",
         "approach_version": APPROACH_VERSION,
         "note": (
-            "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v3"
+            "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v4"
         ),
         "params_toml": str(params_toml),
         "predictions": {k: str(v) for k, v in resolved.items()},
@@ -430,10 +453,12 @@ def build_backtest_review_artifact(
             "horse_level": model_base,
             "race_wise_auc": race_wise,
             "calibration_ece": ece,
+            "oof_ranking": compute_oof_ranking_metrics(oof_paths=oof_paths),
         },
         "skip_metrics": skip_metrics,
         "payout_concentration": payout_concentration,
         "preset_guide_analysis": preset_guide_analysis,
+        "preset_extended": preset_extended,
         "guide_coverage": _guide_coverage_flags(),
     }
 
@@ -481,6 +506,16 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
     std_guide = as_dict(guide_analysis.get("standard"))
     v3_guide = as_dict(guide_analysis.get("candidate_standard_v3"))
     cal_ece = as_dict(model.get("calibration_ece"))
+    oof_ranking = as_dict(model.get("oof_ranking"))
+    preset_ext = as_dict(artifact.get("preset_extended"))
+    std_ext = as_dict(preset_ext.get("standard"))
+    v3_ext = as_dict(preset_ext.get("candidate_standard_v3"))
+    std_risk_adv = as_dict(std_ext.get("risk_advanced"))
+    v3_risk_adv = as_dict(v3_ext.get("risk_advanced"))
+    std_rolling = as_dict(std_ext.get("rolling_roi"))
+    v3_rolling = as_dict(v3_ext.get("rolling_roi"))
+    std_equity = as_dict(std_ext.get("equity_curve"))
+    v3_equity = as_dict(v3_ext.get("equity_curve"))
 
     def _bt_display(row: dict[str, object]) -> str:
         ja = row.get("bet_type_ja")
@@ -754,7 +789,98 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
                 ]
             ),
             "",
-            "> Max DD は採用ゲートの -20%/-30% とはスケールが異なる (比率)。Sortino / Calmar / VaR は未集計。",
+            "> Max DD は採用ゲートの -20%/-30% とはスケールが異なる (比率)。",
+            "",
+        ]
+    )
+
+    def _fmt_optional_float(val: object, *, pct: bool = False) -> str:
+        if not isinstance(val, (int, float)):
+            return "—"
+        if pct:
+            return f"{float(val):.2f}%"
+        return f"{float(val):.4f}"
+
+    lines.extend(
+        [
+            "### 5.3.1 拡張リスク (指南書 §5.4.6-§5.4.8)",
+            "",
+            _md_table_row(["指標", "標準", "v3"]),
+            _md_table_row(["---", "---:", "---:"]),
+            _md_table_row(
+                [
+                    "Sortino Ratio",
+                    _fmt_optional_float(std_risk_adv.get("sortino_ratio")),
+                    _fmt_optional_float(v3_risk_adv.get("sortino_ratio")),
+                ]
+            ),
+            _md_table_row(
+                [
+                    "Calmar Ratio",
+                    _fmt_optional_float(std_risk_adv.get("calmar_ratio")),
+                    _fmt_optional_float(v3_risk_adv.get("calmar_ratio")),
+                ]
+            ),
+            _md_table_row(
+                [
+                    "VaR 95% (レースリターン)",
+                    _fmt_optional_float(std_risk_adv.get("var_95_pct"), pct=True),
+                    _fmt_optional_float(v3_risk_adv.get("var_95_pct"), pct=True),
+                ]
+            ),
+            _md_table_row(
+                [
+                    "CVaR 95%",
+                    _fmt_optional_float(std_risk_adv.get("cvar_95_pct"), pct=True),
+                    _fmt_optional_float(v3_risk_adv.get("cvar_95_pct"), pct=True),
+                ]
+            ),
+            "",
+            "### 5.4.10 ローリング ROI (指南書)",
+            "",
+            _md_table_row(["窓", "標準 (買い目)", "v3 (買い目)", "標準 (レース)", "v3 (レース)"]),
+            _md_table_row(["---", "---:", "---:", "---:", "---:"]),
+        ]
+    )
+    for window in (20, 50, 100):
+        lines.append(
+            _md_table_row(
+                [
+                    str(window),
+                    _fmt_roi(as_float(std_rolling.get(f"bet_rolling_roi_{window}")))
+                    if isinstance(std_rolling.get(f"bet_rolling_roi_{window}"), (int, float))
+                    else "—",
+                    _fmt_roi(as_float(v3_rolling.get(f"bet_rolling_roi_{window}")))
+                    if isinstance(v3_rolling.get(f"bet_rolling_roi_{window}"), (int, float))
+                    else "—",
+                    _fmt_roi(as_float(std_rolling.get(f"race_rolling_roi_{window}")))
+                    if isinstance(std_rolling.get(f"race_rolling_roi_{window}"), (int, float))
+                    else "—",
+                    _fmt_roi(as_float(v3_rolling.get(f"race_rolling_roi_{window}")))
+                    if isinstance(v3_rolling.get(f"race_rolling_roi_{window}"), (int, float))
+                    else "—",
+                ]
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "### 5.4.1 資金曲線 (指南書 §5.4.1)",
+            "",
+        ]
+    )
+    for label, eq in (("標準", std_equity), ("v3", v3_equity)):
+        svg_file = eq.get("svg_file")
+        if isinstance(svg_file, str) and svg_file:
+            lines.append(f"#### {label}")
+            lines.append("")
+            lines.append(f"![{label} 資金曲線]({svg_file})")
+            lines.append("")
+        final_eq = eq.get("final_equity_jpy")
+        if isinstance(final_eq, int):
+            lines.append(f"- {label} 期末資産: **{final_eq:,} 円**")
+    lines.extend(
+        [
             "",
             "---",
             "",
@@ -1016,20 +1142,89 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
                 )
         lines.append("")
 
+    if oof_ranking.get("available"):
+        lines.extend(
+            [
+                "### OOF ランキング指標 (§5.5.3 / §5.5.8 / §5.5.9)",
+                "",
+                _md_table_row(["指標", "合算", "解釈目安 (指南書)"]),
+                _md_table_row(["---", "---:", "---"]),
+                _md_table_row(
+                    [
+                        "PR-AUC (win)",
+                        _fmt_optional_float(oof_ranking.get("pr_auc_win")),
+                        "不均衡データの上位抽出",
+                    ]
+                ),
+                _md_table_row(
+                    [
+                        "Top1 勝率",
+                        _pct(as_float(oof_ranking.get("top1_win_rate")))
+                        if isinstance(oof_ranking.get("top1_win_rate"), (int, float))
+                        else "—",
+                        "AI 本命が勝つ率",
+                    ]
+                ),
+                _md_table_row(
+                    [
+                        "Top2 内勝率",
+                        _pct(as_float(oof_ranking.get("top2_in_win_rate")))
+                        if isinstance(oof_ranking.get("top2_in_win_rate"), (int, float))
+                        else "—",
+                        "上位2頭に勝ち馬",
+                    ]
+                ),
+                _md_table_row(
+                    [
+                        "Top3 内勝率",
+                        _pct(as_float(oof_ranking.get("top3_in_win_rate")))
+                        if isinstance(oof_ranking.get("top3_in_win_rate"), (int, float))
+                        else "—",
+                        "上位3頭に勝ち馬",
+                    ]
+                ),
+                _md_table_row(
+                    [
+                        "NDCG@3 平均",
+                        _fmt_optional_float(oof_ranking.get("ndcg_at_3_mean")),
+                        "レース内ランキング品質",
+                    ]
+                ),
+                _md_table_row(
+                    [
+                        "NDCG@5 平均",
+                        _fmt_optional_float(oof_ranking.get("ndcg_at_5_mean")),
+                        "同上",
+                    ]
+                ),
+                "",
+            ]
+        )
+
     if cal_ece.get("available"):
-        lines.extend(["", "### キャリブレーション ECE (§5.5.6)", ""])
-        lines.append(_md_table_row(["ECE (平均絶対差)", f"{as_float(cal_ece.get('ece')) * 100:.2f} pt"]))
+        ece_pt = as_float(cal_ece.get("ece")) * 100.0
+        lines.extend(
+            [
+                "",
+                "### キャリブレーション ECE (§5.5.6)",
+                "",
+                f"ECE (平均絶対差): **{ece_pt:.2f} pt**",
+            ]
+        )
         bins = as_list(cal_ece.get("bins"))
         if bins:
             lines.append("")
-            lines.append(_md_table_row(["bin", "予測%", "実測%", "差分 pt"]))
-            lines.append(_md_table_row(["---", "---:", "---:", "---:"]))
-            for b_obj in bins[:12]:
+            lines.append(_md_table_row(["窓", "bin", "予測%", "実測%", "差分 pt"]))
+            lines.append(_md_table_row(["---", "---:", "---:", "---:", "---:"]))
+            for b_obj in bins[:24]:
                 if isinstance(b_obj, dict):
                     b = as_dict(b_obj)
+                    window = b.get("window")
+                    window_s = str(window) if window is not None else "—"
                     lines.append(
                         _md_table_row(
                             [
+                                window_s,
                                 str(b.get("bin", "")),
                                 f"{as_float(b.get('mean_pred_pct')):.1f}",
                                 f"{as_float(b.get('actual_rate_pct')):.1f}",
@@ -1083,9 +1278,14 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
                     str(v3_skip.get("n_executable_skipped_bets", "")),
                 ]
             ),
-            "",
         ]
     )
+
+    def _fmt_opp_pct(val: object) -> str:
+        if isinstance(val, (int, float)):
+            return f"{float(val):.1f}%"
+        return "— ※購入利益≤0で比率不安定"
+
     std_virt = as_dict(std_skip.get("virtual_skipped_executable"))
     v3_virt = as_dict(v3_skip.get("virtual_skipped_executable"))
     std_virt = std_virt if isinstance(std_virt, dict) else {}
@@ -1103,12 +1303,6 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
             ]
         )
     )
-
-    def _fmt_opp_pct(val: object) -> str:
-        if isinstance(val, (int, float)):
-            return f"{float(val):.1f}%"
-        return "— (購入利益≤0等で不安定)"
-
     lines.append(
         _md_table_row(
             [
@@ -1140,12 +1334,48 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
             ]
         )
     )
+    lines.extend(["", "### 見送り理由別仮想回収 (§5.6.8)", ""])
+    lines.append(_md_table_row(["見送り理由", "標準 件数", "標準 回収率", "v3 件数", "v3 回収率"]))
+    lines.append(_md_table_row(["---", "---:", "---:", "---:", "---:"]))
+    std_reasons: dict[str, dict[str, object]] = {}
+    for r_obj in as_list(std_skip.get("by_skip_reason")):
+        if isinstance(r_obj, dict):
+            row = as_dict(r_obj)
+            std_reasons[str(row.get("skip_reason", ""))] = row
+    v3_reasons: dict[str, dict[str, object]] = {}
+    for r_obj in as_list(v3_skip.get("by_skip_reason")):
+        if isinstance(r_obj, dict):
+            row = as_dict(r_obj)
+            v3_reasons[str(row.get("skip_reason", ""))] = row
+    for reason in sorted(set(std_reasons) | set(v3_reasons)):
+        s_row = std_reasons.get(reason, {})
+        v_row = v3_reasons.get(reason, {})
+        s_rec = s_row.get("recovery_rate_pct")
+        v_rec = v_row.get("recovery_rate_pct")
+        lines.append(
+            _md_table_row(
+                [
+                    reason,
+                    str(s_row.get("n_bets", "—")),
+                    _pct100(as_float(s_rec)) if isinstance(s_rec, (int, float)) else "—",
+                    str(v_row.get("n_bets", "—")),
+                    _pct100(as_float(v_rec)) if isinstance(v_rec, (int, float)) else "—",
+                ]
+            )
+        )
+    lines.append("")
+
     std_pay = as_dict(payout.get("standard"))
     v3_pay = as_dict(payout.get("candidate_standard_v3"))
     std_pay = std_pay if isinstance(std_pay, dict) else {}
     v3_pay = v3_pay if isinstance(v3_pay, dict) else {}
-    lines.append(_md_table_row(["一撃依存", "標準", "v3"]))
-    lines.append(_md_table_row(["---", "---:", "---:"]))
+    lines.extend(
+        [
+            "",
+            _md_table_row(["一撃依存", "標準", "v3"]),
+            _md_table_row(["---", "---:", "---:"]),
+        ]
+    )
     lines.append(
         _md_table_row(
             [
@@ -1299,7 +1529,7 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
         _checklist_line(True, "買い目生成ルールを固定した (プリセット別)"),
         _checklist_line(True, "1レース予算を固定した"),
         _checklist_line(True, "100円単位制約を反映した"),
-        _checklist_line(False, "見送り理由を記録した", note="理由別 ROI 未実装"),
+        _checklist_line(True, "見送り理由を記録した (期待値不足・選抜未採用)"),
     ):
         lines.append(item)
     lines.append("")
@@ -1311,15 +1541,16 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
         _checklist_line(True, "オッズ帯別回収率を出した"),
         _checklist_line(True, "一撃依存度を確認した"),
         _checklist_line(True, "月別 ROI を確認した"),
+        _checklist_line(True, "ローリング ROI を確認した"),
     ):
         lines.append(item)
     lines.append("")
     lines.append("### 10.4 リスク評価")
     for item in (
-        _checklist_line(False, "資金曲線を確認した", note="MD プロットなし"),
+        _checklist_line(True, "資金曲線を確認した (SVG)"),
         _checklist_line(True, "最大ドローダウンを出した"),
         _checklist_line(True, "最長連敗を出した"),
-        _checklist_line(False, "Sortino / VaR を確認した", note="未集計"),
+        _checklist_line(True, "Sortino / Calmar / VaR / CVaR を確認した"),
     ):
         lines.append(item)
     lines.append("")
@@ -1327,7 +1558,7 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
     for item in (
         _checklist_line(True, "AUC-ROC を出した"),
         _checklist_line(True, "Race-wise AUC を出した"),
-        _checklist_line(False, "PR-AUC / Top1 / NDCG を出した", note="未集計"),
+        _checklist_line(True, "PR-AUC / Top1 / Top3 / NDCG@K を出した"),
         _checklist_line(True, "Log Loss / Brier を出した"),
         _checklist_line(True, "Calibration (ECE) を確認した"),
     ):
@@ -1337,7 +1568,7 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
     for item in (
         _checklist_line(True, "見送り群仮想回収率を出した"),
         _checklist_line(True, "機会損失率・利益機会捕捉率を出した"),
-        _checklist_line(False, "見送り理由別 ROI を出した", note="未実装"),
+        _checklist_line(True, "見送り理由別 ROI を出した"),
     ):
         lines.append(item)
 
@@ -1449,10 +1680,36 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
     return "\n".join(lines)
 
 
+def _attach_equity_svg_files(
+    artifact: BacktestReviewArtifact,
+    *,
+    output_path: Path,
+) -> BacktestReviewArtifact:
+    """資金曲線 SVG を work/review に書き、artifact にファイル名を付与する."""
+    preset_ext_raw = artifact.get("preset_extended")
+    if not isinstance(preset_ext_raw, dict):
+        return artifact
+    updated_ext: dict[str, dict[str, object]] = {}
+    for preset_key, preset_data in preset_ext_raw.items():
+        if not isinstance(preset_data, dict):
+            continue
+        data = as_dict(preset_data)
+        eq = as_dict(data.get("equity_curve"))
+        if eq.get("available"):
+            svg_name = f"{output_path.stem}_{preset_key}_equity.svg"
+            svg_path = output_path.parent / svg_name
+            points = [as_dict(p) for p in as_list(eq.get("points")) if isinstance(p, dict)]
+            svg_path.write_text(render_equity_curve_svg(points), encoding="utf-8")
+            eq = {**eq, "svg_file": svg_name}
+        updated_ext[str(preset_key)] = {**data, "equity_curve": eq}
+    return {**artifact, "preset_extended": updated_ext}
+
+
 def save_work_review_markdown(
     artifact: BacktestReviewArtifact,
     output_path: Path,
-) -> Path:
+) -> tuple[Path, BacktestReviewArtifact]:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(render_work_review_markdown(artifact), encoding="utf-8")
-    return output_path
+    enriched = _attach_equity_svg_files(artifact, output_path=output_path)
+    output_path.write_text(render_work_review_markdown(enriched), encoding="utf-8")
+    return output_path, enriched

@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-06-02T17:24:46.414144+00:00",
+  "approach": "phase_e_t6_remediation",
+  "approach_version": "phase_e_t6_remediation_v1",
+  "remediation_path": "e1_short",
+  "oof_paths": {
+    "eval_2025H2": "artifacts/baseline_t6_native/short/oof_predictions_eval_2025H2.csv",
+    "eval_2026H1": "artifacts/baseline_t6_native/short/oof_predictions_eval_2026H1.csv"
+  },
+  "odds_source_manifest": {
+    "purchase_odds_source": "pre_race_odds_t6",
+    "settlement_odds_source": "settlement_odds",
+    "legacy_odds_fallback_used": false,
+    "filter_odds_source": "pre_race_odds_t6",
+    "ev_band_filter_source": "pre_race_odds_t6",
+    "eri_source": "pre_race_odds_t6",
+    "purchase_odds_column": "pre_race_odds_t6",
+    "settlement_odds_column": "settlement_odds",
+    "purchase_odds_loader": "vanguard.analysis.performance_dashboard_preset_backtest_milp._load_oof_predictions",
+    "settlement_path": "vanguard.analysis.single_race_backtest_settlement (win_payout / place_payout / payout supplement)",
+    "v31_filter_implied_odds_source": "vanguard.analysis.standard_v3_ablation._implied_odds (ticket.confidence / ERI from _purchase_odds runners)"
+  },
+  "layer1_feature_manifest_json": "artifacts/monitoring/layer1_feature_manifest_audit_20260602.json",
+  "checks": [
+    {
+      "check_id": "eval_2025H2:t6_contract_schema",
+      "passed": true,
+      "summary": "legacy odds 列なし・pre_race_odds_t6 / settlement_odds 分離済み"
+    },
+    {
+      "check_id": "eval_2025H2:no_legacy_odds_column",
+      "passed": true,
+      "summary": "legacy odds 列なし"
+    },
+    {
+      "check_id": "eval_2025H2:no_missing_pre_race_odds_t6",
+      "passed": true,
+      "summary": "pre_race_odds_t6 欠損なし (legacy fallback 禁止)"
+    },
+    {
+      "check_id": "eval_2025H2:purchase_odds_equals_pre_race_odds_t6",
+      "passed": true,
+      "summary": "_purchase_odds が pre_race_odds_t6 と一致"
+    },
+    {
+      "check_id": "eval_2025H2:settlement_odds_not_used_for_purchase",
+      "passed": true,
+      "summary": "settlement_odds と pre_race_odds_t6 の一致率 0.0166 (< 0.999 必須)"
+    },
+    {
+      "check_id": "eval_2026H1:t6_contract_schema",
+      "passed": true,
+      "summary": "legacy odds 列なし・pre_race_odds_t6 / settlement_odds 分離済み"
+    },
+    {
+      "check_id": "eval_2026H1:no_legacy_odds_column",
+      "passed": true,
+      "summary": "legacy odds 列なし"
+    },
+    {
+      "check_id": "eval_2026H1:no_missing_pre_race_odds_t6",
+      "passed": true,
+      "summary": "pre_race_odds_t6 欠損なし (legacy fallback 禁止)"
+    },
+    {
+      "check_id": "eval_2026H1:purchase_odds_equals_pre_race_odds_t6",
+      "passed": true,
+      "summary": "_purchase_odds が pre_race_odds_t6 と一致"
+    },
+    {
+      "check_id": "eval_2026H1:settlement_odds_not_used_for_purchase",
+      "passed": true,
+      "summary": "settlement_odds と pre_race_odds_t6 の一致率 0.0131 (< 0.999 必須)"
+    },
+    {
+      "check_id": "odds_source_purchase_odds_source",
+      "passed": true,
+      "summary": "purchase_odds_source=pre_race_odds_t6"
+    },
+    {
+      "check_id": "odds_source_settlement_odds_source",
+      "passed": true,
+      "summary": "settlement_odds_source=settlement_odds"
+    },
+    {
+      "check_id": "odds_source_filter_odds_source",
+      "passed": true,
+      "summary": "filter_odds_source=pre_race_odds_t6"
+    },
+    {
+      "check_id": "odds_source_ev_band_filter_source",
+      "passed": true,
+      "summary": "ev_band_filter_source=pre_race_odds_t6"
+    },
+    {
+      "check_id": "odds_source_eri_source",
+      "passed": true,
+      "summary": "eri_source=pre_race_odds_t6"
+    },
+    {
+      "check_id": "legacy_odds_fallback_used",
+      "passed": true,
+      "summary": "legacy_odds_fallback_used=False (false 必須)"
+    }
+  ],
+  "compliance_passed": true
+}

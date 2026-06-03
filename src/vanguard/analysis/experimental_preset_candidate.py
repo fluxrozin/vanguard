@@ -268,11 +268,14 @@ def apply_candidate_tuning(
     tuning: CandidateTuningParams,
     *,
     default_budget_jpy: int | None = None,
+    selector_mode: Literal["greedy", "milp"] | None = None,
 ) -> PortfolioParams:
     """チューニング正本を週次 TOML にマージする."""
     budget = max(100, int(default_budget_jpy if default_budget_jpy is not None else tuning.race_budget_jpy))
     max_tickets = resolve_candidate_max_tickets(budget, tuning=tuning)
     update = _candidate_tuning_update(budget_jpy=budget, max_tickets=max_tickets, tuning=tuning)
+    if selector_mode is not None:
+        update["single_race_selector_mode"] = selector_mode
     if tuning.kelly_fraction is not None:
         update["kelly_fraction"] = tuning.kelly_fraction
     if tuning.kelly_bankroll is not None:
@@ -306,11 +309,13 @@ def sync_candidate_v2_from_budget(params: PortfolioParams) -> PortfolioParams:
 
 def make_apply_candidate_resolver(
     tuning: CandidateTuningParams,
+    *,
+    selector_mode: Literal["greedy", "milp"] | None = None,
 ) -> Callable[[PortfolioParams], PortfolioParams]:
     """パイプライン用: 固定チューニングを閉じ込めた resolver."""
 
     def _resolve(base: PortfolioParams) -> PortfolioParams:
-        return apply_candidate_tuning(base, tuning)
+        return apply_candidate_tuning(base, tuning, selector_mode=selector_mode)
 
     return _resolve
 

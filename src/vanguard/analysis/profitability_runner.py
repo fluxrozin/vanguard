@@ -177,6 +177,8 @@ class ModelConfig(BaseModel):
     layer1_banned_features_json: str | None = None
     bundle_db_pre_race_odds_in_predictions: bool = False
     db_pre_race_odds_snapshot_key: str = "t6"
+    use_pre_race_odds_t6_for_layer1: bool = False
+    layer1_t6_market_stage: Literal["i2_0", "i2_1", "i2_2", "i2_3", "i2_4"] = "i2_0"
 
     @field_validator("db_pre_race_odds_snapshot_key")
     @classmethod
@@ -236,6 +238,16 @@ class ModelConfig(BaseModel):
                 include_odds=self.include_odds,
                 layer1_pure=self.layer1_pure,
             )
+        return self
+
+    @model_validator(mode="after")
+    def _validate_layer1_t6_market_stage(self) -> ModelConfig:
+        if self.layer1_t6_market_stage != "i2_0" and not self.use_pre_race_odds_t6_for_layer1:
+            msg = (
+                "layer1_t6_market_stage != i2_0 のとき use_pre_race_odds_t6_for_layer1=true が必要 "
+                f"(stage={self.layer1_t6_market_stage})"
+            )
+            raise ValueError(msg)
         return self
 
     @model_validator(mode="after")
@@ -1587,7 +1599,20 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
     """特徴量構築から Walk-Forward 予測までを実行し、コピー済み予測 DataFrame を返す."""
     base_df = _build_base_dataframe_with_retry(cfg)
     base_df = _ensure_minimal_feature_columns(base_df)
-    feat_df = build_features(base_df)
+    if cfg.model.use_pre_race_odds_t6_for_layer1:
+        from vanguard.analysis.oof_odds_contract import apply_pre_race_odds_t6_to_backtest_dataframe
+
+        base_df, t6_summary = apply_pre_race_odds_t6_to_backtest_dataframe(
+            base_df,
+            snapshot_key=cfg.model.db_pre_race_odds_snapshot_key,
+            statement_timeout_ms=cfg.run.db_statement_timeout_ms,
+        )
+        logger.info(
+            "Layer1 用 odds を t6 に差し替え",
+            coverage=t6_summary["t6_coverage_rate"],
+            snapshot_key=t6_summary["snapshot_key"],
+        )
+    feat_df = build_features(base_df, layer1_t6_market_stage=cfg.model.layer1_t6_market_stage)
     if cfg.model.include_prev_k_pilot and not cfg.run.include_previous_features:
         logger.warning(
             "include_prev_k_pilot が真だが include_previous_features が偽のため、"
@@ -1701,6 +1726,7 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         ensemble_diverse_ridge_c=cfg.model.ensemble_diverse_ridge_c,
         layer1_pure=cfg.model.layer1_pure,
         layer1_banned_features_json=(layer1_ban_path if cfg.model.layer1_pure else None),
+        layer1_t6_market_stage=cfg.model.layer1_t6_market_stage,
         random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()

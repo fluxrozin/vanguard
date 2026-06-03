@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI競馬予測 バックテスト指南書 Vol.1 ─ 単体バックテスト編</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9;--surface:#fff;--surface2:#f0f4f8;
+  --sidebar:#18253a;--sidebar-hover:#223250;--sidebar-active:#0d9488;
+  --accent:#0d9488;--accent-light:#ccfbf1;--accent-mid:#5eead4;
+  --text:#1a2840;--text-muted:#5a7080;--border:#dde4ec;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fca5a5;
+  --warn:#d97706;--warn-bg:#fffbeb;--warn-border:#fcd34d;
+  --ok:#16a34a;--ok-bg:#f0fdf4;--ok-border:#86efac;
+  --strong:#0d9488;--strong-bg:#f0fdfa;--strong-border:#5eead4;
+  --mono:monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.7}
+a{color:var(--accent);text-decoration:none}
+
+/* Layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;min-width:250px;background:var(--sidebar);position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#334}
+.main{flex:1;max-width:980px;padding:0 0 60px}
+
+/* Sidebar */
+.sidebar-header{padding:24px 20px 16px;border-bottom:1px solid #2a3a52}
+.vol-badge{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.08em;margin-bottom:8px;font-family:var(--mono)}
+.sidebar-title{color:#e8edf4;font-family:'Shippori Mincho B1',serif;font-size:14px;font-weight:600;line-height:1.5}
+.sidebar-sub{color:#6b8ba4;font-size:11px;margin-top:4px}
+.nav-section{padding:12px 0 4px 20px;font-size:10px;color:#4a6580;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.nav-item{display:flex;align-items:center;padding:7px 20px;color:#94afc4;font-size:12.5px;cursor:pointer;transition:all .15s;gap:8px}
+.nav-item:hover{background:var(--sidebar-hover);color:#c8dff0}
+.nav-item.active{background:#0d9488;color:#fff}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex-shrink:0}
+
+/* Doc header */
+.doc-header{background:linear-gradient(135deg,#18253a 0%,#1f3a52 100%);padding:40px 48px 36px;color:#fff}
+.doc-vol{font-family:var(--mono);font-size:11px;color:#5eead4;letter-spacing:.12em;margin-bottom:10px}
+.doc-title{font-family:'Shippori Mincho B1',serif;font-size:28px;font-weight:800;line-height:1.3;margin-bottom:8px}
+.doc-sub{font-size:13px;color:#94b8cc;line-height:1.6;max-width:620px}
+.doc-meta{margin-top:20px;display:flex;gap:20px;flex-wrap:wrap}
+.meta-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:4px 12px;font-size:11px;color:#b0cfe0}
+
+/* Sections */
+.section{padding:36px 48px;border-bottom:1px solid var(--border)}
+.section-title{font-family:'Shippori Mincho B1',serif;font-size:20px;font-weight:600;color:var(--text);padding-bottom:10px;border-bottom:2px solid var(--accent);margin-bottom:20px;display:flex;align-items:baseline;gap:10px}
+.section-num{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:500;letter-spacing:.06em}
+.subsection{margin-bottom:28px}
+.subsection-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;padding-left:10px;border-left:3px solid var(--accent)}
+.prose{font-size:13px;color:var(--text-muted);line-height:1.75;margin-bottom:16px}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 22px}
+.card-icon{font-size:22px;margin-bottom:10px}
+.card-title{font-weight:700;font-size:14px;margin-bottom:6px;color:var(--text)}
+.card-body{font-size:12.5px;color:var(--text-muted);line-height:1.65}
+.card.accent-left{border-left:4px solid var(--accent)}
+.card.accent-warn{border-left:4px solid var(--warn)}
+.card.accent-strong{border-left:4px solid var(--strong)}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin-bottom:20px;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--sidebar);color:#b8d0e4;font-weight:500;padding:9px 12px;text-align:left;font-size:11.5px;white-space:nowrap}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f7fafd}
+tbody td{padding:8px 12px;vertical-align:top;line-height:1.55}
+td.metric-name{font-weight:600;color:var(--text);font-size:13px}
+td.formula{font-family:var(--mono);font-size:11.5px;color:#334;background:var(--surface2);padding:6px 10px;border-radius:4px;white-space:pre-wrap}
+td.note{color:var(--text-muted);font-size:12px}
+
+/* Threshold badges */
+.th-fail{background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-caution{background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-ok{background:#dcfce7;color:#166534;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-strong{background:#ccfbf1;color:#134e4a;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-neutral{background:#f1f5f9;color:#475569;padding:2px 7px;border-radius:3px;font-size:11px;white-space:nowrap;display:inline-block}
+
+/* Alert boxes */
+.alert{border-radius:8px;padding:14px 18px;margin-bottom:18px;font-size:13px;line-height:1.65;border:1px solid}
+.alert.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.alert.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.alert.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.alert.info{background:var(--strong-bg);border-color:var(--strong-border);color:#0d5a52}
+.alert strong{display:block;font-weight:700;margin-bottom:4px}
+.alert em{font-style:normal;font-weight:600}
+
+/* Steps */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:20px;padding:14px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{counter-increment:step;content:counter(step);flex-shrink:0;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:600;font-size:13px;margin-top:2px}
+.step-body{}
+.step-title{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.step-desc{font-size:12.5px;color:var(--text-muted);line-height:1.6}
+.step-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.step-tag{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text-muted)}
+
+/* Pitfalls */
+.pitfall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.pitfall{background:var(--surface);border:1px solid var(--danger-border);border-radius:8px;padding:16px 18px}
+.pitfall-head{font-weight:700;font-size:13px;color:var(--danger);margin-bottom:6px}
+.pitfall-body{font-size:12.5px;color:var(--text-muted);line-height:1.6}
+
+/* Pass criteria */
+.criteria-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.criteria-col{padding:20px}
+.criteria-col:not(:last-child){border-right:1px solid var(--border)}
+.criteria-head{font-weight:700;font-size:13px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid}
+.criteria-col.min .criteria-head{color:#dc2626;border-color:#dc2626}
+.criteria-col.mid .criteria-head{color:#d97706;border-color:#d97706}
+.criteria-col.strong .criteria-head{color:#0d9488;border-color:#0d9488}
+.criteria-item{font-size:12px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--text-muted)}
+.criteria-item:last-child{border-bottom:none}
+.criteria-val{font-weight:600;color:var(--text);float:right}
+
+/* Checklist */
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.chk-group{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.chk-head{font-weight:700;font-size:13px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--accent);color:var(--text)}
+.chk-item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:12.5px;color:var(--text-muted)}
+.chk-box{width:14px;height:14px;border:1.5px solid var(--accent);border-radius:3px;flex-shrink:0;margin-top:3px}
+
+/* Code */
+code{font-family:var(--mono);font-size:11.5px;background:var(--surface2);padding:1px 5px;border-radius:3px;color:#1a3a5c}
+
+/* Mini table for thresholds */
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.mini-table th{background:var(--surface2);padding:6px 10px;font-weight:600;font-size:11px;text-align:left;color:var(--text-muted)}
+.mini-table td{padding:5px 10px;border-top:1px solid var(--border)}
+.mini-table tr:last-child td{border-bottom:none}
+
+/* Category badges */
+.cat{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:3px;margin-left:8px;vertical-align:middle}
+.cat-r{background:#fee2e2;color:#991b1b}
+.cat-g{background:#dcfce7;color:#166534}
+.cat-t{background:#ccfbf1;color:#134e4a}
+.cat-b{background:#dbeafe;color:#1e40af}
+.cat-y{background:#fef3c7;color:#92400e}
+
+/* Footer */
+.footer{padding:24px 48px;background:var(--sidebar);color:#6b8ba4;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+
+@media(max-width:780px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative}
+  .main{max-width:100%}
+  .section{padding:24px 20px}
+  .doc-header{padding:28px 20px}
+  .criteria-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="vol-badge">VOL.1</div>
+    <div class="sidebar-title">単体バックテスト編</div>
+    <div class="sidebar-sub">AI競馬予測システム</div>
+  </div>
+  <div class="nav-section">基礎設計</div>
+  <a class="nav-item" href="#philosophy"><span class="nav-dot"></span>基本思想</a>
+  <a class="nav-item" href="#prerequisites"><span class="nav-dot"></span>前提定義</a>
+  <a class="nav-item" href="#units"><span class="nav-dot"></span>評価単位</a>
+  <div class="nav-section">評価指標カタログ</div>
+  <a class="nav-item" href="#revenue"><span class="nav-dot"></span>収益性指標</a>
+  <a class="nav-item" href="#hit"><span class="nav-dot"></span>的中・配当指標</a>
+  <a class="nav-item" href="#behavior"><span class="nav-dot"></span>購入行動指標</a>
+  <a class="nav-item" href="#risk"><span class="nav-dot"></span>リスク・安定性指標</a>
+  <a class="nav-item" href="#model"><span class="nav-dot"></span>モデル性能指標</a>
+  <a class="nav-item" href="#skip"><span class="nav-dot"></span>見送り品質指標</a>
+  <a class="nav-item" href="#threshold"><span class="nav-dot"></span>閾値感度・条件分析</a>
+  <a class="nav-item" href="#ops"><span class="nav-dot"></span>実運用耐性指標</a>
+  <div class="nav-section">評価・判定</div>
+  <a class="nav-item" href="#procedure"><span class="nav-dot"></span>推奨評価手順</a>
+  <a class="nav-item" href="#criteria"><span class="nav-dot"></span>合格判定基準</a>
+  <a class="nav-item" href="#pitfalls"><span class="nav-dot"></span>よくある失敗</a>
+  <a class="nav-item" href="#checklist"><span class="nav-dot"></span>最終チェックリスト</a>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+<div class="doc-header">
+  <div class="doc-vol">AI KEIBA PREDICTION SYSTEM — BACKTEST GUIDE</div>
+  <div class="doc-title">単体バックテスト編</div>
+  <div class="doc-sub">過去レースに対して、当時利用可能だった情報のみを用いて予測・買い目生成・資金配分を再現し、収益性・リスク・モデル性能・見送り品質を総合的に検証するための完全リファレンス。</div>
+  <div class="doc-meta">
+    <span class="meta-chip">Vol.1 / 2</span>
+    <span class="meta-chip">単体システム評価</span>
+    <span class="meta-chip">JRA 中央競馬</span>
+    <span class="meta-chip">9カテゴリ / 60+指標</span>
+  </div>
+</div>
+
+<!-- § 基本思想 -->
+<section class="section" id="philosophy">
+  <div class="section-title"><span class="section-num">§ 01</span>基本思想</div>
+  <div class="prose">バックテストの目的は「当たったか」を見ることではない。予測→期待値→選別→資金配分→リスク→見送りの7層すべてが成立しているかを検証する。</div>
+  <div class="card-grid">
+    <div class="card accent-left">
+      <div class="card-title">的中率だけで評価しない</div>
+      <div class="card-body">本命馬を多く買えば的中率は上がるが、回収率が100%を下回れば投資として負け。主評価は「予測→期待値→選別→資金配分→収益・リスク・安定性」の構造で行う。</div>
+    </div>
+    <div class="card accent-warn">
+      <div class="card-title">ROI最大 ≠ 利益最大</div>
+      <div class="card-body">購入条件を厳しくするとROIは上がるが購入機会が減り利益額は小さくなる。ROI最大・利益最大・安定性最大・実用最大の4軸を分けて評価する。</div>
+    </div>
+    <div class="card accent-strong">
+      <div class="card-title">見送り群も必ず評価する</div>
+      <div class="card-body">購入群だけ評価するのは不十分。見送り群の仮想ROIが高い場合、システムは利益機会を捨てている。「買った判断」と「見送った判断」の両方を検証する。</div>
+    </div>
+  </div>
+  <div class="alert info"><strong>評価の最終命題</strong>買うべきところを買い、見送るべきところを見送り、現実的な点数と予算で、リスクに耐えながら、アウトオブサンプルで長期的に100%超の回収率を示せているか。</div>
+</section>
+
+<!-- § 前提定義 -->
+<section class="section" id="prerequisites">
+  <div class="section-title"><span class="section-num">§ 02</span>前提定義（バックテスト開始前に固定する）</div>
+  <div class="alert warn"><strong>後出し最適化を防ぐために</strong>バックテスト開始前にすべての条件を固定する。ルールが固定されていないバックテストは、後から都合よく条件を変えられる後出し最適化になりやすい。</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>項目</th><th>固定すべき内容</th><th>注意点</th></tr></thead>
+      <tbody>
+        <tr><td class="metric-name">対象期間</td><td>学習期間 / 検証期間 / テスト期間を時系列で明記</td><td>ランダム分割禁止。レース単位で分割し同一レース内の馬が学習・検証に混在しないようにする</td></tr>
+        <tr><td class="metric-name">対象レース</td><td>中央/地方、障害除外、新馬除外、出走頭数制限などを明記</td><td>除外条件が異なると結果が変わるため再現性のために必ず文書化する</td></tr>
+        <tr><td class="metric-name">対象券種</td><td>単勝/複勝/ワイド/馬連/馬単/3連複/3連単を選択</td><td>券種ごとに性質と控除率が異なるため必ず券種別に評価する</td></tr>
+        <tr><td class="metric-name">オッズの扱い</td><td>判定用オッズ（購入判断時）と払戻用オッズ（確定払戻）を分ける</td><td>確定オッズを購入判断に使うと後出し評価になる。取得時刻を明記する</td></tr>
+        <tr><td class="metric-name">買い目生成ルール</td><td>期待値閾値 / 信頼度閾値 / 最大点数 / 最低購入額などを固定</td><td>テスト結果を見て調整することは禁止</td></tr>
+        <tr><td class="metric-name">資金配分ルール</td><td>均等買い / 期待値比例 / ケリー基準 / 上限付きケリー等から選択</td><td>入門段階では「1レース予算固定＋期待値順に採用＋点数上限あり」が扱いやすい</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="alert info"><strong>必ず保存すべき中間ログ（1行1買い目）</strong><code>race_id, horse_id, bet_type, bet_selection, predicted_prob, confidence_score, odds_at_decision, expected_value, buy_flag, skip_reason, stake, payout, profit, final_odds, result</code><br>このログがないと見送り分析・閾値分析が後からできない。</div>
+</section>
+
+<!-- § 評価単位 -->
+<section class="section" id="units">
+  <div class="section-title"><span class="section-num">§ 03</span>評価単位（混同しないこと）</div>
+  <div class="card-grid">
+    <div class="card"><div class="card-title">レース単位</div><div class="card-body">購入率 / レース収支 / 予算消化率 / 最大ドローダウン / 最長連敗 / ローリングROI</div></div>
+    <div class="card"><div class="card-title">買い目単位</div><div class="card-body">買い目別期待値 / 的中率 / 期待値帯別回収率 / 見送り買い目ROI / オッズ帯別回収率</div></div>
+    <div class="card"><div class="card-title">券種単位</div><div class="card-body">券種別ROI / 的中率 / 平均配当 / 最大DD / 購入点数 / 利益寄与率</div></div>
+    <div class="card"><div class="card-title">日次・週次・月次単位</div><div class="card-body">月別ROI / ローリングROI / 資金曲線 / 劣化検知</div></div>
+  </div>
+</section>
+
+<!-- § 収益性指標 -->
+<section class="section" id="revenue">
+  <div class="section-title"><span class="section-num">§ 04</span>収益性指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">指標</th><th style="width:28%">計算式</th><th>最低合格</th><th>実用候補</th><th>強い</th><th style="width:22%">注意点</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">回収率</td>
+          <td class="formula">総払戻 / 総購入 × 100</td>
+          <td><span class="th-caution">100%以上</span></td>
+          <td><span class="th-ok">105%以上</span></td>
+          <td><span class="th-strong">110%以上</span></td>
+          <td class="note">110%超はデータリーケージ・過学習を疑う</td>
+        </tr>
+        <tr>
+          <td class="metric-name">ROI</td>
+          <td class="formula">純利益 / 総購入 × 100<br>= 回収率 − 100</td>
+          <td><span class="th-caution">0%以上</span></td>
+          <td><span class="th-ok">+5%以上</span></td>
+          <td><span class="th-strong">+10%以上</span></td>
+          <td class="note">純利益と両方確認。購入量が少ないとROIが高くなりやすい</td>
+        </tr>
+        <tr>
+          <td class="metric-name">純利益</td>
+          <td class="formula">総払戻 − 総購入</td>
+          <td><span class="th-caution">プラス</span></td>
+          <td><span class="th-ok">ROIと照合</span></td>
+          <td><span class="th-strong">ROIと照合</span></td>
+          <td class="note">ROIが高くても絶対額が小さいと実用性は限定的</td>
+        </tr>
+        <tr>
+          <td class="metric-name">券種別ROI</td>
+          <td class="formula">券種別純利益 / 券種別購入額</td>
+          <td><span class="th-caution">主力で100%以上</span></td>
+          <td><span class="th-ok">複数券種でプラス</span></td>
+          <td><span class="th-strong">全主力券種で105%+</span></td>
+          <td class="note">全体ROIが良くても特定券種の一撃に依存していないか確認</td>
+        </tr>
+        <tr>
+          <td class="metric-name">期待値帯別回収率</td>
+          <td class="formula">EV帯ごとの実績回収率</td>
+          <td><span class="th-caution">単調増加傾向</span></td>
+          <td><span class="th-ok">EV1.10帯で105%+</span></td>
+          <td><span class="th-strong">EV1.25帯で115%+</span></td>
+          <td class="note">予測EV高いほど実績回収率が上がることが理想。単調性が重要</td>
+        </tr>
+        <tr>
+          <td class="metric-name">オッズ帯別回収率</td>
+          <td class="formula">1〜3倍 / 3〜7倍 / 7〜15倍 / 15〜50倍 / 50倍超</td>
+          <td><span class="th-neutral">複数帯でプラス</span></td>
+          <td><span class="th-ok">3帯以上でプラス</span></td>
+          <td><span class="th-strong">広い帯で安定プラス</span></td>
+          <td class="note">高配当帯だけ利益なら再現性に注意。一撃依存の診断に使う</td>
+        </tr>
+        <tr>
+          <td class="metric-name">一撃依存度（上位5払戻寄与率）</td>
+          <td class="formula">上位5的中払戻 / 総払戻 × 100</td>
+          <td><span class="th-ok">40%未満</span></td>
+          <td><span class="th-ok">20〜40%</span></td>
+          <td><span class="th-strong">20%未満</span></td>
+          <td class="note">60%超は再現性に強い注意。一撃除外後ROIも必ず確認する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">プロフィットファクター</td>
+          <td class="formula">総利益 / 総損失</td>
+          <td><span class="th-caution">1.05以上</span></td>
+          <td><span class="th-ok">1.10以上</span></td>
+          <td><span class="th-strong">1.20以上</span></td>
+          <td class="note">ROIよりノイズに強い。1.0未満は損益分岐割れ</td>
+        </tr>
+        <tr>
+          <td class="metric-name">ペイオフレシオ</td>
+          <td class="formula">平均利益額 / 平均損失額</td>
+          <td><span class="th-neutral">戦略により異なる</span></td>
+          <td><span class="th-ok">高配当戦略：5.0+</span></td>
+          <td><span class="th-neutral">安定型：1.5〜3.0</span></td>
+          <td class="note">的中率との組み合わせで判断。Kelly計算の入力値にもなる</td>
+        </tr>
+        <tr>
+          <td class="metric-name">利益寄与率</td>
+          <td class="formula">カテゴリ純利益 / 全体純利益 × 100</td>
+          <td><span class="th-neutral">券種・競馬場・条件別に計算</span></td>
+          <td colspan="2" class="note">特定条件や特定競馬場だけに利益が集中していないか確認する</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § 的中・配当指標 -->
+<section class="section" id="hit">
+  <div class="section-title"><span class="section-num">§ 05</span>的中・配当指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">指標</th><th style="width:28%">計算式</th><th style="width:32%">目安・評価</th><th>注意点</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">買い目的中率</td>
+          <td class="formula">的中数 / 購入買い目数 × 100</td>
+          <td><span class="th-neutral">必ず平均オッズとセットで評価</span></td>
+          <td class="note">的中率 × 平均配当 &gt; 1 が利益の条件。的中率単独は意味をなさない</td>
+        </tr>
+        <tr>
+          <td class="metric-name">レース的中率</td>
+          <td class="formula">1つ以上的中したレース数 / 購入レース数</td>
+          <td><span class="th-neutral">多点買いほど高くなる</span></td>
+          <td class="note">多点フォーメーションではトリガミ率と必ず組み合わせる</td>
+        </tr>
+        <tr>
+          <td class="metric-name">平均配当 / 中央値配当</td>
+          <td class="formula">的中払戻倍率の平均・中央値</td>
+          <td><span class="th-warn">平均が高すぎる：一撃依存の疑い</span></td>
+          <td class="note">平均は高配当に引っ張られるため中央値を必ず一緒に見る</td>
+        </tr>
+        <tr>
+          <td class="metric-name">トリガミ率</td>
+          <td class="formula">的中したがレース収支マイナスのレース数 / 的中レース数</td>
+          <td><span class="th-ok">10%未満：良好</span><br><span class="th-caution">25〜40%：多点買い過多</span><br><span class="th-fail">40%+：要見直し</span></td>
+          <td class="note">フォーメーション・多点買いで特に重要。購入点数制限と連動して管理する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">CLV（Closing Line Value）</td>
+          <td class="formula">(推奨時オッズ − 確定オッズ) / 確定オッズ</td>
+          <td><span class="th-ok">正値：有利な価格で購入できている</span></td>
+          <td class="note">長期的にCLVが正なら市場より早く価値を発見している証拠。実運用の先行指標として重要</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § 購入行動指標 -->
+<section class="section" id="behavior">
+  <div class="section-title"><span class="section-num">§ 06</span>購入行動指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">指標</th><th style="width:28%">計算式</th><th>最適な水準</th><th>診断ポイント</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">購入率</td>
+          <td class="formula">購入レース数 / 対象レース数 × 100</td>
+          <td><span class="th-strong">バランス型：15〜30%</span><br><span class="th-ok">厳選型：5〜15%</span><br><span class="th-fail">50%超：ROI低下に注意</span></td>
+          <td class="note">フィルタリング戦略の性格を最もよく示す指標。購入率と見送り群ROIを組み合わせて評価する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">平均購入点数</td>
+          <td class="formula">総購入点数 / 購入レース数</td>
+          <td><span class="th-strong">単勝：1〜3頭</span><br><span class="th-ok">馬連：1〜5点</span><br><span class="th-ok">三連複：2〜10点</span><br><span class="th-fail">三連単：20点超は危険</span></td>
+          <td class="note">点数増加で的中率は上がるがROIは下がりやすい。中央値・最大点数も必ず確認する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">予算消化率</td>
+          <td class="formula">実購入額 / 設定1レース予算 × 100</td>
+          <td><span class="th-ok">現実的：30〜70%</span><br><span class="th-ok">積極型：70〜100%</span><br><span class="th-fail">100%超：予算違反</span></td>
+          <td class="note">期待値が高いレースで消化率が高く、低いレースで低いことが理想</td>
+        </tr>
+        <tr>
+          <td class="metric-name">予算超過率</td>
+          <td class="formula">予算超過レース数 / 購入レース数 × 100</td>
+          <td><span class="th-strong">原則 0%</span></td>
+          <td class="note">資金配分ロジックのバグ検出に使う</td>
+        </tr>
+        <tr>
+          <td class="metric-name">資金集中度</td>
+          <td class="formula">上位5%レース投資比率 / 投資額ジニ係数</td>
+          <td><span class="th-neutral">特定レースへの過集中がないか確認</span></td>
+          <td class="note">1レースへの過集中はドローダウンリスクを高める</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § リスク・安定性指標 -->
+<section class="section" id="risk">
+  <div class="section-title"><span class="section-num">§ 07</span>リスク・安定性指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">指標</th><th style="width:28%">計算式</th><th>目安</th><th>診断ポイント</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">最大ドローダウン（MDD）</td>
+          <td class="formula">資金曲線の峰から谷への最大下落率</td>
+          <td><span class="th-strong">10%未満：非常に安定</span><br><span class="th-ok">10〜20%：良好</span><br><span class="th-caution">20〜35%：許容範囲</span><br><span class="th-fail">50%+：一般ユーザーに危険</span></td>
+          <td class="note">Kelly比率との連動。MDD &gt; 40%は破産リスク急増。連続ドローダウン「期間」も記録する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">最大・平均連敗数</td>
+          <td class="formula">理論最大 ≈ log(0.05) / log(1−的中率)</td>
+          <td><span class="th-ok">単勝：最大15未満</span><br><span class="th-ok">三連系：最大25未満</span></td>
+          <td class="note">ベットサイズ設計の基礎入力値。理論値を超えた場合は「異常事態」として扱う</td>
+        </tr>
+        <tr>
+          <td class="metric-name">シャープレシオ</td>
+          <td class="formula">平均レースリターン / リターン標準偏差</td>
+          <td><span class="th-caution">0.3〜0.5：有望</span><br><span class="th-ok">0.5〜1.0：良好</span><br><span class="th-fail">1.0+：過学習疑い</span></td>
+          <td class="note">競馬のリターンは非正規分布。単独で判断せず、SortinoおよびCalmarと組み合わせる</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Sortino Ratio</td>
+          <td class="formula">平均リターン / 下方偏差</td>
+          <td><span class="th-ok">0.5以上：有望</span><br><span class="th-strong">1.0以上：良好</span></td>
+          <td class="note">上振れ（高配当的中）をリスクとして扱わない。競馬の非対称リターンに適している</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Calmar Ratio</td>
+          <td class="formula">期間ROI / 最大ドローダウン</td>
+          <td><span class="th-caution">0.3〜0.5：及第</span><br><span class="th-ok">0.5〜1.0：良好</span><br><span class="th-strong">1.0+：優秀</span></td>
+          <td class="note">リスク1単位当たりのリターン。シャープ比より高分散な競馬に適した総合指標</td>
+        </tr>
+        <tr>
+          <td class="metric-name">VaR 95% / CVaR 95%</td>
+          <td class="formula">悪い5%の境界損失 / 悪い5%の平均損失</td>
+          <td><span class="th-neutral">三連系など高分散券種で特に有用</span></td>
+          <td class="note">「最悪ケースでどれだけ損失するか」の定量評価。破産リスク管理の補助指標</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Kelly比率（推奨）</td>
+          <td class="formula">f = (p × odds − 1) / (odds − 1)</td>
+          <td><span class="th-fail">フルKelly：非推奨</span><br><span class="th-ok">1/4 Kelly：推奨</span><br><span class="th-caution">1/2 Kelly：上限目安</span></td>
+          <td class="note">推定誤差があるためフル使用は破産リスク大。1/4 Kellyで運用しMDDを実測しながら調整</td>
+        </tr>
+        <tr>
+          <td class="metric-name">月次ROI標準偏差</td>
+          <td class="formula">月次回収率の標準偏差</td>
+          <td><span class="th-ok">15%未満：安定</span><br><span class="th-caution">15〜30%：注意</span><br><span class="th-fail">30%+：不安定</span></td>
+          <td class="note">最低12ヶ月分で評価。月次平均がプラスでも標準偏差が大きいと運成分が高い</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § モデル性能指標 -->
+<section class="section" id="model">
+  <div class="section-title"><span class="section-num">§ 08</span>モデル性能指標</div>
+  <div class="alert warn"><strong>収益指標とは独立した評価レイヤー</strong>AUCが高くてもROIが低い（またはその逆）は頻繁に起こる。予測の質と買い方の質を分けて評価することで問題の所在を特定できる。</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">指標</th><th style="width:30%">意味</th><th>ランダム基準</th><th>目安</th><th>警戒水準</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">AUC-ROC</td>
+          <td>勝ち馬を勝たない馬より高く評価できている度合い</td>
+          <td><span class="th-fail">0.50</span></td>
+          <td><span class="th-ok">0.65〜0.70</span></td>
+          <td><span class="th-fail">0.75+：リーケージ疑い</span></td>
+        </tr>
+        <tr>
+          <td class="metric-name">Race-wise AUC</td>
+          <td>レースごとにAUCを算出した平均値</td>
+          <td><span class="th-fail">0.50</span></td>
+          <td><span class="th-ok">0.63以上</span></td>
+          <td class="note">全体AUCより信頼性が高い。レース内ランキング精度を直接評価</td>
+        </tr>
+        <tr>
+          <td class="metric-name">PR-AUC</td>
+          <td>不均衡データ対応の適合率-再現率AUC</td>
+          <td><span class="th-fail">≈ 1/出走頭数</span></td>
+          <td><span class="th-ok">AUC-ROCとセットで評価</span></td>
+          <td class="note">勝ち馬は少数のため、上位抽出力の評価にAUC-ROCより向く場合がある</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Log Loss</td>
+          <td>確率予測の対数損失（小さいほど良い）</td>
+          <td colspan="2"><span class="th-neutral">オッズ基準モデル（1/オッズ）より改善が目標</span></td>
+          <td class="note">期待値計算に確率を使うため重要。オッズ暗示確率をベースラインとして比較する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Brier Score</td>
+          <td>平均二乗確率誤差（小さいほど良い）</td>
+          <td colspan="2"><span class="th-ok">0.065〜0.075：良好</span></td>
+          <td class="note">Log Lossより外れ値に強い。アンサンブルで悪化する場合は較正問題の疑い</td>
+        </tr>
+        <tr>
+          <td class="metric-name">ECE（期待較正誤差）</td>
+          <td>予測確率と実測勝率の平均乖離量</td>
+          <td colspan="2"><span class="th-ok">0.02未満：良好</span><br><span class="th-caution">0.02〜0.05：普通</span><br><span class="th-fail">0.05+：要補正</span></td>
+          <td class="note">「30%と予測した馬が実際に30%で勝っているか」。EV計算の前提。購入対象EV帯で確認する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Top1 / Top2 / Top3勝率</td>
+          <td>AI上位K頭に勝ち馬が含まれる率</td>
+          <td><span class="th-fail">1/頭数</span></td>
+          <td><span class="th-ok">Top1：20〜30%+</span><br><span class="th-ok">Top3：60〜70%+</span></td>
+          <td class="note">一般ユーザーが最もわかりやすい指標。単勝・複勝系の評価に特に有用</td>
+        </tr>
+        <tr>
+          <td class="metric-name">NDCG@K</td>
+          <td>上位K頭に正解が上位に含まれるほど高スコア</td>
+          <td colspan="2"><span class="th-neutral">K=3,5で評価。複数馬の組み合わせ券種に特に有用</span></td>
+          <td class="note">順位の精度を重み付きで評価。AUCより馬券戦略に直結した指標</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Spearman順位相関</td>
+          <td>予測順位と実着順の相関</td>
+          <td><span class="th-fail">≈ 0</span></td>
+          <td><span class="th-ok">0.18〜0.28：良好</span><br><span class="th-strong">0.28+：優秀</span></td>
+          <td class="note">競馬はノイズが非常に大きいため0.3超は実質上限に近い</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § 見送り品質指標 -->
+<section class="section" id="skip">
+  <div class="section-title"><span class="section-num">§ 09</span>見送り品質指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:24%">指標</th><th style="width:30%">計算式</th><th>目安</th><th>診断ポイント</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">見送り群仮想回収率</td>
+          <td class="formula">見送り候補の仮想払戻 / 仮想購入 × 100</td>
+          <td><span class="th-strong">80%未満：見送り妥当</span><br><span class="th-ok">80〜95%：おおむね妥当</span><br><span class="th-caution">95〜105%：要見直し</span><br><span class="th-fail">105%+：機会損失の可能性大</span></td>
+          <td class="note">購入群ROIとのギャップが大きいほど選別が機能している。購入群ROI &gt; 見送り群仮想ROIが理想</td>
+        </tr>
+        <tr>
+          <td class="metric-name">機会損失率</td>
+          <td class="formula">見送り群仮想利益 / 購入群純利益 × 100</td>
+          <td><span class="th-strong">0〜30%：問題小</span><br><span class="th-ok">30〜100%：改善余地</span><br><span class="th-fail">200%+：購入率が厳しすぎる</span></td>
+          <td class="note">購入群純利益が小さい場合は比率が不安定になる点に注意</td>
+        </tr>
+        <tr>
+          <td class="metric-name">利益機会捕捉率</td>
+          <td class="formula">購入群利益 / (購入群 + 見送り群利益) × 100</td>
+          <td><span class="th-strong">70%以上：良好</span><br><span class="th-ok">50〜70%：改善余地</span><br><span class="th-fail">30%未満：購入条件に問題</span></td>
+          <td class="note">購入群と見送り群の両方がプラスの場合に主に使う</td>
+        </tr>
+        <tr>
+          <td class="metric-name">見送り理由別仮想ROI</td>
+          <td class="formula">理由ごとに見送り群仮想回収率を算出</td>
+          <td><span class="th-neutral">例：期待値不足→78%, 点数上限→112%</span></td>
+          <td class="note">点数上限や予算制限で見送った候補のROIが高い場合、その制約が利益を削っている</td>
+        </tr>
+        <tr>
+          <td class="metric-name">見送り高期待値率</td>
+          <td class="formula">EV≥1.10なのに見送った数 / 見送り候補数 × 100</td>
+          <td><span class="th-ok">10%未満：適切</span><br><span class="th-caution">20%+：閾値が厳しすぎる</span></td>
+          <td class="note">「高EV馬券を見送っている」のは信頼度フィルタ・点数制限・予算制限が原因の場合が多い</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § 閾値感度・条件分析 -->
+<section class="section" id="threshold">
+  <div class="section-title"><span class="section-num">§ 10</span>閾値感度分析・条件別分析</div>
+  <div class="subsection">
+    <div class="subsection-title">閾値感度分析（4種）</div>
+    <div class="prose">購入条件（期待値閾値・信頼度閾値・最大点数・予算額）を変えたときに収益がどう変化するかを確認する。最適値を<em>テスト期間前に固定</em>することが原則。</div>
+    <div class="card-grid">
+      <div class="card"><div class="card-title">期待値閾値別</div><div class="card-body">EV閾値を1.00〜1.30で変えたとき、ROI・純利益・購入率・最大DD・最長連敗がどう変化するか。ROI最大点と純利益最大点が異なることを確認する。</div></div>
+      <div class="card"><div class="card-title">信頼度閾値別</div><div class="card-body">モデルの信頼スコアを変えたとき、購入率・ROI・見送り群回収率がどう変化するか。</div></div>
+      <div class="card"><div class="card-title">点数上限別</div><div class="card-body">最大購入点数を変えたとき、的中率・ROI・トリガミ率・予算消化率がどう変化するか。</div></div>
+      <div class="card"><div class="card-title">予算額別</div><div class="card-body">1レース予算を変えたとき、純利益・最大DD・予算消化率がどう変化するか。</div></div>
+    </div>
+  </div>
+  <div class="subsection">
+    <div class="subsection-title">条件別分析（頑健性の確認）</div>
+    <div class="prose">特定条件に依存したシステムは実運用で崩壊しやすい。以下の全条件で購入数・回収率・的中率・純利益を出揃えること。</div>
+    <div class="card-grid">
+      <div class="card"><div class="card-title">時系列系</div><div class="card-body">年度別 / 月別（季節性）/ ローリングROI / 週別</div></div>
+      <div class="card"><div class="card-title">コース・距離系</div><div class="card-body">競馬場別 / 芝・ダート別 / 距離区分別（短距離・マイル・中距離・長距離）/ 馬場状態別（良〜不良）</div></div>
+      <div class="card"><div class="card-title">レース性質系</div><div class="card-body">クラス別（未勝利〜重賞）/ 出走頭数別 / 人気帯別（1番人気〜10番人気以下）/ オッズ帯別</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- § 実運用耐性指標 -->
+<section class="section" id="ops">
+  <div class="section-title"><span class="section-num">§ 11</span>実運用耐性指標</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:24%">指標</th><th style="width:30%">計算式</th><th>目安</th><th>診断ポイント</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">オッズ変動率</td>
+          <td class="formula">確定オッズ / 推奨時オッズ</td>
+          <td><span class="th-ok">0.9〜1.1：安定</span><br><span class="th-caution">0.75未満：期待値消失リスク</span></td>
+          <td class="note">自動購入システムでは最終オッズ再評価ロジックが必要</td>
+        </tr>
+        <tr>
+          <td class="metric-name">期待値消失率</td>
+          <td class="formula">推奨時EV基準OK → 確定時NGになった割合</td>
+          <td><span class="th-ok">10%未満：良好</span><br><span class="th-fail">25%+：システムが崩壊リスク</span></td>
+          <td class="note">オッズ変動に弱いシステムでは実運用ROIが大幅に低下する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">CLV（再掲）</td>
+          <td class="formula">推奨時オッズ &gt; 確定オッズ の割合と大きさ</td>
+          <td><span class="th-ok">正方向CLVの割合が高いほど良好</span></td>
+          <td class="note">長期的に正CLVなら市場より早く価値を発見している証拠</td>
+        </tr>
+        <tr>
+          <td class="metric-name">購入不能率</td>
+          <td class="formula">締切間に合わず・予算不足・単位未満・点数過多などで実際に買えない率</td>
+          <td><span class="th-strong">0%が理想</span><br><span class="th-ok">5%未満：許容</span></td>
+          <td class="note">自動発注システムでは特に重要。バックテストの理論値と実運用のギャップの主要因</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- § 推奨評価手順 -->
+<section class="section" id="procedure">
+  <div class="section-title"><span class="section-num">§ 12</span>推奨評価手順（7 Steps）</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">データ健全性確認</div>
+        <div class="step-desc">対象レース数・欠損率・除外レース数・オッズ欠損・払戻欠損・取消・除外の扱いを確認する。データに問題がある場合は以降の評価が無効になる。</div>
+        <div class="step-tags"><span class="step-tag">対象レース数</span><span class="step-tag">欠損率</span><span class="step-tag">取消処理</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">モデル性能確認</div>
+        <div class="step-desc">AUC-ROC・Race-wise AUC・PR-AUC・Log Loss・Brier Score・ECE・Top1/3勝率・NDCG@Kを確認。収益評価の前提となる予測品質を診断する。</div>
+        <div class="step-tags"><span class="step-tag">AUC-ROC</span><span class="step-tag">Brier Score</span><span class="step-tag">ECE</span><span class="step-tag">NDCG@K</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">購入行動確認</div>
+        <div class="step-desc">購入率・購入レース数・平均購入点数・平均購入額・予算消化率・予算超過率を確認。システムの「投資行動の性格」を把握する。</div>
+        <div class="step-tags"><span class="step-tag">購入率</span><span class="step-tag">平均点数</span><span class="step-tag">予算消化率</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">収益性確認</div>
+        <div class="step-desc">回収率・ROI・純利益・券種別ROI・期待値帯別回収率・オッズ帯別回収率・一撃依存度を確認。収益の源泉と構造を診断する。</div>
+        <div class="step-tags"><span class="step-tag">回収率</span><span class="step-tag">券種別ROI</span><span class="step-tag">一撃依存度</span><span class="step-tag">EV帯別回収率</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">リスク確認</div>
+        <div class="step-desc">資金曲線・最大ドローダウン・最長連敗・Sharpe/Sortino/Calmar比・VaR/CVaRを確認。持続可能なリスク水準かを評価する。</div>
+        <div class="step-tags"><span class="step-tag">MDD</span><span class="step-tag">最長連敗</span><span class="step-tag">Calmar比</span><span class="step-tag">VaR</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <div class="step-title">見送り品質確認</div>
+        <div class="step-desc">見送り群仮想回収率・機会損失率・利益機会捕捉率・見送り理由別ROI・見送り高期待値率を確認。「見送り判断の妥当性」を評価する。</div>
+        <div class="step-tags"><span class="step-tag">見送り群ROI</span><span class="step-tag">機会損失率</span><span class="step-tag">捕捉率</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <div class="step-title">頑健性確認</div>
+        <div class="step-desc">年度別・月別・競馬場別・距離別・馬場別・券種別・人気別・オッズ帯別・閾値別の成績を確認。条件依存の偏りがないかを診断する。</div>
+        <div class="step-tags"><span class="step-tag">年度別</span><span class="step-tag">競馬場別</span><span class="step-tag">馬場別</span><span class="step-tag">ローリングROI</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- § 合格判定 -->
+<section class="section" id="criteria">
+  <div class="section-title"><span class="section-num">§ 13</span>合格判定基準</div>
+  <div class="criteria-grid">
+    <div class="criteria-col min">
+      <div class="criteria-head">最低合格ライン</div>
+      <div class="criteria-item">回収率 <span class="criteria-val">100%以上</span></div>
+      <div class="criteria-item">主力券種ROI <span class="criteria-val">100%以上</span></div>
+      <div class="criteria-item">見送り群ROI <span class="criteria-val">購入群より低い</span></div>
+      <div class="criteria-item">AUC-ROC <span class="criteria-val">0.60以上</span></div>
+      <div class="criteria-item">Calibration <span class="criteria-val">大きく崩れていない</span></div>
+      <div class="criteria-item">最大DD <span class="criteria-val">許容可能</span></div>
+      <div class="criteria-item">購入率 <span class="criteria-val">極端に低すぎない</span></div>
+      <div class="criteria-item">サンプル数 <span class="criteria-val">券種ごとに十分</span></div>
+    </div>
+    <div class="criteria-col mid">
+      <div class="criteria-head">実用候補ライン</div>
+      <div class="criteria-item">回収率 <span class="criteria-val">105%以上</span></div>
+      <div class="criteria-item">主力券種ROI <span class="criteria-val">105%以上</span></div>
+      <div class="criteria-item">購入率 <span class="criteria-val">10〜30%</span></div>
+      <div class="criteria-item">見送り群ROI <span class="criteria-val">95%未満</span></div>
+      <div class="criteria-item">利益機会捕捉率 <span class="criteria-val">70%以上</span></div>
+      <div class="criteria-item">最大DD <span class="criteria-val">20〜35%以内</span></div>
+      <div class="criteria-item">AUC-ROC <span class="criteria-val">0.65以上</span></div>
+      <div class="criteria-item">月別成績 <span class="criteria-val">大崩れが少ない</span></div>
+    </div>
+    <div class="criteria-col strong">
+      <div class="criteria-head">強いシステムの条件</div>
+      <div class="criteria-item">回収率 <span class="criteria-val">110%以上</span></div>
+      <div class="criteria-item">複数券種でプラス <span class="criteria-val">特定券種非依存</span></div>
+      <div class="criteria-item">EV帯別単調性 <span class="criteria-val">あり</span></div>
+      <div class="criteria-item">見送り群ROI <span class="criteria-val">明確に低い</span></div>
+      <div class="criteria-item">ローリングROI <span class="criteria-val">長期で安定</span></div>
+      <div class="criteria-item">一撃依存度 <span class="criteria-val">低い（上位5比率&lt;30%）</span></div>
+      <div class="criteria-item">Calibration <span class="criteria-val">購入対象帯で良好</span></div>
+      <div class="criteria-item">テスト期間 <span class="criteria-val">完全OOS</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="subsection-title">券種別 最低サンプル数の目安</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>券種</th><th>最低推奨検証数</th><th>信頼できる水準</th></tr></thead>
+        <tbody>
+          <tr><td>単勝 / 複勝</td><td><span class="th-caution">1,000〜3,000点</span></td><td><span class="th-ok">3,000点以上</span></td></tr>
+          <tr><td>ワイド</td><td><span class="th-caution">2,000〜5,000点</span></td><td><span class="th-ok">5,000点以上</span></td></tr>
+          <tr><td>馬連 / 馬単</td><td><span class="th-caution">3,000〜10,000点</span></td><td><span class="th-ok">10,000点以上</span></td></tr>
+          <tr><td>3連複</td><td><span class="th-caution">5,000〜20,000点</span></td><td><span class="th-ok">20,000点以上</span></td></tr>
+          <tr><td>3連単</td><td><span class="th-fail">10,000点でも不安定</span></td><td><span class="th-fail">統計的信頼性に強い制限あり</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- § よくある失敗 -->
+<section class="section" id="pitfalls">
+  <div class="section-title"><span class="section-num">§ 14</span>よくある失敗パターン</div>
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <div class="pitfall-head">① 未来情報の混入（最重大）</div>
+      <div class="pitfall-body">確定オッズを購入判断に使う / レース後特徴量を使う / 払戻結果を特徴量に混ぜる / 同一レース内情報のリーク。これがある限りどんな好成績も無効。</div>
+    </div>
+    <div class="pitfall">
+      <div class="pitfall-head">② 閾値の後出し最適化</div>
+      <div class="pitfall-body">検証データで最も良かった閾値をテストデータに使う。学習→検証→テストの3分割厳守。テスト結果を見て再調整しない。</div>
+    </div>
+    <div class="pitfall">
+      <div class="pitfall-head">③ サンプル不足の過信</div>
+      <div class="pitfall-body">高配当券種で数百点では統計的に無意味。表の最低サンプル数を必ず満たしてから評価する。</div>
+    </div>
+    <div class="pitfall">
+      <div class="pitfall-head">④ 一撃配当への過信</div>
+      <div class="pitfall-body">高ROIが1〜2件の高配当に依存している。上位5払戻寄与率・月別ROI・一撃除外後ROIを必ず確認する。</div>
+    </div>
+    <div class="pitfall">
+      <div class="pitfall-head">⑤ 購入群だけを見る</div>
+      <div class="pitfall-body">見送り群の仮想ROIが購入群より高い場合、システムは利益機会を捨てている。見送り品質評価（§09）を省略しない。</div>
+    </div>
+    <div class="pitfall">
+      <div class="pitfall-head">⑥ 予算・点数制約を無視する</div>
+      <div class="pitfall-body">理論上は買えても1レース予算・100円単位制約で実際には買えないケースが頻出。予算消化率・予算超過率を必ず確認する。</div>
+    </div>
+  </div>
+</section>
+
+<!-- § チェックリスト -->
+<section class="section" id="checklist">
+  <div class="section-title"><span class="section-num">§ 15</span>最終チェックリスト</div>
+  <div class="chk-grid">
+    <div class="chk-group">
+      <div class="chk-head">データ・検証設計</div>
+      <div class="chk-item"><div class="chk-box"></div>対象期間・レース条件・券種を明記した</div>
+      <div class="chk-item"><div class="chk-box"></div>時系列分割を使い、レース単位で分割した</div>
+      <div class="chk-item"><div class="chk-box"></div>未来情報を使っていない</div>
+      <div class="chk-item"><div class="chk-box"></div>オッズ取得時刻を明記した</div>
+      <div class="chk-item"><div class="chk-box"></div>除外・取消・返還を処理した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">買い目・資金ルール</div>
+      <div class="chk-item"><div class="chk-box"></div>買い目生成ルールを固定した</div>
+      <div class="chk-item"><div class="chk-box"></div>1レース予算・点数上限を固定した</div>
+      <div class="chk-item"><div class="chk-box"></div>100円単位制約を反映した</div>
+      <div class="chk-item"><div class="chk-box"></div>見送り理由を記録した</div>
+      <div class="chk-item"><div class="chk-box"></div>中間ログを全カラム保存した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">収益・モデル性能</div>
+      <div class="chk-item"><div class="chk-box"></div>全体・券種別ROIを出した</div>
+      <div class="chk-item"><div class="chk-box"></div>期待値帯別・オッズ帯別回収率を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>一撃依存度を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>AUC-ROC・Brier Score・ECEを出した</div>
+      <div class="chk-item"><div class="chk-box"></div>Calibration Curveを確認した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">リスク評価</div>
+      <div class="chk-item"><div class="chk-box"></div>資金曲線を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>最大DD・最長連敗を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>Sharpe / Sortino / Calmar比を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>VaR / CVaRを確認した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">見送り品質評価</div>
+      <div class="chk-item"><div class="chk-box"></div>見送り群仮想回収率を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>機会損失率・利益機会捕捉率を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>見送り理由別ROIを出した</div>
+      <div class="chk-item"><div class="chk-box"></div>購入群と見送り群を比較した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">頑健性・実運用</div>
+      <div class="chk-item"><div class="chk-box"></div>年度別・月別・競馬場別成績を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>人気別・オッズ帯別成績を出した</div>
+      <div class="chk-item"><div class="chk-box"></div>ローリングROIを確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>CLV・オッズ変動率を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>購入不能率を確認した</div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <span>AI競馬予測システム バックテスト指南書 — Vol.1 単体バックテスト編</span>
+  <span>Vol.2 複数系比較バックテスト編 もあわせて参照</span>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',function(e){
+    const href=this.getAttribute('href');
+    if(href&&href.startsWith('#')){
+      e.preventDefault();
+      document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+});
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      document.querySelectorAll('.nav-item').forEach(n=>{
+        n.classList.toggle('active',n.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

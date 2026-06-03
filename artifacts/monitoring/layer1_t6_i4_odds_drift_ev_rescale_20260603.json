@@ -1,0 +1,4027 @@
+{
+  "generated_at": "2026-06-03T01:41:24.544898+00:00",
+  "approach": "layer1_t6_i4_odds_drift_ev_rescale",
+  "approach_version": "layer1_t6_i4_odds_drift_ev_rescale_v1",
+  "phase": "I4_odds_drift_ev_rescale",
+  "protocol": "leave_one_eval_window_out drift fit; c0_raw primary; c8 reference",
+  "primary_probability": "c0_raw",
+  "reference_probability": "c8_race_wise_popularity_band",
+  "ev_patterns": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "ev_pattern_labels": {
+    "E0": "raw + pre_race_odds_t6 (現行基準)",
+    "E1": "raw + expected_settlement_odds_v1",
+    "E2": "raw + expected_settlement_odds_v2 (+ odds_band)",
+    "E3": "raw + expected_settlement_odds_v3 (+ odds/popularity band)",
+    "E4": "c8 race+pop + pre_race_odds_t6",
+    "E5": "c8 race+pop + expected_settlement_odds_v3"
+  },
+  "drift_models": {
+    "expected_settlement_odds_v1": {
+      "version": "v1",
+      "protocol": "leave_one_eval_window_out",
+      "holdout_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "n_rows": 23125,
+          "log_mae": 0.27659067892794,
+          "log_median_ae": 0.226459551755525,
+          "r2": 0.9397846018373901,
+          "median_ratio_error": 0.22307950840043345,
+          "settle_correlation": 0.925826049960474
+        },
+        "eval_2026H1": {
+          "available": true,
+          "n_rows": 20642,
+          "log_mae": 0.2940396588749057,
+          "log_median_ae": 0.23795636177925705,
+          "r2": 0.9337424072250821,
+          "median_ratio_error": 0.23435729238212977,
+          "settle_correlation": 0.9073659256135804
+        }
+      },
+      "fit_by_window": {
+        "eval_2025H2": {
+          "fit_window": [
+            "eval_2026H1"
+          ],
+          "global_intercept": -0.48884557435500486,
+          "global_slope": 1.2626494212912507,
+          "n_odds_band_models": 0,
+          "n_odds_popularity_models": 0
+        },
+        "eval_2026H1": {
+          "fit_window": [
+            "eval_2025H2"
+          ],
+          "global_intercept": -0.4374822968211407,
+          "global_slope": 1.240484249468903,
+          "n_odds_band_models": 0,
+          "n_odds_popularity_models": 0
+        }
+      },
+      "leak_risk": {
+        "available": true,
+        "settle_correlation": 0.9144310215062899,
+        "exact_match_rate": 0.0,
+        "hit_vs_miss": {
+          "hit": {
+            "available": true,
+            "n_rows": 3189,
+            "mean_pred_ratio": 1.0036030068329773,
+            "mean_actual_ratio": 0.9794351880837721,
+            "median_pred_ratio": 0.9642912297577958,
+            "median_actual_ratio": 0.923076923076923
+          },
+          "miss": {
+            "available": true,
+            "n_rows": 40578,
+            "mean_pred_ratio": 1.4207464370591516,
+            "mean_actual_ratio": 1.5308669584941557,
+            "median_pred_ratio": 1.3679127920070946,
+            "median_actual_ratio": 1.3177979671400724
+          },
+          "pred_ratio_delta_hit_minus_miss": -0.4171434302261743
+        },
+        "favorite_vs_longshot": {
+          "favorite_1_3": {
+            "available": true,
+            "n_rows": 9621,
+            "mean_pred_ratio": 0.9234781338961485,
+            "mean_actual_ratio": 0.9742189517390153,
+            "median_pred_ratio": 0.9310578488021917,
+            "median_actual_ratio": 0.926829268292683
+          },
+          "longshot_7_plus": {
+            "available": true,
+            "n_rows": 24632,
+            "mean_pred_ratio": 1.6557438211686888,
+            "mean_actual_ratio": 1.8211629539463858,
+            "median_pred_ratio": 1.609321851396042,
+            "median_actual_ratio": 1.6856755710414246
+          }
+        },
+        "leak_risk_flags": [
+          "的中/外れで drift 予測比が大きく乖離 (>0.15)"
+        ],
+        "leak_risk_level": "high"
+      }
+    },
+    "expected_settlement_odds_v2": {
+      "version": "v2",
+      "protocol": "leave_one_eval_window_out",
+      "holdout_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "n_rows": 23125,
+          "log_mae": 0.26657728464679536,
+          "log_median_ae": 0.21133549103388827,
+          "r2": 0.9423078310096707,
+          "median_ratio_error": 0.2079081653681112,
+          "settle_correlation": 0.925645409043968
+        },
+        "eval_2026H1": {
+          "available": true,
+          "n_rows": 20642,
+          "log_mae": 0.2830855537785076,
+          "log_median_ae": 0.22151276148328014,
+          "r2": 0.9366931855387923,
+          "median_ratio_error": 0.21902284584109333,
+          "settle_correlation": 0.9070174910462806
+        }
+      },
+      "fit_by_window": {
+        "eval_2025H2": {
+          "fit_window": [
+            "eval_2026H1"
+          ],
+          "global_intercept": -0.48884557435500486,
+          "global_slope": 1.2626494212912507,
+          "n_odds_band_models": 5,
+          "n_odds_popularity_models": 0
+        },
+        "eval_2026H1": {
+          "fit_window": [
+            "eval_2025H2"
+          ],
+          "global_intercept": -0.4374822968211407,
+          "global_slope": 1.240484249468903,
+          "n_odds_band_models": 5,
+          "n_odds_popularity_models": 0
+        }
+      },
+      "leak_risk": {
+        "available": true,
+        "settle_correlation": 0.9142426927269367,
+        "exact_match_rate": 0.0,
+        "hit_vs_miss": {
+          "hit": {
+            "available": true,
+            "n_rows": 3189,
+            "mean_pred_ratio": 1.0387055118269064,
+            "mean_actual_ratio": 0.9794351880837721,
+            "median_pred_ratio": 0.9699918450741687,
+            "median_actual_ratio": 0.923076923076923
+          },
+          "miss": {
+            "available": true,
+            "n_rows": 40578,
+            "mean_pred_ratio": 1.424231183130788,
+            "mean_actual_ratio": 1.5308669584941557,
+            "median_pred_ratio": 1.3956575361053882,
+            "median_actual_ratio": 1.3177979671400724
+          },
+          "pred_ratio_delta_hit_minus_miss": -0.3855256713038815
+        },
+        "favorite_vs_longshot": {
+          "favorite_1_3": {
+            "available": true,
+            "n_rows": 9621,
+            "mean_pred_ratio": 0.9540029185845663,
+            "mean_actual_ratio": 0.9742189517390153,
+            "median_pred_ratio": 0.9437066048099333,
+            "median_actual_ratio": 0.926829268292683
+          },
+          "longshot_7_plus": {
+            "available": true,
+            "n_rows": 24632,
+            "mean_pred_ratio": 1.6831743679331939,
+            "mean_actual_ratio": 1.8211629539463858,
+            "median_pred_ratio": 1.6505382178405401,
+            "median_actual_ratio": 1.6856755710414246
+          }
+        },
+        "leak_risk_flags": [
+          "的中/外れで drift 予測比が大きく乖離 (>0.15)"
+        ],
+        "leak_risk_level": "high"
+      }
+    },
+    "expected_settlement_odds_v3": {
+      "version": "v3",
+      "protocol": "leave_one_eval_window_out",
+      "holdout_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "n_rows": 23125,
+          "log_mae": 0.265855795493239,
+          "log_median_ae": 0.2107994530721573,
+          "r2": 0.942612849292054,
+          "median_ratio_error": 0.20783439463209064,
+          "settle_correlation": 0.9282384121969803
+        },
+        "eval_2026H1": {
+          "available": true,
+          "n_rows": 20642,
+          "log_mae": 0.28191988608939345,
+          "log_median_ae": 0.2229086026324223,
+          "r2": 0.9373294189964197,
+          "median_ratio_error": 0.2182302970727833,
+          "settle_correlation": 0.9098947680580134
+        }
+      },
+      "fit_by_window": {
+        "eval_2025H2": {
+          "fit_window": [
+            "eval_2026H1"
+          ],
+          "global_intercept": -0.48884557435500486,
+          "global_slope": 1.2626494212912507,
+          "n_odds_band_models": 5,
+          "n_odds_popularity_models": 13
+        },
+        "eval_2026H1": {
+          "fit_window": [
+            "eval_2025H2"
+          ],
+          "global_intercept": -0.4374822968211407,
+          "global_slope": 1.240484249468903,
+          "n_odds_band_models": 5,
+          "n_odds_popularity_models": 14
+        }
+      },
+      "leak_risk": {
+        "available": true,
+        "settle_correlation": 0.917039183220691,
+        "exact_match_rate": 0.0,
+        "hit_vs_miss": {
+          "hit": {
+            "available": true,
+            "n_rows": 3189,
+            "mean_pred_ratio": 1.0393660760787873,
+            "mean_actual_ratio": 0.9794351880837721,
+            "median_pred_ratio": 0.9646414662974331,
+            "median_actual_ratio": 0.923076923076923
+          },
+          "miss": {
+            "available": true,
+            "n_rows": 40578,
+            "mean_pred_ratio": 1.4249335460596646,
+            "mean_actual_ratio": 1.5308669584941557,
+            "median_pred_ratio": 1.3345616715486588,
+            "median_actual_ratio": 1.3177979671400724
+          },
+          "pred_ratio_delta_hit_minus_miss": -0.3855674699808773
+        },
+        "favorite_vs_longshot": {
+          "favorite_1_3": {
+            "available": true,
+            "n_rows": 9621,
+            "mean_pred_ratio": 0.941252959398506,
+            "mean_actual_ratio": 0.9742189517390153,
+            "median_pred_ratio": 0.9356137063419505,
+            "median_actual_ratio": 0.926829268292683
+          },
+          "longshot_7_plus": {
+            "available": true,
+            "n_rows": 24632,
+            "mean_pred_ratio": 1.6954637325785367,
+            "mean_actual_ratio": 1.8211629539463858,
+            "median_pred_ratio": 1.6935383618745508,
+            "median_actual_ratio": 1.6856755710414246
+          }
+        },
+        "leak_risk_flags": [
+          "的中/外れで drift 予測比が大きく乖離 (>0.15)"
+        ],
+        "leak_risk_level": "high"
+      }
+    }
+  },
+  "ev_patterns_results": {
+    "E0": {
+      "label": "raw + pre_race_odds_t6 (現行基準)",
+      "probability_source": "c0_raw",
+      "odds_source": "pre_race_odds_t6",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 34587,
+            "mean_eri": 0.3382942639562241,
+            "mean_ev": -0.6617057360437759,
+            "realized_roi": 0.7051551160840779,
+            "win_rate": 0.05869257235377454
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 3892,
+            "mean_eri": 0.8936704958753726,
+            "mean_ev": -0.10632950412462751,
+            "realized_roi": 0.7970195272353545,
+            "win_rate": 0.13386433710174717
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1283,
+            "mean_eri": 1.0479073780743626,
+            "mean_ev": 0.04790737807436256,
+            "realized_roi": 0.9091971940763834,
+            "win_rate": 0.13406079501169135
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 1423,
+            "mean_eri": 1.1712549909015109,
+            "mean_ev": 0.17125499090151078,
+            "realized_roi": 0.9799718903724526,
+            "win_rate": 0.13843991567111735
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 2582,
+            "mean_eri": 1.627228546002434,
+            "mean_ev": 0.6272285460024338,
+            "realized_roi": 0.752285050348567,
+            "win_rate": 0.10418280402788536
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 1,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 19283,
+              "mean_eri": 0.30713051281831766,
+              "mean_ev": -0.6928694871816824,
+              "realized_roi": 0.6848467562101332,
+              "win_rate": 0.06306072706529067
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 1615,
+              "mean_eri": 0.8946309348892199,
+              "mean_ev": -0.10536906511078008,
+              "realized_roi": 0.816780185758514,
+              "win_rate": 0.13808049535603714
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 497,
+              "mean_eri": 1.0484310593111332,
+              "mean_ev": 0.04843105931113327,
+              "realized_roi": 0.8199195171026157,
+              "win_rate": 0.1488933601609658
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 566,
+              "mean_eri": 1.1706246173387898,
+              "mean_ev": 0.17062461733878992,
+              "realized_roi": 0.9109540636042402,
+              "win_rate": 0.1607773851590106
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 1164,
+              "mean_eri": 1.6758779704700484,
+              "mean_ev": 0.6758779704700483,
+              "realized_roi": 0.7646048109965635,
+              "win_rate": 0.10824742268041238
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 1,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 15304,
+              "mean_eri": 0.3775605089374218,
+              "mean_ev": -0.6224394910625781,
+              "realized_roi": 0.7307435964453738,
+              "win_rate": 0.053188708834291686
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2277,
+              "mean_eri": 0.8929892885818443,
+              "mean_ev": -0.10701071141815564,
+              "realized_roi": 0.78300395256917,
+              "win_rate": 0.13087395696091347
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 786,
+              "mean_eri": 1.0475762462999667,
+              "mean_ev": 0.047576246299966825,
+              "realized_roi": 0.9656488549618321,
+              "win_rate": 0.12468193384223919
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 857,
+              "mean_eri": 1.1716713169651047,
+              "mean_ev": 0.17167131696510476,
+              "realized_roi": 1.0255542590431739,
+              "win_rate": 0.12368728121353559
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 1418,
+              "mean_eri": 1.5872934754239407,
+              "mean_ev": 0.5872934754239407,
+              "realized_roi": 0.7421720733427363,
+              "win_rate": 0.1008462623413258
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 1,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 37643,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 37643,
+              "total_bet": 11237500,
+              "total_return": 9105230,
+              "total_profit": -2132270,
+              "recovery_rate_pct": 81.02540600667409,
+              "roi": 0.8102540600667408,
+              "hit_rate": 0.1267433520176394
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 33407,
+            "n_excluded": 4236,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 33407,
+              "total_bet": 10022100,
+              "total_return": 8133630,
+              "total_profit": -1888470,
+              "recovery_rate_pct": 81.15694315562607,
+              "roi": 0.8115694315562607,
+              "hit_rate": 0.13128984943275362
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 4236,
+              "total_bet": 1215400,
+              "total_return": 971600,
+              "total_profit": -243800,
+              "recovery_rate_pct": 79.94076024354122,
+              "roi": 0.7994076024354122,
+              "hit_rate": 0.0908876298394712
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 16963,
+            "n_excluded": 16444,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 16963,
+              "total_bet": 5088900,
+              "total_return": 4077030,
+              "total_profit": -1011870,
+              "recovery_rate_pct": 80.1161351176089,
+              "roi": 0.8011613511760891,
+              "hit_rate": 0.06573129752991806
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 16444,
+              "total_bet": 4933200,
+              "total_return": 4056600,
+              "total_profit": -876600,
+              "recovery_rate_pct": 82.23060082704939,
+              "roi": 0.8223060082704938,
+              "hit_rate": 0.19891753831184628
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 13751,
+            "n_excluded": 3212,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 13751,
+              "total_bet": 4125300,
+              "total_return": 3347700,
+              "total_profit": -777600,
+              "recovery_rate_pct": 81.15046178459748,
+              "roi": 0.8115046178459748,
+              "hit_rate": 0.06864955275979928
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3212,
+              "total_bet": 963600,
+              "total_return": 729330,
+              "total_profit": -234270,
+              "recovery_rate_pct": 75.68804483188045,
+              "roi": 0.7568804483188045,
+              "hit_rate": 0.05323785803237858
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5058,
+              "total_bet": 1517400,
+              "total_return": 1286040,
+              "total_profit": -231360,
+              "recovery_rate_pct": 84.75286674574932,
+              "roi": 0.8475286674574931,
+              "hit_rate": 0.06662712534598655
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8693,
+              "total_bet": 2607900,
+              "total_return": 2061660,
+              "total_profit": -546240,
+              "recovery_rate_pct": 79.05441159553664,
+              "roi": 0.7905441159553663,
+              "hit_rate": 0.06982629702059127
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5058,
+              "total_bet": 1517400,
+              "total_return": 1286040,
+              "total_profit": -231360,
+              "recovery_rate_pct": 84.75286674574932,
+              "roi": 0.8475286674574931,
+              "hit_rate": 0.06662712534598655
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8693,
+              "total_bet": 2607900,
+              "total_return": 2061660,
+              "total_profit": -546240,
+              "recovery_rate_pct": 79.05441159553664,
+              "roi": 0.7905441159553663,
+              "hit_rate": 0.06982629702059127
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 5058,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5058,
+              "total_bet": 2520400,
+              "total_return": 2123110,
+              "total_profit": -397290,
+              "recovery_rate_pct": 84.2370258689097,
+              "roi": 0.842370258689097,
+              "hit_rate": 0.06662712534598655
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 19814,
+                "total_bet": 5919400,
+                "total_return": 4801630,
+                "total_profit": -1117770,
+                "recovery_rate_pct": 81.11683616582762,
+                "roi": 0.8111683616582762,
+                "hit_rate": 0.12627435146865854
+              },
+              "n_remaining": 19814
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17636,
+                "total_bet": 5290800,
+                "total_return": 4292010,
+                "total_profit": -998790,
+                "recovery_rate_pct": 81.1221365388977,
+                "roi": 0.811221365388977,
+                "hit_rate": 0.1310954865048764
+              },
+              "n_remaining": 17636
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 8950,
+                "total_bet": 2685000,
+                "total_return": 2136120,
+                "total_profit": -548880,
+                "recovery_rate_pct": 79.55754189944135,
+                "roi": 0.7955754189944134,
+                "hit_rate": 0.0623463687150838
+              },
+              "n_remaining": 8950
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7373,
+                "total_bet": 2211900,
+                "total_return": 1730400,
+                "total_profit": -481500,
+                "recovery_rate_pct": 78.23138478231385,
+                "roi": 0.7823138478231385,
+                "hit_rate": 0.06361047063610471
+              },
+              "n_remaining": 7373
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3006,
+                "total_bet": 901800,
+                "total_return": 752070,
+                "total_profit": -149730,
+                "recovery_rate_pct": 83.39654025282768,
+                "roi": 0.8339654025282768,
+                "hit_rate": 0.062208915502328675
+              },
+              "n_remaining": 3006
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3006,
+                "total_bet": 901800,
+                "total_return": 752070,
+                "total_profit": -149730,
+                "recovery_rate_pct": 83.39654025282768,
+                "roi": 0.8339654025282768,
+                "hit_rate": 0.062208915502328675
+              },
+              "n_remaining": 3006
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3006,
+                "total_bet": 1463500,
+                "total_return": 1273270,
+                "total_profit": -190230,
+                "recovery_rate_pct": 87.00170823368637,
+                "roi": 0.8700170823368637,
+                "hit_rate": 0.062208915502328675
+              },
+              "n_remaining": 3006
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17829,
+                "total_bet": 5318100,
+                "total_return": 4303600,
+                "total_profit": -1014500,
+                "recovery_rate_pct": 80.92363814144149,
+                "roi": 0.8092363814144149,
+                "hit_rate": 0.12726456896068203
+              },
+              "n_remaining": 17829
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 15771,
+                "total_bet": 4731300,
+                "total_return": 3841620,
+                "total_profit": -889680,
+                "recovery_rate_pct": 81.19586582968739,
+                "roi": 0.811958658296874,
+                "hit_rate": 0.13150719675353498
+              },
+              "n_remaining": 15771
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 8013,
+                "total_bet": 2403900,
+                "total_return": 1940910,
+                "total_profit": -462990,
+                "recovery_rate_pct": 80.74004742293772,
+                "roi": 0.8074004742293772,
+                "hit_rate": 0.06951204293023837
+              },
+              "n_remaining": 8013
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 6378,
+                "total_bet": 1913400,
+                "total_return": 1617300,
+                "total_profit": -296100,
+                "recovery_rate_pct": 84.52492944496709,
+                "roi": 0.8452492944496708,
+                "hit_rate": 0.07447475697710881
+              },
+              "n_remaining": 6378
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2052,
+                "total_bet": 615600,
+                "total_return": 533970,
+                "total_profit": -81630,
+                "recovery_rate_pct": 86.73976608187135,
+                "roi": 0.8673976608187135,
+                "hit_rate": 0.07309941520467836
+              },
+              "n_remaining": 2052
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2052,
+                "total_bet": 615600,
+                "total_return": 533970,
+                "total_profit": -81630,
+                "recovery_rate_pct": 86.73976608187135,
+                "roi": 0.8673976608187135,
+                "hit_rate": 0.07309941520467836
+              },
+              "n_remaining": 2052
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2052,
+                "total_bet": 1056900,
+                "total_return": 849840,
+                "total_profit": -207060,
+                "recovery_rate_pct": 80.40874254896396,
+                "roi": 0.8040874254896395,
+                "hit_rate": 0.07309941520467836
+              },
+              "n_remaining": 2052
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 5058,
+          "total_bet": 2520400,
+          "total_return": 2123110,
+          "total_profit": -397290,
+          "recovery_rate_pct": 84.2370258689097,
+          "roi": 0.842370258689097,
+          "hit_rate": 0.06662712534598655
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 37643,
+            "n_excluded": 0,
+            "remaining_roi": 0.8102540600667408,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 33407,
+            "n_excluded": 4236,
+            "remaining_roi": 0.8115694315562607,
+            "excluded_roi": 0.7994076024354122
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 16963,
+            "n_excluded": 16444,
+            "remaining_roi": 0.8011613511760891,
+            "excluded_roi": 0.8223060082704938
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 13751,
+            "n_excluded": 3212,
+            "remaining_roi": 0.8115046178459748,
+            "excluded_roi": 0.7568804483188045
+          },
+          "after_gate": {
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_roi": 0.8475286674574931,
+            "excluded_roi": 0.7905441159553663
+          },
+          "selector_adopted": {
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_roi": 0.8475286674574931,
+            "excluded_roi": 0.7905441159553663
+          },
+          "purchased": {
+            "n_remaining": 5058,
+            "n_excluded": 0,
+            "remaining_roi": 0.842370258689097,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7568804483188045,
+          "remaining_roi": 0.8115046178459748,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.7905441159553663,
+          "pass_roi": 0.8475286674574931,
+          "excluded_beats_pass": false
+        },
+        "purchased_roi": 0.842370258689097,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.8102540600667408,
+          "purchased_roi": 0.842370258689097,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    },
+    "E1": {
+      "label": "raw + expected_settlement_odds_v1",
+      "probability_source": "c0_raw",
+      "odds_source": "expected_settlement_odds_v1",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 31239,
+            "mean_eri": 0.3899612815836182,
+            "mean_ev": -0.6100387184163818,
+            "realized_roi": 0.7173949230129005,
+            "win_rate": 0.07039277825794679
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4380,
+            "mean_eri": 0.8932459139787313,
+            "mean_ev": -0.10675408602126855,
+            "realized_roi": 0.736324200913242,
+            "win_rate": 0.09063926940639269
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1705,
+            "mean_eri": 1.047879018411778,
+            "mean_ev": 0.047879018411778246,
+            "realized_roi": 0.8378299120234605,
+            "win_rate": 0.09442815249266862
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 1803,
+            "mean_eri": 1.1716787202876966,
+            "mean_ev": 0.17167872028769632,
+            "realized_roi": 0.7476982806433722,
+            "win_rate": 0.08208541320022185
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 4640,
+            "mean_eri": 1.780951763115666,
+            "mean_ev": 0.7809517631156658,
+            "realized_roi": 0.7720258620689655,
+            "win_rate": 0.061206896551724135
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 1,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 17826,
+              "mean_eri": 0.35414559362765,
+              "mean_ev": -0.64585440637235,
+              "realized_roi": 0.6756311006395154,
+              "win_rate": 0.07275889150678784
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 1847,
+              "mean_eri": 0.8924998321614457,
+              "mean_ev": -0.10750016783855434,
+              "realized_roi": 0.8408229561451002,
+              "win_rate": 0.0936654033567948
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 693,
+              "mean_eri": 1.04798348717564,
+              "mean_ev": 0.04798348717563991,
+              "realized_roi": 1.0353535353535352,
+              "win_rate": 0.11688311688311688
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 737,
+              "mean_eri": 1.1715876082367551,
+              "mean_ev": 0.17158760823675526,
+              "realized_roi": 0.7400271370420625,
+              "win_rate": 0.08412483039348712
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2022,
+              "mean_eri": 1.8494951165628997,
+              "mean_ev": 0.8494951165628996,
+              "realized_roi": 0.7311572700296736,
+              "win_rate": 0.057863501483679525
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 13413,
+              "mean_eri": 0.4375606593144083,
+              "mean_ev": -0.5624393406855916,
+              "realized_roi": 0.7728994259300679,
+              "win_rate": 0.06724819205248639
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2533,
+              "mean_eri": 0.893789938106851,
+              "mean_ev": -0.10621006189314898,
+              "realized_roi": 0.6601263324121595,
+              "win_rate": 0.08843268851164626
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 1012,
+              "mean_eri": 1.0478074800191337,
+              "mean_ev": 0.04780748001913384,
+              "realized_roi": 0.7025691699604744,
+              "win_rate": 0.07905138339920949
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1066,
+              "mean_eri": 1.1717417123904579,
+              "mean_ev": 0.17174171239045766,
+              "realized_roi": 0.7530018761726078,
+              "win_rate": 0.08067542213883677
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2618,
+              "mean_eri": 1.728012626114021,
+              "mean_ev": 0.7280126261140207,
+              "realized_roi": 0.8035905271199388,
+              "win_rate": 0.06378915202444614
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 1,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 36898,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 36898,
+              "total_bet": 11011200,
+              "total_return": 8801110,
+              "total_profit": -2210090,
+              "recovery_rate_pct": 79.92870895088637,
+              "roi": 0.7992870895088637,
+              "hit_rate": 0.11824489132202287
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 33003,
+            "n_excluded": 3895,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 33003,
+              "total_bet": 9900900,
+              "total_return": 8007150,
+              "total_profit": -1893750,
+              "recovery_rate_pct": 80.8729509438536,
+              "roi": 0.8087295094385359,
+              "hit_rate": 0.1219889100990819
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3895,
+              "total_bet": 1110300,
+              "total_return": 793960,
+              "total_profit": -316340,
+              "recovery_rate_pct": 71.50860127893363,
+              "roi": 0.7150860127893363,
+              "hit_rate": 0.0865211810012837
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 18833,
+            "n_excluded": 14170,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 18833,
+              "total_bet": 5649900,
+              "total_return": 4474920,
+              "total_profit": -1174980,
+              "recovery_rate_pct": 79.20352572611905,
+              "roi": 0.7920352572611905,
+              "hit_rate": 0.06334625391599852
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 14170,
+              "total_bet": 4251000,
+              "total_return": 3532230,
+              "total_profit": -718770,
+              "recovery_rate_pct": 83.09174311926606,
+              "roi": 0.8309174311926606,
+              "hit_rate": 0.19992942836979535
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 15358,
+            "n_excluded": 3475,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 15358,
+              "total_bet": 4607400,
+              "total_return": 3661830,
+              "total_profit": -945570,
+              "recovery_rate_pct": 79.47714546164866,
+              "roi": 0.7947714546164866,
+              "hit_rate": 0.06491730694100795
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3475,
+              "total_bet": 1042500,
+              "total_return": 813090,
+              "total_profit": -229410,
+              "recovery_rate_pct": 77.99424460431655,
+              "roi": 0.7799424460431654,
+              "hit_rate": 0.056402877697841726
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 6236,
+            "n_excluded": 9122,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6236,
+              "total_bet": 1870800,
+              "total_return": 1531170,
+              "total_profit": -339630,
+              "recovery_rate_pct": 81.84573444515715,
+              "roi": 0.8184573444515715,
+              "hit_rate": 0.06654906991661322
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9122,
+              "total_bet": 2736600,
+              "total_return": 2130660,
+              "total_profit": -605940,
+              "recovery_rate_pct": 77.85792589344442,
+              "roi": 0.7785792589344442,
+              "hit_rate": 0.06380179785134839
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 6236,
+            "n_excluded": 9122,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6236,
+              "total_bet": 1870800,
+              "total_return": 1531170,
+              "total_profit": -339630,
+              "recovery_rate_pct": 81.84573444515715,
+              "roi": 0.8184573444515715,
+              "hit_rate": 0.06654906991661322
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9122,
+              "total_bet": 2736600,
+              "total_return": 2130660,
+              "total_profit": -605940,
+              "recovery_rate_pct": 77.85792589344442,
+              "roi": 0.7785792589344442,
+              "hit_rate": 0.06380179785134839
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 6236,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6236,
+              "total_bet": 2942500,
+              "total_return": 2348750,
+              "total_profit": -593750,
+              "recovery_rate_pct": 79.82158028887001,
+              "roi": 0.7982158028887001,
+              "hit_rate": 0.06654906991661322
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 19036,
+                "total_bet": 5678200,
+                "total_return": 4558330,
+                "total_profit": -1119870,
+                "recovery_rate_pct": 80.2777288577366,
+                "roi": 0.8027772885773661,
+                "hit_rate": 0.11961546543391469
+              },
+              "n_remaining": 19036
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17089,
+                "total_bet": 5126700,
+                "total_return": 4165650,
+                "total_profit": -961050,
+                "recovery_rate_pct": 81.25402305576687,
+                "roi": 0.8125402305576687,
+                "hit_rate": 0.12370530750775352
+              },
+              "n_remaining": 17089
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 9597,
+                "total_bet": 2879100,
+                "total_return": 2261670,
+                "total_profit": -617430,
+                "recovery_rate_pct": 78.55475669480046,
+                "roi": 0.7855475669480045,
+                "hit_rate": 0.060539752005835154
+              },
+              "n_remaining": 9597
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7952,
+                "total_bet": 2385600,
+                "total_return": 1900200,
+                "total_profit": -485400,
+                "recovery_rate_pct": 79.65291750503019,
+                "roi": 0.7965291750503019,
+                "hit_rate": 0.061996981891348085
+              },
+              "n_remaining": 7952
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3430,
+                "total_bet": 1029000,
+                "total_return": 795270,
+                "total_profit": -233730,
+                "recovery_rate_pct": 77.28571428571429,
+                "roi": 0.7728571428571429,
+                "hit_rate": 0.06093294460641399
+              },
+              "n_remaining": 3430
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3430,
+                "total_bet": 1029000,
+                "total_return": 795270,
+                "total_profit": -233730,
+                "recovery_rate_pct": 77.28571428571429,
+                "roi": 0.7728571428571429,
+                "hit_rate": 0.06093294460641399
+              },
+              "n_remaining": 3430
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3430,
+                "total_bet": 1619100,
+                "total_return": 1215130,
+                "total_profit": -403970,
+                "recovery_rate_pct": 75.04971897968007,
+                "roi": 0.7504971897968007,
+                "hit_rate": 0.06093294460641399
+              },
+              "n_remaining": 3430
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17862,
+                "total_bet": 5333000,
+                "total_return": 4242780,
+                "total_profit": -1090220,
+                "recovery_rate_pct": 79.55709731858242,
+                "roi": 0.7955709731858241,
+                "hit_rate": 0.11678423468816482
+              },
+              "n_remaining": 17862
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 15914,
+                "total_bet": 4774200,
+                "total_return": 3841500,
+                "total_profit": -932700,
+                "recovery_rate_pct": 80.46374261656403,
+                "roi": 0.8046374261656403,
+                "hit_rate": 0.12014578358677894
+              },
+              "n_remaining": 15914
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 9236,
+                "total_bet": 2770800,
+                "total_return": 2213250,
+                "total_profit": -557550,
+                "recovery_rate_pct": 79.87765266349068,
+                "roi": 0.7987765266349068,
+                "hit_rate": 0.06626245127760935
+              },
+              "n_remaining": 9236
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7406,
+                "total_bet": 2221800,
+                "total_return": 1761630,
+                "total_profit": -460170,
+                "recovery_rate_pct": 79.28841479881179,
+                "roi": 0.7928841479881178,
+                "hit_rate": 0.06805293005671077
+              },
+              "n_remaining": 7406
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2806,
+                "total_bet": 841800,
+                "total_return": 735900,
+                "total_profit": -105900,
+                "recovery_rate_pct": 87.41981468282253,
+                "roi": 0.8741981468282253,
+                "hit_rate": 0.07341411261582323
+              },
+              "n_remaining": 2806
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2806,
+                "total_bet": 841800,
+                "total_return": 735900,
+                "total_profit": -105900,
+                "recovery_rate_pct": 87.41981468282253,
+                "roi": 0.8741981468282253,
+                "hit_rate": 0.07341411261582323
+              },
+              "n_remaining": 2806
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2806,
+                "total_bet": 1323400,
+                "total_return": 1133620,
+                "total_profit": -189780,
+                "recovery_rate_pct": 85.65966450052895,
+                "roi": 0.8565966450052894,
+                "hit_rate": 0.07341411261582323
+              },
+              "n_remaining": 2806
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 6236,
+          "total_bet": 2942500,
+          "total_return": 2348750,
+          "total_profit": -593750,
+          "recovery_rate_pct": 79.82158028887001,
+          "roi": 0.7982158028887001,
+          "hit_rate": 0.06654906991661322
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 36898,
+            "n_excluded": 0,
+            "remaining_roi": 0.7992870895088637,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 33003,
+            "n_excluded": 3895,
+            "remaining_roi": 0.8087295094385359,
+            "excluded_roi": 0.7150860127893363
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 18833,
+            "n_excluded": 14170,
+            "remaining_roi": 0.7920352572611905,
+            "excluded_roi": 0.8309174311926606
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 15358,
+            "n_excluded": 3475,
+            "remaining_roi": 0.7947714546164866,
+            "excluded_roi": 0.7799424460431654
+          },
+          "after_gate": {
+            "n_remaining": 6236,
+            "n_excluded": 9122,
+            "remaining_roi": 0.8184573444515715,
+            "excluded_roi": 0.7785792589344442
+          },
+          "selector_adopted": {
+            "n_remaining": 6236,
+            "n_excluded": 9122,
+            "remaining_roi": 0.8184573444515715,
+            "excluded_roi": 0.7785792589344442
+          },
+          "purchased": {
+            "n_remaining": 6236,
+            "n_excluded": 0,
+            "remaining_roi": 0.7982158028887001,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7799424460431654,
+          "remaining_roi": 0.7947714546164866,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.7785792589344442,
+          "pass_roi": 0.8184573444515715,
+          "excluded_beats_pass": false
+        },
+        "purchased_roi": 0.7982158028887001,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.7992870895088637,
+          "purchased_roi": 0.7982158028887001,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    },
+    "E2": {
+      "label": "raw + expected_settlement_odds_v2 (+ odds_band)",
+      "probability_source": "c0_raw",
+      "odds_source": "expected_settlement_odds_v2",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 31106,
+            "mean_eri": 0.3900196436892112,
+            "mean_ev": -0.6099803563107888,
+            "realized_roi": 0.7265382884330998,
+            "win_rate": 0.06471420304764354
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4670,
+            "mean_eri": 0.8934173359124133,
+            "mean_ev": -0.10658266408758643,
+            "realized_roi": 0.7338115631691648,
+            "win_rate": 0.11477516059957174
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1676,
+            "mean_eri": 1.0485020771700906,
+            "mean_ev": 0.048502077170090654,
+            "realized_roi": 0.758890214797136,
+            "win_rate": 0.10620525059665871
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 1860,
+            "mean_eri": 1.168993487822908,
+            "mean_ev": 0.1689934878229081,
+            "realized_roi": 0.6584946236559139,
+            "win_rate": 0.09301075268817205
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 4455,
+            "mean_eri": 1.7884873973670714,
+            "mean_ev": 0.7884873973670713,
+            "realized_roi": 0.7791919191919192,
+            "win_rate": 0.06487093153759821
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 1,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 17706,
+              "mean_eri": 0.3529101223688026,
+              "mean_ev": -0.6470898776311974,
+              "realized_roi": 0.6842313340110697,
+              "win_rate": 0.06794307014571331
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 1979,
+              "mean_eri": 0.8923743258751796,
+              "mean_ev": -0.10762567412482034,
+              "realized_roi": 0.8438605356240525,
+              "win_rate": 0.12076806467913087
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 695,
+              "mean_eri": 1.0476914599611111,
+              "mean_ev": 0.04769145996111116,
+              "realized_roi": 0.8,
+              "win_rate": 0.11510791366906475
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 772,
+              "mean_eri": 1.1704843195787358,
+              "mean_ev": 0.1704843195787359,
+              "realized_roi": 0.7173575129533679,
+              "win_rate": 0.11010362694300518
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 1973,
+              "mean_eri": 1.8515744719652005,
+              "mean_ev": 0.8515744719652008,
+              "realized_roi": 0.7315255955397871,
+              "win_rate": 0.06234161175874303
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 13400,
+              "mean_eri": 0.4390540604428795,
+              "mean_ev": -0.5609459395571206,
+              "realized_roi": 0.7824402985074627,
+              "win_rate": 0.06044776119402985
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2691,
+              "mean_eri": 0.894184380454846,
+              "mean_ev": -0.10581561954515391,
+              "realized_roi": 0.6528799702712746,
+              "win_rate": 0.11036789297658862
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 981,
+              "mean_eri": 1.049076367649439,
+              "mean_ev": 0.049076367649439026,
+              "realized_roi": 0.7297655453618757,
+              "win_rate": 0.0998980632008155
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1088,
+              "mean_eri": 1.1679356549961626,
+              "mean_ev": 0.16793565499616261,
+              "realized_roi": 0.6167279411764706,
+              "win_rate": 0.08088235294117647
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2482,
+              "mean_eri": 1.7383380024508306,
+              "mean_ev": 0.7383380024508308,
+              "realized_roi": 0.8170829975825947,
+              "win_rate": 0.06688154713940371
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 36199,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 36199,
+              "total_bet": 10806900,
+              "total_return": 8712240,
+              "total_profit": -2094660,
+              "recovery_rate_pct": 80.61738333842268,
+              "roi": 0.8061738333842268,
+              "hit_rate": 0.12660570733998178
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 32124,
+            "n_excluded": 4075,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 32124,
+              "total_bet": 9637200,
+              "total_return": 7791000,
+              "total_profit": -1846200,
+              "recovery_rate_pct": 80.8429834391732,
+              "roi": 0.808429834391732,
+              "hit_rate": 0.1303698169592828
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 4075,
+              "total_bet": 1169700,
+              "total_return": 921240,
+              "total_profit": -248460,
+              "recovery_rate_pct": 78.75865606565786,
+              "roi": 0.7875865606565786,
+              "hit_rate": 0.09693251533742331
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 16330,
+            "n_excluded": 15794,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 16330,
+              "total_bet": 4899000,
+              "total_return": 3850080,
+              "total_profit": -1048920,
+              "recovery_rate_pct": 78.58909981628905,
+              "roi": 0.7858909981628904,
+              "hit_rate": 0.06307409675443969
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 15794,
+              "total_bet": 4738200,
+              "total_return": 3940920,
+              "total_profit": -797280,
+              "recovery_rate_pct": 83.17335697100164,
+              "roi": 0.8317335697100164,
+              "hit_rate": 0.1999493478536153
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 13278,
+            "n_excluded": 3052,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 13278,
+              "total_bet": 3983400,
+              "total_return": 3156690,
+              "total_profit": -826710,
+              "recovery_rate_pct": 79.24612140382588,
+              "roi": 0.7924612140382588,
+              "hit_rate": 0.06559722849826781
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3052,
+              "total_bet": 915600,
+              "total_return": 693390,
+              "total_profit": -222210,
+              "recovery_rate_pct": 75.73066841415465,
+              "roi": 0.7573066841415466,
+              "hit_rate": 0.05209698558322411
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 4959,
+            "n_excluded": 8319,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4959,
+              "total_bet": 1487700,
+              "total_return": 1164630,
+              "total_profit": -323070,
+              "recovery_rate_pct": 78.28392821133293,
+              "roi": 0.7828392821133293,
+              "hit_rate": 0.06110102843315184
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8319,
+              "total_bet": 2495700,
+              "total_return": 1992060,
+              "total_profit": -503640,
+              "recovery_rate_pct": 79.8196898665705,
+              "roi": 0.798196898665705,
+              "hit_rate": 0.06827743719197019
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 4959,
+            "n_excluded": 8319,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4959,
+              "total_bet": 1487700,
+              "total_return": 1164630,
+              "total_profit": -323070,
+              "recovery_rate_pct": 78.28392821133293,
+              "roi": 0.7828392821133293,
+              "hit_rate": 0.06110102843315184
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8319,
+              "total_bet": 2495700,
+              "total_return": 1992060,
+              "total_profit": -503640,
+              "recovery_rate_pct": 79.8196898665705,
+              "roi": 0.798196898665705,
+              "hit_rate": 0.06827743719197019
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 4959,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4959,
+              "total_bet": 2469700,
+              "total_return": 1897970,
+              "total_profit": -571730,
+              "recovery_rate_pct": 76.85022472365065,
+              "roi": 0.7685022472365065,
+              "hit_rate": 0.06110102843315184
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 18774,
+                "total_bet": 5599400,
+                "total_return": 4502590,
+                "total_profit": -1096810,
+                "recovery_rate_pct": 80.4120084294746,
+                "roi": 0.8041200842947459,
+                "hit_rate": 0.127889634601044
+              },
+              "n_remaining": 18774
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 16716,
+                "total_bet": 5014800,
+                "total_return": 4064670,
+                "total_profit": -950130,
+                "recovery_rate_pct": 81.05348169418521,
+                "roi": 0.8105348169418521,
+                "hit_rate": 0.1323283082077052
+              },
+              "n_remaining": 16716
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 8409,
+                "total_bet": 2522700,
+                "total_return": 1957500,
+                "total_profit": -565200,
+                "recovery_rate_pct": 77.59543346414556,
+                "roi": 0.7759543346414556,
+                "hit_rate": 0.059816862885004166
+              },
+              "n_remaining": 8409
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 6896,
+                "total_bet": 2068800,
+                "total_return": 1537260,
+                "total_profit": -531540,
+                "recovery_rate_pct": 74.30684454756381,
+                "roi": 0.7430684454756381,
+                "hit_rate": 0.05988979118329466
+              },
+              "n_remaining": 6896
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2755,
+                "total_bet": 826500,
+                "total_return": 594300,
+                "total_profit": -232200,
+                "recovery_rate_pct": 71.90562613430127,
+                "roi": 0.7190562613430127,
+                "hit_rate": 0.054809437386569876
+              },
+              "n_remaining": 2755
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2755,
+                "total_bet": 826500,
+                "total_return": 594300,
+                "total_profit": -232200,
+                "recovery_rate_pct": 71.90562613430127,
+                "roi": 0.7190562613430127,
+                "hit_rate": 0.054809437386569876
+              },
+              "n_remaining": 2755
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2755,
+                "total_bet": 1361500,
+                "total_return": 979590,
+                "total_profit": -381910,
+                "recovery_rate_pct": 71.9493206022769,
+                "roi": 0.719493206022769,
+                "hit_rate": 0.054809437386569876
+              },
+              "n_remaining": 2755
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17425,
+                "total_bet": 5207500,
+                "total_return": 4209650,
+                "total_profit": -997850,
+                "recovery_rate_pct": 80.83821411425828,
+                "roi": 0.8083821411425828,
+                "hit_rate": 0.12522238163558105
+              },
+              "n_remaining": 17425
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 15408,
+                "total_bet": 4622400,
+                "total_return": 3726330,
+                "total_profit": -896070,
+                "recovery_rate_pct": 80.61461578400831,
+                "roi": 0.806146157840083,
+                "hit_rate": 0.12824506749740394
+              },
+              "n_remaining": 15408
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7921,
+                "total_bet": 2376300,
+                "total_return": 1892580,
+                "total_profit": -483720,
+                "recovery_rate_pct": 79.64398434541093,
+                "roi": 0.7964398434541093,
+                "hit_rate": 0.06653200353490721
+              },
+              "n_remaining": 7921
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 6382,
+                "total_bet": 1914600,
+                "total_return": 1619430,
+                "total_profit": -295170,
+                "recovery_rate_pct": 84.5832027577562,
+                "roi": 0.8458320275775619,
+                "hit_rate": 0.07176433719837041
+              },
+              "n_remaining": 6382
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2204,
+                "total_bet": 661200,
+                "total_return": 570330,
+                "total_profit": -90870,
+                "recovery_rate_pct": 86.2568058076225,
+                "roi": 0.862568058076225,
+                "hit_rate": 0.06896551724137931
+              },
+              "n_remaining": 2204
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2204,
+                "total_bet": 661200,
+                "total_return": 570330,
+                "total_profit": -90870,
+                "recovery_rate_pct": 86.2568058076225,
+                "roi": 0.862568058076225,
+                "hit_rate": 0.06896551724137931
+              },
+              "n_remaining": 2204
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2204,
+                "total_bet": 1108200,
+                "total_return": 918380,
+                "total_profit": -189820,
+                "recovery_rate_pct": 82.87132286590868,
+                "roi": 0.8287132286590868,
+                "hit_rate": 0.06896551724137931
+              },
+              "n_remaining": 2204
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 4959,
+          "total_bet": 2469700,
+          "total_return": 1897970,
+          "total_profit": -571730,
+          "recovery_rate_pct": 76.85022472365065,
+          "roi": 0.7685022472365065,
+          "hit_rate": 0.06110102843315184
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 36199,
+            "n_excluded": 0,
+            "remaining_roi": 0.8061738333842268,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 32124,
+            "n_excluded": 4075,
+            "remaining_roi": 0.808429834391732,
+            "excluded_roi": 0.7875865606565786
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 16330,
+            "n_excluded": 15794,
+            "remaining_roi": 0.7858909981628904,
+            "excluded_roi": 0.8317335697100164
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 13278,
+            "n_excluded": 3052,
+            "remaining_roi": 0.7924612140382588,
+            "excluded_roi": 0.7573066841415466
+          },
+          "after_gate": {
+            "n_remaining": 4959,
+            "n_excluded": 8319,
+            "remaining_roi": 0.7828392821133293,
+            "excluded_roi": 0.798196898665705
+          },
+          "selector_adopted": {
+            "n_remaining": 4959,
+            "n_excluded": 8319,
+            "remaining_roi": 0.7828392821133293,
+            "excluded_roi": 0.798196898665705
+          },
+          "purchased": {
+            "n_remaining": 4959,
+            "n_excluded": 0,
+            "remaining_roi": 0.7685022472365065,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7573066841415466,
+          "remaining_roi": 0.7924612140382588,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.798196898665705,
+          "pass_roi": 0.7828392821133293,
+          "excluded_beats_pass": true
+        },
+        "purchased_roi": 0.7685022472365065,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.8061738333842268,
+          "purchased_roi": 0.7685022472365065,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    },
+    "E3": {
+      "label": "raw + expected_settlement_odds_v3 (+ odds/popularity band)",
+      "probability_source": "c0_raw",
+      "odds_source": "expected_settlement_odds_v3",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 31104,
+            "mean_eri": 0.39003079223212583,
+            "mean_ev": -0.6099692077678741,
+            "realized_roi": 0.7248360339506172,
+            "win_rate": 0.06471836419753087
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4672,
+            "mean_eri": 0.8938099199504413,
+            "mean_ev": -0.10619008004955856,
+            "realized_roi": 0.7542594178082191,
+            "win_rate": 0.11643835616438356
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1635,
+            "mean_eri": 1.0488211324002972,
+            "mean_ev": 0.04882113240029718,
+            "realized_roi": 0.7025076452599388,
+            "win_rate": 0.10091743119266056
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 1890,
+            "mean_eri": 1.1681640604276264,
+            "mean_ev": 0.16816406042762638,
+            "realized_roi": 0.6503703703703704,
+            "win_rate": 0.09259259259259259
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 4466,
+            "mean_eri": 1.7879359076410173,
+            "mean_ev": 0.7879359076410173,
+            "realized_roi": 0.7943573667711599,
+            "win_rate": 0.06538289296909987
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 2,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 17706,
+              "mean_eri": 0.3528415486141541,
+              "mean_ev": -0.6471584513858458,
+              "realized_roi": 0.6827967920478933,
+              "win_rate": 0.06799954817575964
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 1983,
+              "mean_eri": 0.8925404534516185,
+              "mean_ev": -0.10745954654838155,
+              "realized_roi": 0.867927382753404,
+              "win_rate": 0.12254160363086233
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 676,
+              "mean_eri": 1.0479876354729254,
+              "mean_ev": 0.04798763547292548,
+              "realized_roi": 0.7236686390532544,
+              "win_rate": 0.10502958579881656
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 788,
+              "mean_eri": 1.1704653451441278,
+              "mean_ev": 0.17046534514412795,
+              "realized_roi": 0.7526649746192894,
+              "win_rate": 0.11040609137055837
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 1972,
+              "mean_eri": 1.851484758217281,
+              "mean_ev": 0.8514847582172811,
+              "realized_roi": 0.7328093306288033,
+              "win_rate": 0.06338742393509128
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 13398,
+              "mean_eri": 0.4391778848951954,
+              "mean_ev": -0.5608221151048046,
+              "realized_roi": 0.7803925959098373,
+              "win_rate": 0.06038214658904314
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2689,
+              "mean_eri": 0.8947460865801052,
+              "mean_ev": -0.10525391341989472,
+              "realized_roi": 0.6704351059873559,
+              "win_rate": 0.1119375232428412
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 959,
+              "mean_eri": 1.0494086651666197,
+              "mean_ev": 0.04940866516661967,
+              "realized_roi": 0.6875912408759124,
+              "win_rate": 0.09801876955161627
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1102,
+              "mean_eri": 1.1665184956757177,
+              "mean_ev": 0.16651849567571786,
+              "realized_roi": 0.5772232304900181,
+              "win_rate": 0.07985480943738657
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2494,
+              "mean_eri": 1.7376879792783901,
+              "mean_ev": 0.7376879792783901,
+              "realized_roi": 0.8430232558139535,
+              "win_rate": 0.0669607056936648
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 36271,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 36271,
+              "total_bet": 10824100,
+              "total_return": 8767870,
+              "total_profit": -2056230,
+              "recovery_rate_pct": 81.00322428654576,
+              "roi": 0.8100322428654576,
+              "hit_rate": 0.12605111521601278
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 32153,
+            "n_excluded": 4118,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 32153,
+              "total_bet": 9645900,
+              "total_return": 7869930,
+              "total_profit": -1775970,
+              "recovery_rate_pct": 81.58834323391285,
+              "roi": 0.8158834323391285,
+              "hit_rate": 0.1299412185488135
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 4118,
+              "total_bet": 1178200,
+              "total_return": 897940,
+              "total_profit": -280260,
+              "recovery_rate_pct": 76.21286708538449,
+              "roi": 0.7621286708538448,
+              "hit_rate": 0.09567751335599806
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 16068,
+            "n_excluded": 16085,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 16068,
+              "total_bet": 4820400,
+              "total_return": 3878670,
+              "total_profit": -941730,
+              "recovery_rate_pct": 80.46365446850884,
+              "roi": 0.8046365446850884,
+              "hit_rate": 0.06260891212347523
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 16085,
+              "total_bet": 4825500,
+              "total_return": 3991260,
+              "total_profit": -834240,
+              "recovery_rate_pct": 82.71184333229718,
+              "roi": 0.8271184333229717,
+              "hit_rate": 0.1972023624494871
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 12983,
+            "n_excluded": 3085,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 12983,
+              "total_bet": 3894900,
+              "total_return": 3172680,
+              "total_profit": -722220,
+              "recovery_rate_pct": 81.45729030270353,
+              "roi": 0.8145729030270353,
+              "hit_rate": 0.06539320650080875
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3085,
+              "total_bet": 925500,
+              "total_return": 705990,
+              "total_profit": -219510,
+              "recovery_rate_pct": 76.28200972447326,
+              "roi": 0.7628200972447325,
+              "hit_rate": 0.05089141004862237
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 4979,
+            "n_excluded": 8004,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4979,
+              "total_bet": 1493700,
+              "total_return": 1240260,
+              "total_profit": -253440,
+              "recovery_rate_pct": 83.03273749748945,
+              "roi": 0.8303273749748945,
+              "hit_rate": 0.061257280578429406
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8004,
+              "total_bet": 2401200,
+              "total_return": 1932420,
+              "total_profit": -468780,
+              "recovery_rate_pct": 80.47726136931534,
+              "roi": 0.8047726136931534,
+              "hit_rate": 0.06796601699150424
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 4979,
+            "n_excluded": 8004,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4979,
+              "total_bet": 1493700,
+              "total_return": 1240260,
+              "total_profit": -253440,
+              "recovery_rate_pct": 83.03273749748945,
+              "roi": 0.8303273749748945,
+              "hit_rate": 0.061257280578429406
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 8004,
+              "total_bet": 2401200,
+              "total_return": 1932420,
+              "total_profit": -468780,
+              "recovery_rate_pct": 80.47726136931534,
+              "roi": 0.8047726136931534,
+              "hit_rate": 0.06796601699150424
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 4979,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 4979,
+              "total_bet": 2493500,
+              "total_return": 2055250,
+              "total_profit": -438250,
+              "recovery_rate_pct": 82.42430318828954,
+              "roi": 0.8242430318828955,
+              "hit_rate": 0.061257280578429406
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 18847,
+                "total_bet": 5628700,
+                "total_return": 4532300,
+                "total_profit": -1096400,
+                "recovery_rate_pct": 80.52125712864428,
+                "roi": 0.8052125712864427,
+                "hit_rate": 0.12675757414973204
+              },
+              "n_remaining": 18847
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 16790,
+                "total_bet": 5037000,
+                "total_return": 4113060,
+                "total_profit": -923940,
+                "recovery_rate_pct": 81.65693865396068,
+                "roi": 0.8165693865396069,
+                "hit_rate": 0.13132817153067303
+              },
+              "n_remaining": 16790
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 8325,
+                "total_bet": 2497500,
+                "total_return": 1995600,
+                "total_profit": -501900,
+                "recovery_rate_pct": 79.90390390390391,
+                "roi": 0.7990390390390391,
+                "hit_rate": 0.05945945945945946
+              },
+              "n_remaining": 8325
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 6826,
+                "total_bet": 2047800,
+                "total_return": 1624770,
+                "total_profit": -423030,
+                "recovery_rate_pct": 79.34222092001171,
+                "roi": 0.7934222092001172,
+                "hit_rate": 0.06211544096103135
+              },
+              "n_remaining": 6826
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2828,
+                "total_bet": 848400,
+                "total_return": 639420,
+                "total_profit": -208980,
+                "recovery_rate_pct": 75.36775106082037,
+                "roi": 0.7536775106082036,
+                "hit_rate": 0.05763790664780764
+              },
+              "n_remaining": 2828
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2828,
+                "total_bet": 848400,
+                "total_return": 639420,
+                "total_profit": -208980,
+                "recovery_rate_pct": 75.36775106082037,
+                "roi": 0.7536775106082036,
+                "hit_rate": 0.05763790664780764
+              },
+              "n_remaining": 2828
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2828,
+                "total_bet": 1416900,
+                "total_return": 1064710,
+                "total_profit": -352190,
+                "recovery_rate_pct": 75.14362340320417,
+                "roi": 0.7514362340320417,
+                "hit_rate": 0.05763790664780764
+              },
+              "n_remaining": 2828
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17424,
+                "total_bet": 5195400,
+                "total_return": 4235570,
+                "total_profit": -959830,
+                "recovery_rate_pct": 81.52538784309196,
+                "roi": 0.8152538784309197,
+                "hit_rate": 0.12528696051423324
+              },
+              "n_remaining": 17424
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 15363,
+                "total_bet": 4608900,
+                "total_return": 3756870,
+                "total_profit": -852030,
+                "recovery_rate_pct": 81.51337629369264,
+                "roi": 0.8151337629369264,
+                "hit_rate": 0.12842543774002474
+              },
+              "n_remaining": 15363
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7743,
+                "total_bet": 2322900,
+                "total_return": 1883070,
+                "total_profit": -439830,
+                "recovery_rate_pct": 81.0654784967067,
+                "roi": 0.810654784967067,
+                "hit_rate": 0.06599509234146972
+              },
+              "n_remaining": 7743
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 6157,
+                "total_bet": 1847100,
+                "total_return": 1547910,
+                "total_profit": -299190,
+                "recovery_rate_pct": 83.80217638460289,
+                "roi": 0.8380217638460289,
+                "hit_rate": 0.06902712359915543
+              },
+              "n_remaining": 6157
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2151,
+                "total_bet": 645300,
+                "total_return": 600840,
+                "total_profit": -44460,
+                "recovery_rate_pct": 93.11018131101814,
+                "roi": 0.9311018131101814,
+                "hit_rate": 0.06601580660158066
+              },
+              "n_remaining": 2151
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2151,
+                "total_bet": 645300,
+                "total_return": 600840,
+                "total_profit": -44460,
+                "recovery_rate_pct": 93.11018131101814,
+                "roi": 0.9311018131101814,
+                "hit_rate": 0.06601580660158066
+              },
+              "n_remaining": 2151
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2151,
+                "total_bet": 1076600,
+                "total_return": 990540,
+                "total_profit": -86060,
+                "recovery_rate_pct": 92.00631618056846,
+                "roi": 0.9200631618056846,
+                "hit_rate": 0.06601580660158066
+              },
+              "n_remaining": 2151
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 4979,
+          "total_bet": 2493500,
+          "total_return": 2055250,
+          "total_profit": -438250,
+          "recovery_rate_pct": 82.42430318828954,
+          "roi": 0.8242430318828955,
+          "hit_rate": 0.061257280578429406
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 36271,
+            "n_excluded": 0,
+            "remaining_roi": 0.8100322428654576,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 32153,
+            "n_excluded": 4118,
+            "remaining_roi": 0.8158834323391285,
+            "excluded_roi": 0.7621286708538448
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 16068,
+            "n_excluded": 16085,
+            "remaining_roi": 0.8046365446850884,
+            "excluded_roi": 0.8271184333229717
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 12983,
+            "n_excluded": 3085,
+            "remaining_roi": 0.8145729030270353,
+            "excluded_roi": 0.7628200972447325
+          },
+          "after_gate": {
+            "n_remaining": 4979,
+            "n_excluded": 8004,
+            "remaining_roi": 0.8303273749748945,
+            "excluded_roi": 0.8047726136931534
+          },
+          "selector_adopted": {
+            "n_remaining": 4979,
+            "n_excluded": 8004,
+            "remaining_roi": 0.8303273749748945,
+            "excluded_roi": 0.8047726136931534
+          },
+          "purchased": {
+            "n_remaining": 4979,
+            "n_excluded": 0,
+            "remaining_roi": 0.8242430318828955,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7628200972447325,
+          "remaining_roi": 0.8145729030270353,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.8047726136931534,
+          "pass_roi": 0.8303273749748945,
+          "excluded_beats_pass": false
+        },
+        "purchased_roi": 0.8242430318828955,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.8100322428654576,
+          "purchased_roi": 0.8242430318828955,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    },
+    "E4": {
+      "label": "c8 race+pop + pre_race_odds_t6",
+      "probability_source": "c8_race_wise_popularity_band",
+      "odds_source": "pre_race_odds_t6",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 30602,
+            "mean_eri": 0.370979208852567,
+            "mean_ev": -0.6290207911474329,
+            "realized_roi": 0.6982909613750735,
+            "win_rate": 0.056434219985621856
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4690,
+            "mean_eri": 0.8934284115452144,
+            "mean_ev": -0.10657158845478563,
+            "realized_roi": 0.7377185501066098,
+            "win_rate": 0.12601279317697228
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1745,
+            "mean_eri": 1.0474860491964326,
+            "mean_ev": 0.0474860491964326,
+            "realized_roi": 0.7446418338108882,
+            "win_rate": 0.11002865329512894
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 2021,
+            "mean_eri": 1.1714399790371255,
+            "mean_ev": 0.17143997903712527,
+            "realized_roi": 0.8331024245423058,
+            "win_rate": 0.11232063334982682
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 4709,
+            "mean_eri": 1.7138165987916942,
+            "mean_ev": 0.713816598791694,
+            "realized_roi": 0.8881928222552559,
+            "win_rate": 0.09598640900403482
+          }
+        ],
+        "realized_roi_monotonic": true,
+        "realized_roi_inversions": 0,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 16564,
+              "mean_eri": 0.35178057968352905,
+              "mean_ev": -0.6482194203164711,
+              "realized_roi": 0.6664694518232311,
+              "win_rate": 0.05584399903404975
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2223,
+              "mean_eri": 0.8931156660150598,
+              "mean_ev": -0.1068843339849403,
+              "realized_roi": 0.7572649572649572,
+              "win_rate": 0.14260008996851103
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 834,
+              "mean_eri": 1.0473871277762152,
+              "mean_ev": 0.0473871277762154,
+              "realized_roi": 0.8725419664268586,
+              "win_rate": 0.13189448441247004
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 996,
+              "mean_eri": 1.171779937286782,
+              "mean_ev": 0.1717799372867821,
+              "realized_roi": 0.761144578313253,
+              "win_rate": 0.12048192771084337
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2508,
+              "mean_eri": 1.7844858368610754,
+              "mean_ev": 0.7844858368610751,
+              "realized_roi": 0.8490829346092504,
+              "win_rate": 0.10287081339712918
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 1,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 14038,
+              "mean_eri": 0.393632442472452,
+              "mean_ev": -0.6063675575275479,
+              "realized_roi": 0.7358384385240063,
+              "win_rate": 0.05713064539108135
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2467,
+              "mean_eri": 0.8937102248056659,
+              "mean_ev": -0.10628977519433415,
+              "realized_roi": 0.7201053911633563,
+              "win_rate": 0.11106607215241183
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 911,
+              "mean_eri": 1.047576609530638,
+              "mean_ev": 0.04757660953063803,
+              "realized_roi": 0.6275521405049397,
+              "win_rate": 0.09001097694840834
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1025,
+              "mean_eri": 1.1711096391184344,
+              "mean_ev": 0.17110963911843433,
+              "realized_roi": 0.9030243902439025,
+              "win_rate": 0.10439024390243902
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 2201,
+              "mean_eri": 1.633290270269201,
+              "mean_ev": 0.6332902702692009,
+              "realized_roi": 0.9327578373466606,
+              "win_rate": 0.08814175374829623
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 40579,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 40579,
+              "total_bet": 12114900,
+              "total_return": 9830340,
+              "total_profit": -2284560,
+              "recovery_rate_pct": 81.1425599881138,
+              "roi": 0.811425599881138,
+              "hit_rate": 0.11804135143793588
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 36014,
+            "n_excluded": 4565,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 36014,
+              "total_bet": 10804200,
+              "total_return": 8749290,
+              "total_profit": -2054910,
+              "recovery_rate_pct": 80.9804520464264,
+              "roi": 0.8098045204642639,
+              "hit_rate": 0.12164713722441273
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 4565,
+              "total_bet": 1310700,
+              "total_return": 1081050,
+              "total_profit": -229650,
+              "recovery_rate_pct": 82.47882810711833,
+              "roi": 0.8247882810711833,
+              "hit_rate": 0.0895947426067908
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 19564,
+            "n_excluded": 16450,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 19564,
+              "total_bet": 5869200,
+              "total_return": 4711410,
+              "total_profit": -1157790,
+              "recovery_rate_pct": 80.27346145982418,
+              "roi": 0.8027346145982417,
+              "hit_rate": 0.06200163565732979
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 16450,
+              "total_bet": 4935000,
+              "total_return": 4037880,
+              "total_profit": -897120,
+              "recovery_rate_pct": 81.82127659574469,
+              "roi": 0.8182127659574469,
+              "hit_rate": 0.1925835866261398
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 15906,
+            "n_excluded": 3658,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 15906,
+              "total_bet": 4771800,
+              "total_return": 3920550,
+              "total_profit": -851250,
+              "recovery_rate_pct": 82.16081981642147,
+              "roi": 0.8216081981642147,
+              "hit_rate": 0.06506978498679744
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3658,
+              "total_bet": 1097400,
+              "total_return": 790860,
+              "total_profit": -306540,
+              "recovery_rate_pct": 72.06670311645708,
+              "roi": 0.7206670311645708,
+              "hit_rate": 0.04866047020229634
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 6032,
+            "n_excluded": 9874,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6032,
+              "total_bet": 1809600,
+              "total_return": 1575990,
+              "total_profit": -233610,
+              "recovery_rate_pct": 87.0905172413793,
+              "roi": 0.8709051724137931,
+              "hit_rate": 0.0666445623342175
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9874,
+              "total_bet": 2962200,
+              "total_return": 2344560,
+              "total_profit": -617640,
+              "recovery_rate_pct": 79.149280939842,
+              "roi": 0.79149280939842,
+              "hit_rate": 0.06410775774762001
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 6032,
+            "n_excluded": 9874,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6032,
+              "total_bet": 1809600,
+              "total_return": 1575990,
+              "total_profit": -233610,
+              "recovery_rate_pct": 87.0905172413793,
+              "roi": 0.8709051724137931,
+              "hit_rate": 0.0666445623342175
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9874,
+              "total_bet": 2962200,
+              "total_return": 2344560,
+              "total_profit": -617640,
+              "recovery_rate_pct": 79.149280939842,
+              "roi": 0.79149280939842,
+              "hit_rate": 0.06410775774762001
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 6032,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 6032,
+              "total_bet": 2905500,
+              "total_return": 2552780,
+              "total_profit": -352720,
+              "recovery_rate_pct": 87.86026501462743,
+              "roi": 0.8786026501462743,
+              "hit_rate": 0.0666445623342175
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 20594,
+                "total_bet": 6151200,
+                "total_return": 5086030,
+                "total_profit": -1065170,
+                "recovery_rate_pct": 82.68354142281181,
+                "roi": 0.8268354142281181,
+                "hit_rate": 0.1218801592696902
+              },
+              "n_remaining": 20594
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 18349,
+                "total_bet": 5504700,
+                "total_return": 4556880,
+                "total_profit": -947820,
+                "recovery_rate_pct": 82.78162297672897,
+                "roi": 0.8278162297672897,
+                "hit_rate": 0.12643740803313533
+              },
+              "n_remaining": 18349
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 9659,
+                "total_bet": 2897700,
+                "total_return": 2386830,
+                "total_profit": -510870,
+                "recovery_rate_pct": 82.36981053939331,
+                "roi": 0.8236981053939331,
+                "hit_rate": 0.060461745522310796
+              },
+              "n_remaining": 9659
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7944,
+                "total_bet": 2383200,
+                "total_return": 1935150,
+                "total_profit": -448050,
+                "recovery_rate_pct": 81.1996475327291,
+                "roi": 0.811996475327291,
+                "hit_rate": 0.061933534743202415
+              },
+              "n_remaining": 7944
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3267,
+                "total_bet": 980100,
+                "total_return": 797670,
+                "total_profit": -182430,
+                "recovery_rate_pct": 81.38659320477502,
+                "roi": 0.8138659320477503,
+                "hit_rate": 0.05876951331496786
+              },
+              "n_remaining": 3267
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3267,
+                "total_bet": 980100,
+                "total_return": 797670,
+                "total_profit": -182430,
+                "recovery_rate_pct": 81.38659320477502,
+                "roi": 0.8138659320477503,
+                "hit_rate": 0.05876951331496786
+              },
+              "n_remaining": 3267
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3267,
+                "total_bet": 1577700,
+                "total_return": 1310930,
+                "total_profit": -266770,
+                "recovery_rate_pct": 83.0912087215567,
+                "roi": 0.830912087215567,
+                "hit_rate": 0.05876951331496786
+              },
+              "n_remaining": 3267
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 19985,
+                "total_bet": 5963700,
+                "total_return": 4744310,
+                "total_profit": -1219390,
+                "recovery_rate_pct": 79.55312976843236,
+                "roi": 0.7955312976843235,
+                "hit_rate": 0.11408556417312984
+              },
+              "n_remaining": 19985
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17665,
+                "total_bet": 5299500,
+                "total_return": 4192410,
+                "total_profit": -1107090,
+                "recovery_rate_pct": 79.10953863572036,
+                "roi": 0.7910953863572036,
+                "hit_rate": 0.11667138409283895
+              },
+              "n_remaining": 17665
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 9905,
+                "total_bet": 2971500,
+                "total_return": 2324580,
+                "total_profit": -646920,
+                "recovery_rate_pct": 78.22917718324078,
+                "roi": 0.7822917718324078,
+                "hit_rate": 0.06350328117112569
+              },
+              "n_remaining": 9905
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7962,
+                "total_bet": 2388600,
+                "total_return": 1985400,
+                "total_profit": -403200,
+                "recovery_rate_pct": 83.11981914091938,
+                "roi": 0.8311981914091937,
+                "hit_rate": 0.0681989449886963
+              },
+              "n_remaining": 7962
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2765,
+                "total_bet": 829500,
+                "total_return": 778320,
+                "total_profit": -51180,
+                "recovery_rate_pct": 93.83001808318264,
+                "roi": 0.9383001808318264,
+                "hit_rate": 0.0759493670886076
+              },
+              "n_remaining": 2765
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2765,
+                "total_bet": 829500,
+                "total_return": 778320,
+                "total_profit": -51180,
+                "recovery_rate_pct": 93.83001808318264,
+                "roi": 0.9383001808318264,
+                "hit_rate": 0.0759493670886076
+              },
+              "n_remaining": 2765
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2765,
+                "total_bet": 1327800,
+                "total_return": 1241850,
+                "total_profit": -85950,
+                "recovery_rate_pct": 93.52688657930412,
+                "roi": 0.9352688657930411,
+                "hit_rate": 0.0759493670886076
+              },
+              "n_remaining": 2765
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 6032,
+          "total_bet": 2905500,
+          "total_return": 2552780,
+          "total_profit": -352720,
+          "recovery_rate_pct": 87.86026501462743,
+          "roi": 0.8786026501462743,
+          "hit_rate": 0.0666445623342175
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 40579,
+            "n_excluded": 0,
+            "remaining_roi": 0.811425599881138,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 36014,
+            "n_excluded": 4565,
+            "remaining_roi": 0.8098045204642639,
+            "excluded_roi": 0.8247882810711833
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 19564,
+            "n_excluded": 16450,
+            "remaining_roi": 0.8027346145982417,
+            "excluded_roi": 0.8182127659574469
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 15906,
+            "n_excluded": 3658,
+            "remaining_roi": 0.8216081981642147,
+            "excluded_roi": 0.7206670311645708
+          },
+          "after_gate": {
+            "n_remaining": 6032,
+            "n_excluded": 9874,
+            "remaining_roi": 0.8709051724137931,
+            "excluded_roi": 0.79149280939842
+          },
+          "selector_adopted": {
+            "n_remaining": 6032,
+            "n_excluded": 9874,
+            "remaining_roi": 0.8709051724137931,
+            "excluded_roi": 0.79149280939842
+          },
+          "purchased": {
+            "n_remaining": 6032,
+            "n_excluded": 0,
+            "remaining_roi": 0.8786026501462743,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7206670311645708,
+          "remaining_roi": 0.8216081981642147,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.79149280939842,
+          "pass_roi": 0.8709051724137931,
+          "excluded_beats_pass": false
+        },
+        "purchased_roi": 0.8786026501462743,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.811425599881138,
+          "purchased_roi": 0.8786026501462743,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    },
+    "E5": {
+      "label": "c8 race+pop + expected_settlement_odds_v3",
+      "probability_source": "c8_race_wise_popularity_band",
+      "odds_source": "expected_settlement_odds_v3",
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 26460,
+            "mean_eri": 0.4239543389537473,
+            "mean_ev": -0.5760456610462527,
+            "realized_roi": 0.7209826152683295,
+            "win_rate": 0.06519274376417233
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 5367,
+            "mean_eri": 0.8949835580552736,
+            "mean_ev": -0.1050164419447263,
+            "realized_roi": 0.7126327557294578,
+            "win_rate": 0.10974473635177939
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 2075,
+            "mean_eri": 1.04923884169026,
+            "mean_ev": 0.049238841690259987,
+            "realized_roi": 0.7949397590361446,
+            "win_rate": 0.09204819277108434
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 2404,
+            "mean_eri": 1.1716281997894686,
+            "mean_ev": 0.1716281997894686,
+            "realized_roi": 0.7140599001663893,
+            "win_rate": 0.09692179700499168
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 7461,
+            "mean_eri": 1.9276347271414562,
+            "mean_ev": 0.927634727141456,
+            "realized_roi": 0.7675378635571639,
+            "win_rate": 0.06044766117142474
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 2,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      },
+      "ev_band_by_window": {
+        "eval_2025H2": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 14496,
+              "mean_eri": 0.39990655436536077,
+              "mean_ev": -0.6000934456346393,
+              "realized_roi": 0.6704884105960265,
+              "win_rate": 0.0636037527593819
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2575,
+              "mean_eri": 0.8945612663154306,
+              "mean_ev": -0.10543873368456937,
+              "realized_roi": 0.7585242718446602,
+              "win_rate": 0.1254368932038835
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 960,
+              "mean_eri": 1.0495540646489718,
+              "mean_ev": 0.049554064648971864,
+              "realized_roi": 0.9135416666666667,
+              "win_rate": 0.10729166666666666
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1177,
+              "mean_eri": 1.1720820859978038,
+              "mean_ev": 0.1720820859978037,
+              "realized_roi": 0.74910790144435,
+              "win_rate": 0.11214953271028037
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 3917,
+              "mean_eri": 2.0237130719932175,
+              "mean_ev": 1.0237130719932175,
+              "realized_roi": 0.7420985448046975,
+              "win_rate": 0.06382435537401072
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        },
+        "eval_2026H1": {
+          "available": true,
+          "by_ev_band": [
+            {
+              "ev_band": "0.80未満",
+              "n_rows": 11964,
+              "mean_eri": 0.4530914741420833,
+              "mean_ev": -0.5469085258579167,
+              "realized_roi": 0.7821631561350719,
+              "win_rate": 0.06711802072885323
+            },
+            {
+              "ev_band": "0.80-1.00",
+              "n_rows": 2792,
+              "mean_eri": 0.8953730284098925,
+              "mean_ev": -0.10462697159010742,
+              "realized_roi": 0.6703080229226361,
+              "win_rate": 0.09527220630372493
+            },
+            {
+              "ev_band": "1.00-1.10",
+              "n_rows": 1115,
+              "mean_eri": 1.0489674389634767,
+              "mean_ev": 0.048967438963476655,
+              "realized_roi": 0.6928251121076233,
+              "win_rate": 0.07892376681614349
+            },
+            {
+              "ev_band": "1.10-1.25",
+              "n_rows": 1227,
+              "mean_eri": 1.1711928093516444,
+              "mean_ev": 0.17119280935164435,
+              "realized_roi": 0.680440097799511,
+              "win_rate": 0.08231458842705787
+            },
+            {
+              "ev_band": "1.25以上",
+              "n_rows": 3544,
+              "mean_eri": 1.8214442991549016,
+              "mean_ev": 0.8214442991549016,
+              "realized_roi": 0.7956546275395033,
+              "win_rate": 0.0567155756207675
+            }
+          ],
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 2,
+          "realized_roi_pairs": 4,
+          "predicted_ev_monotonic": true,
+          "predicted_ev_inversions": 0
+        }
+      },
+      "d6_funnel": {
+        "profile_id": "D6",
+        "stages": [
+          {
+            "stage": "all_candidates",
+            "n_remaining": 38815,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 38815,
+              "total_bet": 11586400,
+              "total_return": 9251900,
+              "total_profit": -2334500,
+              "recovery_rate_pct": 79.85137747704205,
+              "roi": 0.7985137747704205,
+              "hit_rate": 0.11722272317403065
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          },
+          {
+            "stage": "ev_threshold_pass",
+            "n_remaining": 34454,
+            "n_excluded": 4361,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 34454,
+              "total_bet": 10336200,
+              "total_return": 8330670,
+              "total_profit": -2005530,
+              "recovery_rate_pct": 80.59702792128635,
+              "roi": 0.8059702792128636,
+              "hit_rate": 0.12047947988622511
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 4361,
+              "total_bet": 1250200,
+              "total_return": 921230,
+              "total_profit": -328970,
+              "recovery_rate_pct": 73.68661014237722,
+              "roi": 0.7368661014237722,
+              "hit_rate": 0.09149277688603531
+            }
+          },
+          {
+            "stage": "after_low_odds_exclusion",
+            "n_remaining": 18306,
+            "n_excluded": 16148,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 18306,
+              "total_bet": 5491800,
+              "total_return": 4366020,
+              "total_profit": -1125780,
+              "recovery_rate_pct": 79.5007101496777,
+              "roi": 0.795007101496777,
+              "hit_rate": 0.058997050147492625
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 16148,
+              "total_bet": 4844400,
+              "total_return": 3964650,
+              "total_profit": -879750,
+              "recovery_rate_pct": 81.83985632895715,
+              "roi": 0.8183985632895715,
+              "hit_rate": 0.19017835026009414
+            }
+          },
+          {
+            "stage": "after_weak_ev_exclusion",
+            "n_remaining": 14948,
+            "n_excluded": 3358,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 14948,
+              "total_bet": 4484400,
+              "total_return": 3622350,
+              "total_profit": -862050,
+              "recovery_rate_pct": 80.77669253411828,
+              "roi": 0.8077669253411828,
+              "hit_rate": 0.06161359379181161
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 3358,
+              "total_bet": 1007400,
+              "total_return": 743670,
+              "total_profit": -263730,
+              "recovery_rate_pct": 73.82072662298988,
+              "roi": 0.7382072662298987,
+              "hit_rate": 0.047349612864800474
+            }
+          },
+          {
+            "stage": "after_gate",
+            "n_remaining": 5802,
+            "n_excluded": 9146,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5802,
+              "total_bet": 1740600,
+              "total_return": 1395840,
+              "total_profit": -344760,
+              "recovery_rate_pct": 80.19303688383316,
+              "roi": 0.8019303688383316,
+              "hit_rate": 0.06221992416408135
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9146,
+              "total_bet": 2743800,
+              "total_return": 2226510,
+              "total_profit": -517290,
+              "recovery_rate_pct": 81.14694948611415,
+              "roi": 0.8114694948611415,
+              "hit_rate": 0.06122895254756178
+            }
+          },
+          {
+            "stage": "selector_adopted",
+            "n_remaining": 5802,
+            "n_excluded": 9146,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5802,
+              "total_bet": 1740600,
+              "total_return": 1395840,
+              "total_profit": -344760,
+              "recovery_rate_pct": 80.19303688383316,
+              "roi": 0.8019303688383316,
+              "hit_rate": 0.06221992416408135
+            },
+            "excluded_virtual": {
+              "available": true,
+              "n_bets": 9146,
+              "total_bet": 2743800,
+              "total_return": 2226510,
+              "total_profit": -517290,
+              "recovery_rate_pct": 81.14694948611415,
+              "roi": 0.8114694948611415,
+              "hit_rate": 0.06122895254756178
+            }
+          },
+          {
+            "stage": "purchased",
+            "n_remaining": 5802,
+            "n_excluded": 0,
+            "remaining_virtual": {
+              "available": true,
+              "n_bets": 5802,
+              "total_bet": 2815300,
+              "total_return": 2288470,
+              "total_profit": -526830,
+              "recovery_rate_pct": 81.28689660071751,
+              "roi": 0.8128689660071751,
+              "hit_rate": 0.06221992416408135
+            },
+            "excluded_virtual": {
+              "available": false,
+              "n_bets": 0,
+              "recovery_rate_pct": null,
+              "roi": null,
+              "total_profit": 0
+            }
+          }
+        ],
+        "by_window": {
+          "eval_2025H2": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 19529,
+                "total_bet": 5835800,
+                "total_return": 4725060,
+                "total_profit": -1110740,
+                "recovery_rate_pct": 80.9667911854416,
+                "roi": 0.8096679118544159,
+                "hit_rate": 0.1221772748220595
+              },
+              "n_remaining": 19529
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17376,
+                "total_bet": 5212800,
+                "total_return": 4259310,
+                "total_profit": -953490,
+                "recovery_rate_pct": 81.70867863720073,
+                "roi": 0.8170867863720074,
+                "hit_rate": 0.1261510128913444
+              },
+              "n_remaining": 17376
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 8922,
+                "total_bet": 2676600,
+                "total_return": 2158020,
+                "total_profit": -518580,
+                "recovery_rate_pct": 80.62542030934769,
+                "roi": 0.8062542030934768,
+                "hit_rate": 0.05761040125532392
+              },
+              "n_remaining": 8922
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7344,
+                "total_bet": 2203200,
+                "total_return": 1771740,
+                "total_profit": -431460,
+                "recovery_rate_pct": 80.41666666666667,
+                "roi": 0.8041666666666667,
+                "hit_rate": 0.06032135076252723
+              },
+              "n_remaining": 7344
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3038,
+                "total_bet": 911400,
+                "total_return": 698250,
+                "total_profit": -213150,
+                "recovery_rate_pct": 76.61290322580645,
+                "roi": 0.7661290322580645,
+                "hit_rate": 0.05727452271231073
+              },
+              "n_remaining": 3038
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3038,
+                "total_bet": 911400,
+                "total_return": 698250,
+                "total_profit": -213150,
+                "recovery_rate_pct": 76.61290322580645,
+                "roi": 0.7661290322580645,
+                "hit_rate": 0.05727452271231073
+              },
+              "n_remaining": 3038
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 3038,
+                "total_bet": 1502500,
+                "total_return": 1157010,
+                "total_profit": -345490,
+                "recovery_rate_pct": 77.00565723793677,
+                "roi": 0.7700565723793678,
+                "hit_rate": 0.05727452271231073
+              },
+              "n_remaining": 3038
+            }
+          ],
+          "eval_2026H1": [
+            {
+              "stage": "all_candidates",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 19286,
+                "total_bet": 5750600,
+                "total_return": 4526840,
+                "total_profit": -1223760,
+                "recovery_rate_pct": 78.71943797168991,
+                "roi": 0.7871943797168991,
+                "hit_rate": 0.11220574510007258
+              },
+              "n_remaining": 19286
+            },
+            {
+              "stage": "ev_threshold_pass",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 17078,
+                "total_bet": 5123400,
+                "total_return": 4071360,
+                "total_profit": -1052040,
+                "recovery_rate_pct": 79.46597962290667,
+                "roi": 0.7946597962290667,
+                "hit_rate": 0.1147089823164305
+              },
+              "n_remaining": 17078
+            },
+            {
+              "stage": "after_low_odds_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 9384,
+                "total_bet": 2815200,
+                "total_return": 2208000,
+                "total_profit": -607200,
+                "recovery_rate_pct": 78.43137254901961,
+                "roi": 0.7843137254901961,
+                "hit_rate": 0.0603154305200341
+              },
+              "n_remaining": 9384
+            },
+            {
+              "stage": "after_weak_ev_exclusion",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 7604,
+                "total_bet": 2281200,
+                "total_return": 1850610,
+                "total_profit": -430590,
+                "recovery_rate_pct": 81.12440820620725,
+                "roi": 0.8112440820620725,
+                "hit_rate": 0.06286165176223041
+              },
+              "n_remaining": 7604
+            },
+            {
+              "stage": "after_gate",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2764,
+                "total_bet": 829200,
+                "total_return": 697590,
+                "total_profit": -131610,
+                "recovery_rate_pct": 84.12807525325616,
+                "roi": 0.8412807525325615,
+                "hit_rate": 0.06765557163531115
+              },
+              "n_remaining": 2764
+            },
+            {
+              "stage": "selector_adopted",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2764,
+                "total_bet": 829200,
+                "total_return": 697590,
+                "total_profit": -131610,
+                "recovery_rate_pct": 84.12807525325616,
+                "roi": 0.8412807525325615,
+                "hit_rate": 0.06765557163531115
+              },
+              "n_remaining": 2764
+            },
+            {
+              "stage": "purchased",
+              "remaining_virtual": {
+                "available": true,
+                "n_bets": 2764,
+                "total_bet": 1312800,
+                "total_return": 1131460,
+                "total_profit": -181340,
+                "recovery_rate_pct": 86.18677635588055,
+                "roi": 0.8618677635588056,
+                "hit_rate": 0.06765557163531115
+              },
+              "n_remaining": 2764
+            }
+          ]
+        },
+        "final_purchased_roi": {
+          "available": true,
+          "n_bets": 5802,
+          "total_bet": 2815300,
+          "total_return": 2288470,
+          "total_profit": -526830,
+          "recovery_rate_pct": 81.28689660071751,
+          "roi": 0.8128689660071751,
+          "hit_rate": 0.06221992416408135
+        }
+      },
+      "d6_funnel_highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 38815,
+            "n_excluded": 0,
+            "remaining_roi": 0.7985137747704205,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 34454,
+            "n_excluded": 4361,
+            "remaining_roi": 0.8059702792128636,
+            "excluded_roi": 0.7368661014237722
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 18306,
+            "n_excluded": 16148,
+            "remaining_roi": 0.795007101496777,
+            "excluded_roi": 0.8183985632895715
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 14948,
+            "n_excluded": 3358,
+            "remaining_roi": 0.8077669253411828,
+            "excluded_roi": 0.7382072662298987
+          },
+          "after_gate": {
+            "n_remaining": 5802,
+            "n_excluded": 9146,
+            "remaining_roi": 0.8019303688383316,
+            "excluded_roi": 0.8114694948611415
+          },
+          "selector_adopted": {
+            "n_remaining": 5802,
+            "n_excluded": 9146,
+            "remaining_roi": 0.8019303688383316,
+            "excluded_roi": 0.8114694948611415
+          },
+          "purchased": {
+            "n_remaining": 5802,
+            "n_excluded": 0,
+            "remaining_roi": 0.8128689660071751,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7382072662298987,
+          "remaining_roi": 0.8077669253411828,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.8114694948611415,
+          "pass_roi": 0.8019303688383316,
+          "excluded_beats_pass": true
+        },
+        "purchased_roi": 0.8128689660071751,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.7985137747704205,
+          "purchased_roi": 0.8128689660071751,
+          "skipped_roi": null
+        }
+      },
+      "bet_type_note": [
+        {
+          "note": "bet_type breakdown requires ticket-level export; see funnel purchased stage counts"
+        }
+      ]
+    }
+  },
+  "judgment": {
+    "baseline_e0_ev_monotonic": false,
+    "baseline_e0_inversions": 1,
+    "baseline_e0_purchased_roi": 0.842370258689097,
+    "raw_drift_ev_monotonic_improved": false,
+    "raw_drift_any_monotonic": false,
+    "best_raw_drift_pattern": "E1",
+    "best_reference_pattern": "E4",
+    "proceed_i5_raw_with_drift": false,
+    "proceed_i5_c8_reference_only": true,
+    "proceed_i5_if_ev_monotonic_improves": true,
+    "proceed_t6_native_ev_redesign_if_not": true,
+    "pattern_comparison": [
+      {
+        "pattern_id": "E1",
+        "ev_monotonic": false,
+        "realized_roi_inversions": 1,
+        "weak_ev_excluded_beats_remaining": false,
+        "gate_excluded_beats_pass": false,
+        "purchased_roi": 0.7982158028887001,
+        "improved_vs_e0": false
+      },
+      {
+        "pattern_id": "E2",
+        "ev_monotonic": false,
+        "realized_roi_inversions": 1,
+        "weak_ev_excluded_beats_remaining": false,
+        "gate_excluded_beats_pass": true,
+        "purchased_roi": 0.7685022472365065,
+        "improved_vs_e0": false
+      },
+      {
+        "pattern_id": "E3",
+        "ev_monotonic": false,
+        "realized_roi_inversions": 2,
+        "weak_ev_excluded_beats_remaining": false,
+        "gate_excluded_beats_pass": false,
+        "purchased_roi": 0.8242430318828955,
+        "improved_vs_e0": false
+      },
+      {
+        "pattern_id": "E4",
+        "ev_monotonic": true,
+        "realized_roi_inversions": 0,
+        "weak_ev_excluded_beats_remaining": false,
+        "gate_excluded_beats_pass": false,
+        "purchased_roi": 0.8786026501462743,
+        "improved_vs_e0": true
+      },
+      {
+        "pattern_id": "E5",
+        "ev_monotonic": false,
+        "realized_roi_inversions": 2,
+        "weak_ev_excluded_beats_remaining": false,
+        "gate_excluded_beats_pass": true,
+        "purchased_roi": 0.8128689660071751,
+        "improved_vs_e0": false
+      }
+    ],
+    "note": "I4 主問い: raw + expected_settlement で EV 単調性/D6 が修復するか。 raw drift (E1-E3) が改善しない場合は t6-native EV 再設計へ (Branch B)。 c8 参考 (E4/E5) の単調性改善は calibration 効果であり drift 単独の成功ではない。"
+  },
+  "prohibition": [
+    "D6 gate 変更",
+    "EV 帯閾値変更",
+    "券種構成変更",
+    "adoption 更新",
+    "freeze / shadow run"
+  ]
+}

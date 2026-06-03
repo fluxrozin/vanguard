@@ -897,6 +897,19 @@ WHERE re.data_division = '7'
   AND re.race_id = ANY(%s::text[])
 """
 
+_SQL_SETTLEMENT_ODDS_BY_RACE_IDS = """
+SELECT
+    re.race_id::text AS race_id,
+    re.horse_number::int AS horse_number,
+    re.odds::float AS settlement_odds
+FROM race_entries re
+WHERE re.data_division = '7'
+  AND re.is_cancelled = false
+  AND re.exception_cd = '0'
+  AND re.odds > 0
+  AND re.race_id = ANY(%s::text[])
+"""
+
 _SQL_RACE_COURSE_META_BY_RACE_IDS = """
 SELECT DISTINCT ON (re.race_id)
     re.race_id::text AS race_id,
@@ -941,6 +954,34 @@ def load_bracket_numbers_for_race_ids(
     if not df.empty:
         df = df.sort_values(["race_id", "horse_number"], ignore_index=True)
     logger.info("枠番 bracket_number をロード", race_ids=len(unique), rows=len(df))
+    return df
+
+
+def load_settlement_odds_for_race_ids(
+    race_ids: Sequence[str],
+    *,
+    statement_timeout_ms: int | None = None,
+) -> pd.DataFrame:
+    """確定寄り ``race_entries.odds`` を決済参照用に取得する.
+
+    G2-full OOF 凍結時、Layer1 入力が t6 化された predictions から
+    ``settlement_odds`` 列を付与する用途を想定する。
+    """
+    unique: list[str] = []
+    seen: set[str] = set()
+    for rid in race_ids:
+        s = str(rid).strip()
+        if not s or s in seen:
+            continue
+        seen.add(s)
+        unique.append(s)
+    if not unique:
+        return pd.DataFrame(columns=["race_id", "horse_number", "settlement_odds"])
+    with get_connection(statement_timeout_ms=statement_timeout_ms) as conn:
+        df = _read_sql(_SQL_SETTLEMENT_ODDS_BY_RACE_IDS, conn, (unique,))
+    if not df.empty:
+        df = df.sort_values(["race_id", "horse_number"], ignore_index=True)
+    logger.info("決済参照 odds をロード", race_ids=len(unique), rows=len(df))
     return df
 
 

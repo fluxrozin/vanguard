@@ -1,0 +1,42 @@
+{
+  "dataset_path": "artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds.csv",
+  "start_date": "2023-07-15",
+  "end_date": "2024-02-25",
+  "rows_scoped": 29340,
+  "weeks_observed": 33,
+  "weeks_missing": [],
+  "required_columns": [
+    "race_id",
+    "horse_number",
+    "race_date",
+    "target_return",
+    "is_profitable_bet",
+    "odds_t30",
+    "pred_proba",
+    "base_ev"
+  ],
+  "null_rates": {
+    "race_id": 0.0,
+    "horse_number": 0.0,
+    "race_date": 0.0,
+    "target_return": 0.0,
+    "is_profitable_bet": 0.0,
+    "odds_t30": 0.0,
+    "pred_proba": 0.0,
+    "base_ev": 0.0
+  },
+  "max_null_rate": 0.05,
+  "failed_null_columns": [],
+  "odds_anomaly_db": {
+    "available": true,
+    "rows": 33,
+    "min_odds_anomaly_cov": 0.0,
+    "min_snapshot_cov": 0.0,
+    "max_week_any_snapshot": null,
+    "first_week_label_any_snapshot": null,
+    "first_week_label_snapshot_cov_ge_threshold": null,
+    "last_week_label_any_snapshot": null,
+    "min_snapshot_cov_threshold": 0.95,
+    "skipped": false
+  }
+}

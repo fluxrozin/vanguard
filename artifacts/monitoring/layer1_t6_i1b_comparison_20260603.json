@@ -1,0 +1,1870 @@
+{
+  "generated_at": "2026-06-02T20:16:53.781882+00:00",
+  "approach": "layer1_t6_i1b_comparison",
+  "approach_version": "layer1_t6_i1b_comparison_v1",
+  "phase": "I1b_legacy_vs_t6_same_window_wf",
+  "legacy_odds_manifest": "artifacts/baseline_t6_native/legacy_odds/baseline_t6_native_legacy_odds_metrics.json",
+  "t6_odds_manifest": "artifacts/baseline_t6_native/full/baseline_t6_native_full_metrics.json",
+  "legacy_odds_label": "legacy_odds WF (use_pre_race_odds_t6_for_layer1=false, race_entries.odds Layer1 入力)",
+  "t6_odds_label": "t6_odds WF (use_pre_race_odds_t6_for_layer1=true, snapshots.t6 Layer1 入力)",
+  "performance": {
+    "legacy_odds_metrics": {
+      "available": true,
+      "source_paths": [
+        "artifacts/baseline_t6_native/legacy_odds/oof_predictions_eval_2025H2.csv",
+        "artifacts/baseline_t6_native/legacy_odds/oof_predictions_eval_2026H1.csv"
+      ],
+      "aggregate": {
+        "n_rows": 43767,
+        "win_auc": 0.8058989897641049,
+        "show_auc": 0.786868579921812,
+        "pr_auc": 0.2654073743652099,
+        "log_loss": 0.22776381168636445,
+        "brier_score": 0.061880320655905284
+      },
+      "ece": {
+        "available": true,
+        "ece": 0.025328207821496772,
+        "bins": [
+          {
+            "bin": 1,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.115719127221315,
+            "actual_rate_pct": 1.2540540540540541,
+            "gap_pct": -2.861665073167261
+          },
+          {
+            "bin": 2,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.533587081993818,
+            "actual_rate_pct": 1.2540540540540541,
+            "gap_pct": -3.279533027939764
+          },
+          {
+            "bin": 3,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.812208488392819,
+            "actual_rate_pct": 4.41081081081081,
+            "gap_pct": -0.40139767758200773
+          },
+          {
+            "bin": 4,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 5.738996246050857,
+            "actual_rate_pct": 8.54054054054054,
+            "gap_pct": 2.8015442944896836
+          },
+          {
+            "bin": 5,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 17.512060366021075,
+            "actual_rate_pct": 21.945945945945947,
+            "gap_pct": 4.433885579924871
+          },
+          {
+            "bin": 1,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 3.4137933194755368,
+            "actual_rate_pct": 0.4843787842092516,
+            "gap_pct": -2.929414535266285
+          },
+          {
+            "bin": 2,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 3.7177425142529565,
+            "actual_rate_pct": 1.695736434108527,
+            "gap_pct": -2.0220060801444295
+          },
+          {
+            "bin": 3,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 4.199422671561566,
+            "actual_rate_pct": 2.9069767441860463,
+            "gap_pct": -1.2924459273755189
+          },
+          {
+            "bin": 4,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 5.529316094375422,
+            "actual_rate_pct": 8.551356589147288,
+            "gap_pct": 3.0220404947718644
+          },
+          {
+            "bin": 5,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 19.415894401739386,
+            "actual_rate_pct": 21.700169532574474,
+            "gap_pct": 2.284275130835087
+          }
+        ]
+      },
+      "windows": [
+        {
+          "window": "eval_2025H2",
+          "n_rows": 23125,
+          "win_auc": 0.8010716133503182,
+          "show_auc": 0.7770602807696373,
+          "pr_auc": 0.2645819329589846,
+          "log_loss": 0.23429721966232964,
+          "brier_score": 0.0635219084407033
+        },
+        {
+          "window": "eval_2026H1",
+          "n_rows": 20642,
+          "win_auc": 0.8192491945743742,
+          "show_auc": 0.8090415401092094,
+          "pr_auc": 0.2692972153479201,
+          "log_loss": 0.22044450835121296,
+          "brier_score": 0.06004126835847995
+        }
+      ],
+      "calibration_bins": [
+        {
+          "window": "eval_2025H2",
+          "bin": 1,
+          "mean_pred": 0.04115719127221315,
+          "actual_rate": 0.01254054054054054
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 2,
+          "mean_pred": 0.04533587081993818,
+          "actual_rate": 0.01254054054054054
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 3,
+          "mean_pred": 0.04812208488392818,
+          "actual_rate": 0.044108108108108106
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 4,
+          "mean_pred": 0.05738996246050857,
+          "actual_rate": 0.08540540540540541
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 5,
+          "mean_pred": 0.17512060366021076,
+          "actual_rate": 0.21945945945945947
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 1,
+          "mean_pred": 0.03413793319475537,
+          "actual_rate": 0.004843787842092516
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 2,
+          "mean_pred": 0.037177425142529565,
+          "actual_rate": 0.01695736434108527
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 3,
+          "mean_pred": 0.04199422671561565,
+          "actual_rate": 0.029069767441860465
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 4,
+          "mean_pred": 0.05529316094375422,
+          "actual_rate": 0.08551356589147287
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 5,
+          "mean_pred": 0.19415894401739386,
+          "actual_rate": 0.21700169532574473
+        }
+      ],
+      "oof_ranking": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.2654073743652099,
+        "top1_win_rate": 0.29441305712492155,
+        "top2_in_win_rate": 0.5003138731952291,
+        "top3_in_win_rate": 0.6277463904582549,
+        "ndcg_at_3_mean": 0.48776362575108845,
+        "ndcg_at_5_mean": 0.5572126019813912,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "race_wise_auc": {
+        "available": true,
+        "race_wise_auc_mean": 0.7991194548377166,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7948115286810139,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.8042251450975126,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      }
+    },
+    "t6_odds_metrics": {
+      "available": true,
+      "source_paths": [
+        "artifacts/baseline_t6_native/full/oof_predictions_eval_2025H2.csv",
+        "artifacts/baseline_t6_native/full/oof_predictions_eval_2026H1.csv"
+      ],
+      "aggregate": {
+        "n_rows": 43767,
+        "win_auc": 0.7934211493712036,
+        "show_auc": 0.7745066059403978,
+        "pr_auc": 0.2522415919915767,
+        "log_loss": 0.22969966447197346,
+        "brier_score": 0.06226241704946681
+      },
+      "ece": {
+        "available": true,
+        "ece": 0.023710370402148555,
+        "bins": [
+          {
+            "bin": 1,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.0308308938859465,
+            "actual_rate_pct": 1.6216216216216217,
+            "gap_pct": -2.4092092722643246
+          },
+          {
+            "bin": 2,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.689331053781407,
+            "actual_rate_pct": 1.6432432432432433,
+            "gap_pct": -3.0460878105381637
+          },
+          {
+            "bin": 3,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 4.972817101647204,
+            "actual_rate_pct": 4.237837837837838,
+            "gap_pct": -0.7349792638093655
+          },
+          {
+            "bin": 4,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 5.9262627532156635,
+            "actual_rate_pct": 8.41081081081081,
+            "gap_pct": 2.484548057595147
+          },
+          {
+            "bin": 5,
+            "window": "eval_2025H2",
+            "mean_pred_pct": 17.54853155043547,
+            "actual_rate_pct": 21.491891891891893,
+            "gap_pct": 3.943360341456423
+          },
+          {
+            "bin": 1,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 3.5012295485682925,
+            "actual_rate_pct": 0.5570356018406394,
+            "gap_pct": -2.944193946727653
+          },
+          {
+            "bin": 2,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 3.769691617664465,
+            "actual_rate_pct": 1.695736434108527,
+            "gap_pct": -2.0739551835559378
+          },
+          {
+            "bin": 3,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 4.213396088264583,
+            "actual_rate_pct": 3.464147286821705,
+            "gap_pct": -0.7492488014428776
+          },
+          {
+            "bin": 4,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 5.570386800696143,
+            "actual_rate_pct": 8.454457364341085,
+            "gap_pct": 2.8840705636449417
+          },
+          {
+            "bin": 5,
+            "window": "eval_2026H1",
+            "mean_pred_pct": 18.726635708830575,
+            "actual_rate_pct": 21.1673528699443,
+            "gap_pct": 2.440717161113723
+          }
+        ]
+      },
+      "windows": [
+        {
+          "window": "eval_2025H2",
+          "n_rows": 23125,
+          "win_auc": 0.7884152609801598,
+          "show_auc": 0.7608793298624419,
+          "pr_auc": 0.2543525744113641,
+          "log_loss": 0.23558598505599296,
+          "brier_score": 0.06381143136902333
+        },
+        {
+          "window": "eval_2026H1",
+          "n_rows": 20642,
+          "win_auc": 0.8080382815533388,
+          "show_auc": 0.8003894985088746,
+          "pr_auc": 0.25356291350898613,
+          "log_loss": 0.22310528585045175,
+          "brier_score": 0.06052707376200704
+        }
+      ],
+      "calibration_bins": [
+        {
+          "window": "eval_2025H2",
+          "bin": 1,
+          "mean_pred": 0.04030830893885946,
+          "actual_rate": 0.016216216216216217
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 2,
+          "mean_pred": 0.04689331053781407,
+          "actual_rate": 0.016432432432432434
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 3,
+          "mean_pred": 0.049728171016472034,
+          "actual_rate": 0.04237837837837838
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 4,
+          "mean_pred": 0.059262627532156636,
+          "actual_rate": 0.0841081081081081
+        },
+        {
+          "window": "eval_2025H2",
+          "bin": 5,
+          "mean_pred": 0.1754853155043547,
+          "actual_rate": 0.21491891891891893
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 1,
+          "mean_pred": 0.03501229548568292,
+          "actual_rate": 0.005570356018406394
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 2,
+          "mean_pred": 0.03769691617664465,
+          "actual_rate": 0.01695736434108527
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 3,
+          "mean_pred": 0.04213396088264583,
+          "actual_rate": 0.03464147286821705
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 4,
+          "mean_pred": 0.055703868006961435,
+          "actual_rate": 0.08454457364341085
+        },
+        {
+          "window": "eval_2026H1",
+          "bin": 5,
+          "mean_pred": 0.18726635708830575,
+          "actual_rate": 0.21167352869944298
+        }
+      ],
+      "oof_ranking": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.2522415919915767,
+        "top1_win_rate": 0.290646578782172,
+        "top2_in_win_rate": 0.4830508474576271,
+        "top3_in_win_rate": 0.6139359698681732,
+        "ndcg_at_3_mean": 0.4772528901758608,
+        "ndcg_at_5_mean": 0.5465311306972367,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "race_wise_auc": {
+        "available": true,
+        "race_wise_auc_mean": 0.7904571459296175,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7875777236467085,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.7938697945612132,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      }
+    },
+    "delta_t6_minus_legacy": {
+      "win_auc": -0.01247784039290134,
+      "pr_auc": -0.013165782373633195,
+      "log_loss": 0.0019358527856090102,
+      "brier_score": 0.000382096393561529
+    },
+    "ranking": {
+      "legacy_odds": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.2654073743652099,
+        "top1_win_rate": 0.29441305712492155,
+        "top2_in_win_rate": 0.5003138731952291,
+        "top3_in_win_rate": 0.6277463904582549,
+        "ndcg_at_3_mean": 0.48776362575108845,
+        "ndcg_at_5_mean": 0.5572126019813912,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "t6_odds": {
+        "available": true,
+        "n_rows": 43767,
+        "n_races_scored": 3186,
+        "pr_auc_win": 0.2522415919915767,
+        "top1_win_rate": 0.290646578782172,
+        "top2_in_win_rate": 0.4830508474576271,
+        "top3_in_win_rate": 0.6139359698681732,
+        "ndcg_at_3_mean": 0.4772528901758608,
+        "ndcg_at_5_mean": 0.5465311306972367,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      }
+    },
+    "race_wise_auc": {
+      "legacy_odds": {
+        "available": true,
+        "race_wise_auc_mean": 0.7991194548377166,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7948115286810139,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.8042251450975126,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "t6_odds": {
+        "available": true,
+        "race_wise_auc_mean": 0.7904571459296175,
+        "n_races_scored": 3186,
+        "by_window": [
+          {
+            "window": "eval_2025H2",
+            "race_wise_auc_mean": 0.7875777236467085,
+            "n_races_scored": 1728
+          },
+          {
+            "window": "eval_2026H1",
+            "race_wise_auc_mean": 0.7938697945612132,
+            "n_races_scored": 1458
+          }
+        ],
+        "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+      }
+    },
+    "ece": {
+      "legacy_odds": 0.025328207821496772,
+      "t6_odds": 0.023710370402148555
+    }
+  },
+  "feature_importance": {
+    "legacy_odds_by_window": {
+      "eval_2025H2": {
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_legacy_odds_v1/20260603-042448",
+        "market_share": {
+          "available": true,
+          "market_feature_share": 0.09981775579276231,
+          "top_market_features": [
+            {
+              "feature": "extra_eval_vs_market",
+              "importance": 335.0,
+              "rank": 19
+            },
+            {
+              "feature": "log_odds",
+              "importance": 330.3333333333333,
+              "rank": 20
+            },
+            {
+              "feature": "implied_prob",
+              "importance": 242.0,
+              "rank": 27
+            },
+            {
+              "feature": "extra_eval_x_odds_rank",
+              "importance": 196.0,
+              "rank": 31
+            },
+            {
+              "feature": "popularity",
+              "importance": 66.66666666666667,
+              "rank": 50
+            },
+            {
+              "feature": "ability_vs_market",
+              "importance": 63.0,
+              "rank": 51
+            },
+            {
+              "feature": "odds_rank_ratio",
+              "importance": 45.0,
+              "rank": 54
+            }
+          ]
+        },
+        "top20": [
+          {
+            "feature": "speed_trend_3r",
+            "importance": 444.3333333333333,
+            "rank": 1
+          },
+          {
+            "feature": "te_trainer_cd",
+            "importance": 442.3333333333333,
+            "rank": 2
+          },
+          {
+            "feature": "weight_change_rate",
+            "importance": 416.6666666666667,
+            "rank": 3
+          },
+          {
+            "feature": "consistency_3r",
+            "importance": 415.3333333333333,
+            "rank": 4
+          },
+          {
+            "feature": "burden_ratio",
+            "importance": 411.3333333333333,
+            "rank": 5
+          },
+          {
+            "feature": "trainer_career_win_rate",
+            "importance": 399.0,
+            "rank": 6
+          },
+          {
+            "feature": "last3f_trend_3r",
+            "importance": 393.6666666666667,
+            "rank": 7
+          },
+          {
+            "feature": "interval_days",
+            "importance": 387.6666666666667,
+            "rank": 8
+          },
+          {
+            "feature": "jockey_year_starts",
+            "importance": 375.3333333333333,
+            "rank": 9
+          },
+          {
+            "feature": "jockey_course_edge",
+            "importance": 369.3333333333333,
+            "rank": 10
+          },
+          {
+            "feature": "trainer_career_starts",
+            "importance": 358.3333333333333,
+            "rank": 11
+          },
+          {
+            "feature": "best_speed_5r",
+            "importance": 358.3333333333333,
+            "rank": 12
+          },
+          {
+            "feature": "te_jockey_cd",
+            "importance": 356.3333333333333,
+            "rank": 13
+          },
+          {
+            "feature": "prev_last_3f",
+            "importance": 353.3333333333333,
+            "rank": 14
+          },
+          {
+            "feature": "position_trend_3r",
+            "importance": 351.6666666666667,
+            "rank": 15
+          },
+          {
+            "feature": "prev_speed_nishida",
+            "importance": 346.0,
+            "rank": 16
+          },
+          {
+            "feature": "avg_speed_3r",
+            "importance": 341.3333333333333,
+            "rank": 17
+          },
+          {
+            "feature": "jockey_year_win_rate",
+            "importance": 341.0,
+            "rank": 18
+          },
+          {
+            "feature": "extra_eval_vs_market",
+            "importance": 335.0,
+            "rank": 19
+          },
+          {
+            "feature": "log_odds",
+            "importance": 330.3333333333333,
+            "rank": 20
+          }
+        ]
+      },
+      "eval_2026H1": {
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_legacy_odds_v1/20260603-044508",
+        "market_share": {
+          "available": true,
+          "market_feature_share": 0.09966314843925445,
+          "top_market_features": [
+            {
+              "feature": "log_odds",
+              "importance": 344.8,
+              "rank": 19
+            },
+            {
+              "feature": "extra_eval_vs_market",
+              "importance": 339.6,
+              "rank": 20
+            },
+            {
+              "feature": "implied_prob",
+              "importance": 264.0,
+              "rank": 26
+            },
+            {
+              "feature": "extra_eval_x_odds_rank",
+              "importance": 204.6,
+              "rank": 31
+            },
+            {
+              "feature": "popularity",
+              "importance": 67.4,
+              "rank": 50
+            },
+            {
+              "feature": "ability_vs_market",
+              "importance": 66.8,
+              "rank": 51
+            },
+            {
+              "feature": "odds_rank_ratio",
+              "importance": 44.2,
+              "rank": 54
+            }
+          ]
+        },
+        "top20": [
+          {
+            "feature": "te_trainer_cd",
+            "importance": 453.2,
+            "rank": 1
+          },
+          {
+            "feature": "speed_trend_3r",
+            "importance": 446.6,
+            "rank": 2
+          },
+          {
+            "feature": "consistency_3r",
+            "importance": 428.4,
+            "rank": 3
+          },
+          {
+            "feature": "burden_ratio",
+            "importance": 427.0,
+            "rank": 4
+          },
+          {
+            "feature": "last3f_trend_3r",
+            "importance": 413.0,
+            "rank": 5
+          },
+          {
+            "feature": "weight_change_rate",
+            "importance": 407.8,
+            "rank": 6
+          },
+          {
+            "feature": "trainer_career_win_rate",
+            "importance": 405.2,
+            "rank": 7
+          },
+          {
+            "feature": "interval_days",
+            "importance": 404.0,
+            "rank": 8
+          },
+          {
+            "feature": "jockey_year_starts",
+            "importance": 399.2,
+            "rank": 9
+          },
+          {
+            "feature": "best_speed_5r",
+            "importance": 391.6,
+            "rank": 10
+          },
+          {
+            "feature": "trainer_career_starts",
+            "importance": 385.2,
+            "rank": 11
+          },
+          {
+            "feature": "jockey_course_edge",
+            "importance": 373.2,
+            "rank": 12
+          },
+          {
+            "feature": "prev_last_3f",
+            "importance": 366.4,
+            "rank": 13
+          },
+          {
+            "feature": "te_jockey_cd",
+            "importance": 360.0,
+            "rank": 14
+          },
+          {
+            "feature": "avg_speed_3r",
+            "importance": 357.2,
+            "rank": 15
+          },
+          {
+            "feature": "jockey_year_win_rate",
+            "importance": 355.2,
+            "rank": 16
+          },
+          {
+            "feature": "prev_speed_nishida",
+            "importance": 354.6,
+            "rank": 17
+          },
+          {
+            "feature": "position_trend_3r",
+            "importance": 349.4,
+            "rank": 18
+          },
+          {
+            "feature": "log_odds",
+            "importance": 344.8,
+            "rank": 19
+          },
+          {
+            "feature": "extra_eval_vs_market",
+            "importance": 339.6,
+            "rank": 20
+          }
+        ]
+      }
+    },
+    "t6_odds_by_window": {
+      "eval_2025H2": {
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_v1/20260603-024104",
+        "market_share": {
+          "available": true,
+          "market_feature_share": 0.09631286078319207,
+          "top_market_features": [
+            {
+              "feature": "extra_eval_vs_market",
+              "importance": 304.0,
+              "rank": 21
+            },
+            {
+              "feature": "log_odds",
+              "importance": 299.0,
+              "rank": 22
+            },
+            {
+              "feature": "extra_eval_x_odds_rank",
+              "importance": 244.66666666666663,
+              "rank": 27
+            },
+            {
+              "feature": "implied_prob",
+              "importance": 222.33333333333331,
+              "rank": 28
+            },
+            {
+              "feature": "ability_vs_market",
+              "importance": 65.0,
+              "rank": 50
+            },
+            {
+              "feature": "popularity",
+              "importance": 55.333333333333336,
+              "rank": 51
+            },
+            {
+              "feature": "odds_rank_ratio",
+              "importance": 44.333333333333336,
+              "rank": 54
+            }
+          ]
+        },
+        "top20": [
+          {
+            "feature": "weight_change_rate",
+            "importance": 434.6666666666667,
+            "rank": 1
+          },
+          {
+            "feature": "speed_trend_3r",
+            "importance": 431.3333333333333,
+            "rank": 2
+          },
+          {
+            "feature": "burden_ratio",
+            "importance": 428.6666666666667,
+            "rank": 3
+          },
+          {
+            "feature": "te_trainer_cd",
+            "importance": 428.6666666666667,
+            "rank": 4
+          },
+          {
+            "feature": "consistency_3r",
+            "importance": 415.0,
+            "rank": 5
+          },
+          {
+            "feature": "last3f_trend_3r",
+            "importance": 411.3333333333333,
+            "rank": 6
+          },
+          {
+            "feature": "trainer_career_win_rate",
+            "importance": 399.0,
+            "rank": 7
+          },
+          {
+            "feature": "te_jockey_cd",
+            "importance": 388.6666666666667,
+            "rank": 8
+          },
+          {
+            "feature": "interval_days",
+            "importance": 382.0,
+            "rank": 9
+          },
+          {
+            "feature": "jockey_year_starts",
+            "importance": 375.6666666666667,
+            "rank": 10
+          },
+          {
+            "feature": "jockey_course_edge",
+            "importance": 373.3333333333333,
+            "rank": 11
+          },
+          {
+            "feature": "trainer_career_starts",
+            "importance": 365.3333333333333,
+            "rank": 12
+          },
+          {
+            "feature": "position_trend_3r",
+            "importance": 360.3333333333333,
+            "rank": 13
+          },
+          {
+            "feature": "prev_last_3f",
+            "importance": 352.0,
+            "rank": 14
+          },
+          {
+            "feature": "best_speed_5r",
+            "importance": 352.0,
+            "rank": 15
+          },
+          {
+            "feature": "jockey_year_win_rate",
+            "importance": 349.6666666666667,
+            "rank": 16
+          },
+          {
+            "feature": "avg_speed_3r",
+            "importance": 341.3333333333333,
+            "rank": 17
+          },
+          {
+            "feature": "prev_speed_nishida",
+            "importance": 326.3333333333333,
+            "rank": 18
+          },
+          {
+            "feature": "body_weight",
+            "importance": 322.0,
+            "rank": 19
+          },
+          {
+            "feature": "jockey_course_starts",
+            "importance": 307.6666666666667,
+            "rank": 20
+          }
+        ]
+      },
+      "eval_2026H1": {
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_v1/20260603-030746",
+        "market_share": {
+          "available": true,
+          "market_feature_share": 0.09620355897559217,
+          "top_market_features": [
+            {
+              "feature": "log_odds",
+              "importance": 322.6,
+              "rank": 20
+            },
+            {
+              "feature": "extra_eval_vs_market",
+              "importance": 320.4,
+              "rank": 21
+            },
+            {
+              "feature": "extra_eval_x_odds_rank",
+              "importance": 239.0,
+              "rank": 27
+            },
+            {
+              "feature": "implied_prob",
+              "importance": 237.6,
+              "rank": 28
+            },
+            {
+              "feature": "ability_vs_market",
+              "importance": 64.8,
+              "rank": 50
+            },
+            {
+              "feature": "popularity",
+              "importance": 52.2,
+              "rank": 53
+            },
+            {
+              "feature": "odds_rank_ratio",
+              "importance": 43.6,
+              "rank": 54
+            }
+          ]
+        },
+        "top20": [
+          {
+            "feature": "te_trainer_cd",
+            "importance": 438.2,
+            "rank": 1
+          },
+          {
+            "feature": "burden_ratio",
+            "importance": 438.0,
+            "rank": 2
+          },
+          {
+            "feature": "speed_trend_3r",
+            "importance": 435.4,
+            "rank": 3
+          },
+          {
+            "feature": "weight_change_rate",
+            "importance": 424.8,
+            "rank": 4
+          },
+          {
+            "feature": "consistency_3r",
+            "importance": 420.6,
+            "rank": 5
+          },
+          {
+            "feature": "last3f_trend_3r",
+            "importance": 420.4,
+            "rank": 6
+          },
+          {
+            "feature": "jockey_year_starts",
+            "importance": 407.8,
+            "rank": 7
+          },
+          {
+            "feature": "trainer_career_win_rate",
+            "importance": 406.2,
+            "rank": 8
+          },
+          {
+            "feature": "interval_days",
+            "importance": 406.2,
+            "rank": 9
+          },
+          {
+            "feature": "te_jockey_cd",
+            "importance": 388.2,
+            "rank": 10
+          },
+          {
+            "feature": "trainer_career_starts",
+            "importance": 378.2,
+            "rank": 11
+          },
+          {
+            "feature": "jockey_course_edge",
+            "importance": 372.6,
+            "rank": 12
+          },
+          {
+            "feature": "jockey_year_win_rate",
+            "importance": 366.8,
+            "rank": 13
+          },
+          {
+            "feature": "avg_speed_3r",
+            "importance": 366.0,
+            "rank": 14
+          },
+          {
+            "feature": "best_speed_5r",
+            "importance": 363.6,
+            "rank": 15
+          },
+          {
+            "feature": "prev_last_3f",
+            "importance": 361.6,
+            "rank": 16
+          },
+          {
+            "feature": "prev_speed_nishida",
+            "importance": 355.6,
+            "rank": 17
+          },
+          {
+            "feature": "position_trend_3r",
+            "importance": 354.4,
+            "rank": 18
+          },
+          {
+            "feature": "jockey_course_starts",
+            "importance": 325.6,
+            "rank": 19
+          },
+          {
+            "feature": "log_odds",
+            "importance": 322.6,
+            "rank": 20
+          }
+        ]
+      }
+    },
+    "market_share_aggregate": {
+      "legacy_odds": {
+        "available": true,
+        "mean_share": 0.09974045211600838,
+        "min_share": 0.09966314843925445,
+        "max_share": 0.09981775579276231,
+        "window_count": 2
+      },
+      "t6_odds": {
+        "available": true,
+        "mean_share": 0.09625820987939213,
+        "min_share": 0.09620355897559217,
+        "max_share": 0.09631286078319207,
+        "window_count": 2
+      },
+      "delta_mean_share": -0.003482242236616251
+    },
+    "market_feature_rank_delta": {
+      "eval_2025H2": [
+        {
+          "feature": "log_odds",
+          "legacy_rank": 20,
+          "t6_rank": 22,
+          "rank_delta_t6_minus_legacy": 2
+        },
+        {
+          "feature": "implied_prob",
+          "legacy_rank": 27,
+          "t6_rank": 28,
+          "rank_delta_t6_minus_legacy": 1
+        },
+        {
+          "feature": "odds_rank_ratio",
+          "legacy_rank": 54,
+          "t6_rank": 54,
+          "rank_delta_t6_minus_legacy": 0
+        },
+        {
+          "feature": "ability_vs_market",
+          "legacy_rank": 51,
+          "t6_rank": 50,
+          "rank_delta_t6_minus_legacy": -1
+        },
+        {
+          "feature": "popularity",
+          "legacy_rank": 50,
+          "t6_rank": 51,
+          "rank_delta_t6_minus_legacy": 1
+        },
+        {
+          "feature": "extra_eval_vs_market",
+          "legacy_rank": 19,
+          "t6_rank": 21,
+          "rank_delta_t6_minus_legacy": 2
+        },
+        {
+          "feature": "extra_eval_x_odds_rank",
+          "legacy_rank": 31,
+          "t6_rank": 27,
+          "rank_delta_t6_minus_legacy": -4
+        }
+      ],
+      "eval_2026H1": [
+        {
+          "feature": "log_odds",
+          "legacy_rank": 19,
+          "t6_rank": 20,
+          "rank_delta_t6_minus_legacy": 1
+        },
+        {
+          "feature": "implied_prob",
+          "legacy_rank": 26,
+          "t6_rank": 28,
+          "rank_delta_t6_minus_legacy": 2
+        },
+        {
+          "feature": "odds_rank_ratio",
+          "legacy_rank": 54,
+          "t6_rank": 54,
+          "rank_delta_t6_minus_legacy": 0
+        },
+        {
+          "feature": "ability_vs_market",
+          "legacy_rank": 51,
+          "t6_rank": 50,
+          "rank_delta_t6_minus_legacy": -1
+        },
+        {
+          "feature": "popularity",
+          "legacy_rank": 50,
+          "t6_rank": 53,
+          "rank_delta_t6_minus_legacy": 3
+        },
+        {
+          "feature": "extra_eval_vs_market",
+          "legacy_rank": 20,
+          "t6_rank": 21,
+          "rank_delta_t6_minus_legacy": 1
+        },
+        {
+          "feature": "extra_eval_x_odds_rank",
+          "legacy_rank": 31,
+          "t6_rank": 27,
+          "rank_delta_t6_minus_legacy": -4
+        }
+      ]
+    }
+  },
+  "calibration": {
+    "legacy_odds_by_window": {
+      "eval_2025H2": {
+        "available": true,
+        "raw": {
+          "available": true,
+          "n_rows": 34458,
+          "log_loss": 0.23737858188453254,
+          "brier_score": 0.06267871421003388,
+          "ece": {
+            "available": true,
+            "ece": 0.018954524127890615,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 0.061001819660393704,
+                "actual_rate_pct": 0.652930934416715,
+                "gap_pct": 0.5919291147563214
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 0.38650157404905133,
+                "actual_rate_pct": 2.3218691046292266,
+                "gap_pct": 1.9353675305801752
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 1.4426902617239492,
+                "actual_rate_pct": 4.367382472431805,
+                "gap_pct": 2.9246922107078555
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 4.331796449395586,
+                "actual_rate_pct": 8.32970541285735,
+                "gap_pct": 3.9979089634617644
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 21.25818421754572,
+                "actual_rate_pct": 21.28554846198491,
+                "gap_pct": 0.027364244439190277
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.0006100181966039371,
+              "actual_rate": 0.00652930934416715
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.0038650157404905134,
+              "actual_rate": 0.023218691046292265
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.014426902617239492,
+              "actual_rate": 0.04367382472431805
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.04331796449395586,
+              "actual_rate": 0.08329705412857351
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.2125818421754572,
+              "actual_rate": 0.2128554846198491
+            }
+          ]
+        },
+        "calibrated": {
+          "available": true,
+          "n_rows": 34458,
+          "log_loss": 0.2345865032513043,
+          "brier_score": 0.0633444654417848,
+          "ece": {
+            "available": true,
+            "ece": 0.024539537513088634,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 4.2131315046975235,
+                "actual_rate_pct": 1.044689495066744,
+                "gap_pct": -3.1684420096307795
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 4.506204390504092,
+                "actual_rate_pct": 1.8429836017994485,
+                "gap_pct": -2.6632207887046433
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 4.761283242564594,
+                "actual_rate_pct": 4.541497388276262,
+                "gap_pct": -0.21978585428833117
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.627603517308658,
+                "actual_rate_pct": 8.184588593818024,
+                "gap_pct": 2.556985076509365
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 17.682251739855197,
+                "actual_rate_pct": 21.343586767266395,
+                "gap_pct": 3.661335027411197
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.04213131504697523,
+              "actual_rate": 0.01044689495066744
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.04506204390504092,
+              "actual_rate": 0.018429836017994486
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.047612832425645936,
+              "actual_rate": 0.045414973882762624
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.05627603517308658,
+              "actual_rate": 0.08184588593818024
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.17682251739855198,
+              "actual_rate": 0.21343586767266395
+            }
+          ]
+        },
+        "delta_calibrated_minus_raw": {
+          "available": true,
+          "log_loss": -0.0027920786332282233,
+          "brier_score": 0.0006657512317509301,
+          "ece": 0.005585013385198019
+        },
+        "pipeline_note": "目標: raw pred_proba → race-wise → odds-band → EV calibration。現行 WF は fold 内 Platt (calibration_method=platt) のみ。",
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_legacy_odds_v1/20260603-042448",
+        "predictions_path": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_legacy_odds_v1/20260603-042448/predictions.csv"
+      },
+      "eval_2026H1": {
+        "available": true,
+        "raw": {
+          "available": true,
+          "n_rows": 55100,
+          "log_loss": 0.2271278432326526,
+          "brier_score": 0.06115382264020211,
+          "ece": {
+            "available": true,
+            "ece": 0.01687551491461061,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 0.07219627916537369,
+                "actual_rate_pct": 0.5989110707803993,
+                "gap_pct": 0.5267147916150257
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 0.4848734038726694,
+                "actual_rate_pct": 2.041742286751361,
+                "gap_pct": 1.5568688828786916
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 1.7840504957173993,
+                "actual_rate_pct": 4.174228675136116,
+                "gap_pct": 2.390178179418717
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.186570996823703,
+                "actual_rate_pct": 8.176043557168784,
+                "gap_pct": 2.9894725603450807
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 22.335684567548697,
+                "actual_rate_pct": 21.361161524500908,
+                "gap_pct": -0.9745230430477897
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.0007219627916537369,
+              "actual_rate": 0.005989110707803993
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.004848734038726694,
+              "actual_rate": 0.02041742286751361
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.017840504957173993,
+              "actual_rate": 0.041742286751361164
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.051865709968237035,
+              "actual_rate": 0.08176043557168784
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.22335684567548697,
+              "actual_rate": 0.21361161524500907
+            }
+          ]
+        },
+        "calibrated": {
+          "available": true,
+          "n_rows": 55100,
+          "log_loss": 0.22928851670452235,
+          "brier_score": 0.06210699549271803,
+          "ece": {
+            "available": true,
+            "ece": 0.023743741839037245,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 3.662644664928699,
+                "actual_rate_pct": 0.9346642468239564,
+                "gap_pct": -2.727980418104743
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 4.3344458314161844,
+                "actual_rate_pct": 2.041742286751361,
+                "gap_pct": -2.2927035446648234
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 4.659383577183487,
+                "actual_rate_pct": 3.620689655172414,
+                "gap_pct": -1.0386939220110727
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.606078674086954,
+                "actual_rate_pct": 8.321234119782215,
+                "gap_pct": 2.71515544569526
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 18.3364192167649,
+                "actual_rate_pct": 21.433756805807622,
+                "gap_pct": 3.097337589042723
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.03662644664928699,
+              "actual_rate": 0.009346642468239564
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.043344458314161845,
+              "actual_rate": 0.02041742286751361
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.04659383577183487,
+              "actual_rate": 0.03620689655172414
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.05606078674086954,
+              "actual_rate": 0.08321234119782214
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.183364192167649,
+              "actual_rate": 0.21433756805807622
+            }
+          ]
+        },
+        "delta_calibrated_minus_raw": {
+          "available": true,
+          "log_loss": 0.0021606734718697673,
+          "brier_score": 0.0009531728525159211,
+          "ece": 0.006868226924426634
+        },
+        "pipeline_note": "目標: raw pred_proba → race-wise → odds-band → EV calibration。現行 WF は fold 内 Platt (calibration_method=platt) のみ。",
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_legacy_odds_v1/20260603-044508",
+        "predictions_path": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_legacy_odds_v1/20260603-044508/predictions.csv"
+      }
+    },
+    "t6_odds_by_window": {
+      "eval_2025H2": {
+        "available": true,
+        "raw": {
+          "available": true,
+          "n_rows": 34458,
+          "log_loss": 0.2416920505704425,
+          "brier_score": 0.06310665321807499,
+          "ece": {
+            "available": true,
+            "ece": 0.019471598139974088,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 0.0907095073681422,
+                "actual_rate_pct": 1.0301799187463725,
+                "gap_pct": 0.9394704113782303
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 0.4515437457906269,
+                "actual_rate_pct": 2.3218691046292266,
+                "gap_pct": 1.8703253588385995
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 1.5188066467840016,
+                "actual_rate_pct": 4.7446314567614625,
+                "gap_pct": 3.225824809977461
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 4.502278174916702,
+                "actual_rate_pct": 8.097518502394427,
+                "gap_pct": 3.595240327477725
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 20.868141876766565,
+                "actual_rate_pct": 20.76320371445154,
+                "gap_pct": -0.10493816231502695
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.0009070950736814221,
+              "actual_rate": 0.010301799187463725
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.004515437457906269,
+              "actual_rate": 0.023218691046292265
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.015188066467840015,
+              "actual_rate": 0.047446314567614625
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.04502278174916702,
+              "actual_rate": 0.08097518502394427
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.20868141876766566,
+              "actual_rate": 0.2076320371445154
+            }
+          ]
+        },
+        "calibrated": {
+          "available": true,
+          "n_rows": 34458,
+          "log_loss": 0.23626489196324102,
+          "brier_score": 0.06375971823809529,
+          "ece": {
+            "available": true,
+            "ece": 0.02289734708575266,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 4.198155905696289,
+                "actual_rate_pct": 1.4219384793964016,
+                "gap_pct": -2.776217426299888
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 4.6524391376704015,
+                "actual_rate_pct": 2.2347990132056306,
+                "gap_pct": -2.417640124464771
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 4.917389798856613,
+                "actual_rate_pct": 4.280325014509576,
+                "gap_pct": -0.637064784347037
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.817251187807627,
+                "actual_rate_pct": 8.286170367145553,
+                "gap_pct": 2.468919179337926
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 17.585352533384086,
+                "actual_rate_pct": 20.734184561810796,
+                "gap_pct": 3.1488320284267095
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.041981559056962894,
+              "actual_rate": 0.014219384793964016
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.046524391376704013,
+              "actual_rate": 0.022347990132056305
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.04917389798856613,
+              "actual_rate": 0.04280325014509576
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.05817251187807627,
+              "actual_rate": 0.08286170367145552
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.17585352533384085,
+              "actual_rate": 0.20734184561810795
+            }
+          ]
+        },
+        "delta_calibrated_minus_raw": {
+          "available": true,
+          "log_loss": -0.005427158607201471,
+          "brier_score": 0.0006530650200202992,
+          "ece": 0.003425748945778573
+        },
+        "pipeline_note": "目標: raw pred_proba → race-wise → odds-band → EV calibration。現行 WF は fold 内 Platt (calibration_method=platt) のみ。",
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_v1/20260603-024104",
+        "predictions_path": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_v1/20260603-024104/predictions.csv"
+      },
+      "eval_2026H1": {
+        "available": true,
+        "raw": {
+          "available": true,
+          "n_rows": 55100,
+          "log_loss": 0.2314977906998545,
+          "brier_score": 0.061702385626268036,
+          "ece": {
+            "available": true,
+            "ece": 0.017593516189143295,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 0.11571903313735556,
+                "actual_rate_pct": 0.9891107078039927,
+                "gap_pct": 0.873391674666637
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 0.5810251046523518,
+                "actual_rate_pct": 2.0961887477313974,
+                "gap_pct": 1.5151636430790456
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 1.8868521280966741,
+                "actual_rate_pct": 4.2558983666061705,
+                "gap_pct": 2.3690462385094966
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.334541416259373,
+                "actual_rate_pct": 8.212341197822141,
+                "gap_pct": 2.877799781562768
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 21.959904851127565,
+                "actual_rate_pct": 20.798548094373864,
+                "gap_pct": -1.1613567567537009
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.0011571903313735555,
+              "actual_rate": 0.009891107078039927
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.005810251046523518,
+              "actual_rate": 0.020961887477313975
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.018868521280966742,
+              "actual_rate": 0.04255898366606171
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.05334541416259374,
+              "actual_rate": 0.08212341197822141
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.21959904851127565,
+              "actual_rate": 0.20798548094373864
+            }
+          ]
+        },
+        "calibrated": {
+          "available": true,
+          "n_rows": 55100,
+          "log_loss": 0.2313349357131467,
+          "brier_score": 0.06254867926757962,
+          "ece": {
+            "available": true,
+            "ece": 0.022023290987661575,
+            "bins": [
+              {
+                "bin": 1,
+                "window": null,
+                "mean_pred_pct": 3.6930547155331306,
+                "actual_rate_pct": 1.061705989110708,
+                "gap_pct": -2.6313487264224227
+              },
+              {
+                "bin": 2,
+                "window": null,
+                "mean_pred_pct": 4.384241158199815,
+                "actual_rate_pct": 2.6406533575317606,
+                "gap_pct": -1.743587800668055
+              },
+              {
+                "bin": 3,
+                "window": null,
+                "mean_pred_pct": 4.801341079166133,
+                "actual_rate_pct": 3.5208711433756803,
+                "gap_pct": -1.2804699357904528
+              },
+              {
+                "bin": 4,
+                "window": null,
+                "mean_pred_pct": 5.757497714039744,
+                "actual_rate_pct": 8.266787658802178,
+                "gap_pct": 2.509289944762435
+              },
+              {
+                "bin": 5,
+                "window": null,
+                "mean_pred_pct": 18.01511987932982,
+                "actual_rate_pct": 20.862068965517242,
+                "gap_pct": 2.8469490861874225
+              }
+            ]
+          },
+          "calibration_bins": [
+            {
+              "bin": 1,
+              "mean_pred": 0.036930547155331304,
+              "actual_rate": 0.010617059891107079
+            },
+            {
+              "bin": 2,
+              "mean_pred": 0.043842411581998156,
+              "actual_rate": 0.026406533575317605
+            },
+            {
+              "bin": 3,
+              "mean_pred": 0.04801341079166133,
+              "actual_rate": 0.035208711433756805
+            },
+            {
+              "bin": 4,
+              "mean_pred": 0.057574977140397436,
+              "actual_rate": 0.08266787658802179
+            },
+            {
+              "bin": 5,
+              "mean_pred": 0.1801511987932982,
+              "actual_rate": 0.20862068965517241
+            }
+          ]
+        },
+        "delta_calibrated_minus_raw": {
+          "available": true,
+          "log_loss": -0.00016285498670778886,
+          "brier_score": 0.0008462936413115851,
+          "ece": 0.00442977479851828
+        },
+        "pipeline_note": "目標: raw pred_proba → race-wise → odds-band → EV calibration。現行 WF は fold 内 Platt (calibration_method=platt) のみ。",
+        "run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_v1/20260603-030746",
+        "predictions_path": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_v1/20260603-030746/predictions.csv"
+      }
+    }
+  },
+  "interpretation": {
+    "primary_hypothesis": "D_mixed_or_unclear",
+    "hypotheses": [
+      {
+        "id": "D",
+        "label": "混合要因 (I2/I3 で再検証)",
+        "rationale": "market share 判定が閾値内。性能 ΔAUC=-0.01247784039290134。"
+      }
+    ],
+    "thresholds": {
+      "high_market_share": 0.12,
+      "low_market_share": 0.06
+    },
+    "legacy_market_share_mean": 0.09974045211600838,
+    "t6_market_share_mean": 0.09625820987939213
+  },
+  "completion_criteria": {
+    "same_eval_windows": true,
+    "metrics_compared": [
+      "AUC-ROC",
+      "PR-AUC",
+      "Log Loss",
+      "Brier",
+      "ECE",
+      "Race-wise AUC",
+      "NDCG@3",
+      "NDCG@5",
+      "Top1",
+      "Top3",
+      "feature_importance",
+      "market_importance_share",
+      "odds_popularity_rank_delta"
+    ],
+    "i1b_complete": true
+  }
+}

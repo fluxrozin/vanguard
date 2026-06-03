@@ -192,8 +192,9 @@ def collect_preset_audit_frames(
                 params=params,
             )
             counters["n_candidates_total"] += len(candidates)
+            below_ev = [t for t in candidates if t.expected_return_index < ev_thresholds[t.bet_type]]
             executable = [t for t in candidates if t.expected_return_index >= ev_thresholds[t.bet_type]]
-            counters["n_below_ev_threshold"] += len(candidates) - len(executable)
+            counters["n_below_ev_threshold"] += len(below_ev)
             counters["n_executable"] += len(executable)
             selected = _select_for_experiment(executable=executable, params=params, spec=spec)
             if not isinstance(selected, SingleRaceOptimizationResult):
@@ -220,6 +221,23 @@ def collect_preset_audit_frames(
                     row["window"] = window_key
                     purchased_rows.append(row)
                 counters["n_purchased_bets"] += len(final.tickets)
+            if below_ev:
+                settled_below = _ticket_rows_from_settled_race(
+                    race_id=str(race_id),
+                    race_date=race_date,
+                    tickets=below_ev,
+                    race_df=race_df,
+                    supplement_payout_rows=supplement_rows,
+                )
+                for row in _enrich_ticket_rows(
+                    settled_below,
+                    tickets=below_ev,
+                    purchase_status="skipped_below_ev",
+                ):
+                    row["window"] = window_key
+                    row["skip_reason"] = "期待値不足"
+                    skipped_rows.append(row)
+
             skipped_tickets = [t for t in executable if _ticket_identity(t) not in purchased_keys]
             counters["n_executable_skipped"] += len(skipped_tickets)
             if skipped_tickets:
@@ -234,6 +252,7 @@ def collect_preset_audit_frames(
                     settled_skip, tickets=skipped_tickets, purchase_status="skipped_executable"
                 ):
                     row["window"] = window_key
+                    row["skip_reason"] = "選抜未採用"
                     skipped_rows.append(row)
 
     purchased_df = pd.DataFrame(purchased_rows) if purchased_rows else pd.DataFrame()

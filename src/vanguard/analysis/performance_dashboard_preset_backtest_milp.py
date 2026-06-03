@@ -15,6 +15,13 @@ from typing import Any, Literal, TypedDict
 import pandas as pd
 import structlog
 
+from vanguard.analysis.oof_odds_contract import (
+    PRE_RACE_ODDS_T6_COLUMN,
+    OofOddsContractMode,
+    resolve_purchase_odds_column,
+    resolve_purchase_popularity_column,
+    validate_t6_oof_contract,
+)
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     BACKTEST_PRESET_KEYS,
     DASHBOARD_PRESET_TO_TACTIC,
@@ -173,23 +180,35 @@ def resolve_settlement_supplements(
     return supplements
 
 
-def _load_oof_predictions(path: Path) -> pd.DataFrame:
-    required = {"race_id", "horse_number", "pred_proba", "odds", "race_date", "win_payout", "place_payout"}
+def _load_oof_predictions(path: Path, *, odds_contract: OofOddsContractMode | None = None) -> pd.DataFrame:
+    base_required = {"race_id", "horse_number", "pred_proba", "race_date", "win_payout", "place_payout"}
     df = pd.read_csv(path)
-    missing = sorted(required - set(df.columns))
+    contract: OofOddsContractMode = odds_contract or ("t6" if PRE_RACE_ODDS_T6_COLUMN in df.columns else "legacy")
+    if contract == "t6":
+        validate_t6_oof_contract(df, path_label=f" ({path})")
+        odds_col = resolve_purchase_odds_column(df.columns, contract="t6")
+    else:
+        base_required.add("odds")
+        odds_col = "odds"
+    missing = sorted(base_required - set(df.columns))
     if missing:
         msg = f"必須列が不足: {missing} ({path})"
         raise ValueError(msg)
     for col in ("horse_number",):
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    for col in ("pred_proba", "odds"):
+    for col in ("pred_proba", odds_col):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     for col in ("win_payout", "place_payout"):
         df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
-    df = df.dropna(subset=["race_id", "horse_number", "pred_proba", "odds"])
+    df = df.dropna(subset=["race_id", "horse_number", "pred_proba", odds_col])
     df["race_id"] = df["race_id"].astype(str)
     df["horse_number"] = df["horse_number"].astype(int)
-    return df[df["odds"] > 0].copy()
+    df = df[df[odds_col] > 0].copy()
+    df["_purchase_odds"] = df[odds_col]
+    pop_col = resolve_purchase_popularity_column(df.columns, contract=contract)
+    if pop_col is not None:
+        df["_purchase_popularity"] = pd.to_numeric(df[pop_col], errors="coerce")
+    return df
 
 
 def _build_runners_for_race(race_df: pd.DataFrame) -> list[tuple[int, str, float, float, float | None]]:
@@ -204,14 +223,15 @@ def _build_runners_for_race(race_df: pd.DataFrame) -> list[tuple[int, str, float
     for row in local.to_dict(orient="records"):
         horse_number = int(row["horse_number"])
         horse_name = str(row.get("horse_name") or f"{horse_number}番")
-        pop_raw = row.get("popularity")
+        pop_raw = row.get("_purchase_popularity", row.get("popularity"))
         popularity = float(pop_raw) if pop_raw is not None and not pd.isna(pop_raw) else None
+        purchase_odds = float(row["_purchase_odds"])
         runners.append(
             (
                 horse_number,
                 horse_name,
                 float(row["win_probability"]),
-                float(row["odds"]),
+                purchase_odds,
                 popularity,
             )
         )

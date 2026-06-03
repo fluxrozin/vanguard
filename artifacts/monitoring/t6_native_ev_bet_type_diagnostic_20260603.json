@@ -1,0 +1,4811 @@
+{
+  "generated_at": "2026-06-03T02:01:11.858471+00:00",
+  "approach": "t6_native_ev_bet_type_diagnostic",
+  "approach_version": "t6_native_ev_bet_type_diagnostic_v1",
+  "phase": "J2_bet_type_aware_ev_diagnostics",
+  "score_columns": [
+    "edge_ratio_raw",
+    "edge_diff_raw",
+    "logit_edge_raw",
+    "edge_ratio_c8",
+    "edge_ratio_blend",
+    "model_prob_raw",
+    "field_norm_market_prob_t6"
+  ],
+  "bet_type_x_score_decile": {
+    "available": true,
+    "by_score_column": {
+      "edge_ratio_raw": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.54953434225844,
+              "hit_rate": 0.07796610169491526,
+              "avg_score": 1.0056533899563436,
+              "avg_t6_odds": 5.640932203389831,
+              "avg_settlement_odds": 5.7309322033898304
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.763480251860332,
+              "hit_rate": 0.10829103214890017,
+              "avg_score": 1.1360648440978343,
+              "avg_t6_odds": 5.580626057529611,
+              "avg_settlement_odds": 6.030626057529611
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9092836676217765,
+              "hit_rate": 0.09644670050761421,
+              "avg_score": 1.223977488934365,
+              "avg_t6_odds": 5.656260575296108,
+              "avg_settlement_odds": 6.10896785109983
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8809251856082239,
+              "hit_rate": 0.08967851099830795,
+              "avg_score": 1.3050529237444628,
+              "avg_t6_odds": 6.007868020304568,
+              "avg_settlement_odds": 6.503637901861252
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6181556195965417,
+              "hit_rate": 0.06598984771573604,
+              "avg_score": 1.3862852149806602,
+              "avg_t6_odds": 6.507868020304568,
+              "avg_settlement_odds": 7.0453468697123505
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.4296,
+              "hit_rate": 0.04067796610169491,
+              "avg_score": 1.4761602685907724,
+              "avg_t6_odds": 6.622372881355933,
+              "avg_settlement_odds": 7.282033898305084
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8800454803865833,
+              "hit_rate": 0.049069373942470386,
+              "avg_score": 1.5862905582812925,
+              "avg_t6_odds": 7.350592216582064,
+              "avg_settlement_odds": 8.332148900169203
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9104631217838765,
+              "hit_rate": 0.038917089678511,
+              "avg_score": 1.7266390930871633,
+              "avg_t6_odds": 8.069458544839256,
+              "avg_settlement_odds": 9.010321489001692
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8843910806174957,
+              "hit_rate": 0.030456852791878174,
+              "avg_score": 1.9358089658269748,
+              "avg_t6_odds": 8.895008460236888,
+              "avg_settlement_odds": 10.185194585448393
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.43492333901192504,
+              "hit_rate": 0.01015228426395939,
+              "avg_score": 2.5501348510204775,
+              "avg_t6_odds": 11.023942470389171,
+              "avg_settlement_odds": 13.19306260575296
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7678832116788321,
+              "hit_rate": 0.32116788321167883,
+              "avg_score": 1.0656232813161628,
+              "avg_t6_odds": 2.7416058394160583,
+              "avg_settlement_odds": 2.601094890510949
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0304347826086957,
+              "hit_rate": 0.3333333333333333,
+              "avg_score": 1.1803518112775393,
+              "avg_t6_odds": 3.073550724637681,
+              "avg_settlement_odds": 2.8731884057971016
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9681159420289855,
+              "hit_rate": 0.2608695652173913,
+              "avg_score": 1.2521004195352394,
+              "avg_t6_odds": 3.2927536231884056,
+              "avg_settlement_odds": 3.189130434782609
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8913043478260869,
+              "hit_rate": 0.2318840579710145,
+              "avg_score": 1.325838576962106,
+              "avg_t6_odds": 3.472826086956522,
+              "avg_settlement_odds": 3.3521739130434782
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.153623188405797,
+              "hit_rate": 0.2826086956521739,
+              "avg_score": 1.3931123685840427,
+              "avg_t6_odds": 3.5760869565217397,
+              "avg_settlement_odds": 3.370289855072464
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.9467153284671533,
+              "hit_rate": 0.1678832116788321,
+              "avg_score": 1.4651724297545978,
+              "avg_t6_odds": 3.8197080291970797,
+              "avg_settlement_odds": 3.636861313868613
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7963768115942029,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 1.5497104703402298,
+              "avg_t6_odds": 4.047826086956522,
+              "avg_settlement_odds": 3.8315217391304346
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8115942028985508,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 1.674956396239252,
+              "avg_t6_odds": 4.361956521739131,
+              "avg_settlement_odds": 4.073913043478261
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.232608695652174,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 1.8623826155943042,
+              "avg_t6_odds": 4.878260869565218,
+              "avg_settlement_odds": 4.751086956521739
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.5311594202898551,
+              "hit_rate": 0.057971014492753624,
+              "avg_score": 2.325440789818276,
+              "avg_t6_odds": 6.068840579710145,
+              "avg_settlement_odds": 6.1452898550724635
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8411155913978494,
+              "hit_rate": 0.17552334943639292,
+              "avg_score": 0.867836520565469,
+              "avg_t6_odds": 6.203160225442834,
+              "avg_settlement_odds": 6.417934782608696
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.668578352180937,
+              "hit_rate": 0.16545893719806765,
+              "avg_score": 1.0267163712021377,
+              "avg_t6_odds": 6.966123188405796,
+              "avg_settlement_odds": 7.422745571658615
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8288156123822342,
+              "hit_rate": 0.17431561996779388,
+              "avg_score": 1.1210754779815302,
+              "avg_t6_odds": 7.39176731078905,
+              "avg_settlement_odds": 8.0625
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7832345013477089,
+              "hit_rate": 0.1574074074074074,
+              "avg_score": 1.2019998277280235,
+              "avg_t6_odds": 8.103804347826086,
+              "avg_settlement_odds": 8.983494363929147
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7509698275862069,
+              "hit_rate": 0.13526570048309178,
+              "avg_score": 1.28269307991494,
+              "avg_t6_odds": 8.444283413848632,
+              "avg_settlement_odds": 9.436614331723028
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8987473060344827,
+              "hit_rate": 0.1461352657004831,
+              "avg_score": 1.37011861757425,
+              "avg_t6_odds": 9.170229468599034,
+              "avg_settlement_odds": 10.442572463768116
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8189062080085998,
+              "hit_rate": 0.12439613526570048,
+              "avg_score": 1.4697149503243814,
+              "avg_t6_odds": 9.751992753623188,
+              "avg_settlement_odds": 11.307105475040258
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.851210328133405,
+              "hit_rate": 0.10466988727858294,
+              "avg_score": 1.5985933567090158,
+              "avg_t6_odds": 10.801791465378422,
+              "avg_settlement_odds": 12.599557165861516
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7908821947283485,
+              "hit_rate": 0.08816425120772947,
+              "avg_score": 1.7934644714673247,
+              "avg_t6_odds": 12.079971819645733,
+              "avg_settlement_odds": 14.454307568438002
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8929473401397099,
+              "hit_rate": 0.0640096618357488,
+              "avg_score": 2.392517496379088,
+              "avg_t6_odds": 15.268417874396135,
+              "avg_settlement_odds": 19.9375
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7007073954983923,
+              "hit_rate": 0.15245009074410162,
+              "avg_score": 1.3169843882587817,
+              "avg_t6_odds": 7.28076225045372,
+              "avg_settlement_odds": 7.645735027223231
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9617753623188405,
+              "hit_rate": 0.16304347826086957,
+              "avg_score": 1.38717551026529,
+              "avg_t6_odds": 7.918297101449275,
+              "avg_settlement_odds": 8.469746376811592
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9329710144927537,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 1.452906623816206,
+              "avg_t6_odds": 7.647282608695653,
+              "avg_settlement_odds": 8.371014492753623
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.9003629764065336,
+              "hit_rate": 0.1705989110707804,
+              "avg_score": 1.5227305511399212,
+              "avg_t6_odds": 7.768784029038113,
+              "avg_settlement_odds": 8.4486388384755
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9985507246376811,
+              "hit_rate": 0.15579710144927536,
+              "avg_score": 1.6003298276096174,
+              "avg_t6_odds": 8.152898550724638,
+              "avg_settlement_odds": 8.827536231884059
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7443840579710145,
+              "hit_rate": 0.1503623188405797,
+              "avg_score": 1.696505046473605,
+              "avg_t6_odds": 8.15108695652174,
+              "avg_settlement_odds": 8.967028985507246
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.666606170598911,
+              "hit_rate": 0.11978221415607986,
+              "avg_score": 1.8127113991028712,
+              "avg_t6_odds": 8.858257713248639,
+              "avg_settlement_odds": 9.623593466424683
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8056159420289855,
+              "hit_rate": 0.13405797101449277,
+              "avg_score": 1.9802068779559026,
+              "avg_t6_odds": 8.929891304347825,
+              "avg_settlement_odds": 9.826811594202898
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9402173913043478,
+              "hit_rate": 0.125,
+              "avg_score": 2.242201139568657,
+              "avg_t6_odds": 9.905615942028986,
+              "avg_settlement_odds": 10.815217391304348
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9692028985507246,
+              "hit_rate": 0.12318840579710146,
+              "avg_score": 3.05297478431458,
+              "avg_t6_odds": 11.436050724637683,
+              "avg_settlement_odds": 12.871195652173913
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        }
+      },
+      "edge_diff_raw": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.877404403244496,
+              "hit_rate": 0.07457627118644068,
+              "avg_score": -0.015081031780710434,
+              "avg_t6_odds": 6.919576271186441,
+              "avg_settlement_odds": 7.536694915254237
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9274927953890489,
+              "hit_rate": 0.0727580372250423,
+              "avg_score": 0.01825551042980014,
+              "avg_t6_odds": 6.748307952622674,
+              "avg_settlement_odds": 7.472165820642978
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6563469270534176,
+              "hit_rate": 0.08121827411167512,
+              "avg_score": 0.035313410555063734,
+              "avg_t6_odds": 6.6488155668358715,
+              "avg_settlement_odds": 7.290016920473772
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6035693724812896,
+              "hit_rate": 0.0676818950930626,
+              "avg_score": 0.04920875308554327,
+              "avg_t6_odds": 6.9331641285956005,
+              "avg_settlement_odds": 7.684263959390862
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5638078902229846,
+              "hit_rate": 0.0676818950930626,
+              "avg_score": 0.06150704320433602,
+              "avg_t6_odds": 7.018612521150592,
+              "avg_settlement_odds": 8.037901861252115
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.695,
+              "hit_rate": 0.06610169491525424,
+              "avg_score": 0.07370442995647794,
+              "avg_t6_odds": 7.143135593220339,
+              "avg_settlement_odds": 7.837372881355931
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5291405805350028,
+              "hit_rate": 0.049069373942470386,
+              "avg_score": 0.08646384167884429,
+              "avg_t6_odds": 7.28181049069374,
+              "avg_settlement_odds": 7.938578680203046
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7611965811965812,
+              "hit_rate": 0.043993231810490696,
+              "avg_score": 0.10077629816460099,
+              "avg_t6_odds": 7.3325719120135355,
+              "avg_settlement_odds": 8.12901861252115
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9780238500851789,
+              "hit_rate": 0.049069373942470386,
+              "avg_score": 0.1203471660239734,
+              "avg_t6_odds": 7.612267343485618,
+              "avg_settlement_odds": 8.87326565143824
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6730005672149745,
+              "hit_rate": 0.03553299492385787,
+              "avg_score": 0.16105462717636718,
+              "avg_t6_odds": 7.719712351945855,
+              "avg_settlement_odds": 8.626988155668359
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7532846715328467,
+              "hit_rate": 0.2846715328467153,
+              "avg_score": 0.008646455654594747,
+              "avg_t6_odds": 3.0364963503649633,
+              "avg_settlement_odds": 2.818613138686131
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.894927536231884,
+              "hit_rate": 0.2971014492753623,
+              "avg_score": 0.03823205812252165,
+              "avg_t6_odds": 3.2402173913043475,
+              "avg_settlement_odds": 3.044565217391304
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8246376811594203,
+              "hit_rate": 0.2536231884057971,
+              "avg_score": 0.055076970108248184,
+              "avg_t6_odds": 3.501086956521739,
+              "avg_settlement_odds": 3.4521739130434783
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.4108695652173913,
+              "hit_rate": 0.3333333333333333,
+              "avg_score": 0.06876782045376872,
+              "avg_t6_odds": 3.5112318840579717,
+              "avg_settlement_odds": 3.3278985507246377
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7471014492753624,
+              "hit_rate": 0.1956521739130435,
+              "avg_score": 0.08147966013521844,
+              "avg_t6_odds": 3.9235507246376815,
+              "avg_settlement_odds": 3.765217391304348
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7656934306569343,
+              "hit_rate": 0.1386861313868613,
+              "avg_score": 0.09316157040045897,
+              "avg_t6_odds": 3.8390510948905114,
+              "avg_settlement_odds": 3.6047445255474453
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9434782608695652,
+              "hit_rate": 0.15942028985507245,
+              "avg_score": 0.10507052265665112,
+              "avg_t6_odds": 4.063405797101449,
+              "avg_settlement_odds": 4.076449275362319
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9181159420289855,
+              "hit_rate": 0.15217391304347827,
+              "avg_score": 0.11933358086584889,
+              "avg_t6_odds": 4.228623188405797,
+              "avg_settlement_odds": 3.9684782608695643
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0804347826086957,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 0.13964054000208923,
+              "avg_t6_odds": 4.635869565217392,
+              "avg_settlement_odds": 4.36123188405797
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7898550724637681,
+              "hit_rate": 0.07971014492753623,
+              "avg_score": 0.18123061176836916,
+              "avg_t6_odds": 5.356159420289855,
+              "avg_settlement_odds": 5.406521739130435
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7900886381950041,
+              "hit_rate": 0.17753623188405798,
+              "avg_score": -0.023137957588490566,
+              "avg_t6_odds": 6.1629830917874395,
+              "avg_settlement_odds": 6.4045692431562
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.6857931591704821,
+              "hit_rate": 0.1179549114331723,
+              "avg_score": -0.00013623516417334821,
+              "avg_t6_odds": 8.421557971014492,
+              "avg_settlement_odds": 9.241384863123994
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.6931523500810373,
+              "hit_rate": 0.10024154589371981,
+              "avg_score": 0.0106042086921553,
+              "avg_t6_odds": 10.757467793880837,
+              "avg_settlement_odds": 12.638264895330112
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8612955465587044,
+              "hit_rate": 0.10426731078904992,
+              "avg_score": 0.018505759302211714,
+              "avg_t6_odds": 11.43323268921095,
+              "avg_settlement_odds": 13.818216586151367
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8520474137931034,
+              "hit_rate": 0.10426731078904992,
+              "avg_score": 0.02603973583724261,
+              "avg_t6_odds": 11.296920289855073,
+              "avg_settlement_odds": 13.529589371980677
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7715958019375673,
+              "hit_rate": 0.11030595813204509,
+              "avg_score": 0.03461641488143043,
+              "avg_t6_odds": 10.783997584541064,
+              "avg_settlement_odds": 12.792632850241546
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9180145083288554,
+              "hit_rate": 0.14210950080515297,
+              "avg_score": 0.04521545049344837,
+              "avg_t6_odds": 9.684702093397746,
+              "avg_settlement_odds": 11.268075684380033
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8178091397849462,
+              "hit_rate": 0.1457326892109501,
+              "avg_score": 0.05854380649227127,
+              "avg_t6_odds": 9.061372785829308,
+              "avg_settlement_odds": 10.470954106280193
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8403035186677411,
+              "hit_rate": 0.16143317230273752,
+              "avg_score": 0.0774208484362795,
+              "avg_t6_odds": 8.602797906602255,
+              "avg_settlement_odds": 9.90024154589372
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8948067632850242,
+              "hit_rate": 0.17149758454106281,
+              "avg_score": 0.12157017491018945,
+              "avg_t6_odds": 7.976509661835749,
+              "avg_settlement_odds": 9.000402576489533
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 1.016698172652804,
+              "hit_rate": 0.06352087114337568,
+              "avg_score": 0.022552024807761913,
+              "avg_t6_odds": 15.2480943738657,
+              "avg_settlement_odds": 18.392921960072595
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.128102189781022,
+              "hit_rate": 0.09963768115942029,
+              "avg_score": 0.03432210866231401,
+              "avg_t6_odds": 12.609782608695651,
+              "avg_settlement_odds": 14.606702898550726
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7530450669914738,
+              "hit_rate": 0.09420289855072464,
+              "avg_score": 0.045413747255023965,
+              "avg_t6_odds": 10.918840579710144,
+              "avg_settlement_odds": 11.978260869565217
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.9475469412477286,
+              "hit_rate": 0.11796733212341198,
+              "avg_score": 0.05677044536608821,
+              "avg_t6_odds": 9.683847549909256,
+              "avg_settlement_odds": 10.459528130671508
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8730350665054414,
+              "hit_rate": 0.1213768115942029,
+              "avg_score": 0.06944881884383883,
+              "avg_t6_odds": 8.723913043478262,
+              "avg_settlement_odds": 9.495833333333334
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7191656590084643,
+              "hit_rate": 0.1322463768115942,
+              "avg_score": 0.08423811035957333,
+              "avg_t6_odds": 7.380978260869566,
+              "avg_settlement_odds": 7.745289855072463
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7716878402903812,
+              "hit_rate": 0.17422867513611615,
+              "avg_score": 0.1039734910085782,
+              "avg_t6_odds": 6.191651542649728,
+              "avg_settlement_odds": 6.158620689655174
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7454710144927537,
+              "hit_rate": 0.18115942028985507,
+              "avg_score": 0.13007430598866226,
+              "avg_t6_odds": 5.894202898550724,
+              "avg_settlement_odds": 5.820471014492753
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8148550724637681,
+              "hit_rate": 0.23731884057971014,
+              "avg_score": 0.1682944756752616,
+              "avg_t6_odds": 5.021920289855073,
+              "avg_settlement_odds": 4.871920289855073
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8682971014492754,
+              "hit_rate": 0.2463768115942029,
+              "avg_score": 0.26209319737882303,
+              "avg_t6_odds": 4.388768115942029,
+              "avg_settlement_odds": 4.353804347826087
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        }
+      },
+      "logit_edge_raw": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.6307692307692307,
+              "hit_rate": 0.08135593220338982,
+              "avg_score": -0.005143514344214061,
+              "avg_t6_odds": 5.518898305084746,
+              "avg_settlement_odds": 5.622881355932203
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8030477285796435,
+              "hit_rate": 0.09813874788494077,
+              "avg_score": 0.15156836147537725,
+              "avg_t6_odds": 5.752622673434857,
+              "avg_settlement_odds": 6.088578680203046
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7691252144082332,
+              "hit_rate": 0.07614213197969544,
+              "avg_score": 0.24271598607203598,
+              "avg_t6_odds": 6.033417935702199,
+              "avg_settlement_odds": 6.5324027072758035
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8887679083094556,
+              "hit_rate": 0.1065989847715736,
+              "avg_score": 0.31835062559449,
+              "avg_t6_odds": 6.157106598984772,
+              "avg_settlement_odds": 6.699830795262267
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7293546544831525,
+              "hit_rate": 0.0727580372250423,
+              "avg_score": 0.3915920948191391,
+              "avg_t6_odds": 6.465905245346868,
+              "avg_settlement_odds": 7.0681049069373945
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.4505154639175258,
+              "hit_rate": 0.03898305084745763,
+              "avg_score": 0.4632243673542979,
+              "avg_t6_odds": 6.93957627118644,
+              "avg_settlement_odds": 7.77228813559322
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 1.012564249000571,
+              "hit_rate": 0.05245346869712352,
+              "avg_score": 0.5377657207637961,
+              "avg_t6_odds": 7.246108291032148,
+              "avg_settlement_odds": 8.20922165820643
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7074729035938392,
+              "hit_rate": 0.038917089678511,
+              "avg_score": 0.6315529211070396,
+              "avg_t6_odds": 7.830626057529612,
+              "avg_settlement_odds": 8.863451776649747
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5600343053173242,
+              "hit_rate": 0.023688663282571912,
+              "avg_score": 0.7487218879740606,
+              "avg_t6_odds": 8.9414551607445,
+              "avg_settlement_odds": 10.17258883248731
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.709971671388102,
+              "hit_rate": 0.018612521150592216,
+              "avg_score": 1.0060403252944927,
+              "avg_t6_odds": 10.469543147208121,
+              "avg_settlement_odds": 12.39357021996616
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7532846715328467,
+              "hit_rate": 0.291970802919708,
+              "avg_score": 0.060728102922419695,
+              "avg_t6_odds": 2.8193430656934306,
+              "avg_settlement_odds": 2.6613138686131386
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8920289855072464,
+              "hit_rate": 0.30434782608695654,
+              "avg_score": 0.20467565860222162,
+              "avg_t6_odds": 3.078623188405797,
+              "avg_settlement_odds": 2.871739130434783
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9942028985507246,
+              "hit_rate": 0.30434782608695654,
+              "avg_score": 0.28855860088179336,
+              "avg_t6_odds": 3.3268115942028986,
+              "avg_settlement_odds": 3.206159420289855
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.2449275362318841,
+              "hit_rate": 0.30434782608695654,
+              "avg_score": 0.35512581401763194,
+              "avg_t6_odds": 3.4844202898550725,
+              "avg_settlement_odds": 3.3297101449275366
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.6543478260869565,
+              "hit_rate": 0.16666666666666666,
+              "avg_score": 0.41795780698373947,
+              "avg_t6_odds": 3.6387681159420295,
+              "avg_settlement_odds": 3.488405797101449
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 1.0087591240875913,
+              "hit_rate": 0.19708029197080293,
+              "avg_score": 0.48176561613521157,
+              "avg_t6_odds": 3.6412408759124086,
+              "avg_settlement_odds": 3.401094890510949
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9347826086956522,
+              "hit_rate": 0.15217391304347827,
+              "avg_score": 0.5475174957575973,
+              "avg_t6_odds": 4.2112318840579706,
+              "avg_settlement_odds": 4.0608695652173905
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.098550724637681,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 0.630771490198504,
+              "avg_t6_odds": 4.3431159420289855,
+              "avg_settlement_odds": 4.098913043478261
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7137681159420289,
+              "hit_rate": 0.10144927536231885,
+              "avg_score": 0.7505873332985138,
+              "avg_t6_odds": 4.884057971014493,
+              "avg_settlement_odds": 4.733695652173913
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8355072463768116,
+              "hit_rate": 0.07246376811594203,
+              "avg_score": 1.001238494490956,
+              "avg_t6_odds": 5.905072463768117,
+              "avg_settlement_odds": 5.971376811594203
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8238345459444893,
+              "hit_rate": 0.16908212560386474,
+              "avg_score": -0.20865771823804344,
+              "avg_t6_odds": 6.46225845410628,
+              "avg_settlement_odds": 6.74500805152979
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.6730810665230272,
+              "hit_rate": 0.14653784219001612,
+              "avg_score": -0.012925965578324428,
+              "avg_t6_odds": 7.398671497584541,
+              "avg_settlement_odds": 8.023752012882447
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7884387617765815,
+              "hit_rate": 0.15177133655394526,
+              "avg_score": 0.09023207844822169,
+              "avg_t6_odds": 7.9288446054750406,
+              "avg_settlement_odds": 8.771256038647344
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8278721682847896,
+              "hit_rate": 0.15901771336553946,
+              "avg_score": 0.1708365222703747,
+              "avg_t6_odds": 8.421880032206118,
+              "avg_settlement_odds": 9.413727858293077
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7697846567967699,
+              "hit_rate": 0.12681159420289856,
+              "avg_score": 0.24464429371408394,
+              "avg_t6_odds": 8.933675523349436,
+              "avg_settlement_odds": 10.089834943639293
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.739911218724778,
+              "hit_rate": 0.13727858293075684,
+              "avg_score": 0.3168757179908053,
+              "avg_t6_odds": 9.337218196457327,
+              "avg_settlement_odds": 10.57890499194847
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9037604082728982,
+              "hit_rate": 0.13405797101449277,
+              "avg_score": 0.3928343414044422,
+              "avg_t6_odds": 9.698450080515297,
+              "avg_settlement_odds": 11.313627214170692
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9114009142242538,
+              "hit_rate": 0.1247987117552335,
+              "avg_score": 0.48120087255926214,
+              "avg_t6_odds": 10.425966183574879,
+              "avg_settlement_odds": 12.188446054750402
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7430376344086022,
+              "hit_rate": 0.10386473429951691,
+              "avg_score": 0.5993121430071336,
+              "avg_t6_odds": 11.441364734299516,
+              "avg_settlement_odds": 13.572987117552335
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9441413598495029,
+              "hit_rate": 0.0821256038647343,
+              "avg_score": 0.8667286815324414,
+              "avg_t6_odds": 14.133212560386474,
+              "avg_settlement_odds": 18.366787439613528
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.8695568400770712,
+              "hit_rate": 0.10344827586206896,
+              "avg_score": 0.3204172879967952,
+              "avg_t6_odds": 10.186025408348458,
+              "avg_settlement_odds": 10.936842105263159
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9841596130592503,
+              "hit_rate": 0.1431159420289855,
+              "avg_score": 0.39492285283142686,
+              "avg_t6_odds": 8.440217391304348,
+              "avg_settlement_odds": 9.351992753623188
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.842391304347826,
+              "hit_rate": 0.13405797101449277,
+              "avg_score": 0.4542558048468167,
+              "avg_t6_odds": 8.625,
+              "avg_settlement_odds": 9.753985507246378
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 1.0257713248638838,
+              "hit_rate": 0.17604355716878403,
+              "avg_score": 0.5150974095615333,
+              "avg_t6_odds": 8.179491833030852,
+              "avg_settlement_odds": 8.814882032667876
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7088768115942029,
+              "hit_rate": 0.1322463768115942,
+              "avg_score": 0.5791888269781892,
+              "avg_t6_odds": 8.283514492753623,
+              "avg_settlement_odds": 8.978442028985508
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7878623188405797,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 0.6547810848755081,
+              "avg_t6_odds": 8.546376811594204,
+              "avg_settlement_odds": 9.317753623188405
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7560798548094374,
+              "hit_rate": 0.15789473684210525,
+              "avg_score": 0.7414482583422608,
+              "avg_t6_odds": 8.200725952813066,
+              "avg_settlement_odds": 9.043738656987296
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9492753623188406,
+              "hit_rate": 0.16304347826086957,
+              "avg_score": 0.852050604240899,
+              "avg_t6_odds": 8.682608695652174,
+              "avg_settlement_odds": 9.468115942028987
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8668478260869565,
+              "hit_rate": 0.16485507246376813,
+              "avg_score": 1.0214585949977237,
+              "avg_t6_odds": 8.463224637681162,
+              "avg_settlement_odds": 8.91286231884058
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8403985507246376,
+              "hit_rate": 0.15579710144927536,
+              "avg_score": 1.3963941841198606,
+              "avg_t6_odds": 8.446557971014492,
+              "avg_settlement_odds": 9.293478260869565
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        }
+      },
+      "edge_ratio_c8": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.5627622377622378,
+              "hit_rate": 0.08135593220338982,
+              "avg_score": 0.9939309296973734,
+              "avg_t6_odds": 5.278898305084745,
+              "avg_settlement_odds": 5.277796610169491
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6936962750716332,
+              "hit_rate": 0.10490693739424704,
+              "avg_score": 1.1235198267397168,
+              "avg_t6_odds": 5.275888324873097,
+              "avg_settlement_odds": 5.472165820642978
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8188958451906659,
+              "hit_rate": 0.09137055837563451,
+              "avg_score": 1.2105328427020794,
+              "avg_t6_odds": 5.586209813874788,
+              "avg_settlement_odds": 6.001353637901862
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7353819643882826,
+              "hit_rate": 0.07952622673434856,
+              "avg_score": 1.296825675876608,
+              "avg_t6_odds": 5.946785109983079,
+              "avg_settlement_odds": 6.471404399323181
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8958691910499139,
+              "hit_rate": 0.08121827411167512,
+              "avg_score": 1.3825709537821478,
+              "avg_t6_odds": 6.376649746192894,
+              "avg_settlement_odds": 7.009390862944161
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.5604,
+              "hit_rate": 0.04576271186440678,
+              "avg_score": 1.4776027811228742,
+              "avg_t6_odds": 6.830254237288136,
+              "avg_settlement_odds": 7.550338983050847
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8105653912050257,
+              "hit_rate": 0.04230118443316413,
+              "avg_score": 1.5988167070033195,
+              "avg_t6_odds": 7.574957698815568,
+              "avg_settlement_odds": 8.488832487309644
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.809433962264151,
+              "hit_rate": 0.038917089678511,
+              "avg_score": 1.7490893035810795,
+              "avg_t6_odds": 8.108375634517765,
+              "avg_settlement_odds": 9.15067681895093
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8158974358974359,
+              "hit_rate": 0.032148900169204735,
+              "avg_score": 1.9785741059524673,
+              "avg_t6_odds": 9.100592216582063,
+              "avg_settlement_odds": 10.393316412859559
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5578258394991463,
+              "hit_rate": 0.01015228426395939,
+              "avg_score": 2.625196140865148,
+              "avg_t6_odds": 11.276057529610828,
+              "avg_settlement_odds": 13.60668358714044
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7795620437956204,
+              "hit_rate": 0.29927007299270075,
+              "avg_score": 1.0414072193127595,
+              "avg_t6_odds": 2.778102189781022,
+              "avg_settlement_odds": 2.6408759124087586
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0326086956521738,
+              "hit_rate": 0.3333333333333333,
+              "avg_score": 1.1594534575068591,
+              "avg_t6_odds": 3.1018115942028985,
+              "avg_settlement_odds": 2.9384057971014492
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.936231884057971,
+              "hit_rate": 0.2753623188405797,
+              "avg_score": 1.2308566155274998,
+              "avg_t6_odds": 3.2442028985507245,
+              "avg_settlement_odds": 3.0989130434782606
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8347826086956521,
+              "hit_rate": 0.21014492753623187,
+              "avg_score": 1.3049783489480953,
+              "avg_t6_odds": 3.4775362318840584,
+              "avg_settlement_odds": 3.3572463768115948
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.2094202898550726,
+              "hit_rate": 0.2826086956521739,
+              "avg_score": 1.3728377291848175,
+              "avg_t6_odds": 3.576449275362319,
+              "avg_settlement_odds": 3.380434782608696
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.8642335766423358,
+              "hit_rate": 0.17518248175182483,
+              "avg_score": 1.4448159622138643,
+              "avg_t6_odds": 3.7959854014598537,
+              "avg_settlement_odds": 3.6156934306569344
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7065217391304348,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 1.5338796264030612,
+              "avg_t6_odds": 4.0271739130434785,
+              "avg_settlement_odds": 3.733333333333334
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.022463768115942,
+              "hit_rate": 0.16666666666666666,
+              "avg_score": 1.6626614871622531,
+              "avg_t6_odds": 4.357971014492753,
+              "avg_settlement_odds": 4.106884057971015
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1521739130434783,
+              "hit_rate": 0.12318840579710146,
+              "avg_score": 1.8570832146987581,
+              "avg_t6_odds": 4.8731884057971016,
+              "avg_settlement_odds": 4.766666666666667
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.591304347826087,
+              "hit_rate": 0.06521739130434782,
+              "avg_score": 2.342049872720711,
+              "avg_t6_odds": 6.10108695652174,
+              "avg_settlement_odds": 6.18623188405797
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.83802041364491,
+              "hit_rate": 0.1964573268921095,
+              "avg_score": 0.8619021407285652,
+              "avg_t6_odds": 5.636936392914653,
+              "avg_settlement_odds": 5.735185185185186
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.755126480086114,
+              "hit_rate": 0.18115942028985507,
+              "avg_score": 1.031426619211083,
+              "avg_t6_odds": 6.37000805152979,
+              "avg_settlement_odds": 6.654649758454107
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7140032284100081,
+              "hit_rate": 0.17673107890499196,
+              "avg_score": 1.1336433618133162,
+              "avg_t6_odds": 6.9493961352657,
+              "avg_settlement_odds": 7.397725442834138
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8236664870689655,
+              "hit_rate": 0.1606280193236715,
+              "avg_score": 1.2240325724850096,
+              "avg_t6_odds": 7.706179549114332,
+              "avg_settlement_odds": 8.46376811594203
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7340700808625337,
+              "hit_rate": 0.13446054750402575,
+              "avg_score": 1.3154153553748025,
+              "avg_t6_odds": 8.437399355877616,
+              "avg_settlement_odds": 9.38214573268921
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9627456258411844,
+              "hit_rate": 0.14049919484702095,
+              "avg_score": 1.4102465036393066,
+              "avg_t6_odds": 9.188083735909823,
+              "avg_settlement_odds": 10.398349436392914
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7632713554298033,
+              "hit_rate": 0.10789049919484701,
+              "avg_score": 1.52170247891738,
+              "avg_t6_odds": 10.157971014492754,
+              "avg_settlement_odds": 11.767512077294686
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.794286098413552,
+              "hit_rate": 0.09782608695652174,
+              "avg_score": 1.664775270688421,
+              "avg_t6_odds": 11.096940418679548,
+              "avg_settlement_odds": 13.051247987117554
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.854221564936811,
+              "hit_rate": 0.08051529790660225,
+              "avg_score": 1.874169321283252,
+              "avg_t6_odds": 12.78937198067633,
+              "avg_settlement_odds": 15.474235104669887
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.886008064516129,
+              "hit_rate": 0.059178743961352656,
+              "avg_score": 2.4988237448921624,
+              "avg_t6_odds": 15.849255233494365,
+              "avg_settlement_odds": 20.739512882447663
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7013605442176871,
+              "hit_rate": 0.21052631578947367,
+              "avg_score": 1.255102899779127,
+              "avg_t6_odds": 4.290562613430128,
+              "avg_settlement_odds": 4.135753176043558
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8754331683168317,
+              "hit_rate": 0.19202898550724637,
+              "avg_score": 1.403513163769478,
+              "avg_t6_odds": 6.86123188405797,
+              "avg_settlement_odds": 6.986413043478261
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7489077669902913,
+              "hit_rate": 0.14492753623188406,
+              "avg_score": 1.4813453428696843,
+              "avg_t6_odds": 7.524637681159421,
+              "avg_settlement_odds": 7.784420289855072
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.786837294332724,
+              "hit_rate": 0.1397459165154265,
+              "avg_score": 1.5587611256672738,
+              "avg_t6_odds": 8.020689655172415,
+              "avg_settlement_odds": 8.846642468239564
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.0237001209189842,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 1.6465348745102155,
+              "avg_t6_odds": 8.362137681159421,
+              "avg_settlement_odds": 8.914311594202898
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9858695652173913,
+              "hit_rate": 0.125,
+              "avg_score": 1.748190328053675,
+              "avg_t6_odds": 8.79855072463768,
+              "avg_settlement_odds": 10.106340579710144
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7165154264972777,
+              "hit_rate": 0.11978221415607986,
+              "avg_score": 1.8740899170711105,
+              "avg_t6_odds": 9.622867513611617,
+              "avg_settlement_odds": 10.5486388384755
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8355072463768116,
+              "hit_rate": 0.125,
+              "avg_score": 2.050389842735303,
+              "avg_t6_odds": 9.627717391304348,
+              "avg_settlement_odds": 10.780797101449274
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8369565217391305,
+              "hit_rate": 0.1213768115942029,
+              "avg_score": 2.3370217191609814,
+              "avg_t6_odds": 10.528079710144928,
+              "avg_settlement_odds": 11.560144927536234
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.1146739130434782,
+              "hit_rate": 0.11594202898550725,
+              "avg_score": 3.1827464030017905,
+              "avg_t6_odds": 12.408876811594203,
+              "avg_settlement_odds": 14.19909420289855
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        }
+      },
+      "edge_ratio_blend": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.529020979020979,
+              "hit_rate": 0.07796610169491526,
+              "avg_score": 1.0004206568152063,
+              "avg_t6_odds": 5.417881355932204,
+              "avg_settlement_odds": 5.434152542372881
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7473382942186606,
+              "hit_rate": 0.10829103214890017,
+              "avg_score": 1.1305408434757722,
+              "avg_t6_odds": 5.450592216582065,
+              "avg_settlement_odds": 5.687478849407784
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8042881646655231,
+              "hit_rate": 0.08967851099830795,
+              "avg_score": 1.2174797551276952,
+              "avg_t6_odds": 5.608798646362098,
+              "avg_settlement_odds": 6.20135363790186
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9768789443488238,
+              "hit_rate": 0.09137055837563451,
+              "avg_score": 1.3008829162785445,
+              "avg_t6_odds": 6.028257191201354,
+              "avg_settlement_odds": 6.480456852791878
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7067621776504298,
+              "hit_rate": 0.07445008460236886,
+              "avg_score": 1.3849149168327648,
+              "avg_t6_odds": 6.318443316412859,
+              "avg_settlement_odds": 6.889509306260575
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.41687643020594967,
+              "hit_rate": 0.03728813559322034,
+              "avg_score": 1.4763891535187468,
+              "avg_t6_odds": 6.760677966101694,
+              "avg_settlement_odds": 7.398983050847458
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9491188175099489,
+              "hit_rate": 0.050761421319796954,
+              "avg_score": 1.5923641720934034,
+              "avg_t6_odds": 7.522758037225042,
+              "avg_settlement_odds": 8.51082910321489
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7887679083094555,
+              "hit_rate": 0.03722504230118443,
+              "avg_score": 1.7386135751503415,
+              "avg_t6_odds": 7.990186125211504,
+              "avg_settlement_odds": 8.992301184433165
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9068532267275843,
+              "hit_rate": 0.030456852791878174,
+              "avg_score": 1.9582966356319145,
+              "avg_t6_odds": 9.139763113367176,
+              "avg_settlement_odds": 10.438494077834179
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.43492333901192504,
+              "hit_rate": 0.01015228426395939,
+              "avg_score": 2.5933490985833014,
+              "avg_t6_odds": 11.117428087986463,
+              "avg_settlement_odds": 13.388409475465313
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7328467153284671,
+              "hit_rate": 0.29927007299270075,
+              "avg_score": 1.0535968026717974,
+              "avg_t6_odds": 2.766058394160584,
+              "avg_settlement_odds": 2.625912408759124
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1289855072463768,
+              "hit_rate": 0.36231884057971014,
+              "avg_score": 1.1705938653675603,
+              "avg_t6_odds": 3.0605072463768113,
+              "avg_settlement_odds": 2.8677536231884058
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9398550724637681,
+              "hit_rate": 0.2608695652173913,
+              "avg_score": 1.240852858187844,
+              "avg_t6_odds": 3.285869565217391,
+              "avg_settlement_odds": 3.167028985507246
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8181159420289855,
+              "hit_rate": 0.21014492753623187,
+              "avg_score": 1.3148370770905342,
+              "avg_t6_odds": 3.473913043478261,
+              "avg_settlement_odds": 3.3706521739130433
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.218840579710145,
+              "hit_rate": 0.2826086956521739,
+              "avg_score": 1.3828781714892258,
+              "avg_t6_odds": 3.5793478260869565,
+              "avg_settlement_odds": 3.3717391304347823
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.8890510948905109,
+              "hit_rate": 0.17518248175182483,
+              "avg_score": 1.4539414456366078,
+              "avg_t6_odds": 3.794890510948905,
+              "avg_settlement_odds": 3.6273722627737235
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.686231884057971,
+              "hit_rate": 0.13043478260869565,
+              "avg_score": 1.540657135676049,
+              "avg_t6_odds": 4.056159420289855,
+              "avg_settlement_odds": 3.80036231884058
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9717391304347827,
+              "hit_rate": 0.15942028985507245,
+              "avg_score": 1.666872112414196,
+              "avg_t6_odds": 4.322826086956521,
+              "avg_settlement_odds": 4.0387681159420294
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1521739130434783,
+              "hit_rate": 0.12318840579710146,
+              "avg_score": 1.8587389727864618,
+              "avg_t6_odds": 4.901449275362319,
+              "avg_settlement_odds": 4.795289855072464
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.591304347826087,
+              "hit_rate": 0.06521739130434782,
+              "avg_score": 2.3341939132859437,
+              "avg_t6_odds": 6.092391304347826,
+              "avg_settlement_odds": 6.159782608695652
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8363111230521225,
+              "hit_rate": 0.18719806763285024,
+              "avg_score": 0.8670513454657177,
+              "avg_t6_odds": 5.860628019323671,
+              "avg_settlement_odds": 5.999134460547504
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7152045209903122,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 1.0309711811724307,
+              "avg_t6_odds": 6.62097423510467,
+              "avg_settlement_odds": 6.949114331723027
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7479817007534983,
+              "hit_rate": 0.17632850241545894,
+              "avg_score": 1.1286094599317948,
+              "avg_t6_odds": 7.115559581320451,
+              "avg_settlement_odds": 7.679086151368759
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8344785772029103,
+              "hit_rate": 0.1610305958132045,
+              "avg_score": 1.2151846776441835,
+              "avg_t6_odds": 7.821557971014493,
+              "avg_settlement_odds": 8.601227858293075
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7199272433306386,
+              "hit_rate": 0.12962962962962962,
+              "avg_score": 1.2996997821074365,
+              "avg_t6_odds": 8.555152979066023,
+              "avg_settlement_odds": 9.576489533011273
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9349663526244953,
+              "hit_rate": 0.1473429951690821,
+              "avg_score": 1.3915605323741407,
+              "avg_t6_odds": 9.071880032206119,
+              "avg_settlement_odds": 10.260628019323672
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7983301912200377,
+              "hit_rate": 0.11352657004830918,
+              "avg_score": 1.496547649232554,
+              "avg_t6_odds": 9.920028180354267,
+              "avg_settlement_odds": 11.451932367149757
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7818988703604088,
+              "hit_rate": 0.10024154589371981,
+              "avg_score": 1.6334078892502912,
+              "avg_t6_odds": 11.069484702093398,
+              "avg_settlement_odds": 13.040237520128823
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8722237160527023,
+              "hit_rate": 0.08413848631239935,
+              "avg_score": 1.835806649064169,
+              "avg_t6_odds": 12.541042673107892,
+              "avg_settlement_odds": 15.13009259259259
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8841171728030099,
+              "hit_rate": 0.061996779388083734,
+              "avg_score": 2.451407193408508,
+              "avg_t6_odds": 15.605233494363926,
+              "avg_settlement_odds": 20.376388888888886
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7167403663929248,
+              "hit_rate": 0.19237749546279492,
+              "avg_score": 1.3010429024196446,
+              "avg_t6_odds": 5.188929219600727,
+              "avg_settlement_odds": 5.222141560798549
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8083129584352078,
+              "hit_rate": 0.1721014492753623,
+              "avg_score": 1.3997171687864782,
+              "avg_t6_odds": 7.227536231884058,
+              "avg_settlement_odds": 7.421557971014494
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9092839805825242,
+              "hit_rate": 0.17028985507246377,
+              "avg_score": 1.4685812729054715,
+              "avg_t6_odds": 7.919746376811595,
+              "avg_settlement_odds": 8.534057971014493
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.721415607985481,
+              "hit_rate": 0.12704174228675136,
+              "avg_score": 1.5399823743610601,
+              "avg_t6_odds": 7.883303085299455,
+              "avg_settlement_odds": 8.382758620689655
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.0793478260869565,
+              "hit_rate": 0.1721014492753623,
+              "avg_score": 1.6221620511990167,
+              "avg_t6_odds": 8.50217391304348,
+              "avg_settlement_odds": 9.369746376811595
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9472826086956522,
+              "hit_rate": 0.15217391304347827,
+              "avg_score": 1.720826898011763,
+              "avg_t6_odds": 8.448913043478262,
+              "avg_settlement_odds": 9.697644927536233
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7186932849364791,
+              "hit_rate": 0.11252268602540835,
+              "avg_score": 1.843160652541664,
+              "avg_t6_odds": 9.169147005444644,
+              "avg_settlement_odds": 9.771869328493649
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8273550724637682,
+              "hit_rate": 0.1322463768115942,
+              "avg_score": 2.01393386646394,
+              "avg_t6_odds": 9.443115942028987,
+              "avg_settlement_odds": 10.518840579710144
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9117753623188406,
+              "hit_rate": 0.11956521739130435,
+              "avg_score": 2.2905860176887436,
+              "avg_t6_odds": 10.408695652173913,
+              "avg_settlement_odds": 11.507246376811594
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9829710144927536,
+              "hit_rate": 0.11775362318840579,
+              "avg_score": 3.1225321909202584,
+              "avg_t6_odds": 11.854347826086958,
+              "avg_settlement_odds": 13.436413043478263
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        }
+      },
+      "model_prob_raw": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.6770128354725787,
+              "hit_rate": 0.013559322033898305,
+              "avg_score": 0.16989577928974461,
+              "avg_t6_odds": 10.915338983050848,
+              "avg_settlement_odds": 12.708813559322035
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.35464098073555167,
+              "hit_rate": 0.011844331641285956,
+              "avg_score": 0.20040992320326542,
+              "avg_t6_odds": 9.962774957698816,
+              "avg_settlement_odds": 11.876395939086295
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7063042220936958,
+              "hit_rate": 0.0338409475465313,
+              "avg_score": 0.23108174280453336,
+              "avg_t6_odds": 8.774280879864635,
+              "avg_settlement_odds": 10.273096446700508
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5120481927710844,
+              "hit_rate": 0.03553299492385787,
+              "avg_score": 0.2526806224089989,
+              "avg_t6_odds": 6.805922165820642,
+              "avg_settlement_odds": 7.628003384094754
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 1.0339255014326647,
+              "hit_rate": 0.05752961082910321,
+              "avg_score": 0.26928728799377316,
+              "avg_t6_odds": 6.488240270727581,
+              "avg_settlement_odds": 7.205837563451776
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.8274744027303754,
+              "hit_rate": 0.05593220338983051,
+              "avg_score": 0.2852135306442633,
+              "avg_t6_odds": 6.193559322033898,
+              "avg_settlement_odds": 6.770847457627119
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7567367822626493,
+              "hit_rate": 0.06598984771573604,
+              "avg_score": 0.30293605792766126,
+              "avg_t6_odds": 5.924280879864636,
+              "avg_settlement_odds": 6.352199661590524
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.9124361158432709,
+              "hit_rate": 0.08967851099830795,
+              "avg_score": 0.323717925365238,
+              "avg_t6_odds": 5.836125211505922,
+              "avg_settlement_odds": 6.146954314720812
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7176936122102883,
+              "hit_rate": 0.08798646362098139,
+              "avg_score": 0.35120881933387765,
+              "avg_t6_odds": 5.34492385786802,
+              "avg_settlement_odds": 5.447038917089679
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.7538071065989848,
+              "hit_rate": 0.155668358714044,
+              "avg_score": 0.4033368386516066,
+              "avg_t6_odds": 5.117681895093063,
+              "avg_settlement_odds": 5.024027072758037
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.9197080291970803,
+              "hit_rate": 0.1386861313868613,
+              "avg_score": 0.27018140354164943,
+              "avg_t6_odds": 4.574817518248175,
+              "avg_settlement_odds": 4.5142335766423365
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.7673913043478261,
+              "hit_rate": 0.10869565217391304,
+              "avg_score": 0.28814387818484144,
+              "avg_t6_odds": 4.569202898550724,
+              "avg_settlement_odds": 4.4681159420289855
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.768840579710145,
+              "hit_rate": 0.13768115942028986,
+              "avg_score": 0.3030919662251866,
+              "avg_t6_odds": 4.128260869565218,
+              "avg_settlement_odds": 3.8746376811594208
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0289855072463767,
+              "hit_rate": 0.1956521739130435,
+              "avg_score": 0.31507384384299136,
+              "avg_t6_odds": 4.089492753623188,
+              "avg_settlement_odds": 3.943840579710146
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1246376811594203,
+              "hit_rate": 0.2391304347826087,
+              "avg_score": 0.3288959449947142,
+              "avg_t6_odds": 3.9278985507246373,
+              "avg_settlement_odds": 3.8115942028985508
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.916058394160584,
+              "hit_rate": 0.1678832116788321,
+              "avg_score": 0.3417694868211407,
+              "avg_t6_odds": 3.827737226277373,
+              "avg_settlement_odds": 3.928832116788321
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.5217391304347826,
+              "hit_rate": 0.14492753623188406,
+              "avg_score": 0.3542161029569386,
+              "avg_t6_odds": 3.771014492753623,
+              "avg_settlement_odds": 3.540942028985507
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1782608695652175,
+              "hit_rate": 0.2753623188405797,
+              "avg_score": 0.37078064257706955,
+              "avg_t6_odds": 3.602536231884058,
+              "avg_settlement_odds": 3.3394927536231886
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9166666666666666,
+              "hit_rate": 0.2753623188405797,
+              "avg_score": 0.3918114438491493,
+              "avg_t6_odds": 3.6449275362318847,
+              "avg_settlement_odds": 3.435144927536232
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.9884057971014493,
+              "hit_rate": 0.38405797101449274,
+              "avg_score": 0.43089604218538385,
+              "avg_t6_odds": 3.2108695652173913,
+              "avg_settlement_odds": 2.983695652173913
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7719733984799131,
+              "hit_rate": 0.026167471819645734,
+              "avg_score": 0.06389756939690136,
+              "avg_t6_odds": 18.394927536231883,
+              "avg_settlement_odds": 23.97091384863124
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7216603569497025,
+              "hit_rate": 0.0426731078904992,
+              "avg_score": 0.0837825797382609,
+              "avg_t6_odds": 13.710950080515298,
+              "avg_settlement_odds": 16.68713768115942
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7864210809357354,
+              "hit_rate": 0.06561996779388084,
+              "avg_score": 0.10116049595730642,
+              "avg_t6_odds": 11.320933977455715,
+              "avg_settlement_odds": 13.284943639291466
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7461880387931035,
+              "hit_rate": 0.0748792270531401,
+              "avg_score": 0.11949700710305733,
+              "avg_t6_odds": 9.933856682769726,
+              "avg_settlement_odds": 11.527355072463767
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8222207303974222,
+              "hit_rate": 0.09057971014492754,
+              "avg_score": 0.13890861181173347,
+              "avg_t6_odds": 8.917089371980678,
+              "avg_settlement_odds": 9.822202093397745
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8423489932885906,
+              "hit_rate": 0.12117552334943639,
+              "avg_score": 0.15968158134826593,
+              "avg_t6_odds": 8.120249597423511,
+              "avg_settlement_odds": 8.813627214170694
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8069951664876477,
+              "hit_rate": 0.14492753623188406,
+              "avg_score": 0.18472921360092026,
+              "avg_t6_odds": 7.116908212560386,
+              "avg_settlement_odds": 7.638486312399356
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8945220193340494,
+              "hit_rate": 0.18397745571658616,
+              "avg_score": 0.2167058901785265,
+              "avg_t6_odds": 6.398107890499195,
+              "avg_settlement_odds": 6.816465378421899
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8820450885668277,
+              "hit_rate": 0.23832528180354268,
+              "avg_score": 0.2590377576668456,
+              "avg_t6_odds": 5.515157004830917,
+              "avg_settlement_odds": 5.790056360708535
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8499194847020934,
+              "hit_rate": 0.3470209339774557,
+              "avg_score": 0.33611226508932973,
+              "avg_t6_odds": 4.7533615136876,
+              "avg_settlement_odds": 4.7131441223832535
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 1.0588126159554732,
+              "hit_rate": 0.05263157894736842,
+              "avg_score": 0.07172443846349197,
+              "avg_t6_odds": 17.81960072595281,
+              "avg_settlement_odds": 22.10925589836661
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.0246022031823745,
+              "hit_rate": 0.07427536231884058,
+              "avg_score": 0.09701735856695999,
+              "avg_t6_odds": 14.211594202898551,
+              "avg_settlement_odds": 16.447826086956525
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.9513990267639902,
+              "hit_rate": 0.09420289855072464,
+              "avg_score": 0.12062873224053645,
+              "avg_t6_odds": 11.909057971014493,
+              "avg_settlement_odds": 13.50126811594203
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.9688374923919659,
+              "hit_rate": 0.11070780399274047,
+              "avg_score": 0.1471555363322185,
+              "avg_t6_odds": 9.621778584392015,
+              "avg_settlement_odds": 10.070054446460981
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8373486682808716,
+              "hit_rate": 0.11413043478260869,
+              "avg_score": 0.17877531584342093,
+              "avg_t6_odds": 8.065217391304348,
+              "avg_settlement_odds": 8.303260869565216
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.6694781553398058,
+              "hit_rate": 0.11413043478260869,
+              "avg_score": 0.21377201098079174,
+              "avg_t6_odds": 7.060507246376811,
+              "avg_settlement_odds": 7.021195652173913
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.7511205330102968,
+              "hit_rate": 0.16152450090744103,
+              "avg_score": 0.2565026089355828,
+              "avg_t6_odds": 5.762976406533575,
+              "avg_settlement_odds": 5.5495462794918335
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8262394195888755,
+              "hit_rate": 0.2028985507246377,
+              "avg_score": 0.30831511550089585,
+              "avg_t6_odds": 4.807608695652174,
+              "avg_settlement_odds": 4.452717391304347
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7188029020556227,
+              "hit_rate": 0.21920289855072464,
+              "avg_score": 0.3848528435367289,
+              "avg_t6_odds": 3.955434782608696,
+              "avg_settlement_odds": 3.7527173913043477
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8306159420289855,
+              "hit_rate": 0.3242753623188406,
+              "avg_score": 0.5384810899765207,
+              "avg_t6_odds": 2.8519927536231884,
+              "avg_settlement_odds": 2.680434782608696
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        }
+      },
+      "field_norm_market_prob_t6": {
+        "exacta": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.20456120092378752,
+              "hit_rate": 0.003389830508474576,
+              "avg_score": 0.09154474331312114,
+              "avg_t6_odds": 11.711355932203391,
+              "avg_settlement_odds": 13.846525423728812
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 1.0136548518303312,
+              "hit_rate": 0.02030456852791878,
+              "avg_score": 0.12944096681732567,
+              "avg_t6_odds": 9.462098138747885,
+              "avg_settlement_odds": 11.135786802030458
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.5842651296829972,
+              "hit_rate": 0.021996615905245348,
+              "avg_score": 0.1556025265102559,
+              "avg_t6_odds": 8.282656514382401,
+              "avg_settlement_odds": 9.70456852791878
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8904871060171919,
+              "hit_rate": 0.04060913705583756,
+              "avg_score": 0.1772620200146101,
+              "avg_t6_odds": 7.406937394247039,
+              "avg_settlement_odds": 8.290693739424704
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6492281303602059,
+              "hit_rate": 0.04060913705583756,
+              "avg_score": 0.1964816467326111,
+              "avg_t6_odds": 6.604737732656514,
+              "avg_settlement_odds": 7.226226734348563
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 590,
+              "realized_roi": 0.816533637400228,
+              "hit_rate": 0.05593220338983051,
+              "avg_score": 0.21586783568948936,
+              "avg_t6_odds": 5.882627118644068,
+              "avg_settlement_odds": 6.495169491525423
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.6823763501989767,
+              "hit_rate": 0.06429780033840947,
+              "avg_score": 0.23654370681326956,
+              "avg_t6_odds": 5.667343485617597,
+              "avg_settlement_odds": 6.059137055837563
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8055077452667814,
+              "hit_rate": 0.07614213197969544,
+              "avg_score": 0.25969265793450763,
+              "avg_t6_odds": 5.577241962774957,
+              "avg_settlement_odds": 5.982402707275803
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8063456090651558,
+              "hit_rate": 0.11336717428087986,
+              "avg_score": 0.29040213020018457,
+              "avg_t6_odds": 5.324873096446701,
+              "avg_settlement_odds": 5.3751269035533
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 591,
+              "realized_roi": 0.8080068143100511,
+              "hit_rate": 0.17089678510998307,
+              "avg_score": 0.3452295288042119,
+              "avg_t6_odds": 5.444077834179357,
+              "avg_settlement_odds": 5.319035532994924
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "quinella": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.7029197080291971,
+              "hit_rate": 0.058394160583941604,
+              "avg_score": 0.15193945539353867,
+              "avg_t6_odds": 5.967153284671533,
+              "avg_settlement_odds": 5.947445255474452
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0710144927536231,
+              "hit_rate": 0.12318840579710146,
+              "avg_score": 0.184321682324831,
+              "avg_t6_odds": 4.920289855072464,
+              "avg_settlement_odds": 4.80072463768116
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8695652173913043,
+              "hit_rate": 0.11594202898550725,
+              "avg_score": 0.20277164305617518,
+              "avg_t6_odds": 4.29927536231884,
+              "avg_settlement_odds": 4.25036231884058
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.0557971014492753,
+              "hit_rate": 0.18840579710144928,
+              "avg_score": 0.2194149234690139,
+              "avg_t6_odds": 3.9528985507246377,
+              "avg_settlement_odds": 3.732246376811594
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8768115942028986,
+              "hit_rate": 0.16666666666666666,
+              "avg_score": 0.23455359575981696,
+              "avg_t6_odds": 3.7010869565217392,
+              "avg_settlement_odds": 3.501086956521739
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 137,
+              "realized_roi": 0.897080291970803,
+              "hit_rate": 0.19708029197080293,
+              "avg_score": 0.2518191823041253,
+              "avg_t6_odds": 3.5051094890510948,
+              "avg_settlement_odds": 3.408759124087591
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8166666666666667,
+              "hit_rate": 0.17391304347826086,
+              "avg_score": 0.2710287456129138,
+              "avg_t6_odds": 3.4278985507246373,
+              "avg_settlement_odds": 3.2583333333333333
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8956521739130435,
+              "hit_rate": 0.2536231884057971,
+              "avg_score": 0.2939638949541267,
+              "avg_t6_odds": 3.3318840579710143,
+              "avg_settlement_odds": 3.157246376811594
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 1.1036231884057972,
+              "hit_rate": 0.38405797101449274,
+              "avg_score": 0.322090940426691,
+              "avg_t6_odds": 3.2833333333333337,
+              "avg_settlement_odds": 3.0644927536231887
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 138,
+              "realized_roi": 0.8398550724637681,
+              "hit_rate": 0.4057971014492754,
+              "avg_score": 0.3715460015172368,
+              "avg_t6_odds": 2.9655797101449277,
+              "avg_settlement_odds": 2.726449275362319
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "wide": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.662957974137931,
+              "hit_rate": 0.01610305958132045,
+              "avg_score": 0.04391785937134382,
+              "avg_t6_odds": 20.88462157809984,
+              "avg_settlement_odds": 28.202254428341384
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.88595153825211,
+              "hit_rate": 0.037037037037037035,
+              "avg_score": 0.05883217984442857,
+              "avg_t6_odds": 14.749879227053139,
+              "avg_settlement_odds": 17.927234299516908
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.7738120950323975,
+              "hit_rate": 0.04790660225442834,
+              "avg_score": 0.07623106517649847,
+              "avg_t6_odds": 11.894041867954911,
+              "avg_settlement_odds": 13.905877616747182
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.9033852767329393,
+              "hit_rate": 0.08011272141706924,
+              "avg_score": 0.09377621382296576,
+              "avg_t6_odds": 9.723631239935587,
+              "avg_settlement_odds": 10.757427536231884
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8084295302013422,
+              "hit_rate": 0.09380032206119163,
+              "avg_score": 0.10939047578250928,
+              "avg_t6_odds": 8.389371980676328,
+              "avg_settlement_odds": 9.107548309178744
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.755354267310789,
+              "hit_rate": 0.11151368760064412,
+              "avg_score": 0.12543368311152606,
+              "avg_t6_odds": 7.370833333333333,
+              "avg_settlement_odds": 7.751328502415459
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.783011272141707,
+              "hit_rate": 0.13647342995169082,
+              "avg_score": 0.14367414212704605,
+              "avg_t6_odds": 6.422846215780998,
+              "avg_settlement_odds": 6.624376006441224
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8491545893719806,
+              "hit_rate": 0.17995169082125603,
+              "avg_score": 0.1663590534095019,
+              "avg_t6_odds": 5.632306763285024,
+              "avg_settlement_odds": 5.774295491143317
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8271359484148307,
+              "hit_rate": 0.2363123993558776,
+              "avg_score": 0.20077995678239932,
+              "avg_t6_odds": 4.884802737520129,
+              "avg_settlement_odds": 4.904428341384863
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 2484,
+              "realized_roi": 0.8768518518518519,
+              "hit_rate": 0.3961352657004831,
+              "avg_score": 0.2758761361703636,
+              "avg_t6_odds": 4.229206924315619,
+              "avg_settlement_odds": 4.109561191626409
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "win": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.9566037735849057,
+              "hit_rate": 0.041742286751361164,
+              "avg_score": 0.04101534945725896,
+              "avg_t6_odds": 19.53684210526316,
+              "avg_settlement_odds": 24.949909255898366
+            },
+            {
+              "decile": 2,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.1833129584352078,
+              "hit_rate": 0.07971014492753623,
+              "avg_score": 0.054957488717604565,
+              "avg_t6_odds": 14.541666666666666,
+              "avg_settlement_odds": 16.65090579710145
+            },
+            {
+              "decile": 3,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7873626373626373,
+              "hit_rate": 0.07246376811594203,
+              "avg_score": 0.06820701000922616,
+              "avg_t6_odds": 11.715036231884058,
+              "avg_settlement_odds": 12.807246376811595
+            },
+            {
+              "decile": 4,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.9151311775472849,
+              "hit_rate": 0.0998185117967332,
+              "avg_score": 0.08285143369680939,
+              "avg_t6_odds": 9.657531760435573,
+              "avg_settlement_odds": 10.181488203266788
+            },
+            {
+              "decile": 5,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 1.0864799025578562,
+              "hit_rate": 0.1431159420289855,
+              "avg_score": 0.10076097453173603,
+              "avg_t6_odds": 7.924456521739129,
+              "avg_settlement_odds": 7.965579710144928
+            },
+            {
+              "decile": 6,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7614545454545455,
+              "hit_rate": 0.1322463768115942,
+              "avg_score": 0.1221299520907428,
+              "avg_t6_odds": 6.540942028985507,
+              "avg_settlement_odds": 6.247644927536232
+            },
+            {
+              "decile": 7,
+              "available": true,
+              "n_bets": 551,
+              "realized_roi": 0.6556231003039513,
+              "hit_rate": 0.13611615245009073,
+              "avg_score": 0.1464716946435044,
+              "avg_t6_odds": 5.4845735027223235,
+              "avg_settlement_odds": 5.203811252268603
+            },
+            {
+              "decile": 8,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.6932203389830508,
+              "hit_rate": 0.17572463768115942,
+              "avg_score": 0.17869764090820106,
+              "avg_t6_odds": 4.488768115942029,
+              "avg_settlement_odds": 4.0769927536231885
+            },
+            {
+              "decile": 9,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.8703143893591294,
+              "hit_rate": 0.27355072463768115,
+              "avg_score": 0.22170977331912262,
+              "avg_t6_odds": 3.625905797101449,
+              "avg_settlement_odds": 3.3768115942028984
+            },
+            {
+              "decile": 10,
+              "available": true,
+              "n_bets": 552,
+              "realized_roi": 0.7249697702539298,
+              "hit_rate": 0.3134057971014493,
+              "avg_score": 0.32320360884406124,
+              "avg_t6_odds": 2.5527173913043475,
+              "avg_settlement_odds": 2.4326086956521737
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        }
+      }
+    }
+  },
+  "win_dedicated": {
+    "available": true,
+    "n_bets": 5517,
+    "overall_roi": 0.8630584088008266,
+    "overall_hit_rate": 0.1468189233278956,
+    "by_score": {
+      "edge_ratio_raw": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7007073954983923,
+            "hit_rate": 0.15245009074410162,
+            "avg_score": 1.3169843882587817,
+            "avg_t6_odds": 7.28076225045372,
+            "avg_settlement_odds": 7.645735027223231
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9617753623188405,
+            "hit_rate": 0.16304347826086957,
+            "avg_score": 1.38717551026529,
+            "avg_t6_odds": 7.918297101449275,
+            "avg_settlement_odds": 8.469746376811592
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9329710144927537,
+            "hit_rate": 0.17391304347826086,
+            "avg_score": 1.452906623816206,
+            "avg_t6_odds": 7.647282608695653,
+            "avg_settlement_odds": 8.371014492753623
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9003629764065336,
+            "hit_rate": 0.1705989110707804,
+            "avg_score": 1.5227305511399212,
+            "avg_t6_odds": 7.768784029038113,
+            "avg_settlement_odds": 8.4486388384755
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9985507246376811,
+            "hit_rate": 0.15579710144927536,
+            "avg_score": 1.6003298276096174,
+            "avg_t6_odds": 8.152898550724638,
+            "avg_settlement_odds": 8.827536231884059
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7443840579710145,
+            "hit_rate": 0.1503623188405797,
+            "avg_score": 1.696505046473605,
+            "avg_t6_odds": 8.15108695652174,
+            "avg_settlement_odds": 8.967028985507246
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.666606170598911,
+            "hit_rate": 0.11978221415607986,
+            "avg_score": 1.8127113991028712,
+            "avg_t6_odds": 8.858257713248639,
+            "avg_settlement_odds": 9.623593466424683
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8056159420289855,
+            "hit_rate": 0.13405797101449277,
+            "avg_score": 1.9802068779559026,
+            "avg_t6_odds": 8.929891304347825,
+            "avg_settlement_odds": 9.826811594202898
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9402173913043478,
+            "hit_rate": 0.125,
+            "avg_score": 2.242201139568657,
+            "avg_t6_odds": 9.905615942028986,
+            "avg_settlement_odds": 10.815217391304348
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9692028985507246,
+            "hit_rate": 0.12318840579710146,
+            "avg_score": 3.05297478431458,
+            "avg_t6_odds": 11.436050724637683,
+            "avg_settlement_odds": 12.871195652173913
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      },
+      "edge_diff_raw": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.016698172652804,
+            "hit_rate": 0.06352087114337568,
+            "avg_score": 0.022552024807761913,
+            "avg_t6_odds": 15.2480943738657,
+            "avg_settlement_odds": 18.392921960072595
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.128102189781022,
+            "hit_rate": 0.09963768115942029,
+            "avg_score": 0.03432210866231401,
+            "avg_t6_odds": 12.609782608695651,
+            "avg_settlement_odds": 14.606702898550726
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7530450669914738,
+            "hit_rate": 0.09420289855072464,
+            "avg_score": 0.045413747255023965,
+            "avg_t6_odds": 10.918840579710144,
+            "avg_settlement_odds": 11.978260869565217
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9475469412477286,
+            "hit_rate": 0.11796733212341198,
+            "avg_score": 0.05677044536608821,
+            "avg_t6_odds": 9.683847549909256,
+            "avg_settlement_odds": 10.459528130671508
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8730350665054414,
+            "hit_rate": 0.1213768115942029,
+            "avg_score": 0.06944881884383883,
+            "avg_t6_odds": 8.723913043478262,
+            "avg_settlement_odds": 9.495833333333334
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7191656590084643,
+            "hit_rate": 0.1322463768115942,
+            "avg_score": 0.08423811035957333,
+            "avg_t6_odds": 7.380978260869566,
+            "avg_settlement_odds": 7.745289855072463
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7716878402903812,
+            "hit_rate": 0.17422867513611615,
+            "avg_score": 0.1039734910085782,
+            "avg_t6_odds": 6.191651542649728,
+            "avg_settlement_odds": 6.158620689655174
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7454710144927537,
+            "hit_rate": 0.18115942028985507,
+            "avg_score": 0.13007430598866226,
+            "avg_t6_odds": 5.894202898550724,
+            "avg_settlement_odds": 5.820471014492753
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8148550724637681,
+            "hit_rate": 0.23731884057971014,
+            "avg_score": 0.1682944756752616,
+            "avg_t6_odds": 5.021920289855073,
+            "avg_settlement_odds": 4.871920289855073
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8682971014492754,
+            "hit_rate": 0.2463768115942029,
+            "avg_score": 0.26209319737882303,
+            "avg_t6_odds": 4.388768115942029,
+            "avg_settlement_odds": 4.353804347826087
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      },
+      "logit_edge_raw": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.8695568400770712,
+            "hit_rate": 0.10344827586206896,
+            "avg_score": 0.3204172879967952,
+            "avg_t6_odds": 10.186025408348458,
+            "avg_settlement_odds": 10.936842105263159
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9841596130592503,
+            "hit_rate": 0.1431159420289855,
+            "avg_score": 0.39492285283142686,
+            "avg_t6_odds": 8.440217391304348,
+            "avg_settlement_odds": 9.351992753623188
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.842391304347826,
+            "hit_rate": 0.13405797101449277,
+            "avg_score": 0.4542558048468167,
+            "avg_t6_odds": 8.625,
+            "avg_settlement_odds": 9.753985507246378
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.0257713248638838,
+            "hit_rate": 0.17604355716878403,
+            "avg_score": 0.5150974095615333,
+            "avg_t6_odds": 8.179491833030852,
+            "avg_settlement_odds": 8.814882032667876
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7088768115942029,
+            "hit_rate": 0.1322463768115942,
+            "avg_score": 0.5791888269781892,
+            "avg_t6_odds": 8.283514492753623,
+            "avg_settlement_odds": 8.978442028985508
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7878623188405797,
+            "hit_rate": 0.13768115942028986,
+            "avg_score": 0.6547810848755081,
+            "avg_t6_odds": 8.546376811594204,
+            "avg_settlement_odds": 9.317753623188405
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7560798548094374,
+            "hit_rate": 0.15789473684210525,
+            "avg_score": 0.7414482583422608,
+            "avg_t6_odds": 8.200725952813066,
+            "avg_settlement_odds": 9.043738656987296
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9492753623188406,
+            "hit_rate": 0.16304347826086957,
+            "avg_score": 0.852050604240899,
+            "avg_t6_odds": 8.682608695652174,
+            "avg_settlement_odds": 9.468115942028987
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8668478260869565,
+            "hit_rate": 0.16485507246376813,
+            "avg_score": 1.0214585949977237,
+            "avg_t6_odds": 8.463224637681162,
+            "avg_settlement_odds": 8.91286231884058
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8403985507246376,
+            "hit_rate": 0.15579710144927536,
+            "avg_score": 1.3963941841198606,
+            "avg_t6_odds": 8.446557971014492,
+            "avg_settlement_odds": 9.293478260869565
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 5,
+          "decile_count": 10
+        }
+      },
+      "model_prob_raw": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 1.0588126159554732,
+            "hit_rate": 0.05263157894736842,
+            "avg_score": 0.07172443846349197,
+            "avg_t6_odds": 17.81960072595281,
+            "avg_settlement_odds": 22.10925589836661
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.0246022031823745,
+            "hit_rate": 0.07427536231884058,
+            "avg_score": 0.09701735856695999,
+            "avg_t6_odds": 14.211594202898551,
+            "avg_settlement_odds": 16.447826086956525
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.9513990267639902,
+            "hit_rate": 0.09420289855072464,
+            "avg_score": 0.12062873224053645,
+            "avg_t6_odds": 11.909057971014493,
+            "avg_settlement_odds": 13.50126811594203
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9688374923919659,
+            "hit_rate": 0.11070780399274047,
+            "avg_score": 0.1471555363322185,
+            "avg_t6_odds": 9.621778584392015,
+            "avg_settlement_odds": 10.070054446460981
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8373486682808716,
+            "hit_rate": 0.11413043478260869,
+            "avg_score": 0.17877531584342093,
+            "avg_t6_odds": 8.065217391304348,
+            "avg_settlement_odds": 8.303260869565216
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.6694781553398058,
+            "hit_rate": 0.11413043478260869,
+            "avg_score": 0.21377201098079174,
+            "avg_t6_odds": 7.060507246376811,
+            "avg_settlement_odds": 7.021195652173913
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.7511205330102968,
+            "hit_rate": 0.16152450090744103,
+            "avg_score": 0.2565026089355828,
+            "avg_t6_odds": 5.762976406533575,
+            "avg_settlement_odds": 5.5495462794918335
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8262394195888755,
+            "hit_rate": 0.2028985507246377,
+            "avg_score": 0.30831511550089585,
+            "avg_t6_odds": 4.807608695652174,
+            "avg_settlement_odds": 4.452717391304347
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7188029020556227,
+            "hit_rate": 0.21920289855072464,
+            "avg_score": 0.3848528435367289,
+            "avg_t6_odds": 3.955434782608696,
+            "avg_settlement_odds": 3.7527173913043477
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8306159420289855,
+            "hit_rate": 0.3242753623188406,
+            "avg_score": 0.5384810899765207,
+            "avg_t6_odds": 2.8519927536231884,
+            "avg_settlement_odds": 2.680434782608696
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 5,
+          "decile_count": 10
+        }
+      },
+      "field_norm_market_prob_t6": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9566037735849057,
+            "hit_rate": 0.041742286751361164,
+            "avg_score": 0.04101534945725896,
+            "avg_t6_odds": 19.53684210526316,
+            "avg_settlement_odds": 24.949909255898366
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.1833129584352078,
+            "hit_rate": 0.07971014492753623,
+            "avg_score": 0.054957488717604565,
+            "avg_t6_odds": 14.541666666666666,
+            "avg_settlement_odds": 16.65090579710145
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7873626373626373,
+            "hit_rate": 0.07246376811594203,
+            "avg_score": 0.06820701000922616,
+            "avg_t6_odds": 11.715036231884058,
+            "avg_settlement_odds": 12.807246376811595
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.9151311775472849,
+            "hit_rate": 0.0998185117967332,
+            "avg_score": 0.08285143369680939,
+            "avg_t6_odds": 9.657531760435573,
+            "avg_settlement_odds": 10.181488203266788
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 1.0864799025578562,
+            "hit_rate": 0.1431159420289855,
+            "avg_score": 0.10076097453173603,
+            "avg_t6_odds": 7.924456521739129,
+            "avg_settlement_odds": 7.965579710144928
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7614545454545455,
+            "hit_rate": 0.1322463768115942,
+            "avg_score": 0.1221299520907428,
+            "avg_t6_odds": 6.540942028985507,
+            "avg_settlement_odds": 6.247644927536232
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 551,
+            "realized_roi": 0.6556231003039513,
+            "hit_rate": 0.13611615245009073,
+            "avg_score": 0.1464716946435044,
+            "avg_t6_odds": 5.4845735027223235,
+            "avg_settlement_odds": 5.203811252268603
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.6932203389830508,
+            "hit_rate": 0.17572463768115942,
+            "avg_score": 0.17869764090820106,
+            "avg_t6_odds": 4.488768115942029,
+            "avg_settlement_odds": 4.0769927536231885
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.8703143893591294,
+            "hit_rate": 0.27355072463768115,
+            "avg_score": 0.22170977331912262,
+            "avg_t6_odds": 3.625905797101449,
+            "avg_settlement_odds": 3.3768115942028984
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 552,
+            "realized_roi": 0.7249697702539298,
+            "hit_rate": 0.3134057971014493,
+            "avg_score": 0.32320360884406124,
+            "avg_t6_odds": 2.5527173913043475,
+            "avg_settlement_odds": 2.4326086956521737
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      }
+    }
+  },
+  "wide_dedicated": {
+    "available": true,
+    "n_bets": 24840,
+    "overall_roi": 0.812567945751036,
+    "overall_hit_rate": 0.13353462157809984,
+    "score_decile": {
+      "by_decile": [
+        {
+          "decile": 1,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.8411155913978494,
+          "hit_rate": 0.17552334943639292,
+          "avg_score": 0.867836520565469,
+          "avg_t6_odds": 6.203160225442834,
+          "avg_settlement_odds": 6.417934782608696
+        },
+        {
+          "decile": 2,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.668578352180937,
+          "hit_rate": 0.16545893719806765,
+          "avg_score": 1.0267163712021377,
+          "avg_t6_odds": 6.966123188405796,
+          "avg_settlement_odds": 7.422745571658615
+        },
+        {
+          "decile": 3,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.8288156123822342,
+          "hit_rate": 0.17431561996779388,
+          "avg_score": 1.1210754779815302,
+          "avg_t6_odds": 7.39176731078905,
+          "avg_settlement_odds": 8.0625
+        },
+        {
+          "decile": 4,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.7832345013477089,
+          "hit_rate": 0.1574074074074074,
+          "avg_score": 1.2019998277280235,
+          "avg_t6_odds": 8.103804347826086,
+          "avg_settlement_odds": 8.983494363929147
+        },
+        {
+          "decile": 5,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.7509698275862069,
+          "hit_rate": 0.13526570048309178,
+          "avg_score": 1.28269307991494,
+          "avg_t6_odds": 8.444283413848632,
+          "avg_settlement_odds": 9.436614331723028
+        },
+        {
+          "decile": 6,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.8987473060344827,
+          "hit_rate": 0.1461352657004831,
+          "avg_score": 1.37011861757425,
+          "avg_t6_odds": 9.170229468599034,
+          "avg_settlement_odds": 10.442572463768116
+        },
+        {
+          "decile": 7,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.8189062080085998,
+          "hit_rate": 0.12439613526570048,
+          "avg_score": 1.4697149503243814,
+          "avg_t6_odds": 9.751992753623188,
+          "avg_settlement_odds": 11.307105475040258
+        },
+        {
+          "decile": 8,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.851210328133405,
+          "hit_rate": 0.10466988727858294,
+          "avg_score": 1.5985933567090158,
+          "avg_t6_odds": 10.801791465378422,
+          "avg_settlement_odds": 12.599557165861516
+        },
+        {
+          "decile": 9,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.7908821947283485,
+          "hit_rate": 0.08816425120772947,
+          "avg_score": 1.7934644714673247,
+          "avg_t6_odds": 12.079971819645733,
+          "avg_settlement_odds": 14.454307568438002
+        },
+        {
+          "decile": 10,
+          "available": true,
+          "n_bets": 2484,
+          "realized_roi": 0.8929473401397099,
+          "hit_rate": 0.0640096618357488,
+          "avg_score": 2.392517496379088,
+          "avg_t6_odds": 15.268417874396135,
+          "avg_settlement_odds": 19.9375
+        }
+      ],
+      "monotonicity": {
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 5,
+        "decile_count": 10
+      }
+    },
+    "by_structure": [
+      {
+        "wide_structure": "fav+fav",
+        "n_bets": 6573,
+        "realized_roi": 0.8240247552376604,
+        "hit_rate": 0.2689791571580709
+      },
+      {
+        "wide_structure": "fav+long",
+        "n_bets": 2179,
+        "realized_roi": 0.8419880165924105,
+        "hit_rate": 0.060578246902248736
+      },
+      {
+        "wide_structure": "fav+mid",
+        "n_bets": 8840,
+        "realized_roi": 0.8089663243733011,
+        "hit_rate": 0.12794117647058822
+      },
+      {
+        "wide_structure": "long+long",
+        "n_bets": 4865,
+        "realized_roi": 0.7775294847920546,
+        "hit_rate": 0.02816032887975334
+      },
+      {
+        "wide_structure": "mid+mid",
+        "n_bets": 2383,
+        "realized_roi": 0.8387210119465917,
+        "hit_rate": 0.06252622744439781
+      }
+    ],
+    "by_favorite_longshot": [
+      {
+        "segment": "has_favorite",
+        "n_bets": 17592,
+        "realized_roi": 0.8186757730980838,
+        "hit_rate": 0.17229422464756708
+      },
+      {
+        "segment": "has_longshot",
+        "n_bets": 7044,
+        "realized_roi": 0.7975009520182788,
+        "hit_rate": 0.038188529244747305
+      },
+      {
+        "segment": "no_favorite",
+        "n_bets": 7248,
+        "realized_roi": 0.797672804663644,
+        "hit_rate": 0.03945916114790287
+      }
+    ],
+    "by_odds_band": [
+      {
+        "odds_band": "10〜20",
+        "n_bets": 2451,
+        "realized_roi": 0.7623452591484152,
+        "hit_rate": 0.023255813953488372
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "n_bets": 8384,
+        "realized_roi": 0.8001232604373757,
+        "hit_rate": 0.12309160305343511
+      },
+      {
+        "odds_band": "5.0〜10",
+        "n_bets": 7384,
+        "realized_roi": 0.8044337217771304,
+        "hit_rate": 0.05701516793066089
+      },
+      {
+        "odds_band": "〜3.0",
+        "n_bets": 6621,
+        "realized_roi": 0.8559254595819693,
+        "hit_rate": 0.27291949856517145
+      }
+    ]
+  },
+  "exacta_dedicated": {
+    "available": true,
+    "n_bets": 5908,
+    "overall_roi": 0.7263227210261108,
+    "overall_hit_rate": 0.060765064319566686,
+    "pair_score_blocks": {
+      "exacta_edge_ratio_pair": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.6315420560747663,
+            "hit_rate": 0.08983050847457627,
+            "avg_score": 0.9658340214122972,
+            "avg_t6_odds": 5.4979661016949155,
+            "avg_settlement_odds": 5.591864406779661
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6874069834001145,
+            "hit_rate": 0.09306260575296109,
+            "avg_score": 1.2250647849228613,
+            "avg_t6_odds": 5.463536379018613,
+            "avg_settlement_odds": 5.731725888324873
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.7389617798060468,
+            "hit_rate": 0.09644670050761421,
+            "avg_score": 1.4118731404590297,
+            "avg_t6_odds": 5.696954314720812,
+            "avg_settlement_odds": 6.166412859560068
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.9751286449399656,
+            "hit_rate": 0.08967851099830795,
+            "avg_score": 1.584933779343121,
+            "avg_t6_odds": 6.064720812182741,
+            "avg_settlement_odds": 6.63849407783418
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6899251583189407,
+            "hit_rate": 0.06937394247038917,
+            "avg_score": 1.7757687571497134,
+            "avg_t6_odds": 6.453553299492386,
+            "avg_settlement_odds": 6.963790186125211
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.5202857142857142,
+            "hit_rate": 0.04406779661016949,
+            "avg_score": 2.0028195557875526,
+            "avg_t6_odds": 6.697796610169491,
+            "avg_settlement_odds": 7.416271186440679
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.85885031303358,
+            "hit_rate": 0.049069373942470386,
+            "avg_score": 2.2778080432944203,
+            "avg_t6_odds": 7.417597292724195,
+            "avg_settlement_odds": 8.3417089678511
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 1.048719408081958,
+            "hit_rate": 0.04060913705583756,
+            "avg_score": 2.6630663577897082,
+            "avg_t6_odds": 8.03866328257191,
+            "avg_settlement_odds": 9.066074450084603
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.559724612736661,
+            "hit_rate": 0.023688663282571912,
+            "avg_score": 3.290818922007811,
+            "avg_t6_odds": 8.875465313028764,
+            "avg_settlement_odds": 10.157021996615905
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.5488345650938034,
+            "hit_rate": 0.011844331641285956,
+            "avg_score": 5.533058071118991,
+            "avg_t6_odds": 11.148561759729272,
+            "avg_settlement_odds": 13.348900169204736
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      },
+      "exacta_score_ordered_mul": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.5364644107351225,
+            "hit_rate": 0.01694915254237288,
+            "avg_score": 0.021531707571599123,
+            "avg_t6_odds": 12.05,
+            "avg_settlement_odds": 15.04313559322034
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6325594892629135,
+            "hit_rate": 0.023688663282571912,
+            "avg_score": 0.02485988598911721,
+            "avg_t6_odds": 9.833417935702201,
+            "avg_settlement_odds": 11.417681895093063
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6342363112391931,
+            "hit_rate": 0.018612521150592216,
+            "avg_score": 0.028304736983715283,
+            "avg_t6_odds": 9.679610829103215,
+            "avg_settlement_odds": 11.445769881556684
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.5969889982628837,
+            "hit_rate": 0.030456852791878174,
+            "avg_score": 0.03351826435859895,
+            "avg_t6_odds": 9.417597292724196,
+            "avg_settlement_odds": 11.000930626057528
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.743304347826087,
+            "hit_rate": 0.04568527918781726,
+            "avg_score": 0.04562735474333717,
+            "avg_t6_odds": 8.455414551607445,
+            "avg_settlement_odds": 9.175465313028766
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.6667995444191344,
+            "hit_rate": 0.04745762711864407,
+            "avg_score": 0.058991128162500434,
+            "avg_t6_odds": 4.96093220338983,
+            "avg_settlement_odds": 4.820847457627119
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8182436260623229,
+            "hit_rate": 0.07614213197969544,
+            "avg_score": 0.06630826975882136,
+            "avg_t6_odds": 4.9131979695431465,
+            "avg_settlement_odds": 4.972081218274112
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.7646362098138748,
+            "hit_rate": 0.07614213197969544,
+            "avg_score": 0.07630236878957034,
+            "avg_t6_odds": 4.508460236886632,
+            "avg_settlement_odds": 4.37994923857868
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 1.0086294416243655,
+            "hit_rate": 0.11336717428087986,
+            "avg_score": 0.09143628724644569,
+            "avg_t6_odds": 4.106937394247039,
+            "avg_settlement_odds": 3.9764805414551607
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8473773265651439,
+            "hit_rate": 0.15905245346869712,
+            "avg_score": 0.1297632388788046,
+            "avg_t6_odds": 3.437394247038917,
+            "avg_settlement_odds": 3.2015228426395943
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      },
+      "pair_edge_ratio_product": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.6315420560747663,
+            "hit_rate": 0.08983050847457627,
+            "avg_score": 0.9658340214122972,
+            "avg_t6_odds": 5.4979661016949155,
+            "avg_settlement_odds": 5.591864406779661
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6874069834001145,
+            "hit_rate": 0.09306260575296109,
+            "avg_score": 1.2250647849228613,
+            "avg_t6_odds": 5.463536379018613,
+            "avg_settlement_odds": 5.731725888324873
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.7389617798060468,
+            "hit_rate": 0.09644670050761421,
+            "avg_score": 1.4118731404590297,
+            "avg_t6_odds": 5.696954314720812,
+            "avg_settlement_odds": 6.166412859560068
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.9751286449399656,
+            "hit_rate": 0.08967851099830795,
+            "avg_score": 1.584933779343121,
+            "avg_t6_odds": 6.064720812182741,
+            "avg_settlement_odds": 6.63849407783418
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6899251583189407,
+            "hit_rate": 0.06937394247038917,
+            "avg_score": 1.7757687571497134,
+            "avg_t6_odds": 6.453553299492386,
+            "avg_settlement_odds": 6.963790186125211
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.5202857142857142,
+            "hit_rate": 0.04406779661016949,
+            "avg_score": 2.002819555787552,
+            "avg_t6_odds": 6.697796610169491,
+            "avg_settlement_odds": 7.416271186440679
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.85885031303358,
+            "hit_rate": 0.049069373942470386,
+            "avg_score": 2.2778080432944203,
+            "avg_t6_odds": 7.417597292724195,
+            "avg_settlement_odds": 8.3417089678511
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 1.048719408081958,
+            "hit_rate": 0.04060913705583756,
+            "avg_score": 2.6630663577897082,
+            "avg_t6_odds": 8.03866328257191,
+            "avg_settlement_odds": 9.066074450084603
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.559724612736661,
+            "hit_rate": 0.023688663282571912,
+            "avg_score": 3.290818922007811,
+            "avg_t6_odds": 8.875465313028764,
+            "avg_settlement_odds": 10.157021996615905
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.5488345650938034,
+            "hit_rate": 0.011844331641285956,
+            "avg_score": 5.533058071118991,
+            "avg_t6_odds": 11.148561759729272,
+            "avg_settlement_odds": 13.348900169204736
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 4,
+          "decile_count": 10
+        }
+      },
+      "pair_rank_score": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.3539035591274397,
+            "hit_rate": 0.005084745762711864,
+            "avg_score": -10.942372881355933,
+            "avg_t6_odds": 12.896101694915252,
+            "avg_settlement_odds": 16.120932203389827
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 1.219277108433735,
+            "hit_rate": 0.030456852791878174,
+            "avg_score": -8.553299492385786,
+            "avg_t6_odds": 10.676649746192894,
+            "avg_settlement_odds": 13.332148900169205
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.544317532838378,
+            "hit_rate": 0.02030456852791878,
+            "avg_score": -7.45346869712352,
+            "avg_t6_odds": 9.31015228426396,
+            "avg_settlement_odds": 10.686971235194585
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.45026117237376667,
+            "hit_rate": 0.023688663282571912,
+            "avg_score": -6.634517766497462,
+            "avg_t6_odds": 8.476057529610829,
+            "avg_settlement_odds": 9.584517766497461
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.7029772329246935,
+            "hit_rate": 0.04060913705583756,
+            "avg_score": -5.802030456852792,
+            "avg_t6_odds": 7.728087986463621,
+            "avg_settlement_odds": 8.367597292724197
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.8902761795166858,
+            "hit_rate": 0.061016949152542375,
+            "avg_score": -5.0,
+            "avg_t6_odds": 6.146525423728813,
+            "avg_settlement_odds": 6.173813559322034
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8286118980169972,
+            "hit_rate": 0.08967851099830795,
+            "avg_score": -4.05922165820643,
+            "avg_t6_odds": 4.775380710659898,
+            "avg_settlement_odds": 4.5179357021996625
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.7579306424104605,
+            "hit_rate": 0.10998307952622674,
+            "avg_score": -3.3908629441624365,
+            "avg_t6_odds": 4.117089678510998,
+            "avg_settlement_odds": 3.9067681895093065
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6679117147707979,
+            "hit_rate": 0.09983079526226735,
+            "avg_score": -3.0,
+            "avg_t6_odds": 3.5939086294416245,
+            "avg_settlement_odds": 3.408121827411167
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8431650595575724,
+            "hit_rate": 0.12690355329949238,
+            "avg_score": -2.978003384094755,
+            "avg_t6_odds": 3.6464467005076147,
+            "avg_settlement_odds": 3.33917089678511
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 5,
+          "decile_count": 10
+        }
+      },
+      "score_edge_ratio_raw": {
+        "by_decile": [
+          {
+            "decile": 1,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.54953434225844,
+            "hit_rate": 0.07796610169491526,
+            "avg_score": 1.0056533899563436,
+            "avg_t6_odds": 5.640932203389831,
+            "avg_settlement_odds": 5.7309322033898304
+          },
+          {
+            "decile": 2,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.763480251860332,
+            "hit_rate": 0.10829103214890017,
+            "avg_score": 1.1360648440978343,
+            "avg_t6_odds": 5.580626057529611,
+            "avg_settlement_odds": 6.030626057529611
+          },
+          {
+            "decile": 3,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.9092836676217765,
+            "hit_rate": 0.09644670050761421,
+            "avg_score": 1.223977488934365,
+            "avg_t6_odds": 5.656260575296108,
+            "avg_settlement_odds": 6.10896785109983
+          },
+          {
+            "decile": 4,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8809251856082239,
+            "hit_rate": 0.08967851099830795,
+            "avg_score": 1.3050529237444628,
+            "avg_t6_odds": 6.007868020304568,
+            "avg_settlement_odds": 6.503637901861252
+          },
+          {
+            "decile": 5,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.6181556195965417,
+            "hit_rate": 0.06598984771573604,
+            "avg_score": 1.3862852149806602,
+            "avg_t6_odds": 6.507868020304568,
+            "avg_settlement_odds": 7.0453468697123505
+          },
+          {
+            "decile": 6,
+            "available": true,
+            "n_bets": 590,
+            "realized_roi": 0.4296,
+            "hit_rate": 0.04067796610169491,
+            "avg_score": 1.4761602685907724,
+            "avg_t6_odds": 6.622372881355933,
+            "avg_settlement_odds": 7.282033898305084
+          },
+          {
+            "decile": 7,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8800454803865833,
+            "hit_rate": 0.049069373942470386,
+            "avg_score": 1.5862905582812925,
+            "avg_t6_odds": 7.350592216582064,
+            "avg_settlement_odds": 8.332148900169203
+          },
+          {
+            "decile": 8,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.9104631217838765,
+            "hit_rate": 0.038917089678511,
+            "avg_score": 1.7266390930871633,
+            "avg_t6_odds": 8.069458544839256,
+            "avg_settlement_odds": 9.010321489001692
+          },
+          {
+            "decile": 9,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.8843910806174957,
+            "hit_rate": 0.030456852791878174,
+            "avg_score": 1.9358089658269748,
+            "avg_t6_odds": 8.895008460236888,
+            "avg_settlement_odds": 10.185194585448393
+          },
+          {
+            "decile": 10,
+            "available": true,
+            "n_bets": 591,
+            "realized_roi": 0.43492333901192504,
+            "hit_rate": 0.01015228426395939,
+            "avg_score": 2.5501348510204775,
+            "avg_t6_odds": 11.023942470389171,
+            "avg_settlement_odds": 13.19306260575296
+          }
+        ],
+        "monotonicity": {
+          "realized_roi_monotonic": false,
+          "realized_roi_inversions": 5,
+          "decile_count": 10
+        }
+      }
+    }
+  },
+  "top_percentile_funnel": {
+    "available": true,
+    "score_col": "score_edge_ratio_raw",
+    "overall": [
+      {
+        "stage": "top10",
+        "threshold_quantile": 0.9,
+        "threshold_value": 2.0533560363364076,
+        "n_remaining": 3765,
+        "n_excluded": 33878,
+        "remaining_roi": 0.7933380644016677,
+        "excluded_roi": 0.8121402148325454,
+        "excluded_beats_remaining": true
+      },
+      {
+        "stage": "top20",
+        "threshold_quantile": 0.8,
+        "threshold_value": 1.772846260260496,
+        "n_remaining": 7529,
+        "n_excluded": 30114,
+        "remaining_roi": 0.8123152709359606,
+        "excluded_roi": 0.8097370940094833,
+        "excluded_beats_remaining": false
+      },
+      {
+        "stage": "top30",
+        "threshold_quantile": 0.7,
+        "threshold_value": 1.6104070088379734,
+        "n_remaining": 11293,
+        "n_excluded": 26350,
+        "remaining_roi": 0.8304962859933118,
+        "excluded_roi": 0.8015499338287693,
+        "excluded_beats_remaining": false
+      },
+      {
+        "stage": "top50",
+        "threshold_quantile": 0.5,
+        "threshold_value": 1.399295155800866,
+        "n_remaining": 18822,
+        "n_excluded": 18821,
+        "remaining_roi": 0.8275271719826668,
+        "excluded_roi": 0.7929067009114096,
+        "excluded_beats_remaining": false
+      }
+    ],
+    "by_bet_type": {
+      "win": [
+        {
+          "stage": "top10",
+          "n_remaining": 552,
+          "n_excluded": 4965,
+          "remaining_roi": 0.9692028985507246,
+          "excluded_roi": 0.8511792930999527
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 1104,
+          "n_excluded": 4413,
+          "remaining_roi": 0.9547101449275363,
+          "excluded_roi": 0.8399589072368921
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 1655,
+          "n_excluded": 3862,
+          "remaining_roi": 0.9055589123867069,
+          "excluded_roi": 0.8446901114206128
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 2759,
+          "n_excluded": 2758,
+          "remaining_roi": 0.8252627763682494,
+          "excluded_roi": 0.901320939334638
+        }
+      ],
+      "wide": [
+        {
+          "stage": "top10",
+          "n_remaining": 2484,
+          "n_excluded": 22356,
+          "remaining_roi": 0.8929473401397099,
+          "excluded_roi": 0.8036214114832536
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 4968,
+          "n_excluded": 19872,
+          "remaining_roi": 0.8419422043010752,
+          "excluded_roi": 0.8052149922616244
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 7452,
+          "n_excluded": 17388,
+          "remaining_roi": 0.845030471410647,
+          "excluded_roi": 0.7986386709736963
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 12420,
+          "n_excluded": 12420,
+          "remaining_roi": 0.8505271367866172,
+          "excluded_roi": 0.774567874643261
+        }
+      ],
+      "exacta": [
+        {
+          "stage": "top10",
+          "n_remaining": 591,
+          "n_excluded": 5317,
+          "remaining_roi": 0.43492333901192504,
+          "excluded_roi": 0.7590014646882761
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 1182,
+          "n_excluded": 4726,
+          "remaining_roi": 0.6588888888888889,
+          "excluded_roi": 0.7432850795470832
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 1773,
+          "n_excluded": 4135,
+          "remaining_roi": 0.7425556189389618,
+          "excluded_roi": 0.7193281442031955
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 2954,
+          "n_excluded": 2954,
+          "remaining_roi": 0.7076756386861314,
+          "excluded_roi": 0.7451241950321987
+        }
+      ],
+      "quinella": [
+        {
+          "stage": "top10",
+          "n_remaining": 138,
+          "n_excluded": 1240,
+          "remaining_roi": 0.5311594202898551,
+          "excluded_roi": 0.9555645161290323
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 276,
+          "n_excluded": 1102,
+          "remaining_roi": 0.8818840579710145,
+          "excluded_roi": 0.9208711433756805
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 414,
+          "n_excluded": 964,
+          "remaining_roi": 0.8584541062801933,
+          "excluded_roi": 0.9365145228215768
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 689,
+          "n_excluded": 689,
+          "remaining_roi": 0.8635703918722787,
+          "excluded_roi": 0.9625544267053701
+        }
+      ]
+    }
+  },
+  "skip_virtual_recovery": {
+    "available": true,
+    "by_bet_type": [
+      {
+        "bet_type": "exacta",
+        "all_candidates_roi": 0.7263227210261108,
+        "top30_decile_roi": 0.7313762735278881,
+        "bottom30_decile_roi": 0.654061433447099,
+        "n_bets": 5908
+      },
+      {
+        "bet_type": "quinella",
+        "all_candidates_roi": 0.9130624092888244,
+        "top30_decile_roi": 0.8356968215158924,
+        "bottom30_decile_roi": 0.8948630136986301,
+        "n_bets": 1378
+      },
+      {
+        "bet_type": "wide",
+        "all_candidates_roi": 0.812567945751036,
+        "top30_decile_roi": 0.8535562513978976,
+        "bottom30_decile_roi": 0.7858559130680215,
+        "n_bets": 24840
+      },
+      {
+        "bet_type": "win",
+        "all_candidates_roi": 0.8630584088008266,
+        "top30_decile_roi": 0.8479581505231185,
+        "bottom30_decile_roi": 1.293103448275862,
+        "n_bets": 5517
+      }
+    ]
+  },
+  "bet_type_odds_drift": {
+    "available": true,
+    "by_bet_type": [
+      {
+        "bet_type": "exacta",
+        "n_bets": 5908,
+        "mean_odds_ratio_settle_over_t6": 1.0577836570610653,
+        "median_odds_ratio_settle_over_t6": 0.9762958280657397
+      },
+      {
+        "bet_type": "quinella",
+        "n_bets": 1378,
+        "mean_odds_ratio_settle_over_t6": 0.9550375761758265,
+        "median_odds_ratio_settle_over_t6": 0.9197701149425288
+      },
+      {
+        "bet_type": "wide",
+        "n_bets": 24840,
+        "mean_odds_ratio_settle_over_t6": 1.085772583244186,
+        "median_odds_ratio_settle_over_t6": 1.0100000000000002
+      },
+      {
+        "bet_type": "win",
+        "n_bets": 5517,
+        "mean_odds_ratio_settle_over_t6": 1.0268083190245645,
+        "median_odds_ratio_settle_over_t6": 0.9431279620853079
+      }
+    ]
+  },
+  "bet_type_candidate_funnel": {
+    "available": true,
+    "note": "score_edge_ratio_raw 基準の top10/20/30/50。旧 D6 EV 帯は使用しない。",
+    "overall": [
+      {
+        "stage": "top10",
+        "threshold_quantile": 0.9,
+        "threshold_value": 2.0533560363364076,
+        "n_remaining": 3765,
+        "n_excluded": 33878,
+        "remaining_roi": 0.7933380644016677,
+        "excluded_roi": 0.8121402148325454,
+        "excluded_beats_remaining": true
+      },
+      {
+        "stage": "top20",
+        "threshold_quantile": 0.8,
+        "threshold_value": 1.772846260260496,
+        "n_remaining": 7529,
+        "n_excluded": 30114,
+        "remaining_roi": 0.8123152709359606,
+        "excluded_roi": 0.8097370940094833,
+        "excluded_beats_remaining": false
+      },
+      {
+        "stage": "top30",
+        "threshold_quantile": 0.7,
+        "threshold_value": 1.6104070088379734,
+        "n_remaining": 11293,
+        "n_excluded": 26350,
+        "remaining_roi": 0.8304962859933118,
+        "excluded_roi": 0.8015499338287693,
+        "excluded_beats_remaining": false
+      },
+      {
+        "stage": "top50",
+        "threshold_quantile": 0.5,
+        "threshold_value": 1.399295155800866,
+        "n_remaining": 18822,
+        "n_excluded": 18821,
+        "remaining_roi": 0.8275271719826668,
+        "excluded_roi": 0.7929067009114096,
+        "excluded_beats_remaining": false
+      }
+    ],
+    "by_bet_type": {
+      "win": [
+        {
+          "stage": "top10",
+          "n_remaining": 552,
+          "n_excluded": 4965,
+          "remaining_roi": 0.9692028985507246,
+          "excluded_roi": 0.8511792930999527
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 1104,
+          "n_excluded": 4413,
+          "remaining_roi": 0.9547101449275363,
+          "excluded_roi": 0.8399589072368921
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 1655,
+          "n_excluded": 3862,
+          "remaining_roi": 0.9055589123867069,
+          "excluded_roi": 0.8446901114206128
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 2759,
+          "n_excluded": 2758,
+          "remaining_roi": 0.8252627763682494,
+          "excluded_roi": 0.901320939334638
+        }
+      ],
+      "wide": [
+        {
+          "stage": "top10",
+          "n_remaining": 2484,
+          "n_excluded": 22356,
+          "remaining_roi": 0.8929473401397099,
+          "excluded_roi": 0.8036214114832536
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 4968,
+          "n_excluded": 19872,
+          "remaining_roi": 0.8419422043010752,
+          "excluded_roi": 0.8052149922616244
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 7452,
+          "n_excluded": 17388,
+          "remaining_roi": 0.845030471410647,
+          "excluded_roi": 0.7986386709736963
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 12420,
+          "n_excluded": 12420,
+          "remaining_roi": 0.8505271367866172,
+          "excluded_roi": 0.774567874643261
+        }
+      ],
+      "exacta": [
+        {
+          "stage": "top10",
+          "n_remaining": 591,
+          "n_excluded": 5317,
+          "remaining_roi": 0.43492333901192504,
+          "excluded_roi": 0.7590014646882761
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 1182,
+          "n_excluded": 4726,
+          "remaining_roi": 0.6588888888888889,
+          "excluded_roi": 0.7432850795470832
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 1773,
+          "n_excluded": 4135,
+          "remaining_roi": 0.7425556189389618,
+          "excluded_roi": 0.7193281442031955
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 2954,
+          "n_excluded": 2954,
+          "remaining_roi": 0.7076756386861314,
+          "excluded_roi": 0.7451241950321987
+        }
+      ],
+      "quinella": [
+        {
+          "stage": "top10",
+          "n_remaining": 138,
+          "n_excluded": 1240,
+          "remaining_roi": 0.5311594202898551,
+          "excluded_roi": 0.9555645161290323
+        },
+        {
+          "stage": "top20",
+          "n_remaining": 276,
+          "n_excluded": 1102,
+          "remaining_roi": 0.8818840579710145,
+          "excluded_roi": 0.9208711433756805
+        },
+        {
+          "stage": "top30",
+          "n_remaining": 414,
+          "n_excluded": 964,
+          "remaining_roi": 0.8584541062801933,
+          "excluded_roi": 0.9365145228215768
+        },
+        {
+          "stage": "top50",
+          "n_remaining": 689,
+          "n_excluded": 689,
+          "remaining_roi": 0.8635703918722787,
+          "excluded_roi": 0.9625544267053701
+        }
+      ]
+    }
+  },
+  "judgment": {
+    "win_monotonic_scores": [],
+    "win_only_monotonic": false,
+    "wide_globally_weak": true,
+    "wide_score_monotonic": false,
+    "exacta_pair_score_improves_monotonicity": false,
+    "common_edge_score_insufficient": true,
+    "recommended_branch": "layer1_ev_score_back_to_drawing_board",
+    "proceed_d6_t6_design": false,
+    "note": "全券種共通 edge score は不十分。券種別 EV スコアへ分岐。単勝のみ単調性 → 単勝基準 EV 再設計。ワイド全域弱い → 厚み担当降格候補。馬単 pair score のみ改善 → pair 専用設計。",
+    "score_columns_evaluated": [
+      "edge_ratio_raw",
+      "edge_diff_raw",
+      "logit_edge_raw",
+      "edge_ratio_c8",
+      "edge_ratio_blend",
+      "model_prob_raw",
+      "field_norm_market_prob_t6"
+    ]
+  },
+  "prohibition": [
+    "D6_t6 gate 設計",
+    "EV 帯閾値チューニング",
+    "ワイド除外確定",
+    "馬単強化確定",
+    "adoption 更新",
+    "freeze / shadow run / 本番投入"
+  ]
+}

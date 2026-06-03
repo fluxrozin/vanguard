@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-06-02T17:09:43.749120+00:00",
+  "blocker": "odds_anomaly.snapshots.t6 insufficient for standard OOF windows",
+  "required_min_coverage": 0.95,
+  "db_t6_onset": "2025-01-01 (race_entries.odds_anomaly.snapshots.t6)",
+  "windows": {
+    "2023_2024": {
+      "oof_path": "artifacts/baseline/oof_predictions_2023_2024.csv",
+      "date_min": "2023-07-15",
+      "date_max": "2024-02-25",
+      "rows": 29340,
+      "full_window_t6_coverage": 0.0,
+      "rows_2025_plus": 0,
+      "coverage_2025_plus": null
+    },
+    "2024_2025": {
+      "oof_path": "artifacts/baseline/oof_predictions_2024_2025.csv",
+      "date_min": "2024-07-20",
+      "date_max": "2025-02-23",
+      "rows": 27846,
+      "full_window_t6_coverage": 0.2732528908999497,
+      "rows_2025_plus": 7609,
+      "coverage_2025_plus": 1.0
+    }
+  },
+  "next_actions": [
+    "Branch B: t6-native OOF 窓を 2025-01-05 以降で確定し全戦略を再評価",
+    "JV-Data に 2023-2024 の true t6 raw log が存在するか最終確認（現 DB では不可）"
+  ],
+  "phase_f0_ref": "artifacts/monitoring/phase_f0_t6_backfill_feasibility_20260603.json",
+  "recommended_next": "Branch B: t6-native OOF 窓再設計 (work/plan/v31_phase_f_t6_history_remediation.md)",
+  "execution_log": {
+    "step1_freeze_oof_baseline_t6": {
+      "status": "blocked",
+      "error": "t6 カバレッジ不足: 0.000 < 0.950 (2023_2024 窓)",
+      "executed_at": "2026-06-03T02:06:34+09:00"
+    },
+    "step2_run_phase_e_t6_batch": {
+      "status": "not_started",
+      "reason": "step1 未完了のため batch を実行しない"
+    },
+    "interim_2025_plus_diagnostic": {
+      "status": "completed",
+      "note": "公式 E1-short ではない。2025-01〜02 の単窓・7609行のみ。legacy 2窓 BT との比較不可。",
+      "oof_path": "artifacts/baseline_t6/oof_predictions_2025_plus_interim.csv",
+      "compliance_json": "artifacts/monitoring/phase_e_t6_oof_compliance_2025_plus_interim_20260603.json",
+      "compliance_passed": true,
+      "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_2025_plus_interim_20260603.json",
+      "v31_d6_interim": {
+        "roi_pct": 123.82,
+        "purchase_rate_pct": 8.71,
+        "n_bet_races": 46,
+        "n_bets": 146,
+        "total_profit_jpy": 26300
+      }
+    }
+  }
+}

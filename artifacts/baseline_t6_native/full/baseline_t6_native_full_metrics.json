@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-06-02T18:46:15.702212+00:00",
+  "approach": "oof_baseline_t6_native",
+  "approach_version": "oof_baseline_t6_native_v1",
+  "mode": "full",
+  "series_id": "t6_native_v1",
+  "legacy_pred_proba_paths": [],
+  "wf_config_paths": {
+    "eval_2025H2": "configs/backtest/profitability_t6_native_wf_eval_2025H2_v52.toml",
+    "eval_2026H1": "configs/backtest/profitability_t6_native_wf_eval_2026H1_v52.toml"
+  },
+  "output_root": "artifacts/baseline_t6_native/full",
+  "windows": [
+    {
+      "window_key": "eval_2025H2",
+      "output_path": "artifacts/baseline_t6_native/full/oof_predictions_eval_2025H2.csv",
+      "rows": 23125,
+      "t6_coverage_rate": 1.0,
+      "wf_config_path": "configs/backtest/profitability_t6_native_wf_eval_2025H2_v52.toml",
+      "wf_run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2025H2_v52_v1/20260603-024104"
+    },
+    {
+      "window_key": "eval_2026H1",
+      "output_path": "artifacts/baseline_t6_native/full/oof_predictions_eval_2026H1.csv",
+      "rows": 20642,
+      "t6_coverage_rate": 1.0,
+      "wf_config_path": "configs/backtest/profitability_t6_native_wf_eval_2026H1_v52.toml",
+      "wf_run_dir": "artifacts/backtest/profitability_t6_native_wf_eval_2026H1_v52_v1/20260603-030746"
+    }
+  ],
+  "window_definition": {
+    "windows": [
+      {
+        "key": "source",
+        "start": "2025-01-05",
+        "end": "2026-05-31",
+        "role": "source",
+        "label": "t6_native_source_period"
+      },
+      {
+        "key": "warmup",
+        "start": "2025-01-05",
+        "end": "2025-06-30",
+        "role": "warmup",
+        "label": "warmup_training_seed"
+      },
+      {
+        "key": "eval_2025H2",
+        "start": "2025-07-01",
+        "end": "2025-12-31",
+        "role": "evaluation",
+        "label": "evaluation_window_1"
+      },
+      {
+        "key": "eval_2026H1",
+        "start": "2026-01-01",
+        "end": "2026-05-31",
+        "role": "evaluation",
+        "label": "evaluation_window_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2071 @@
+{
+  "generated_at": "2026-06-03T00:51:26.773179+00:00",
+  "approach": "layer1_t6_i3_calibration",
+  "approach_version": "layer1_t6_i3_calibration_v1",
+  "phase": "I3_calibration",
+  "oof_sources": [
+    "i2_0",
+    "i2_2"
+  ],
+  "methods": [
+    "c0_raw",
+    "c1_platt",
+    "c2_isotonic",
+    "c3_beta",
+    "c4_race_wise",
+    "c5_odds_band",
+    "c6_popularity_band",
+    "c7_race_wise_odds_band",
+    "c8_race_wise_popularity_band"
+  ],
+  "method_labels": {
+    "c0_raw": "raw (無補正)",
+    "c1_platt": "Platt (WF fold 内)",
+    "c2_isotonic": "isotonic (post-hoc)",
+    "c3_beta": "beta calibration (post-hoc)",
+    "c4_race_wise": "race-wise sum normalization",
+    "c5_odds_band": "odds-band calibration",
+    "c6_popularity_band": "popularity-band calibration",
+    "c7_race_wise_odds_band": "race-wise + odds-band",
+    "c8_race_wise_popularity_band": "race-wise + popularity-band"
+  },
+  "source_labels": {
+    "i2_0": "I2-0 t6 Layer1 baseline",
+    "i2_2": "I2-2 AUC/PR-AUC微改善版"
+  },
+  "results": {
+    "i2_0": {
+      "c0_raw": {
+        "label": "raw (無補正)",
+        "metrics": {
+          "win_auc": 0.7995536850614609,
+          "pr_auc": 0.25334070480091364,
+          "log_loss": 0.2250427554424992,
+          "brier_score": 0.06127371258564909,
+          "ece": 0.01534894259983175,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25334070480091364,
+            "top1_win_rate": 0.290646578782172,
+            "top2_in_win_rate": 0.4830508474576271,
+            "top3_in_win_rate": 0.6139359698681732,
+            "ndcg_at_3_mean": 0.4772528901758608,
+            "ndcg_at_5_mean": 0.5465311306972367,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7904571459296175,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7875777236467085,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7938697945612132,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 34587,
+                "mean_eri": 0.3382942639562241,
+                "mean_ev": -0.6617057360437759,
+                "realized_roi": 0.7051551160840779,
+                "win_rate": 0.05869257235377454
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 3892,
+                "mean_eri": 0.8936704958753726,
+                "mean_ev": -0.10632950412462751,
+                "realized_roi": 0.7970195272353545,
+                "win_rate": 0.13386433710174717
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1283,
+                "mean_eri": 1.0479073780743626,
+                "mean_ev": 0.04790737807436256,
+                "realized_roi": 0.9091971940763834,
+                "win_rate": 0.13406079501169135
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1423,
+                "mean_eri": 1.1712549909015109,
+                "mean_ev": 0.17125499090151078,
+                "realized_roi": 0.9799718903724526,
+                "win_rate": 0.13843991567111735
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 2582,
+                "mean_eri": 1.627228546002434,
+                "mean_ev": 0.6272285460024338,
+                "realized_roi": 0.752285050348567,
+                "win_rate": 0.10418280402788536
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c1_platt": {
+        "label": "Platt (WF fold 内)",
+        "metrics": {
+          "win_auc": 0.7934211493712036,
+          "pr_auc": 0.2522415919915767,
+          "log_loss": 0.22969966447197346,
+          "brier_score": 0.06226241704946681,
+          "ece": 0.022915270451751617,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2522415919915767,
+            "top1_win_rate": 0.290646578782172,
+            "top2_in_win_rate": 0.4830508474576271,
+            "top3_in_win_rate": 0.6139359698681732,
+            "ndcg_at_3_mean": 0.4772528901758608,
+            "ndcg_at_5_mean": 0.5465311306972367,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7904571459296175,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7875777236467085,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7938697945612132,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 17234,
+                "mean_eri": 0.53582352600961,
+                "mean_ev": -0.4641764739903901,
+                "realized_roi": 0.7634095392828131,
+                "win_rate": 0.1274805616803992
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4818,
+                "mean_eri": 0.894666383943706,
+                "mean_ev": -0.10533361605629404,
+                "realized_roi": 0.8960149439601495,
+                "win_rate": 0.0896637608966376
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1885,
+                "mean_eri": 1.0481032720396812,
+                "mean_ev": 0.048103272039681066,
+                "realized_roi": 0.7495490716180372,
+                "win_rate": 0.07320954907161804
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 2234,
+                "mean_eri": 1.1730127527280176,
+                "mean_ev": 0.17301275272801778,
+                "realized_roi": 0.7180841539838854,
+                "win_rate": 0.05774395702775291
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 17596,
+                "mean_eri": 2.8439464576543565,
+                "mean_ev": 1.8439464576543565,
+                "realized_roi": 0.653779268015458,
+                "win_rate": 0.016651511707206183
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c2_isotonic": {
+        "label": "isotonic (post-hoc)",
+        "metrics": {
+          "win_auc": 0.8010412289361345,
+          "pr_auc": 0.2483827228495912,
+          "log_loss": 0.21778153316213195,
+          "brier_score": 0.06037265661227573,
+          "ece": 3.213984331798536e-09,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2483827228495912,
+            "top1_win_rate": 0.2953546767106089,
+            "top2_in_win_rate": 0.48242310106716885,
+            "top3_in_win_rate": 0.6180163214061519,
+            "ndcg_at_3_mean": 0.47979509444229423,
+            "ndcg_at_5_mean": 0.5487705845609617,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7913973096917319,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7881697251125099,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.795222595118958,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 23141,
+                "mean_eri": 0.5089061070009299,
+                "mean_ev": -0.49109389299907014,
+                "realized_roi": 0.7089235555939675,
+                "win_rate": 0.07886435331230283
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 6976,
+                "mean_eri": 0.8945078497578749,
+                "mean_ev": -0.10549215024212517,
+                "realized_roi": 0.6939076834862385,
+                "win_rate": 0.08256880733944955
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 2828,
+                "mean_eri": 1.048059403775661,
+                "mean_ev": 0.04805940377566108,
+                "realized_roi": 0.8103606789250354,
+                "win_rate": 0.07107496463932107
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 3432,
+                "mean_eri": 1.171748433275254,
+                "mean_ev": 0.17174843327525377,
+                "realized_roi": 0.923513986013986,
+                "win_rate": 0.06993006993006994
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 7390,
+                "mean_eri": 1.7036701430265355,
+                "mean_ev": 0.7036701430265355,
+                "realized_roi": 0.7154939106901218,
+                "win_rate": 0.0469553450608931
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c3_beta": {
+        "label": "beta calibration (post-hoc)",
+        "metrics": {
+          "win_auc": 0.7995536850614609,
+          "pr_auc": 0.25334070480091364,
+          "log_loss": 0.21874011492044482,
+          "brier_score": 0.06057792863729933,
+          "ece": 0.0018648318158597736,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25334070480091364,
+            "top1_win_rate": 0.290646578782172,
+            "top2_in_win_rate": 0.4830508474576271,
+            "top3_in_win_rate": 0.6139359698681732,
+            "ndcg_at_3_mean": 0.4772528901758608,
+            "ndcg_at_5_mean": 0.5465311306972367,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7904571459296175,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7875777236467085,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7938697945612132,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 22702,
+                "mean_eri": 0.509894868530982,
+                "mean_ev": -0.490105131469018,
+                "realized_roi": 0.710752356620562,
+                "win_rate": 0.08171086247907673
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 7160,
+                "mean_eri": 0.895445683936982,
+                "mean_ev": -0.10455431606301813,
+                "realized_roi": 0.8094692737430168,
+                "win_rate": 0.07932960893854749
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 2889,
+                "mean_eri": 1.0482749991200082,
+                "mean_ev": 0.04827499912000821,
+                "realized_roi": 0.9498788508134303,
+                "win_rate": 0.08134302526825891
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 3414,
+                "mean_eri": 1.1714138758310875,
+                "mean_ev": 0.17141387583108725,
+                "realized_roi": 0.6741066198008202,
+                "win_rate": 0.06063268892794376
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 7602,
+                "mean_eri": 1.6982112930813027,
+                "mean_ev": 0.6982112930813025,
+                "realized_roi": 0.6600499868455669,
+                "win_rate": 0.042620363062352014
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c4_race_wise": {
+        "label": "race-wise sum normalization",
+        "metrics": {
+          "win_auc": 0.8049463629357911,
+          "pr_auc": 0.259127241385189,
+          "log_loss": 0.22145586629451855,
+          "brier_score": 0.06118337540173919,
+          "ece": 0.0170777259220893,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.259127241385189,
+            "top1_win_rate": 0.290646578782172,
+            "top2_in_win_rate": 0.4830508474576271,
+            "top3_in_win_rate": 0.6139359698681732,
+            "ndcg_at_3_mean": 0.4772528901758608,
+            "ndcg_at_5_mean": 0.5465311306972367,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7904571459296175,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7875777236467085,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7938697945612132,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 31509,
+                "mean_eri": 0.36288481174645854,
+                "mean_ev": -0.6371151882535414,
+                "realized_roi": 0.6936621282808086,
+                "win_rate": 0.05201688406487035
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4690,
+                "mean_eri": 0.8938071903094426,
+                "mean_ev": -0.1061928096905574,
+                "realized_roi": 0.8036460554371002,
+                "win_rate": 0.14520255863539447
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1688,
+                "mean_eri": 1.0484357579449604,
+                "mean_ev": 0.04843575794496031,
+                "realized_roi": 0.7992298578199052,
+                "win_rate": 0.12618483412322276
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1892,
+                "mean_eri": 1.171304022491337,
+                "mean_ev": 0.17130402249133708,
+                "realized_roi": 0.8549682875264271,
+                "win_rate": 0.1263213530655391
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 3988,
+                "mean_eri": 1.6836345730652185,
+                "mean_ev": 0.6836345730652185,
+                "realized_roi": 0.8531093279839519,
+                "win_rate": 0.10456369107321965
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c5_odds_band": {
+        "label": "odds-band calibration",
+        "metrics": {
+          "win_auc": 0.7975611074720989,
+          "pr_auc": 0.24833497597318407,
+          "log_loss": 0.2246193616279235,
+          "brier_score": 0.061885759706243514,
+          "ece": 0.017846604379315876,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.24833497597318407,
+            "top1_win_rate": 0.28688010043942247,
+            "top2_in_win_rate": 0.47677338355304455,
+            "top3_in_win_rate": 0.610797237915882,
+            "ndcg_at_3_mean": 0.4734874201551917,
+            "ndcg_at_5_mean": 0.5442227333968482,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7892486112658927,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7851240133587969,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7941370236002286,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30936,
+                "mean_eri": 0.3567789813880201,
+                "mean_ev": -0.64322101861198,
+                "realized_roi": 0.695603827256271,
+                "win_rate": 0.05534005689164727
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4359,
+                "mean_eri": 0.8941180832543052,
+                "mean_ev": -0.10588191674569483,
+                "realized_roi": 0.7961000229410415,
+                "win_rate": 0.12434044505620555
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1690,
+                "mean_eri": 1.0487791628370562,
+                "mean_ev": 0.048779162837056265,
+                "realized_roi": 0.8223076923076923,
+                "win_rate": 0.12485207100591716
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1949,
+                "mean_eri": 1.1728109922292347,
+                "mean_ev": 0.17281099222923457,
+                "realized_roi": 0.7648024628014366,
+                "win_rate": 0.11698306824012314
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4833,
+                "mean_eri": 1.701333685343186,
+                "mean_ev": 0.7013336853431859,
+                "realized_roi": 0.8534864473411959,
+                "win_rate": 0.1026277674322367
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c6_popularity_band": {
+        "label": "popularity-band calibration",
+        "metrics": {
+          "win_auc": 0.7968836669486226,
+          "pr_auc": 0.24766094924782656,
+          "log_loss": 0.22439355565384983,
+          "brier_score": 0.061804572758775406,
+          "ece": 0.01658794132663287,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.24766094924782656,
+            "top1_win_rate": 0.2871939736346516,
+            "top2_in_win_rate": 0.4780288763339611,
+            "top3_in_win_rate": 0.6101694915254238,
+            "ndcg_at_3_mean": 0.4734378717302057,
+            "ndcg_at_5_mean": 0.5420539782153203,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.788035354609244,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7850392065401768,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7915863449133239,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30604,
+                "mean_eri": 0.36199236676635393,
+                "mean_ev": -0.638007633233646,
+                "realized_roi": 0.694925499934649,
+                "win_rate": 0.05594039994771925
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4401,
+                "mean_eri": 0.8950209616481644,
+                "mean_ev": -0.10497903835183564,
+                "realized_roi": 0.7484889797773233,
+                "win_rate": 0.11929107021131562
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1723,
+                "mean_eri": 1.0476286651779687,
+                "mean_ev": 0.047628665177968675,
+                "realized_roi": 0.9718514219384794,
+                "win_rate": 0.13697040046430645
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 2019,
+                "mean_eri": 1.1726596098889017,
+                "mean_ev": 0.1726596098889018,
+                "realized_roi": 0.7372461614660724,
+                "win_rate": 0.11243189697870233
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 5020,
+                "mean_eri": 1.7165483165541764,
+                "mean_ev": 0.7165483165541766,
+                "realized_roi": 0.850597609561753,
+                "win_rate": 0.09741035856573706
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c7_race_wise_odds_band": {
+        "label": "race-wise + odds-band",
+        "metrics": {
+          "win_auc": 0.8036566734549047,
+          "pr_auc": 0.25457255459966077,
+          "log_loss": 0.2210369669768699,
+          "brier_score": 0.06108368603813992,
+          "ece": 0.014986933068856994,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25457255459966077,
+            "top1_win_rate": 0.2871939736346516,
+            "top2_in_win_rate": 0.4770872567482737,
+            "top3_in_win_rate": 0.6120527306967984,
+            "ndcg_at_3_mean": 0.4742721031432645,
+            "ndcg_at_5_mean": 0.5444804601760527,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7895422572516291,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7854445713807948,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7943987738392846,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30968,
+                "mean_eri": 0.3679477933545852,
+                "mean_ev": -0.6320522066454148,
+                "realized_roi": 0.6920401704985791,
+                "win_rate": 0.05544432963058641
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4691,
+                "mean_eri": 0.8935887016790405,
+                "mean_ev": -0.1064112983209596,
+                "realized_roi": 0.7712001705393307,
+                "win_rate": 0.13067576209763376
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1729,
+                "mean_eri": 1.0487732892823478,
+                "mean_ev": 0.04877328928234768,
+                "realized_roi": 0.8259687680740312,
+                "win_rate": 0.11798727588201273
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1935,
+                "mean_eri": 1.1713150808252673,
+                "mean_ev": 0.17131508082526734,
+                "realized_roi": 0.8785529715762274,
+                "win_rate": 0.12093023255813953
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4444,
+                "mean_eri": 1.706742508814036,
+                "mean_ev": 0.7067425088140358,
+                "realized_roi": 0.8590684068406841,
+                "win_rate": 0.09473447344734473
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c8_race_wise_popularity_band": {
+        "label": "race-wise + popularity-band",
+        "metrics": {
+          "win_auc": 0.803137706549887,
+          "pr_auc": 0.2535734625232844,
+          "log_loss": 0.22083213213838604,
+          "brier_score": 0.06100567598436045,
+          "ece": 0.01453897792540464,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2535734625232844,
+            "top1_win_rate": 0.28656622724419334,
+            "top2_in_win_rate": 0.4783427495291902,
+            "top3_in_win_rate": 0.6104833647206529,
+            "ndcg_at_3_mean": 0.47340422115290326,
+            "ndcg_at_5_mean": 0.5426411963721709,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7885841498088092,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7857653913541373,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7919249005699018,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30646,
+                "mean_eri": 0.37281473543128507,
+                "mean_ev": -0.6271852645687149,
+                "realized_roi": 0.6977093258500293,
+                "win_rate": 0.057364745806956864
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4756,
+                "mean_eri": 0.8934695024689306,
+                "mean_ev": -0.10653049753106941,
+                "realized_roi": 0.718587047939445,
+                "win_rate": 0.12005887300252313
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1718,
+                "mean_eri": 1.0490962565355682,
+                "mean_ev": 0.04909625653556821,
+                "realized_roi": 0.830151338766007,
+                "win_rate": 0.11233993015133877
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 2018,
+                "mean_eri": 1.1707125380073695,
+                "mean_ev": 0.17071253800736946,
+                "realized_roi": 0.8677898909811694,
+                "win_rate": 0.11843409316154609
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4629,
+                "mean_eri": 1.7240613734255943,
+                "mean_ev": 0.7240613734255942,
+                "realized_roi": 0.8679196370706416,
+                "win_rate": 0.09246057463815079
+              }
+            ],
+            "realized_roi_monotonic": true,
+            "realized_roi_inversions": 0,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      }
+    },
+    "i2_2": {
+      "c0_raw": {
+        "label": "raw (無補正)",
+        "metrics": {
+          "win_auc": 0.7995481365142304,
+          "pr_auc": 0.2539701010110441,
+          "log_loss": 0.2252003791872431,
+          "brier_score": 0.061305893137674386,
+          "ece": 0.014559678123376796,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2539701010110441,
+            "top1_win_rate": 0.2859384808537351,
+            "top2_in_win_rate": 0.47991211550533586,
+            "top3_in_win_rate": 0.6076585059635907,
+            "ndcg_at_3_mean": 0.4720421951708998,
+            "ndcg_at_5_mean": 0.5439196259350039,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7879529526996847,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7853351405690049,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7910555448545645,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 34884,
+                "mean_eri": 0.33806070781306397,
+                "mean_ev": -0.6619392921869359,
+                "realized_roi": 0.7170106639146887,
+                "win_rate": 0.06005618621717693
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 3853,
+                "mean_eri": 0.8914446831315902,
+                "mean_ev": -0.10855531686840988,
+                "realized_roi": 0.8018686737607059,
+                "win_rate": 0.126914092914612
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1332,
+                "mean_eri": 1.0465914092065352,
+                "mean_ev": 0.04659140920653511,
+                "realized_roi": 0.6132132132132132,
+                "win_rate": 0.12237237237237238
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1335,
+                "mean_eri": 1.170811943225855,
+                "mean_ev": 0.170811943225855,
+                "realized_roi": 0.8200749063670412,
+                "win_rate": 0.12808988764044943
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 2363,
+                "mean_eri": 1.6266835389897385,
+                "mean_ev": 0.6266835389897385,
+                "realized_roi": 0.8384257300042319,
+                "win_rate": 0.1146847228099873
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c1_platt": {
+        "label": "Platt (WF fold 内)",
+        "metrics": {
+          "win_auc": 0.7960936403741724,
+          "pr_auc": 0.25461666148327167,
+          "log_loss": 0.22994810967656776,
+          "brier_score": 0.06233552790510118,
+          "ece": 0.02455025971095265,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25461666148327167,
+            "top1_win_rate": 0.2859384808537351,
+            "top2_in_win_rate": 0.47991211550533586,
+            "top3_in_win_rate": 0.6076585059635907,
+            "ndcg_at_3_mean": 0.4720421951708998,
+            "ndcg_at_5_mean": 0.5439196259350039,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7879529526996847,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7853351405690049,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7910555448545645,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 17135,
+                "mean_eri": 0.5355287129346458,
+                "mean_ev": -0.46447128706535423,
+                "realized_roi": 0.7599299679019551,
+                "win_rate": 0.1278085789320105
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4805,
+                "mean_eri": 0.8937894712864265,
+                "mean_ev": -0.10621052871357356,
+                "realized_roi": 0.9198335067637877,
+                "win_rate": 0.09281997918834548
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1927,
+                "mean_eri": 1.04821428142361,
+                "mean_ev": 0.04821428142360989,
+                "realized_roi": 0.6835495588998444,
+                "win_rate": 0.06850025947067981
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 2211,
+                "mean_eri": 1.1726152918767334,
+                "mean_ev": 0.1726152918767333,
+                "realized_roi": 0.7443238353686115,
+                "win_rate": 0.060153776571687016
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 17689,
+                "mean_eri": 2.861801285779027,
+                "mean_ev": 1.861801285779027,
+                "realized_roi": 0.6552377183560405,
+                "win_rate": 0.016281304765673583
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c2_isotonic": {
+        "label": "isotonic (post-hoc)",
+        "metrics": {
+          "win_auc": 0.8010317778591668,
+          "pr_auc": 0.2493210198824013,
+          "log_loss": 0.21767215733337264,
+          "brier_score": 0.060313934795820444,
+          "ece": 1.3854205228695793e-08,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2493210198824013,
+            "top1_win_rate": 0.28656622724419334,
+            "top2_in_win_rate": 0.4792843691148776,
+            "top3_in_win_rate": 0.6114249843063403,
+            "ndcg_at_3_mean": 0.47487740233533565,
+            "ndcg_at_5_mean": 0.5449453656670855,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7891027111348785,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7874932449993725,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7910102265547375,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 22961,
+                "mean_eri": 0.5072351596778181,
+                "mean_ev": -0.4927648403221819,
+                "realized_roi": 0.7121641043508558,
+                "win_rate": 0.07970036148251383
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 7249,
+                "mean_eri": 0.8952709856789599,
+                "mean_ev": -0.10472901432104009,
+                "realized_roi": 0.6708925369016416,
+                "win_rate": 0.08208028693612912
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 2858,
+                "mean_eri": 1.048671395969032,
+                "mean_ev": 0.04867139596903179,
+                "realized_roi": 0.7287263820853744,
+                "win_rate": 0.0675297410776767
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 3268,
+                "mean_eri": 1.1724798579531215,
+                "mean_ev": 0.17247985795312137,
+                "realized_roi": 0.9211138310893513,
+                "win_rate": 0.06670746634026928
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 7431,
+                "mean_eri": 1.6810771304337482,
+                "mean_ev": 0.6810771304337478,
+                "realized_roi": 0.7652267527923563,
+                "win_rate": 0.04750370071322837
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c3_beta": {
+        "label": "beta calibration (post-hoc)",
+        "metrics": {
+          "win_auc": 0.7995481365142304,
+          "pr_auc": 0.2539701010110441,
+          "log_loss": 0.21871931228773345,
+          "brier_score": 0.06057131857050733,
+          "ece": 0.0013891880082276757,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2539701010110441,
+            "top1_win_rate": 0.2859384808537351,
+            "top2_in_win_rate": 0.47991211550533586,
+            "top3_in_win_rate": 0.6076585059635907,
+            "ndcg_at_3_mean": 0.4720421951708998,
+            "ndcg_at_5_mean": 0.5439196259350039,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7879529526996847,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7853351405690049,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7910555448545645,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 22802,
+                "mean_eri": 0.5099396441686975,
+                "mean_ev": -0.4900603558313026,
+                "realized_roi": 0.7137444083852293,
+                "win_rate": 0.08249276379264976
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 7156,
+                "mean_eri": 0.8956691001234378,
+                "mean_ev": -0.10433089987656217,
+                "realized_roi": 0.6852990497484628,
+                "win_rate": 0.0781162660704304
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 2922,
+                "mean_eri": 1.0478133655403123,
+                "mean_ev": 0.047813365540312416,
+                "realized_roi": 0.8075290896646132,
+                "win_rate": 0.07392197125256673
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 3327,
+                "mean_eri": 1.1716843295429666,
+                "mean_ev": 0.17168432954296664,
+                "realized_roi": 0.9917944093778178,
+                "win_rate": 0.0616170724376315
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 7560,
+                "mean_eri": 1.6840803036305863,
+                "mean_ev": 0.6840803036305861,
+                "realized_roi": 0.6820767195767196,
+                "win_rate": 0.04338624338624339
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c4_race_wise": {
+        "label": "race-wise sum normalization",
+        "metrics": {
+          "win_auc": 0.8047867765167738,
+          "pr_auc": 0.25910098179187374,
+          "log_loss": 0.2215333257865316,
+          "brier_score": 0.06123627794402153,
+          "ece": 0.016651438717605365,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25910098179187374,
+            "top1_win_rate": 0.2859384808537351,
+            "top2_in_win_rate": 0.47991211550533586,
+            "top3_in_win_rate": 0.6076585059635907,
+            "ndcg_at_3_mean": 0.4720421951708998,
+            "ndcg_at_5_mean": 0.5439196259350039,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7879529526996847,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7853351405690049,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7910555448545645,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 31552,
+                "mean_eri": 0.36387296901791444,
+                "mean_ev": -0.6361270309820856,
+                "realized_roi": 0.7060851926977688,
+                "win_rate": 0.05308696754563894
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4703,
+                "mean_eri": 0.8947239019660839,
+                "mean_ev": -0.10527609803391623,
+                "realized_roi": 0.7546459706570274,
+                "win_rate": 0.13629598128853923
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1721,
+                "mean_eri": 1.0474766662306731,
+                "mean_ev": 0.04747666623067311,
+                "realized_roi": 0.8022661243463103,
+                "win_rate": 0.12550842533410808
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1897,
+                "mean_eri": 1.1691228361701742,
+                "mean_ev": 0.1691228361701742,
+                "realized_roi": 0.8324723247232473,
+                "win_rate": 0.12967843964153927
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 3894,
+                "mean_eri": 1.6842526141647631,
+                "mean_ev": 0.6842526141647632,
+                "realized_roi": 0.8236260914227016,
+                "win_rate": 0.10554699537750385
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c5_odds_band": {
+        "label": "odds-band calibration",
+        "metrics": {
+          "win_auc": 0.7975491294105289,
+          "pr_auc": 0.24777407197976492,
+          "log_loss": 0.22466645186810164,
+          "brier_score": 0.061949482959030244,
+          "ece": 0.017521793979875393,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.24777407197976492,
+            "top1_win_rate": 0.2806026365348399,
+            "top2_in_win_rate": 0.4708097928436911,
+            "top3_in_win_rate": 0.6038920276208412,
+            "ndcg_at_3_mean": 0.46697269226640853,
+            "ndcg_at_5_mean": 0.5393633241386783,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7862672856870819,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7836230099557305,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7894012421094242,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30879,
+                "mean_eri": 0.35618777049498007,
+                "mean_ev": -0.64381222950502,
+                "realized_roi": 0.6976003108908967,
+                "win_rate": 0.05534505651089738
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4456,
+                "mean_eri": 0.8961434609620872,
+                "mean_ev": -0.10385653903791281,
+                "realized_roi": 0.8692324955116697,
+                "win_rate": 0.12859066427289048
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1742,
+                "mean_eri": 1.0482551345994844,
+                "mean_ev": 0.04825513459948428,
+                "realized_roi": 0.7935706084959816,
+                "win_rate": 0.11882893226176808
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1973,
+                "mean_eri": 1.1689151343817825,
+                "mean_ev": 0.16891513438178254,
+                "realized_roi": 0.7718702483527623,
+                "win_rate": 0.10947795235681702
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4717,
+                "mean_eri": 1.6984933717785338,
+                "mean_ev": 0.6984933717785339,
+                "realized_roi": 0.7790544837820649,
+                "win_rate": 0.10260758956964172
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 2,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c6_popularity_band": {
+        "label": "popularity-band calibration",
+        "metrics": {
+          "win_auc": 0.7969335884181326,
+          "pr_auc": 0.24809622746758345,
+          "log_loss": 0.22449117722725143,
+          "brier_score": 0.06187246246768741,
+          "ece": 0.01667707327607439,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.24809622746758345,
+            "top1_win_rate": 0.28405524168236035,
+            "top2_in_win_rate": 0.47049591964846205,
+            "top3_in_win_rate": 0.6038920276208412,
+            "ndcg_at_3_mean": 0.46810962552465074,
+            "ndcg_at_5_mean": 0.5394054329782493,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7849559980431254,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7826958592443172,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7876346810639354,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30583,
+                "mean_eri": 0.3599355334187234,
+                "mean_ev": -0.6400644665812766,
+                "realized_roi": 0.7022921230749108,
+                "win_rate": 0.056371186606938496
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4558,
+                "mean_eri": 0.8971487122565658,
+                "mean_ev": -0.1028512877434342,
+                "realized_roi": 0.7983545414655551,
+                "win_rate": 0.12198332602018429
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1745,
+                "mean_eri": 1.0485868055491265,
+                "mean_ev": 0.04858680554912641,
+                "realized_roi": 0.8069914040114613,
+                "win_rate": 0.12148997134670488
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1998,
+                "mean_eri": 1.1705669278279514,
+                "mean_ev": 0.17056692782795155,
+                "realized_roi": 0.822972972972973,
+                "win_rate": 0.0985985985985986
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4883,
+                "mean_eri": 1.7089422046084106,
+                "mean_ev": 0.7089422046084105,
+                "realized_roi": 0.783329920131067,
+                "win_rate": 0.10239606799098915
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c7_race_wise_odds_band": {
+        "label": "race-wise + odds-band",
+        "metrics": {
+          "win_auc": 0.8035396902961673,
+          "pr_auc": 0.2539283222554205,
+          "log_loss": 0.22112978870876915,
+          "brier_score": 0.061140082908352565,
+          "ece": 0.015009627178897181,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.2539283222554205,
+            "top1_win_rate": 0.28185812931575643,
+            "top2_in_win_rate": 0.47206528562460764,
+            "top3_in_win_rate": 0.6038920276208412,
+            "ndcg_at_3_mean": 0.4676256361492873,
+            "ndcg_at_5_mean": 0.5398009327695823,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7866598732383323,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.7840966369267534,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.7896977829409444,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 31004,
+                "mean_eri": 0.3685661467010298,
+                "mean_ev": -0.6314338532989703,
+                "realized_roi": 0.7026835247064895,
+                "win_rate": 0.05602502902851245
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4760,
+                "mean_eri": 0.8938226657370351,
+                "mean_ev": -0.1061773342629649,
+                "realized_roi": 0.783235294117647,
+                "win_rate": 0.12668067226890756
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1702,
+                "mean_eri": 1.0485339428886389,
+                "mean_ev": 0.04853394288863906,
+                "realized_roi": 0.7733842538190364,
+                "win_rate": 0.12103407755581669
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 2008,
+                "mean_eri": 1.1709903954361802,
+                "mean_ev": 0.1709903954361802,
+                "realized_roi": 0.8147410358565738,
+                "win_rate": 0.1200199203187251
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4293,
+                "mean_eri": 1.7102689661385477,
+                "mean_ev": 0.7102689661385476,
+                "realized_roi": 0.8218262287444678,
+                "win_rate": 0.0936408106219427
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      },
+      "c8_race_wise_popularity_band": {
+        "label": "race-wise + popularity-band",
+        "metrics": {
+          "win_auc": 0.8031572655652629,
+          "pr_auc": 0.25371371485548216,
+          "log_loss": 0.22095208310823697,
+          "brier_score": 0.061066214548056545,
+          "ece": 0.014203192656468222,
+          "ranking": {
+            "available": true,
+            "n_rows": 43767,
+            "n_races_scored": 3186,
+            "pr_auc_win": 0.25371371485548216,
+            "top1_win_rate": 0.2843691148775895,
+            "top2_in_win_rate": 0.4723791588198368,
+            "top3_in_win_rate": 0.6026365348399246,
+            "ndcg_at_3_mean": 0.4678442924323272,
+            "ndcg_at_5_mean": 0.5400336974544987,
+            "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "race_wise_auc": {
+            "available": true,
+            "race_wise_auc_mean": 0.7857319849260694,
+            "n_races_scored": 3186,
+            "by_window": [
+              {
+                "window": "eval_2025H2",
+                "race_wise_auc_mean": 0.783599160528031,
+                "n_races_scored": 1728
+              },
+              {
+                "window": "eval_2026H1",
+                "race_wise_auc_mean": 0.788259776805226,
+                "n_races_scored": 1458
+              }
+            ],
+            "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+          },
+          "ev_band": {
+            "available": true,
+            "by_ev_band": [
+              {
+                "ev_band": "0.80未満",
+                "n_rows": 30727,
+                "mean_eri": 0.37155683630697656,
+                "mean_ev": -0.6284431636930236,
+                "realized_roi": 0.7029290200800599,
+                "win_rate": 0.05692062355583038
+              },
+              {
+                "ev_band": "0.80-1.00",
+                "n_rows": 4824,
+                "mean_eri": 0.8940768870859456,
+                "mean_ev": -0.10592311291405447,
+                "realized_roi": 0.7901741293532338,
+                "win_rate": 0.12417081260364843
+              },
+              {
+                "ev_band": "1.00-1.10",
+                "n_rows": 1734,
+                "mean_eri": 1.048624502526431,
+                "mean_ev": 0.0486245025264309,
+                "realized_roi": 0.6922722029988466,
+                "win_rate": 0.10207612456747404
+              },
+              {
+                "ev_band": "1.10-1.25",
+                "n_rows": 1998,
+                "mean_eri": 1.1709025191722517,
+                "mean_ev": 0.1709025191722518,
+                "realized_roi": 0.8256756756756757,
+                "win_rate": 0.12562562562562563
+              },
+              {
+                "ev_band": "1.25以上",
+                "n_rows": 4484,
+                "mean_eri": 1.7188489659009802,
+                "mean_ev": 0.7188489659009802,
+                "realized_roi": 0.8326940231935772,
+                "win_rate": 0.09210526315789473
+              }
+            ],
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 1,
+            "realized_roi_pairs": 4,
+            "predicted_ev_monotonic": true,
+            "predicted_ev_inversions": 0
+          }
+        }
+      }
+    }
+  },
+  "ranking_by_source": {
+    "i2_0": [
+      {
+        "method_id": "c8_race_wise_popularity_band",
+        "score": 66.37795391899189,
+        "win_auc": 0.803137706549887,
+        "ece": 0.01453897792540464
+      },
+      {
+        "method_id": "c2_isotonic",
+        "score": 62.747243215480175,
+        "win_auc": 0.8010412289361345,
+        "ece": 3.213984331798536e-09
+      },
+      {
+        "method_id": "c3_beta",
+        "score": 62.22032132037748,
+        "win_auc": 0.7995536850614609,
+        "ece": 0.0018648318158597736
+      },
+      {
+        "method_id": "c0_raw",
+        "score": 61.95063910469804,
+        "win_auc": 0.7995536850614609,
+        "ece": 0.01534894259983175
+      },
+      {
+        "method_id": "c4_race_wise",
+        "score": 61.916063438252884,
+        "win_auc": 0.8049463629357911,
+        "ece": 0.0170777259220893
+      },
+      {
+        "method_id": "c1_platt",
+        "score": 61.79931254765964,
+        "win_auc": 0.7934211493712036,
+        "ece": 0.022915270451751617
+      },
+      {
+        "method_id": "c7_race_wise_odds_band",
+        "score": 61.48717033468189,
+        "win_auc": 0.8036566734549047,
+        "ece": 0.014986933068856994
+      },
+      {
+        "method_id": "c6_popularity_band",
+        "score": 61.37172702822049,
+        "win_auc": 0.7968836669486226,
+        "ece": 0.01658794132663287
+      },
+      {
+        "method_id": "c5_odds_band",
+        "score": 61.33581494990398,
+        "win_auc": 0.7975611074720989,
+        "ece": 0.017846604379315876
+      }
+    ],
+    "i2_2": [
+      {
+        "method_id": "c2_isotonic",
+        "score": 61.81605131865913,
+        "win_auc": 0.8010317778591668,
+        "ece": 1.3854205228695793e-08
+      },
+      {
+        "method_id": "c3_beta",
+        "score": 61.47335979961218,
+        "win_auc": 0.7995481365142304,
+        "ece": 0.0013891880082276757
+      },
+      {
+        "method_id": "c0_raw",
+        "score": 61.2099499973092,
+        "win_auc": 0.7995481365142304,
+        "ece": 0.014559678123376796
+      },
+      {
+        "method_id": "c4_race_wise",
+        "score": 61.16811478542463,
+        "win_auc": 0.8047867765167738,
+        "ece": 0.016651438717605365
+      },
+      {
+        "method_id": "c1_platt",
+        "score": 61.01013836555768,
+        "win_auc": 0.7960936403741724,
+        "ece": 0.02455025971095265
+      },
+      {
+        "method_id": "c8_race_wise_popularity_band",
+        "score": 60.71882113398283,
+        "win_auc": 0.8031572655652629,
+        "ece": 0.014203192656468222
+      },
+      {
+        "method_id": "c6_popularity_band",
+        "score": 60.68018317106161,
+        "win_auc": 0.7969335884181326,
+        "ece": 0.01667707327607439
+      },
+      {
+        "method_id": "c7_race_wise_odds_band",
+        "score": 60.55527753713861,
+        "win_auc": 0.8035396902961673,
+        "ece": 0.015009627178897181
+      },
+      {
+        "method_id": "c5_odds_band",
+        "score": 60.376965173785344,
+        "win_auc": 0.7975491294105289,
+        "ece": 0.017521793979875393
+      }
+    ]
+  },
+  "judgment": {
+    "i2_3_skipped": true,
+    "recommended_next": "i3_calibration_complete_then_branch",
+    "best_method_i2_0": "c8_race_wise_popularity_band",
+    "proceed_i4_if_i3_fails": true,
+    "note": "I2-3 は見送り。I3 で ECE 改善かつ NDCG/Top1 大きく悪化しない手法を選ぶ。改善しなければ I4 (odds drift / EV 再スケール) へ。"
+  },
+  "backtest": {
+    "i2_0": {
+      "c0_raw": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c0_raw_20260603.json",
+        "standard": {
+          "roi": 0.6827932774511031,
+          "purchase_rate": 0.3870056497175141,
+          "total_profit": -760630
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8492156029230178,
+          "purchase_rate": 0.6164469554300063,
+          "total_profit": -744890
+        },
+        "v31_d3": {
+          "roi": 0.8996610774170531,
+          "purchase_rate": 0.211864406779661,
+          "total_profit": -168750
+        },
+        "v31_d6": {
+          "roi": 0.842370258689097,
+          "purchase_rate": 0.3214061519146265,
+          "total_profit": -397290
+        }
+      },
+      "c1_platt": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c1_platt_20260603.json",
+        "standard": {
+          "roi": 0.7475408680947012,
+          "purchase_rate": 0.24074074074074073,
+          "total_profit": -358290
+        },
+        "candidate_standard_v3": {
+          "roi": 0.6946534653465346,
+          "purchase_rate": 0.05743879472693032,
+          "total_profit": -138780
+        },
+        "v31_d3": {
+          "roi": 0.47670915411355735,
+          "purchase_rate": 0.021657250470809793,
+          "total_profit": -90320
+        },
+        "v31_d6": {
+          "roi": 0.6872766415500539,
+          "purchase_rate": 0.12052730696798493,
+          "total_profit": -290520
+        }
+      },
+      "c4_race_wise": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c4_race_wise_20260603.json",
+        "standard": {
+          "roi": 0.6827932774511031,
+          "purchase_rate": 0.3870056497175141,
+          "total_profit": -760630
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8492156029230178,
+          "purchase_rate": 0.6164469554300063,
+          "total_profit": -744890
+        },
+        "v31_d3": {
+          "roi": 0.8996610774170531,
+          "purchase_rate": 0.211864406779661,
+          "total_profit": -168750
+        },
+        "v31_d6": {
+          "roi": 0.842370258689097,
+          "purchase_rate": 0.3214061519146265,
+          "total_profit": -397290
+        }
+      },
+      "c5_odds_band": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c5_odds_band_20260603.json",
+        "standard": {
+          "roi": 0.5622621850036661,
+          "purchase_rate": 0.4190207156308851,
+          "total_profit": -1134310
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8842603177105917,
+          "purchase_rate": 0.6311989956057753,
+          "total_profit": -587240
+        },
+        "v31_d3": {
+          "roi": 0.866384387015136,
+          "purchase_rate": 0.2589453860640301,
+          "total_profit": -274540
+        },
+        "v31_d6": {
+          "roi": 0.828437628653767,
+          "purchase_rate": 0.37131198995605774,
+          "total_profit": -500070
+        }
+      },
+      "c7_race_wise_odds_band": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c7_race_wise_odds_band_20260603.json",
+        "standard": {
+          "roi": 0.558754215279662,
+          "purchase_rate": 0.4171374764595104,
+          "total_profit": -1138370
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8722955093013152,
+          "purchase_rate": 0.630571249215317,
+          "total_profit": -646670
+        },
+        "v31_d3": {
+          "roi": 0.8683842239185751,
+          "purchase_rate": 0.25768989328311365,
+          "total_profit": -268970
+        },
+        "v31_d6": {
+          "roi": 0.8310082565349961,
+          "purchase_rate": 0.371939736346516,
+          "total_profit": -493270
+        }
+      },
+      "c3_beta": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_0_c3_beta_20260603.json",
+        "standard": {
+          "roi": 0.5951729655592807,
+          "purchase_rate": 0.42498430634023854,
+          "total_profit": -1062590
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8582169147717978,
+          "purchase_rate": 0.38166980539861894,
+          "total_profit": -433360
+        },
+        "v31_d3": {
+          "roi": 0.8367710251688152,
+          "purchase_rate": 0.18361581920903955,
+          "total_profit": -239310
+        },
+        "v31_d6": {
+          "roi": 0.7927932294385206,
+          "purchase_rate": 0.34243565599497805,
+          "total_profit": -555770
+        }
+      }
+    },
+    "i2_2": {
+      "c0_raw": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c0_raw_20260603.json",
+        "standard": {
+          "roi": 0.6412287402999477,
+          "purchase_rate": 0.40458254865034526,
+          "total_profit": -892300
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8543850450704793,
+          "purchase_rate": 0.6192718141870684,
+          "total_profit": -722090
+        },
+        "v31_d3": {
+          "roi": 0.9837223291626565,
+          "purchase_rate": 0.20998116760828625,
+          "total_profit": -27060
+        },
+        "v31_d6": {
+          "roi": 0.8500979099228709,
+          "purchase_rate": 0.31983678593848086,
+          "total_profit": -375100
+        }
+      },
+      "c1_platt": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c1_platt_20260603.json",
+        "standard": {
+          "roi": 0.4557628524046434,
+          "purchase_rate": 0.24544883866917766,
+          "total_profit": -787620
+        },
+        "candidate_standard_v3": {
+          "roi": 0.6486158329286061,
+          "purchase_rate": 0.05241682360326428,
+          "total_profit": -144700
+        },
+        "v31_d3": {
+          "roi": 0.35106109324758844,
+          "purchase_rate": 0.0194601381042059,
+          "total_profit": -100910
+        },
+        "v31_d6": {
+          "roi": 0.5846354758119464,
+          "purchase_rate": 0.11424984306340238,
+          "total_profit": -365770
+        }
+      },
+      "c4_race_wise": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c4_race_wise_20260603.json",
+        "standard": {
+          "roi": 0.6412287402999477,
+          "purchase_rate": 0.40458254865034526,
+          "total_profit": -892300
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8543850450704793,
+          "purchase_rate": 0.6192718141870684,
+          "total_profit": -722090
+        },
+        "v31_d3": {
+          "roi": 0.9837223291626565,
+          "purchase_rate": 0.20998116760828625,
+          "total_profit": -27060
+        },
+        "v31_d6": {
+          "roi": 0.8500979099228709,
+          "purchase_rate": 0.31983678593848086,
+          "total_profit": -375100
+        }
+      },
+      "c5_odds_band": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c5_odds_band_20260603.json",
+        "standard": {
+          "roi": 0.6203164961636829,
+          "purchase_rate": 0.40458254865034526,
+          "total_profit": -950120
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8277465729211674,
+          "purchase_rate": 0.6340238543628374,
+          "total_profit": -877080
+        },
+        "v31_d3": {
+          "roi": 0.9197880558581757,
+          "purchase_rate": 0.2542372881355932,
+          "total_profit": -161980
+        },
+        "v31_d6": {
+          "roi": 0.8509869001800784,
+          "purchase_rate": 0.3603264281230383,
+          "total_profit": -422020
+        }
+      },
+      "c7_race_wise_odds_band": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c7_race_wise_odds_band_20260603.json",
+        "standard": {
+          "roi": 0.6417216665991821,
+          "purchase_rate": 0.4005021971123666,
+          "total_profit": -884840
+        },
+        "candidate_standard_v3": {
+          "roi": 0.8223054392482947,
+          "purchase_rate": 0.6333961079723791,
+          "total_profit": -903950
+        },
+        "v31_d3": {
+          "roi": 0.9368476304739052,
+          "purchase_rate": 0.2517263025737602,
+          "total_profit": -126330
+        },
+        "v31_d6": {
+          "roi": 0.8531537992613045,
+          "purchase_rate": 0.354676710608914,
+          "total_profit": -409510
+        }
+      },
+      "c3_beta": {
+        "output_path": "artifacts/monitoring/layer1_t6_i3_calibration_bt_i2_2_c3_beta_20260603.json",
+        "standard": {
+          "roi": 0.6658132135504399,
+          "purchase_rate": 0.4322033898305085,
+          "total_profit": -892780
+        },
+        "candidate_standard_v3": {
+          "roi": 0.854212124245154,
+          "purchase_rate": 0.3731952291274325,
+          "total_profit": -436970
+        },
+        "v31_d3": {
+          "roi": 0.8218804982757407,
+          "purchase_rate": 0.17827997489014438,
+          "total_profit": -253090
+        },
+        "v31_d6": {
+          "roi": 0.7876287858170367,
+          "purchase_rate": 0.3286252354048964,
+          "total_profit": -546240
+        }
+      }
+    }
+  },
+  "prohibition": [
+    "D6_t6 gate 再チューニング",
+    "EV 帯閾値再探索",
+    "券種調整",
+    "adoption / freeze / shadow run / 本番投入"
+  ]
+}

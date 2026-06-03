@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-06-02T18:46:21.693807+00:00",
+  "approach": "t6_native_window",
+  "approach_version": "t6_native_window_v1",
+  "series_id": "t6_native_v1",
+  "min_t6_coverage": 0.95,
+  "note": "t6-native v1 評価窓。legacy 2 窓 BT とは別系列。採用判断は G2-full 通過後のみ。",
+  "windows": [
+    {
+      "window_key": "source",
+      "role": "source",
+      "start": "2025-01-05",
+      "end": "2026-05-31",
+      "rows": 43767,
+      "races": 3186,
+      "runners": 43767,
+      "t6_coverage_rate": 1.0,
+      "t6_coverage_passed": true
+    },
+    {
+      "window_key": "warmup",
+      "role": "warmup",
+      "start": "2025-01-05",
+      "end": "2025-06-30",
+      "rows": 0,
+      "races": 0,
+      "runners": 0,
+      "t6_coverage_rate": 0.0,
+      "t6_coverage_passed": true
+    },
+    {
+      "window_key": "eval_2025H2",
+      "role": "evaluation",
+      "start": "2025-07-01",
+      "end": "2025-12-31",
+      "rows": 23125,
+      "races": 1728,
+      "runners": 23125,
+      "t6_coverage_rate": 1.0,
+      "t6_coverage_passed": true
+    },
+    {
+      "window_key": "eval_2026H1",
+      "role": "evaluation",
+      "start": "2026-01-01",
+      "end": "2026-05-31",
+      "rows": 20642,
+      "races": 1458,
+      "runners": 20642,
+      "t6_coverage_rate": 1.0,
+      "t6_coverage_passed": true
+    }
+  ],
+  "all_evaluation_windows_passed": true
+}

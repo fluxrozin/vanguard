@@ -1,0 +1,65 @@
+[run]
+name = "profitability_t6_native_wf_eval_2026H1_v52_legacy_odds_v1"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = false
+include_previous_features = true
+include_optional_joins = true
+include_discourse_features = false
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+db_statement_timeout_ms = 300000
+
+[period]
+train_start = "2025-01-05"
+train_end = "2025-12-31"
+test_start = "2026-01-01"
+test_end = "2026-05-31"
+fold_size_days = 30
+
+[model]
+calibration_method = "platt"
+include_odds = true
+tier2 = true
+use_pre_race_odds_t6_for_layer1 = false
+importance_audit_enabled = true
+importance_audit_top_n = 30
+
+[strategy]
+bet_types = ["win"]
+ev_thresholds = [0.34, 0.36, 0.38]
+odds_slippage_rates = [0.03, 0.05]
+max_bets_per_race = 1
+min_odds = 2.5
+max_odds = 14.0
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 5
+kelly_fraction = 0.25
+race_allocation_mode = "none"
+bet_type_budget_ratio = { win = 1.0 }
+max_bet_per_ticket = 1000
+max_bet_per_race = 1000
+max_bet_per_day = 3400
+
+[acceptance]
+min_roi = 1.03
+min_roi_under_slippage_3pct = 1.00
+max_drawdown = -0.20
+min_bets = 150
+best_selection_roi_weight = 0.8
+best_selection_drawdown_weight = 0.15
+best_selection_bets_weight = 0.05
+enable_weight_sensitivity = true
+
+[regime]
+enabled = true
+lookback_months = 3
+winter_highev_min_score = 70.0
+neutral_min_score = 45.0

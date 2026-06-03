@@ -10,7 +10,8 @@
 ## 本ディレクトリの用途
 
 - レビュー**確定前**のドラフト・作業メモ（例: `docs_workplan_review_*.md`）
-- バックテストレビュー（例: `standard_v3_longterm_backtest_review_*.md` — **比較型**・指南書 §3/§5/§9/§10/§11 章立て準拠。再生成: `uv run task analysis:build-standard-v3-backtest-review`）
+- バックテストレビュー（例: `standard_v3_longterm_backtest_review_*.md` — 標準 vs v3 の **2 者比較**。`uv run task analysis:build-standard-v3-backtest-review`）
+- **4 者統合**（標準 / v3 / v3.1 D3 / v3.1 D6）: `standard_v3_unified_quad_backtest_review_*.md` — `uv run task analysis:build-standard-v3-unified-backtest-review`
 - 正本へ移したファイルの**リダイレクト stub**（旧 URL 互換）
 
 `docs/guide` / `docs/README.md` からリンクするのは **evidence 正本のみ**とする。

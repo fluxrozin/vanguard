@@ -488,6 +488,7 @@ def get_feature_columns(
     include_prev_time_delta: bool = False,
     include_form_peak_index: bool = False,
     layer1_pure: bool = False,
+    layer1_t6_market_stage: str = "i2_0",
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -608,6 +609,10 @@ def get_feature_columns(
         cols = [*cols, PREV_TIME_DELTA_COLUMN]
     if include_form_peak_index:
         cols = [*cols, FORM_PEAK_INDEX_COLUMN]
+    if layer1_t6_market_stage != "i2_0":
+        from vanguard.analysis.layer1_t6_market_features import extra_columns_for_stage
+
+        cols = cols + list(extra_columns_for_stage(layer1_t6_market_stage))  # type: ignore[arg-type]
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols
@@ -1035,18 +1040,26 @@ def _bf_stage_flags_targets_validate(out: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def build_features(df: pd.DataFrame) -> pd.DataFrame:
+def build_features(
+    df: pd.DataFrame,
+    *,
+    layer1_t6_market_stage: str = "i2_0",
+) -> pd.DataFrame:
     """バックテスト DataFrame からモデル用の特徴量を生成する.
 
     Args:
         df: build_backtest_dataframe() の出力。
+        layer1_t6_market_stage: Phase I2 t6 market 拡張 stage (i2_0〜i2_4)。
 
     Returns:
         特徴量が追加された DataFrame(元の df は変更しない)。
     """
+    from vanguard.analysis.layer1_t6_market_features import append_layer1_t6_market_features_by_stage
+
     out = df.copy()
     out = _bf_stage_normalize_through_structured(out)
     out = _bf_stage_odds_through_tm_zscore(out)
+    out = append_layer1_t6_market_features_by_stage(out, stage=layer1_t6_market_stage)  # type: ignore[arg-type]
     out = _bf_stage_burden_cross_synthetic_sire(out)
     out = _bf_stage_flags_targets_validate(out)
     return out

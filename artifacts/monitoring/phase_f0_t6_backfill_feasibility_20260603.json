@@ -1,0 +1,392 @@
+{
+  "generated_at": "2026-06-02T17:18:07.691742+00:00",
+  "approach": "phase_f0_t6_backfill_feasibility",
+  "oof_windows": {
+    "2023_2024": {
+      "start": "2023-07-15",
+      "end": "2024-02-25"
+    },
+    "2024_2025": {
+      "start": "2024-07-20",
+      "end": "2025-02-23"
+    }
+  },
+  "phase_e_blocker_ref": "artifacts/monitoring/phase_e_t6_db_blocker_20260603.json",
+  "recommended_branch": "B",
+  "verdict": "OOF 期間で pre-race 時系列 (odds_win_history) が不足。race_entries.odds からの疑似 t6 は禁止。Branch B: t6-native OOF 窓再設計が本線。",
+  "metrics": {
+    "oof_2023_2024_entry_coverage_25_35min": 0.0,
+    "oof_2023_2024_race_coverage_25_35min": 0.0,
+    "oof_window_min_monthly_history_race_coverage": 0.0
+  },
+  "t6_native_fallback_window": {
+    "proposed_start": "2025-01-05",
+    "proposed_end_candidate": "2026-05-31",
+    "t6_races_in_db": 4913,
+    "note": "Branch B 時は standard/v3/D3/D6 を同一 t6-native 窓で再評価"
+  },
+  "queries": {
+    "odds_win_history_overall": {
+      "min_date": "2025-01-05",
+      "max_date": "2026-05-31",
+      "rows": 10714402,
+      "races": 4956
+    },
+    "odds_win_history_monthly_oof_window": [
+      {
+        "month": "2023-07-01",
+        "history_rows": 4388,
+        "history_races": 0,
+        "entry_races": 336,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2023-08-01",
+        "history_rows": 3635,
+        "history_races": 0,
+        "entry_races": 264,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2023-09-01",
+        "history_rows": 3428,
+        "history_races": 0,
+        "entry_races": 264,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2023-10-01",
+        "history_rows": 4066,
+        "history_races": 0,
+        "entry_races": 312,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2023-11-01",
+        "history_rows": 3647,
+        "history_races": 0,
+        "entry_races": 264,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2023-12-01",
+        "history_rows": 4036,
+        "history_races": 0,
+        "entry_races": 288,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-01-01",
+        "history_rows": 4056,
+        "history_races": 0,
+        "entry_races": 288,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-02-01",
+        "history_rows": 3900,
+        "history_races": 0,
+        "entry_races": 288,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-03-01",
+        "history_rows": 4568,
+        "history_races": 0,
+        "entry_races": 336,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-04-01",
+        "history_rows": 3992,
+        "history_races": 0,
+        "entry_races": 288,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-05-01",
+        "history_rows": 3672,
+        "history_races": 0,
+        "entry_races": 264,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-06-01",
+        "history_rows": 4513,
+        "history_races": 0,
+        "entry_races": 336,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-07-01",
+        "history_rows": 3425,
+        "history_races": 0,
+        "entry_races": 264,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-08-01",
+        "history_rows": 4013,
+        "history_races": 0,
+        "entry_races": 299,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-09-01",
+        "history_rows": 3218,
+        "history_races": 0,
+        "entry_races": 252,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-10-01",
+        "history_rows": 3659,
+        "history_races": 0,
+        "entry_races": 288,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-11-01",
+        "history_rows": 4082,
+        "history_races": 0,
+        "entry_races": 299,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2024-12-01",
+        "history_rows": 3654,
+        "history_races": 0,
+        "entry_races": 252,
+        "race_coverage": 0.0
+      },
+      {
+        "month": "2025-01-01",
+        "history_rows": 647894,
+        "history_races": 240,
+        "entry_races": 240,
+        "race_coverage": 1.0
+      },
+      {
+        "month": "2025-02-01",
+        "history_rows": 570236,
+        "history_races": 288,
+        "entry_races": 288,
+        "race_coverage": 1.0
+      }
+    ],
+    "minutes_before_start_buckets": [
+      {
+        "bucket": 1,
+        "n": 7337
+      },
+      {
+        "bucket": 2,
+        "n": 7664
+      },
+      {
+        "bucket": 3,
+        "n": 11418
+      },
+      {
+        "bucket": 4,
+        "n": 7370
+      },
+      {
+        "bucket": 5,
+        "n": 7233
+      },
+      {
+        "bucket": 6,
+        "n": 7415
+      },
+      {
+        "bucket": 7,
+        "n": 7481
+      },
+      {
+        "bucket": 8,
+        "n": 6731
+      },
+      {
+        "bucket": 9,
+        "n": 6756
+      },
+      {
+        "bucket": 10,
+        "n": 19654
+      },
+      {
+        "bucket": 11,
+        "n": 38728
+      },
+      {
+        "bucket": 12,
+        "n": 37728
+      },
+      {
+        "bucket": 13,
+        "n": 939708
+      },
+      {
+        "bucket": 14,
+        "n": 121361
+      }
+    ],
+    "history_25_35_min_monthly": [
+      {
+        "month": "2025-01-01",
+        "rows_25_35": 7820,
+        "races_25_35": 240
+      },
+      {
+        "month": "2025-02-01",
+        "rows_25_35": 8637,
+        "races_25_35": 288
+      }
+    ],
+    "odds_anomaly_monthly": [
+      {
+        "month": "2023-07-01",
+        "entries": 4388,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2023-08-01",
+        "entries": 3635,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2023-09-01",
+        "entries": 3428,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2023-10-01",
+        "entries": 4066,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2023-11-01",
+        "entries": 3647,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2023-12-01",
+        "entries": 4036,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-01-01",
+        "entries": 4056,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-02-01",
+        "entries": 3900,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-03-01",
+        "entries": 4568,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-04-01",
+        "entries": 3992,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-05-01",
+        "entries": 3672,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-06-01",
+        "entries": 4513,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-07-01",
+        "entries": 3425,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-08-01",
+        "entries": 4013,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-09-01",
+        "entries": 3218,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-10-01",
+        "entries": 3659,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-11-01",
+        "entries": 4082,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2024-12-01",
+        "entries": 3654,
+        "has_anomaly": 0,
+        "has_t6": 0
+      },
+      {
+        "month": "2025-01-01",
+        "entries": 3595,
+        "has_anomaly": 3595,
+        "has_t6": 3595
+      },
+      {
+        "month": "2025-02-01",
+        "entries": 4014,
+        "has_anomaly": 4014,
+        "has_t6": 4014
+      }
+    ],
+    "oof_2023_2024_history_coverage": {
+      "oof_races": 2160,
+      "entry_rows_with_any_history": 0,
+      "entry_rows_with_25_35_history": 0,
+      "oof_entry_rows": 29340
+    },
+    "oof_2023_2024_race_level_25_35": {
+      "oof_races": 2160,
+      "races_with_25_35": 0
+    },
+    "odds_anomaly_t6_extent": {
+      "min_t6_date": "2025-01-05",
+      "max_t6_date": "2026-05-31",
+      "t6_entries": 68139,
+      "t6_races": 4913
+    },
+    "db_max_race_date": "2026-05-31"
+  },
+  "forbidden": [
+    "race_entries.odds からの疑似 t6 復元",
+    "確定オッズによる t6 代替",
+    "2025-01+ interim BT による採用判断"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-06-02T17:02:29.752733+00:00",
+  "approach": "layer1_feature_manifest_audit",
+  "approach_version": "layer1_feature_manifest_audit_v1",
+  "baseline_config_by_window": {
+    "2023_2024": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024.toml",
+    "2024_2025": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025.toml"
+  },
+  "windows": [
+    {
+      "window": "2023_2024",
+      "run_name": "profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024_v1",
+      "config_path": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v55_2023_2024.toml",
+      "include_odds": true,
+      "layer1_pure": false,
+      "use_pre_race_odds_t6_for_layer1": false,
+      "uses_odds_features": true,
+      "uses_popularity_features": true,
+      "odds_feature_columns": [
+        "ability_vs_market",
+        "extra_eval_vs_market",
+        "extra_eval_x_odds_rank",
+        "implied_prob",
+        "log_odds",
+        "odds_rank_ratio",
+        "popularity"
+      ],
+      "popularity_feature_columns": [
+        "popularity"
+      ],
+      "legacy_odds_derived_features_present": true,
+      "layer1_feature_column_count": 61
+    },
+    {
+      "window": "2024_2025",
+      "run_name": "profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025_v1",
+      "config_path": "configs/backtest/profitability_estimation_stage2_operation_neutral_hold_v52_2024_2025.toml",
+      "include_odds": true,
+      "layer1_pure": false,
+      "use_pre_race_odds_t6_for_layer1": false,
+      "uses_odds_features": true,
+      "uses_popularity_features": true,
+      "odds_feature_columns": [
+        "ability_vs_market",
+        "extra_eval_vs_market",
+        "extra_eval_x_odds_rank",
+        "implied_prob",
+        "log_odds",
+        "odds_rank_ratio",
+        "popularity"
+      ],
+      "popularity_feature_columns": [
+        "popularity"
+      ],
+      "legacy_odds_derived_features_present": true,
+      "layer1_feature_column_count": 61
+    }
+  ],
+  "e1_short_future_info_rationale": "E1-short: pred_proba は legacy Layer1 walk-forward のまま。baseline TOML で include_odds=true のため odds/popularity 系特徴量が Layer1 学習に含まれる。購入判断 odds のみ t6 化済みだが pred_proba 生成入力の未来情報リスクは残る。§10.1 future_information=conditional_pass。E1b-full (use_pre_race_odds_t6_for_layer1) が必要。",
+  "e1b_full_required": true,
+  "e1b_full_remediation": "profitability_runner.ModelConfig.use_pre_race_odds_t6_for_layer1=true で walk-forward OOF を再生成し baseline_t6 を E1b-full 凍結する"
+}

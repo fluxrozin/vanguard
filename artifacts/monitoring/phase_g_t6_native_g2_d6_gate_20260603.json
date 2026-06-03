@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-06-02T18:51:06.082880+00:00",
+  "approach": "t6_native_evaluation",
+  "approach_version": "t6_native_evaluation_v1",
+  "phase": "g2_full",
+  "series_id": "t6_native_v1",
+  "unified_json": "artifacts/monitoring/standard_v3_unified_quad_t6_native_g2_20260603.json",
+  "compliance_json": "artifacts/monitoring/phase_g_t6_native_g2_compliance_20260603.json",
+  "gates": [
+    {
+      "metric": "compliance_passed",
+      "minimum": "true",
+      "value": 1.0,
+      "passed": true,
+      "phase": "g2_full",
+      "comment": "t6 契約検証"
+    },
+    {
+      "metric": "D6 ROI (%)",
+      "minimum": ">= 100 (理想 >= 105)",
+      "value": 68.72766415500539,
+      "passed": false,
+      "phase": "g2_full",
+      "comment": "G2-full 本判定"
+    },
+    {
+      "metric": "D6 購入率 (%)",
+      "minimum": ">= 5",
+      "value": 12.052730696798493,
+      "passed": true,
+      "phase": "g2_full",
+      "comment": "G2-full 本判定"
+    },
+    {
+      "metric": "D6 窓別 ROI",
+      "minimum": "片窓 90% 未満なし",
+      "value": 66.37053087757313,
+      "passed": false,
+      "phase": "g2_full",
+      "comment": "eval_2025H2 / eval_2026H1"
+    },
+    {
+      "metric": "D6 Max DD vs v3 (%)",
+      "minimum": "v3 より悪化しない",
+      "value": -338.15,
+      "passed": false,
+      "phase": "g2_full",
+      "comment": "t6-native 窓内比較"
+    },
+    {
+      "metric": "D6 ROI 理想 (%)",
+      "minimum": ">= 105 (参考)",
+      "value": 68.72766415500539,
+      "passed": false,
+      "phase": "g2_full",
+      "comment": "参考指標。all_passed 判定には含めない"
+    },
+    {
+      "metric": "future_info_pass",
+      "minimum": "pass",
+      "value": 1.0,
+      "passed": true,
+      "phase": "g2_full",
+      "comment": "§10.1 Layer1 t6 契約"
+    }
+  ],
+  "all_passed": false,
+  "verdict": "G2-full: D6 本判定未達。t6-native 前提の再探索へ進む (D6 パラメータ再チューニングは分解分析後)。"
+}

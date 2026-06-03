@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-06-02T17:24:19.585395+00:00",
+  "approach": "oof_baseline_t6_native",
+  "approach_version": "oof_baseline_t6_native_v1",
+  "mode": "short",
+  "series_id": "t6_native_v1",
+  "legacy_pred_proba_paths": [
+    "artifacts/baseline/oof_predictions_2023_2024.csv",
+    "artifacts/baseline/oof_predictions_2024_2025.csv",
+    "artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260601-184216/predictions.csv"
+  ],
+  "output_root": "artifacts/baseline_t6_native/short",
+  "windows": [
+    {
+      "window_key": "eval_2025H2",
+      "output_path": "artifacts/baseline_t6_native/short/oof_predictions_eval_2025H2.csv",
+      "rows": 23125,
+      "t6_coverage_rate": 1.0
+    },
+    {
+      "window_key": "eval_2026H1",
+      "output_path": "artifacts/baseline_t6_native/short/oof_predictions_eval_2026H1.csv",
+      "rows": 20642,
+      "t6_coverage_rate": 1.0
+    }
+  ],
+  "window_definition": {
+    "windows": [
+      {
+        "key": "source",
+        "start": "2025-01-05",
+        "end": "2026-05-31",
+        "role": "source",
+        "label": "t6_native_source_period"
+      },
+      {
+        "key": "warmup",
+        "start": "2025-01-05",
+        "end": "2025-06-30",
+        "role": "warmup",
+        "label": "warmup_training_seed"
+      },
+      {
+        "key": "eval_2025H2",
+        "start": "2025-07-01",
+        "end": "2025-12-31",
+        "role": "evaluation",
+        "label": "evaluation_window_1"
+      },
+      {
+        "key": "eval_2026H1",
+        "start": "2026-01-01",
+        "end": "2026-05-31",
+        "role": "evaluation",
+        "label": "evaluation_window_2"
+      }
+    ]
+  }
+}

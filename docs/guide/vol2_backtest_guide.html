@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI競馬予測 バックテスト指南書 Vol.2 ─ 複数系比較バックテスト編</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9;--surface:#fff;--surface2:#fdf8f0;
+  --sidebar:#18253a;--sidebar-hover:#223250;--sidebar-active:#b45309;
+  --accent:#b45309;--accent-light:#fef3c7;--accent-mid:#fbbf24;
+  --text:#1a2840;--text-muted:#5a7080;--border:#dde4ec;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fca5a5;
+  --warn:#d97706;--warn-bg:#fffbeb;--warn-border:#fcd34d;
+  --ok:#16a34a;--ok-bg:#f0fdf4;--ok-border:#86efac;
+  --strong:#b45309;--strong-bg:#fffbeb;--strong-border:#fde68a;
+  --stat:#7c3aed;--stat-bg:#f5f3ff;--stat-border:#c4b5fd;
+  --mono:monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.7}
+a{color:var(--accent);text-decoration:none}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:252px;min-width:252px;background:var(--sidebar);position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:#334}
+.main{flex:1;max-width:980px;padding:0 0 60px}
+
+.sidebar-header{padding:24px 20px 16px;border-bottom:1px solid #2a3a52}
+.vol-badge{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.08em;margin-bottom:8px;font-family:var(--mono)}
+.sidebar-title{color:#e8edf4;font-family:'Shippori Mincho B1',serif;font-size:14px;font-weight:600;line-height:1.5}
+.sidebar-sub{color:#6b8ba4;font-size:11px;margin-top:4px}
+.nav-section{padding:12px 0 4px 20px;font-size:10px;color:#4a6580;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.nav-item{display:flex;align-items:center;padding:7px 20px;color:#94afc4;font-size:12.5px;cursor:pointer;transition:all .15s;gap:8px}
+.nav-item:hover{background:var(--sidebar-hover);color:#c8dff0}
+.nav-item.active{background:#2a1800;border-left:3px solid var(--accent);color:var(--accent-mid)}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex-shrink:0}
+
+.doc-header{background:linear-gradient(135deg,#18253a 0%,#24200a 100%);padding:40px 48px 36px;color:#fff}
+.doc-vol{font-family:var(--mono);font-size:11px;color:var(--accent-mid);letter-spacing:.12em;margin-bottom:10px}
+.doc-title{font-family:'Shippori Mincho B1',serif;font-size:28px;font-weight:800;line-height:1.3;margin-bottom:8px}
+.doc-sub{font-size:13px;color:#94b8cc;line-height:1.6;max-width:620px}
+.doc-meta{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.meta-chip{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:4px 12px;font-size:11px;color:#fde68a}
+.vol1-chip{background:rgba(13,148,136,.12);border:1px solid rgba(13,148,136,.3);border-radius:4px;padding:4px 12px;font-size:11px;color:#5eead4}
+
+.section{padding:36px 48px;border-bottom:1px solid var(--border)}
+.section-title{font-family:'Shippori Mincho B1',serif;font-size:20px;font-weight:600;color:var(--text);padding-bottom:10px;border-bottom:2px solid var(--accent);margin-bottom:20px;display:flex;align-items:baseline;gap:10px}
+.section-num{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:500;letter-spacing:.06em}
+.subsection{margin-bottom:28px}
+.subsection-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;padding-left:10px;border-left:3px solid var(--accent)}
+.prose{font-size:13px;color:var(--text-muted);line-height:1.75;margin-bottom:16px}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.card-title{font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--text)}
+.card-body{font-size:12.5px;color:var(--text-muted);line-height:1.65}
+.card.a-amber{border-left:3px solid var(--accent)}
+.card.a-teal{border-left:3px solid #0d9488}
+.card.a-red{border-left:3px solid var(--danger)}
+.card.a-purple{border-left:3px solid var(--stat)}
+
+.table-wrap{overflow-x:auto;margin-bottom:20px;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--sidebar);color:#b8d0e4;font-weight:500;padding:9px 12px;text-align:left;font-size:11.5px;white-space:nowrap}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+tbody tr{border-bottom:1px solid var(--border)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fdf8f0}
+tbody td{padding:8px 12px;vertical-align:top;line-height:1.55}
+td.metric-name{font-weight:600;color:var(--text);font-size:13px}
+td.formula{font-family:var(--mono);font-size:11.5px;color:#334;background:var(--surface2);padding:6px 10px;border-radius:4px;white-space:pre-wrap}
+td.note{color:var(--text-muted);font-size:12px}
+
+.th-fail{background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-caution{background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-ok{background:#dcfce7;color:#166534;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-strong{background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+.th-neutral{background:#f1f5f9;color:#475569;padding:2px 7px;border-radius:3px;font-size:11px;white-space:nowrap;display:inline-block}
+.th-stat{background:#ede9fe;color:#5b21b6;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;display:inline-block}
+
+.alert{border-radius:8px;padding:14px 18px;margin-bottom:18px;font-size:13px;line-height:1.7;border:1px solid}
+.alert.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger)}
+.alert.warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn)}
+.alert.ok{background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok)}
+.alert.info{background:var(--strong-bg);border-color:var(--strong-border);color:#92400e}
+.alert.stat{background:var(--stat-bg);border-color:var(--stat-border);color:#5b21b6}
+.alert strong{display:block;font-weight:700;margin-bottom:4px}
+.alert em{font-style:normal;font-weight:600}
+
+.layer-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.layer-table thead th{background:var(--sidebar);color:#b8d0e4;font-weight:500;padding:8px 12px;text-align:left;font-size:11px}
+.layer-table tbody tr{border-bottom:1px solid var(--border)}
+.layer-table tbody tr:last-child{border-bottom:none}
+.layer-table tbody tr:hover{background:#fdf8f0}
+.layer-table td{padding:9px 12px;vertical-align:top;line-height:1.55}
+.layer-num{display:inline-block;background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;margin-right:6px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--stat-border);border-radius:8px;padding:16px}
+.stat-name{font-weight:700;font-size:13px;color:#5b21b6;margin-bottom:6px}
+.stat-use{font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.stat-tags{display:flex;flex-wrap:wrap;gap:5px}
+.stat-tag{background:var(--stat-bg);border:1px solid var(--stat-border);border-radius:3px;padding:2px 7px;font-size:11px;color:#5b21b6}
+
+.bias-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.bias-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.bias-head{font-weight:700;font-size:13px;color:var(--accent);margin-bottom:8px}
+.bias-body{font-size:12.5px;color:var(--text-muted);line-height:1.6}
+.bias-formula{font-family:var(--mono);font-size:11px;color:#334;background:var(--surface2);padding:6px 8px;border-radius:4px;margin-top:8px;border-left:3px solid var(--accent-mid)}
+
+.decision-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.decision-table th{background:var(--sidebar);color:#b8d0e4;font-weight:500;padding:8px 12px;text-align:left;font-size:11.5px}
+.decision-table thead th:first-child{border-radius:8px 0 0 0}
+.decision-table thead th:last-child{border-radius:0 8px 0 0}
+.decision-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.decision-table tr:last-child td{border-bottom:none}
+.decision-table tr:hover td{background:#fdf8f0}
+
+.steps{counter-reset:step}
+.step{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{flex-shrink:0;width:30px;height:30px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:2px}
+.step-title{font-weight:700;font-size:13.5px;margin-bottom:4px}
+.step-desc{font-size:12.5px;color:var(--text-muted);line-height:1.6}
+.step-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.step-tag{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;color:var(--text-muted)}
+
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.chk-group{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.chk-head{font-weight:700;font-size:13px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--accent);color:var(--text)}
+.chk-item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:12.5px;color:var(--text-muted)}
+.chk-box{width:14px;height:14px;border:1.5px solid var(--accent);border-radius:3px;flex-shrink:0;margin-top:3px}
+
+code{font-family:var(--mono);font-size:11.5px;background:var(--surface2);padding:1px 5px;border-radius:3px;color:#7c3500}
+
+.prob-demo{background:var(--surface);border:1px solid var(--warn-border);border-radius:8px;padding:18px;margin:16px 0}
+.prob-title{font-weight:700;font-size:13px;color:var(--warn);margin-bottom:12px}
+.prob-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:13px}
+.prob-label{color:var(--text-muted);width:80px;flex-shrink:0}
+.prob-bar-wrap{flex:1;background:var(--bg);border-radius:4px;height:8px;overflow:hidden}
+.prob-bar{height:100%;border-radius:4px}
+.prob-val{font-family:var(--mono);font-weight:600;width:50px;text-align:right}
+
+.footer{padding:24px 48px;background:var(--sidebar);color:#6b8ba4;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+
+@media(max-width:780px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative}
+  .main{max-width:100%}
+  .section{padding:24px 20px}
+  .doc-header{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="vol-badge">VOL.2</div>
+    <div class="sidebar-title">複数系比較バックテスト編</div>
+    <div class="sidebar-sub">AI競馬予測システム</div>
+  </div>
+  <div class="nav-section">比較設計の基礎</div>
+  <a class="nav-item" href="#difference"><span class="nav-dot"></span>単体評価との構造的違い</a>
+  <a class="nav-item" href="#unify"><span class="nav-dot"></span>比較前の統一事項</a>
+  <div class="nav-section">多重比較の落とし穴</div>
+  <a class="nav-item" href="#mcp"><span class="nav-dot"></span>多重比較問題（★最重要）</a>
+  <a class="nav-item" href="#stats"><span class="nav-dot"></span>ペアワイズ統計検定</a>
+  <div class="nav-section">差異の分析</div>
+  <a class="nav-item" href="#layers"><span class="nav-dot"></span>差異要因の層別分解</a>
+  <a class="nav-item" href="#overlap"><span class="nav-dot"></span>相関・被覆度分析</a>
+  <a class="nav-item" href="#bias"><span class="nav-dot"></span>選択バイアスの定量化</a>
+  <div class="nav-section">意思決定</div>
+  <a class="nav-item" href="#decision"><span class="nav-dot"></span>総合比較の意思決定</a>
+  <a class="nav-item" href="#procedure"><span class="nav-dot"></span>推奨比較手順</a>
+  <a class="nav-item" href="#checklist"><span class="nav-dot"></span>複数系比較チェックリスト</a>
+</aside>
+
+<main class="main">
+<div class="doc-header">
+  <div class="doc-vol">AI KEIBA PREDICTION SYSTEM — BACKTEST GUIDE</div>
+  <div class="doc-title">複数系比較バックテスト編</div>
+  <div class="doc-sub">2つ以上の予測システムを比較・選択・組み合わせる際に必要な、多重比較補正・ペアワイズ統計検定・差異要因の層別分解・選択バイアス定量化の完全リファレンス。</div>
+  <div class="doc-meta">
+    <span class="meta-chip">Vol.2 / 2</span>
+    <span class="meta-chip">複数系比較・選択</span>
+    <span class="meta-chip">統計的厳密性</span>
+    <span class="vol1-chip">Vol.1（単体評価）の理解が前提</span>
+  </div>
+</div>
+
+<section class="section" id="difference">
+  <div class="section-title"><span class="section-num">§ 01</span>単体評価との構造的違い</div>
+  <div class="alert warn"><strong>比較評価は単体評価とは別の問題を引き起こす</strong>単体バックテスト（Vol.1）の手法はそのまま継承するが、複数系を比較する行為自体が「多重比較問題」「選択バイアス」「テストセット汚染」という3つの新たな構造的問題を生む。</div>
+  <div class="card-grid">
+    <div class="card a-red">
+      <div class="card-title">多重比較問題</div>
+      <div class="card-body">K個の系を同一テストセットで比較すると、偶然最良な系を選んでしまう確率が体系的に上昇する。補正なしの比較は「過学習の別形態」。</div>
+    </div>
+    <div class="card a-amber">
+      <div class="card-title">選択バイアス</div>
+      <div class="card-body">テストセットで最良を選んだ時点で、そのテストセットはもはや「未使用」ではない。選択された最良系の期待性能は見かけより体系的に低い。</div>
+    </div>
+    <div class="card a-teal">
+      <div class="card-title">差異の要因特定</div>
+      <div class="card-body">ROIの差がどの層（予測品質・確率較正・選別・資金配分）に起因するかを分解しなければ、系の優劣を正しく判断できない。</div>
+    </div>
+    <div class="card a-purple">
+      <div class="card-title">相関・独立性</div>
+      <div class="card-body">相関の高い系同士の比較は本質的に1系の亜種を比較しているに過ぎない。系の「独立性」を定量評価することが重要。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="unify">
+  <div class="section-title"><span class="section-num">§ 02</span>比較前の統一事項</div>
+  <div class="prose">Vol.1の§02「前提定義」を全系に適用した上で、比較固有の統一要件を追加する。</div>
+  <div class="alert info"><strong>後出し比較を防ぐために</strong>比較条件はバックテスト開始前に全系で揃えて固定する。系Bの結果を見てから系Aの条件を変えることは後出し最適化と同じ構造になる。</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:26%">統一すべき条件</th><th style="width:30%">Vol.1対応箇所</th><th>複数系比較での追加注意点</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">テスト期間・対象レース</td>
+          <td class="note">§02 対象期間・対象レース</td>
+          <td class="note">全系共通の「未使用テストセット」を一つ確保する。最初の系を評価した段階でそのテスト期間は「汚染済み」とみなす。全系の比較選択後に開ける「封印テスト期間」を別途確保することが理想</td>
+        </tr>
+        <tr>
+          <td class="metric-name">買い目ルール・資金配分</td>
+          <td class="note">§02 買い目生成ルール・資金配分</td>
+          <td class="note">「予測モデルのみ異なり他は統一」か「買い方も含めて系全体として比較」かを事前宣言する。混在すると差がモデルに起因するか買い方に起因するか判別不能になる。収益比較が目的なら<em>均等買い固定で比較するのが原則</em></td>
+        </tr>
+        <tr>
+          <td class="metric-name">中間ログのスキーマ統一</td>
+          <td class="note">§02 中間データ保存</td>
+          <td class="note">各系が同じ <code>race_id / horse_id / odds_at_decision / predicted_prob</code> を使っているか確認。予測確率の出力タイミングやオッズ取得時刻がずれると不公平な比較になる</td>
+        </tr>
+        <tr>
+          <td class="metric-name">評価手順の適用一貫性</td>
+          <td class="note">§12 推奨評価手順（7 Steps）</td>
+          <td class="note">全系をStep 1〜7の同一手順で評価したうえで比較する。「A系はリスク評価、B系は収益評価のみ」という非対称評価は比較として不正</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="mcp">
+  <div class="section-title"><span class="section-num">§ 03</span>多重比較問題（最重要追加観点）</div>
+  <div class="alert danger"><strong>偽発見の確率は系の数とともに急増する</strong>K個の系をα=0.05で検定すると、すべての系にエッジがなくても「少なくとも1系が有意」になる確率は <code>1 − (1−α)^K</code>。補正なしの比較でK=5なら約23%、K=10なら約40%の確率でエッジのない「最良系」を誤選択する。</div>
+
+  <div class="prob-demo">
+    <div class="prob-title">偽発見リスクの可視化（α = 0.05）</div>
+    <div class="prob-row"><div class="prob-label">K = 2系</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:9.75%;background:#f59e0b"></div></div><div class="prob-val" style="color:#b45309">9.75%</div></div>
+    <div class="prob-row"><div class="prob-label">K = 3系</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:14.26%;background:#f59e0b"></div></div><div class="prob-val" style="color:#b45309">14.26%</div></div>
+    <div class="prob-row"><div class="prob-label">K = 5系</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:22.62%;background:#ef4444"></div></div><div class="prob-val" style="color:#dc2626">22.62%</div></div>
+    <div class="prob-row"><div class="prob-label">K = 10系</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:40.13%;background:#ef4444"></div></div><div class="prob-val" style="color:#dc2626">40.13%</div></div>
+    <div class="prob-row"><div class="prob-label">K = 20系</div><div class="prob-bar-wrap"><div class="prob-bar" style="width:64.15%;background:#b91c1c"></div></div><div class="prob-val" style="color:#b91c1c">64.15%</div></div>
+  </div>
+
+  <div class="subsection-title">多重比較補正の選択肢</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:25%">補正・検定手法</th><th style="width:18%">推奨適用場面</th><th style="width:15%">特徴</th><th>実装上のポイント</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">Bonferroni補正</td>
+          <td class="note">K≦4の比較</td>
+          <td><span class="th-caution">保守的</span></td>
+          <td class="note">有意水準をα/Kに下げる。K=3ならα=0.017が閾値。シンプルだが検出力が低下しすぎる場合がある</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Benjamini-Hochberg FDR補正</td>
+          <td class="note">K≧5の比較</td>
+          <td><span class="th-ok">推奨</span></td>
+          <td class="note">p値を昇順ソートし、k番目の閾値を <code>k/K × α</code> とする。Bonferroniより検出力が高く実用的。偽発見率（FDR）を制御する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">White's Reality Check</td>
+          <td class="note">ROI/収益率の系間比較</td>
+          <td><span class="th-strong">時系列対応</span></td>
+          <td class="note">「最良系が真にゼロ超のROIを持つか」をブートストラップで検定。競馬の時系列依存に対応。ブロックブートストラップ（ブロック長1〜4週）推奨</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Hansen SPA検定</td>
+          <td class="note">外れ値・劣系の影響を除外したい場合</td>
+          <td><span class="th-strong">頑健</span></td>
+          <td class="note">Reality Checkの改良版。極端に悪い系の存在が結果を歪めない。Pythonでの実装例：<code>arch</code>パッケージ等</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="stats">
+  <div class="section-title"><span class="section-num">§ 04</span>ペアワイズ統計検定</div>
+  <div class="alert stat"><strong>「差が偶然かどうか」を定量化するために</strong>多重比較補正の前提として、系と系の差が統計的に有意かどうかをペアワイズで検定する必要がある。競馬のリターン分布は非正規分布のため、t検定は適切でなくノンパラメトリック検定を優先する。</div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-name">Diebold-Mariano (DM) 検定</div>
+      <div class="stat-use">予測精度差（Log Loss・Brier Score）の有意性検定</div>
+      <div class="stat-tags"><span class="stat-tag">対応あり</span><span class="stat-tag">時系列考慮</span><span class="stat-tag">HAC標準誤差</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6">同一レースセットで両系のBrier Score差を検定。HAC標準誤差（Newey-West）を使用する。競馬では隣接レースに自己相関があるため必須</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-name">ブートストラップ対応検定</div>
+      <div class="stat-use">ROI差・純利益差の有意性（非正規分布対応）</div>
+      <div class="stat-tags"><span class="stat-tag">ノンパラ</span><span class="stat-tag">非正規対応</span><span class="stat-tag">推奨</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6">競馬の収益分布は高度に非正規（高配当の裾）。ブロックブートストラップ（1週〜1ヶ月ブロック）で系間差の信頼区間を構築。繰り返し数：最低5,000回</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-name">Wilcoxon符号順位検定</div>
+      <div class="stat-use">レース単位収支差の有意性（頑健版）</div>
+      <div class="stat-tags"><span class="stat-tag">ノンパラ</span><span class="stat-tag">外れ値頑健</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6">各レースで「系A収支 − 系B収支」の差を検定。高配当一撃への感度が下がるためDM検定と組み合わせる</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-name">McNemar検定</div>
+      <div class="stat-use">同一レース群での的中率差</div>
+      <div class="stat-tags"><span class="stat-tag">対応あり2×2</span><span class="stat-tag">的中率比較</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6">「Aが的中しBが外れた」vs「Bが的中しAが外れた」のカウントで検定。ROI差が的中率由来かオッズ選択由来かを切り分けるのに有用</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-name">情報比率（IR）</div>
+      <div class="stat-use">リスク調整後の系間効率差を一指標で比較</div>
+      <div class="stat-tags"><span class="stat-tag">補完指標</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6"><code>IR = (ROI_A − ROI_B) / σ(ROI_A − ROI_B)</code>。絶対差より標準偏差で割ることで、片方が高分散な場合の見かけ上の優位を補正できる</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-name">ブートストラップ信頼区間</div>
+      <div class="stat-use">各系のROIの95%CI（単独評価にも有用）</div>
+      <div class="stat-tags"><span class="stat-tag">推奨</span><span class="stat-tag">単体にも適用</span></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.6">下限 &gt; 100%が確認できれば真のエッジが存在する可能性が高い。t検定より分布仮定が少なく競馬に適している</div>
+    </div>
+  </div>
+  <div class="alert info"><strong>z統計量によるROI有意性の確認</strong><code>z = (ROI − 1.0) / (σ / √n)</code>　p&lt;0.05 → z &gt; 1.96 が目安。競馬はσが大きいためn=500でもz&lt;2.0になりやすい。系間の差を検定する前に、各系単独でROIが有意かどうかを確認すること。</div>
+</section>
+
+<section class="section" id="layers">
+  <div class="section-title"><span class="section-num">§ 05</span>差異要因の層別分解（アブレーション分析）</div>
+  <div class="prose">Vol.1では7層の評価構造を定義した。複数系の比較では「どの層でAがBより優れているか」を層ごとに分解することが不可欠。ROI差があっても、その差がL1（予測精度）起因かL2（確率較正）起因かによって対処法がまったく異なる。</div>
+  <div class="alert warn"><strong>アンサンブルでROIが下がる典型的な構造</strong>アンサンブル化はL1（AUC：ランキング精度）を改善しやすいが、L2（ECE：確率較正）を悪化させることがある。競馬のEV計算はL2の精度に依存するため、AUCが上がってもROIが下がる現象が起きる。まずL2の変化を確認すること。</div>
+  <div class="table-wrap">
+    <table class="layer-table">
+      <thead><tr><th style="width:22%">層</th><th style="width:22%">Vol.1対応指標</th><th style="width:20%">比較用検定</th><th>差異の解釈と対処</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="layer-num">L1</span><strong>予測性能層</strong><br><span style="font-size:11px;color:var(--text-muted)">ランキング精度</span></td>
+          <td class="note">AUC-ROC<br>Race-wise AUC<br>NDCG@K<br>Spearman相関</td>
+          <td><span class="th-stat">DM検定</span></td>
+          <td class="note">ここでA系が優れていてもROIに繋がらない場合、L2（確率較正）に問題がある。AUCの差&gt;0.01が実質的に有意な目安。アンサンブルはここを改善しやすいがL2を悪化させることが多い</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L2</span><strong>確率品質層</strong><br><span style="font-size:11px;color:var(--text-muted)">★ ROI差の最大要因</span></td>
+          <td class="note">Brier Score<br>Log Loss<br>ECE<br>Calibration Curve</td>
+          <td><span class="th-stat">DM検定</span><br><span class="th-stat">Calibration比較</span></td>
+          <td class="note"><em>最重要差異層。</em>系間でCalibration Curveを重ね描きして比較する。EV計算は <code>p_pred × odds − 1</code> なので確率精度がROIに直結する。ECEが悪化するとバリュー馬券の選別が崩壊する</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L3</span><strong>期待値推定層</strong><br><span style="font-size:11px;color:var(--text-muted)">EV計算の精度</span></td>
+          <td class="note">期待値帯別回収率の単調性<br>EV-ROI Spearman相関</td>
+          <td><span class="th-stat">単調性スコア比較</span></td>
+          <td class="note">「期待値が高いほど実績回収率が上がる単調性」を各系でSpearman相関として算出して対比する。アンサンブルで単調性が崩れる場合はEV計算基盤の問題</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L4</span><strong>買い目選別層</strong><br><span style="font-size:11px;color:var(--text-muted)">フィルター効率</span></td>
+          <td class="note">見送り群仮想ROI<br>利益機会捕捉率<br>購入率</td>
+          <td><span class="th-stat">見送りROI差</span></td>
+          <td class="note">同じ予測でも閾値が異なれば選別品質が変わる。機会損失率の差&gt;5%は閾値設計の問題。比較のために全系を同じ閾値で評価した場合の感度分析も有用</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L5</span><strong>資金配分層</strong><br><span style="font-size:11px;color:var(--text-muted)">ベットサイズ</span></td>
+          <td class="note">Kelly比率の適切さ<br>Calmar比・Sortino比</td>
+          <td><span class="th-stat">リスク調整後ROI比較</span></td>
+          <td class="note"><em>資金配分を統一しない場合、収益差が「モデルの差」か「賭け方の差」か混在する。</em>純粋な予測モデル比較には均等買い固定での評価が前提</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L6</span><strong>リスク耐性層</strong><br><span style="font-size:11px;color:var(--text-muted)">損失耐性</span></td>
+          <td class="note">MDD・Calmar比<br>VaR / CVaR</td>
+          <td><span class="th-stat">Calmar比比較</span></td>
+          <td class="note">ROIが同程度の系を最終選択するときはCalmar比とMDDで差をつける。<code>ROI×0.7 − MDD×0.3</code> のような加重スコアで総合比較することも有効</td>
+        </tr>
+        <tr>
+          <td><span class="layer-num">L7</span><strong>再現性・頑健性層</strong><br><span style="font-size:11px;color:var(--text-muted)">条件安定性</span></td>
+          <td class="note">年度別ROI分散<br>ウォークフォワード安定性</td>
+          <td><span class="th-stat">ROI分散比較</span></td>
+          <td class="note">条件別ROIの分散が小さい系が再現性が高い。「全条件でプラスの系」と「特定条件だけ強い系」を区別するために条件別成績を全系で出揃えて比較する</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="overlap">
+  <div class="section-title"><span class="section-num">§ 06</span>相関・被覆度分析</div>
+  <div class="prose">系間の「独立性」を定量評価する。相関の高い系同士の比較は本質的に1系の亜種を比較しているに過ぎず、アンサンブル化や並行運用の意味をなさない。</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:24%">分析項目</th><th style="width:30%">算出方法</th><th>解釈と目安</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">買い目重複率</td>
+          <td class="formula">同一race_id×bet_selection購入割合</td>
+          <td class="note"><span class="th-fail">重複率&gt;70%：実質1系と同じ</span><br><span class="th-ok">重複率&lt;40%：補完的な候補</span><br>アンサンブル・並行運用を検討するなら30%以下が望ましい</td>
+        </tr>
+        <tr>
+          <td class="metric-name">収益相関係数</td>
+          <td class="formula">全購入レースの収支ベクトル間のPearson相関係数</td>
+          <td class="note"><span class="th-fail">ρ &gt; 0.8：本質的に同じ動き</span><br><span class="th-ok">ρ &lt; 0.4：分散効果あり</span><br>複数系並行運用では低相関の組み合わせを選ぶ</td>
+        </tr>
+        <tr>
+          <td class="metric-name">オッズ帯・EV帯の被覆差異</td>
+          <td class="formula">Vol.1§10の期待値帯別・オッズ帯別回収率を全系で対比</td>
+          <td class="note">「系Aは中穴帯に強く系Bは本命帯に強い」なら補完的に運用できる。同じ帯だけ強い系同士の比較は本質的に同じ戦略の亜種</td>
+        </tr>
+        <tr>
+          <td class="metric-name">利益集中の一致度</td>
+          <td class="formula">利益上位5%レースの重複率</td>
+          <td class="note">A系もB系も同じ「大穴レース」で利益が出ているなら、実質的には同じエッジを持っている。収益の分散効果は期待できない</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="bias">
+  <div class="section-title"><span class="section-num">§ 07</span>選択バイアスの定量化</div>
+  <div class="alert danger"><strong>テストセットでの最良選びは過学習の一形態</strong>K系を比較してテストセットで最良を選んだ時点で、その系の「真のOOS性能」は見かけよりも体系的に低い。これは過学習の別名であり、「テストセットによる超パラメータ選択」と構造が同じ。</div>
+  <div class="bias-grid">
+    <div class="bias-card">
+      <div class="bias-head">Deflated Sharpe Ratio (DSR)</div>
+      <div class="bias-body">K系の中から最良を選んだ場合の「真のSharpe Ratio」の期待値はObserved SRより低い。補正量はK・期間長・歪度・尖度の関数。</div>
+      <div class="bias-formula">補正後SR = SR_obs × f(K, T, skew, kurt)<br>K=5 では見かけSRの約70〜80%が期待値</div>
+    </div>
+    <div class="bias-card">
+      <div class="bias-head">過学習確率 PBSR</div>
+      <div class="bias-body">Combinatorially Symmetric Cross-Validation (CSCV) でバックテスト過学習確率を直接推定する。50%超は「運による最良選択」。</div>
+      <div class="bias-formula">試行数（系数×閾値調整数）が多いほどPBSR↑<br>実装：mlfinlab / 時系列対応ブロック分割必要</div>
+    </div>
+    <div class="bias-card">
+      <div class="bias-head">封印テストセット（推奨）</div>
+      <div class="bias-body">全系の比較選択が完了した後にのみ開ける、完全に未使用の期間を確保する。これが「真のOOS」評価になる。</div>
+      <div class="bias-formula">例：学習2021-23 / 検証2024 / 比較テスト2025前半<br>封印テスト：2025後半（全比較終了後に開ける）</div>
+    </div>
+    <div class="bias-card">
+      <div class="bias-head">ウォークフォワードでの比較</div>
+      <div class="bias-body">単一のテスト期間ではなく、複数の時間窓でのウォークフォワード検証で「各期間で一貫して勝ち続けているシステム」を選ぶ。</div>
+      <div class="bias-formula">全K系で同一WFV設定を適用し<br>期間別勝率・ROI安定性を比較する</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="decision">
+  <div class="section-title"><span class="section-num">§ 08</span>総合比較の意思決定フレームワーク</div>
+  <div class="prose">Vol.1の§13「合格判定基準（3水準）」を全系に展開した上で、以下の意思決定軸で系を選択・評価する。</div>
+  <div class="table-wrap">
+    <table class="decision-table">
+      <thead><tr><th style="width:22%">比較目的</th><th style="width:32%">推奨アプローチ</th><th>Vol.1との対応</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">どれが最良かを選ぶ</td>
+          <td class="note">Vol.1§13合格ラインを全系に適用 → BH-FDR補正付きROI検定 → DSR（Deflated SR）確認 → 封印テスト期間で最終確認</td>
+          <td class="note">§13の合格水準を全系に適用し、統計的に有意にROIが高い系のみを候補とする。候補が複数残る場合はCalmar比とECEで優劣をつける</td>
+        </tr>
+        <tr>
+          <td class="metric-name">アンサンブル・並行運用の妥当性確認</td>
+          <td class="note">収益相関係数と買い目重複率でまず独立性確認 → 組み合わせ後MDD・Calmar比が個別系より改善するか実測 → ECEが改善・悪化どちらかを確認</td>
+          <td class="note">§07リスク指標と§06購入行動指標を組み合わせ後の系として再集計。ECE悪化に伴うROI低下がないか§08モデル性能指標でアンサンブル前後を比較</td>
+        </tr>
+        <tr>
+          <td class="metric-name">差異の所在を特定する</td>
+          <td class="note">§05層別分解表をL1〜L7順に埋める → DM検定（L1）・ECE比較（L2）・単調性スコア（L3）・見送りROI差（L4）の順で有意性確認</td>
+          <td class="note">Vol.1の全指標を全系で出揃えた上で層ごとに比較。アンサンブルROI劣化はL2から確認するのが最効率</td>
+        </tr>
+        <tr>
+          <td class="metric-name">ROI vs 安定性のトレードオフ選択</td>
+          <td class="note">「回収率 vs MDD」「純利益 vs 購入率」を2次元プロット化。Vol.1§02の4軸（ROI最大/利益最大/安定性最大/実用最大）から優先軸を宣言してパレートフロンティアで可視化</td>
+          <td class="note">単一スコア（例：<code>ROI×0.5 + Calmar比×0.3 − MDD×0.2</code>）で総合比較することも有効だが、重み付けは事前に宣言する</td>
+        </tr>
+        <tr>
+          <td class="metric-name">モデル陳腐化・劣化検知</td>
+          <td class="note">ウォークフォワードROIの各期間で各系の順位が安定しているか確認。直近期間での順位逆転は「一方の系が陳腐化または他方が改善」のサイン</td>
+          <td class="note">Vol.1§10のローリングROI安定性を全系で並べて比較。直近の劣化が著しい系は候補から外す</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="procedure">
+  <div class="section-title"><span class="section-num">§ 09</span>推奨比較手順</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">統一条件の確認と中間ログの整合性検証</div>
+        <div class="step-desc">全系が同一テスト期間・同一対象レース・同一オッズ取得時刻を使っているか確認する。中間ログの <code>race_id / odds_at_decision</code> が一致しない系はこの段階で除外。</div>
+        <div class="step-tags"><span class="step-tag">テスト期間統一</span><span class="step-tag">スキーマ整合性</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">各系のVol.1フルセット評価を完了させる</div>
+        <div class="step-desc">Vol.1の§12推奨手順（Step1〜7）を全系に適用する。この段階では比較せず各系独立に評価する。結果テーブルを系×指標のマトリクスに整理する。</div>
+        <div class="step-tags"><span class="step-tag">Vol.1 Step 1-7</span><span class="step-tag">比較前評価</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">各系の単独ROI有意性確認（z検定 / ブートストラップ）</div>
+        <div class="step-desc">各系のROIが偶然でないことを確認する。z &lt; 1.28（p &gt; 0.10）の系は以降の比較から除外するか別枠で扱う。</div>
+        <div class="step-tags"><span class="step-tag">z検定</span><span class="step-tag">Bootstrap CI</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">多重比較補正の適用（BH-FDR / White's Reality Check）</div>
+        <div class="step-desc">K系の比較であることを考慮した補正を適用する。K≦4ならBonferroni、K≧5ならBH-FDR推奨。ROI差の検定にはWhite's Reality Checkまたは対応ブートストラップ検定を使用。</div>
+        <div class="step-tags"><span class="step-tag">BH-FDR補正</span><span class="step-tag">Reality Check</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">層別分解（L1〜L7）で差異要因を特定</div>
+        <div class="step-desc">DM検定でL1（予測精度）の差を、ECE比較でL2（確率較正）の差を確認する。特にアンサンブルではL1改善・L2悪化の「逆転パターン」がないか優先確認。</div>
+        <div class="step-tags"><span class="step-tag">L1 DM検定</span><span class="step-tag">L2 ECE比較</span><span class="step-tag">L3 単調性</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <div class="step-title">相関・被覆度分析で独立性を確認</div>
+        <div class="step-desc">収益相関係数と買い目重複率を算出する。組み合わせ・アンサンブルを検討している場合は特に重要。相関係数 &gt; 0.8の系同士は本質的に同じ戦略とみなす。</div>
+        <div class="step-tags"><span class="step-tag">収益相関</span><span class="step-tag">買い目重複率</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-body">
+        <div class="step-title">選択バイアス補正と封印テスト（最終判断）</div>
+        <div class="step-desc">DSRによる補正後Sharpe比でPBSR（過学習確率）を確認。確保してある「封印テスト期間」を開け、最終判断とする。この封印テスト結果を見て再調整することは禁止。</div>
+        <div class="step-tags"><span class="step-tag">DSR補正</span><span class="step-tag">封印テスト</span><span class="step-tag">最終判断</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="checklist">
+  <div class="section-title"><span class="section-num">§ 10</span>複数系比較バックテスト チェックリスト</div>
+  <div class="chk-grid">
+    <div class="chk-group">
+      <div class="chk-head">比較設計の統一</div>
+      <div class="chk-item"><div class="chk-box"></div>全系で同一テスト期間・対象レースを使っている</div>
+      <div class="chk-item"><div class="chk-box"></div>買い目ルール・資金配分が統一されている（または差異を明示）</div>
+      <div class="chk-item"><div class="chk-box"></div>中間ログのスキーマが全系で一致している</div>
+      <div class="chk-item"><div class="chk-box"></div>全系をVol.1の7ステップで独立評価した</div>
+      <div class="chk-item"><div class="chk-box"></div>封印テスト期間を別途確保してある</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">多重比較補正</div>
+      <div class="chk-item"><div class="chk-box"></div>各系の単独ROI有意性をz検定で確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>偽発見リスクを計算した（1−(1−α)^K）</div>
+      <div class="chk-item"><div class="chk-box"></div>BH-FDR補正またはBonferroni補正を適用した</div>
+      <div class="chk-item"><div class="chk-box"></div>White's Reality CheckまたはHansen SPA検定を適用した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">ペアワイズ統計検定</div>
+      <div class="chk-item"><div class="chk-box"></div>DM検定でBrier Score差の有意性を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>ブロックブートストラップでROI差の信頼区間を構築した</div>
+      <div class="chk-item"><div class="chk-box"></div>McNemar検定で的中率差を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>情報比率（IR）で効率差を確認した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">差異要因の層別分解</div>
+      <div class="chk-item"><div class="chk-box"></div>L1（AUC差）を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>L2（ECE・Calibration Curve）を全系で重ね描きした</div>
+      <div class="chk-item"><div class="chk-box"></div>L3（期待値帯別回収率の単調性）を全系で比較した</div>
+      <div class="chk-item"><div class="chk-box"></div>L4（見送り品質差）を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>L5（資金配分の統一条件）を確認した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">相関・独立性</div>
+      <div class="chk-item"><div class="chk-box"></div>収益相関係数を全ペアで算出した</div>
+      <div class="chk-item"><div class="chk-box"></div>買い目重複率を全ペアで算出した</div>
+      <div class="chk-item"><div class="chk-box"></div>強み帯（オッズ帯・EV帯）の被覆差異を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>利益集中レースの一致度を確認した</div>
+    </div>
+    <div class="chk-group">
+      <div class="chk-head">選択バイアス対策と最終判断</div>
+      <div class="chk-item"><div class="chk-box"></div>DSRで補正後Sharpe比を算出した</div>
+      <div class="chk-item"><div class="chk-box"></div>PBSR（過学習確率）を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>ウォークフォワードで各系の期間別順位を確認した</div>
+      <div class="chk-item"><div class="chk-box"></div>封印テスト期間で最終評価を行い再調整していない</div>
+    </div>
+  </div>
+  <div class="alert info" style="margin-top:24px"><strong>最終判断の命題（Vol.2版）</strong>多重比較補正後においても有意にROIが高く、L2（確率較正）の品質が担保されており、他系との相関が適切な水準にあり、封印テスト期間でその優位性が再現されているか。</div>
+</section>
+
+<div class="footer">
+  <span>AI競馬予測システム バックテスト指南書 — Vol.2 複数系比較バックテスト編</span>
+  <span>Vol.1（単体バックテスト編）もあわせて参照</span>
+</div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click',function(e){
+    const href=this.getAttribute('href');
+    if(href&&href.startsWith('#')){
+      e.preventDefault();
+      document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+});
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      document.querySelectorAll('.nav-item').forEach(n=>{
+        n.classList.toggle('active',n.getAttribute('href')==='#'+id);
+      });
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

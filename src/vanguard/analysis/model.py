@@ -2012,6 +2012,7 @@ def run_walk_forward(
     ensemble_diverse_ridge_c: float = 1.0,
     layer1_pure: bool = False,
     layer1_banned_features_json: Path | str | None = None,
+    layer1_t6_market_stage: str = "i2_0",
     random_state: int = _RANDOM_STATE,
 ) -> WalkForwardResult:
     """Walk-Forward 検証を実行する(キャリブレーション補正付き).
@@ -2107,6 +2108,7 @@ def run_walk_forward(
         include_prev_time_delta=include_prev_time_delta,
         include_form_peak_index=include_form_peak_index,
         layer1_pure=layer1_pure,
+        layer1_t6_market_stage=layer1_t6_market_stage,
     )
     te_cols = get_target_encoding_columns()
     available_static = [c for c in static_cols if c in df.columns]

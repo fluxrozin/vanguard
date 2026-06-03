@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-06-02T14:16:38.669367+00:00",
+  "generated_at": "2026-06-02T14:24:43.278980+00:00",
   "approach": "standard_v3_longterm",
   "approach_version": "standard_v3_longterm_v1",
-  "note": "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v3",
+  "note": "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v4",
   "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
   "predictions": {
     "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",

@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-06-02T16:39:27.007063+00:00",
+  "approach": "standard_v31_design_audit",
+  "approach_version": "standard_v31_design_audit_v1",
+  "guide_section": "§10.1",
+  "note": "v3.1 D6/D3 の BT 信頼性監査。本番写像 parity は通過済み。追加チューニングは行わずデータ設計リスクに集中する。",
+  "targets": {
+    "D6": "standard_v31_balanced",
+    "D3": "standard_v31_strict"
+  },
+  "parity_status": {
+    "D6": {
+      "artifact": "artifacts/monitoring/v31_production_parity_d6_20260602.json",
+      "preset_key": "standard_v31_balanced",
+      "phase_d_profile_id": "D6",
+      "parity_passed": true,
+      "spec_equivalent": true,
+      "experiment_lane": {
+        "roi": 1.0440776699029126,
+        "total_profit": 43130,
+        "purchase_rate": 0.09671272034302049,
+        "n_bet_races": 406
+      },
+      "production_lane": {
+        "roi": 1.0440776699029126,
+        "total_profit": 43130,
+        "purchase_rate": 0.09671272034302049,
+        "n_bet_races": 406
+      }
+    },
+    "D3": {
+      "artifact": "artifacts/monitoring/v31_production_parity_d3_20260602.json",
+      "preset_key": "standard_v31_strict",
+      "phase_d_profile_id": "D3",
+      "parity_passed": true,
+      "spec_equivalent": true,
+      "experiment_lane": {
+        "roi": 1.3604793472718002,
+        "total_profit": 70690,
+        "purchase_rate": 0.019056693663649357,
+        "n_bet_races": 80
+      },
+      "production_lane": {
+        "roi": 1.3604793472718002,
+        "total_profit": 70690,
+        "purchase_rate": 0.019056693663649357,
+        "n_bet_races": 80
+      }
+    }
+  },
+  "window_robustness": {
+    "D6_milp": {
+      "2023_2024": {
+        "roi_pct": 103.62,
+        "total_profit_jpy": 20410,
+        "max_drawdown_pct": -56.62,
+        "purchase_rate_pct": 10.83,
+        "n_bet_races": 234,
+        "n_bets": 840
+      },
+      "2024_2025": {
+        "roi_pct": 105.47,
+        "total_profit_jpy": 22720,
+        "max_drawdown_pct": -56.9,
+        "purchase_rate_pct": 8.44,
+        "n_bet_races": 172,
+        "n_bets": 584
+      }
+    },
+    "D3_milp": {
+      "2023_2024": {
+        "roi_pct": 123.29,
+        "total_profit_jpy": 28370,
+        "max_drawdown_pct": -21.19,
+        "purchase_rate_pct": 2.31,
+        "n_bet_races": 50,
+        "n_bets": 284
+      },
+      "2024_2025": {
+        "roi_pct": 156.96,
+        "total_profit_jpy": 42320,
+        "max_drawdown_pct": -12.8,
+        "purchase_rate_pct": 1.47,
+        "n_bet_races": 30,
+        "n_bets": 152
+      }
+    }
+  },
+  "checks": [
+    {
+      "check_id": "future_information",
+      "title": "未来情報監査",
+      "status": "conditional_pass",
+      "summary": "OOF pred_proba は walk-forward 時系列分割で生成され、win_payout/place_payout は決済段階のみ参照する。ただし Layer1 学習・OOF 行の odds/popularity は data_division='7' 由来であり、pred_proba 生成入力にも確定寄り市場情報が含まれる。",
+      "evidence": [
+        "src/vanguard/analysis/model.py — run_walk_forward: test 行を fold 単位で予測、output_cols に odds/popularity/win_payout",
+        "src/vanguard/analysis/data_loader.py — data_division='7' かつ is_cancelled=false で race_entries を抽出",
+        "src/vanguard/analysis/performance_dashboard_preset_backtest_milp.py — win_payout/place_payout は try_settle 経由の決済のみ",
+        "docs/spec/api-and-data-contract.md §7.2 — data_division='7' は成績(月曜)/確定寄り区分"
+      ],
+      "remediation": "購入判断前段の odds/popularity を odds_anomaly.snapshots.t6 等の pre-race 観測へ置換し、Layer1 OOF を再生成して pred_proba を更新すること。"
+    },
+    {
+      "check_id": "odds_timing",
+      "title": "オッズ取得時刻監査",
+      "status": "fail",
+      "summary": "v3.1 フィルタ (低オッズ除外・EV 帯除外・ERI) は OOF CSV の odds 列を直接使用する。当該列は baseline freezer 経由で walk-forward predictions の race_entries.odds を引き継ぎ、data_division='7' (= 確定寄り成績区分) 由来である。ヘッダに snapshot 時刻 (t6/t30) はなく、購入前取得可能オッズとの対応が証明できない。",
+      "evidence": [
+        "artifacts/baseline/oof_predictions_*.csv — 列: odds (snapshot メタなし)",
+        "src/vanguard/analysis/baseline_freezer.py — predictions.csv から odds を必須列として凍結",
+        "src/vanguard/analysis/performance_dashboard_preset_backtest_milp.py — _build_runners_for_race が odds を runner に渡す",
+        "src/vanguard/analysis/standard_v3_ablation.py — excluded_odds_bands / excluded_ev_bands が implied_odds (≒ odds 由来) で判定",
+        "docs/spec/odds-time-pipeline-design.md §2.1 — 週次・BT 正本は t6/odds_t30、確定 data_kbn は購入判断に使わない",
+        "docs/history/archived-logs.md — data_division='7' ベースの確定オッズ export 記録"
+      ],
+      "remediation": "OOF を odds_anomaly.snapshots.t6 (または本番と同じ pre-race τ) で再構築し、v3.1 BT・parity・selector matrix を全面再実行すること。確定オッズ依存が残る間は v3.1 性能評価をリセットする。"
+    },
+    {
+      "check_id": "cancellation_refund",
+      "title": "取消・除外・返還処理監査",
+      "status": "conditional_pass",
+      "summary": "OOF 母集団は is_cancelled=false かつ exception_cd='0' で、出走取消馬は学習・評価母集団から除外される。決済は win_payout/place_payout + 補助払戻 CSV に限定し、返還を利益として加算する経路は見当たらない。購入後取消・全返還馬券の明示的損益ゼロ処理は未実装。",
+      "evidence": [
+        "src/vanguard/analysis/data_loader.py — WHERE is_cancelled=false AND exception_cd='0'",
+        "src/vanguard/analysis/single_race_backtest_settlement.py — payout_rows_from_predictions_race_dataframe / evaluate_prediction_tickets_only",
+        "src/vanguard/repositories/race_repository.py — 取消のみのレースは推論対象外"
+      ],
+      "remediation": "shadow run 前に、返還・購入後取消を損益ゼロとして分離記録する決済拡張を検討すること。"
+    },
+    {
+      "check_id": "window_robustness_d6",
+      "title": "窓別ロバスト性 (D6 · MILP)",
+      "status": "pass",
+      "summary": "D6 MILP 経路: 2023_2024 ROI 103.6% / 2024_2025 ROI 105.5%。両窓で ROI 100% 以上を満たす。ただし本項はオッズ時刻 NG により、現時点の性能信頼には使えない。",
+      "evidence": [
+        "artifacts/monitoring/standard_v31_selector_matrix_d6_20260602.json — D6 x MILP by_window",
+        "artifacts/monitoring/v31_production_parity_d6_20260602.json — 合算 parity 通過"
+      ],
+      "remediation": null
+    },
+    {
+      "check_id": "production_parity",
+      "title": "本番写像 parity",
+      "status": "pass",
+      "summary": "D6 (standard_v31_balanced) / D3 (standard_v31_strict) とも experiment ↔ production が完全一致。",
+      "evidence": [
+        "artifacts/monitoring/v31_production_parity_d6_20260602.json",
+        "artifacts/monitoring/v31_production_parity_d3_20260602.json",
+        "src/vanguard/analysis/v31_production_pipeline.py"
+      ],
+      "remediation": null
+    },
+    {
+      "check_id": "skip_exclusion_logs",
+      "title": "見送り・除外理由ログ",
+      "status": "pass",
+      "summary": "parity レーン間で skip_reason_signature が完全一致。D6 見送り監査行数: 7560。フィルタ除外 (低オッズ・EV 帯・bet_type_min_eri) と gate/selector 見送りが audit DataFrame に記録される。",
+      "evidence": [
+        "src/vanguard/analysis/v31_production_pipeline.py — _skip_reason_signature / parity_checks",
+        "artifacts/monitoring/v31_production_parity_d6_20260602.json",
+        "artifacts/monitoring/v31_production_parity_d3_20260602.json"
+      ],
+      "remediation": null
+    },
+    {
+      "check_id": "d3_positioning",
+      "title": "D3 位置づけ",
+      "status": "pass",
+      "summary": "D3 は standard_v31_strict として厳選プリセット候補。購入率 ~2%・件数少のため標準運用には使わない。",
+      "evidence": [
+        "docs/analysis/evidence/standard_v3_adoption_assessment_20260602.md",
+        "src/vanguard/analysis/v31_production_preset.py — standard_v31_strict"
+      ],
+      "remediation": null
+    }
+  ],
+  "overall_status": "fail",
+  "overall_verdict": "§10.1 設計監査は未通過。主因はデータ監査 (オッズ時刻)。v3.1 性能評価をリセットし、pre-race オッズで再 BT すること。",
+  "next_steps": [
+    "OOF baseline を odds_anomaly.snapshots.t6 ベースで再凍結する",
+    "v3.1 D6/D3 BT・selector matrix・parity を再実行する",
+    "オッズ置換後に §10.1 監査を再実施する",
+    "監査通過まで freeze / shadow run は行わない"
+  ],
+  "blockers": [
+    "オッズ取得時刻: 確定寄り odds 依存"
+  ]
+}

@@ -45,6 +45,10 @@ DEFAULT_OOF_WINDOWS: dict[str, Path] = {
     "2023_2024": Path("artifacts/baseline/oof_predictions_2023_2024.csv"),
     "2024_2025": Path("artifacts/baseline/oof_predictions_2024_2025.csv"),
 }
+DEFAULT_OOF_WINDOWS_T6: dict[str, Path] = {
+    "2023_2024": Path("artifacts/baseline_t6/oof_predictions_2023_2024.csv"),
+    "2024_2025": Path("artifacts/baseline_t6/oof_predictions_2024_2025.csv"),
+}
 DEFAULT_ARTIFACT_PATH = Path("artifacts/monitoring/preset_backtest_oof.json")
 
 # ダッシュボード JSON キー → ProRaceTactic

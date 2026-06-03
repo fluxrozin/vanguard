@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-06-02T14:16:43.535485+00:00",
-  "approach_version": "standard_v3_backtest_review_v3",
+  "generated_at": "2026-06-02T14:24:48.408701+00:00",
+  "approach_version": "standard_v3_backtest_review_v4",
   "guide_reference": "docs/guide/ai_keiba_backtest_guide.md",
   "longterm": {
-    "generated_at": "2026-06-02T14:16:38.669367+00:00",
+    "generated_at": "2026-06-02T14:24:43.278980+00:00",
     "approach": "standard_v3_longterm",
     "approach_version": "standard_v3_longterm_v1",
-    "note": "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v3",
+    "note": "現行標準 (実験パイプライン) と候補 v3 の OOF 全期間決済 BT。指南書レビュー: standard_v3_backtest_review_v4",
     "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
     "predictions": {
       "2023_2024": "artifacts/baseline/oof_predictions_2023_2024.csv",
@@ -2769,6 +2769,18 @@
           "gap_pct": 2.8606084964374694
         }
       ]
+    },
+    "oof_ranking": {
+      "available": true,
+      "n_rows": 57186,
+      "n_races_scored": 4198,
+      "pr_auc_win": 0.2587231766251531,
+      "top1_win_rate": 0.3027632205812292,
+      "top2_in_win_rate": 0.4878513577894235,
+      "top3_in_win_rate": 0.6195807527393997,
+      "ndcg_at_3_mean": 0.48510995257085915,
+      "ndcg_at_5_mean": 0.5567783641978652,
+      "note": "OOF 単勝モデル。購入戦略差は反映しない。"
     }
   },
   "skip_metrics": {
@@ -2781,15 +2793,33 @@
       "n_executable_skipped_bets": 15611,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 15611,
-        "total_bet": 73681500,
-        "total_return": 62278180,
-        "total_profit": -11403320,
-        "recovery_rate_pct": 84.52349640004616,
-        "roi": 0.8452349640004615
+        "n_bets": 18929,
+        "total_bet": 81407300,
+        "total_return": 68395390,
+        "total_profit": -13011910,
+        "recovery_rate_pct": 84.0162860087486,
+        "roi": 0.840162860087486
       },
-      "virtual_recovery_rate_pct": 84.52349640004616,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合"
+      "virtual_recovery_rate_pct": 84.0162860087486,
+      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "by_skip_reason": [
+        {
+          "skip_reason": "選抜未採用",
+          "n_bets": 15611,
+          "recovery_rate_pct": 84.52349640004616,
+          "roi": 0.8452349640004615,
+          "total_profit": -11403320,
+          "hit_rate": 0.11517519697649094
+        },
+        {
+          "skip_reason": "期待値不足",
+          "n_bets": 3318,
+          "recovery_rate_pct": 79.17898470061353,
+          "roi": 0.7917898470061353,
+          "total_profit": -1608590,
+          "hit_rate": 0.11573236889692586
+        }
+      ]
     },
     "candidate_standard_v3": {
       "oof_race_count": 4198,
@@ -2800,15 +2830,33 @@
       "n_executable_skipped_bets": 16604,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 16604,
-        "total_bet": 4981200,
-        "total_return": 4296210,
-        "total_profit": -684990,
-        "recovery_rate_pct": 86.24849433871357,
-        "roi": 0.8624849433871357
+        "n_bets": 20327,
+        "total_bet": 6061800,
+        "total_return": 5082700,
+        "total_profit": -979100,
+        "recovery_rate_pct": 83.84803193770827,
+        "roi": 0.8384803193770827
       },
-      "virtual_recovery_rate_pct": 86.24849433871357,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合"
+      "virtual_recovery_rate_pct": 83.84803193770827,
+      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "by_skip_reason": [
+        {
+          "skip_reason": "選抜未採用",
+          "n_bets": 16604,
+          "recovery_rate_pct": 86.24849433871357,
+          "roi": 0.8624849433871357,
+          "total_profit": -684990,
+          "hit_rate": 0.1033485907010359
+        },
+        {
+          "skip_reason": "期待値不足",
+          "n_bets": 3723,
+          "recovery_rate_pct": 72.7827133074218,
+          "roi": 0.727827133074218,
+          "total_profit": -294110,
+          "hit_rate": 0.10529143164114961
+        }
+      ]
     }
   },
   "payout_concentration": {
@@ -2883,17 +2931,17 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 283,
-          "recovery_rate_pct": 68.59137826350941,
-          "hit_rate": 0.19434628975265017,
-          "total_profit": -362110
+          "n_bets": 3543,
+          "recovery_rate_pct": 77.99900256160316,
+          "hit_rate": 0.12362404741744284,
+          "total_profit": -1941060
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 4099,
-          "recovery_rate_pct": 83.42006039337305,
-          "hit_rate": 0.1388143449621859,
-          "total_profit": -3047310
+          "n_bets": 4157,
+          "recovery_rate_pct": 83.30973768144243,
+          "hit_rate": 0.1371181140245369,
+          "total_profit": -3076950
         },
         {
           "band": "1.25以上",
@@ -2968,17 +3016,17 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 512,
-          "recovery_rate_pct": 78.4375,
-          "hit_rate": 0.12890625,
-          "total_profit": -33120
+          "n_bets": 4176,
+          "recovery_rate_pct": 74.31401561857788,
+          "hit_rate": 0.10943486590038314,
+          "total_profit": -312470
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 4712,
-          "recovery_rate_pct": 88.43590831918506,
-          "hit_rate": 0.12393887945670629,
-          "total_profit": -163470
+          "n_bets": 4771,
+          "recovery_rate_pct": 87.54768392370572,
+          "hit_rate": 0.1226158038147139,
+          "total_profit": -178230
         },
         {
           "band": "1.25以上",
@@ -2988,6 +3036,2484 @@
           "total_profit": -488400
         }
       ]
+    }
+  },
+  "preset_extended": {
+    "standard": {
+      "risk_advanced": {
+        "available": true,
+        "n_races": 975,
+        "sortino_ratio": -0.11781557185208308,
+        "calmar_ratio": -1.4741599839178254,
+        "var_95_pct": -100.0,
+        "cvar_95_pct": -100.0,
+        "mean_race_return": -0.11781557185208308
+      },
+      "rolling_roi": {
+        "available": true,
+        "bet_rolling_roi_20": 0.0,
+        "race_rolling_roi_20": -1.0,
+        "bet_rolling_dd_20": 0.0,
+        "bet_rolling_roi_50": 0.418,
+        "race_rolling_roi_50": -0.5820000000000001,
+        "bet_rolling_dd_50": 0.0,
+        "bet_rolling_roi_100": 0.7879999999999999,
+        "race_rolling_roi_100": -0.212,
+        "bet_rolling_dd_100": 0.0,
+        "race_rolling_series": [
+          {
+            "end_index": 855,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 856,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 857,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 858,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 859,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 860,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 861,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 862,
+            "window": 50,
+            "rolling_roi": -0.005999999999999943
+          },
+          {
+            "end_index": 863,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 864,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 865,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 866,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 867,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 868,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 869,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 870,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 871,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 872,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 873,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 874,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 875,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 876,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 877,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 878,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 879,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 880,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 881,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 882,
+            "window": 50,
+            "rolling_roi": -0.25199999999999995
+          },
+          {
+            "end_index": 883,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 884,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 885,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 886,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 887,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 888,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 889,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 890,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 891,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 892,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 893,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 894,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 895,
+            "window": 50,
+            "rolling_roi": -0.638
+          },
+          {
+            "end_index": 896,
+            "window": 50,
+            "rolling_roi": -1.0
+          },
+          {
+            "end_index": 897,
+            "window": 50,
+            "rolling_roi": -1.0
+          },
+          {
+            "end_index": 898,
+            "window": 50,
+            "rolling_roi": -1.0
+          },
+          {
+            "end_index": 899,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 900,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 901,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 902,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 903,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 904,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 905,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 906,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 907,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 908,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 909,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 910,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 911,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 912,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 913,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 914,
+            "window": 50,
+            "rolling_roi": -0.18599999999999994
+          },
+          {
+            "end_index": 915,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 916,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 917,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 918,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 919,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 920,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 921,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 922,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 923,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 924,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 925,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 926,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 927,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 928,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 929,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 930,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 931,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 932,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 933,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 934,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 935,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 936,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 937,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 938,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 939,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 940,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 941,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 942,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 943,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 944,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 945,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 946,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 947,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 948,
+            "window": 50,
+            "rolling_roi": 0.15800000000000003
+          },
+          {
+            "end_index": 949,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 950,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 951,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 952,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 953,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 954,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 955,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 956,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 957,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 958,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 959,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 960,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 961,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 962,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 963,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 964,
+            "window": 50,
+            "rolling_roi": -0.23800000000000004
+          },
+          {
+            "end_index": 965,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 966,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 967,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 968,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 969,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 970,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 971,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 972,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 973,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          },
+          {
+            "end_index": 974,
+            "window": 50,
+            "rolling_roi": -0.5820000000000001
+          }
+        ]
+      },
+      "equity_curve": {
+        "available": true,
+        "initial_capital_jpy": 100000,
+        "final_equity_jpy": -98110,
+        "points": [
+          {
+            "date": "2023-07-15",
+            "equity_jpy": 107200,
+            "daily_profit_jpy": 7200
+          },
+          {
+            "date": "2023-07-16",
+            "equity_jpy": 94580,
+            "daily_profit_jpy": -12620
+          },
+          {
+            "date": "2023-07-22",
+            "equity_jpy": 101960,
+            "daily_profit_jpy": 7380
+          },
+          {
+            "date": "2023-07-23",
+            "equity_jpy": 146340,
+            "daily_profit_jpy": 44380
+          },
+          {
+            "date": "2023-07-29",
+            "equity_jpy": 170280,
+            "daily_profit_jpy": 23940
+          },
+          {
+            "date": "2023-07-30",
+            "equity_jpy": 164880,
+            "daily_profit_jpy": -5400
+          },
+          {
+            "date": "2023-08-05",
+            "equity_jpy": 161280,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2023-08-06",
+            "equity_jpy": 187560,
+            "daily_profit_jpy": 26280
+          },
+          {
+            "date": "2023-08-12",
+            "equity_jpy": 205590,
+            "daily_profit_jpy": 18030
+          },
+          {
+            "date": "2023-08-13",
+            "equity_jpy": 223050,
+            "daily_profit_jpy": 17460
+          },
+          {
+            "date": "2023-08-19",
+            "equity_jpy": 206850,
+            "daily_profit_jpy": -16200
+          },
+          {
+            "date": "2023-08-20",
+            "equity_jpy": 217750,
+            "daily_profit_jpy": 10900
+          },
+          {
+            "date": "2023-08-26",
+            "equity_jpy": 281650,
+            "daily_profit_jpy": 63900
+          },
+          {
+            "date": "2023-08-27",
+            "equity_jpy": 286870,
+            "daily_profit_jpy": 5220
+          },
+          {
+            "date": "2023-09-02",
+            "equity_jpy": 265870,
+            "daily_profit_jpy": -21000
+          },
+          {
+            "date": "2023-09-03",
+            "equity_jpy": 249670,
+            "daily_profit_jpy": -16200
+          },
+          {
+            "date": "2023-09-09",
+            "equity_jpy": 271190,
+            "daily_profit_jpy": 21520
+          },
+          {
+            "date": "2023-09-10",
+            "equity_jpy": 250190,
+            "daily_profit_jpy": -21000
+          },
+          {
+            "date": "2023-09-16",
+            "equity_jpy": 235790,
+            "daily_profit_jpy": -14400
+          },
+          {
+            "date": "2023-09-17",
+            "equity_jpy": 212890,
+            "daily_profit_jpy": -22900
+          },
+          {
+            "date": "2023-09-18",
+            "equity_jpy": 205690,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2023-09-23",
+            "equity_jpy": 193090,
+            "daily_profit_jpy": -12600
+          },
+          {
+            "date": "2023-09-24",
+            "equity_jpy": 184090,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2023-09-30",
+            "equity_jpy": 171590,
+            "daily_profit_jpy": -12500
+          },
+          {
+            "date": "2023-10-01",
+            "equity_jpy": 158090,
+            "daily_profit_jpy": -13500
+          },
+          {
+            "date": "2023-10-07",
+            "equity_jpy": 150590,
+            "daily_profit_jpy": -7500
+          },
+          {
+            "date": "2023-10-08",
+            "equity_jpy": 146990,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2023-10-09",
+            "equity_jpy": 132190,
+            "daily_profit_jpy": -14800
+          },
+          {
+            "date": "2023-10-14",
+            "equity_jpy": 141610,
+            "daily_profit_jpy": 9420
+          },
+          {
+            "date": "2023-10-15",
+            "equity_jpy": 165990,
+            "daily_profit_jpy": 24380
+          },
+          {
+            "date": "2023-10-21",
+            "equity_jpy": 146190,
+            "daily_profit_jpy": -19800
+          },
+          {
+            "date": "2023-10-22",
+            "equity_jpy": 129290,
+            "daily_profit_jpy": -16900
+          },
+          {
+            "date": "2023-10-28",
+            "equity_jpy": 160000,
+            "daily_profit_jpy": 30710
+          },
+          {
+            "date": "2023-10-29",
+            "equity_jpy": 143800,
+            "daily_profit_jpy": -16200
+          },
+          {
+            "date": "2023-11-04",
+            "equity_jpy": 119600,
+            "daily_profit_jpy": -24200
+          },
+          {
+            "date": "2023-11-05",
+            "equity_jpy": 100300,
+            "daily_profit_jpy": -19300
+          },
+          {
+            "date": "2023-11-11",
+            "equity_jpy": 74200,
+            "daily_profit_jpy": -26100
+          },
+          {
+            "date": "2023-11-12",
+            "equity_jpy": 92200,
+            "daily_profit_jpy": 18000
+          },
+          {
+            "date": "2023-11-18",
+            "equity_jpy": 117040,
+            "daily_profit_jpy": 24840
+          },
+          {
+            "date": "2023-11-19",
+            "equity_jpy": 100840,
+            "daily_profit_jpy": -16200
+          },
+          {
+            "date": "2023-11-25",
+            "equity_jpy": 91840,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2023-11-26",
+            "equity_jpy": 135220,
+            "daily_profit_jpy": 43380
+          },
+          {
+            "date": "2023-12-02",
+            "equity_jpy": 144900,
+            "daily_profit_jpy": 9680
+          },
+          {
+            "date": "2023-12-03",
+            "equity_jpy": 190980,
+            "daily_profit_jpy": 46080
+          },
+          {
+            "date": "2023-12-09",
+            "equity_jpy": 176580,
+            "daily_profit_jpy": -14400
+          },
+          {
+            "date": "2023-12-10",
+            "equity_jpy": 206100,
+            "daily_profit_jpy": 29520
+          },
+          {
+            "date": "2023-12-16",
+            "equity_jpy": 229860,
+            "daily_profit_jpy": 23760
+          },
+          {
+            "date": "2023-12-17",
+            "equity_jpy": 214360,
+            "daily_profit_jpy": -15500
+          },
+          {
+            "date": "2023-12-23",
+            "equity_jpy": 206760,
+            "daily_profit_jpy": -7600
+          },
+          {
+            "date": "2023-12-24",
+            "equity_jpy": 201360,
+            "daily_profit_jpy": -5400
+          },
+          {
+            "date": "2023-12-28",
+            "equity_jpy": 226740,
+            "daily_profit_jpy": 25380
+          },
+          {
+            "date": "2024-01-06",
+            "equity_jpy": 217740,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-01-07",
+            "equity_jpy": 212340,
+            "daily_profit_jpy": -5400
+          },
+          {
+            "date": "2024-01-08",
+            "equity_jpy": 208740,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2024-01-13",
+            "equity_jpy": 238310,
+            "daily_profit_jpy": 29570
+          },
+          {
+            "date": "2024-01-14",
+            "equity_jpy": 253970,
+            "daily_profit_jpy": 15660
+          },
+          {
+            "date": "2024-01-20",
+            "equity_jpy": 227070,
+            "daily_profit_jpy": -26900
+          },
+          {
+            "date": "2024-01-21",
+            "equity_jpy": 264230,
+            "daily_profit_jpy": 37160
+          },
+          {
+            "date": "2024-01-27",
+            "equity_jpy": 251730,
+            "daily_profit_jpy": -12500
+          },
+          {
+            "date": "2024-01-28",
+            "equity_jpy": 229130,
+            "daily_profit_jpy": -22600
+          },
+          {
+            "date": "2024-02-03",
+            "equity_jpy": 211730,
+            "daily_profit_jpy": -17400
+          },
+          {
+            "date": "2024-02-04",
+            "equity_jpy": 218750,
+            "daily_profit_jpy": 7020
+          },
+          {
+            "date": "2024-02-10",
+            "equity_jpy": 198950,
+            "daily_profit_jpy": -19800
+          },
+          {
+            "date": "2024-02-11",
+            "equity_jpy": 182850,
+            "daily_profit_jpy": -16100
+          },
+          {
+            "date": "2024-02-17",
+            "equity_jpy": 178170,
+            "daily_profit_jpy": -4680
+          },
+          {
+            "date": "2024-02-18",
+            "equity_jpy": 167370,
+            "daily_profit_jpy": -10800
+          },
+          {
+            "date": "2024-02-24",
+            "equity_jpy": 156030,
+            "daily_profit_jpy": -11340
+          },
+          {
+            "date": "2024-02-25",
+            "equity_jpy": 168990,
+            "daily_profit_jpy": 12960
+          },
+          {
+            "date": "2024-07-20",
+            "equity_jpy": 153590,
+            "daily_profit_jpy": -15400
+          },
+          {
+            "date": "2024-07-21",
+            "equity_jpy": 180190,
+            "daily_profit_jpy": 26600
+          },
+          {
+            "date": "2024-07-27",
+            "equity_jpy": 171190,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-07-28",
+            "equity_jpy": 155090,
+            "daily_profit_jpy": -16100
+          },
+          {
+            "date": "2024-08-03",
+            "equity_jpy": 155550,
+            "daily_profit_jpy": 460
+          },
+          {
+            "date": "2024-08-04",
+            "equity_jpy": 145650,
+            "daily_profit_jpy": -9900
+          },
+          {
+            "date": "2024-08-10",
+            "equity_jpy": 129050,
+            "daily_profit_jpy": -16600
+          },
+          {
+            "date": "2024-08-11",
+            "equity_jpy": 112550,
+            "daily_profit_jpy": -16500
+          },
+          {
+            "date": "2024-08-17",
+            "equity_jpy": 89850,
+            "daily_profit_jpy": -22700
+          },
+          {
+            "date": "2024-08-18",
+            "equity_jpy": 93990,
+            "daily_profit_jpy": 4140
+          },
+          {
+            "date": "2024-08-24",
+            "equity_jpy": 96430,
+            "daily_profit_jpy": 2440
+          },
+          {
+            "date": "2024-08-25",
+            "equity_jpy": 116950,
+            "daily_profit_jpy": 20520
+          },
+          {
+            "date": "2024-08-31",
+            "equity_jpy": 104350,
+            "daily_profit_jpy": -12600
+          },
+          {
+            "date": "2024-09-01",
+            "equity_jpy": 85450,
+            "daily_profit_jpy": -18900
+          },
+          {
+            "date": "2024-09-07",
+            "equity_jpy": 74250,
+            "daily_profit_jpy": -11200
+          },
+          {
+            "date": "2024-09-08",
+            "equity_jpy": 60850,
+            "daily_profit_jpy": -13400
+          },
+          {
+            "date": "2024-09-14",
+            "equity_jpy": 84790,
+            "daily_profit_jpy": 23940
+          },
+          {
+            "date": "2024-09-15",
+            "equity_jpy": 77590,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2024-09-16",
+            "equity_jpy": 104770,
+            "daily_profit_jpy": 27180
+          },
+          {
+            "date": "2024-09-21",
+            "equity_jpy": 106390,
+            "daily_profit_jpy": 1620
+          },
+          {
+            "date": "2024-09-22",
+            "equity_jpy": 111530,
+            "daily_profit_jpy": 5140
+          },
+          {
+            "date": "2024-09-28",
+            "equity_jpy": 106130,
+            "daily_profit_jpy": -5400
+          },
+          {
+            "date": "2024-09-29",
+            "equity_jpy": 98930,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2024-10-05",
+            "equity_jpy": 80130,
+            "daily_profit_jpy": -18800
+          },
+          {
+            "date": "2024-10-06",
+            "equity_jpy": 56530,
+            "daily_profit_jpy": -23600
+          },
+          {
+            "date": "2024-10-12",
+            "equity_jpy": 64270,
+            "daily_profit_jpy": 7740
+          },
+          {
+            "date": "2024-10-13",
+            "equity_jpy": 52470,
+            "daily_profit_jpy": -11800
+          },
+          {
+            "date": "2024-10-14",
+            "equity_jpy": 43470,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-10-19",
+            "equity_jpy": 21970,
+            "daily_profit_jpy": -21500
+          },
+          {
+            "date": "2024-10-20",
+            "equity_jpy": 9370,
+            "daily_profit_jpy": -12600
+          },
+          {
+            "date": "2024-10-26",
+            "equity_jpy": 12790,
+            "daily_profit_jpy": 3420
+          },
+          {
+            "date": "2024-10-27",
+            "equity_jpy": 3790,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-11-02",
+            "equity_jpy": -12710,
+            "daily_profit_jpy": -16500
+          },
+          {
+            "date": "2024-11-03",
+            "equity_jpy": -26410,
+            "daily_profit_jpy": -13700
+          },
+          {
+            "date": "2024-11-09",
+            "equity_jpy": -18670,
+            "daily_profit_jpy": 7740
+          },
+          {
+            "date": "2024-11-10",
+            "equity_jpy": -33070,
+            "daily_profit_jpy": -14400
+          },
+          {
+            "date": "2024-11-16",
+            "equity_jpy": -14430,
+            "daily_profit_jpy": 18640
+          },
+          {
+            "date": "2024-11-17",
+            "equity_jpy": -32430,
+            "daily_profit_jpy": -18000
+          },
+          {
+            "date": "2024-11-23",
+            "equity_jpy": -7050,
+            "daily_profit_jpy": 25380
+          },
+          {
+            "date": "2024-11-24",
+            "equity_jpy": -8850,
+            "daily_profit_jpy": -1800
+          },
+          {
+            "date": "2024-11-30",
+            "equity_jpy": -18550,
+            "daily_profit_jpy": -9700
+          },
+          {
+            "date": "2024-12-01",
+            "equity_jpy": -34750,
+            "daily_profit_jpy": -16200
+          },
+          {
+            "date": "2024-12-07",
+            "equity_jpy": -43750,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-12-08",
+            "equity_jpy": -52050,
+            "daily_profit_jpy": -8300
+          },
+          {
+            "date": "2024-12-14",
+            "equity_jpy": -64650,
+            "daily_profit_jpy": -12600
+          },
+          {
+            "date": "2024-12-15",
+            "equity_jpy": -73050,
+            "daily_profit_jpy": -8400
+          },
+          {
+            "date": "2024-12-21",
+            "equity_jpy": -82050,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2024-12-22",
+            "equity_jpy": -85650,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2024-12-28",
+            "equity_jpy": -87450,
+            "daily_profit_jpy": -1800
+          },
+          {
+            "date": "2025-01-05",
+            "equity_jpy": -93250,
+            "daily_profit_jpy": -5800
+          },
+          {
+            "date": "2025-01-06",
+            "equity_jpy": -98650,
+            "daily_profit_jpy": -5400
+          },
+          {
+            "date": "2025-01-11",
+            "equity_jpy": -32590,
+            "daily_profit_jpy": 66060
+          },
+          {
+            "date": "2025-01-12",
+            "equity_jpy": -36190,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2025-01-13",
+            "equity_jpy": -43390,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2025-01-18",
+            "equity_jpy": -46990,
+            "daily_profit_jpy": -3600
+          },
+          {
+            "date": "2025-01-19",
+            "equity_jpy": -48790,
+            "daily_profit_jpy": -1800
+          },
+          {
+            "date": "2025-01-25",
+            "equity_jpy": -57790,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2025-01-26",
+            "equity_jpy": -41230,
+            "daily_profit_jpy": 16560
+          },
+          {
+            "date": "2025-02-01",
+            "equity_jpy": -59030,
+            "daily_profit_jpy": -17800
+          },
+          {
+            "date": "2025-02-02",
+            "equity_jpy": -68030,
+            "daily_profit_jpy": -9000
+          },
+          {
+            "date": "2025-02-08",
+            "equity_jpy": -75230,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2025-02-09",
+            "equity_jpy": -86030,
+            "daily_profit_jpy": -10800
+          },
+          {
+            "date": "2025-02-10",
+            "equity_jpy": -55610,
+            "daily_profit_jpy": 30420
+          },
+          {
+            "date": "2025-02-15",
+            "equity_jpy": -65710,
+            "daily_profit_jpy": -10100
+          },
+          {
+            "date": "2025-02-16",
+            "equity_jpy": -76510,
+            "daily_profit_jpy": -10800
+          },
+          {
+            "date": "2025-02-22",
+            "equity_jpy": -87310,
+            "daily_profit_jpy": -10800
+          },
+          {
+            "date": "2025-02-23",
+            "equity_jpy": -98110,
+            "daily_profit_jpy": -10800
+          }
+        ],
+        "svg_file": "standard_v3_longterm_backtest_review_20260602_standard_equity.svg"
+      }
+    },
+    "candidate_standard_v3": {
+      "risk_advanced": {
+        "available": true,
+        "n_races": 250,
+        "sortino_ratio": 0.02582491806149635,
+        "calmar_ratio": 0.3151594827586207,
+        "var_95_pct": -100.0,
+        "cvar_95_pct": -100.0,
+        "mean_race_return": 0.023460952380952336
+      },
+      "rolling_roi": {
+        "available": true,
+        "bet_rolling_roi_20": 1.0150000000000001,
+        "race_rolling_roi_20": -0.683,
+        "bet_rolling_dd_20": 0.0,
+        "bet_rolling_roi_50": 0.6,
+        "race_rolling_roi_50": -0.11387380952380954,
+        "bet_rolling_dd_50": 0.0,
+        "bet_rolling_roi_100": 0.355,
+        "race_rolling_roi_100": 0.30125476190476186,
+        "bet_rolling_dd_100": 0.0,
+        "race_rolling_series": [
+          {
+            "end_index": 130,
+            "window": 50,
+            "rolling_roi": -0.07881428571428571
+          },
+          {
+            "end_index": 131,
+            "window": 50,
+            "rolling_roi": -0.06681428571428573
+          },
+          {
+            "end_index": 132,
+            "window": 50,
+            "rolling_roi": -0.11906428571428572
+          },
+          {
+            "end_index": 133,
+            "window": 50,
+            "rolling_roi": -0.12581428571428574
+          },
+          {
+            "end_index": 134,
+            "window": 50,
+            "rolling_roi": -0.19181428571428571
+          },
+          {
+            "end_index": 135,
+            "window": 50,
+            "rolling_roi": -0.18664761904761906
+          },
+          {
+            "end_index": 136,
+            "window": 50,
+            "rolling_roi": -0.16131428571428572
+          },
+          {
+            "end_index": 137,
+            "window": 50,
+            "rolling_roi": -0.1765142857142857
+          },
+          {
+            "end_index": 138,
+            "window": 50,
+            "rolling_roi": -0.1765142857142857
+          },
+          {
+            "end_index": 139,
+            "window": 50,
+            "rolling_roi": -0.1593142857142857
+          },
+          {
+            "end_index": 140,
+            "window": 50,
+            "rolling_roi": -0.1593142857142857
+          },
+          {
+            "end_index": 141,
+            "window": 50,
+            "rolling_roi": -0.15285714285714286
+          },
+          {
+            "end_index": 142,
+            "window": 50,
+            "rolling_roi": -0.15285714285714286
+          },
+          {
+            "end_index": 143,
+            "window": 50,
+            "rolling_roi": -0.16085714285714287
+          },
+          {
+            "end_index": 144,
+            "window": 50,
+            "rolling_roi": -0.20714285714285716
+          },
+          {
+            "end_index": 145,
+            "window": 50,
+            "rolling_roi": -0.20714285714285716
+          },
+          {
+            "end_index": 146,
+            "window": 50,
+            "rolling_roi": -0.20364285714285713
+          },
+          {
+            "end_index": 147,
+            "window": 50,
+            "rolling_roi": -0.18164285714285713
+          },
+          {
+            "end_index": 148,
+            "window": 50,
+            "rolling_roi": -0.18164285714285713
+          },
+          {
+            "end_index": 149,
+            "window": 50,
+            "rolling_roi": -0.28164285714285714
+          },
+          {
+            "end_index": 150,
+            "window": 50,
+            "rolling_roi": -0.28164285714285714
+          },
+          {
+            "end_index": 151,
+            "window": 50,
+            "rolling_roi": -0.28164285714285714
+          },
+          {
+            "end_index": 152,
+            "window": 50,
+            "rolling_roi": -0.24164285714285716
+          },
+          {
+            "end_index": 153,
+            "window": 50,
+            "rolling_roi": -0.23850000000000002
+          },
+          {
+            "end_index": 154,
+            "window": 50,
+            "rolling_roi": -0.2325
+          },
+          {
+            "end_index": 155,
+            "window": 50,
+            "rolling_roi": -0.013833333333333331
+          },
+          {
+            "end_index": 156,
+            "window": 50,
+            "rolling_roi": -0.013833333333333331
+          },
+          {
+            "end_index": 157,
+            "window": 50,
+            "rolling_roi": 0.09416666666666668
+          },
+          {
+            "end_index": 158,
+            "window": 50,
+            "rolling_roi": 0.0913
+          },
+          {
+            "end_index": 159,
+            "window": 50,
+            "rolling_roi": 0.15096666666666667
+          },
+          {
+            "end_index": 160,
+            "window": 50,
+            "rolling_roi": 0.15096666666666667
+          },
+          {
+            "end_index": 161,
+            "window": 50,
+            "rolling_roi": 0.1413
+          },
+          {
+            "end_index": 162,
+            "window": 50,
+            "rolling_roi": 0.1378
+          },
+          {
+            "end_index": 163,
+            "window": 50,
+            "rolling_roi": 0.1303
+          },
+          {
+            "end_index": 164,
+            "window": 50,
+            "rolling_roi": 0.3349666666666667
+          },
+          {
+            "end_index": 165,
+            "window": 50,
+            "rolling_roi": 0.2579666666666667
+          },
+          {
+            "end_index": 166,
+            "window": 50,
+            "rolling_roi": 0.2579666666666667
+          },
+          {
+            "end_index": 167,
+            "window": 50,
+            "rolling_roi": 0.05846666666666667
+          },
+          {
+            "end_index": 168,
+            "window": 50,
+            "rolling_roi": 0.057300000000000004
+          },
+          {
+            "end_index": 169,
+            "window": 50,
+            "rolling_roi": 0.03180000000000001
+          },
+          {
+            "end_index": 170,
+            "window": 50,
+            "rolling_roi": -0.02103333333333333
+          },
+          {
+            "end_index": 171,
+            "window": 50,
+            "rolling_roi": -0.03983333333333333
+          },
+          {
+            "end_index": 172,
+            "window": 50,
+            "rolling_roi": -0.015583333333333331
+          },
+          {
+            "end_index": 173,
+            "window": 50,
+            "rolling_roi": -0.0065833333333333325
+          },
+          {
+            "end_index": 174,
+            "window": 50,
+            "rolling_roi": -0.0007833333333333331
+          },
+          {
+            "end_index": 175,
+            "window": 50,
+            "rolling_roi": 0.012216666666666667
+          },
+          {
+            "end_index": 176,
+            "window": 50,
+            "rolling_roi": -0.0025833333333333324
+          },
+          {
+            "end_index": 177,
+            "window": 50,
+            "rolling_roi": 0.057702380952380956
+          },
+          {
+            "end_index": 178,
+            "window": 50,
+            "rolling_roi": 0.057702380952380956
+          },
+          {
+            "end_index": 179,
+            "window": 50,
+            "rolling_roi": 0.057702380952380956
+          },
+          {
+            "end_index": 180,
+            "window": 50,
+            "rolling_roi": 0.057702380952380956
+          },
+          {
+            "end_index": 181,
+            "window": 50,
+            "rolling_roi": 0.023702380952380954
+          },
+          {
+            "end_index": 182,
+            "window": 50,
+            "rolling_roi": 0.023702380952380954
+          },
+          {
+            "end_index": 183,
+            "window": 50,
+            "rolling_roi": 0.06070238095238095
+          },
+          {
+            "end_index": 184,
+            "window": 50,
+            "rolling_roi": 0.20870238095238097
+          },
+          {
+            "end_index": 185,
+            "window": 50,
+            "rolling_roi": 0.17820238095238097
+          },
+          {
+            "end_index": 186,
+            "window": 50,
+            "rolling_roi": 0.18436904761904763
+          },
+          {
+            "end_index": 187,
+            "window": 50,
+            "rolling_roi": 0.2583690476190476
+          },
+          {
+            "end_index": 188,
+            "window": 50,
+            "rolling_roi": 0.2768690476190476
+          },
+          {
+            "end_index": 189,
+            "window": 50,
+            "rolling_roi": 0.25966904761904763
+          },
+          {
+            "end_index": 190,
+            "window": 50,
+            "rolling_roi": 0.2713357142857143
+          },
+          {
+            "end_index": 191,
+            "window": 50,
+            "rolling_roi": 0.25847857142857145
+          },
+          {
+            "end_index": 192,
+            "window": 50,
+            "rolling_roi": 0.25847857142857145
+          },
+          {
+            "end_index": 193,
+            "window": 50,
+            "rolling_roi": 0.25247857142857144
+          },
+          {
+            "end_index": 194,
+            "window": 50,
+            "rolling_roi": 0.25247857142857144
+          },
+          {
+            "end_index": 195,
+            "window": 50,
+            "rolling_roi": 0.64905
+          },
+          {
+            "end_index": 196,
+            "window": 50,
+            "rolling_roi": 0.6712166666666667
+          },
+          {
+            "end_index": 197,
+            "window": 50,
+            "rolling_roi": 0.6918833333333333
+          },
+          {
+            "end_index": 198,
+            "window": 50,
+            "rolling_roi": 0.7068833333333333
+          },
+          {
+            "end_index": 199,
+            "window": 50,
+            "rolling_roi": 0.7163833333333334
+          },
+          {
+            "end_index": 200,
+            "window": 50,
+            "rolling_roi": 0.7163833333333334
+          },
+          {
+            "end_index": 201,
+            "window": 50,
+            "rolling_roi": 0.7163833333333334
+          },
+          {
+            "end_index": 202,
+            "window": 50,
+            "rolling_roi": 0.7280976190476189
+          },
+          {
+            "end_index": 203,
+            "window": 50,
+            "rolling_roi": 0.8229547619047619
+          },
+          {
+            "end_index": 204,
+            "window": 50,
+            "rolling_roi": 0.8444547619047619
+          },
+          {
+            "end_index": 205,
+            "window": 50,
+            "rolling_roi": 0.6487880952380952
+          },
+          {
+            "end_index": 206,
+            "window": 50,
+            "rolling_roi": 0.6487880952380952
+          },
+          {
+            "end_index": 207,
+            "window": 50,
+            "rolling_roi": 0.5407880952380952
+          },
+          {
+            "end_index": 208,
+            "window": 50,
+            "rolling_roi": 0.5044547619047619
+          },
+          {
+            "end_index": 209,
+            "window": 50,
+            "rolling_roi": 0.44478809523809526
+          },
+          {
+            "end_index": 210,
+            "window": 50,
+            "rolling_roi": 0.44478809523809526
+          },
+          {
+            "end_index": 211,
+            "window": 50,
+            "rolling_roi": 0.7155880952380952
+          },
+          {
+            "end_index": 212,
+            "window": 50,
+            "rolling_roi": 0.710754761904762
+          },
+          {
+            "end_index": 213,
+            "window": 50,
+            "rolling_roi": 0.7184214285714287
+          },
+          {
+            "end_index": 214,
+            "window": 50,
+            "rolling_roi": 0.5104214285714286
+          },
+          {
+            "end_index": 215,
+            "window": 50,
+            "rolling_roi": 0.5769214285714286
+          },
+          {
+            "end_index": 216,
+            "window": 50,
+            "rolling_roi": 0.5997214285714285
+          },
+          {
+            "end_index": 217,
+            "window": 50,
+            "rolling_roi": 0.5997214285714285
+          },
+          {
+            "end_index": 218,
+            "window": 50,
+            "rolling_roi": 0.5912214285714286
+          },
+          {
+            "end_index": 219,
+            "window": 50,
+            "rolling_roi": 0.6306499999999999
+          },
+          {
+            "end_index": 220,
+            "window": 50,
+            "rolling_roi": 0.6437333333333334
+          },
+          {
+            "end_index": 221,
+            "window": 50,
+            "rolling_roi": 0.6437333333333334
+          },
+          {
+            "end_index": 222,
+            "window": 50,
+            "rolling_roi": 0.6139833333333333
+          },
+          {
+            "end_index": 223,
+            "window": 50,
+            "rolling_roi": 0.6049833333333333
+          },
+          {
+            "end_index": 224,
+            "window": 50,
+            "rolling_roi": 0.6141833333333333
+          },
+          {
+            "end_index": 225,
+            "window": 50,
+            "rolling_roi": 0.6206833333333334
+          },
+          {
+            "end_index": 226,
+            "window": 50,
+            "rolling_roi": 0.6206833333333334
+          },
+          {
+            "end_index": 227,
+            "window": 50,
+            "rolling_roi": 0.567897619047619
+          },
+          {
+            "end_index": 228,
+            "window": 50,
+            "rolling_roi": 0.576397619047619
+          },
+          {
+            "end_index": 229,
+            "window": 50,
+            "rolling_roi": 0.576397619047619
+          },
+          {
+            "end_index": 230,
+            "window": 50,
+            "rolling_roi": 0.576397619047619
+          },
+          {
+            "end_index": 231,
+            "window": 50,
+            "rolling_roi": 0.576397619047619
+          },
+          {
+            "end_index": 232,
+            "window": 50,
+            "rolling_roi": 0.582897619047619
+          },
+          {
+            "end_index": 233,
+            "window": 50,
+            "rolling_roi": 0.545897619047619
+          },
+          {
+            "end_index": 234,
+            "window": 50,
+            "rolling_roi": 0.39089761904761905
+          },
+          {
+            "end_index": 235,
+            "window": 50,
+            "rolling_roi": 0.39089761904761905
+          },
+          {
+            "end_index": 236,
+            "window": 50,
+            "rolling_roi": 0.376197619047619
+          },
+          {
+            "end_index": 237,
+            "window": 50,
+            "rolling_roi": 0.30219761904761905
+          },
+          {
+            "end_index": 238,
+            "window": 50,
+            "rolling_roi": 0.28369761904761903
+          },
+          {
+            "end_index": 239,
+            "window": 50,
+            "rolling_roi": 0.28369761904761903
+          },
+          {
+            "end_index": 240,
+            "window": 50,
+            "rolling_roi": 0.2720309523809524
+          },
+          {
+            "end_index": 241,
+            "window": 50,
+            "rolling_roi": 0.2720309523809524
+          },
+          {
+            "end_index": 242,
+            "window": 50,
+            "rolling_roi": 0.28603095238095233
+          },
+          {
+            "end_index": 243,
+            "window": 50,
+            "rolling_roi": 0.30903095238095235
+          },
+          {
+            "end_index": 244,
+            "window": 50,
+            "rolling_roi": 0.30903095238095235
+          },
+          {
+            "end_index": 245,
+            "window": 50,
+            "rolling_roi": -0.0875404761904762
+          },
+          {
+            "end_index": 246,
+            "window": 50,
+            "rolling_roi": -0.11320714285714288
+          },
+          {
+            "end_index": 247,
+            "window": 50,
+            "rolling_roi": -0.14837380952380955
+          },
+          {
+            "end_index": 248,
+            "window": 50,
+            "rolling_roi": -0.13937380952380954
+          },
+          {
+            "end_index": 249,
+            "window": 50,
+            "rolling_roi": -0.11387380952380954
+          }
+        ]
+      },
+      "equity_curve": {
+        "available": true,
+        "initial_capital_jpy": 100000,
+        "final_equity_jpy": 122770,
+        "points": [
+          {
+            "date": "2023-07-15",
+            "equity_jpy": 94910,
+            "daily_profit_jpy": -5090
+          },
+          {
+            "date": "2023-07-16",
+            "equity_jpy": 119330,
+            "daily_profit_jpy": 24420
+          },
+          {
+            "date": "2023-07-22",
+            "equity_jpy": 114910,
+            "daily_profit_jpy": -4420
+          },
+          {
+            "date": "2023-07-23",
+            "equity_jpy": 110110,
+            "daily_profit_jpy": -4800
+          },
+          {
+            "date": "2023-07-29",
+            "equity_jpy": 117850,
+            "daily_profit_jpy": 7740
+          },
+          {
+            "date": "2023-07-30",
+            "equity_jpy": 131700,
+            "daily_profit_jpy": 13850
+          },
+          {
+            "date": "2023-08-05",
+            "equity_jpy": 129300,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-08-06",
+            "equity_jpy": 126900,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-08-12",
+            "equity_jpy": 126580,
+            "daily_profit_jpy": -320
+          },
+          {
+            "date": "2023-08-13",
+            "equity_jpy": 131260,
+            "daily_profit_jpy": 4680
+          },
+          {
+            "date": "2023-08-19",
+            "equity_jpy": 139580,
+            "daily_profit_jpy": 8320
+          },
+          {
+            "date": "2023-08-20",
+            "equity_jpy": 137180,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-08-26",
+            "equity_jpy": 144500,
+            "daily_profit_jpy": 7320
+          },
+          {
+            "date": "2023-08-27",
+            "equity_jpy": 142100,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-09-02",
+            "equity_jpy": 132500,
+            "daily_profit_jpy": -9600
+          },
+          {
+            "date": "2023-09-03",
+            "equity_jpy": 127700,
+            "daily_profit_jpy": -4800
+          },
+          {
+            "date": "2023-09-09",
+            "equity_jpy": 128980,
+            "daily_profit_jpy": 1280
+          },
+          {
+            "date": "2023-09-10",
+            "equity_jpy": 124080,
+            "daily_profit_jpy": -4900
+          },
+          {
+            "date": "2023-09-16",
+            "equity_jpy": 121680,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-09-18",
+            "equity_jpy": 118560,
+            "daily_profit_jpy": -3120
+          },
+          {
+            "date": "2023-09-23",
+            "equity_jpy": 116160,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-09-24",
+            "equity_jpy": 106460,
+            "daily_profit_jpy": -9700
+          },
+          {
+            "date": "2023-09-30",
+            "equity_jpy": 108980,
+            "daily_profit_jpy": 2520
+          },
+          {
+            "date": "2023-10-07",
+            "equity_jpy": 106580,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-10-09",
+            "equity_jpy": 101680,
+            "daily_profit_jpy": -4900
+          },
+          {
+            "date": "2023-10-14",
+            "equity_jpy": 99280,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-10-15",
+            "equity_jpy": 95160,
+            "daily_profit_jpy": -4120
+          },
+          {
+            "date": "2023-10-22",
+            "equity_jpy": 83060,
+            "daily_profit_jpy": -12100
+          },
+          {
+            "date": "2023-10-28",
+            "equity_jpy": 76560,
+            "daily_profit_jpy": -6500
+          },
+          {
+            "date": "2023-10-29",
+            "equity_jpy": 85440,
+            "daily_profit_jpy": 8880
+          },
+          {
+            "date": "2023-11-04",
+            "equity_jpy": 77840,
+            "daily_profit_jpy": -7600
+          },
+          {
+            "date": "2023-11-05",
+            "equity_jpy": 78500,
+            "daily_profit_jpy": 660
+          },
+          {
+            "date": "2023-11-11",
+            "equity_jpy": 70670,
+            "daily_profit_jpy": -7830
+          },
+          {
+            "date": "2023-11-12",
+            "equity_jpy": 67870,
+            "daily_profit_jpy": -2800
+          },
+          {
+            "date": "2023-11-18",
+            "equity_jpy": 78830,
+            "daily_profit_jpy": 10960
+          },
+          {
+            "date": "2023-11-19",
+            "equity_jpy": 82940,
+            "daily_profit_jpy": 4110
+          },
+          {
+            "date": "2023-11-25",
+            "equity_jpy": 81350,
+            "daily_profit_jpy": -1590
+          },
+          {
+            "date": "2023-12-02",
+            "equity_jpy": 87710,
+            "daily_profit_jpy": 6360
+          },
+          {
+            "date": "2023-12-03",
+            "equity_jpy": 85350,
+            "daily_profit_jpy": -2360
+          },
+          {
+            "date": "2023-12-09",
+            "equity_jpy": 74050,
+            "daily_profit_jpy": -11300
+          },
+          {
+            "date": "2023-12-10",
+            "equity_jpy": 76890,
+            "daily_profit_jpy": 2840
+          },
+          {
+            "date": "2023-12-16",
+            "equity_jpy": 74490,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2023-12-17",
+            "equity_jpy": 67290,
+            "daily_profit_jpy": -7200
+          },
+          {
+            "date": "2023-12-23",
+            "equity_jpy": 74490,
+            "daily_profit_jpy": 7200
+          },
+          {
+            "date": "2023-12-28",
+            "equity_jpy": 72090,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-01-06",
+            "equity_jpy": 69690,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-01-07",
+            "equity_jpy": 67290,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-01-08",
+            "equity_jpy": 64890,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-01-20",
+            "equity_jpy": 60090,
+            "daily_profit_jpy": -4800
+          },
+          {
+            "date": "2024-01-21",
+            "equity_jpy": 53950,
+            "daily_profit_jpy": -6140
+          },
+          {
+            "date": "2024-01-27",
+            "equity_jpy": 57290,
+            "daily_profit_jpy": 3340
+          },
+          {
+            "date": "2024-01-28",
+            "equity_jpy": 78830,
+            "daily_profit_jpy": 21540
+          },
+          {
+            "date": "2024-02-03",
+            "equity_jpy": 87430,
+            "daily_profit_jpy": 8600
+          },
+          {
+            "date": "2024-02-04",
+            "equity_jpy": 82300,
+            "daily_profit_jpy": -5130
+          },
+          {
+            "date": "2024-02-10",
+            "equity_jpy": 79900,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-02-18",
+            "equity_jpy": 76850,
+            "daily_profit_jpy": -3050
+          },
+          {
+            "date": "2024-02-25",
+            "equity_jpy": 69250,
+            "daily_profit_jpy": -7600
+          },
+          {
+            "date": "2024-07-20",
+            "equity_jpy": 64570,
+            "daily_profit_jpy": -4680
+          },
+          {
+            "date": "2024-07-21",
+            "equity_jpy": 61670,
+            "daily_profit_jpy": -2900
+          },
+          {
+            "date": "2024-07-27",
+            "equity_jpy": 58920,
+            "daily_profit_jpy": -2750
+          },
+          {
+            "date": "2024-07-28",
+            "equity_jpy": 57920,
+            "daily_profit_jpy": -1000
+          },
+          {
+            "date": "2024-08-03",
+            "equity_jpy": 53840,
+            "daily_profit_jpy": -4080
+          },
+          {
+            "date": "2024-08-04",
+            "equity_jpy": 51440,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-08-10",
+            "equity_jpy": 47060,
+            "daily_profit_jpy": -4380
+          },
+          {
+            "date": "2024-08-11",
+            "equity_jpy": 44900,
+            "daily_profit_jpy": -2160
+          },
+          {
+            "date": "2024-08-17",
+            "equity_jpy": 42500,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-08-18",
+            "equity_jpy": 40100,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-08-24",
+            "equity_jpy": 57500,
+            "daily_profit_jpy": 17400
+          },
+          {
+            "date": "2024-08-25",
+            "equity_jpy": 72380,
+            "daily_profit_jpy": 14880
+          },
+          {
+            "date": "2024-08-31",
+            "equity_jpy": 71240,
+            "daily_profit_jpy": -1140
+          },
+          {
+            "date": "2024-09-01",
+            "equity_jpy": 80540,
+            "daily_profit_jpy": 9300
+          },
+          {
+            "date": "2024-09-07",
+            "equity_jpy": 80680,
+            "daily_profit_jpy": 140
+          },
+          {
+            "date": "2024-09-08",
+            "equity_jpy": 77440,
+            "daily_profit_jpy": -3240
+          },
+          {
+            "date": "2024-09-14",
+            "equity_jpy": 83080,
+            "daily_profit_jpy": 5640
+          },
+          {
+            "date": "2024-09-15",
+            "equity_jpy": 80680,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-09-16",
+            "equity_jpy": 71080,
+            "daily_profit_jpy": -9600
+          },
+          {
+            "date": "2024-09-21",
+            "equity_jpy": 73120,
+            "daily_profit_jpy": 2040
+          },
+          {
+            "date": "2024-09-22",
+            "equity_jpy": 89320,
+            "daily_profit_jpy": 16200
+          },
+          {
+            "date": "2024-10-05",
+            "equity_jpy": 90800,
+            "daily_profit_jpy": 1480
+          },
+          {
+            "date": "2024-10-06",
+            "equity_jpy": 85600,
+            "daily_profit_jpy": -5200
+          },
+          {
+            "date": "2024-10-12",
+            "equity_jpy": 80800,
+            "daily_profit_jpy": -4800
+          },
+          {
+            "date": "2024-10-13",
+            "equity_jpy": 135060,
+            "daily_profit_jpy": 54260
+          },
+          {
+            "date": "2024-10-14",
+            "equity_jpy": 129860,
+            "daily_profit_jpy": -5200
+          },
+          {
+            "date": "2024-10-19",
+            "equity_jpy": 144560,
+            "daily_profit_jpy": 14700
+          },
+          {
+            "date": "2024-10-20",
+            "equity_jpy": 142420,
+            "daily_profit_jpy": -2140
+          },
+          {
+            "date": "2024-10-26",
+            "equity_jpy": 132820,
+            "daily_profit_jpy": -9600
+          },
+          {
+            "date": "2024-10-27",
+            "equity_jpy": 163370,
+            "daily_profit_jpy": 30550
+          },
+          {
+            "date": "2024-11-02",
+            "equity_jpy": 165220,
+            "daily_profit_jpy": 1850
+          },
+          {
+            "date": "2024-11-03",
+            "equity_jpy": 169950,
+            "daily_profit_jpy": 4730
+          },
+          {
+            "date": "2024-11-09",
+            "equity_jpy": 167450,
+            "daily_profit_jpy": -2500
+          },
+          {
+            "date": "2024-11-10",
+            "equity_jpy": 163610,
+            "daily_profit_jpy": -3840
+          },
+          {
+            "date": "2024-11-16",
+            "equity_jpy": 163550,
+            "daily_profit_jpy": -60
+          },
+          {
+            "date": "2024-11-17",
+            "equity_jpy": 155870,
+            "daily_profit_jpy": -7680
+          },
+          {
+            "date": "2024-11-23",
+            "equity_jpy": 153470,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-12-01",
+            "equity_jpy": 147050,
+            "daily_profit_jpy": -6420
+          },
+          {
+            "date": "2024-12-07",
+            "equity_jpy": 144650,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-12-08",
+            "equity_jpy": 142250,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2024-12-21",
+            "equity_jpy": 141850,
+            "daily_profit_jpy": -400
+          },
+          {
+            "date": "2025-01-11",
+            "equity_jpy": 136850,
+            "daily_profit_jpy": -5000
+          },
+          {
+            "date": "2025-01-13",
+            "equity_jpy": 134350,
+            "daily_profit_jpy": -2500
+          },
+          {
+            "date": "2025-01-19",
+            "equity_jpy": 131950,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2025-01-25",
+            "equity_jpy": 128830,
+            "daily_profit_jpy": -3120
+          },
+          {
+            "date": "2025-01-26",
+            "equity_jpy": 129190,
+            "daily_profit_jpy": 360
+          },
+          {
+            "date": "2025-02-01",
+            "equity_jpy": 124390,
+            "daily_profit_jpy": -4800
+          },
+          {
+            "date": "2025-02-02",
+            "equity_jpy": 121990,
+            "daily_profit_jpy": -2400
+          },
+          {
+            "date": "2025-02-15",
+            "equity_jpy": 120970,
+            "daily_profit_jpy": -1020
+          },
+          {
+            "date": "2025-02-23",
+            "equity_jpy": 122770,
+            "daily_profit_jpy": 1800
+          }
+        ],
+        "svg_file": "standard_v3_longterm_backtest_review_20260602_candidate_standard_v3_equity.svg"
+      }
     }
   },
   "guide_coverage": {
@@ -3007,10 +5533,10 @@
     "bet_type_comparison_delta": true,
     "window_split": true,
     "calibration_ece_detail": true,
-    "skip_reason_by_roi": false,
-    "equity_curve_plot": false,
-    "sortino_calmar_var": false,
-    "pr_auc_topk_ndcg": false,
-    "rolling_roi": false
+    "skip_reason_by_roi": true,
+    "equity_curve_plot": true,
+    "sortino_calmar_var": true,
+    "pr_auc_topk_ndcg": true,
+    "rolling_roi": true
   }
 }

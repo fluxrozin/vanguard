@@ -1,0 +1,3165 @@
+{
+  "generated_at": "2026-06-03T01:49:19.155199+00:00",
+  "approach": "t6_native_ev_redesign",
+  "approach_version": "t6_native_ev_redesign_v1",
+  "phase": "J_t6_native_ev_redesign",
+  "i4_conclusion": {
+    "raw_drift_route_closed": true,
+    "expected_settlement_odds_for_production_ev": false,
+    "drift_model_usage": "diagnostic_only",
+    "next_phase": "t6_native_ev_redesign",
+    "summary": "raw + drift 補正では EV 単調性は回復しない。 drift 補正は settlement との相関が高く leak risk high。 expected_settlement_odds は本線 EV に採用しない。"
+  },
+  "probability_sources": [
+    "raw",
+    "c8",
+    "blend"
+  ],
+  "score_names": [
+    "edge_diff",
+    "edge_ratio",
+    "logit_edge",
+    "model_rank_minus_market_rank",
+    "edge_x_market_entropy",
+    "edge_x_favorite_gap"
+  ],
+  "horse_level": {
+    "by_probability_source": {
+      "raw": {
+        "edge_diff": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.07466480669999609,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8039990859232176,
+              "win_rate": 0.15356489945155394,
+              "total_stake": 437600.0,
+              "total_return": 351830.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.032010235078477244,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6932602238976467,
+              "win_rate": 0.07196710075394105,
+              "total_stake": 437700.0,
+              "total_return": 303440.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.01929008595650377,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7106008681745488,
+              "win_rate": 0.045236463331048665,
+              "total_stake": 437700.0,
+              "total_return": 311030.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.01269424914297616,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7105347349177331,
+              "win_rate": 0.02536563071297989,
+              "total_stake": 437600.0,
+              "total_return": 310930.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.00896898683053396,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8033127713045465,
+              "win_rate": 0.018048891935115375,
+              "total_stake": 437700.0,
+              "total_return": 351610.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.006090642165979906,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7721727210418095,
+              "win_rate": 0.017363490975554032,
+              "total_stake": 437700.0,
+              "total_return": 337980.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0027777820012839147,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.3917733089579525,
+              "win_rate": 0.02330895795246801,
+              "total_stake": 437600.0,
+              "total_return": 171440.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.006048169219295385,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7275074251770619,
+              "win_rate": 0.05803061457619374,
+              "total_stake": 437700.0,
+              "total_return": 318430.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.030214618986881804,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8917523417866118,
+              "win_rate": 0.11880283299063285,
+              "total_stake": 437700.0,
+              "total_return": 390320.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.12021340637785709,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8052318939913182,
+              "win_rate": 0.196938542380626,
+              "total_stake": 437700.0,
+              "total_return": 352450.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "edge_ratio": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": 0.08322457124559622,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5951553930530165,
+              "win_rate": 0.018053016453382083,
+              "total_stake": 437600.0,
+              "total_return": 260440.0
+            },
+            {
+              "decile": 2,
+              "mean_score": 0.1920701383152519,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8612976924834361,
+              "win_rate": 0.023075165638565227,
+              "total_stake": 437700.0,
+              "total_return": 376990.0
+            },
+            {
+              "decile": 3,
+              "mean_score": 0.30202891268400384,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6347955220470642,
+              "win_rate": 0.02787297235549463,
+              "total_stake": 437700.0,
+              "total_return": 277850.0
+            },
+            {
+              "decile": 4,
+              "mean_score": 0.42395950839282276,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7340036563071298,
+              "win_rate": 0.04296160877513711,
+              "total_stake": 437600.0,
+              "total_return": 321200.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.5634662598612638,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.613273931916838,
+              "win_rate": 0.05483207676490747,
+              "total_stake": 437700.0,
+              "total_return": 268430.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.7210768767978605,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7251770619145533,
+              "win_rate": 0.08476125199908613,
+              "total_stake": 437700.0,
+              "total_return": 317410.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.8994099570039563,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7170475319926873,
+              "win_rate": 0.10214808043875685,
+              "total_stake": 437600.0,
+              "total_return": 313780.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.1047177413673146,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7359150102810144,
+              "win_rate": 0.1343385880740233,
+              "total_stake": 437700.0,
+              "total_return": 322110.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.379306519961282,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8392277815855609,
+              "win_rate": 0.13411012108750286,
+              "total_stake": 437700.0,
+              "total_return": 367330.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 2.125853375282285,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8542837559972584,
+              "win_rate": 0.10646561571852867,
+              "total_stake": 437700.0,
+              "total_return": 373920.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "logit_edge": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -2.634910421878269,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6089579524680073,
+              "win_rate": 0.02102376599634369,
+              "total_stake": 437600.0,
+              "total_return": 266480.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.687928431055815,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8006625542609093,
+              "win_rate": 0.022618231665524333,
+              "total_stake": 437700.0,
+              "total_return": 350450.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.2322662582229502,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7008681745487777,
+              "win_rate": 0.031528444139821796,
+              "total_stake": 437700.0,
+              "total_return": 306770.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.8923172258452888,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.722463436928702,
+              "win_rate": 0.04410420475319927,
+              "total_stake": 437600.0,
+              "total_return": 316150.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.6065389164584979,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6044322595384967,
+              "win_rate": 0.06077221841443911,
+              "total_stake": 437700.0,
+              "total_return": 264560.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.3543944998814079,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7139821795750514,
+              "win_rate": 0.08110578021475896,
+              "total_stake": 437700.0,
+              "total_return": 312510.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.11909058023903016,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7303016453382084,
+              "win_rate": 0.0930073126142596,
+              "total_stake": 437600.0,
+              "total_return": 319580.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.1143143443390006,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7357779300891021,
+              "win_rate": 0.11263422435458076,
+              "total_stake": 437700.0,
+              "total_return": 322050.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.37682831488864216,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9057802147589673,
+              "win_rate": 0.13228238519533927,
+              "total_stake": 437700.0,
+              "total_return": 396460.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.8637834226271773,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7869545350696824,
+              "win_rate": 0.1295407813570939,
+              "total_stake": 437700.0,
+              "total_return": 344450.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "model_rank_minus_market_rank": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -4.128427787934187,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6125914076782449,
+              "win_rate": 0.05758683729433273,
+              "total_stake": 437600.0,
+              "total_return": 268070.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.8914781814027872,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7349782956362806,
+              "win_rate": 0.06968243088873657,
+              "total_stake": 437700.0,
+              "total_return": 321700.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7594014164953165,
+              "win_rate": 0.0726525017135024,
+              "total_stake": 437700.0,
+              "total_return": 332390.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.42047531992687387,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6639396709323583,
+              "win_rate": 0.10054844606946983,
+              "total_stake": 437600.0,
+              "total_return": 290540.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7128626913411013,
+              "win_rate": 0.11012108750285583,
+              "total_stake": 437700.0,
+              "total_return": 312020.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8827050491204022,
+              "win_rate": 0.10121087502855837,
+              "total_stake": 437700.0,
+              "total_return": 386360.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.5829524680073126,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6312842778793418,
+              "win_rate": 0.07472577696526508,
+              "total_stake": 437600.0,
+              "total_return": 276250.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8660041124057574,
+              "win_rate": 0.05985835046835732,
+              "total_stake": 437700.0,
+              "total_return": 379050.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.9035869316883711,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6541695225039982,
+              "win_rate": 0.04660726525017135,
+              "total_stake": 437700.0,
+              "total_return": 286330.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 3.8592643363034043,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7922092757596527,
+              "win_rate": 0.03564084989718986,
+              "total_stake": 437700.0,
+              "total_return": 346750.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "edge_x_market_entropy": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.15829400413723776,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7984917733089579,
+              "win_rate": 0.1496800731261426,
+              "total_stake": 437600.0,
+              "total_return": 349420.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.06849452661611283,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6986977381768334,
+              "win_rate": 0.07333790267306374,
+              "total_stake": 437700.0,
+              "total_return": 305820.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.04106904816403136,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7488690884167238,
+              "win_rate": 0.04774960018277359,
+              "total_stake": 437700.0,
+              "total_return": 327780.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.026966245177451553,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7080895795246801,
+              "win_rate": 0.025594149908592323,
+              "total_stake": 437600.0,
+              "total_return": 309860.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.018859628243830216,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7545579163810829,
+              "win_rate": 0.01759195796207448,
+              "total_stake": 437700.0,
+              "total_return": 330270.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.012557457039014445,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7991775188485264,
+              "win_rate": 0.017135023989033583,
+              "total_stake": 437700.0,
+              "total_return": 349800.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0056468318349562965,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.3777650822669104,
+              "win_rate": 0.02376599634369287,
+              "total_stake": 437600.0,
+              "total_return": 165310.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.012826002417859847,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7238291066940827,
+              "win_rate": 0.05962988348183688,
+              "total_stake": 437700.0,
+              "total_return": 316820.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.06437414714927814,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9058487548549234,
+              "win_rate": 0.1242860406671236,
+              "total_stake": 437700.0,
+              "total_return": 396490.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.25464397567996083,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7948137994059858,
+              "win_rate": 0.18985606579849212,
+              "total_stake": 437700.0,
+              "total_return": 347890.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "edge_x_favorite_gap": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.04977437354790918,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8010054844606947,
+              "win_rate": 0.1437385740402194,
+              "total_stake": 437600.0,
+              "total_return": 350520.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.01984589344815235,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.775005711674663,
+              "win_rate": 0.07448023760566598,
+              "total_stake": 437700.0,
+              "total_return": 339220.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.011658893208420283,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7929632168151702,
+              "win_rate": 0.04386566141192598,
+              "total_stake": 437700.0,
+              "total_return": 347080.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.0075950669146772785,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7053930530164534,
+              "win_rate": 0.026279707495429617,
+              "total_stake": 437600.0,
+              "total_return": 308680.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.0051346439451677404,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5619145533470413,
+              "win_rate": 0.019191226867717615,
+              "total_stake": 437700.0,
+              "total_return": 245950.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.0032186119945251277,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7371487320082248,
+              "win_rate": 0.022618231665524333,
+              "total_stake": 437700.0,
+              "total_return": 322650.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0013310241563079894,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5122486288848264,
+              "win_rate": 0.024680073126142597,
+              "total_stake": 437600.0,
+              "total_return": 224160.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.0032830620800022815,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7059172949508796,
+              "win_rate": 0.05917294950879598,
+              "total_stake": 437700.0,
+              "total_return": 308980.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.017372113974612514,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9011880283299063,
+              "win_rate": 0.12040210189627598,
+              "total_stake": 437700.0,
+              "total_return": 394450.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.07799206546766455,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8173863376742061,
+              "win_rate": 0.19419693854238063,
+              "total_stake": 437700.0,
+              "total_return": 357770.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        }
+      },
+      "c8": {
+        "edge_diff": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.07936498211944634,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7915676416819013,
+              "win_rate": 0.16819012797074953,
+              "total_stake": 437600.0,
+              "total_return": 346390.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.03179173858791324,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7119945167923235,
+              "win_rate": 0.07973497829563628,
+              "total_stake": 437700.0,
+              "total_return": 311640.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.01836605835057325,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6906785469499658,
+              "win_rate": 0.0411240575736806,
+              "total_stake": 437700.0,
+              "total_return": 302310.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.011947449199694853,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6462979890310786,
+              "win_rate": 0.025137111517367458,
+              "total_stake": 437600.0,
+              "total_return": 282820.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.008340077515823545,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9631025816769477,
+              "win_rate": 0.02170436371944254,
+              "total_stake": 437700.0,
+              "total_return": 421550.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.005485484585001367,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5595384966872287,
+              "win_rate": 0.013936486177747315,
+              "total_stake": 437700.0,
+              "total_return": 244910.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0018327620684585354,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5179616087751371,
+              "win_rate": 0.027879341864716637,
+              "total_stake": 437600.0,
+              "total_return": 226660.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.008012315330705937,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7532099611606123,
+              "win_rate": 0.06488462417180717,
+              "total_stake": 437700.0,
+              "total_return": 329680.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.03197619751167724,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8447109892620517,
+              "win_rate": 0.10692254969156957,
+              "total_stake": 437700.0,
+              "total_return": 369730.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.11711875898288583,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.831094356865433,
+              "win_rate": 0.17911811743203107,
+              "total_stake": 437700.0,
+              "total_return": 363770.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 6,
+            "decile_count": 10
+          }
+        },
+        "edge_ratio": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": 0.08841737777769887,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6246572212065814,
+              "win_rate": 0.019652650822669104,
+              "total_stake": 437600.0,
+              "total_return": 273350.0
+            },
+            {
+              "decile": 2,
+              "mean_score": 0.20389714065995249,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8514050719671008,
+              "win_rate": 0.023075165638565227,
+              "total_stake": 437700.0,
+              "total_return": 372660.0
+            },
+            {
+              "decile": 3,
+              "mean_score": 0.3209838647945338,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5944254055289011,
+              "win_rate": 0.028558373315055976,
+              "total_stake": 437700.0,
+              "total_return": 260180.0
+            },
+            {
+              "decile": 4,
+              "mean_score": 0.4501470038878065,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.797463436928702,
+              "win_rate": 0.04981718464351006,
+              "total_stake": 437600.0,
+              "total_return": 348970.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.5960846584265661,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5691569568197395,
+              "win_rate": 0.06374228923920494,
+              "total_stake": 437700.0,
+              "total_return": 249120.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.7569163766297279,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6952250399817227,
+              "win_rate": 0.09275759652730181,
+              "total_stake": 437700.0,
+              "total_return": 304300.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.9366755942648857,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7869058500914077,
+              "win_rate": 0.11471663619744059,
+              "total_stake": 437600.0,
+              "total_return": 344350.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.1429361608919941,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6717157870687686,
+              "win_rate": 0.12497144162668494,
+              "total_stake": 437700.0,
+              "total_return": 294010.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.4350775453404703,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8684258624628741,
+              "win_rate": 0.11674663011194883,
+              "total_stake": 437700.0,
+              "total_return": 380110.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 2.2320450428559107,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8508339045007997,
+              "win_rate": 0.09458533241946539,
+              "total_stake": 437700.0,
+              "total_return": 372410.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "logit_edge": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -2.5737262759717274,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6099862888482632,
+              "win_rate": 0.021252285191956124,
+              "total_stake": 437600.0,
+              "total_return": 266930.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.6293553928062061,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8778843957048207,
+              "win_rate": 0.024445967557687916,
+              "total_stake": 437700.0,
+              "total_return": 384250.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.1731023200191353,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5622115604295179,
+              "win_rate": 0.03427004797806717,
+              "total_stake": 437700.0,
+              "total_return": 246080.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.8341270468449304,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8024451553930531,
+              "win_rate": 0.05347349177330896,
+              "total_stake": 437600.0,
+              "total_return": 351150.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.5527354978348308,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6155586017820425,
+              "win_rate": 0.06876856294265479,
+              "total_stake": 437700.0,
+              "total_return": 269430.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.3056137078847445,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6744345442083619,
+              "win_rate": 0.08727438885081105,
+              "total_stake": 437700.0,
+              "total_return": 295200.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0748009235708111,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7721892138939671,
+              "win_rate": 0.10009140767824497,
+              "total_stake": 437600.0,
+              "total_return": 337910.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.15176332527781727,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6895133653187114,
+              "win_rate": 0.10737948366461046,
+              "total_stake": 437700.0,
+              "total_return": 301800.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.41553001021387376,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8497829563628055,
+              "win_rate": 0.11240575736806031,
+              "total_stake": 437700.0,
+              "total_return": 371950.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.901738080954422,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8562028786840301,
+              "win_rate": 0.11925976696367376,
+              "total_stake": 437700.0,
+              "total_return": 374760.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "model_rank_minus_market_rank": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -4.171617915904936,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6210694698354662,
+              "win_rate": 0.06147166361974406,
+              "total_stake": 437600.0,
+              "total_return": 271780.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.957733607493717,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7305231893991319,
+              "win_rate": 0.07128169979437972,
+              "total_stake": 437700.0,
+              "total_return": 319750.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7709618460132511,
+              "win_rate": 0.0774503084304318,
+              "total_stake": 437700.0,
+              "total_return": 337450.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.48240402193784276,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6983089579524681,
+              "win_rate": 0.10374771480804387,
+              "total_stake": 437600.0,
+              "total_return": 305580.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7021018962759881,
+              "win_rate": 0.10966415352981494,
+              "total_stake": 437700.0,
+              "total_return": 307310.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9171807173863377,
+              "win_rate": 0.08978752570253598,
+              "total_stake": 437700.0,
+              "total_return": 401450.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.646709323583181,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5858546617915905,
+              "win_rate": 0.06604204753199269,
+              "total_stake": 437600.0,
+              "total_return": 256370.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8370573452136166,
+              "win_rate": 0.06511309115832763,
+              "total_stake": 437700.0,
+              "total_return": 366380.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.94905186200594,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7085446652958648,
+              "win_rate": 0.04774960018277359,
+              "total_stake": 437700.0,
+              "total_return": 310130.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 3.921407356636966,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7385423806259995,
+              "win_rate": 0.0363262508567512,
+              "total_stake": 437700.0,
+              "total_return": 323260.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "edge_x_market_entropy": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.16731539224629774,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7995886654478976,
+              "win_rate": 0.16750457038391225,
+              "total_stake": 437600.0,
+              "total_return": 349900.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.06810809575141256,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6931459904043865,
+              "win_rate": 0.07676490747087046,
+              "total_stake": 437700.0,
+              "total_return": 303390.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.03927881143176347,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7075851039524789,
+              "win_rate": 0.04340872743888508,
+              "total_stake": 437700.0,
+              "total_return": 309710.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.025480792755629866,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6913391224862888,
+              "win_rate": 0.025822669104204752,
+              "total_stake": 437600.0,
+              "total_return": 302530.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.01753149631312427,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9312771304546493,
+              "win_rate": 0.023075165638565227,
+              "total_stake": 437700.0,
+              "total_return": 407620.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.011286312955688988,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5635138222526845,
+              "win_rate": 0.014164953164267764,
+              "total_stake": 437700.0,
+              "total_return": 246650.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0037059183062210675,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.49378427787934187,
+              "win_rate": 0.027422303473491772,
+              "total_stake": 437600.0,
+              "total_return": 216080.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.016947862979518218,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7691112634224354,
+              "win_rate": 0.06534155814484807,
+              "total_stake": 437700.0,
+              "total_return": 336640.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.06806120444478787,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8368745716244003,
+              "win_rate": 0.11057802147589674,
+              "total_stake": 437700.0,
+              "total_return": 366300.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.2476528580924441,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8239433401873429,
+              "win_rate": 0.1745487777016221,
+              "total_stake": 437700.0,
+              "total_return": 360640.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "edge_x_favorite_gap": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.05263076524259679,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8051188299817185,
+              "win_rate": 0.15882084095063986,
+              "total_stake": 437600.0,
+              "total_return": 352320.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.019595329243952374,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7359378569796664,
+              "win_rate": 0.0779072424034727,
+              "total_stake": 437700.0,
+              "total_return": 322120.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.011134101472918571,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8361663239661868,
+              "win_rate": 0.04660726525017135,
+              "total_stake": 437700.0,
+              "total_return": 365990.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.007168954155645885,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7367687385740402,
+              "win_rate": 0.02536563071297989,
+              "total_stake": 437600.0,
+              "total_return": 322410.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.004735671445118807,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.5976696367374914,
+              "win_rate": 0.021475896732922092,
+              "total_stake": 437700.0,
+              "total_return": 261600.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.0028508263215311007,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6221841443911355,
+              "win_rate": 0.018962759881197166,
+              "total_stake": 437700.0,
+              "total_return": 272330.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0008659638822782596,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5493829981718464,
+              "win_rate": 0.029021937842778792,
+              "total_stake": 437600.0,
+              "total_return": 240410.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.004360381246115378,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6573680603152844,
+              "win_rate": 0.06282842129312315,
+              "total_stake": 437700.0,
+              "total_return": 287730.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.01852647565319406,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9283984464244917,
+              "win_rate": 0.10875028558373315,
+              "total_stake": 437700.0,
+              "total_return": 406360.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.07617898587254235,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8411925976696367,
+              "win_rate": 0.1788896504455106,
+              "total_stake": 437700.0,
+              "total_return": 368190.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        }
+      },
+      "blend": {
+        "edge_diff": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.07679542812011751,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8000457038391224,
+              "win_rate": 0.16179159049360145,
+              "total_stake": 437600.0,
+              "total_return": 350100.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.031790680514766835,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7119945167923235,
+              "win_rate": 0.07333790267306374,
+              "total_stake": 437700.0,
+              "total_return": 311640.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.018713477832351263,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6859492803289925,
+              "win_rate": 0.04318026045236463,
+              "total_stake": 437700.0,
+              "total_return": 300240.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.012229407777725727,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6882998171846435,
+              "win_rate": 0.024680073126142597,
+              "total_stake": 437600.0,
+              "total_return": 301200.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.008578541159656944,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8336760338131141,
+              "win_rate": 0.0210189627598812,
+              "total_stake": 437700.0,
+              "total_return": 364900.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.005748601485681295,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6994973726296551,
+              "win_rate": 0.01667809001599269,
+              "total_stake": 437700.0,
+              "total_return": 306170.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0022455966571136242,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.4509597806215722,
+              "win_rate": 0.02536563071297989,
+              "total_stake": 437600.0,
+              "total_return": 197340.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.0071373022339918935,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7286269134110122,
+              "win_rate": 0.06031528444139822,
+              "total_stake": 437700.0,
+              "total_return": 318920.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.030988489789582435,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.899474525931003,
+              "win_rate": 0.11628969613890792,
+              "total_stake": 437700.0,
+              "total_return": 393700.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.11795508924315459,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8116289696138907,
+              "win_rate": 0.1859721270276445,
+              "total_stake": 437700.0,
+              "total_return": 355250.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "edge_ratio": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": 0.08613645398865123,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5962522851919562,
+              "win_rate": 0.018281535648994516,
+              "total_stake": 437600.0,
+              "total_return": 260920.0
+            },
+            {
+              "decile": 2,
+              "mean_score": 0.19870057610179237,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8803289924605895,
+              "win_rate": 0.024217500571167467,
+              "total_stake": 437700.0,
+              "total_return": 385320.0
+            },
+            {
+              "decile": 3,
+              "mean_score": 0.3126316133154012,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6012565684258625,
+              "win_rate": 0.026730637422892393,
+              "total_stake": 437700.0,
+              "total_return": 263170.0
+            },
+            {
+              "decile": 4,
+              "mean_score": 0.43856465563696434,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7569241316270566,
+              "win_rate": 0.04661791590493602,
+              "total_stake": 437600.0,
+              "total_return": 331230.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.5819193222438588,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6024217500571167,
+              "win_rate": 0.06031528444139822,
+              "total_stake": 437700.0,
+              "total_return": 263680.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.7415498396077765,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6942426319396847,
+              "win_rate": 0.08727438885081105,
+              "total_stake": 437700.0,
+              "total_return": 303870.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.9211850465854673,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7581581352833638,
+              "win_rate": 0.10877513711151737,
+              "total_stake": 437600.0,
+              "total_return": 331770.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.1243953364221728,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7125199908613206,
+              "win_rate": 0.13319625314142106,
+              "total_stake": 437700.0,
+              "total_return": 311870.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.4078776413708802,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.878067169294037,
+              "win_rate": 0.1238291066940827,
+              "total_stake": 437700.0,
+              "total_return": 384330.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 2.181067436941528,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8300205620287868,
+              "win_rate": 0.0993831391363948,
+              "total_stake": 437700.0,
+              "total_return": 363300.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "logit_edge": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -2.600098024240477,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6099862888482632,
+              "win_rate": 0.021252285191956124,
+              "total_stake": 437600.0,
+              "total_return": 266930.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.654512393478692,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8788439570482065,
+              "win_rate": 0.024217500571167467,
+              "total_stake": 437700.0,
+              "total_return": 384670.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.1985954077296634,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6230523189399132,
+              "win_rate": 0.032670779072424036,
+              "total_stake": 437700.0,
+              "total_return": 272710.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.8590528529592488,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6944241316270566,
+              "win_rate": 0.04730347349177331,
+              "total_stake": 437600.0,
+              "total_return": 303880.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.5755286107513954,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6618231665524332,
+              "win_rate": 0.06579849211788896,
+              "total_stake": 437700.0,
+              "total_return": 289680.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.32608402563312083,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6879826365090245,
+              "win_rate": 0.08544665295864748,
+              "total_stake": 437700.0,
+              "total_return": 301130.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.09305918512061659,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7335466179159049,
+              "win_rate": 0.09392138939670933,
+              "total_stake": 437600.0,
+              "total_return": 321000.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.13399611531582328,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7190312999771533,
+              "win_rate": 0.1142334932602239,
+              "total_stake": 437700.0,
+              "total_return": 314720.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.396895717160846,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8533698880511766,
+              "win_rate": 0.12085903586931689,
+              "total_stake": 437700.0,
+              "total_return": 373520.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.8819753975676355,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8481151473612063,
+              "win_rate": 0.12291523874800091,
+              "total_stake": 437700.0,
+              "total_return": 371220.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 4,
+            "decile_count": 10
+          }
+        },
+        "model_rank_minus_market_rank": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -4.152650822669104,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6264853747714808,
+              "win_rate": 0.06010054844606947,
+              "total_stake": 437600.0,
+              "total_return": 274150.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -1.9209504226639251,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7259081562714188,
+              "win_rate": 0.06922549691569568,
+              "total_stake": 437700.0,
+              "total_return": 317730.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7538496687228695,
+              "win_rate": 0.07493717157870687,
+              "total_stake": 437700.0,
+              "total_return": 329960.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.4515539305301645,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.6679844606946983,
+              "win_rate": 0.10169104204753199,
+              "total_stake": 437600.0,
+              "total_return": 292310.0
+            },
+            {
+              "decile": 5,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7159698423577793,
+              "win_rate": 0.10989262051633539,
+              "total_stake": 437700.0,
+              "total_return": 313380.0
+            },
+            {
+              "decile": 6,
+              "mean_score": 0.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9411012108750285,
+              "win_rate": 0.0975554032442312,
+              "total_stake": 437700.0,
+              "total_return": 411920.0
+            },
+            {
+              "decile": 7,
+              "mean_score": 0.6115173674588665,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5870429616087751,
+              "win_rate": 0.07015539305301645,
+              "total_stake": 437600.0,
+              "total_return": 256890.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 1.0,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8440941283984464,
+              "win_rate": 0.0621430203335618,
+              "total_stake": 437700.0,
+              "total_return": 369460.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 1.927575965273018,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6907013936486178,
+              "win_rate": 0.04660726525017135,
+              "total_stake": 437700.0,
+              "total_return": 302320.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 3.8914781814027872,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7570025131368517,
+              "win_rate": 0.0363262508567512,
+              "total_stake": 437700.0,
+              "total_return": 331340.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 3,
+            "decile_count": 10
+          }
+        },
+        "edge_x_market_entropy": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.16232034020768596,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7951553930530164,
+              "win_rate": 0.15836380255941498,
+              "total_stake": 437600.0,
+              "total_return": 347960.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.06806512770404768,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6926890564313457,
+              "win_rate": 0.07379483664610464,
+              "total_stake": 437700.0,
+              "total_return": 303190.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.039967463332725356,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.736212017363491,
+              "win_rate": 0.04363719442540553,
+              "total_stake": 437700.0,
+              "total_return": 322240.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.026023953246870585,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7101462522851919,
+              "win_rate": 0.027422303473491772,
+              "total_stake": 437600.0,
+              "total_return": 310760.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.018034039536961956,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.824445967557688,
+              "win_rate": 0.021247429746401644,
+              "total_stake": 437700.0,
+              "total_return": 360860.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.011834994245410853,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6932145305003427,
+              "win_rate": 0.016221156042951792,
+              "total_stake": 437700.0,
+              "total_return": 303420.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.004561011066166782,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.4144424131627057,
+              "win_rate": 0.02490859232175503,
+              "total_stake": 437600.0,
+              "total_return": 181360.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.015123055778984524,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7567511994516792,
+              "win_rate": 0.06328535526616404,
+              "total_stake": 437700.0,
+              "total_return": 331230.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.06598214659514731,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8731551290838474,
+              "win_rate": 0.1194882339501942,
+              "total_stake": 437700.0,
+              "total_return": 382180.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.24965765447212965,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8139364861777473,
+              "win_rate": 0.1802604523646333,
+              "total_stake": 437700.0,
+              "total_return": 356260.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        },
+        "edge_x_favorite_gap": {
+          "by_decile": [
+            {
+              "decile": 1,
+              "mean_score": -0.05105408942840421,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.8055073126142596,
+              "win_rate": 0.15013711151736747,
+              "total_stake": 437600.0,
+              "total_return": 352490.0
+            },
+            {
+              "decile": 2,
+              "mean_score": -0.019639384591752008,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7378341329677861,
+              "win_rate": 0.07470870459218643,
+              "total_stake": 437700.0,
+              "total_return": 322950.0
+            },
+            {
+              "decile": 3,
+              "mean_score": -0.011330348607452518,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.7832533698880512,
+              "win_rate": 0.046378798263650906,
+              "total_stake": 437700.0,
+              "total_return": 342830.0
+            },
+            {
+              "decile": 4,
+              "mean_score": -0.007330510828869607,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.7776279707495429,
+              "win_rate": 0.02490859232175503,
+              "total_stake": 437600.0,
+              "total_return": 340290.0
+            },
+            {
+              "decile": 5,
+              "mean_score": -0.004888743803348278,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6138450993831391,
+              "win_rate": 0.02193283070596299,
+              "total_stake": 437700.0,
+              "total_return": 268680.0
+            },
+            {
+              "decile": 6,
+              "mean_score": -0.0029982576447931154,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.62960932145305,
+              "win_rate": 0.021247429746401644,
+              "total_stake": 437700.0,
+              "total_return": 275580.0
+            },
+            {
+              "decile": 7,
+              "mean_score": -0.0010758493376182995,
+              "available": true,
+              "n_rows": 4376,
+              "realized_roi": 0.5278564899451554,
+              "win_rate": 0.02696526508226691,
+              "total_stake": 437600.0,
+              "total_return": 230990.0
+            },
+            {
+              "decile": 8,
+              "mean_score": 0.0038740455115901865,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.6695225039981723,
+              "win_rate": 0.06100068540095956,
+              "total_stake": 437700.0,
+              "total_return": 293050.0
+            },
+            {
+              "decile": 9,
+              "mean_score": 0.017940864685271,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.9310258167694768,
+              "win_rate": 0.11400502627370344,
+              "total_stake": 437700.0,
+              "total_return": 407510.0
+            },
+            {
+              "decile": 10,
+              "mean_score": 0.07659435546710898,
+              "available": true,
+              "n_rows": 4377,
+              "realized_roi": 0.8341101210875028,
+              "win_rate": 0.18734292894676718,
+              "total_stake": 437700.0,
+              "total_return": 365090.0
+            }
+          ],
+          "monotonicity": {
+            "realized_roi_monotonic": false,
+            "realized_roi_inversions": 5,
+            "decile_count": 10
+          }
+        }
+      }
+    },
+    "by_rank_bucket": {
+      "model_rank_bucket": [
+        {
+          "bucket": "1",
+          "available": true,
+          "n_rows": 3186,
+          "realized_roi": 0.7634337727558067,
+          "win_rate": 0.290646578782172,
+          "total_stake": 318600.0,
+          "total_return": 243230.0
+        },
+        {
+          "bucket": "2-3",
+          "available": true,
+          "n_rows": 6372,
+          "realized_roi": 0.8355618330194602,
+          "win_rate": 0.16164469554300062,
+          "total_stake": 637200.0,
+          "total_return": 532420.0
+        },
+        {
+          "bucket": "4-6",
+          "available": true,
+          "n_rows": 9544,
+          "realized_roi": 0.7874056999161777,
+          "win_rate": 0.07491617770326907,
+          "total_stake": 954400.0,
+          "total_return": 751500.0
+        },
+        {
+          "bucket": "7+",
+          "available": true,
+          "n_rows": 24665,
+          "realized_roi": 0.6780093249543888,
+          "win_rate": 0.0210014190147983,
+          "total_stake": 2466500.0,
+          "total_return": 1672310.0
+        }
+      ],
+      "market_rank_bucket": [
+        {
+          "bucket": "1",
+          "available": true,
+          "n_rows": 3238,
+          "realized_roi": 0.7556207535515751,
+          "win_rate": 0.30852378011117976,
+          "total_stake": 323800.0,
+          "total_return": 244670.0
+        },
+        {
+          "bucket": "2-3",
+          "available": true,
+          "n_rows": 6383,
+          "realized_roi": 0.7783330722230926,
+          "win_rate": 0.16355945480181733,
+          "total_stake": 638300.0,
+          "total_return": 496810.0
+        },
+        {
+          "bucket": "4-6",
+          "available": true,
+          "n_rows": 9514,
+          "realized_roi": 0.7589342022282951,
+          "win_rate": 0.07241959217994534,
+          "total_stake": 951400.0,
+          "total_return": 722050.0
+        },
+        {
+          "bucket": "7+",
+          "available": true,
+          "n_rows": 24632,
+          "realized_roi": 0.7047458590451445,
+          "win_rate": 0.01855310165638194,
+          "total_stake": 2463200.0,
+          "total_return": 1735930.0
+        }
+      ]
+    },
+    "odds_band_x_score_decile": [
+      {
+        "odds_band": "10〜20",
+        "decile": 1,
+        "available": true,
+        "n_rows": 464,
+        "realized_roi": 0.8935344827586207,
+        "win_rate": 0.05387931034482758,
+        "total_stake": 46400.0,
+        "total_return": 41460.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 2,
+        "available": true,
+        "n_rows": 541,
+        "realized_roi": 0.8948243992606285,
+        "win_rate": 0.05545286506469501,
+        "total_stake": 54100.0,
+        "total_return": 48410.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 3,
+        "available": true,
+        "n_rows": 766,
+        "realized_roi": 0.6546997389033943,
+        "win_rate": 0.04308093994778068,
+        "total_stake": 76600.0,
+        "total_return": 50150.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 4,
+        "available": true,
+        "n_rows": 963,
+        "realized_roi": 0.6488058151609554,
+        "win_rate": 0.04569055036344756,
+        "total_stake": 96300.0,
+        "total_return": 62480.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 5,
+        "available": true,
+        "n_rows": 1082,
+        "realized_roi": 0.7000924214417745,
+        "win_rate": 0.04713493530499076,
+        "total_stake": 108200.0,
+        "total_return": 75750.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 6,
+        "available": true,
+        "n_rows": 1122,
+        "realized_roi": 0.7005347593582888,
+        "win_rate": 0.04723707664884135,
+        "total_stake": 112200.0,
+        "total_return": 78600.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 7,
+        "available": true,
+        "n_rows": 1091,
+        "realized_roi": 0.864436296975252,
+        "win_rate": 0.05682859761686526,
+        "total_stake": 109100.0,
+        "total_return": 94310.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 8,
+        "available": true,
+        "n_rows": 1012,
+        "realized_roi": 1.0410079051383399,
+        "win_rate": 0.07213438735177866,
+        "total_stake": 101200.0,
+        "total_return": 105350.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 9,
+        "available": true,
+        "n_rows": 1011,
+        "realized_roi": 0.97675568743818,
+        "win_rate": 0.06726013847675569,
+        "total_stake": 101100.0,
+        "total_return": 98750.0
+      },
+      {
+        "odds_band": "10〜20",
+        "decile": 10,
+        "available": true,
+        "n_rows": 1086,
+        "realized_roi": 0.8620626151012891,
+        "win_rate": 0.06813996316758748,
+        "total_stake": 108600.0,
+        "total_return": 93620.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 1,
+        "available": true,
+        "n_rows": 3687,
+        "realized_roi": 0.5386221860591267,
+        "win_rate": 0.005966910767561703,
+        "total_stake": 368700.0,
+        "total_return": 198590.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 2,
+        "available": true,
+        "n_rows": 3454,
+        "realized_roi": 0.8764041690793283,
+        "win_rate": 0.00897510133178923,
+        "total_stake": 345400.0,
+        "total_return": 302710.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 3,
+        "available": true,
+        "n_rows": 3030,
+        "realized_roi": 0.6417161716171618,
+        "win_rate": 0.010561056105610561,
+        "total_stake": 303000.0,
+        "total_return": 194440.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 4,
+        "available": true,
+        "n_rows": 2644,
+        "realized_roi": 0.7593419062027231,
+        "win_rate": 0.0132375189107413,
+        "total_stake": 264400.0,
+        "total_return": 200770.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 5,
+        "available": true,
+        "n_rows": 2241,
+        "realized_roi": 0.4791164658634538,
+        "win_rate": 0.009817045961624275,
+        "total_stake": 224100.0,
+        "total_return": 107370.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 6,
+        "available": true,
+        "n_rows": 1788,
+        "realized_roi": 0.622427293064877,
+        "win_rate": 0.017337807606263984,
+        "total_stake": 178800.0,
+        "total_return": 111290.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 7,
+        "available": true,
+        "n_rows": 1477,
+        "realized_roi": 0.5737305348679757,
+        "win_rate": 0.016926201760324982,
+        "total_stake": 147700.0,
+        "total_return": 84740.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 8,
+        "available": true,
+        "n_rows": 1111,
+        "realized_roi": 0.4415841584158416,
+        "win_rate": 0.0153015301530153,
+        "total_stake": 111100.0,
+        "total_return": 49060.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 9,
+        "available": true,
+        "n_rows": 1009,
+        "realized_roi": 0.7635282457879088,
+        "win_rate": 0.019821605550049554,
+        "total_stake": 100900.0,
+        "total_return": 77040.0
+      },
+      {
+        "odds_band": "20+",
+        "decile": 10,
+        "available": true,
+        "n_rows": 1306,
+        "realized_roi": 0.9048238897396631,
+        "win_rate": 0.02909647779479326,
+        "total_stake": 130600.0,
+        "total_return": 118170.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 1,
+        "available": true,
+        "n_rows": 18,
+        "realized_roi": 0.45555555555555555,
+        "win_rate": 0.1111111111111111,
+        "total_stake": 1800.0,
+        "total_return": 820.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 2,
+        "available": true,
+        "n_rows": 43,
+        "realized_roi": 1.0302325581395348,
+        "win_rate": 0.2558139534883721,
+        "total_stake": 4300.0,
+        "total_return": 4430.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 3,
+        "available": true,
+        "n_rows": 77,
+        "realized_roi": 0.5935064935064935,
+        "win_rate": 0.16883116883116883,
+        "total_stake": 7700.0,
+        "total_return": 4570.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 4,
+        "available": true,
+        "n_rows": 135,
+        "realized_roi": 0.7251851851851852,
+        "win_rate": 0.1925925925925926,
+        "total_stake": 13500.0,
+        "total_return": 9790.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 5,
+        "available": true,
+        "n_rows": 212,
+        "realized_roi": 0.8136792452830188,
+        "win_rate": 0.22169811320754718,
+        "total_stake": 21200.0,
+        "total_return": 17250.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 6,
+        "available": true,
+        "n_rows": 342,
+        "realized_roi": 0.8502923976608188,
+        "win_rate": 0.23391812865497075,
+        "total_stake": 34200.0,
+        "total_return": 29080.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 7,
+        "available": true,
+        "n_rows": 467,
+        "realized_roi": 0.806423982869379,
+        "win_rate": 0.23126338329764454,
+        "total_stake": 46700.0,
+        "total_return": 37660.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 8,
+        "available": true,
+        "n_rows": 586,
+        "realized_roi": 0.8781569965870307,
+        "win_rate": 0.2525597269624573,
+        "total_stake": 58600.0,
+        "total_return": 51460.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 9,
+        "available": true,
+        "n_rows": 776,
+        "realized_roi": 0.8239690721649484,
+        "win_rate": 0.23969072164948454,
+        "total_stake": 77600.0,
+        "total_return": 63940.0
+      },
+      {
+        "odds_band": "3.0〜5.0",
+        "decile": 10,
+        "available": true,
+        "n_rows": 655,
+        "realized_roi": 0.730381679389313,
+        "win_rate": 0.21068702290076335,
+        "total_stake": 65500.0,
+        "total_return": 47840.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 1,
+        "available": true,
+        "n_rows": 206,
+        "realized_roi": 0.9398058252427185,
+        "win_rate": 0.1407766990291262,
+        "total_stake": 20600.0,
+        "total_return": 19360.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 2,
+        "available": true,
+        "n_rows": 336,
+        "realized_roi": 0.6255952380952381,
+        "win_rate": 0.08333333333333333,
+        "total_stake": 33600.0,
+        "total_return": 21020.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 3,
+        "available": true,
+        "n_rows": 494,
+        "realized_roi": 0.573076923076923,
+        "win_rate": 0.08502024291497975,
+        "total_stake": 49400.0,
+        "total_return": 28310.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 4,
+        "available": true,
+        "n_rows": 600,
+        "realized_roi": 0.7596666666666667,
+        "win_rate": 0.11833333333333333,
+        "total_stake": 60000.0,
+        "total_return": 45580.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 5,
+        "available": true,
+        "n_rows": 761,
+        "realized_roi": 0.8218134034165572,
+        "win_rate": 0.12483574244415244,
+        "total_stake": 76100.0,
+        "total_return": 62540.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 6,
+        "available": true,
+        "n_rows": 920,
+        "realized_roi": 0.8666304347826087,
+        "win_rate": 0.13043478260869565,
+        "total_stake": 92000.0,
+        "total_return": 79730.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 7,
+        "available": true,
+        "n_rows": 993,
+        "realized_roi": 0.7127895266868076,
+        "win_rate": 0.11883182275931521,
+        "total_stake": 99300.0,
+        "total_return": 70780.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 8,
+        "available": true,
+        "n_rows": 1088,
+        "realized_roi": 0.6693933823529412,
+        "win_rate": 0.10845588235294118,
+        "total_stake": 108800.0,
+        "total_return": 72830.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 9,
+        "available": true,
+        "n_rows": 1152,
+        "realized_roi": 0.8293402777777777,
+        "win_rate": 0.13194444444444445,
+        "total_stake": 115200.0,
+        "total_return": 95540.0
+      },
+      {
+        "odds_band": "5.0〜10",
+        "decile": 10,
+        "available": true,
+        "n_rows": 1157,
+        "realized_roi": 0.8613656006914434,
+        "win_rate": 0.1348314606741573,
+        "total_stake": 115700.0,
+        "total_return": 99660.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 1,
+        "available": true,
+        "n_rows": 1,
+        "realized_roi": 2.1,
+        "win_rate": 1.0,
+        "total_stake": 100.0,
+        "total_return": 210.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 2,
+        "available": true,
+        "n_rows": 3,
+        "realized_roi": 1.4,
+        "win_rate": 0.3333333333333333,
+        "total_stake": 300.0,
+        "total_return": 420.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 3,
+        "available": true,
+        "n_rows": 10,
+        "realized_roi": 0.38,
+        "win_rate": 0.2,
+        "total_stake": 1000.0,
+        "total_return": 380.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 4,
+        "available": true,
+        "n_rows": 34,
+        "realized_roi": 0.7588235294117647,
+        "win_rate": 0.35294117647058826,
+        "total_stake": 3400.0,
+        "total_return": 2580.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 5,
+        "available": true,
+        "n_rows": 81,
+        "realized_roi": 0.6814814814814815,
+        "win_rate": 0.30864197530864196,
+        "total_stake": 8100.0,
+        "total_return": 5520.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 6,
+        "available": true,
+        "n_rows": 205,
+        "realized_roi": 0.9126829268292683,
+        "win_rate": 0.424390243902439,
+        "total_stake": 20500.0,
+        "total_return": 18710.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 7,
+        "available": true,
+        "n_rows": 348,
+        "realized_roi": 0.7554597701149425,
+        "win_rate": 0.3850574712643678,
+        "total_stake": 34800.0,
+        "total_return": 26290.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 8,
+        "available": true,
+        "n_rows": 580,
+        "realized_roi": 0.748448275862069,
+        "win_rate": 0.4,
+        "total_stake": 58000.0,
+        "total_return": 43410.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 9,
+        "available": true,
+        "n_rows": 429,
+        "realized_roi": 0.7473193473193473,
+        "win_rate": 0.3752913752913753,
+        "total_stake": 42900.0,
+        "total_return": 32060.0
+      },
+      {
+        "odds_band": "〜3.0",
+        "decile": 10,
+        "available": true,
+        "n_rows": 173,
+        "realized_roi": 0.8456647398843931,
+        "win_rate": 0.3468208092485549,
+        "total_stake": 17300.0,
+        "total_return": 14630.0
+      }
+    ]
+  },
+  "ticket_level": {
+    "available": true,
+    "score_col": "edge_ratio_raw",
+    "n_tickets": 18748,
+    "by_bet_type": [
+      {
+        "bet_type": "exacta",
+        "n_bets": 1696,
+        "realized_roi": 0.7123788368336026,
+        "hit_rate": 0.0695754716981132
+      },
+      {
+        "bet_type": "quinella",
+        "n_bets": 153,
+        "realized_roi": 0.7816993464052288,
+        "hit_rate": 0.29411764705882354
+      },
+      {
+        "bet_type": "wide",
+        "n_bets": 14954,
+        "realized_roi": 0.7799414053763922,
+        "hit_rate": 0.12337836030493514
+      },
+      {
+        "bet_type": "win",
+        "n_bets": 1945,
+        "realized_roi": 0.8865160729800173,
+        "hit_rate": 0.12802056555269922
+      }
+    ],
+    "by_bet_type_x_decile": [
+      {
+        "bet_type": "exacta",
+        "decile": 1,
+        "n_bets": 195,
+        "realized_roi": 1.1528795811518324,
+        "hit_rate": 0.041025641025641026,
+        "mean_score": 0.7052990362839625
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 2,
+        "n_bets": 276,
+        "realized_roi": 0.3937810945273632,
+        "hit_rate": 0.03985507246376811,
+        "mean_score": 0.9418755148657967
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 3,
+        "n_bets": 188,
+        "realized_roi": 0.46420664206642065,
+        "hit_rate": 0.0851063829787234,
+        "mean_score": 1.099123242488493
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 4,
+        "n_bets": 179,
+        "realized_roi": 0.897164461247637,
+        "hit_rate": 0.12849162011173185,
+        "mean_score": 1.207570434350694
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 5,
+        "n_bets": 188,
+        "realized_roi": 0.7586642599277978,
+        "hit_rate": 0.10106382978723404,
+        "mean_score": 1.3134961392675792
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 6,
+        "n_bets": 168,
+        "realized_roi": 0.8838842975206611,
+        "hit_rate": 0.11904761904761904,
+        "mean_score": 1.4203792183155315
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 7,
+        "n_bets": 153,
+        "realized_roi": 1.0794582392776524,
+        "hit_rate": 0.0718954248366013,
+        "mean_score": 1.5545722661413046
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 8,
+        "n_bets": 148,
+        "realized_roi": 0.39886363636363636,
+        "hit_rate": 0.02702702702702703,
+        "mean_score": 1.730351620024224
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 9,
+        "n_bets": 118,
+        "realized_roi": 0.9429824561403509,
+        "hit_rate": 0.05084745762711865,
+        "mean_score": 1.9871161902352705
+      },
+      {
+        "bet_type": "exacta",
+        "decile": 10,
+        "n_bets": 83,
+        "realized_roi": 0.0,
+        "hit_rate": 0.0,
+        "mean_score": 2.5618559051761656
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 2,
+        "n_bets": 4,
+        "realized_roi": 0.575,
+        "hit_rate": 0.5,
+        "mean_score": 0.978195430333274
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 3,
+        "n_bets": 18,
+        "realized_roi": 1.0777777777777777,
+        "hit_rate": 0.5555555555555556,
+        "mean_score": 1.0981926373966344
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 4,
+        "n_bets": 29,
+        "realized_roi": 1.089655172413793,
+        "hit_rate": 0.3793103448275862,
+        "mean_score": 1.2099722838494975
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 5,
+        "n_bets": 24,
+        "realized_roi": 0.5125,
+        "hit_rate": 0.20833333333333334,
+        "mean_score": 1.3052424320826301
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 6,
+        "n_bets": 31,
+        "realized_roi": 1.1612903225806452,
+        "hit_rate": 0.3870967741935484,
+        "mean_score": 1.4270976206975519
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 7,
+        "n_bets": 22,
+        "realized_roi": 0.5818181818181818,
+        "hit_rate": 0.13636363636363635,
+        "mean_score": 1.5405744815307074
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 8,
+        "n_bets": 18,
+        "realized_roi": 0.28888888888888886,
+        "hit_rate": 0.1111111111111111,
+        "mean_score": 1.7430192757039953
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 9,
+        "n_bets": 5,
+        "realized_roi": 0.0,
+        "hit_rate": 0.0,
+        "mean_score": 1.9698596926944627
+      },
+      {
+        "bet_type": "quinella",
+        "decile": 10,
+        "n_bets": 2,
+        "realized_roi": 0.0,
+        "hit_rate": 0.0,
+        "mean_score": 2.4953953067601122
+      },
+      {
+        "bet_type": "wide",
+        "decile": 1,
+        "n_bets": 1622,
+        "realized_roi": 0.7152227722772277,
+        "hit_rate": 0.06411837237977805,
+        "mean_score": 0.5687123935925165
+      },
+      {
+        "bet_type": "wide",
+        "decile": 2,
+        "n_bets": 1557,
+        "realized_roi": 0.6807171999141078,
+        "hit_rate": 0.13037893384714194,
+        "mean_score": 0.9445491946209476
+      },
+      {
+        "bet_type": "wide",
+        "decile": 3,
+        "n_bets": 1647,
+        "realized_roi": 0.6715155203895313,
+        "hit_rate": 0.16332726168791742,
+        "mean_score": 1.0991411807112106
+      },
+      {
+        "bet_type": "wide",
+        "decile": 4,
+        "n_bets": 1637,
+        "realized_roi": 0.7522156422299366,
+        "hit_rate": 0.16982284667073916,
+        "mean_score": 1.209906311642178
+      },
+      {
+        "bet_type": "wide",
+        "decile": 5,
+        "n_bets": 1608,
+        "realized_roi": 0.7928660565723794,
+        "hit_rate": 0.15422885572139303,
+        "mean_score": 1.3137325717052488
+      },
+      {
+        "bet_type": "wide",
+        "decile": 6,
+        "n_bets": 1592,
+        "realized_roi": 0.9413901721965561,
+        "hit_rate": 0.16080402010050251,
+        "mean_score": 1.4241431335242296
+      },
+      {
+        "bet_type": "wide",
+        "decile": 7,
+        "n_bets": 1527,
+        "realized_roi": 0.7843072882468811,
+        "hit_rate": 0.12049770792403405,
+        "mean_score": 1.5517204922679582
+      },
+      {
+        "bet_type": "wide",
+        "decile": 8,
+        "n_bets": 1445,
+        "realized_roi": 0.8895615866388309,
+        "hit_rate": 0.10103806228373702,
+        "mean_score": 1.7243155969088668
+      },
+      {
+        "bet_type": "wide",
+        "decile": 9,
+        "n_bets": 1293,
+        "realized_roi": 0.8427237354085603,
+        "hit_rate": 0.08352668213457076,
+        "mean_score": 1.9809928648074349
+      },
+      {
+        "bet_type": "wide",
+        "decile": 10,
+        "n_bets": 1026,
+        "realized_roi": 0.741130604288499,
+        "hit_rate": 0.04775828460038986,
+        "mean_score": 2.693342812444946
+      },
+      {
+        "bet_type": "win",
+        "decile": 1,
+        "n_bets": 57,
+        "realized_roi": 0.5496894409937888,
+        "hit_rate": 0.017543859649122806,
+        "mean_score": 0.4979725346204959
+      },
+      {
+        "bet_type": "win",
+        "decile": 2,
+        "n_bets": 38,
+        "realized_roi": 1.3584905660377358,
+        "hit_rate": 0.05263157894736842,
+        "mean_score": 0.9355968841750323
+      },
+      {
+        "bet_type": "win",
+        "decile": 3,
+        "n_bets": 22,
+        "realized_roi": 0.7181818181818181,
+        "hit_rate": 0.045454545454545456,
+        "mean_score": 1.093564145129927
+      },
+      {
+        "bet_type": "win",
+        "decile": 4,
+        "n_bets": 30,
+        "realized_roi": 0.3566666666666667,
+        "hit_rate": 0.13333333333333333,
+        "mean_score": 1.2112603917318345
+      },
+      {
+        "bet_type": "win",
+        "decile": 5,
+        "n_bets": 55,
+        "realized_roi": 0.7192546583850932,
+        "hit_rate": 0.18181818181818182,
+        "mean_score": 1.3149518351674307
+      },
+      {
+        "bet_type": "win",
+        "decile": 6,
+        "n_bets": 83,
+        "realized_roi": 1.3205020920502093,
+        "hit_rate": 0.12048192771084337,
+        "mean_score": 1.4269020071816378
+      },
+      {
+        "bet_type": "win",
+        "decile": 7,
+        "n_bets": 173,
+        "realized_roi": 0.955818540433925,
+        "hit_rate": 0.20809248554913296,
+        "mean_score": 1.5586591424896492
+      },
+      {
+        "bet_type": "win",
+        "decile": 8,
+        "n_bets": 264,
+        "realized_roi": 0.563953488372093,
+        "hit_rate": 0.13636363636363635,
+        "mean_score": 1.7293002820685501
+      },
+      {
+        "bet_type": "win",
+        "decile": 9,
+        "n_bets": 459,
+        "realized_roi": 0.9274725274725275,
+        "hit_rate": 0.1437908496732026,
+        "mean_score": 2.0029171701894475
+      },
+      {
+        "bet_type": "win",
+        "decile": 10,
+        "n_bets": 764,
+        "realized_roi": 0.9498687664041995,
+        "hit_rate": 0.10863874345549739,
+        "mean_score": 2.8170896131411736
+      }
+    ],
+    "candidate_vs_purchased_proxy": {
+      "all_candidates_roi": 0.7849445239799571,
+      "top30_score_roi": 0.8202003936303454,
+      "bottom30_score_roi": 0.6877507163323783
+    }
+  },
+  "funnel_comparison": {
+    "old_d6_funnel": {
+      "available": true,
+      "source": "artifacts/monitoring/layer1_t6_i4_odds_drift_ev_rescale_20260603.json",
+      "highlights": {
+        "by_stage": {
+          "all_candidates": {
+            "n_remaining": 37643,
+            "n_excluded": 0,
+            "remaining_roi": 0.8102540600667408,
+            "excluded_roi": null
+          },
+          "ev_threshold_pass": {
+            "n_remaining": 33407,
+            "n_excluded": 4236,
+            "remaining_roi": 0.8115694315562607,
+            "excluded_roi": 0.7994076024354122
+          },
+          "after_low_odds_exclusion": {
+            "n_remaining": 16963,
+            "n_excluded": 16444,
+            "remaining_roi": 0.8011613511760891,
+            "excluded_roi": 0.8223060082704938
+          },
+          "after_weak_ev_exclusion": {
+            "n_remaining": 13751,
+            "n_excluded": 3212,
+            "remaining_roi": 0.8115046178459748,
+            "excluded_roi": 0.7568804483188045
+          },
+          "after_gate": {
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_roi": 0.8475286674574931,
+            "excluded_roi": 0.7905441159553663
+          },
+          "selector_adopted": {
+            "n_remaining": 5058,
+            "n_excluded": 8693,
+            "remaining_roi": 0.8475286674574931,
+            "excluded_roi": 0.7905441159553663
+          },
+          "purchased": {
+            "n_remaining": 5058,
+            "n_excluded": 0,
+            "remaining_roi": 0.842370258689097,
+            "excluded_roi": null
+          }
+        },
+        "weak_ev_excluded_vs_remaining": {
+          "excluded_roi": 0.7568804483188045,
+          "remaining_roi": 0.8115046178459748,
+          "excluded_beats_remaining": false
+        },
+        "gate_excluded_vs_pass": {
+          "excluded_roi": 0.7905441159553663,
+          "pass_roi": 0.8475286674574931,
+          "excluded_beats_pass": false
+        },
+        "purchased_roi": 0.842370258689097,
+        "skip_virtual_recovery": {
+          "all_candidates_roi": 0.8102540600667408,
+          "purchased_roi": 0.842370258689097,
+          "skipped_roi": null
+        }
+      }
+    },
+    "new_score_funnel": {
+      "available": true,
+      "score_col": "edge_ratio_raw",
+      "quantile_thresholds": {
+        "top70": 0.3608708122375275,
+        "top50": 0.6392064371097197,
+        "top30": 0.9979568913859946
+      },
+      "stages": [
+        {
+          "stage": "all_candidates",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 37643,
+            "total_bet": 11237500,
+            "total_return": 9105230,
+            "total_profit": -2132270,
+            "recovery_rate_pct": 81.02540600667409,
+            "roi": 0.8102540600667408,
+            "hit_rate": 0.1267433520176394
+          },
+          "excluded_virtual": {
+            "available": false,
+            "n_bets": 0,
+            "recovery_rate_pct": null,
+            "roi": null,
+            "total_profit": 0
+          },
+          "n_remaining": 37643,
+          "n_excluded": 0
+        },
+        {
+          "stage": "score_top70",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 37643,
+            "total_bet": 11237500,
+            "total_return": 9105230,
+            "total_profit": -2132270,
+            "recovery_rate_pct": 81.02540600667409,
+            "roi": 0.8102540600667408,
+            "hit_rate": 0.1267433520176394
+          },
+          "excluded_virtual": {
+            "available": false,
+            "n_bets": 0,
+            "recovery_rate_pct": null,
+            "roi": null,
+            "total_profit": 0
+          },
+          "n_remaining": 37643,
+          "n_excluded": 0
+        },
+        {
+          "stage": "score_top50",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 37610,
+            "total_bet": 11227600,
+            "total_return": 9095150,
+            "total_profit": -2132450,
+            "recovery_rate_pct": 81.00707185863408,
+            "roi": 0.8100707185863408,
+            "hit_rate": 0.12661526189843128
+          },
+          "excluded_virtual": {
+            "available": true,
+            "n_bets": 33,
+            "total_bet": 9900,
+            "total_return": 10080,
+            "total_profit": 180,
+            "recovery_rate_pct": 101.81818181818181,
+            "roi": 1.018181818181818,
+            "hit_rate": 0.2727272727272727
+          },
+          "n_remaining": 37610,
+          "n_excluded": 33
+        },
+        {
+          "stage": "score_top30",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 34330,
+            "total_bet": 10247600,
+            "total_return": 8325630,
+            "total_profit": -1921970,
+            "recovery_rate_pct": 81.24468168156447,
+            "roi": 0.8124468168156447,
+            "hit_rate": 0.12280803961549665
+          },
+          "excluded_virtual": {
+            "available": true,
+            "n_bets": 3313,
+            "total_bet": 989900,
+            "total_return": 779600,
+            "total_profit": -210300,
+            "recovery_rate_pct": 78.75542984139811,
+            "roi": 0.7875542984139812,
+            "hit_rate": 0.16752188348928462
+          },
+          "n_remaining": 34330,
+          "n_excluded": 3313
+        },
+        {
+          "stage": "after_odds_band_guard",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 18618,
+            "total_bet": 5535600,
+            "total_return": 4417030,
+            "total_profit": -1118570,
+            "recovery_rate_pct": 79.7931570200159,
+            "roi": 0.7979315702001589,
+            "hit_rate": 0.061553335481791815
+          },
+          "excluded_virtual": {
+            "available": true,
+            "n_bets": 15712,
+            "total_bet": 4712000,
+            "total_return": 3908600,
+            "total_profit": -803400,
+            "recovery_rate_pct": 82.94991511035653,
+            "roi": 0.8294991511035653,
+            "hit_rate": 0.19539205702647658
+          },
+          "n_remaining": 18618,
+          "n_excluded": 15712
+        },
+        {
+          "stage": "selected_proxy",
+          "remaining_virtual": {
+            "available": true,
+            "n_bets": 3159,
+            "total_bet": 944700,
+            "total_return": 880560,
+            "total_profit": -64140,
+            "recovery_rate_pct": 93.21054302953318,
+            "roi": 0.9321054302953319,
+            "hit_rate": 0.08641975308641975
+          },
+          "excluded_virtual": {
+            "available": true,
+            "n_bets": 15459,
+            "total_bet": 4590900,
+            "total_return": 3536470,
+            "total_profit": -1054430,
+            "recovery_rate_pct": 77.03217234093532,
+            "roi": 0.7703217234093532,
+            "hit_rate": 0.05647195808267029
+          },
+          "n_remaining": 3159,
+          "n_excluded": 15459
+        }
+      ]
+    }
+  },
+  "adoption": {
+    "monotonic_score_candidates": [],
+    "best_monotonic_candidate": null,
+    "proceed_preset_redesign_after_monotonic": false,
+    "proceed_d6_t6_before_monotonic": false,
+    "note": "単調性確認前は D6_t6 再設計に進まない。"
+  },
+  "prohibition": [
+    "D6 gate 調整",
+    "EV 帯閾値再探索",
+    "券種構成変更",
+    "adoption 更新",
+    "freeze / shadow run / 本番投入"
+  ]
+}

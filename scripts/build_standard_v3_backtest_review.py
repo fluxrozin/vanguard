@@ -68,10 +68,10 @@ def main() -> None:
     if isinstance(longterm, dict):
         save_standard_v3_longterm_artifact(cast(LongtermComparisonArtifact, longterm), args.json_path)
     review_path = Path(args.review_md)
-    save_work_review_markdown(artifact, review_path)
+    review_path, enriched_artifact = save_work_review_markdown(artifact, review_path)
     review_json = review_path.with_suffix(".artifact.json")
     review_json.parent.mkdir(parents=True, exist_ok=True)
-    review_json.write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
+    review_json.write_text(json.dumps(enriched_artifact, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {args.json_path}")  # noqa: T201
     print(f"wrote {review_path}")  # noqa: T201
     print(f"wrote {review_json}")  # noqa: T201
