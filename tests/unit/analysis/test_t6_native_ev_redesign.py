@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.t6_native_ev_redesign import (
@@ -40,6 +41,13 @@ def _mini_pool() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _prepare_ev_redesign_pool_or_skip() -> pd.DataFrame:
+    try:
+        return prepare_ev_redesign_pool()
+    except FileNotFoundError:
+        pytest.skip("OOF CSV なし")
+
+
 def test_race_wise_normalize_sums_to_one_per_race() -> None:
     pool = _mini_pool()
     out = _race_wise_normalize(pd.Series(pool["pred_proba_raw"], index=pool.index), pool["race_id"])
@@ -64,13 +72,13 @@ def test_monotonicity_detection() -> None:
 
 
 def test_prepare_ev_redesign_pool_columns() -> None:
-    pool = prepare_ev_redesign_pool()
+    pool = _prepare_ev_redesign_pool_or_skip()
     for col in ("edge_diff_raw", "edge_ratio_raw", "model_prob_blend"):
         assert col in pool.columns
 
 
 def test_horse_score_decile_diagnostics_shape() -> None:
-    pool = prepare_ev_redesign_pool()
+    pool = _prepare_ev_redesign_pool_or_skip()
     diag = compute_horse_score_decile_diagnostics(pool)
     raw = as_dict(as_dict(diag.get("by_probability_source")).get("raw"))
     edge_ratio = as_dict(raw.get("edge_ratio"))

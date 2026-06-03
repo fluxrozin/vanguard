@@ -5023,7 +5023,10 @@ export interface operations {
   };
   get_race_dev_inspection_api_dev_races__race_id__inspection_get: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description 調査対象の予測バージョン (未指定時は最新) */
+        prediction_version?: string | null;
+      };
       header?: never;
       path: {
         race_id: string;
