@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-06-03T12:08:00.774869+00:00",
+  "approach": "layer1_t6_n0_consensus",
+  "approach_version": "layer1_t6_n0_consensus_v1",
+  "phase": "N0_consensus",
+  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "inputs": {
+    "i5_json": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json",
+    "failure_json": "artifacts/monitoring/standard_v31_t6_native_failure_analysis_20260603.json",
+    "j35_json": "artifacts/monitoring/t6_native_ev_prototype_basket_diagnostic_20260603.json",
+    "l_json": "artifacts/monitoring/t6_native_ev_phase_l_conclusion_20260603.json"
+  },
+  "phase_i_closure": {
+    "status": "closed_d6_gate_ng",
+    "i5_d6_roi_pct": 87.86026501462743,
+    "g2_d6_roi_pct": 68.72766415500539,
+    "d6_delta_pt": 19.132600859622045,
+    "d6_gate_all_passed": false,
+    "proceed_e5": false,
+    "layer1_only_insufficient": true,
+    "verdict": "I5: D6 ROI ゲート未達。Layer1+calibration 再設計だけでは D6 回復に不足。本番採用・freeze 禁止継続。D6_t6 gate / EV 帯の再探索は Phase I 禁止事項のまま。"
+  },
+  "remaining_gaps": {
+    "d6_roi_gap_to_gate_pt": 12.13973498537257,
+    "d6_roi_gate_minimum_pct": 100.0,
+    "d6_window_min_roi_pct": 83.0912087215567,
+    "d6_window_gate_minimum_pct": 90.0,
+    "window_gate_failed": true
+  },
+  "strategy_factors": [
+    {
+      "factor": "model",
+      "score": 2.5,
+      "phase_i_addressed": true,
+      "phase_n_scope": "Phase I 完走 · 追加 Layer1 変更は N スコープ外"
+    },
+    {
+      "factor": "bet_type",
+      "score": 2.0,
+      "phase_i_addressed": false,
+      "phase_n_scope": "N2 basket overlay (L2 / P1 top3)"
+    },
+    {
+      "factor": "odds_drift",
+      "score": 2.0,
+      "phase_i_addressed": true,
+      "phase_n_scope": "I4 完走 · N2 overlay で間接評価"
+    },
+    {
+      "factor": "selector",
+      "score": 2.0,
+      "phase_i_addressed": false,
+      "phase_n_scope": "N1 funnel counterfactual"
+    },
+    {
+      "factor": "gate",
+      "score": 1.5,
+      "phase_i_addressed": false,
+      "phase_n_scope": "N1 funnel counterfactual"
+    },
+    {
+      "factor": "ev_calibration",
+      "score": 1.0,
+      "phase_i_addressed": true,
+      "phase_n_scope": "I3/I3b 完走 · N1 funnel で EV 段逆転のみ"
+    }
+  ],
+  "j3_shadow_candidates": [
+    "P1_wide_core_topk:top3",
+    "P4_combined_conservative:wide_top3_quin_favfav_exacta_top1"
+  ],
+  "l_primary_shadow": "L2_combined_conservative_shadow",
+  "phase_n_unlocked": [
+    "D6 funnel counterfactual (I5 凍結 OOF 入力 · オフライン)",
+    "gate / selector 逆転 ROI 診断 (N1 · 閾値グリッド探索は 1 回限り診断)",
+    "J3/K/L shadow basket overlay (L2 primary · P1 top3 比較)",
+    "I5 + overlay の D6 preset 再 BT (N3)"
+  ],
+  "phase_n_prohibitions": [
+    "本番 TOML / portfolio 差替",
+    "adoption / freeze / 本番 shadow run 本番化",
+    "Phase M L2/L1/L3 slice 定義変更",
+    "Layer1 確定オッズ学習行列への混入",
+    "N4 PASS + 合議前の実購入ロジック変更"
+  ],
+  "phase_n_steps": [
+    {
+      "id": "N0",
+      "label": "I5 合議 · Phase I クローズ",
+      "status": "done"
+    },
+    {
+      "id": "N1",
+      "label": "D6 funnel counterfactual",
+      "status": "pending"
+    },
+    {
+      "id": "N2",
+      "label": "I5 OOF + J3/K/L basket overlay BT",
+      "status": "pending"
+    },
+    {
+      "id": "N3",
+      "label": "戦略層統合 4 preset 再 BT",
+      "status": "pending"
+    },
+    {
+      "id": "N4",
+      "label": "D6 ゲート再判定 → E5 可否",
+      "status": "pending"
+    }
+  ],
+  "consensus_verdict": "Phase I 完走 · D6 ROI 87.9% (ゲートまで 12.1pt 不足)。Layer1+calibration 単独では不十分 - Phase N (戦略層 counterfactual) へ分岐。",
+  "next_action": "N1: D6 funnel counterfactual を I5 凍結 OOF で実行",
+  "proceed_phase_n": true
+}
