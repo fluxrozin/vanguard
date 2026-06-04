@@ -13,6 +13,7 @@ from vanguard.analysis.single_race_optimizer import (
     optimize_single_race_tickets,
     optimize_single_race_tickets_milp,
     resolve_single_race_budget,
+    resolve_single_race_budget_spend_target,
 )
 from vanguard.models.prediction import BetType, PredictionTicket, ProRaceTactic
 from vanguard.services.tactic_profile import (
@@ -104,6 +105,13 @@ def select_tactic_race_tickets(
     )
 
     effective_caps = compute_effective_bet_type_caps_from_params(params=params, budget_exec=budget)
+    budget_spend_target = resolve_single_race_budget_spend_target(params=params, budget=budget)
+    if profile is not None and profile.tactic == "diversify":
+        budget_spend_target = resolve_single_race_budget_spend_target(
+            params=params,
+            budget=budget,
+            budget_util_ratio=0.55,
+        )
     selector_mode = str(params.single_race_selector_mode)
     milp_fallback = False
 
@@ -115,6 +123,7 @@ def select_tactic_race_tickets(
             max_tickets_by_type_override=max_tickets_by_type_override,
             per_type_budget_caps=effective_caps,
             enforce_distinct_horse_limits=True,
+            budget_spend_target=budget_spend_target,
         )
         if float(params.single_race_objective_or_hit_weight) <= 0.0 and result.ticket_count == 0:
             milp_fallback = True
@@ -126,6 +135,7 @@ def select_tactic_race_tickets(
             max_tickets_by_type_override=max_tickets_by_type_override,
             per_type_budget_caps=effective_caps,
             enforce_distinct_horse_limits=True,
+            budget_spend_target=budget_spend_target,
         )
 
     snapshot = (

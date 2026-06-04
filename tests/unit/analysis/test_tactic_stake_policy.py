@@ -45,34 +45,36 @@ def test_none_mode_caps_per_ticket_without_expansion() -> None:
     assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= b_disp
 
 
-def test_diversify_stake_scales_up_when_underutilized() -> None:
-    """分散: 採用点数が少なく合計が低い場合、cap 内で賭け金を引き上げる."""
+def test_diversify_does_not_thicken_per_ticket_when_underutilized() -> None:
+    """分散: 合計が低くても 1 点あたりの stake は Kelly/cap のまま維持する."""
     base = PortfolioParams(max_bet_per_race=1500, kelly_max_bet_per_ticket=500)
     params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="diversify")
     profile = get_tactic_profile("diversify")
     assert profile is not None
     tickets = [_ticket(horse_number=1, bet=200), _ticket(horse_number=3, bet=200)]
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
-    total = sum(ticket.recommended_bet_unit for ticket in result.tickets)
-    assert result.stake_scaling_applied is True
-    assert total > 400
-    assert total <= params.single_race_max_bet_per_race
+    assert result.stake_scaling_applied is False
+    assert [ticket.recommended_bet_unit for ticket in result.tickets] == [200, 200]
 
 
 def test_none_mode_scales_down_when_over_budget() -> None:
-    params = PortfolioParams(
-        single_race_max_bet_per_race=1000,
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_max_bet_per_race=3000,
         single_race_stake_scaling_mode="none",
         kelly_max_bet_per_ticket=5000,
     )
-    tickets = [_ticket(horse_number=1, bet=700), _ticket(horse_number=3, bet=700)]
-    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=None)
-    assert result.stake_scaling_applied is False
-    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= 1000
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
+    profile = get_tactic_profile("conservative")
+    assert profile is not None
+    tickets = [_ticket(horse_number=1, bet=2000), _ticket(horse_number=3, bet=2000), _ticket(horse_number=5, bet=2000)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
+    assert result.stake_scaling_applied is True
+    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= params.single_race_max_bet_per_race
 
 
-def test_moderate_mode_can_expand_toward_85_percent() -> None:
-    """moderate: 合計が 85% 未満なら cap 内で拡大しうる."""
+def test_moderate_mode_does_not_thicken_per_ticket() -> None:
+    """moderate でも 1 点あたりの stake は拡大しない (予算消化は選抜層)."""
     base = PortfolioParams(max_bet_per_race=5000, kelly_max_bet_per_ticket=5000)
     params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
     profile = get_tactic_profile("conservative")
@@ -81,9 +83,8 @@ def test_moderate_mode_can_expand_toward_85_percent() -> None:
 
     tickets = [_ticket(horse_number=1, bet=200), _ticket(horse_number=3, bet=200)]
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
-    total = sum(ticket.recommended_bet_unit for ticket in result.tickets)
-    assert total > 400
-    assert total <= params.single_race_max_bet_per_race
+    assert result.stake_scaling_applied is False
+    assert [ticket.recommended_bet_unit for ticket in result.tickets] == [200, 200]
 
 
 def test_stake_policy_uses_b_disp_not_cover_extra() -> None:

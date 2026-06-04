@@ -73,67 +73,33 @@ def scale_single_race_selected_stakes(
     params: PortfolioParams,
     budget_cap: int,
 ) -> list[PredictionTicket]:
-    """採用済みチケットの推奨額を、単体レース予算上限に沿って比例拡大する.
+    """採用済みチケットの合計が ``budget_cap`` を超えるときのみ比例縮小する.
 
-    候補の ``recommended_bet_unit`` は Kelly / 固定額由来で予算上限と独立に決まるため、
-    選抜後の合計が ``budget_cap`` を大きく下回ることがある。UI 上の「レース予算」と
-    推奨投資の合計が乖離しないよう、券種別・馬別の比率上限および ``kelly_max_bet_per_ticket``
-    を保ちつつ拡大する。拡大余地がない場合は入力をそのまま返す。
+    1 点あたりの ``recommended_bet_unit`` は Kelly / 固定額由来のまま維持する。
+    予算消化は選抜層の点数追加 (``_fill_selection_within_budget``) で行う。
     """
+    _ = params
     if not tickets or budget_cap <= 0:
         return tickets
     total = sum(ticket.recommended_bet_unit for ticket in tickets)
-    if total <= 0 or total >= budget_cap:
+    if total <= budget_cap:
         return tickets
 
-    kelly_max = max(int(params.kelly_max_bet_per_ticket), _BET_UNIT_JPY)
-    max_share = min(max(params.single_race_max_share_per_bet_type, 0.0), 1.0)
-    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
-    per_type_cap = int(budget_cap * max_share)
-    per_horse_cap = int(budget_cap * max_horse_share)
-
-    by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
-    by_horse: dict[int, int] = {}
-    for ticket in tickets:
-        by_type[ticket.bet_type] += ticket.recommended_bet_unit
-        for hn in _ticket_horse_numbers(ticket):
-            by_horse[hn] = by_horse.get(hn, 0) + ticket.recommended_bet_unit
-
-    s_max = float(budget_cap) / float(total)
-    if per_type_cap > 0:
-        for _bet_type, type_spend in by_type.items():
-            if type_spend > 0:
-                s_max = min(s_max, float(per_type_cap) / float(type_spend))
-    if per_horse_cap > 0:
-        for horse_spend in by_horse.values():
-            if horse_spend > 0:
-                s_max = min(s_max, float(per_horse_cap) / float(horse_spend))
-    for ticket in tickets:
-        u = ticket.recommended_bet_unit
-        if u > 0:
-            s_max = min(s_max, float(kelly_max) / float(u))
-
-    if s_max < 1.0 - 1e-9:
-        return tickets
-
+    scale = float(budget_cap) / float(max(total, 1))
     scaled: list[PredictionTicket] = []
     for ticket in tickets:
-        u = ticket.recommended_bet_unit
-        next_unit = int((float(u) * s_max) // _BET_UNIT_JPY) * _BET_UNIT_JPY
-        next_unit = min(next_unit, kelly_max)
-        next_unit = max(next_unit, _BET_UNIT_JPY)
-        scaled.append(ticket.model_copy(update={"recommended_bet_unit": next_unit}))
-
+        next_unit = int(ticket.recommended_bet_unit * scale) // _BET_UNIT_JPY * _BET_UNIT_JPY
+        if next_unit >= _BET_UNIT_JPY:
+            scaled.append(ticket.model_copy(update={"recommended_bet_unit": next_unit}))
     current_sum = sum(t.recommended_bet_unit for t in scaled)
-    if current_sum > budget_cap:
+    if current_sum > budget_cap and scaled:
         scale = float(budget_cap) / float(max(current_sum, 1))
         adjusted: list[PredictionTicket] = []
         for ticket in scaled:
             nu = int(ticket.recommended_bet_unit * scale) // _BET_UNIT_JPY * _BET_UNIT_JPY
-            nu = max(nu, _BET_UNIT_JPY)
-            adjusted.append(ticket.model_copy(update={"recommended_bet_unit": nu}))
+            if nu >= _BET_UNIT_JPY:
+                adjusted.append(ticket.model_copy(update={"recommended_bet_unit": nu}))
         scaled = adjusted
-
     return scaled
 
 
@@ -144,58 +110,14 @@ def scale_single_race_selected_stakes_to_util_target(
     budget_cap: int,
     util_target: float = 0.85,
 ) -> list[PredictionTicket]:
-    """採用済みチケットの合計を ``budget_cap * util_target`` 付近まで拡大する.
+    """合計が ``budget_cap * util_target`` を超える場合のみ縮小する (後方互換).
 
-    ``scale_single_race_selected_stakes`` は ``budget_cap`` 満額を上限とするが、
-    ``kelly_max_bet_per_ticket`` と券種・馬シェアで頭打ちになりやすい。
-    候補標準の「消化 ~85%」は本関数で、目標投資額と 1 点あたり下限に合わせて Kelly 上限を
-    選抜後のみ一時緩和してから比例拡大する。
+    予算消化の拡大は選抜層の点数追加に委ねる。1 点あたりの Kelly 額は変更しない。
     """
-    if not tickets or budget_cap <= 0:
-        return tickets
     util = min(max(float(util_target), 0.0), 1.0)
-    if util <= 1e-9:
-        return scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
-
-    spend_target = int(int(budget_cap) * util)
-    spend_target = max(_BET_UNIT_JPY, spend_target // _BET_UNIT_JPY * _BET_UNIT_JPY)
-    spend_target = min(spend_target, budget_cap)
-    if spend_target <= 0:
-        return tickets
-
-    n_tickets = len(tickets)
-    per_ticket_floor = max(_BET_UNIT_JPY, (spend_target + n_tickets - 1) // n_tickets)
-    per_ticket_floor = ((per_ticket_floor + _BET_UNIT_JPY - 1) // _BET_UNIT_JPY) * _BET_UNIT_JPY
-    per_ticket_floor = min(per_ticket_floor, budget_cap)
-
-    share_floor = min(1.0, float(spend_target) / float(max(budget_cap, 1)) + 0.02)
-    relaxed_kelly = max(int(params.kelly_max_bet_per_ticket), per_ticket_floor)
-    relaxed = params.model_copy(
-        update={
-            "kelly_max_bet_per_ticket": relaxed_kelly,
-            "single_race_max_share_per_bet_type": max(
-                float(params.single_race_max_share_per_bet_type),
-                share_floor,
-            ),
-            "single_race_max_share_per_horse": max(
-                float(params.single_race_max_share_per_horse),
-                share_floor,
-            ),
-        }
-    )
-    scaled = scale_single_race_selected_stakes(
-        tickets,
-        params=relaxed,
-        budget_cap=spend_target,
-    )
-    current = sum(ticket.recommended_bet_unit for ticket in scaled)
-    if current < spend_target - _BET_UNIT_JPY and spend_target < budget_cap:
-        scaled = scale_single_race_selected_stakes(
-            scaled,
-            params=relaxed,
-            budget_cap=budget_cap,
-        )
-    return scaled
+    effective_cap = max(_BET_UNIT_JPY, int(int(budget_cap) * util) // _BET_UNIT_JPY * _BET_UNIT_JPY)
+    effective_cap = min(effective_cap, budget_cap)
+    return scale_single_race_selected_stakes(tickets, params=params, budget_cap=effective_cap)
 
 
 def _ticket_hit_probability_proxy(ticket: PredictionTicket) -> float:
@@ -294,6 +216,7 @@ def optimize_single_race_tickets(
     per_type_budget_caps: dict[BetType, int] | None = None,
     enforce_distinct_horse_limits: bool = False,
     allow_gate_repair: bool = True,
+    budget_spend_target: int | None = None,
 ) -> SingleRaceOptimizationResult:
     """単体レース向け制約で候補チケットを選抜する.
 
@@ -422,6 +345,7 @@ def optimize_single_race_tickets(
         enforce_distinct_horse_limits=enforce_distinct_horse_limits,
         max_distinct_horses=max_distinct_horses,
         allow_gate_repair=allow_gate_repair,
+        budget_spend_target=budget_spend_target,
     )
 
 
@@ -1018,6 +942,7 @@ def optimize_single_race_tickets_milp(
     max_tickets_by_type_override: dict[BetType, int] | None = None,
     per_type_budget_caps: dict[BetType, int] | None = None,
     enforce_distinct_horse_limits: bool = False,
+    budget_spend_target: int | None = None,
 ) -> SingleRaceOptimizationResult:
     """単体レース向け制約で MILP 最適化を行う."""
     if float(params.single_race_objective_or_hit_weight) > 0.0:
@@ -1028,6 +953,7 @@ def optimize_single_race_tickets_milp(
             max_tickets_by_type_override=max_tickets_by_type_override,
             per_type_budget_caps=per_type_budget_caps,
             enforce_distinct_horse_limits=enforce_distinct_horse_limits,
+            budget_spend_target=budget_spend_target,
         )
     if not candidates:
         return _empty_result()
@@ -1047,6 +973,7 @@ def optimize_single_race_tickets_milp(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 enforce_distinct_horse_limits=enforce_distinct_horse_limits,
+                budget_spend_target=budget_spend_target,
             )
         budget = resolve_single_race_budget(params=params)
         if budget_cap_override is not None:
@@ -1081,6 +1008,7 @@ def optimize_single_race_tickets_milp(
             per_type_budget_caps=per_type_budget_caps,
             enforce_distinct_horse_limits=enforce_distinct_horse_limits,
             max_distinct_horses=max_distinct_horses,
+            budget_spend_target=budget_spend_target,
         )
     except Exception:
         return optimize_single_race_tickets(
@@ -1090,6 +1018,7 @@ def optimize_single_race_tickets_milp(
             max_tickets_by_type_override=max_tickets_by_type_override,
             per_type_budget_caps=per_type_budget_caps,
             enforce_distinct_horse_limits=enforce_distinct_horse_limits,
+            budget_spend_target=budget_spend_target,
         )
 
 
@@ -1185,8 +1114,9 @@ def _finalize_single_race_selection(
     enforce_distinct_horse_limits: bool,
     max_distinct_horses: int | None,
     allow_gate_repair: bool = True,
+    budget_spend_target: int | None = None,
 ) -> SingleRaceOptimizationResult:
-    """初回選抜後の tactic 拡張・ゲート判定・必要なら券種組み替え再最適化を行う."""
+    """初回選抜後の tactic 拡張・予算 fill・ゲート判定・必要なら券種組み替え再最適化を行う."""
     if enforce_distinct_horse_limits:
         selected = _extend_selection_for_tactic_gates(
             selected=selected,
@@ -1201,6 +1131,11 @@ def _finalize_single_race_selection(
             per_type_budget_caps=per_type_budget_caps,
             max_distinct_horses=max_distinct_horses,
         )
+
+    spend_target = budget_spend_target
+    if spend_target is None:
+        spend_target = resolve_single_race_budget_spend_target(params=params, budget=budget)
+    if selected and sum(ticket.recommended_bet_unit for ticket in selected) < spend_target:
         selected = _fill_selection_within_budget(
             selected=selected,
             feasible=feasible,
@@ -1213,6 +1148,8 @@ def _finalize_single_race_selection(
             max_tickets_by_type_override=max_tickets_by_type_override,
             per_type_budget_caps=per_type_budget_caps,
             max_distinct_horses=max_distinct_horses,
+            spend_target=spend_target,
+            enforce_distinct_horse_limits=enforce_distinct_horse_limits,
         )
 
     result = _build_result(
@@ -1457,9 +1394,11 @@ def _fill_selection_within_budget(
     max_tickets_by_type_override: dict[BetType, int] | None,
     per_type_budget_caps: dict[BetType, int] | None,
     max_distinct_horses: int | None,
+    spend_target: int,
+    enforce_distinct_horse_limits: bool,
 ) -> list[PredictionTicket]:
-    """ゲート通過後も残予算・残枠があれば券種分散を優先して追加する."""
-    if not selected:
+    """残予算・残枠があれば EV+ 候補を 1 点ずつ追加する (1 点あたりの Kelly 額は変更しない)."""
+    if not selected or spend_target <= 0:
         return selected
     filled = _greedy_fill_selection_preferring_diversity(
         selected=selected,
@@ -1473,9 +1412,10 @@ def _fill_selection_within_budget(
         max_tickets_by_type_override=max_tickets_by_type_override,
         per_type_budget_caps=per_type_budget_caps,
         max_distinct_horses=max_distinct_horses,
-        enforce_distinct_horse_limits=True,
+        spend_target=spend_target,
+        enforce_distinct_horse_limits=enforce_distinct_horse_limits,
     )
-    if _selection_gate_reasons(filled, params, enforce_distinct_horse_limits=True):
+    if enforce_distinct_horse_limits and _selection_gate_reasons(filled, params, enforce_distinct_horse_limits=True):
         return selected
     return filled
 
@@ -1496,8 +1436,9 @@ def _greedy_fill_selection_preferring_diversity(
     excluded_keys: set[tuple[object, ...]] | None = None,
     forbid_bet_type: BetType | None = None,
     enforce_distinct_horse_limits: bool = False,
+    spend_target: int | None = None,
 ) -> list[PredictionTicket]:
-    """残予算内で券種分散を優先して候補を追加する."""
+    """残予算内で券種分散を優先して候補を追加する (1 点あたりの stake は変更しない)."""
     spending_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     count_by_type: dict[BetType, int] = {bet_type: 0 for bet_type in ALL_BET_TYPES}
     spending_by_horse: dict[int, int] = {}
@@ -1514,6 +1455,8 @@ def _greedy_fill_selection_preferring_diversity(
             spending_by_horse[horse_number] = spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
 
     while len(working) < max_tickets_total:
+        if spend_target is not None and total_spend >= spend_target:
+            break
         dominant = _dominant_bet_type_by_spend(working)
         best_ticket: PredictionTicket | None = None
         best_rank: tuple[float, float, float, float, int] | None = None
@@ -1682,6 +1625,25 @@ def _build_result(
 def resolve_single_race_budget(*, params: PortfolioParams) -> int:
     """単体レース最適化モードの予算上限を返す."""
     return max(params.single_race_max_bet_per_race, 0)
+
+
+def resolve_single_race_budget_spend_target(
+    *,
+    params: PortfolioParams,
+    budget: int,
+    budget_util_ratio: float | None = None,
+) -> int:
+    """予算消化の目標合計 (100 円単位). 拡大は点数追加のみで行う."""
+    if budget <= 0:
+        return 0
+    if budget_util_ratio is not None:
+        ratio = min(max(float(budget_util_ratio), 0.0), 1.0)
+    elif params.single_race_stake_scaling_mode == "moderate":
+        ratio = 0.85
+    else:
+        ratio = 1.0
+    raw = int(budget * ratio)
+    return max(_BET_UNIT_JPY, min(budget, raw // _BET_UNIT_JPY * _BET_UNIT_JPY))
 
 
 def _ticket_expected_profit(ticket: PredictionTicket) -> float:

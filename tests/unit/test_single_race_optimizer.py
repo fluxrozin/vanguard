@@ -196,8 +196,8 @@ def test_single_race_horse_share_cap_blocks_over_exposure_in_greedy() -> None:
     assert horse_1_exposure <= 200
 
 
-def test_scale_single_race_selected_stakes_fills_budget_when_under_cap() -> None:
-    """採用後の合計がレース予算を下回るとき、比例拡大で上限に近づけること."""
+def test_scale_single_race_selected_stakes_does_not_expand_per_ticket() -> None:
+    """合計が予算未満のとき 1 点あたりの stake は変更しないこと."""
     params = PortfolioParams(
         single_race_max_share_per_bet_type=1.0,
         single_race_max_share_per_horse=1.0,
@@ -208,13 +208,21 @@ def test_scale_single_race_selected_stakes_fills_budget_when_under_cap() -> None
         _ticket(horse_number=2, eri=1.08, bet=600),
     ]
     scaled = scale_single_race_selected_stakes(tickets, params=params, budget_cap=5000)
-    assert sum(t.recommended_bet_unit for t in scaled) <= 5000
-    assert sum(t.recommended_bet_unit for t in scaled) > 1200
-    assert scaled[0].recommended_bet_unit == scaled[1].recommended_bet_unit
+    assert [t.recommended_bet_unit for t in scaled] == [600, 600]
+    assert sum(t.recommended_bet_unit for t in scaled) == 1200
 
 
-def test_scale_single_race_selected_stakes_to_util_target_reaches_85pct() -> None:
-    """6 枚・kelly 375 では満額 scale だけでは 85% に届かないが util scale では近づくこと."""
+def test_scale_single_race_selected_stakes_scales_down_when_over_budget() -> None:
+    """合計が予算超過のときのみ比例縮小すること."""
+    params = PortfolioParams(kelly_max_bet_per_ticket=5000)
+    tickets = [_ticket(horse_number=1, eri=1.1, bet=800), _ticket(horse_number=2, eri=1.08, bet=800)]
+    scaled = scale_single_race_selected_stakes(tickets, params=params, budget_cap=1000)
+    assert sum(t.recommended_bet_unit for t in scaled) <= 1000
+    assert all(t.recommended_bet_unit <= 800 for t in scaled)
+
+
+def test_scale_single_race_selected_stakes_to_util_target_does_not_expand() -> None:
+    """util_target 指定でも 1 点あたりの stake は拡大しないこと."""
     params = PortfolioParams(
         single_race_max_share_per_bet_type=1.0,
         single_race_max_share_per_horse=1.0,
@@ -222,22 +230,18 @@ def test_scale_single_race_selected_stakes_to_util_target_reaches_85pct() -> Non
     )
     tickets = [_ticket(horse_number=i, eri=1.1, bet=300) for i in range(1, 7)]
     budget_cap = 3000
-    plain = scale_single_race_selected_stakes(tickets, params=params, budget_cap=budget_cap)
     util_scaled = scale_single_race_selected_stakes_to_util_target(
         tickets,
         params=params,
         budget_cap=budget_cap,
         util_target=0.85,
     )
-    plain_sum = sum(t.recommended_bet_unit for t in plain)
-    util_sum = sum(t.recommended_bet_unit for t in util_scaled)
-    assert util_sum > plain_sum
-    assert util_sum >= int(budget_cap * 0.85) - 200
-    assert util_sum <= budget_cap
+    assert all(t.recommended_bet_unit == 300 for t in util_scaled)
+    assert sum(t.recommended_bet_unit for t in util_scaled) == 1800
 
 
-def test_scale_single_race_selected_stakes_respects_kelly_max_per_ticket() -> None:
-    """1枚あたりの拡大は kelly_max_bet_per_ticket を超えないこと."""
+def test_scale_single_race_selected_stakes_respects_no_expansion_under_kelly_max() -> None:
+    """予算未満では kelly_max に関わらず per-ticket 額を維持すること."""
     params = PortfolioParams(
         single_race_max_share_per_bet_type=1.0,
         single_race_max_share_per_horse=1.0,
@@ -245,8 +249,26 @@ def test_scale_single_race_selected_stakes_respects_kelly_max_per_ticket() -> No
     )
     tickets = [_ticket(horse_number=1, eri=1.1, bet=500), _ticket(horse_number=2, eri=1.09, bet=500)]
     scaled = scale_single_race_selected_stakes(tickets, params=params, budget_cap=5000)
-    assert all(t.recommended_bet_unit <= 1000 for t in scaled)
-    assert sum(t.recommended_bet_unit for t in scaled) == 2000
+    assert all(t.recommended_bet_unit == 500 for t in scaled)
+    assert sum(t.recommended_bet_unit for t in scaled) == 1000
+
+
+def test_optimize_fills_budget_by_adding_tickets_not_thickening() -> None:
+    """予算未達時は追加点数で消化し、既存 ticket の unit は維持する."""
+    params = PortfolioParams(
+        single_race_max_bet_per_race=3000,
+        single_race_max_tickets_total=6,
+        single_race_max_tickets_per_bet_type=6,
+        single_race_max_share_per_bet_type=1.0,
+        single_race_max_share_per_horse=1.0,
+        single_race_min_expected_return_index=1.0,
+        single_race_stake_scaling_mode="none",
+    )
+    candidates = [_ticket(horse_number=i, eri=1.15 - i * 0.01, bet=400) for i in range(1, 8)]
+    result = optimize_single_race_tickets(candidates=candidates, params=params)
+    assert result.ticket_count >= 2
+    assert all(ticket.recommended_bet_unit == 400 for ticket in result.tickets)
+    assert sum(ticket.recommended_bet_unit for ticket in result.tickets) > 400
 
 
 def test_single_race_horse_share_cap_blocks_over_exposure_in_milp() -> None:
