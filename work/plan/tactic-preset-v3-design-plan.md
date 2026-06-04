@@ -184,6 +184,8 @@ O0 設計凍結（本書） ──→ O1 最小縦切り（Delta 解決 + select
 
 **staging 観察（2026-06-04）**: **初回 smoke 完走**（ローカル dev + NAS · 機械 + 手動 `/pro`）— [`tactic_preset_v3_staging_observation_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_staging_observation_20260604.md) · **観察 1〜2 週継続** · 本番 GO 凍結 · CLI `uv run task app:smoke-tactic-preset-v3-staging`
 
+**O2 フォロー（2026-06-04）**: **M6 完走** — v2 baseline rerun + v3 BT 同期 + H2 historical **PASS** — [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · CLI `uv run task analysis:build-tactic-preset-v3-o2-followup`
+
 CLI: `uv run task analysis:build-tactic-preset-v3-post-o2-gate` · `analysis:build-tactic-preset-v3-post-o2-gate-full`
 
 ---

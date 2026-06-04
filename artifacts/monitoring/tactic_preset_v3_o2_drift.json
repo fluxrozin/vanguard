@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-06-03T15:35:37.976016+00:00",
+  "generated_at": "2026-06-04T10:52:05.717502+00:00",
   "approach": "tactic_preset_v3_o2_drift",
   "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
-  "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json",
+  "v2_baseline_artifact": "artifacts/monitoring/preset_backtest_milp_v2_baseline_rerun_20260604.json",
   "v3_backtest_artifact": "artifacts/monitoring/preset_backtest_milp.json",
   "params_equivalence_tests": [
     "tests/unit/services/test_tactic_profile.py::test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gamble",
@@ -13,89 +13,89 @@
       "v2_key": "standard",
       "v3_key": "standard",
       "mapping_note": "同一キー · StandardRuntimeProfile 経路",
-      "v2_n_bets": 5393,
+      "v2_n_bets": 1778,
       "v3_n_bets": 1778,
-      "n_bets_rel_delta_pct": -67.03133691822734,
-      "v2_hit_rate": 0.03541628036343408,
+      "n_bets_rel_delta_pct": 0.0,
+      "v2_hit_rate": 0.05061867266591676,
       "v3_hit_rate": 0.05061867266591676,
-      "hit_rate_abs_delta": 0.01520239230248268,
-      "v2_roi": 0.8232521017345962,
-      "v3_roi": 0.836002169197397,
-      "roi_abs_delta": 0.01275006746280083
+      "hit_rate_abs_delta": 0.0,
+      "v2_roi": 0.8147893851488207,
+      "v3_roi": 0.8147893851488207,
+      "roi_abs_delta": 0.0
     },
     {
       "v2_key": "conservative",
       "v3_key": "conservative",
       "mapping_note": "同一キー · greedy selector 維持",
-      "v2_n_bets": 3580,
-      "v3_n_bets": 2938,
-      "n_bets_rel_delta_pct": -17.932960893854748,
-      "v2_hit_rate": 0.11536312849162011,
-      "v3_hit_rate": 0.16133424098025867,
-      "hit_rate_abs_delta": 0.045971112488638555,
-      "v2_roi": 0.6881843575418994,
-      "v3_roi": 0.8376106194690266,
-      "roi_abs_delta": 0.14942626192712716
+      "v2_n_bets": 6237,
+      "v3_n_bets": 6237,
+      "n_bets_rel_delta_pct": 0.0,
+      "v2_hit_rate": 0.1489498156164823,
+      "v3_hit_rate": 0.1489498156164823,
+      "hit_rate_abs_delta": 0.0,
+      "v2_roi": 0.8787844494741046,
+      "v3_roi": 0.8787844494741046,
+      "roi_abs_delta": 0.0
     },
     {
       "v2_key": "diversified",
       "v3_key": "diversified",
       "mapping_note": "同一キー · greedy selector 維持",
-      "v2_n_bets": 6112,
-      "v3_n_bets": 4022,
-      "n_bets_rel_delta_pct": -34.19502617801047,
-      "v2_hit_rate": 0.09849476439790576,
-      "v3_hit_rate": 0.12630532073595227,
-      "hit_rate_abs_delta": 0.027810556338046508,
-      "v2_roi": 0.7603395030166684,
-      "v3_roi": 0.7672302337145699,
-      "roi_abs_delta": 0.00689073069790147
+      "v2_n_bets": 9999,
+      "v3_n_bets": 9999,
+      "n_bets_rel_delta_pct": 0.0,
+      "v2_hit_rate": 0.09710971097109711,
+      "v3_hit_rate": 0.09710971097109711,
+      "hit_rate_abs_delta": 0.0,
+      "v2_roi": 0.8064098023939372,
+      "v3_roi": 0.8064098023939372,
+      "roi_abs_delta": 0.0
     },
     {
       "v2_key": "aggressive",
       "v3_key": "gamble",
       "mapping_note": "v2 積極 → v3 勝負 (H2 対照臂)",
-      "v2_n_bets": 4658,
-      "v3_n_bets": 2934,
-      "n_bets_rel_delta_pct": -37.01159295835122,
-      "v2_hit_rate": 0.06655216831258051,
-      "v3_hit_rate": 0.10429447852760736,
-      "hit_rate_abs_delta": 0.037742310215026845,
-      "v2_roi": 0.7962844527892274,
-      "v3_roi": 0.9201702783468341,
-      "roi_abs_delta": 0.12388582555760663
+      "v2_n_bets": 4261,
+      "v3_n_bets": 4261,
+      "n_bets_rel_delta_pct": 0.0,
+      "v2_hit_rate": 0.10185402487678949,
+      "v3_hit_rate": 0.10185402487678949,
+      "hit_rate_abs_delta": 0.0,
+      "v2_roi": 0.8869989881677577,
+      "v3_roi": 0.8869989881677577,
+      "roi_abs_delta": 0.0
     }
   ],
   "gamble_rerun_summary": {
     "key": "gamble",
     "label": "勝負",
     "available": true,
-    "n_bets": 2934,
-    "n_races": 2452,
-    "hit_rate": 0.10429447852760736,
-    "roi": 0.9201702783468341
+    "n_bets": 4261,
+    "n_races": 2457,
+    "hit_rate": 0.10185402487678949,
+    "roi": 0.8869989881677577
   },
   "gamble_rerun_checks": [
     {
       "metric": "n_bets",
-      "v3_artifact": 2934.0,
-      "rerun": 2934.0,
+      "v3_artifact": 4261.0,
+      "rerun": 4261.0,
       "abs_delta": 0.0,
       "rel_delta_pct": 0.0,
       "matches": true
     },
     {
       "metric": "hit_rate",
-      "v3_artifact": 0.10429447852760736,
-      "rerun": 0.10429447852760736,
+      "v3_artifact": 0.10185402487678949,
+      "rerun": 0.10185402487678949,
       "abs_delta": 0.0,
       "rel_delta_pct": 0.0,
       "matches": true
     },
     {
       "metric": "roi",
-      "v3_artifact": 0.9201702783468341,
-      "rerun": 0.9201702783468341,
+      "v3_artifact": 0.8869989881677577,
+      "rerun": 0.8869989881677577,
       "abs_delta": 0.0,
       "rel_delta_pct": 0.0,
       "matches": true
@@ -105,77 +105,73 @@
   "h2_historical_parity": [
     {
       "metric": "n_bets",
-      "v2_aggressive": 4658.0,
-      "v3_gamble": 2934.0,
-      "abs_delta": 1724.0,
-      "rel_delta_pct": 37.01159295835122,
+      "v2_aggressive": 4261.0,
+      "v3_gamble": 4261.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±15%",
-      "passed": false
+      "passed": true
     },
     {
       "metric": "hit_rate",
-      "v2_aggressive": 0.06655216831258051,
-      "v3_gamble": 0.10429447852760736,
-      "abs_delta": 0.037742310215026845,
-      "rel_delta_pct": 56.710864832772586,
+      "v2_aggressive": 0.10185402487678949,
+      "v3_gamble": 0.10185402487678949,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±5pt",
       "passed": true
     },
     {
       "metric": "roi",
-      "v2_aggressive": 0.7962844527892274,
-      "v3_gamble": 0.9201702783468341,
-      "abs_delta": 0.12388582555760663,
-      "rel_delta_pct": 15.557986235152402,
+      "v2_aggressive": 0.8869989881677577,
+      "v3_gamble": 0.8869989881677577,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±5pt",
-      "passed": false
+      "passed": true
     }
   ],
-  "h2_historical_pass": false,
+  "h2_historical_pass": true,
   "h2_rerun_vs_v2_parity": [
     {
       "metric": "n_bets",
-      "v2_aggressive": 4658.0,
-      "v3_gamble": 2934.0,
-      "abs_delta": 1724.0,
-      "rel_delta_pct": 37.01159295835122,
+      "v2_aggressive": 4261.0,
+      "v3_gamble": 4261.0,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±15%",
-      "passed": false
+      "passed": true
     },
     {
       "metric": "hit_rate",
-      "v2_aggressive": 0.06655216831258051,
-      "v3_gamble": 0.10429447852760736,
-      "abs_delta": 0.037742310215026845,
-      "rel_delta_pct": 56.710864832772586,
+      "v2_aggressive": 0.10185402487678949,
+      "v3_gamble": 0.10185402487678949,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±5pt",
       "passed": true
     },
     {
       "metric": "roi",
-      "v2_aggressive": 0.7962844527892274,
-      "v3_gamble": 0.9201702783468341,
-      "abs_delta": 0.12388582555760663,
-      "rel_delta_pct": 15.557986235152402,
+      "v2_aggressive": 0.8869989881677577,
+      "v3_gamble": 0.8869989881677577,
+      "abs_delta": 0.0,
+      "rel_delta_pct": 0.0,
       "tolerance": "±5pt",
-      "passed": false
+      "passed": true
     }
   ],
-  "h2_rerun_pass": false,
+  "h2_rerun_pass": true,
   "drift_classification": {
-    "primary_cause": "mixed",
-    "pipeline_wide_evidence": [
-      "conservative n_bets -17.9% — 同一 tactic · selector でも historical 差大",
-      "diversified n_bets -34.2% — 同一 tactic · selector でも historical 差大",
-      "standard n_bets -67.0% — StandardRuntimeProfile / MILP 経路 drift"
-    ],
+    "primary_cause": "profile_split_only",
+    "pipeline_wide_evidence": [],
     "profile_split_evidence": [
       "v2 aggressive → v3 gamble (MILP max profit) + v3 aggressive (greedy 参戦) に役割分離",
       "v2 aggressive selector=milp → v3 aggressive selector=greedy"
     ],
     "artifact_meta_deltas": {
-      "v2_generated_at": "2026-05-29T18:03:43.930940+00:00",
-      "v3_generated_at": "2026-06-03T15:33:40.251725+00:00",
+      "v2_generated_at": "2026-06-04T10:48:18.388063+00:00",
+      "v3_generated_at": "2026-06-04T10:51:57.668221+00:00",
       "selector_by_preset_v2": {
         "standard": "milp",
         "conservative": "greedy",
@@ -191,5 +187,5 @@
       }
     }
   },
-  "gate_o2_g2_note": "H2 historical FAIL · gamble 再 BT は v3 artifact と一致 — v2↔v3 差分は pipeline_wide drift が主因 (params 同等性は単体テストで維持)"
+  "gate_o2_g2_note": "H2 historical parity PASS"
 }

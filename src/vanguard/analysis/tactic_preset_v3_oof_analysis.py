@@ -30,12 +30,12 @@ from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
 )
 from vanguard.analysis.portfolio_simulator import load_params_from_toml
 from vanguard.analysis.single_race_backtest_settlement import load_payout_supplement_csv
+from vanguard.analysis.tactic_preset_v2_baseline_backtest import DEFAULT_V2_BASELINE_PATH
 from vanguard.models.prediction import ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow
 
 logger = structlog.get_logger()
 
-DEFAULT_V2_BASELINE_PATH = Path("artifacts/monitoring/preset_backtest_milp_v2_baseline_20260530.json")
 DEFAULT_STRUCTURE_ARTIFACT_PATH = Path("artifacts/monitoring/tactic_preset_v3_o2_structure.json")
 
 PRO_TACTIC_PRESET_KEYS: tuple[str, ...] = ("conservative", "diversified", "aggressive", "gamble")

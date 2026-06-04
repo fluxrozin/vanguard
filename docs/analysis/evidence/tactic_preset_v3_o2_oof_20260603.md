@@ -167,7 +167,7 @@
 | M3  | 異馬数 積極 ≥ 保守          | 1.92 < 2.00               | 新積極 greedy 参戦 vs 設計式の両立      |
 | M4  | hit_rate 分散 > 保守 > 積極 | 積極 0.176 > 保守 0.161   | 参戦 greedy の券種偏り                  |
 | M5  | S63-03 pipeline drift       | 0.658 FAIL                | standard MILP 経路変更の影響調査        |
-| M6  | H2 historical parity        | n_bets −37% · roi +12.4pt | 同一コード再 BT baseline 更新後         |
+| M6  | H2 historical parity        | **完走** (2026-06-04)     | [`tactic_preset_v3_o2_followup_20260604.md`](./tactic_preset_v3_o2_followup_20260604.md) |
 
 ### 7.4 Post-O2 推奨アクション（本番反映なし）
 
@@ -218,3 +218,4 @@
 | 2026-06-03 | O2-c — AC 13/13 · §6.3 分母合議              |
 | 2026-06-03 | **O2-d — Gate O2 NO_GO 確定 · 合議引き渡し** |
 | 2026-06-03 | §9 Post-O2 完走 — 再評価 `go_candidate`      |
+| 2026-06-04 | O2 フォロー M6 完走 — [`tactic_preset_v3_o2_followup_20260604.md`](./tactic_preset_v3_o2_followup_20260604.md) |

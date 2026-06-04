@@ -20,8 +20,8 @@ from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     simulate_preset_milp_backtest,
 )
 from vanguard.analysis.portfolio_simulator import load_params_from_toml
+from vanguard.analysis.tactic_preset_v2_baseline_backtest import DEFAULT_V2_BASELINE_PATH
 from vanguard.analysis.tactic_preset_v3_oof_analysis import (
-    DEFAULT_V2_BASELINE_PATH,
     GambleParityCheck,
     evaluate_gamble_v2_parity,
 )

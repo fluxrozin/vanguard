@@ -110,7 +110,7 @@ docker compose up -d --build api frontend
 ## 10. 次アクション
 
 1. **観察継続**（1〜2 週）— ログ・予測異常なしを確認 · 週次 evidence 追記可
-2. 任意: v2 baseline 再 BT（O3 M6）
+2. ~~任意: v2 baseline 再 BT（O3 M6）~~ **完走** — [`tactic_preset_v3_o2_followup_20260604.md`](./tactic_preset_v3_o2_followup_20260604.md)
 3. **本番 GO** / **TP-O5** / **層 C** — **別合議・凍結継続**
 4. w23 到達後: Doctrine 層 A / P0 は戦術本番化より優先（運用正本）
 
