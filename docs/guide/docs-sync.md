@@ -20,17 +20,17 @@
 
 ## 2. トリガー × 更新先
 
-| トリガー                                | 必須更新                                                                                          | 任意・条件付き                                                             |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| **P0-A 週次完走**                       | `execution-backlog` P0-B · evidence `p0a_wNN_prep` · **`results-history` §6** · 4 TOML `test_end` | `strategy-and-roadmap` 現在地（1 行）· `results-history` §6 以外は書かない |
-| **本番 TOML / portfolio / `.env` 採用** | 該当 `spec` · `operations-guide` § · **`results-history` §6** · checklist（Doctrine 時）          | `system-design` · OpenAPI export（API 契約変更時）                         |
-| **Doctrine Phase / Gate / 合議 GO**     | `doctrine-integration-checklist` · evidence · **`results-history` §6**                            | `doctrine-integration-plan` / runbook · `execution-backlog` 冒頭           |
-| **API / データ契約変更**                | `api-and-data-contract.md` · `uv run task api:export-openapi` · frontend types                    | `webui-guide` · `system-design`                                            |
-| **Web UI リリース・URL 変更**           | `webui-guide.md` · evidence · **`results-history` §6**（節目時）                                  | `operations-guide` §5.8 等                                                 |
-| **大規模研究バッチ完了**                | evidence 1 枚 · **`results-history` §6**（採否確定時）                                            | `feature-selection-protocol` §11                                           |
-| **層 B+ / DB 待ちルーチン**             | evidence（`layer_b_plus_*`）· `execution-backlog`                                                 | **`results-history` §6 不要**（Gate 非カウント）                           |
-| **strategy 現在地整理**                 | `strategy-and-roadmap.md`                                                                         | §6 不要（採否変更がなければ）                                              |
-| **総合レビュー完走（節目・Gate 同列）** | `docs/analysis/evidence/comprehensive_review_*` · 必要なら checklist · **`results-history` §6**   | `llm-comprehensive-review-prompts.md` §7 · 層 B+ のみのレビューは §6 不要  |
+| トリガー                                | 必須更新                                                                                          | 任意・条件付き                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **P0-A 週次完走**                       | `execution-backlog` P0-B · evidence `p0a_wNN_prep` · **`results-history` §6** · 4 TOML `test_end` | `strategy-and-roadmap` 現在地（1 行）· `results-history` §6 以外は書かない                                                  |
+| **本番 TOML / portfolio / `.env` 採用** | 該当 `spec` · `operations-guide` § · **`results-history` §6** · checklist（Doctrine 時）          | `system-design` · OpenAPI export（API 契約変更時）                                                                          |
+| **Doctrine Phase / Gate / 合議 GO**     | `doctrine-integration-checklist` · evidence · **`results-history` §6**                            | `doctrine-integration-plan` / runbook · `execution-backlog` 冒頭                                                            |
+| **API / データ契約変更**                | `api-and-data-contract.md` · `uv run task api:export-openapi` · frontend types                    | `webui-guide` · `system-design`                                                                                             |
+| **Web UI リリース・URL 変更**           | `webui-guide.md` · evidence · **`results-history` §6**（節目時）                                  | `operations-guide` §5.8 等                                                                                                  |
+| **大規模研究バッチ完了**                | evidence 1 枚 · **`results-history` §6**（採否確定時）                                            | `feature-selection-protocol` §11                                                                                            |
+| **層 B+ / DB 待ちルーチン**             | evidence（`layer_b_plus_*`）· `execution-backlog`                                                 | **`results-history` §6 不要**（Gate 非カウント）                                                                            |
+| **strategy 現在地整理**                 | `strategy-and-roadmap.md`                                                                         | §6 不要（採否変更がなければ）                                                                                               |
+| **総合レビュー完走（節目・Gate 同列）** | `docs/analysis/evidence/comprehensive_review_*` · 必要なら checklist · **`results-history` §6**   | [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §8 · 層 B+ のみのレビューは §6 不要 |
 
 ### T3-5（継続義務）
 
@@ -81,12 +81,12 @@ Layer1 A2 仮説（H1–H72）の正本: [`a2_prev_research`](../analysis/eviden
 
 ## 6. 関連正本
 
-| 用途             | パス                                                                         |
-| ---------------- | ---------------------------------------------------------------------------- |
-| 直近キュー       | [`execution-backlog.md`](execution-backlog.md)                               |
-| 戦略・現在地     | [`strategy-and-roadmap.md`](strategy-and-roadmap.md)                         |
-| 運用手順         | [`operations-guide.md`](operations-guide.md)                                 |
-| 履歴 §6          | [`results-history.md`](../history/results-history.md)                        |
-| アーカイブ       | [`archived-logs.md`](../history/archived-logs.md)                            |
-| エージェント規約 | [`.cursor/rules/docs-sync.mdc`](../../.cursor/rules/docs-sync.mdc)           |
-| 総合レビュー手順 | [`llm-comprehensive-review-prompts.md`](llm-comprehensive-review-prompts.md) |
+| 用途             | パス                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| 直近キュー       | [`execution-backlog.md`](execution-backlog.md)                                          |
+| 戦略・現在地     | [`strategy-and-roadmap.md`](strategy-and-roadmap.md)                                    |
+| 運用手順         | [`operations-guide.md`](operations-guide.md)                                            |
+| 履歴 §6          | [`results-history.md`](../history/results-history.md)                                   |
+| アーカイブ       | [`archived-logs.md`](../history/archived-logs.md)                                       |
+| エージェント規約 | [`.cursor/rules/docs-sync.mdc`](../../.cursor/rules/docs-sync.mdc)                      |
+| 総合レビュー手順 | [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) |

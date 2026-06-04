@@ -5,7 +5,7 @@
 **総合レビュー・Phase 完了判定**の確定証跡は次に置く。
 
 - `docs/analysis/evidence/comprehensive_review_[topic]_YYYYMMDD.md`
-- 起票手順: [`docs/guide/llm-comprehensive-review-prompts.md`](../docs/guide/llm-comprehensive-review-prompts.md) §7
+- 起票手順: [`docs/prompts/llm-comprehensive-review-prompts.md`](../docs/prompts/llm-comprehensive-review-prompts.md) §8
 
 ## 本ディレクトリの用途
 

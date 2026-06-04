@@ -1,6 +1,6 @@
 # Vanguard ドキュメントハブ
 
-本ディレクトリは Vanguard の正本ドキュメントを `guide` / `spec` / `history` に分離して管理する。  
+本ディレクトリは Vanguard の正本ドキュメントを `guide` / `spec` / `history` / `prompts` に分離して管理する。  
 実験証跡は `docs/analysis/evidence/` に保持し、現行判断は正本側へ集約する。
 
 ## 1. 正本ディレクトリ
@@ -8,6 +8,7 @@
 | ディレクトリ              | 役割                                               |
 | ------------------------- | -------------------------------------------------- |
 | `docs/guide/`             | 実行導線、運用手順、戦略ロードマップ               |
+| `docs/prompts/`           | LLM レビュー用プロンプト正本                       |
 | `docs/spec/`              | システム設計、API/データ契約、最適化設計、手法規約 |
 | `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ                 |
 | `docs/analysis/evidence/` | 実験ログ、再現証跡、詳細レポート                   |
@@ -20,9 +21,14 @@
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
 - `docs/guide/docs-sync.md`（ドキュメント同期 — トリガー × 更新先の正本）
-- `docs/guide/llm-comprehensive-review-prompts.md`（Cursor Agent 向け総合レビュー完成版プロンプト）
+- `docs/guide/external-review-package-guide.md`（外部 LLM 向け zip パッケージ — 使い方と仕様）
 
-### 2.2 spec（12 本）
+### 2.2 prompts（1 本 + リダイレクト）
+
+- `docs/prompts/llm-comprehensive-review-prompts.md`（**総合レビュープロンプト正本** — Cursor Agent / 外部 LLM 共通）
+- `docs/prompts/vanguard_review_prompts.md`（移行済みリダイレクト — 更新は統合先のみ）
+
+### 2.3 spec（12 本）
 
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
@@ -37,7 +43,7 @@
 - `docs/spec/glossary.md`（8 券種順序・戦術用語・Doctrine 翻訳）
 - `docs/spec/portfolio-budget.md`（ポートフォリオ予算・Kelly 契約）
 
-### 2.3 history（2 本）
+### 2.4 history（2 本）
 
 - `docs/history/results-history.md`
 - `docs/history/archived-logs.md`（正本から分離した過去ログ統合版）

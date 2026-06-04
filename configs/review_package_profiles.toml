@@ -1,0 +1,257 @@
+# 外部 LLM レビュー用 zip プロファイル定義（機械可読正本）
+# 使い方・仕様の人間向け正本: docs/guide/external-review-package-guide.md
+# 各プロファイルは独立して完結する。extends / kernel 等の層構造は使わない。
+# 実行: uv run task review:package [-- --profile <name>]
+
+[profile.standard]
+description = "全体総合レビュー（コード・正本 doc・設定・scripts・計画）"
+purpose = "リポジトリ横断の総合レビュー"
+prompt_section = "§4.1"
+include_prefixes = [
+  ".cursor/",
+  "src/",
+  "tests/",
+  "frontend/",
+  "configs/",
+  "scripts/",
+  "docs/",
+  "docs_jvstable/",
+  "work/plan/",
+  "work/review/",
+  "docker/",
+  ".github/",
+  "models/",
+  "alembic_app/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docker-compose.yml",
+  ".env.example",
+  "artifacts/openapi/openapi.json",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_prefixes = [
+  "artifacts/",
+  "scripts/output/",
+  "docs/analysis/evidence/archive/",
+  "work/materials/",
+]
+exclude_files = ["docs/history/archived-logs.md"]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+
+[profile.code]
+description = "実装・API・テストレビュー"
+purpose = "Python / Frontend 実装と API 契約のレビュー"
+prompt_section = "§4.2 または §5 api,security"
+include_prefixes = [
+  ".cursor/",
+  "src/",
+  "tests/",
+  "frontend/",
+  "configs/",
+  "models/",
+  "alembic_app/",
+  "docker/",
+  ".github/",
+  "docs/spec/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docker-compose.yml",
+  ".env.example",
+  "artifacts/openapi/openapi.json",
+  "docs/guide/docs-sync.md",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+
+[profile.docs]
+description = "ドキュメント・計画整合レビュー"
+purpose = "guide / spec / history / evidence / work/plan の矛盾チェック"
+prompt_section = "§5 spec,phase"
+include_prefixes = [
+  ".cursor/",
+  "docs/",
+  "docs_jvstable/",
+  "work/plan/",
+  "work/review/",
+  "configs/portfolio/",
+  "configs/backtest/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_prefixes = [
+  "docs/analysis/evidence/archive/",
+  "configs/backtest/generated_p44_sc_ablation/",
+  "configs/backtest/generated_p44_sc_ablation_stage2/",
+  "configs/backtest/generated_ensemble_three_leg/",
+  "configs/backtest/generated_ensemble_three_leg_pass_full_strategy/",
+]
+exclude_files = ["docs/history/archived-logs.md"]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log", "**/*.html"]
+
+[profile.phase]
+description = "Doctrine / Phase 完了判定レビュー"
+purpose = "checklist ↔ evidence ↔ plan ↔ 思想素材の突合"
+prompt_section = "§4.3"
+include_prefixes = [
+  ".cursor/",
+  "work/",
+  "docs/spec/",
+  "docs/guide/",
+  "docs/history/",
+  "docs/analysis/evidence/",
+  "configs/portfolio/",
+  "configs/backtest/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docs/README.md",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_prefixes = [
+  "docs/analysis/evidence/archive/",
+  "configs/backtest/generated_p44_sc_ablation/",
+  "configs/backtest/generated_p44_sc_ablation_stage2/",
+  "configs/backtest/generated_ensemble_three_leg/",
+  "configs/backtest/generated_ensemble_three_leg_pass_full_strategy/",
+]
+exclude_files = [
+  "docs/history/archived-logs.md",
+  "docs/guide/backtest_reporting_guide.md",
+  "docs/guide/ai_keiba_backtest_guide.md",
+  "docs/guide/vol1_backtest_guide.html",
+]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+
+[profile.perf]
+description = "性能評価・採用ゲートレビュー"
+purpose = "I2 ゲート・週次監視・本番 TOML と evidence 数値の突合"
+prompt_section = "§4.7"
+include_prefixes = [
+  ".cursor/",
+  "configs/portfolio/",
+  "configs/backtest/",
+  "docs/analysis/evidence/",
+  "artifacts/monitoring/mvp_weekly/",
+  "tests/unit/analysis/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docs/spec/methodology-and-metrics.md",
+  "docs/spec/optimization-design.md",
+  "docs/spec/system-design.md",
+  "docs/spec/portfolio-budget.md",
+  "docs/guide/execution-backlog.md",
+  "docs/guide/operations-guide.md",
+  "docs/guide/docs-sync.md",
+  "docs/history/results-history.md",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "src/vanguard/analysis/live_portfolio_gates.py",
+  "src/vanguard/analysis/doctrine_gate1_forward.py",
+  "src/vanguard/analysis/auto_halt.py",
+  "src/vanguard/analysis/portfolio_simulator.py",
+  "src/vanguard/config.py",
+  "scripts/mvp_weekly_summary.py",
+  "scripts/run_weekly_pipeline.py",
+  "scripts/run_weekly_shadow_batch.py",
+  "tests/unit/test_weekly_scripts.py",
+]
+exclude_prefixes = [
+  "docs/analysis/evidence/archive/",
+  "configs/backtest/generated_p44_sc_ablation/",
+  "configs/backtest/generated_p44_sc_ablation_stage2/",
+  "configs/backtest/generated_ensemble_three_leg/",
+  "configs/backtest/generated_ensemble_three_leg_pass_full_strategy/",
+]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+artifact_include_prefixes = ["artifacts/monitoring/mvp_weekly/"]
+artifact_allowed_extensions = [".json", ".md", ".toml"]
+artifact_max_file_bytes = 524288
+
+[profile.ux]
+description = "Web UI / UX レビュー"
+purpose = "PRO/PLAY 分離・mutation・webui-guide 準拠の UX レビュー"
+prompt_section = "§4.4"
+include_prefixes = [".cursor/", "frontend/", "tests/"]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "docs/spec/webui-guide.md",
+  "docs/spec/glossary.md",
+  "docs/spec/api-and-data-contract.md",
+  "artifacts/openapi/openapi.json",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+
+# 後方互換: slim → standard と同等
+[profile.slim]
+description = "（非推奨エイリアス）standard と同等"
+purpose = "review:package:slim 後方互換"
+prompt_section = "§4.1"
+include_prefixes = [
+  ".cursor/",
+  "src/",
+  "tests/",
+  "frontend/",
+  "configs/",
+  "scripts/",
+  "docs/",
+  "docs_jvstable/",
+  "work/plan/",
+  "work/review/",
+  "docker/",
+  ".github/",
+  "models/",
+  "alembic_app/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docker-compose.yml",
+  ".env.example",
+  "artifacts/openapi/openapi.json",
+  "docs/prompts/llm-comprehensive-review-prompts.md",
+]
+exclude_prefixes = [
+  "artifacts/",
+  "scripts/output/",
+  "docs/analysis/evidence/archive/",
+  "work/materials/",
+]
+exclude_files = ["docs/history/archived-logs.md"]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+deprecated = true
+alias_of = "standard"
+
+[profile.raw-git]
+description = "（非推奨）Git 追跡ファイル全件 — 外部 LLM 向けではない"
+purpose = "デバッグ・ローカル確認用"
+prompt_section = "（非推奨）"
+include_all_tracked = true
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+deprecated = true
+
+# 後方互換: full → raw-git と同等
+[profile.full]
+description = "（非推奨エイリアス）raw-git と同等"
+purpose = "review:package:full 後方互換"
+prompt_section = "（非推奨）"
+include_all_tracked = true
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+deprecated = true
+alias_of = "raw-git"

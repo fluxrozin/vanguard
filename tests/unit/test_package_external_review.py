@@ -2,47 +2,169 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
-from scripts.package_external_review import _collect_paths, _is_forbidden
+from scripts.package_external_review import (
+    ProfileConfig,
+    _collect_paths,
+    _is_forbidden,
+    _load_profiles,
+    _should_include,
+)
+
+PROFILES_PATH = Path(__file__).resolve().parents[2] / "configs" / "review_package_profiles.toml"
+
+CURSOR_TRACKED = [
+    ".cursorrules",
+    ".cursor/rules/general.mdc",
+]
 
 
-def test_collect_paths_slim_excludes_artifacts_but_keeps_cursor_rules() -> None:
+@pytest.fixture
+def profiles() -> dict[str, ProfileConfig]:
+    return _load_profiles(PROFILES_PATH)
+
+
+def _profile(profiles: dict[str, ProfileConfig], name: str) -> ProfileConfig:
+    return profiles[name]
+
+
+def test_load_profiles_contains_public_profiles(profiles: dict[str, ProfileConfig]) -> None:
+    for name in ("standard", "code", "docs", "phase", "perf", "ux"):
+        assert name in profiles
+
+
+def test_standard_excludes_artifacts_but_keeps_openapi(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
+        *CURSOR_TRACKED,
         "src/vanguard/main.py",
         "artifacts/analysis/report.md",
-        ".cursor/rules/general.mdc",
-        ".cursorrules",
+        "artifacts/openapi/openapi.json",
+        "scripts/output/predictions.csv",
     ]
+    paths = _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
 
-    paths = _collect_paths("slim", tracked)
-
+    assert "src/vanguard/main.py" in paths
     assert "artifacts/analysis/report.md" not in paths
+    assert "artifacts/openapi/openapi.json" in paths
+    assert "scripts/output/predictions.csv" not in paths
     assert ".cursor/rules/general.mdc" in paths
-    assert ".cursorrules" in paths
 
 
-def test_collect_paths_full_includes_artifacts_and_cursor_rules() -> None:
+def test_code_excludes_scripts_and_work(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "src/vanguard/main.py",
+        "scripts/mvp_weekly_summary.py",
+        "work/plan/foo.md",
+        "docs/spec/system-design.md",
+        "docs/guide/operations-guide.md",
+        "docs/guide/docs-sync.md",
+    ]
+    paths = _collect_paths(_profile(profiles, "code"), tracked, "HEAD")
+
+    assert "src/vanguard/main.py" in paths
+    assert "scripts/mvp_weekly_summary.py" not in paths
+    assert "work/plan/foo.md" not in paths
+    assert "docs/spec/system-design.md" in paths
+    assert "docs/guide/operations-guide.md" not in paths
+    assert "docs/guide/docs-sync.md" in paths
+
+
+def test_docs_excludes_source_code(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "src/vanguard/main.py",
+        "docs/spec/system-design.md",
+        "docs/analysis/evidence/archive/old.md",
+        "docs/history/archived-logs.md",
+    ]
+    paths = _collect_paths(_profile(profiles, "docs"), tracked, "HEAD")
+
+    assert "src/vanguard/main.py" not in paths
+    assert "docs/spec/system-design.md" in paths
+    assert "docs/analysis/evidence/archive/old.md" not in paths
+    assert "docs/history/archived-logs.md" not in paths
+
+
+def test_phase_includes_materials(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "work/materials/vanguard_doctrine_vol3_means.html",
+        "src/vanguard/main.py",
+        "docs/guide/backtest_reporting_guide.md",
+        "docs/guide/execution-backlog.md",
+    ]
+    paths = _collect_paths(_profile(profiles, "phase"), tracked, "HEAD")
+
+    assert "work/materials/vanguard_doctrine_vol3_means.html" in paths
+    assert "src/vanguard/main.py" not in paths
+    assert "docs/guide/backtest_reporting_guide.md" not in paths
+    assert "docs/guide/execution-backlog.md" in paths
+
+
+def test_perf_includes_gate_sources_and_excludes_frontend(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "src/vanguard/analysis/live_portfolio_gates.py",
+        "src/vanguard/services/prediction_service.py",
+        "frontend/src/app/page.tsx",
+        "artifacts/monitoring/mvp_weekly/status.json",
+        "artifacts/monitoring/mvp_weekly/huge.csv",
+    ]
+    paths = _collect_paths(_profile(profiles, "perf"), tracked, "HEAD")
+
+    assert "src/vanguard/analysis/live_portfolio_gates.py" in paths
+    assert "src/vanguard/services/prediction_service.py" not in paths
+    assert "frontend/src/app/page.tsx" not in paths
+    assert "artifacts/monitoring/mvp_weekly/status.json" in paths
+    assert "artifacts/monitoring/mvp_weekly/huge.csv" not in paths
+
+
+def test_ux_includes_frontend_only(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "frontend/src/app/page.tsx",
+        "src/vanguard/main.py",
+        "docs/spec/webui-guide.md",
+        "docs/spec/system-design.md",
+    ]
+    paths = _collect_paths(_profile(profiles, "ux"), tracked, "HEAD")
+
+    assert "frontend/src/app/page.tsx" in paths
+    assert "src/vanguard/main.py" not in paths
+    assert "docs/spec/webui-guide.md" in paths
+    assert "docs/spec/system-design.md" not in paths
+
+
+def test_raw_git_includes_tracked_artifacts(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
         "artifacts/analysis/report.md",
         ".cursor/rules/general.mdc",
         ".cursorrules",
+        "scripts/output/predictions.csv",
     ]
-
-    paths = _collect_paths("full", tracked)
+    paths = _collect_paths(_profile(profiles, "raw-git"), tracked, "HEAD")
 
     assert "artifacts/analysis/report.md" in paths
-    assert ".cursor/rules/general.mdc" in paths
-    assert ".cursorrules" in paths
+    assert "scripts/output/predictions.csv" not in paths
 
 
-def test_collect_paths_raises_when_cursor_rules_missing() -> None:
+def test_collect_paths_raises_when_cursor_rules_missing(profiles: dict[str, ProfileConfig]) -> None:
     tracked = ["src/vanguard/main.py"]
 
-    with pytest.raises(RuntimeError, match="必須パスが Git 追跡に存在しない"):
-        _collect_paths("slim", tracked)
+    with pytest.raises(RuntimeError, match="必須パスがプロファイル"):
+        _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
 
 
 def test_is_forbidden_detects_env_and_predictions() -> None:
     assert _is_forbidden(".env") is True
     assert _is_forbidden("var/predictions/foo.json") is True
     assert _is_forbidden("src/vanguard/main.py") is False
+
+
+def test_exclude_glob_blocks_csv(profiles: dict[str, ProfileConfig]) -> None:
+    profile = _profile(profiles, "code")
+    assert _should_include("scripts/foo.csv", profile, "HEAD", {}) is False
+    assert _should_include("src/vanguard/main.py", profile, "HEAD", {}) is True

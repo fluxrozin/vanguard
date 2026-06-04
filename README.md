@@ -60,6 +60,7 @@ docker compose up --build
 
 - 直近作業: [`docs/guide/execution-backlog.md`](docs/guide/execution-backlog.md)
 - 運用: [`docs/guide/operations-guide.md`](docs/guide/operations-guide.md)
+- 外部 LLM レビュー zip: [`docs/guide/external-review-package-guide.md`](docs/guide/external-review-package-guide.md)
 - 設計: [`docs/spec/system-design.md`](docs/spec/system-design.md)、[`docs/spec/api-and-data-contract.md`](docs/spec/api-and-data-contract.md)
 
 ## コマンド実行の約束
