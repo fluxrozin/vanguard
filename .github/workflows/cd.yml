@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           # tar はアーカイブに含まれない既存パスを NAS 上に残す（削除ファイルの残骸でビルドが壊れる）。
-          # .env / var は tar 対象外のため、同期前に消さない。
+          # .env / var / artifacts は tar 対象外または NAS 専用データのため、同期前に消さない。
           ssh -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
             "${NAS_USER}@${NAS_HOST}" "bash -s -- '${NAS_PROJECT_PATH}'" <<'REMOTE'
           set -euo pipefail
@@ -95,6 +95,7 @@ jobs:
           find . -mindepth 1 -maxdepth 1 \
             ! -name '.env' \
             ! -name 'var' \
+            ! -name 'artifacts' \
             -exec rm -rf {} +
           REMOTE
           tar \
@@ -105,6 +106,7 @@ jobs:
             --exclude='frontend/.next' \
             --exclude='logs' \
             --exclude='var' \
+            --exclude='artifacts' \
             -czf - . | ssh -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
             "${NAS_USER}@${NAS_HOST}" "tar -xzf - -C '${NAS_PROJECT_PATH}'"
 
