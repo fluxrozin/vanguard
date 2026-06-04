@@ -8,7 +8,7 @@
 
 **関連**: §9.1 PRO ホーム（週次運用監視）・§9.11 Dev UI（内部数値開示）・[`methodology-and-metrics.md`](methodology-and-metrics.md) §3.5（的中率 baseline）・**P13 思想整合**（[`webui-guide.md`](webui-guide.md) §9.12.7）
 
-**2026-05-28 追記**: Dev の性能 UI は **`/dev/pro` に統合**済み（旧 `/dev/pro/performance` は 301）。Plan §5.13 の **Zone 配分・signed KL 6 マス**は性能タブとは別に、同一 Dev 画面の **「今週の状況」タブ**（`V2DoctrineAlignmentPanel`）および **`/pro` 本文**（`#doctrine-alignment`）で表示する。
+**2026-05-28 追記**: Dev の性能 UI は **`/dev` に統合**済み（旧 `/dev/performance` は 301）。Plan §5.13 の **Zone 配分・signed KL 6 マス**は性能タブとは別に、同一 Dev 画面の **「今週の状況」タブ**（`V2DoctrineAlignmentPanel`）および **`/` 本文**（`#doctrine-alignment`）で表示する。
 
 **2026-05-28 追記（legacy monitoring）**: 旧 `/legacy/monitoring` の **CG-1 今週増分**・**推奨アクション直近 5 週**を Dev 週次タブ先頭へ統合（[`webui-guide.md`](webui-guide.md) §9.12.8 · 証跡 [`doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md`](../analysis/evidence/doctrine_integration_P17_legacy_monitoring_dev_integration_20260528.md)）。
 

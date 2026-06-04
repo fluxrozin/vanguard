@@ -21,7 +21,7 @@ interface V2PredictionResultPanelProps {
   timeline: PredictionTimelinePanelProps;
   prediction: LatestPredictionResponse | null;
   race?: RaceDetail | null;
-  /** Dev `/dev/pro` のみ: 券種別見送り理由等の診断表示 */
+  /** Dev UI のみ: 券種別見送り理由等の診断表示 */
   showDevDiagnostics?: boolean;
   /** Dev: 水平 padding を省略 */
   compactPadding?: boolean;

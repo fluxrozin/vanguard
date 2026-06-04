@@ -10,7 +10,7 @@ export default function DevProRacesPage() {
       showDevFilters
       buildRaceHref={(raceId, date, courseCd) => {
         const p = new URLSearchParams({ date, course: courseCd });
-        return `/dev/pro/race/${raceId}?${p.toString()}`;
+        return `/dev/race/${raceId}?${p.toString()}`;
       }}
     />
   );

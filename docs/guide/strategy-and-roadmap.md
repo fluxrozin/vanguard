@@ -35,7 +35,7 @@
 
 | 領域              | 状態                                                                                                        | 正本                                                                                                                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web UI（P17）** | v3.0 Stable — **`/pro` のみ** 正本。旧 UI は `/legacy`（**削除 PR 未着手**）。Stage 5 **4b w23 待ち**       | [`webui-guide.md`](../spec/webui-guide.md) · checklist §0.2 · PLAY 廃止 [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)        |
+| **Web UI（P17）** | v3.0 Stable — **`/` のみ** 正本。旧 UI は `/legacy`（**削除 PR 未着手**）。Stage 5 **4b w23 待ち**          | [`webui-guide.md`](../spec/webui-guide.md) · checklist §0.2 · PLAY 廃止 [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)        |
 | **認証**          | Google OAuth + per-user 予算。CF Access **廃止済**（2026-05-29）                                            | [`operations-guide.md`](operations-guide.md) §5.9                                                                                                                    |
 | **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../../work/review/plan_implementation_audit_20260603.md) |
 | **Doctrine 層 A** | P0 **w22 完走** · W1=w23 **`w1_ready=false`** · Gate 1–4 **未正式**                                         | [`execution-backlog.md`](execution-backlog.md) §未完了キュー                                                                                                         |
@@ -48,7 +48,7 @@
 ### 直近で確定した運用事実（2026-05-27 〜 2026-06-02）
 
 1. **P17 Stage 4 リリース**（2026-05-27）— `(operator)/` 昇格 · legacy 隔離 · 旧 API 410
-2. **P13 ダッシュボード統合**（2026-05-28）— `V2DoctrineAlignmentPanel` を `/pro` へ統合
+2. **P13 ダッシュボード統合**（2026-05-28）— `V2DoctrineAlignmentPanel` を `/` へ統合
 3. **マルチユーザー本番切替**（2026-05-29）— Phase 5 条件付き GO · per-user 予測
 4. **戦術 v2 完了**（2026-05-30）— Gate 2 条件付き GO staging
 5. **OTP D3 運用締め**（2026-06-01）— Meta live τ 入り · 週次 t6 と本番 τ の二系統並走

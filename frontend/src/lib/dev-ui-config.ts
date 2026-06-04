@@ -15,4 +15,4 @@ export function isMobileUserAgent(
   );
 }
 
-export const DEV_UI_BASE_PATH = "/dev/pro";
+export const DEV_UI_BASE_PATH = "/dev";

@@ -104,13 +104,13 @@ def run_smoke(*, api_base: str, frontend_base: str | None) -> list[SmokeResult]:
 
     if frontend_base is not None:
         frontend_base = frontend_base.rstrip("/")
-        pro_code, location = _fetch_status(url=f"{frontend_base}/pro")
+        pro_code, location = _fetch_status(url=f"{frontend_base}/")
         login_redirect = pro_code in (301, 302, 307, 308) and "/login" in location
         results.append(
             SmokeResult(
                 name="frontend_pro_redirects_login",
                 passed=login_redirect,
-                detail=f"GET /pro -> {pro_code} Location={location!r}",
+                detail=f"GET / -> {pro_code} Location={location!r}",
             )
         )
 

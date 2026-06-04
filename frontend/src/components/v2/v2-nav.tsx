@@ -36,9 +36,9 @@ export function V2Nav({ racesHref }: V2NavProps = {}) {
   const proRacesHref = racesHref ?? getV2RaceListPath();
 
   const proItems = [
-    { href: "/pro", label: "ダッシュボード", exact: true as const },
+    { href: "/", label: "ダッシュボード", exact: true as const },
     { href: proRacesHref, label: "レース一覧", exact: false as const },
-    { href: "/pro/settings", label: "設定", exact: true as const },
+    { href: "/settings", label: "設定", exact: true as const },
   ];
 
   return (
@@ -53,7 +53,11 @@ export function V2Nav({ racesHref }: V2NavProps = {}) {
           onMouseEnter={
             item.label === "レース一覧" ? warmRaceListCache : undefined
           }
-          onClick={item.href.startsWith("/pro") ? handleProNavClick : undefined}
+          onClick={
+            item.href === "/" || item.href.startsWith("/settings")
+              ? handleProNavClick
+              : undefined
+          }
           className={cn(
             "transition-colors",
             isActive(pathname, item.href, item.exact)

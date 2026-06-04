@@ -24,6 +24,21 @@ function unauthorizedApi(): NextResponse {
   );
 }
 
+function isOperatorProtectedPath(path: string): boolean {
+  if (path === "/") {
+    return true;
+  }
+  if (
+    path.startsWith("/races") ||
+    path.startsWith("/race/") ||
+    path.startsWith("/settings") ||
+    path.startsWith("/doctrine")
+  ) {
+    return true;
+  }
+  return path.startsWith("/pro");
+}
+
 async function handleDevRoute(request: NextRequest): Promise<NextResponse> {
   if (!isDevUiEnabled()) {
     return new NextResponse(null, { status: 404 });
@@ -80,10 +95,7 @@ async function handleProtectedRoute(
     return forbidden("monitoring は admin のみ利用できる。");
   }
 
-  if (
-    path.startsWith("/pro/admin") &&
-    (status !== "active" || role !== "admin")
-  ) {
+  if (path.startsWith("/admin") && (status !== "active" || role !== "admin")) {
     return forbidden("管理者ページは admin のみ利用できる。");
   }
 
@@ -108,7 +120,7 @@ async function handleLoginRoute(request: NextRequest): Promise<NextResponse> {
   if (callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")) {
     return NextResponse.redirect(new URL(callbackUrl, request.url));
   }
-  return NextResponse.redirect(new URL("/pro", request.url));
+  return NextResponse.redirect(new URL("/", request.url));
 }
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
@@ -137,10 +149,10 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return handleLoginRoute(request);
   }
 
-  const protectedPrefixes = ["/pro", "/monitoring", "/legacy/monitoring"];
-  const isProtectedPage = protectedPrefixes.some((prefix) =>
-    path.startsWith(prefix),
-  );
+  const protectedPrefixes = ["/monitoring", "/legacy/monitoring", "/admin"];
+  const isProtectedPage =
+    isOperatorProtectedPath(path) ||
+    protectedPrefixes.some((prefix) => path.startsWith(prefix));
   const isApiProxy = path.startsWith("/api/") && !path.startsWith("/api/auth");
 
   if (isApiProxy) {
@@ -155,8 +167,14 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
 
 export const config = {
   matcher: [
+    "/",
     "/dev/:path*",
     "/pro/:path*",
+    "/races/:path*",
+    "/race/:path*",
+    "/settings",
+    "/admin/:path*",
+    "/doctrine",
     "/monitoring",
     "/legacy/monitoring/:path*",
     "/api/:path*",

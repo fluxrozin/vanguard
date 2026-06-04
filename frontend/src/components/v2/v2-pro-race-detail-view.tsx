@@ -41,7 +41,7 @@ import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
 import type { ProRaceTacticBudgetCaps } from "@/components/v2/pro-race-tactic-field";
 
 export interface V2ProRaceDetailViewProps {
-  /** Operator `/pro` または Dev `/dev/pro` のレース詳細ベースパス */
+  /** Operator または Dev のレース詳細ベースパス */
   raceBasePath: string;
   readOnly?: boolean;
   showInternalMetrics?: boolean;

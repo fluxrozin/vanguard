@@ -33,7 +33,7 @@ export default function LegacyLayout({
               週次状況
             </Link>
             <Link
-              href="/pro"
+              href="/"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               本格運用 UI

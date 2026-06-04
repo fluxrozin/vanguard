@@ -95,7 +95,7 @@
 - 予測: ML（LightGBM 等）主軸。LLM は補助（レース分析・コメント構造化等）
 - パイプライン: **Stage1 → Meta → Portfolio → Decision**（四段論法）
 - 最適化: PuLP + CBC（MILP）
-- UI: Next.js + FastAPI、Docker。**PRO 単一 vessel**（本番 `/pro` のみ）。**PLAY モードは 2026-06-04 廃止** — `/play/*` は `/pro` へ 301。勝負相当は戦術プリセット `gamble`
+- UI: Next.js + FastAPI、Docker。**PRO 単一 vessel**（本番 **`/` 根**）。**PLAY モードは 2026-06-04 廃止** — `/play/*` は `/` へ 301。旧 `/pro/*` も `/` 根へ 301（§6.32）。勝負相当は戦術プリセット `gamble`
 - 戦術: **Tactic Preset v3**（`standard` / `conservative` / `diversify` / `aggressive` / `gamble`）— 正本 `work/plan/tactic-preset-v3-design.md`
 - 実装: Python 3.13 / `uv run` / structlog / pydantic。規約は `.cursor/rules/` が正
 
@@ -218,7 +218,7 @@
 | 4   | **勝馬予測**     | Stage1（LGBM/XGB/ensemble）・特徴量・キャリブレーション・Meta live・`layer1_pure`・リアルタイム推論・OOF 正しさ・LLM 補助の境界（**Portfolio/Kelly は扱わない**）                                 | **§3.6.2**         |
 | 5   | **馬券購入戦略** | EV 式（§3.2.1）・Portfolio/MILP・Kelly（`tactic_stake_policy`）・`doctrine_penalty`・券種 cap · **Tactic Preset v3** · auto_halt 乗数・I3/I5/I7 · 歴史 PLAY 行除外（**Stage1 学習列は扱わない**） | **§3.6.3**         |
 | 6   | API・契約        | OpenAPI 整合、mutation 422、**PLAY API 削除済み**（410/301 確認）、`pro_race_tactic` 契約、preview_hash                                                                                           | §3.7               |
-| 7   | Web UI / UX      | PRO 単一 vessel（§1.1.6）· 戦術プリセット UI · 理由ラベル・日本語・数値非表示 · `/play` → `/pro` 301                                                                                              | §3.8               |
+| 7   | Web UI / UX      | PRO 単一 vessel（§1.1.6）· 戦術プリセット UI · 理由ラベル・日本語・数値非表示 · `/play` → `/` 301 · 旧 `/pro/*` → `/` 根 301                                                                      | §3.8               |
 | 8   | コード品質       | 型・TypedDict・Protocol・structlog・例外・`dict[str, Any]` 乱用                                                                                                                                   | §3.7               |
 | 9   | セキュリティ     | 秘密情報、SQL バインド、入力検証、dev ルート、パストラバーサル                                                                                                                                    | §3.7               |
 | 10  | 運用・可観測性   | bankroll ログ、監視 JSON、rollback、週次手順とコード一致 · 歴史 PLAY 行除外 · auto_halt 4 トリガー（連敗 20 / rolling_roi<0.85 / rolling_dd<-0.25 / weekly_roi<0.7）                              | —                  |
@@ -316,13 +316,13 @@
 
 `docs/spec/webui-guide.md` に照らし PASS / FAIL / N/A を付ける。
 
-| ID   | 項目                                                                                      |
-| ---- | ----------------------------------------------------------------------------------------- |
-| UX-1 | PRO 単一 vessel（`/pro` のみ）· `/play/*` → `/pro` 301 · PLAY 導線・コンポーネント不在    |
-| UX-2 | 理由ラベル（内部 metric 名・生の DD/ROI 数値非表示）                                      |
-| UX-3 | mutation: preview → commit、`preview_hash` 必須・必須 3 項目表示                          |
-| UX-4 | 歴史 PLAY 行（`session_mode=play`）が週次 PRO 集計に混入しない（`pro_mode_stats_filter`） |
-| UX-5 | 設定: 日本語ラベル・変更 1 種類のみプレビュー可 · 戦術プリセット v3 UI（5 種）            |
+| ID   | 項目                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| UX-1 | PRO 単一 vessel（`/` 根）· `/play/*` → `/` 301 · 旧 `/pro/*` 301 · PLAY 導線・コンポーネント不在 |
+| UX-2 | 理由ラベル（内部 metric 名・生の DD/ROI 数値非表示）                                             |
+| UX-3 | mutation: preview → commit、`preview_hash` 必須・必須 3 項目表示                                 |
+| UX-4 | 歴史 PLAY 行（`session_mode=play`）が週次 PRO 集計に混入しない（`pro_mode_stats_filter`）        |
+| UX-5 | 設定: 日本語ラベル・変更 1 種類のみプレビュー可 · 戦術プリセット v3 UI（5 種）                   |
 
 ### 3.9 出力フォーマット（厳守）
 

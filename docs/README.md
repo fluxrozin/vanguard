@@ -111,7 +111,7 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 | 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                         | §3.0.4 資金統治                                                                          |
 | 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                            | [`optimization-design.md`](spec/optimization-design.md) §10.6                            |
 | 乗数原理                | ガードレールは stake に乗算のみ                                                       | P7 auto-halt                                                                             |
-| 本格モード / Pro Mode   | 本格運用（PRO）— 本番 `/pro` のみ                                                     | P17 §9 · §1.1.6                                                                          |
+| 本格モード / Pro Mode   | 本格運用（PRO）— 本番 `/` のみ                                                        | P17 §9 · §1.1.6                                                                          |
 | 遊びモード / Play Mode  | **廃止（2026-06-04）** — 旧 `session_mode=play`・`var/play_mode/`                     | 証跡: [`play_mode_removal_20260604.md`](analysis/evidence/play_mode_removal_20260604.md) |
 | 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/` | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3                         |
 | セッション宣言          | **PRO 単一 vessel**（モード切替 UI なし）                                             | [`webui-guide.md`](spec/webui-guide.md) §1.1.6                                           |

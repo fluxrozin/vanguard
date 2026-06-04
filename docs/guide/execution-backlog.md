@@ -305,14 +305,14 @@ uv run task analysis:check-weekly-operation-status -- \
 
 DB 待ち以外で着手可能だった follow-up を消化した。
 
-| タスク                                    | 状態 | 証跡                                                                                                                                                                                                                                                                                     |
-| ----------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P4 Hard Optuna 50t + 層 B replay + gate10 | ✅   | [hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（gate10 **未達**・Firm 維持） / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)                                                                  |
-| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                                                                                                                                 |
-| P13 思想整合 UI（ダッシュボード統合）     | ✅   | `/pro#doctrine-alignment` · Dev `/dev/pro` 週次タブ · `V2DoctrineAlignmentPanel` — [evidence](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [webui-guide §9.12.7](../spec/webui-guide.md#9127-p13-思想整合doctrine_alignmentの載せ方)（2026-05-28） |
-| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                                                                                                                                           |
-| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                                                                                         |
-| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                                                                                  |
+| タスク                                    | 状態 | 証跡                                                                                                                                                                                                                                                                              |
+| ----------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4 Hard Optuna 50t + 層 B replay + gate10 | ✅   | [hard bounded](../analysis/evidence/doctrine_integration_P4_hard_bounded_20260528.md)（gate10 **未達**・Firm 維持） / [methodology](../analysis/evidence/doctrine_integration_P4_portfolio_opt_methodology_20260528.md)                                                           |
+| P10 §5.10.4 DECISION READ 01-04           | ✅   | [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)                                                                                                                                                                                          |
+| P13 思想整合 UI（ダッシュボード統合）     | ✅   | `/#doctrine-alignment` · Dev `/dev` 週次タブ · `V2DoctrineAlignmentPanel` — [evidence](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md) · [webui-guide §9.12.7](../spec/webui-guide.md#9127-p13-思想整合doctrine_alignmentの載せ方)（2026-05-28） |
+| 正本同期 `system-design.md` §5.1 器分離   | ✅   | [§5.1](../spec/system-design.md#51-成果物契約)                                                                                                                                                                                                                                    |
+| Storybook 導入 + 3 コンポーネント stories | ✅   | [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)                                                                                                                                                                                                  |
+| P3 Prod GO（kl_filter 本番 ON）           | ✅   | [prod go](../analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [minutes](../analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md)                                                                                                           |
 
 ### C#25 BetTypeSpec — 実装キュー（2026-06-01 · spec 完了）
 
@@ -347,19 +347,19 @@ DB 待ち以外で着手可能だった follow-up を消化した。
 
 ### Dev UI follow-up キュー（2026-05-28 完了）
 
-正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui) · 性能ダッシュボードは [`§9.12`](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) / [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/pro` から導線なし。
+正本: [`webui-guide.md` §9.11](../spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui) · 性能ダッシュボードは [`§9.12`](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) / [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md)。**vessel ではない** PRO 閲覧専用 UI。ライト本文 + 黒ヘッダー/フッター。`VANGUARD_DEV_UI_ENABLED=1` 時のみ `/dev/*` 到達可。モバイル不可。`/` から導線なし。
 
-| 段階   | 内容                                                                             | 状態 |
-| ------ | -------------------------------------------------------------------------------- | ---- |
-| Dev-0  | env + middleware + `DevLayoutShell`                                              | ✅   |
-| Dev-1  | `/dev/pro/race/[id]` + 内部数値パネル + readOnly                                 | ✅   |
-| Dev-2  | `/dev/pro` + `/dev/pro/races` + `/dev/pro/performance`                           | ✅   |
-| Dev-3  | settings preview / predictions / doctrine                                        | ✅   |
-| Dev-4  | API debug フィールド（任意・サーバー側ゲート）                                   | ✅   |
-| Perf-0 | 性能ダッシュボード設計正本（`performance-dashboard-design.md` + §9.12）          | ✅   |
-| Perf-1 | Dev `/dev/pro/performance` — 券種別・ローリング・traceability（既存 weekly API） | ✅   |
-| Perf-2 | `performance_dashboard.json` + Dev タブ UI（MVP）                                | ✅   |
-| Perf-3 | Pro ホーム要約カード（verdict のみ）                                             | ✅   |
+| 段階   | 内容                                                                         | 状態 |
+| ------ | ---------------------------------------------------------------------------- | ---- |
+| Dev-0  | env + middleware + `DevLayoutShell`                                          | ✅   |
+| Dev-1  | `/dev/race/[id]` + 内部数値パネル + readOnly                                 | ✅   |
+| Dev-2  | `/dev` + `/dev/races` + `/dev/performance`                                   | ✅   |
+| Dev-3  | settings preview / predictions / doctrine                                    | ✅   |
+| Dev-4  | API debug フィールド（任意・サーバー側ゲート）                               | ✅   |
+| Perf-0 | 性能ダッシュボード設計正本（`performance-dashboard-design.md` + §9.12）      | ✅   |
+| Perf-1 | Dev `/dev/performance` — 券種別・ローリング・traceability（既存 weekly API） | ✅   |
+| Perf-2 | `performance_dashboard.json` + Dev タブ UI（MVP）                            | ✅   |
+| Perf-3 | Pro ホーム要約カード（verdict のみ）                                         | ✅   |
 
 正本: [`performance-dashboard-design.md`](../spec/performance-dashboard-design.md) · [`webui-guide.md` §9.12](../spec/webui-guide.md#912-性能ダッシュボードperformance-dashboard) · 実装証跡 [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 
@@ -400,13 +400,13 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 **PR #4 マージ済**（2026-05-26 `@26ec025`）。正本: runbook §17 Stage 3 / [kickoff evidence](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)。
 
-| 区分     | 確認内容                                                                                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 起動     | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス                                                    |
-| PRO      | ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード）                            |
-| ~~PLAY~~ | **廃止（2026-06-04）** — 本番 `/pro` のみ。[`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) |
-| 分離     | `uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v` を PASS（歴史 PLAY 行除外）                                    |
-| 完了     | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                           |
+| 区分     | 確認内容                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 起動     | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス                                                 |
+| PRO      | ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード）                         |
+| ~~PLAY~~ | **廃止（2026-06-04）** — 本番 `/` のみ。[`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) |
+| 分離     | `uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v` を PASS（歴史 PLAY 行除外）                                 |
+| 完了     | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                        |
 
 ### データ到達待ち（2026-06-01 プローブ・正本 JSON 更新済）
 
@@ -441,7 +441,7 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 - P14 PL ベンチ: [benchmark](../analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)
 - P5 Stage 2: [stage2 sweep](../analysis/evidence/doctrine_integration_P5_stage2_shadow_sweep_20260527.md) / [FNR layer B](../analysis/evidence/doctrine_integration_P5_fnr_shadow_layer_b_20260527.md)
 - P10 DECISION READ: [decision read](../analysis/evidence/doctrine_integration_P10_decision_read_20260527.md)
-- P13 UI: `/pro#doctrine-alignment` + Dev `/dev/pro` 週次タブ — [dashboard integration](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)（専用ルート廃止 2026-05-28）
+- P13 UI: `/#doctrine-alignment` + Dev `/dev` 週次タブ — [dashboard integration](../analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)（専用ルート廃止 2026-05-28）
 - Storybook: [storybook](../analysis/evidence/doctrine_integration_P17_storybook_20260527.md)
 
 ---

@@ -4,7 +4,7 @@ interface DevPerformanceRedirectPageProps {
   searchParams: Promise<{ section?: string }>;
 }
 
-/** 旧 /dev/pro/performance — ダッシュボード統合後の互換リダイレクト */
+/** 旧 /dev/performance — ダッシュボード統合後の互換リダイレクト（/dev/pro/performance も 301 で到達） */
 export default async function DevPerformanceRedirectPage({
   searchParams,
 }: DevPerformanceRedirectPageProps) {
@@ -14,5 +14,5 @@ export default async function DevPerformanceRedirectPage({
     section != null && section.length > 0
       ? `?section=${encodeURIComponent(section)}`
       : "";
-  redirect(`/dev/pro${query}`);
+  redirect(`/dev${query}`);
 }

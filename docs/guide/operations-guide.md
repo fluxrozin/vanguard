@@ -760,7 +760,7 @@ flowchart TD
 
 **2026-05-27 確定**（[運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。
 
-1. **本番の入口は `/pro` のみ**とする。ホーム・ブックマークを旧 `/` や `/race/*` のままにしない。旧 `/play/*` は `/pro` へ 301（2026-06-04）。
+1. **本番の入口は `/` 根**（`/races` · `/race/[id]` 等）とする。旧 **`/pro/*`** ブックマークは 301 で追従する。旧 `/play/*` は `/` へ 301（2026-06-04）。
 2. **旧 UI** は **`/legacy`**（必要時のみ・長期運用モード）。`single_race_opt` 系 REST は **410** — 単体最適化 UI は使わない。
 3. **旧統計** は `artifacts/legacy_single_race/20260527/` を参照する（`mvp_weekly` の Stage 4 時点スナップショット）。
 4. **レガシー UI のソース削除**は Stage 5 観察とアクセスログ確認後に別 PR で判断する（即時削除しない）。
@@ -903,7 +903,7 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 | #   | 項目                                                 | 確認方法                                                                    |
 | --- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| 1   | 全 active user が dev/staging で Google ログイン成功 | 各 user で `/pro` 到達                                                      |
+| 1   | 全 active user が dev/staging で Google ログイン成功 | 各 user で `/` 到達                                                         |
 | 2   | `VANGUARD_INTERNAL_AUTH_SECRET` 設定済               | §5.0.0.3                                                                    |
 | 3   | OAuth 4 変数 + `AUTH_URL` 設定済                     | `grep GOOGLE_\|^AUTH_ .env`                                                 |
 | 4   | Google Console redirect URI                          | `https://keiba-lab.com/api/auth/callback/google`                            |
@@ -928,13 +928,13 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
    （本番イメージに taskipy は含まれないため `python scripts/...` を正とする。）
 
-3. **全 active user でブラウザ確認** — `https://keiba-lab.com` → Google ログイン → `/pro`（CF Access 画面が出ないこと）
+3. **全 active user でブラウザ確認** — `https://keiba-lab.com` → Google ログイン → `/`（CF Access 画面が出ないこと）
 
 4. **Cloudflare One → Access → Application 削除**（`keiba-lab.com` 向け Application）
 
 5. **外部から再確認**
    - 未認証 `curl -s -o /dev/null -w '%{http_code}\n' https://keiba-lab.com/api/races/dates` → **401**（302 Access ログイン HTML ではない）
-   - 未認証ブラウザで `/pro` → `/login` リダイレクト
+   - 未認証ブラウザで `/` → `/login` リダイレクト
 
 6. **証跡記録** — [`multi_user_auto_predict_phase5_cutover_20260529.md`](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) の Gate 5 チェックリストを更新
 
@@ -944,8 +944,8 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 - [x] `https://keiba-lab.com` — Google ログインのみ（CF Access 画面なし）
 - [x] 未認証 API → 401
-- [x] active user 全員が `/pro` 到達
-- [x] `/pro/admin` が admin のみ（user CRUD 含む）
+- [x] active user 全員が `/` 到達
+- [x] `/admin` が admin のみ（user CRUD 含む）
 - [ ] 自動予測: 稼働日に 1 レース以上 success、または t6 未到着 retry ログ確認
 - [x] `export_app_data.py --target auto-predict-runs` が CSV を出力可能（compose 内）
 

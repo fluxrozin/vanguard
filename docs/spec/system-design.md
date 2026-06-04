@@ -210,7 +210,7 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 
 ### 7.3 PRO 単一 vessel（P17 · PLAY 廃止 2026-06-04）
 
-**現行（2026-06-04 以降）**: 本番 UI・API は **PRO（本格運用）のみ**。`/play/*` は `/pro` へ 301。PLAY API・`var/play_mode/` 永続化は削除済。勝負相当は `pro_race_tactic=gamble` に集約。
+**現行（2026-06-04 以降）**: 本番 UI・API は **PRO（本格運用）のみ**。`/play/*` は `/` へ 301。PLAY API・`var/play_mode/` 永続化は削除済。勝負相当は `pro_race_tactic=gamble` に集約。
 
 | 観点          | PRO（本格運用）                                                                                                        |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -219,7 +219,7 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 | 予測履歴 API  | §4.7–§4.9（race スコープ）                                                                                             |
 | 予測履歴 UI   | `PredictionTimelinePanel`（§9.10）                                                                                     |
 | ガードレール  | auto-halt・¼ Kelly・MILP 上限                                                                                          |
-| UX 起動モデル | **`/pro` のみ**（モード切替 UI なし）                                                                                  |
+| UX 起動モデル | **`/` のみ**（モード切替 UI なし）                                                                                     |
 | MILP          | 週次 `long_horizon` + 戦術経由 `single_race_opt` 相当                                                                  |
 
 **歴史（P17 Stage 0b–4 · obsolete）**: Vol.VI §06 の PRO/PLAY 2 vessel 設計は Stage 4 まで実装されたが、運用複雑性のため 2026-06-04 に PLAY を製品から除去した。設計史・証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`webui-guide.md`](webui-guide.md) §8.5（歴史資料）。
@@ -232,7 +232,7 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 | ------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
 | アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3 |
 | 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                  |
-| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9             |
+| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/admin/users`）                           | `operations-guide.md` §5.9             |
 | per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3        |
 | 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10            |
 

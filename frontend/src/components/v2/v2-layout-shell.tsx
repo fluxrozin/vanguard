@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
 
 function isRaceDetailPath(pathname: string): boolean {
-  return /^\/pro\/race\/[^/]+/.test(pathname);
+  return /^\/race\/[^/]+/.test(pathname);
 }
 
 /**
@@ -57,7 +57,7 @@ export function V2LayoutShell({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href="/pro"
+                  href="/"
                   className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
                 >
                   Vanguard

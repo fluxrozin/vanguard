@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # P17 Stage 5 観察 — legacy API / forward 週の手動監視手順 (runbook §17.4 補助).
-# PLAY モード廃止（2026-06-04）: /play は /pro へ 301/308。統計分離は test_weekly_scripts -k play_mode。
+# PLAY モード廃止（2026-06-04）: /play は / へ 301/308。統計分離は test_weekly_scripts -k play_mode。
 set -euo pipefail
 
 API_BASE="${API_BASE:-http://127.0.0.1:8000}"
@@ -29,13 +29,13 @@ done
 echo
 
 echo "--- Frontend routes ---"
-for path in "/pro" "/legacy"; do
+for path in "/" "/legacy"; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}${path}" || echo "000")
   echo "${path}: HTTP ${code} (expect 200 or 307)"
 done
-# PLAY 廃止: /play は /pro へ永久リダイレクト（リダイレクト追従なし）
+# PLAY 廃止: /play は / へ永久リダイレクト（リダイレクト追従なし）
 play_code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}/play" || echo "000")
-echo "/play: HTTP ${play_code} (expect 301 or 308 → /pro)"
+echo "/play: HTTP ${play_code} (expect 301 or 308 → /)"
 echo
 
 echo "--- 歴史 PLAY 行除外（週次集計フィルタ） ---"

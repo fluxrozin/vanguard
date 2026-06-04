@@ -14,7 +14,7 @@ import { useV2SiteHeaderHeight } from "@/lib/use-v2-site-header-height";
 import { cn } from "@/lib/utils";
 
 function isRaceDetailPath(pathname: string): boolean {
-  return /^\/dev\/pro\/race\/[^/]+/.test(pathname);
+  return /^\/dev\/race\/[^/]+/.test(pathname);
 }
 
 /**
@@ -65,7 +65,7 @@ export function DevLayoutShell({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href="/dev/pro"
+                  href="/dev"
                   className="text-lg font-bold tracking-tight transition-opacity hover:opacity-80"
                 >
                   Vanguard

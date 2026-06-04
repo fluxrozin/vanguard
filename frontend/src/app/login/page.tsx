@@ -8,7 +8,7 @@ function resolveRedirectTo(callbackUrl: string | undefined): string {
   if (callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")) {
     return callbackUrl;
   }
-  return "/pro";
+  return "/";
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {

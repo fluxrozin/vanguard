@@ -1,32 +1,46 @@
 import { DEV_UI_BASE_PATH } from "@/lib/dev-ui-config";
 
-const OPERATOR_PRO_PREFIX = "/pro";
+const OPERATOR_ROUTE_PREFIXES = [
+  "/races",
+  "/race",
+  "/settings",
+  "/doctrine",
+] as const;
+
+function isOperatorAppPath(pathname: string): boolean {
+  if (pathname === "/") {
+    return true;
+  }
+  return OPERATOR_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 /**
- * Operator `/pro/*` を対称な Dev `/dev/pro/*` に写す（§9.11.3）。
+ * Operator ルートを対称な Dev `/dev/*` に写す（§9.11.3）。
  * admin 専用など Dev に無いパスはダッシュボードへフォールバックする。
  */
 export function mapOperatorPathToDevPath(pathname: string): string {
   if (pathname.startsWith(DEV_UI_BASE_PATH)) {
     return pathname;
   }
-  if (!pathname.startsWith(OPERATOR_PRO_PREFIX)) {
+  if (!isOperatorAppPath(pathname)) {
     return DEV_UI_BASE_PATH;
   }
-  const suffix = pathname.slice(OPERATOR_PRO_PREFIX.length);
-  if (suffix.startsWith("/admin")) {
+  if (pathname.startsWith("/admin")) {
     return DEV_UI_BASE_PATH;
   }
+  const suffix = pathname === "/" ? "" : pathname;
   return `${DEV_UI_BASE_PATH}${suffix}`;
 }
 
-/** Dev `/dev/pro/*` を対称な Operator `/pro/*` に写す。 */
+/** Dev `/dev/*` を対称な Operator ルートに写す。 */
 export function mapDevPathToOperatorPath(pathname: string): string {
   if (!pathname.startsWith(DEV_UI_BASE_PATH)) {
-    return OPERATOR_PRO_PREFIX;
+    return "/";
   }
   const suffix = pathname.slice(DEV_UI_BASE_PATH.length);
-  return `${OPERATOR_PRO_PREFIX}${suffix}`;
+  return suffix || "/";
 }
 
 function normalizeSearch(search: string): string {

@@ -19,6 +19,8 @@
   - [6.27 P17 Stage 4 ルート昇格リリース（2026-05-27）](#627-p17-stage-4-ルート昇格リリース2026-05-27)
   - [6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）](#628-c25-bettypespec-本番-go2026-06-02)
   - [6.29 総合レビュー follow-up 消化（2026-06-02）](#629-総合レビュー-follow-up-消化2026-06-02)
+  - [6.31 PLAY モード廃止・PRO 単一 vessel 一本化（2026-06-04）](#631-play-モード廃止pro-単一-vessel-一本化2026-06-04)
+  - [6.32 URL `/pro` プレフィックス廃止（2026-06-04）](#632-url-pro-プレフィックス廃止2026-06-04)
 
 ---
 
@@ -28,7 +30,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.30 L1-3 本番切替 · §6.26 P0 w22 · §6.28 C#25 prod GO（2026-06-02）。
+**直近 §6**: §6.32 `/pro` URL 廃止 · §6.31 PLAY 廃止 · §6.30 L1-3 本番切替（2026-06-04）。
 
 ## 2. 基準線履歴
 
@@ -377,7 +379,7 @@
 | 旧 REST 廃止     | `GET/PUT /api/predictions/single-race-*` → **410 Gone**（`SINGLE_RACE_OPT_RETIRED`）。予測 POST 内 `single_race_opt` エンジンは**維持**                        |
 | スナップショット | `artifacts/legacy_single_race/20260527/`                                                                                                                       |
 | 文書             | [`webui-guide.md`](../spec/webui-guide.md) **Stable (v3.0)** に格上げ                                                                                          |
-| 運用方針         | 日常運用は **`/pro`・`/play` のみ**（**2026-06-04 以降 `/pro` のみ** — §6.31））。レガシー UI ソース削除は **Stage 5 観察後**に別 PR                           |
+| 運用方針         | 日常運用は **`/pro`・`/play` のみ**（**2026-06-04 以降 `/` 根** — §6.31–§6.32）。レガシー UI ソース削除は **Stage 5 観察後**に別 PR                            |
 | 証跡             | [`doctrine_integration_P17_stage4_release_20260527.md`](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) · Stage 5 kickoff 同フォルダ |
 
 ### 6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）
@@ -424,9 +426,20 @@
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | コミット     | `393209c`                                                                                                                                                                      |
 | 方針         | PLAY（遊びモード）を製品から削除。本番 UI・API は **PRO のみ**                                                                                                                 |
-| リダイレクト | `/play`・`/play/:path*` → `/pro`（301）                                                                                                                                        |
+| リダイレクト | `/play`・`/play/:path*` → `/`（301）。**§6.32** で `/pro/*` も `/` 根へ 301                                                                                                    |
 | 削除         | `/api/play/sessions/*` · PLAY 専用 UI コンポーネント · `PredictRaceRequest.session_mode` 等                                                                                    |
 | 代替         | 勝負相当は `pro_race_tactic=gamble`                                                                                                                                            |
 | 防御         | `pro_mode_stats_filter.py` — 週次 JSONL の歴史 `session_mode=play` 行除外を維持                                                                                                |
 | 文書         | [`webui-guide.md`](../spec/webui-guide.md) §1.1.6 · [`system-design.md`](../spec/system-design.md) §7.3 · [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.13 |
 | 証跡         | [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)                                                                                          |
+
+### 6.32 URL `/pro` プレフィックス廃止（2026-06-04）
+
+| 項目         | 内容                                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 方針         | PLAY 廃止後の名残 **`/pro/*`** を撤去。本番 UI は **`/` 根**、Dev は **`/dev` 根**                               |
+| 新 URL       | `/` · `/races` · `/race/[id]` · `/settings` · `/admin/users` · Dev `/dev/*`                                      |
+| 301 互換     | `/pro/*` → `/*` · `/dev/pro/*` → `/dev/*` · `/play/*` → `/`                                                      |
+| ルーティング | `(operator)/pro/` 配下を `(operator)/` 直下へ移動                                                                |
+| 文書         | [`webui-guide.md`](../spec/webui-guide.md) §9.1 · [`operations-guide.md`](../guide/operations-guide.md) §5.2.0.3 |
+| 証跡         | [`pro_url_prefix_removal_20260604.md`](../analysis/evidence/pro_url_prefix_removal_20260604.md)                  |

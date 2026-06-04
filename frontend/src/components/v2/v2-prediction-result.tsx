@@ -27,7 +27,7 @@ import type {
 interface V2PredictionResultProps {
   prediction: LatestPredictionResponse;
   race?: RaceDetail | null;
-  /** Dev `/dev/pro` のみ: 券種別見送り理由アコーディオンを表示する */
+  /** Dev UI のみ: 券種別見送り理由アコーディオンを表示する */
   showDevDiagnostics?: boolean;
   predictionEvaluation?: PredictionEvaluationResponse | null;
   predictionEvaluationLoading?: boolean;

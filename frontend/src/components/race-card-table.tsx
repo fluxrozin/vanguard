@@ -117,7 +117,7 @@ interface RaceCardTableProps {
   entries: RaceEntry[];
   /** 表示中の予測 run。指定時のみ「予想」列を出す */
   prediction?: LatestPredictionResponse | null;
-  /** Dev `/dev/pro/race/*` のみ: 内部数値列を出す */
+  /** Dev `/dev/race/*` のみ: 内部数値列を出す */
   showDevColumns?: boolean;
   /** 結果確定判定。1 着行の薄赤ハイライトに使用 */
   resultConfirmed?: boolean | null;

@@ -44,7 +44,7 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 | Doctrine               | Vanguard 正本                                                                   | 備考                                                                                        |
 | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | rank_ratio             | `popularity / n_horses`                                                         | Layer1 禁止列。Portfolio 観測専用                                                           |
-| 本格モード / Pro Mode  | 本格運用（PRO）— 本番 UI `/pro` のみ                                            | [`webui-guide.md`](webui-guide.md) §1.1.6                                                   |
+| 本格モード / Pro Mode  | 本格運用（PRO）— 本番 UI `/` のみ                                               | [`webui-guide.md`](webui-guide.md) §1.1.6                                                   |
 | 遊びモード / Play Mode | **廃止（2026-06-04）** — 旧 `session_mode=play`・`var/play_mode/`               | 証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) |
 | 心理吸収三装置         | (a) `hit_rate_context` ／ (b) 最大連敗開示（延期）／ (c) 裁量枠隔離（構想のみ） | Plan C#19–C#20                                                                              |
 | **券種数は副産物**     | EV ゲート × Kelly — **「最大 N 券種」独立ルールは導入しない**                   | Plan R#21 · §6.3 · `optimization-design.md` §10.8.4                                         |

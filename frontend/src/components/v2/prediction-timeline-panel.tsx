@@ -47,7 +47,7 @@ interface PredictionTimelinePanelProps {
   onClearAdoption?: () => Promise<void>;
   adopting?: boolean;
   adoptError?: string | null;
-  /** Dev `/dev/pro` のみ: 各行に予測日時・データ世代を表示 */
+  /** Dev UI のみ: 各行に予測日時・データ世代を表示 */
   showDevDiagnostics?: boolean;
   /** Dev: 水平 padding を省略 */
   compactPadding?: boolean;

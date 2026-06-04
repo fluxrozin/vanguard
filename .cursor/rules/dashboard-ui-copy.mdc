@@ -1,5 +1,5 @@
 ---
-description: ダッシュボード（/pro・/dev/pro）のユーザー向け文言規約
+description: ダッシュボード（/・/dev）のユーザー向け文言規約
 globs:
   - "frontend/src/constants/dashboard-ui-labels.ts"
   - "frontend/src/constants/*-labels.ts"
@@ -23,8 +23,8 @@ alwaysApply: false
 
 ## 対象
 
-- **Operator**: `/pro` ダッシュボード（要約中心・§9.3）
-- **Dev**: `/dev/pro` 性能ダッシュボード全タブ（詳細開示可・§9.11）
+- **Operator**: `/` ダッシュボード（要約中心・§9.3）
+- **Dev**: `/dev` 性能ダッシュボード全タブ（詳細開示可・§9.11）
 - 正本ラベル: `frontend/src/constants/dashboard-ui-labels.ts` の `DASHBOARD_COPY` / `PRODUCTION_OPS_LABEL`
 - 関連: `performance-summary-labels.ts` · `hit-rate-context-labels.ts` · `auto-halt-labels.ts` · `no-bet-labels.ts`（ダッシュボード向けキーのみ）· `prediction-source-labels.ts` · `prediction-decision-labels.ts` · `v2-shrink.ts`
 

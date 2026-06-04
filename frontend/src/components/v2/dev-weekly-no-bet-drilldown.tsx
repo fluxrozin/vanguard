@@ -71,7 +71,7 @@ export function DevWeeklyNoBetDrilldown({
                 className="flex flex-wrap gap-2 border-b py-1"
               >
                 <Link
-                  href={`/dev/pro/race/${item.race_id}?date=${item.race_date.slice(0, 10)}`}
+                  href={`/dev/race/${item.race_id}?date=${item.race_date.slice(0, 10)}`}
                   className="text-vg-pro-primary font-mono underline"
                 >
                   {item.race_id}

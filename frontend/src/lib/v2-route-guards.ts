@@ -11,13 +11,13 @@ export function syncProSessionForRoute(): void {
   }
 }
 
-/** `/` ルート: PRO ホームへ。 */
+/** `/` ルート: 本格ホーム表示前に PRO セッションを同期する。 */
 export function redirectAppRoot(router: AppRouterInstance): void {
   const session = readV2Session();
   if (!session) {
     declareProSession();
   }
-  router.replace("/pro");
+  router.replace("/");
 }
 
 /** @deprecated Stage 4 以降は `redirectAppRoot` を使用する */
@@ -26,7 +26,7 @@ export const redirectV2Root = redirectAppRoot;
 /** 本格運用ホームへ戻る。 */
 export function returnToProHome(router: AppRouterInstance): void {
   declareProSession();
-  router.replace("/pro");
+  router.replace("/");
 }
 
 /** Dev UI から本格運用の同等ページへ遷移する（パス・クエリ・ハッシュを維持）。 */

@@ -68,10 +68,10 @@ export function V2SiteFooter({
         </div>
         {showAdminLink ? (
           <Link
-            href="/pro/admin/users"
+            href="/admin/users"
             className={cn(
               "transition-colors",
-              isActive(pathname, "/pro/admin/users", true)
+              isActive(pathname, "/admin/users", true)
                 ? activeLinkClass
                 : inactiveLinkClass,
             )}

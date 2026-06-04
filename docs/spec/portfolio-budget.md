@@ -15,7 +15,7 @@
 
 ## runtime override（P17 PRO 設定 UI）
 
-- Web UI（`/pro/settings`）で **commit** 確定した変更は
+- Web UI（`/settings`）で **commit** 確定した変更は
   `var/portfolio_runtime/active_overrides.toml` に書き込む。
 - **preview** 時の `preview_hash` は
   `var/portfolio_mutation_previews/{preview_hash}.json` に一時保存する（TTL 1 時間）。

@@ -1,11 +1,11 @@
-export const V2_RACE_LIST_PATH = "/pro/races";
+export const V2_RACE_LIST_PATH = "/races";
 
 export function getV2RaceListPath(): string {
   return V2_RACE_LIST_PATH;
 }
 
 export function isV2RaceDetailPath(pathname: string): boolean {
-  return /^\/pro\/race\/[^/]+/.test(pathname);
+  return /^\/race\/[^/]+/.test(pathname);
 }
 
 /**

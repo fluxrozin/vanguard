@@ -335,7 +335,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 
 ### 4.11 `GET /api/predictions/single-race-options`（Stage 4: **410 Gone**）
 
-- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/pro` のみ（[`webui-guide.md`](webui-guide.md) §1.1.4）。
+- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/` のみ（[`webui-guide.md`](webui-guide.md) §1.1.4）。
 - 同様に `GET/PUT /api/predictions/single-race-ui-overrides` も **410 Gone**。
 - **内部**: PRO 戦術は `POST /api/races/{race_id}/predict` 経由で `single_race_opt` エンジンを利用しうる（REST プリセット取得とは分離）。
 - （履歴）用途: `single_race_opt` 用プリセット。v3 戦術表示は `pro_race_tactic` / §9.4.5.1。旧 `200 OK` スキーマは OpenAPI に docstring 用に残置。
@@ -345,7 +345,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - 用途: 週次運用 JSON（`artifacts/monitoring/mvp_weekly/`）の閲覧
 - response: `200 OK`（要約または週次サマリオブジェクト）。ファイル未整備時は `404` 等になり得る
 - 関連: `GET /api/monitoring/weekly/recent-actions` · `GET /api/monitoring/weekly/rolling-history` — 同上データ源
-- `recent-actions`: 直近 **最大 5 週**の推奨アクション行（`action` · `reason` · `recommended_bet_size_scale` · `guardrail_*`）。Dev UI 正本は [`webui-guide.md`](webui-guide.md) §9.12.8（`V2WeeklyRecentActionsCard`）。`/pro` は最新 1 週の要約のみ
+- `recent-actions`: 直近 **最大 5 週**の推奨アクション行（`action` · `reason` · `recommended_bet_size_scale` · `guardrail_*`）。Dev UI 正本は [`webui-guide.md`](webui-guide.md) §9.12.8（`V2WeeklyRecentActionsCard`）。`/` は最新 1 週の要約のみ
 - `latest`: 最新週 JSON。CG-1 今週増分は `n_bets` と `cg1_count_eligible` から Dev が算出（`parseCg1WeeklyIncrement`）
 
 ### 4.12.1 `GET /api/monitoring/performance`

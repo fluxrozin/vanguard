@@ -16,9 +16,9 @@ P17 で導入した PRO/PLAY 2 vessel は、統計分離と心理規律のため
 | --- | -------------------------------------------------------------------------------------------- |
 | 1   | **PLAY API 一式を削除**（`/api/play/sessions/*`）                                            |
 | 2   | **`PredictRaceRequest` から `session_mode` / `play_session_id` / `play_race_stance` を削除** |
-| 3   | **フロント `/play/*` を削除**。`/play`・`/play/:path*` は `/pro` へ 301                      |
+| 3   | **フロント `/play/*` を削除**。`/play`・`/play/:path*` は `/` へ 301                         |
 | 4   | **PLAY 専用コンポーネントを削除**（`PlayModeStartDialog`、`V2PlayBalanceBar` 等）            |
-| 5   | **本番 UI は `/pro` のみ**（Dev `/dev/pro` は従来どおり）                                    |
+| 5   | **本番 UI は `/` のみ**（Dev `/dev` は従来どおり）                                           |
 
 ## 不変（後方互換・運用）
 
@@ -53,3 +53,10 @@ uv run pytest tests/unit/analysis/test_auto_halt.py -k excludes_play_mode -v
 ```
 
 旧 `tests/unit/services/test_play_session_isolation.py` は PLAY API 削除に伴い **廃止**（機能は上記に移管）。
+
+## Follow-up: URL `/pro` プレフィックス廃止（2026-06-04）
+
+PLAY 廃止後も残っていた **`/pro/*`** を撤去し、本番 **`/` 根**・Dev **`/dev` 根** に統一した。旧 URL は 301 互換。
+
+- 証跡: [`pro_url_prefix_removal_20260604.md`](pro_url_prefix_removal_20260604.md)
+- 仕様: [`webui-guide.md`](../../spec/webui-guide.md) §9.1 · [`results-history.md`](../../history/results-history.md) §6.32
