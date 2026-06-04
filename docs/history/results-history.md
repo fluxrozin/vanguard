@@ -23,6 +23,7 @@
   - [6.32 URL `/pro` プレフィックス廃止（2026-06-04）](#632-url-pro-プレフィックス廃止2026-06-04)
   - [6.33 P17 legacy UI ソース削除（2026-06-04）](#633-p17-legacy-ui-ソース削除2026-06-04)
   - [6.34 戦術 v3 O2 フォロー M6（2026-06-04）](#634-戦術-v3-o2-フォロー-m62026-06-04)
+  - [6.39 Phase R R1 t6-native 管線監査（2026-06-05）](#639-phase-r-r1-t6-native-管線監査2026-06-05)
 
 ---
 
@@ -32,7 +33,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.34 戦術 v3 O2 フォロー · §6.33 legacy UI 削除 · §6.32 `/pro` URL 廃止 · §6.31 PLAY 廃止（2026-06-04）。
+**直近 §6**: §6.39 Phase R R1 管線監査 · §6.37 R0 holdout 封印 · §6.36 Phase Q Q7 NO-GO（2026-06-05）。
 
 ## 2. 基準線履歴
 
@@ -491,3 +492,39 @@
 | 2026 Q1  | **採用判定から除外** — 失敗分解 · 診断のみ可                                                                                                                        |
 | 次 Phase | **Phase R**（L1 · t6-native 管線再設計）— [`v37_phase_r_l1_pipeline_rebuild.md`](../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) · backlog **AUD-28**           |
 | 証跡     | [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · `artifacts/monitoring/phase_q_q7_no_go_closure_20260605.json` |
+
+### 6.37 Phase R R0 新 holdout 封印（2026-06-05）
+
+| 項目        | 内容                                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 工程        | **Phase R R0** — 新 holdout 封印 · 母数確認                                                                                                                                                            |
+| 窓キー      | **`sealed_2026Q2`** · 2026-04-01 〜 2026-06-30（OOF 現状: 4–5 月 **600 レース** · 6 月 pending）                                                                                                       |
+| 決済        | DB export **600/600**                                                                                                                                                                                  |
+| **verdict** | **`holdout_sealed_ok`** · `proceed: True`                                                                                                                                                              |
+| 次工程      | **R1** 管線監査 · **R2/R3** 失敗分解 · 市場 baseline                                                                                                                                                   |
+| CLI         | `uv run task analysis:run-phase-r0-new-holdout-seal`                                                                                                                                                   |
+| 証跡        | [`phase_r_r0_new_holdout_seal_20260605.md`](../analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) |
+
+### 6.38 Phase R R2 2026 Q1 失敗分解（2026-06-05）
+
+| 項目     | 内容                                                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程     | **Phase R R2** — Q6 NO-GO の診断分解 (月 · 券種 · ERI/人気帯 · 見送り)                                                                                                                                              |
+| 窓       | **`sealed_2026Q1`** — **診断専用** (fit · 採用 GO/NO-GO · R4 不可)                                                                                                                                                  |
+| **G-R2** | **PASS** — 分解表 · 診断専用明記                                                                                                                                                                                    |
+| 主因仮説 | **モデル校正** (ERI 1.25+ 約 31%) + **執行券種** (馬単赤字) — S04 仮想回収は購入 ROI と同程度                                                                                                                       |
+| 次工程   | **R3** 市場 baseline · **R1** 管線監査 (並行可)                                                                                                                                                                     |
+| CLI      | `uv run task analysis:run-phase-r2-holdout-failure-decomposition`                                                                                                                                                   |
+| 証跡     | [`phase_r_r2_holdout_failure_decomposition_20260605.md`](../analysis/evidence/phase_r_r2_holdout_failure_decomposition_20260605.md) · `artifacts/monitoring/phase_r_r2_holdout_failure_decomposition_20260605.json` |
+
+### 6.39 Phase R R1 t6-native 管線監査（2026-06-05）
+
+| 項目        | 内容                                                                                                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程        | **Phase R R1** — t6-native データ管線 end-to-end 監査                                                                                                                  |
+| **G-R1**    | **PASS** — blocker **0** · waiver **1**（eval/holdout 600 レース重複）                                                                                                 |
+| 契約検査    | t6 OOF **PASS** · legacy odds 購入経路なし                                                                                                                             |
+| 主要所見    | eval_2026H1 と sealed_2026Q2 が **600 レース重複** — R4 で fit 窓から除外 remediation                                                                                  |
+| **proceed** | **`True`** — **R4 着手前提**（R2/R3 は並行可）                                                                                                                         |
+| CLI         | `uv run task analysis:run-phase-r1-pipeline-audit`                                                                                                                     |
+| 証跡        | [`phase_r_r1_pipeline_audit_20260605.md`](../analysis/evidence/phase_r_r1_pipeline_audit_20260605.md) · `artifacts/monitoring/phase_r_r1_pipeline_audit_20260605.json` |

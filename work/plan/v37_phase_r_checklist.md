@@ -1,6 +1,6 @@
 # v37 Phase R — チェックリスト
 
-Status: **§0 確認後 R0 着手可**  
+Status: **§0 確認済 · R0/R1/R2 完走 · R3/R4 着手可**  
 計画正本: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)  
 Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
@@ -8,50 +8,50 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## 0. 着手前（全工程共通）
 
-- [ ] 本計画 §0–§5 を読了した
-- [ ] Phase Q 全体レポート · Q7 NO-GO 合議を読了した — [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
-- [ ] **2026 Q1 は採用判定に使わない** ことを確認した — 診断 · 失敗分解のみ
-- [ ] **validation ROI 100% 超は採用根拠にならない** ことを確認した — R-G4
-- [ ] 本番 TOML / flag 変更禁止 · AUD-26 pause 継続を理解した
-- [ ] Phase Q 温存資産（Q1–Q6）を本番 OFF · 検証インフラとして使うことを確認した
+- [x] 本計画 §0–§5 を読了した
+- [x] Phase Q 全体レポート · Q7 NO-GO 合議を読了した — [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
+- [x] **2026 Q1 は採用判定に使わない** ことを確認した — 診断 · 失敗分解のみ
+- [x] **validation ROI 100% 超は採用根拠にならない** ことを確認した — R-G4
+- [x] 本番 TOML / flag 変更禁止 · AUD-26 pause 継続を理解した
+- [x] Phase Q 温存資産（Q1–Q6）を本番 OFF · 検証インフラとして使うことを確認した
 
-**§0 完了条件**: 上記すべて ✅ → **R0 着手 OK**
+**§0 完了条件**: ✅ **2026-06-05** 確認済 · **R0 着手 OK**
 
 ---
 
 ## R0 — 新 holdout 封印宣言 · 母数確認
 
-- [ ] 候補窓 **2026-04-01 〜 2026-06-30** のレース母数を evidence 化
-- [ ] 決済データ可用性 · OOF 生成可否を Q6 同型で確認
-- [ ] 封印宣言 minutes — fit · 閾値探索 · 中間採用判断への使用禁止
-- [ ] 計画書 §7 artifact 台帳に holdout パスを追記
-- [ ] backlog AUD-28 登録確認
+- [x] 候補窓 **2026-04-01 〜 2026-06-30** のレース母数を evidence 化 — **600 レース**（4–5 月 · 6 月 OOF pending）
+- [x] 決済データ可用性 · OOF 生成可否を Q6 同型で確認 — DB export **600/600**
+- [x] 封印宣言 minutes — fit · 閾値探索 · 中間採用判断への使用禁止
+- [x] 計画書 §7 artifact 台帳に holdout パスを追記
+- [x] backlog AUD-28 登録確認
 
-**R0 完了条件**: 封印 minutes 1 枚 · holdout 窓キー確定 · **R1/R2/R3 着手 OK**
+**R0 完了条件**: ✅ 封印 minutes — [`phase_r_r0_new_holdout_seal_20260605.md`](../../docs/analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md) · 窓キー **`sealed_2026Q2`** · **R1/R2/R3 着手 OK**
 
 ---
 
 ## R1 — t6-native データ管線監査
 
-- [ ] feature 生成パス（t6-native）の end-to-end トレース
-- [ ] OOF 生成 · 窓 slicing · settlement odds 整合の監査
-- [ ] legacy 混入 · リーク候補のリスト化
-- [ ] blocker / waiver 一覧を evidence に固定
-- [ ] **G-R1** 判定
+- [x] feature 生成パス（t6-native）の end-to-end トレース
+- [x] OOF 生成 · 窓 slicing · settlement odds 整合の監査
+- [x] legacy 混入 · リーク候補のリスト化
+- [x] blocker / waiver 一覧を evidence に固定
+- [x] **G-R1** 判定
 
-**R1 完了条件**: **G-R1 PASS**（blocker 0 または remediation 付き waiver）→ **R4 着手前提**
+**R1 完了条件**: ✅ **G-R1 PASS** — [`phase_r_r1_pipeline_audit_20260605.md`](../../docs/analysis/evidence/phase_r_r1_pipeline_audit_20260605.md) · **R4 着手前提**
 
 ---
 
 ## R2 — 2026 Q1 holdout 失敗分解
 
-- [ ] Q6 holdout BT を入力に月別 · 券種別 · 人気帯 · ERI 帯分解
-- [ ] Q1 見送り指標（S04/S08 等）との突合
-- [ ] モデル誤差 vs 執行層 vs 市場効率の寄与仮説を記述
-- [ ] **2026 Q1 を R4 fit に使っていない** ことを evidence に明記
-- [ ] **G-R2** 判定
+- [x] Q6 holdout BT を入力に月別 · 券種別 · 人気帯 · ERI 帯分解
+- [x] Q1 見送り指標（S04/S08 等）との突合
+- [x] モデル誤差 vs 執行層 vs 市場効率の寄与仮説を記述
+- [x] **2026 Q1 を R4 fit に使っていない** ことを evidence に明記
+- [x] **G-R2** 判定
 
-**R2 完了条件**: **G-R2 PASS** — 分解表が evidence 正本にあること
+**R2 完了条件**: ✅ **G-R2 PASS** — [`phase_r_r2_holdout_failure_decomposition_20260605.md`](../../docs/analysis/evidence/phase_r_r2_holdout_failure_decomposition_20260605.md)
 
 ---
 
@@ -93,15 +93,15 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## R-G1 — 管線監査ゲート
 
-- [ ] R1 evidence 正本あり
-- [ ] blocker 0 件 **または** remediation 計画付き waiver
+- [x] R1 evidence 正本あり
+- [x] blocker 0 件 **または** remediation 計画付き waiver
 
 ---
 
 ## R-G2 — 失敗分解ゲート
 
-- [ ] R2 evidence に月 · 券種 · 帯別分解表
-- [ ] 2026 Q1 = 診断専用の明記
+- [x] R2 evidence に月 · 券種 · 帯別分解表
+- [x] 2026 Q1 = 診断専用の明記
 
 ---
 

@@ -1,0 +1,325 @@
+{
+  "generated_at": "2026-06-04T23:31:13.754615+00:00",
+  "approach": "phase_r1_pipeline_audit",
+  "approach_version": "phase_r1_pipeline_audit_v1",
+  "pipeline_lineage": {
+    "adopted_oof_source": "i2_0",
+    "adopted_calibration": "c8_race_wise_popularity_band",
+    "pipeline_label": "I2-0 t6 Layer1 baseline + I3b LOO c8 (race-wise + popularity-band calibration)",
+    "i5_manifest_path": "artifacts/baseline_t6_native/i5/baseline_t6_native_i5_metrics.json",
+    "i5_manifest_exists": true,
+    "i3b_oof_root": "artifacts/baseline_t6_native/i3b_calibrated",
+    "upstream_wf_manifest": "artifacts/baseline_t6_native/full/baseline_t6_native_full_metrics.json",
+    "upstream_wf_manifest_exists": true,
+    "q2_c8_root": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band",
+    "manifest_oof_paths": {
+      "eval_2025H2": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2025H2.csv",
+      "eval_2026H1": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2026H1.csv"
+    },
+    "manifest_pipeline": {
+      "oof_source": "i2_0",
+      "calibration_method": "c8_race_wise_popularity_band",
+      "calibration_protocol": "leave_one_eval_window_out (I3b)",
+      "label": "I2-0 t6 Layer1 baseline + I3b LOO c8 (race-wise + popularity-band calibration)",
+      "upstream_wf_manifest": "artifacts/baseline_t6_native/full/baseline_t6_native_full_metrics.json",
+      "i3b_oof_root": "artifacts/baseline_t6_native/i3b_calibrated"
+    }
+  },
+  "feature_audit": {
+    "wf_configs": [
+      {
+        "window": "eval_2025H2",
+        "config_path": "configs/backtest/profitability_t6_native_wf_eval_2025H2_v52.toml",
+        "exists": true,
+        "use_pre_race_odds_t6_for_layer1": true,
+        "layer1_t6_market_stage": "i2_0",
+        "include_odds": true,
+        "layer1_pure": false,
+        "legacy_odds_derived_features_present": false
+      },
+      {
+        "window": "eval_2026H1",
+        "config_path": "configs/backtest/profitability_t6_native_wf_eval_2026H1_v52.toml",
+        "exists": true,
+        "use_pre_race_odds_t6_for_layer1": true,
+        "layer1_t6_market_stage": "i2_0",
+        "include_odds": true,
+        "layer1_pure": false,
+        "legacy_odds_derived_features_present": false
+      }
+    ],
+    "t6_native_market_features": [
+      "log_odds_t6",
+      "implied_prob_t6",
+      "popularity_t6",
+      "odds_rank_ratio_t6",
+      "field_relative_implied_prob_t6",
+      "t6_market_entropy",
+      "t6_favorite_gap",
+      "t6_top3_prob_share",
+      "t6_odds_rank_vs_model_rank",
+      "ability_vs_market_t6",
+      "extra_eval_vs_market_t6",
+      "extra_eval_x_odds_rank_t6"
+    ],
+    "legacy_market_features": [
+      "log_odds",
+      "implied_prob",
+      "odds_rank_ratio",
+      "ability_vs_market",
+      "popularity",
+      "extra_eval_vs_market",
+      "extra_eval_x_odds_rank"
+    ],
+    "feature_spec_count": 12,
+    "adopted_stage": "i2_0",
+    "all_wf_use_t6_layer1": true,
+    "any_legacy_odds_derived": false,
+    "feature_module": "vanguard.analysis.layer1_t6_market_features",
+    "build_features_entry": "vanguard.analysis.features.build_features"
+  },
+  "oof_audit": {
+    "windows": [
+      {
+        "window_key": "eval_2025H2",
+        "path": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2025H2.csv",
+        "exists": true,
+        "expected_start": "2025-07-01",
+        "expected_end": "2025-12-31",
+        "rows": 23125,
+        "min_date": "2025-07-05",
+        "max_date": "2025-12-28",
+        "out_of_range_rows": 0,
+        "passed": true
+      },
+      {
+        "window_key": "eval_2026H1",
+        "path": "artifacts/baseline_t6_native/i5/oof_predictions_eval_2026H1.csv",
+        "exists": true,
+        "expected_start": "2026-01-01",
+        "expected_end": "2026-05-31",
+        "rows": 20642,
+        "min_date": "2026-01-04",
+        "max_date": "2026-05-31",
+        "out_of_range_rows": 0,
+        "passed": true
+      }
+    ],
+    "slicing_passed": true
+  },
+  "odds_alignment": {
+    "available": true,
+    "rows": 43767,
+    "valid_ratio_rows": 43767,
+    "median_settlement_over_t6": 1.2695035460992907,
+    "mean_settlement_over_t6": 1.4906879214151072,
+    "purchase_equals_settlement": false,
+    "drift_within_known_band": true,
+    "reference_diagnostic": "layer1_t6_model_diagnostic_20260603.md §3"
+  },
+  "legacy_contamination": {
+    "t6_contract_checks": [
+      {
+        "window_key": "eval_2025H2",
+        "passed": true,
+        "checks": [
+          {
+            "check_id": "t6_contract_schema",
+            "passed": true,
+            "summary": "legacy odds 列なし・pre_race_odds_t6 / settlement_odds 分離済み"
+          },
+          {
+            "check_id": "no_legacy_odds_column",
+            "passed": true,
+            "summary": "legacy odds 列なし"
+          },
+          {
+            "check_id": "no_missing_pre_race_odds_t6",
+            "passed": true,
+            "summary": "pre_race_odds_t6 欠損なし (legacy fallback 禁止)"
+          },
+          {
+            "check_id": "purchase_odds_equals_pre_race_odds_t6",
+            "passed": true,
+            "summary": "_purchase_odds が pre_race_odds_t6 と一致"
+          },
+          {
+            "check_id": "settlement_odds_not_used_for_purchase",
+            "passed": true,
+            "summary": "settlement_odds と pre_race_odds_t6 の一致率 0.0166 (< 0.999 必須)"
+          }
+        ]
+      },
+      {
+        "window_key": "eval_2026H1",
+        "passed": true,
+        "checks": [
+          {
+            "check_id": "t6_contract_schema",
+            "passed": true,
+            "summary": "legacy odds 列なし・pre_race_odds_t6 / settlement_odds 分離済み"
+          },
+          {
+            "check_id": "no_legacy_odds_column",
+            "passed": true,
+            "summary": "legacy odds 列なし"
+          },
+          {
+            "check_id": "no_missing_pre_race_odds_t6",
+            "passed": true,
+            "summary": "pre_race_odds_t6 欠損なし (legacy fallback 禁止)"
+          },
+          {
+            "check_id": "purchase_odds_equals_pre_race_odds_t6",
+            "passed": true,
+            "summary": "_purchase_odds が pre_race_odds_t6 と一致"
+          },
+          {
+            "check_id": "settlement_odds_not_used_for_purchase",
+            "passed": true,
+            "summary": "settlement_odds と pre_race_odds_t6 の一致率 0.0131 (< 0.999 必須)"
+          }
+        ]
+      }
+    ],
+    "legacy_contamination_passed": true,
+    "legacy_baseline_references": [
+      {
+        "path": "artifacts/baseline/oof_predictions_2023_2024.csv",
+        "exists": true
+      },
+      {
+        "path": "artifacts/baseline/oof_predictions_2024_2025.csv",
+        "exists": true
+      }
+    ],
+    "i5_oof_root": "artifacts/baseline_t6_native/i5"
+  },
+  "leak_candidates": [
+    {
+      "candidate_id": "eval_2026H1_sealed_2026Q2_overlap",
+      "category": "holdout_boundary",
+      "severity": "waiver",
+      "race_overlap": 600,
+      "holdout_races": 600,
+      "summary": "eval_2026H1 に sealed_2026Q2 期間のレース 600/600 が含まれる。校正 fit · WF eval に holdout 候補が混在。",
+      "remediation": "R4 で eval fit 窓から sealed_2026Q2 期間を除外した新 WF · 校正第3ラウンドを実施する。R-G5 判定は sealed スライスのみを使用する。"
+    },
+    {
+      "candidate_id": "diagnostic_q1_vs_sealed_q2",
+      "category": "holdout_boundary",
+      "severity": "info",
+      "race_overlap": 0,
+      "summary": "診断 Q1 と sealed_2026Q2 の重複 0 レース(0 必須 · R0 確認済)",
+      "remediation": null
+    },
+    {
+      "candidate_id": "settlement_odds_in_oof_columns",
+      "category": "future_info",
+      "severity": "info",
+      "summary": "settlement_odds は OOF 列として BT 決済参照のみ。購入 odds は pre_race_odds_t6 固定。",
+      "remediation": "購入経路で settlement_odds を EV 入力に使わないこと(契約検査で担保)。"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "i5_manifest_present",
+      "category": "lineage",
+      "severity": "info",
+      "passed": true,
+      "summary": "I5 凍結 manifest あり · 管線 lineage 追跡可能",
+      "remediation": null,
+      "evidence": {}
+    },
+    {
+      "finding_id": "wf_t6_layer1_enabled",
+      "category": "feature",
+      "severity": "info",
+      "passed": true,
+      "summary": "全 eval WF で t6 Layer1 入力が有効",
+      "remediation": null,
+      "evidence": {}
+    },
+    {
+      "finding_id": "oof_window_slicing_ok",
+      "category": "oof",
+      "severity": "info",
+      "passed": true,
+      "summary": "eval 窓 OOF の日付 slicing は定義どおり",
+      "remediation": null,
+      "evidence": {}
+    },
+    {
+      "finding_id": "t6_contract_ok",
+      "category": "legacy",
+      "severity": "info",
+      "passed": true,
+      "summary": "t6 OOF 契約検査 PASS · legacy odds 購入経路なし",
+      "remediation": null,
+      "evidence": {}
+    },
+    {
+      "finding_id": "odds_drift_settlement_vs_t6",
+      "category": "odds",
+      "severity": "waiver",
+      "passed": true,
+      "summary": "settlement/t6 中央値 1.2695(診断参照 1.27)。購入は t6 · 決済は settlement で分離済み。",
+      "remediation": "R4 校正第3 · I4 型 drift 補正候補を eval 窓のみで評価する",
+      "evidence": {
+        "median_settlement_over_t6": 1.2695035460992907
+      }
+    },
+    {
+      "finding_id": "eval_2026H1_sealed_2026Q2_overlap",
+      "category": "leak",
+      "severity": "waiver",
+      "passed": false,
+      "summary": "eval_2026H1 に sealed_2026Q2 期間のレース 600/600 が含まれる。校正 fit · WF eval に holdout 候補が混在。",
+      "remediation": "R4 で eval fit 窓から sealed_2026Q2 期間を除外した新 WF · 校正第3ラウンドを実施する。R-G5 判定は sealed スライスのみを使用する。",
+      "evidence": {
+        "race_overlap": 600
+      }
+    },
+    {
+      "finding_id": "diagnostic_q1_vs_sealed_q2",
+      "category": "leak",
+      "severity": "info",
+      "passed": true,
+      "summary": "診断 Q1 と sealed_2026Q2 の重複 0 レース(0 必須 · R0 確認済)",
+      "remediation": null,
+      "evidence": {
+        "race_overlap": 0
+      }
+    }
+  ],
+  "blockers": [],
+  "waivers": [
+    {
+      "finding_id": "eval_2026H1_sealed_2026Q2_overlap",
+      "category": "leak",
+      "severity": "waiver",
+      "passed": false,
+      "summary": "eval_2026H1 に sealed_2026Q2 期間のレース 600/600 が含まれる。校正 fit · WF eval に holdout 候補が混在。",
+      "remediation": "R4 で eval fit 窓から sealed_2026Q2 期間を除外した新 WF · 校正第3ラウンドを実施する。R-G5 判定は sealed スライスのみを使用する。",
+      "evidence": {
+        "race_overlap": 600
+      }
+    }
+  ],
+  "g_r1": {
+    "blocker_count": 0,
+    "waiver_count": 1,
+    "unresolved_blocker_count": 0,
+    "waiver_with_remediation_count": 1,
+    "pass_rule": "blocker 0 または remediation 付き waiver"
+  },
+  "verdict": "pipeline_audit_pass",
+  "proceed": true,
+  "notes": [
+    "R4 着手前の go/no-go 監査。本番 TOML / flag は変更しない。",
+    "採用 holdout 窓: sealed_2026Q2(2026-04-01 〜 2026-06-30)。",
+    "2026 Q1 は診断専用 · 採用 GO/NO-GO 不可。",
+    "参照: layer1_t6_model_diagnostic_20260603 · standard_v31_t6_native_failure_analysis_20260603",
+    "G-R1 PASS — R4 着手前提を満たす(waiver は R4 で remediation)。"
+  ]
+}

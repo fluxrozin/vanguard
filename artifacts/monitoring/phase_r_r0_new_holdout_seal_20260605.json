@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-06-04T23:24:13.272948+00:00",
+  "approach": "phase_r0_new_holdout_seal",
+  "sealed_period": {
+    "start": "2026-04-01",
+    "end": "2026-06-30",
+    "window_key": "sealed_2026Q2"
+  },
+  "holdout_oof_slice_path": "artifacts/baseline_t6_native/i5/oof_predictions_sealed_2026Q2.csv",
+  "holdout_race_count": 600,
+  "oof_date_range": {
+    "min": "2026-04-04",
+    "max": "2026-05-31"
+  },
+  "june_oof_pending": true,
+  "monthly_race_counts": [
+    {
+      "month": "2026-04",
+      "race_count": 264
+    },
+    {
+      "month": "2026-05",
+      "race_count": 336
+    }
+  ],
+  "overlap_checks": {
+    "diagnostic_q1_overlap": 0,
+    "eval_window_overlaps": {
+      "2023_2024": 0,
+      "2024_2025": 0
+    },
+    "non_overlap_ok": true
+  },
+  "settlement": {
+    "mode": "db_export",
+    "path": "artifacts/monitoring/preset_backtest_milp_settlement/settlement_supplement_sealed_2026Q2.csv",
+    "covered": 600,
+    "total": 600,
+    "coverage_pct": 100.0,
+    "static_reference": {
+      "mode": "static_supplement",
+      "best_path": "artifacts/backtest/settlement_payouts_supplement_t67_20260407-194420.csv",
+      "covered": 48,
+      "total": 600,
+      "coverage_pct": 8.0,
+      "files": [
+        {
+          "path": "artifacts/backtest/settlement_payouts_supplement_t67_20260407-194420.csv",
+          "exists": true,
+          "covered": 48,
+          "total": 600,
+          "coverage_pct": 8.0
+        },
+        {
+          "path": "artifacts/backtest/settlement_payouts_supplement_t67_20260407.csv",
+          "exists": true,
+          "covered": 48,
+          "total": 600,
+          "coverage_pct": 8.0
+        },
+        {
+          "path": "artifacts/backtest/settlement_payouts_supplement_t67_20260405.csv",
+          "exists": true,
+          "covered": 0,
+          "total": 600,
+          "coverage_pct": 0.0
+        },
+        {
+          "path": "artifacts/backtest/settlement_payouts_supplement_p0b_verify_20260404.csv",
+          "exists": true,
+          "covered": 0,
+          "total": 600,
+          "coverage_pct": 0.0
+        }
+      ]
+    }
+  },
+  "seal_declaration": {
+    "sealed_at": "2026-06-04",
+    "fit_forbidden": true,
+    "threshold_search_forbidden": true,
+    "interim_adoption_forbidden": true,
+    "adoption_gate_only": "R-G5",
+    "diagnostic_q1_window_key": "sealed_2026Q1"
+  },
+  "verdict": "holdout_sealed_ok",
+  "proceed": true,
+  "notes": [
+    "封印後は fit · 閾値探索 · 中間採用判断に使用しない (R-G5 のみ)。",
+    "2026 Q1 (sealed_2026Q1) は診断専用 · 採用 GO/NO-GO 不可。",
+    "2026-06 OOF 到着後は母数 evidence を更新するが、封印方針は維持する。"
+  ]
+}

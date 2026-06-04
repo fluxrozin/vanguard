@@ -1,0 +1,435 @@
+{
+  "generated_at": "2026-06-04T23:30:41.067869+00:00",
+  "approach": "phase_r2_holdout_failure_decomposition",
+  "diagnostic_only": {
+    "window_key": "sealed_2026Q1",
+    "period_start": "2026-01-01",
+    "period_end": "2026-03-31",
+    "not_used_for_fit": true,
+    "not_used_for_adoption_go": true,
+    "not_used_for_r4_calibration": true,
+    "purpose": "failure_decomposition_and_r3_baseline_input_only"
+  },
+  "inputs": {
+    "q6_gate_json": "artifacts/monitoring/phase_q_q6_holdout_gate_20260604.json",
+    "holdout_bt_json": "artifacts/monitoring/phase_q_q6_pro_quint_bt_c8_race_wise_popularity_band_20260604.json",
+    "holdout_oof_path": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_sealed_2026Q1.csv",
+    "ticket_frame_refresh": {
+      "skipped": false,
+      "n_purchased_rows": 1065,
+      "oof_path": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_sealed_2026Q1.csv"
+    }
+  },
+  "q6_context": {
+    "g_q6_verdict": "NG",
+    "g_q6_proceed": false,
+    "holdout_race_count": 858,
+    "standard_holdout_roi_pct": 68.02354095144679
+  },
+  "decomposition": {
+    "monthly": [
+      {
+        "preset_key": "standard",
+        "preset_label": "標準",
+        "month": "2026-01",
+        "roi": 0.48647286821705427,
+        "roi_pct": 48.64728682170543,
+        "n_bets": 329,
+        "n_races": 165,
+        "total_profit": -132490,
+        "hit_rate": 0.0243161094224924
+      },
+      {
+        "preset_key": "standard",
+        "preset_label": "標準",
+        "month": "2026-02",
+        "roi": 1.3340277777777778,
+        "roi_pct": 133.40277777777777,
+        "n_bets": 361,
+        "n_races": 173,
+        "total_profit": 86580,
+        "hit_rate": 0.0332409972299169
+      },
+      {
+        "preset_key": "standard",
+        "preset_label": "標準",
+        "month": "2026-03",
+        "roi": 0.2798592493297587,
+        "roi_pct": 27.98592493297587,
+        "n_bets": 375,
+        "n_races": 183,
+        "total_profit": -214890,
+        "hit_rate": 0.018666666666666668
+      },
+      {
+        "preset_key": "conservative",
+        "preset_label": "保守",
+        "month": "2026-01",
+        "roi": 0.5929054054054054,
+        "roi_pct": 59.29054054054054,
+        "n_bets": 274,
+        "n_races": 274,
+        "total_profit": -12050,
+        "hit_rate": 0.16058394160583941
+      },
+      {
+        "preset_key": "conservative",
+        "preset_label": "保守",
+        "month": "2026-02",
+        "roi": 0.8776666666666667,
+        "roi_pct": 87.76666666666667,
+        "n_bets": 282,
+        "n_races": 282,
+        "total_profit": -3670,
+        "hit_rate": 0.20212765957446807
+      },
+      {
+        "preset_key": "conservative",
+        "preset_label": "保守",
+        "month": "2026-03",
+        "roi": 0.8706451612903225,
+        "roi_pct": 87.06451612903226,
+        "n_bets": 296,
+        "n_races": 296,
+        "total_profit": -4010,
+        "hit_rate": 0.2195945945945946
+      },
+      {
+        "preset_key": "diversified",
+        "preset_label": "分散",
+        "month": "2026-01",
+        "roi": 0.8003886729594669,
+        "roi_pct": 80.03886729594669,
+        "n_bets": 1240,
+        "n_races": 263,
+        "total_profit": -35950,
+        "hit_rate": 0.14112903225806453
+      },
+      {
+        "preset_key": "diversified",
+        "preset_label": "分散",
+        "month": "2026-02",
+        "roi": 0.8802361396303902,
+        "roi_pct": 88.02361396303901,
+        "n_bets": 1377,
+        "n_races": 274,
+        "total_profit": -23330,
+        "hit_rate": 0.14524328249818447
+      },
+      {
+        "preset_key": "diversified",
+        "preset_label": "分散",
+        "month": "2026-03",
+        "roi": 0.8748241912798875,
+        "roi_pct": 87.48241912798875,
+        "n_bets": 1539,
+        "n_races": 289,
+        "total_profit": -26700,
+        "hit_rate": 0.15464587394411955
+      },
+      {
+        "preset_key": "aggressive",
+        "preset_label": "積極",
+        "month": "2026-01",
+        "roi": 0.6813939751919669,
+        "roi_pct": 68.13939751919669,
+        "n_bets": 1045,
+        "n_races": 274,
+        "total_profit": -53940,
+        "hit_rate": 0.10813397129186603
+      },
+      {
+        "preset_key": "aggressive",
+        "preset_label": "積極",
+        "month": "2026-02",
+        "roi": 0.7740886146943354,
+        "roi_pct": 77.40886146943355,
+        "n_bets": 991,
+        "n_races": 276,
+        "total_profit": -40280,
+        "hit_rate": 0.12613521695257315
+      },
+      {
+        "preset_key": "aggressive",
+        "preset_label": "積極",
+        "month": "2026-03",
+        "roi": 0.890939226519337,
+        "roi_pct": 89.0939226519337,
+        "n_bets": 1026,
+        "n_races": 292,
+        "total_profit": -19740,
+        "hit_rate": 0.14814814814814814
+      },
+      {
+        "preset_key": "gamble",
+        "preset_label": "勝負",
+        "month": "2026-01",
+        "roi": 0.6551905920519059,
+        "roi_pct": 65.51905920519059,
+        "n_bets": 1384,
+        "n_races": 276,
+        "total_profit": -85030,
+        "hit_rate": 0.08815028901734104
+      },
+      {
+        "preset_key": "gamble",
+        "preset_label": "勝負",
+        "month": "2026-02",
+        "roi": 0.6891355140186916,
+        "roi_pct": 68.91355140186916,
+        "n_bets": 1314,
+        "n_races": 282,
+        "total_profit": -79830,
+        "hit_rate": 0.106544901065449
+      },
+      {
+        "preset_key": "gamble",
+        "preset_label": "勝負",
+        "month": "2026-03",
+        "roi": 0.995934065934066,
+        "roi_pct": 99.5934065934066,
+        "n_bets": 1446,
+        "n_races": 299,
+        "total_profit": -1110,
+        "hit_rate": 0.12793914246196403
+      }
+    ],
+    "by_bet_type_standard": [
+      {
+        "bet_type": "trifecta",
+        "bet_type_ja": "三連単",
+        "n_bets": 754,
+        "roi": 0.8233603997501562,
+        "roi_pct": 82.33603997501562,
+        "recovery_rate_pct": 82.33603997501562,
+        "total_profit": -84840,
+        "profit_contribution_pct": 32.530674846625764,
+        "hit_rate": 0.015915119363395226
+      },
+      {
+        "bet_type": "exacta",
+        "bet_type_ja": "馬単",
+        "n_bets": 176,
+        "roi": 0.18990923651895356,
+        "roi_pct": 18.990923651895354,
+        "recovery_rate_pct": 18.990923651895354,
+        "total_profit": -151730,
+        "profit_contribution_pct": 58.17868098159509,
+        "hit_rate": 0.017045454545454544
+      },
+      {
+        "bet_type": "win",
+        "bet_type_ja": "単勝",
+        "n_bets": 135,
+        "roi": 0.8362837837837838,
+        "roi_pct": 83.62837837837837,
+        "recovery_rate_pct": 83.62837837837837,
+        "total_profit": -24230,
+        "profit_contribution_pct": 9.29064417177914,
+        "hit_rate": 0.08888888888888889
+      }
+    ],
+    "eri_band_standard": {
+      "ev_band_purchased": [
+        {
+          "band": "1.00-1.10",
+          "n_bets": 309,
+          "recovery_rate_pct": 79.4615849969752,
+          "hit_rate": 0.04854368932038835,
+          "total_profit": -33950
+        },
+        {
+          "band": "1.10-1.25",
+          "n_bets": 431,
+          "recovery_rate_pct": 109.56460176991149,
+          "hit_rate": 0.016241299303944315,
+          "total_profit": 27020
+        },
+        {
+          "band": "1.25以上",
+          "n_bets": 325,
+          "recovery_rate_pct": 30.976073953235456,
+          "hit_rate": 0.015384615384615385,
+          "total_profit": -253870
+        }
+      ],
+      "ev_band_skipped_executable": [
+        {
+          "band": "1.00-1.10",
+          "n_bets": 424,
+          "recovery_rate_pct": 63.897891618748915,
+          "hit_rate": 0.07783018867924528,
+          "total_profit": -207190
+        },
+        {
+          "band": "1.10-1.25",
+          "n_bets": 2121,
+          "recovery_rate_pct": 98.63897449252717,
+          "hit_rate": 0.11834040546911834,
+          "total_profit": -94070
+        },
+        {
+          "band": "1.25以上",
+          "n_bets": 9781,
+          "recovery_rate_pct": 81.16578200578132,
+          "hit_rate": 0.1164502607095389,
+          "total_profit": -7838180
+        }
+      ],
+      "standard_eri_125_recovery_pct": 30.976073953235456
+    },
+    "popularity_band_standard": [
+      {
+        "band": "1",
+        "n_bets": 300,
+        "recovery_rate_pct": 35.81803005008347,
+        "hit_rate": 0.02666666666666667,
+        "total_profit": -153780
+      },
+      {
+        "band": "10+",
+        "n_bets": 2,
+        "recovery_rate_pct": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": -1300
+      },
+      {
+        "band": "2-3",
+        "n_bets": 515,
+        "recovery_rate_pct": 96.9838056680162,
+        "hit_rate": 0.02330097087378641,
+        "total_profit": -11920
+      },
+      {
+        "band": "4-6",
+        "n_bets": 237,
+        "recovery_rate_pct": 49.79662986635677,
+        "hit_rate": 0.029535864978902954,
+        "total_profit": -86400
+      },
+      {
+        "band": "7-9",
+        "n_bets": 11,
+        "recovery_rate_pct": 0.0,
+        "hit_rate": 0.0,
+        "total_profit": -7400
+      }
+    ],
+    "standard_preset_summary": {
+      "roi": 0.6802354095144679,
+      "roi_pct": 68.02354095144679,
+      "n_bets": 1065,
+      "n_bet_races": 521,
+      "purchase_rate": 0.6072261072261073
+    }
+  },
+  "skip_alignment_q1": {
+    "oof_race_count": 858,
+    "n_bet_races": 521,
+    "skipped_races": 337,
+    "skip_rate": 0.3927738927738928,
+    "n_below_ev_threshold": 1111,
+    "n_executable_not_selected": 12326,
+    "S04_virtual_skipped_executable": {
+      "available": true,
+      "n_bets": 12326,
+      "total_bet": 49102300,
+      "total_return": 40962860,
+      "total_profit": -8139440,
+      "recovery_rate_pct": 83.42350561989967,
+      "roi": 0.8342350561989967
+    },
+    "S08_virtual_skipped_below_ev": {
+      "available": true,
+      "n_bets": 1111,
+      "total_bet": 1806800,
+      "total_return": 1562900,
+      "total_profit": -243900,
+      "recovery_rate_pct": 86.50099623644012,
+      "roi": 0.8650099623644012
+    },
+    "by_skip_reason": [
+      {
+        "q1_code": "executable_not_selected",
+        "skip_reason_ja": "選抜未採用",
+        "n_bets": 12326,
+        "recovery_rate_pct": 83.42350561989967,
+        "roi": 0.8342350561989967,
+        "total_profit": -8139440
+      },
+      {
+        "q1_code": "below_ev_threshold",
+        "skip_reason_ja": "期待値不足",
+        "n_bets": 1111,
+        "recovery_rate_pct": 86.50099623644012,
+        "roi": 0.8650099623644012,
+        "total_profit": -243900
+      }
+    ],
+    "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照"
+  },
+  "failure_hypothesis": {
+    "primary_layer": "model_calibration",
+    "contributions": [
+      {
+        "layer": "model_calibration",
+        "signal": "eri_125_band_under_90pct",
+        "eri_125_recovery_pct": 30.976073953235456,
+        "weight": "high"
+      },
+      {
+        "layer": "execution_bet_mix",
+        "signal": "exacta_profit_heavy_negative",
+        "exacta_total_profit_jpy": -151730,
+        "weight": "high"
+      },
+      {
+        "layer": "execution_selection",
+        "signal": "S04_virtual_roi_near_purchased",
+        "S04_virtual_roi_pct": 83.42350561989967,
+        "weight": "medium"
+      },
+      {
+        "layer": "market_efficiency",
+        "signal": "S08_below_ev_still_high_virtual_recovery",
+        "S08_virtual_roi_pct": 86.50099623644012,
+        "weight": "medium"
+      },
+      {
+        "layer": "model_segment",
+        "signal": "popularity_band_under_70pct",
+        "bands": [
+          "1",
+          "10+",
+          "4-6",
+          "7-9"
+        ],
+        "weight": "medium"
+      }
+    ],
+    "narrative_bullets": [
+      "標準プリセット holdout 合算 ROI 68.0% (目標 100% 未達).",
+      "2026-03 が最大の赤字月 (標準 ROI 約 28%).",
+      "馬単 (exacta) が利益寄与の過半を押し下げ (執行層 · 券種ミックス).",
+      "ERI 1.25+ 帯の購入回収 31.0% — 高期待値帯の校正・スコア不足 (モデル層).",
+      "S04 見送り仮想回収 83.4% — 購入 68.0% と同程度で 選抜漏れ単独では説明しきれない."
+    ],
+    "std_holdout_roi_pct": 68.02354095144679
+  },
+  "notes": [
+    "2026 Q1 (sealed_2026Q1) は診断専用。fit · 採用 GO/NO-GO · R4 校正に使用しない。",
+    "入力 BT は Phase Q Q6 holdout 正本 (c8 校正 OOF · eval 窓 fit のみ)。",
+    "S04=executable_not_selected / S08=below_ev (Phase Q Q1 skip_metrics 正本)。"
+  ],
+  "g_r2": {
+    "verdict": "PASS",
+    "checks": {
+      "monthly_decomposition": true,
+      "bet_type_decomposition": true,
+      "eri_band_decomposition": true,
+      "popularity_band_decomposition": true,
+      "skip_q1_alignment": true,
+      "diagnostic_only_stated": true
+    }
+  }
+}
