@@ -311,7 +311,7 @@ def build_single_race_option_presets(*, params: PortfolioParams) -> SingleRaceOp
     """``PortfolioParams`` を基準に戦術プリセット各種の数値を組み立てる.
 
     ``VANGUARD_TACTIC_PROFILE_V2=1`` 時の PRO 執行正本は ``TacticDelta`` 解決である。
-    本関数の出力は legacy UI / 参考表示・PLAY 勝負プリセット用途に限る。
+    本関数の出力は legacy UI / 参考表示用途に限る。
     """
     profile = _single_race_preset_profile()
     cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))

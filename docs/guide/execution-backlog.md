@@ -16,7 +16,7 @@
 
 **Doctrine Integration（2026-06-02 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **層 B+ 準備完走**（[w22 shadow prep](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）· **C25-GO-2 / W1 本実行**は **`2026w23` DB 到達後**。**w23 4 TOML `test_end=2026-06-07` 先行延長済**（[executable batch](../analysis/evidence/immediate_tasks_executable_20260602.md) §2 · R1/R4 は未到達のため未実行）。
 
-**マルチユーザー + 自動予測（2026-05-30 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY owner 回帰 PASS**（[batch 1–6 §2](../analysis/evidence/data_wait_batch_1_to_6_20260530.md)）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10。
+**マルチユーザー + 自動予測（2026-06-04 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY モード廃止**（2026-06-04）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
 
 **オッズ時点パイプライン（2026-05-31 合議・2026-06-01 運用締め）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0〜3（C・D2・D3）完了**。**段階 4（E）Sprint 1〜3 完了**（2026-06-01）— 研究レーンのみ・**本番 Stage1 / Meta 配線は No-Go**（[`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md)）。
 

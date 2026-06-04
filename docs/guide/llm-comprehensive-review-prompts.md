@@ -267,7 +267,7 @@
 
 変更領域に応じた最小コマンドを**必ず**列挙する。実行した場合は結果（pass/fail・件数）を A または G に 1 行追記する。
 
-例: `uv run task quality:backend`, `uv run pytest tests/unit/test_play_session_isolation.py`
+例: `uv run task quality:backend`, `uv run pytest tests/unit/test_weekly_scripts.py -k play_mode`
 
 #### H. 性能評価サマリー
 

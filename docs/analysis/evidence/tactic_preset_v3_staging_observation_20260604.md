@@ -58,13 +58,13 @@ O3 合議後の **staging 両系統**（ローカル dev · NAS）における�
 
 ## 6. HTTP / P17 補助 smoke
 
-| 対象                     |                                                    HTTP | 備考                                                                                                                              |
-| ------------------------ | ------------------------------------------------------: | --------------------------------------------------------------------------------------------------------------------------------- |
-| FE `/pro`                |                                                     307 | 認証リダイレクト（想定内）                                                                                                        |
-| FE `/play`               |                                                     307 | 同上                                                                                                                              |
-| FE `/legacy`             |                                                     200 | 隔離 UI 到達可                                                                                                                    |
-| API legacy GET（無認証） |                                                     401 | OAuth 壁 · TestClient+bypass では 410（[`immediate_tasks_batch_1_to_7_20260602.md`](./immediate_tasks_batch_1_to_7_20260602.md)） |
-| `monitor_p17_stage5.sh`  | PLAY 分離 **4 passed** · forward probe `w1_ready=false` | exit 2（DB 待ち · 戦術 staging とは独立）                                                                                         |
+| 対象                     |                                                              HTTP | 備考                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------: | --------------------------------------------------------------------------------------------------------------------------------- |
+| FE `/pro`                |                                                               307 | 認証リダイレクト（想定内）                                                                                                        |
+| FE `/play`               |                                                               301 | **PLAY 廃止** — `/pro` へ永久リダイレクト（想定内）                                                                               |
+| FE `/legacy`             |                                                               200 | 隔離 UI 到達可                                                                                                                    |
+| API legacy GET（無認証） |                                                               401 | OAuth 壁 · TestClient+bypass では 410（[`immediate_tasks_batch_1_to_7_20260602.md`](./immediate_tasks_batch_1_to_7_20260602.md)） |
+| `monitor_p17_stage5.sh`  | 歴史 PLAY 行除外 pytest **PASS** · forward probe `w1_ready=false` | exit 2（DB 待ち · 戦術 staging とは独立）                                                                                         |
 
 ## 7. 判定（初回）
 

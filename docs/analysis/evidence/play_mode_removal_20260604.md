@@ -35,3 +35,21 @@ P17 で導入した PRO/PLAY 2 vessel は、統計分離と心理規律のため
 ## Doctrine との関係
 
 Vol.VI §06 の「器分離」思想は **PRO 単一 vessel + 戦術プリセット（`gamble` 含む）** に集約する。Doctrine 素材（`work/materials/vanguard_doctrine_vol6_treasury.html`）の PLAY 記述は **設計史**として残し、製品仕様正本からは外す。
+
+## 残務完走（2026-06-04）
+
+| #   | 項目                                                                                             | 状態                       |
+| --- | ------------------------------------------------------------------------------------------------ | -------------------------- |
+| 1   | `scripts/monitor_p17_stage5.sh` — `/play` 301/308 期待 · `test_weekly_scripts -k play_mode` 正本 | ✅                         |
+| 2   | `var/play_mode/` ローカル purge（存在時）                                                        | ✅ N/A（ディレクトリなし） |
+| 3   | 計画書 PLAY スコープ整理（逆順馬単 Phase R 等）                                                  | ✅                         |
+| 4   | `build_single_race_option_presets` docstring の PLAY 言及除去                                    | ✅                         |
+
+**統計分離テスト正本**（PLAY 廃止後）:
+
+```bash
+uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v
+uv run pytest tests/unit/analysis/test_auto_halt.py -k excludes_play_mode -v
+```
+
+旧 `tests/unit/services/test_play_session_isolation.py` は PLAY API 削除に伴い **廃止**（機能は上記に移管）。

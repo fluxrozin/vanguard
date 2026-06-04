@@ -1,6 +1,6 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-01 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。**Stage 5 観察継続中**（本番旧 API 410 ログ・新 PRO 統計 1 週は DB/カレンダー待ち）。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-01 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL **`/pro` のみ** · `/play` → 301）。**PLAY モードは 2026-06-04 廃止** — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。**Stage 5 観察継続中**（本番旧 API 410 ログ・新 PRO 統計 1 週は DB/カレンダー待ち）。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
@@ -1331,9 +1331,11 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 5 — 観察（W16・Gate 4 前）
 
+> **PLAY 廃止（2026-06-04）**: 項目 3 は **歴史 `session_mode=play` 行の週次集計除外**（`pro_mode_stats_filter` · `test_weekly_scripts -k play_mode`）に読み替える。`/play` は `/pro` へ 301/308。
+
 1. PR #6 を `main` にマージし本番再デプロイする。
-2. 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50・PRO mode のみ）。
-3. PLAY mode 混入ゼロを `mvp_weekly/<week>.json` の集計で確認する。
+2. 新 PRO mode 統計が 1 週分蓄積される（n_bets ≥ 50 · PRO のみ）。
+3. 週次集計が歴史 PLAY 行を除外することを `uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v` で確認する。
 4. 旧 `single_race_opt` 系 API へのアクセスがゼロであることを Stage 4 リリース後のアクセスログで確認する。
 5. **`/legacy` へのアクセスが実質ゼロ**であることをログで確認する（レガシー UI 削除 GO の前提）。
 6. Gate 4 通過判定の前提として「新統計 forward 観察体制」が確立していることを確認する。
@@ -1399,7 +1401,7 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 
 #### Stage 5 (W16・Gate 4 前)
 
-- [ ] 新 PRO mode 統計が 1 週分蓄積され、PLAY mode 混入ゼロを確認
+- [ ] 新 PRO mode 統計が 1 週分蓄積され、歴史 PLAY 行除外を確認（`test_weekly_scripts -k play_mode`）
 - [ ] 旧 `single_race_opt` 系 API へのアクセスがゼロ
 - [ ] `/legacy` アクセス実質ゼロ（ログ）
 - [ ] Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記
@@ -1412,7 +1414,9 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 ### 17.5 検証
 
 ```bash
-uv run pytest tests/unit/services/test_play_session_isolation.py -v
+# PLAY 廃止後: 歴史 PLAY 行の週次集計除外（正本）
+uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v
+uv run pytest tests/unit/analysis/test_auto_halt.py -k excludes_play_mode -v
 uv run pytest tests/unit/services/test_portfolio_mutation_preview.py -v
 uv run task quality:backend
 uv run task quality:web

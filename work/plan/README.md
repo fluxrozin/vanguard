@@ -2,19 +2,17 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**直近改訂（2026-06-04 逆順馬単サテライト Phase R）**: 全体計画 [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md) · 実装設計 [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md) · BT 計画 [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md) · チェックリスト [`reverse-exacta-satellite-checklist.md`](./reverse-exacta-satellite-checklist.md) 起票 — **R0 設計凍結 · BT/実装未着手**。
+**直近改訂（2026-06-04 計画書同期 · PLAY 廃止残務）**: v31 Phase E/I/production mapping を evidence 同期 · 逆順馬単 Phase R を PRO 単一 vessel に整理 · [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md) 残務完走（monitor スクリプト · 統計分離テスト正本）。
 
-**直近改訂（2026-06-03 戦術 v3 O1 レビュー）**: O1 計画レビュー **PASS** — evidence [`tactic_preset_v3_o1_plan_review_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o1_plan_review_20260603.md) · **O1-PR1 着手可**。
+**直近改訂（2026-06-04 PLAY モード廃止）**: 製品は **PRO 単一 vessel**（`/pro` のみ · `/play` → 301）。証跡: [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。
 
-**直近改訂（2026-06-03 戦術 v3 O1 計画）**: O1 実装・実験計画 [`tactic-preset-v3-o1-plan.md`](./tactic-preset-v3-o1-plan.md) 起票 — PR 系列 O1-a〜e · Gate O1 で O2 着手可（本番 GO は O2）。
+**直近改訂（2026-06-04 逆順馬単サテライト Phase R）**: 全体計画 [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md) · 実装設計 [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md) · BT 計画 [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md) · チェックリスト [`reverse-exacta-satellite-checklist.md`](./reverse-exacta-satellite-checklist.md) — **R0 設計凍結 · BT/実装未着手**。
 
-**直近改訂（2026-06-03 戦術 v3 O0 合議）**: Phase O0 **設計凍結** — チェックリスト 8/8 PASS · evidence [`tactic_preset_v3_o0_consensus_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o0_consensus_20260603.md) · **O1 着手可**（本番反映は O2）。
-
-**直近改訂（2026-06-03 戦術プリセット v3 設計 O0）**: Vol.III §07 改訂（**積極 = 参戦機会最大化 · 勝負 = 期待値最大化**）に同期。**v2 `aggressive` → v3 `gamble`（勝負）** · 新 **`aggressive`（積極）** を Phase O0 で設計凍結。計画: [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) · 設計: [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md)。**実装（O1）は未着手** — v2 staging GO は維持。
+**直近改訂（2026-06-03 戦術 v3 O3）**: O1–O3 完了 · **条件付き staging GO** · 本番 flag / TP-O5 凍結 — [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) · [`tactic_preset_v3_staging_observation_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_staging_observation_20260604.md)。
 
 **直近改訂（2026-06-03 実装監査反映）**: 未完了・本番未反映キューを [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) **§0.2** · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) §未完了キュー · [`strategy-and-roadmap.md`](../../docs/guide/strategy-and-roadmap.md) 残タスクへ転記。監査正本: [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md)。
 
-**直近改訂（2026-06-03 Phase N 分岐）**: Phase I I0–I5 **完走** · D6 ROI 87.9% **ゲート NG** → [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) 起票 · N0 合議 evidence 固定。v31 系: E → F → G → I → **N** · J3 → K → L → M（並行）。
+**直近改訂（2026-06-03 Phase N 分岐）**: Phase I I0–I5 **完走** · D6 ROI 87.9% **ゲート NG** → [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) **N0–N4 完走 · NG クローズ** · E5 再開不可。v31 系: E → F → G → I → **N** · J3 → K → L → M（並行）。
 
 **直近改訂（2026-06-02 C#25 prod GO）**: **BetTypeSpec 案 C** — spec 転記 + **`bet_type_spec.py` 実装** + 層 B replay PASS + **NAS prod 反映完了**。証跡: [prod go](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · Plan §5.1.6 · checklist §4.29。
 
@@ -36,7 +34,7 @@
 
 - **§3.1 受容地図に #19 戦術プリセット・#20 ユーザー裁量心理の吸収装置 を追加**（18 → 20 項目）。#19 は PRO mode 既実装の doctrine 後追い文書化、#20 は心理吸収三装置のうち (a) 的中率文脈表示のみ本期着手・(b) 最大連敗事前開示・(c) 裁量枠隔離は持ち越し。
 - **§5.13.4 を新設**: `hit_rate_context` 戦術別期待レンジ表・心理的下限 0.15・規律「監視のみで配分自動変更なし」。
-- **§5.17.6.5 doctrine 整合表を追記**: 戦術プリセット 4 不変要素（EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約）が §0.3 不変条件と完全整合することを明示。PLAY × プリセット直交性も構造的に保証されていることを確認。
+- **§5.17.6.5 doctrine 整合表を追記**: 戦術プリセット 4 不変要素（EV ゲート・¼ Kelly・ガードレール・Layer1 純粋契約）が §0.3 不変条件と完全整合することを明示。**2026-06-04**: PLAY モード廃止により PRO 単一 vessel + `pro_race_tactic=gamble` に集約。
 - **§8.1 不変条件**: 戦術プリセット 4 不変要素（同型再宣言）・「見送り ≠ 裁量スキップ」の構造的差異を追加。
 - **§10 合議事項 #19–#21 を新規追加**: #19 最大連敗事前開示 UI（次クォーター持ち越し）・#20 裁量枠隔離（次クォーター採否決定）・#21 戦術プリセット切替タイミングの doctrine/実装乖離（中間案 (C) 切替頻度監視を初期推奨）。
 - **§11.1 同期先**: `methodology-and-metrics.md`・`webui-guide.md`・`optimization-design.md` の 3 件を追加同期対象として登録。
@@ -57,9 +55,10 @@
 | 6   | [`multi-user-auto-predict-design.md`](./multi-user-auto-predict-design.md)                                                                             | 同上 詳細設計                                                  | 実装担当                        |
 | 7   | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md)                                                                                   | 戦術プリセット再設計 v2 実装計画（**完了** — Gate 2 条件付き GO） | 実装担当・合議                  |
 | 8   | [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)                                                                               | v2 詳細設計（`TacticProfile` + A–D パイプライン）                 | 実装担当                        |
-| 8a  | [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md)                                                                                 | **v3 Phase O0** — 四プリセット設計（**設計凍結**）                | 合議 · 実装担当                 |
+| 8a  | [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md)                                                                                 | **v3 Phase O0–O3** — 四プリセット · **条件付き staging GO**     | 合議 · 運用担当                 |
 | 8b  | [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md)                                                                                           | v3 詳細設計（Standard+Delta · 積極/勝負分離）                   | 合議 · 実装担当                 |
-| 8c  | [`tactic-preset-v3-o1-plan.md`](./tactic-preset-v3-o1-plan.md)                                                                                         | **v3 Phase O1** — 実装・smoke 計画（**レビュー PASS · 着手可**） | 実装担当 · O2 合議準備          |
+| 8c  | [`tactic-preset-v3-o1-plan.md`](./tactic-preset-v3-o1-plan.md)                                                                                         | **v3 Phase O1** — 実装完了（O2/Post-O2/O3 済）                  | 実装担当 · staging 観察         |
+| 8d  | [`tactic-preset-v3-o2-plan.md`](./tactic-preset-v3-o2-plan.md)                                                                                         | **v3 Phase O2** — OOF 検証完了（Gate O2 NO_GO → Post-O2 再評価） | 研究担当 · 合議                 |
 | 9   | [`doctrine-integration-plan-amendment-4.7-layer-b-plus.md`](./doctrine-integration-plan-amendment-4.7-layer-b-plus.md)                                 | Plan §4.7 改定案（層 B+）                                      | 合議・Gate 判定者               |
 | 10  | [`doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md`](./doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md) | Plan §4.7 / §10 #24 改定案（層 C・`T_preset`）                 | 合議・Gate 判定者               |
 | 11  | [`v31_production_mapping_task.md`](./v31_production_mapping_task.md)                                                                                   | v3.1 本番写像 + parity                                         | 実装担当                        |
@@ -67,7 +66,7 @@
 | 13  | [`v31_phase_f_t6_history_remediation.md`](./v31_phase_f_t6_history_remediation.md)                                                                     | t6 履歴欠損 · Branch B                                         | 実装担当                        |
 | 14  | [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md)                                                                       | t6-native G1/G2 BT                                             | 実装担当                        |
 | 15  | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)                                                                             | Layer1 t6 再設計（**I0–I5 完了 · Phase N へ分岐**）            | 実装担当                        |
-| 20  | [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md)                                                               | 戦略層 remediation（**N0 固定 · N1 待ち**）                    | 研究担当                        |
+| 20  | [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md)                                                               | 戦略層 remediation（**N0–N4 完走 · NG クローズ**）                | 研究担当                        |
 | 16  | [`v31_phase_j3_bet_type_native_ev.md`](./v31_phase_j3_bet_type_native_ev.md)                                                                           | 券種別 native EV 診断（**完了**）                              | 研究担当                        |
 | 17  | [`v32_phase_k_prototype_shadow_diagnostic.md`](./v32_phase_k_prototype_shadow_diagnostic.md)                                                         | prototype shadow 診断（**完了**）                            | 研究担当                        |
 | 18  | [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md)                                                                               | production-like shadow design（**凍結**）                      | 研究担当                        |

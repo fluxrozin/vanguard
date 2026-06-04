@@ -10,7 +10,9 @@ BT 計画: [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satell
 
 ## 0. 文書の目的
 
-PRO / PLAY 全プリセット（**標準含む**）において、本線馬券（Kelly / MILP 最適化済み）とは **予算・選抜を分離** した **逆順馬単（逆ひも）サテライト** を、期待値と展開適性に基づき条件付きで追加する機能の **全体計画** を定義する。
+PRO 全プリセット（**標準 + 四戦術**）において、本線馬券（Kelly / MILP 最適化済み）とは **予算・選抜を分離** した **逆順馬単（逆ひも）サテライト** を、期待値と展開適性に基づき条件付きで追加する機能の **全体計画** を定義する。
+
+> **PLAY 廃止（2026-06-04）**: 本 Phase の対象は **PRO のみ**（標準 + 保守 / 分散 / 積極 / 勝負）。旧 PLAY モードは製品から削除済 — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。
 
 ### 0.1 本書が答える問い
 
@@ -76,7 +78,6 @@ E_{\text{reverse}} = P(B \to A) \times \text{odds}_{\text{reverse,adj}} > 1.0
 - 本線 MILP 目的関数への逆順項の統合
 - D6_t6 gate / EV 帯閾値の再探索（Phase I/N 禁止事項と同型で **触らない**）
 - 本番 adoption / freeze（**Gate R2 PASS + 合議前は禁止**）
-- PLAY 内部 `gamble`（all-in）との名前空間混同 — PRO `gamble`（勝負）とは別（既存 v3 方針維持）
 
 ---
 
@@ -157,3 +158,4 @@ R4  staging smoke + 合議（本番 GO は別 Gate）
 | 日付 | 内容 |
 | --- | --- |
 | 2026-06-04 | 初版 — Phase R 全体計画 · Gate R ドラフト · R0–R4 構成 |
+| 2026-06-04 | PLAY 廃止に伴い PRO 単一 vessel にスコープ整理 |

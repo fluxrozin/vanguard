@@ -3,7 +3,7 @@
 Status: **I0–I5 完了 · Phase I クローズ (2026-06-03) · Phase N へ分岐 (AUD-15/AUD-20)**  
 Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md) · [`standard_v31_t6_native_failure_analysis_20260603.md`](../../docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md) · [`v31_phase_j3_bet_type_native_ev.md`](./v31_phase_j3_bet_type_native_ev.md)
 
-**2026-06-03**: G2-full で §10.1 は PASS だが D6 ROI ゲート未達。主因は Layer1 t6 モデル劣化と判定し、I1–I4 の診断・再設計パイプラインを完走した。**I5（4 preset 再 BT）が Phase I 完了条件**。
+**2026-06-03**: G2-full で §10.1 は PASS だが D6 ROI ゲート未達。主因は Layer1 t6 モデル劣化と判定し、I1–I5 を完走した。**I5 後 D6 ROI 87.9% でゲート NG** → Phase N へ分岐 · Phase I **クローズ**。
 
 ## 前提 (Phase H 確定)
 
@@ -35,14 +35,13 @@ Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_la
 | I4 | odds drift 補正分析 | ✅ **2026-06-03** | `layer1_t6_odds_drift.py` · [`layer1_t6_i4_odds_drift_ev_rescale_20260603.md`](../../docs/analysis/evidence/layer1_t6_i4_odds_drift_ev_rescale_20260603.md) · `artifacts/baseline_t6_native/i4_ev_rescale/` |
 | I5 | 再設計 Layer1 OOF → 4 preset 再 BT | ✅ **2026-06-03** | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) · `layer1_t6_i5_preset_backtest.py` · D6 ROI **87.9%** (G2 +19.1pt) · **ゲート NG** |
 
-### I5 着手条件（未実装 · 監査 AUD-14/15）
+### I5 結果（2026-06-03 完走）
 
-| 項目 | 内容 |
+| 項目 | 結果 |
 | --- | --- |
-| 入力 | I2–I4 で選定した Layer1 特徴量 + calibration パイプライン |
-| 実行 | t6-native 窓で OOF 再凍結 → standard / v3 / D3 / D6 再 BT |
-| 合格 | D6 ROI ゲート再 PASS → Phase E **E5**（t6-native adoption）再開可 |
-| 禁止 | 本番 TOML 差替 · freeze · 本番 shadow run 本番化 |
+| evidence | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) |
+| D6 ROI | **87.9%**（G2 +19.1pt · **ゲート NG**） |
+| 次工程 | Phase N（N0–N4）— E5 再開不可 |
 
 ## I1 診断観点
 
@@ -75,6 +74,6 @@ raw pred_proba → race-wise calibration → odds-band calibration → EV calibr
 Phase I は I5 完走で**クローズ**。D6 ゲート NG のため **Phase N（戦略層 remediation）** へ分岐する。
 
 1. **N0** ✅ — I5 合議 · Phase I クローズ: [`layer1_t6_n0_consensus_20260603.md`](../../docs/analysis/evidence/layer1_t6_n0_consensus_20260603.md)
-2. **N1–N4** ⏳ — funnel counterfactual → basket overlay → 統合 BT → D6 再判定: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md)
-3. D6 ROI ゲート再 PASS 時のみ Phase E **E5**（t6-native adoption）再開可。
-4. 券種別 EV 診断（J3→M）は並行完走済み。**購入ロジック変更・本番採用は N4 PASS + 合議後**。
+2. **N1–N4** ✅ — funnel → basket overlay → 統合 BT → D6 再判定 **NG 確定**: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) · [`layer1_t6_n4_gate_decision_20260603.md`](../../docs/analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)
+3. Phase E **E5**（t6-native adoption）は **`not_approved`** — 再開不可。
+4. 券種別 EV 診断（J3→M）は並行完走済み。**Phase M 日次 shadow 継続** · 本番採用禁止。

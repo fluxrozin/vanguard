@@ -259,7 +259,7 @@ checklist は Gate 合議・evidence 起票・運用確認を含むため、**�
 | 4 | P6 `race_type_filter` Prod | 本番 | Gate 2 + SKIP 週 Shadow | checklist §4 |
 | 5 | P4 Firm bounded 本番 | 本番 | 層 A forward PASS | P4 hard bounded evidence |
 | 6 | P17 legacy UI 削除 | コード削除 | Stage 5 観察後 | `frontend/src/app/legacy/` |
-| 7 | Phase I5 4 preset 再 BT | 研究→採用 | I1–I4 完了済 · 合議待ち | `v31_phase_i_layer1_t6_redesign.md` |
+| 7 | Phase I5 4 preset 再 BT | ✅ 完走 · D6 NG | Phase N へ分岐 | `v31_phase_i_layer1_t6_redesign.md` |
 | 8 | G2 D6 gate 再 PASS | 採用ゲート | Layer1 再設計効果 | `standard_v31_t6_native_failure_analysis_20260603.md` |
 | 9 | 自動予測初回 success | 運用 | 開催日 | `multi-user-auto-predict-plan.md` |
 | 10 | P17 Stage 5 本番 410 ログ | 運用 | w23 到達後 | `execution-backlog.md` P17 4b |
@@ -271,16 +271,17 @@ checklist は Gate 合議・evidence 起票・運用確認を含むため、**�
 
 ---
 
-## 6. 計画書と実装の乖離（2026-06-03 整合済）
+## 6. 計画書と実装の乖離（2026-06-03 整合済 · 2026-06-04 再同期）
 
 | 文書 | 対応 |
 | --- | --- |
-| `v31_phase_e_pre_race_odds_remediation.md` | t6-native 経路 E1c/E3/E4 完了を反映 · legacy / t6-native 列を分離 |
-| `v31_phase_i_layer1_t6_redesign.md` | I1–I4 ✅ + evidence リンク · I5 ⏳ |
+| `v31_phase_e_pre_race_odds_remediation.md` | t6-native 経路 E1c/E3/E4 完了 · E5 Phase N NG クローズ |
+| `v31_phase_i_layer1_t6_redesign.md` | I1–I5 ✅ · Phase N 分岐確定 |
 | `v31_phase_f_t6_history_remediation.md` | Branch B F-alt 完走 · Phase E 関係表更新 |
 | `v31_phase_g_t6_native_evaluation.md` | G2-full 完走 · §10.1 PASS / D6 未達 |
-| `v31_production_mapping_task.md` | §10.1 を legacy NG + t6-native PASS の二系統に整理 |
-| `work/plan/README.md` | C#25 prod GO · v31 索引 11–19 追加 |
+| `v31_production_mapping_task.md` | legacy NG + t6-native PASS / D6 NG 二系統 |
+| `reverse-exacta-satellite-plan.md` | PLAY 廃止 · PRO 単一 vessel スコープ |
+| `work/plan/README.md` | v3 O3 · Phase N クローズ · PLAY 廃止反映 |
 
 ---
 
@@ -306,7 +307,7 @@ frontend/src/components/v2/V2DoctrineAlignmentPanel*
 ### 7.3 テスト（Doctrine / v31 関連サンプル）
 
 ```text
-tests/unit/test_play_session_isolation.py
+tests/unit/test_weekly_scripts.py  # -k play_mode（歴史 PLAY 行除外）
 tests/unit/analysis/test_bet_type_spec.py
 tests/unit/services/test_prediction_service_bet_type_spec.py
 ```
@@ -352,3 +353,4 @@ scripts/ops/p0a_l1_w23_when_ready.sh
 | --- | --- |
 | 2026-06-03 | 初版 — docs/work 計画全体の実装監査 |
 | 2026-06-03 | §10 — 未完了項目を checklist / backlog / roadmap / 各 plan へ転記 |
+| 2026-06-04 | §6 再同期 — v31 E/I/production mapping · reverse-exacta · README · PLAY 廃止残務 |

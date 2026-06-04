@@ -373,8 +373,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P14: 層 B ベンチマーク実行 — [benchmark](../../docs/analysis/evidence/doctrine_integration_P14_pl_shadow_benchmark_20260527.md)（**0.91× — 1.3× 制約 PASS**）
 - [x] P14: `joint_distribution_mode="plackett_luce"` EV 比較 evidence 保存 — [weekly EV replay](../../docs/analysis/evidence/doctrine_integration_P14_pl_weekly_ev_replay_20260527.md)（**EV 改善なし**・**案 A waiver 可決** — independent 既定維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)）
 - [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
-- [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロ、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
-  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/play` `/legacy` **200**、PLAY 分離 pytest **2 passed** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）/ [optional 再監視](../../docs/analysis/evidence/doctrine_integration_optional_items_complete_20260528.md) §1（2026-05-28）
+- [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され、歴史 PLAY 行が週次集計から除外されていること、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
+  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/legacy` **200**、`/play` **301/308**（2026-06-04 PLAY 廃止）、歴史 PLAY 行除外 pytest **PASS** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）/ [PLAY 廃止残務](../../docs/analysis/evidence/play_mode_removal_20260604.md) §残務完走（2026-06-04）
   - [x] **本番 legacy 410 挙動** — Access 認証後 smoke **410**；未認証 curl は CF **302**（想定内）— [prod 410 verify](../../docs/analysis/evidence/doctrine_integration_P17_prod_legacy_410_verify_20260527.md)
   - [ ] **新 PRO 統計 1 週蓄積**（w23 DB 到達待ち）
   - [ ] **本番アクセスログで旧 API ゼロ確認**（forward 週到達後）
@@ -993,12 +993,12 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 ### 5.16c 週次集計・統計分離（PLAY 行の除外）
 
 - [x] **P17 Stage 1 follow-up: 週次集計（`scripts/mvp_weekly_summary.py` / `bankroll_log.jsonl`）への PLAY 除外フィルタ配線** — `pro_mode_stats_filter.py` + `test_weekly_scripts.py` PLAY 除外テスト（2026-05-26）
-- [x] **P17 Stage 1: 統計分離単体テスト**（`tests/unit/services/test_play_session_isolation.py`）が PASS — PR #3
+- [x] **P17 Stage 1: 統計分離単体テスト** — 2026-06-04 正本: `tests/unit/test_weekly_scripts.py -k play_mode`（旧 `test_play_session_isolation.py` は PLAY API 削除に伴い廃止）— PR #3 由来 · [PLAY 廃止残務](../../docs/analysis/evidence/play_mode_removal_20260604.md)
 - [x] **P17 Stage 1: 影響プレビュー API 単体テスト**（`tests/unit/services/test_portfolio_mutation_preview.py`）が PASS（preview 省略 commit が拒否される / 必須 3 項目が応答に含まれる）— PR #3
 - [x] **P17 follow-up: 予算 API テスト** — `GET /api/portfolio/budget`・runtime override マージ・effective before — `test_portfolio_mutation_preview.py`（2026-05-26）
 - [x] **P17 Stage 4: 旧統計スナップショット作成**（`artifacts/legacy_single_race/20260527/` — `scripts/snapshot_legacy_single_race_stats.py`・Plan §5.17.6.3）
 - [x] **P17 Stage 4: 旧 `single_race_opt` 系 API を `410 Gone` に停止** — `predictions.py` + `test_prediction_api.py`（2026-05-27）
-- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され PLAY mode 混入ゼロを確認**（W16 Gate 4 前）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) / [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（HTTP 監視 PASS・統計 1 週は w23 待ち）
+- [ ] **P17 Stage 5: 新 PRO mode 統計が 1 週分蓄積され歴史 PLAY 行除外を確認**（W16 Gate 4 前）— [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md) / [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（HTTP 監視 PASS · 統計 1 週は w23 待ち · PLAY 廃止後は `test_weekly_scripts -k play_mode` 正本）
 
 ### 5.17 翻訳辞書 / Glossary（Plan §11.4・Vol.VI 付録 C）
 

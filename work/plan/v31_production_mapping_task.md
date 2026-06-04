@@ -1,7 +1,7 @@
 # Task: v3.1 D6/D3 の本番パイプライン写像
 
-Status: **parity 通過 · §10.1 監査 NG (オッズ時刻)** (2026-06-03)  
-Related: [`standard_v3_adoption_assessment_20260602.md`](../../docs/analysis/evidence/standard_v3_adoption_assessment_20260602.md)
+Status: **parity 通過 · legacy §10.1 NG · t6-native §10.1 PASS · D6 ROI 未達 (Phase N NG クローズ)**  
+Related: [`standard_v3_adoption_assessment_20260602.md`](../../docs/analysis/evidence/standard_v3_adoption_assessment_20260602.md) · [`layer1_t6_n4_gate_decision_20260603.md`](../../docs/analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)
 
 ---
 
@@ -152,7 +152,7 @@ uv run task analysis:build-v31-production-parity-d3
 - `artifacts/monitoring/standard_v31_design_audit_t6_native_g2_20260603.json`（生成元: G2 batch）
 
 **判定: PASS** — E1b-full 済み · pre_race_odds_t6 契約。  
-**ただし D6 ROI ゲート未達** — freeze / 本番採用は Phase I5 後に再評価（[`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)）。
+**D6 ROI ゲート未達（87.86%）** — freeze / 本番採用 **禁止** · Phase N **`phase_n_closed_ng`** 確定（[`layer1_t6_n4_gate_decision_20260603.md`](../../docs/analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)）。
 
 再生成（legacy 窓のみ）:
 
