@@ -367,6 +367,7 @@ def _section_12_sealed(stats: Mapping[str, object]) -> list[str]:
     lines.append("- DSR / PBSR: **未計算** (別途)")
     lines.extend(["", "### 後半窓参考 (封印代替ではない)", ""])
     lines.append(str(holdout.get("note", "")))
+    lines.append("")
     lines.extend(
         [
             "",
@@ -449,6 +450,74 @@ def _executive_paragraph(
     else:
         tail = "統計補正・相関は artifact 再 BT 後に §6 を参照。最終判定は **改善余地あり〜実用不可** に留める。"
     return base + tail
+
+
+def _finalize_review_markdown(lines: list[str]) -> str:
+    """markdownlint (MD012/MD022/MD032/MD058/MD031) 向けに空行を整える."""
+    raw = [line.rstrip() for line in lines]
+
+    def _kind(line: str) -> str:
+        if line == "":
+            return "blank"
+        if line == "---":
+            return "hr"
+        if line.startswith("```"):
+            return "fence"
+        if line.startswith("|"):
+            return "table"
+        if line.startswith("#"):
+            return "heading"
+        if line.startswith("- ") or line.startswith("> "):
+            return "list"
+        return "text"
+
+    def _next_non_blank(start: int) -> tuple[int, str] | None:
+        for j in range(start, len(raw)):
+            if raw[j] != "":
+                return j, raw[j]
+        return None
+
+    def _needs_blank_before(prev: str | None, line: str) -> bool:
+        if prev is None or prev == "":
+            return False
+        prev_kind = _kind(prev)
+        line_kind = _kind(line)
+        return (
+            (line_kind == "heading" and prev_kind not in {"blank", "hr"})
+            or (line_kind == "table" and prev_kind not in {"table", "blank"})
+            or (line_kind == "list" and prev_kind in {"heading", "text"})
+            or (line_kind == "fence" and line.startswith("```") and prev_kind not in {"blank", "fence"})
+            or (line_kind == "hr" and prev_kind not in {"blank", "hr"})
+            or (prev_kind == "heading" and line_kind not in {"heading", "blank"})
+        )
+
+    expanded: list[str] = []
+    for i, line in enumerate(raw):
+        if line == "":
+            if expanded and expanded[-1] != "":
+                expanded.append("")
+            continue
+
+        prev = expanded[-1] if expanded else None
+        if _needs_blank_before(prev, line):
+            expanded.append("")
+
+        expanded.append(line)
+
+        if _kind(line) == "table":
+            nxt = _next_non_blank(i + 1)
+            if nxt is not None and _kind(nxt[1]) != "table":
+                expanded.append("")
+
+        if line == "```":
+            nxt = _next_non_blank(i + 1)
+            if nxt is not None and _kind(nxt[1]) in {"heading", "hr", "text", "list"}:
+                expanded.append("")
+
+    while expanded and expanded[-1] == "":
+        expanded.pop()
+
+    return "\n".join(expanded) + "\n"
 
 
 def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
@@ -842,7 +911,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             rows = as_list(g.get(band_key))
             if not rows:
                 continue
-            lines.append(f"#### {title}")
+            lines.extend(["", f"#### {title}", ""])
             lines.append(_md_table_row(["帯", "購入数", "回収率", "純利益"]))
             lines.append(_md_table_row(["---", "---:", "---:", "---:"]))
             for r_obj in rows:
@@ -930,11 +999,13 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
     for col in columns:
         eq = as_dict(as_dict(ext_all.get(col["key"])).get("equity_curve"))
         svg_file = eq.get("svg_file")
-        if isinstance(svg_file, str) and svg_file:
-            lines.extend([f"#### {col['label']}", "", f"![{col['label']} 資金曲線]({svg_file})", ""])
         final_eq = eq.get("final_equity_jpy")
+        lines.extend(["", f"#### {col['label']}", ""])
+        if isinstance(svg_file, str) and svg_file:
+            lines.append(f"![{col['label']} 資金曲線]({svg_file})")
         if isinstance(final_eq, int):
             lines.append(f"- {col['label']} 期末資産: **{final_eq:,} 円**")
+        lines.append("")
 
     all_months: set[str] = set()
     monthly_maps = {c["key"]: _monthly_map(m(c["key"])) for c in columns}
@@ -942,7 +1013,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
         all_months.update(mm.keys())
     lines.extend(["", "---", "", "## 8. L7 条件別 (指南書 §5.7)", ""])
     if all_months:
-        lines.extend(["", "### 月次 ROI", ""])
+        lines.extend(["### 月次 ROI", ""])
         m_hdr = ["月"] + [f"{c['label']} ROI" for c in columns] + [f"{c['label']} 純利益" for c in columns]
         lines.append(_md_table_row(m_hdr))
         lines.append(_md_table_row(["---"] + ["---:"] * (2 * n)))
@@ -1109,13 +1180,13 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
         key = col["key"]
         preset_m = m(key)
         sk = as_dict(skip_all.get(key))
-        lines.extend([f"### {col['label']} ({key})", ""])
+        lines.extend(["", f"### {col['label']} ({key})", ""])
         for tier_title, tier in (
             ("9.1 最低合格", "minimum"),
             ("9.2 実用候補", "practical"),
             ("9.3 強い", "strong"),
         ):
-            lines.extend([f"#### {tier_title}", ""])
+            lines.extend(["", f"#### {tier_title}", ""])
             lines.append(_md_table_row(["条件", "目安", "判定", "実測"]))
             lines.append(_md_table_row(["---", "---", "---", "---"]))
             for row in _tier_eval_row(preset_m, sk, pay_all, tier=tier, win_auc_f=win_auc_f):
@@ -1141,6 +1212,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
         main_name = " / ".join(_bt_display(r) for r in main) if main else "—"
         lines.extend(
             [
+                "",
                 f"### {col['label']}",
                 "",
                 "```text",
@@ -1182,18 +1254,18 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
         _checklist_line(
             _stats_available(stats),
             "BH-FDR / Bootstrap / Wilcoxon (DM は共有 OOF のため N/A)",
-            note=None if _stats_available(stats) else "artifact 再 BT",
+            note="" if _stats_available(stats) else "artifact 再 BT",
         ),
         _checklist_line(
             bool(as_dict(stats.get("sealed_test")).get("configured"))
             or bool(as_dict(stats.get("holdout_proxy")).get("rows")),
             "封印テストまたは後半窓参考",
-            note="真の封印窓は未設定" if not as_dict(stats.get("sealed_test")).get("configured") else None,
+            note="真の封印窓は未設定" if not as_dict(stats.get("sealed_test")).get("configured") else "",
         ),
         _checklist_line(
             _stats_available(stats),
             "買い目重複率・収益相関",
-            note=None if _stats_available(stats) else "artifact 再 BT",
+            note="" if _stats_available(stats) else "artifact 再 BT",
         ),
     ):
         lines.append(item)
@@ -1226,4 +1298,4 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             "",
         ]
     )
-    return "\n".join(lines)
+    return _finalize_review_markdown(lines)

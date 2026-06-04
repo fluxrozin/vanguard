@@ -37,7 +37,8 @@ def _tickets(
 
 def test_benjamini_hochberg_q_orders() -> None:
     q = benjamini_hochberg_q([0.01, 0.04, 0.03])
-    assert q[0] is not None and q[0] <= 0.05
+    assert q[0] is not None
+    assert q[0] <= 0.05
     assert all(x is None or x <= 1.0 for x in q)
 
 
@@ -95,7 +96,9 @@ def test_build_guide_comparison_statistics_smoke() -> None:
     assert stats["diebold_mariano"]["available"] is False
     holdout = stats["holdout_proxy"]
     assert isinstance(holdout, dict)
-    assert len(holdout.get("rows", [])) == 2
+    holdout_rows = holdout.get("rows", [])
+    assert isinstance(holdout_rows, list)
+    assert len(holdout_rows) == 2
 
 
 def test_roi_z_test_available() -> None:
