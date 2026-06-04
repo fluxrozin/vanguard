@@ -134,7 +134,7 @@ per-horse Layer1 とは独立した **レース単位**予測層である。`pac
 1. 設定: `configs/backtest/*.toml`
 2. 実行成果物: `run_meta.json`, `predictions.csv`, `progress.json`
 3. 監査成果物: `mvp_weekly/*.json`, 比較レポート
-4. **PRO / PLAY 2 vessel 器分離（P17）**: 採用ゲート・forward 正本は PRO のみ（`mvp_weekly/`・`bankroll_log.jsonl`・`var/predictions/`）。PLAY は `var/play_mode/{session_id}/` に隔離し本格統計へ混入させない。詳細は §7.3・[`webui-guide.md`](webui-guide.md) §9.2。
+4. **PRO 単一 vessel（P17 → 2026-06-04 一本化）**: 採用ゲート・forward 正本は PRO のみ（`mvp_weekly/`・`bankroll_log.jsonl`・`var/predictions/`）。PLAY モードは 2026-06-04 に廃止（[`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)）。歴史 PLAY 行の混入防御は `pro_mode_stats_filter.py` で維持。詳細は §7.3・[`webui-guide.md`](webui-guide.md) §1.1.6。
 5. **（任意・研究 / Decision R&D）** `predictions.csv` へ Walk-Forward 直後の **export 専用列**（Layer1 学習用 `get_feature_columns` には**含めない**）を**同一ファイル**に同梱しうる。第 1 号の例: `race_entries.odds_anomaly` 由来の `db_pre_race_odds` / `db_minutes_before_snapshot` / `db_odds_snapshot_key`（TOML `bundle_db_pre_race_odds_in_predictions`）。**境界**・ラベル **(A)〜(F)**: [`docs/analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md`](../analysis/evidence/layer1_predictions_db_columns_bundle_outline_20260424.md)、メタ同梱は別ゲート（`meta_market_column_boundary_20260423.md`）。
 
 ### 5.2 推論契約
@@ -208,30 +208,33 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 
 **2026-05-29 追記**: 本番 API は **Google OAuth（Auth.js）+ HMAC `X-Vanguard-Auth`** で保護する。Cloudflare Access は廃止済（Tunnel のみ）。`secret` 未設定かつ bypass 無効時は **503 `AUTH_NOT_CONFIGURED`**（fail-closed）。詳細は [`webui-guide.md`](webui-guide.md) §7.9・[`operations-guide.md`](../guide/operations-guide.md) §5.9。
 
-### 7.3 PRO / PLAY 2 vessel 器分離（P17・Plan §5.17）
+### 7.3 PRO 単一 vessel（P17 · PLAY 廃止 2026-06-04）
 
-| 観点          | PRO mode（`session_mode=pro`）                                                                                                     | PLAY mode（`session_mode=play`）                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| ストレージ    | `mvp_weekly`・`bankroll_log.jsonl`・予測 JSON `var/predictions/{user_id}/`・PRO 予算 override `var/portfolio_runtime/`（per-user） | セッション JSON + 予測 JSON `var/play_mode/{session_id}/` |
-| 統計          | 採用ゲート・forward 正本                                                                                                           | **本格統計に混入禁止**                                    |
-| 予測履歴 API  | §4.7–§4.9（グローバル race スコープ）                                                                                              | §4.13 PLAY 読取（session + race スコープ）                |
-| 予測履歴 UI   | `PredictionTimelinePanel`（§9.10）                                                                                                 | 同上（PRO と同等）                                        |
-| ガードレール  | auto-halt・¼ Kelly・MILP 上限あり                                                                                                  | なし（残額のみ・セッション終了で消滅）                    |
-| UX 起動モデル | **既定 = 本格ホーム**。遊びは本格からの二次導線（§9.2.1）                                                                          | 予算入力 + 確認必須。終了後は本格へ                       |
-| MILP          | 共有エンジン                                                                                                                       | 同一エンジン・別予算器                                    |
+**現行（2026-06-04 以降）**: 本番 UI・API は **PRO（本格運用）のみ**。`/play/*` は `/pro` へ 301。PLAY API・`var/play_mode/` 永続化は削除済。勝負相当は `pro_race_tactic=gamble` に集約。
 
-**禁止**: PLAY を「制約緩和 PRO」として実装しない。過渡期 `single_race_opt_monitoring` は `operations-guide.md` §5.2.0・Stage 4 で legacy スナップショット化。UI/API 正本: [`webui-guide.md`](webui-guide.md) §9 **Frozen**。
+| 観点          | PRO（本格運用）                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ストレージ    | `mvp_weekly`・`bankroll_log.jsonl`・予測 JSON `var/predictions/{user_id}/`・PRO 予算 override `var/portfolio_runtime/` |
+| 統計          | 採用ゲート・forward 正本                                                                                               |
+| 予測履歴 API  | §4.7–§4.9（race スコープ）                                                                                             |
+| 予測履歴 UI   | `PredictionTimelinePanel`（§9.10）                                                                                     |
+| ガードレール  | auto-halt・¼ Kelly・MILP 上限                                                                                          |
+| UX 起動モデル | **`/pro` のみ**（モード切替 UI なし）                                                                                  |
+| MILP          | 週次 `long_horizon` + 戦術経由 `single_race_opt` 相当                                                                  |
+
+**歴史（P17 Stage 0b–4 · obsolete）**: Vol.VI §06 の PRO/PLAY 2 vessel 設計は Stage 4 まで実装されたが、運用複雑性のため 2026-06-04 に PLAY を製品から除去した。設計史・証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`webui-guide.md`](webui-guide.md) §8.5（歴史資料）。
+
+過渡期 `single_race_opt_monitoring` は `operations-guide.md` §5.2.0・Stage 4 で legacy スナップショット化済。UI/API 正本: [`webui-guide.md`](webui-guide.md) §9 **Frozen**（PLAY 条項は §1.1.6 で obsolete 化）。
 
 ### 7.4 認証・マルチユーザー・自動予測（2026-05-29 本番）
 
-| 領域          | 実装                                                                                          | 正本参照                                                                                                              |
-| ------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3                                                                                |
-| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                                                                                                 |
-| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9                                                                                            |
-| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3                                                                                       |
-| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10                                                                                           |
-| PLAY 所有者   | session owner チェック + パスサニタイズ                                                       | [`comprehensive_review_repo_head_20260529.md`](../analysis/evidence/comprehensive_review_repo_head_20260529.md) R-004 |
+| 領域          | 実装                                                                                          | 正本参照                               |
+| ------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3 |
+| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                  |
+| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/pro/admin/users`）                       | `operations-guide.md` §5.9             |
+| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3        |
+| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10            |
 
 **LLM 補助予測**: ランタイム未実装。DB コメント等に言及があるのみ（将来 R&D）。
 
@@ -307,15 +310,13 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    Start["POST /predict(mode, pro_race_tactic?)"] --> SessionCheck{session_mode?}
+    Start["POST /predict(pro_race_tactic?)"] --> TacticCheck{pro_race_tactic 指定?}
 
-    SessionCheck -->|pro + tactic 未指定| LH["long_horizon / 週次 MILP"]
-    SessionCheck -->|pro + tactic 指定| Tactic["pro_race_tactic → TacticProfile + single_race_opt 相当"]
-    SessionCheck -->|play| PlayPath["PLAY 予算器 + long_horizon または all_in(gamble)"]
+    TacticCheck -->|未指定| LH["long_horizon / 週次 MILP"]
+    TacticCheck -->|指定| Tactic["pro_race_tactic → TacticProfile + single_race_opt 相当"]
 
     LH --> SourceCheck{realtime_first?}
     Tactic --> SourceCheck
-    PlayPath --> SourceCheck
 
     SourceCheck -->|モデル配置済| RT["リアルタイム ML + Meta live（OddsObservation 共有）"]
     SourceCheck -->|フォールバック| Pipeline["predictions_meta.csv"]

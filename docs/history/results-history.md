@@ -377,7 +377,7 @@
 | 旧 REST 廃止     | `GET/PUT /api/predictions/single-race-*` → **410 Gone**（`SINGLE_RACE_OPT_RETIRED`）。予測 POST 内 `single_race_opt` エンジンは**維持**                        |
 | スナップショット | `artifacts/legacy_single_race/20260527/`                                                                                                                       |
 | 文書             | [`webui-guide.md`](../spec/webui-guide.md) **Stable (v3.0)** に格上げ                                                                                          |
-| 運用方針         | 日常運用は **`/pro`・`/play` のみ**。レガシー UI ソース削除は **Stage 5 観察後**に別 PR                                                                        |
+| 運用方針         | 日常運用は **`/pro`・`/play` のみ**（**2026-06-04 以降 `/pro` のみ** — §6.31））。レガシー UI ソース削除は **Stage 5 観察後**に別 PR                           |
 | 証跡             | [`doctrine_integration_P17_stage4_release_20260527.md`](../analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) · Stage 5 kickoff 同フォルダ |
 
 ### 6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）
@@ -417,3 +417,16 @@
 | API・スモーク | **完了**（2026-06-02 · `docker compose restart api` · 予測 1 件）                                   |
 | 手動残        | P0 TOML 鎖（w23 到達後）                                                                            |
 | 証跡          | [`layer1_pure_l1_3_cutover_20260602.md`](../analysis/evidence/layer1_pure_l1_3_cutover_20260602.md) |
+
+### 6.31 PLAY モード廃止・PRO 単一 vessel 一本化（2026-06-04）
+
+| 項目         | 内容                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| コミット     | `393209c`                                                                                                                                                                      |
+| 方針         | PLAY（遊びモード）を製品から削除。本番 UI・API は **PRO のみ**                                                                                                                 |
+| リダイレクト | `/play`・`/play/:path*` → `/pro`（301）                                                                                                                                        |
+| 削除         | `/api/play/sessions/*` · PLAY 専用 UI コンポーネント · `PredictRaceRequest.session_mode` 等                                                                                    |
+| 代替         | 勝負相当は `pro_race_tactic=gamble`                                                                                                                                            |
+| 防御         | `pro_mode_stats_filter.py` — 週次 JSONL の歴史 `session_mode=play` 行除外を維持                                                                                                |
+| 文書         | [`webui-guide.md`](../spec/webui-guide.md) §1.1.6 · [`system-design.md`](../spec/system-design.md) §7.3 · [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.13 |
+| 証跡         | [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)                                                                                          |

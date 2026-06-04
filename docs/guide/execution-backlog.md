@@ -400,13 +400,13 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 **PR #4 マージ済**（2026-05-26 `@26ec025`）。正本: runbook §17 Stage 3 / [kickoff evidence](../analysis/evidence/doctrine_integration_P17_stage3_trial_kickoff_20260526.md)。
 
-| 区分 | 確認内容                                                                                                               |
-| ---- | ---------------------------------------------------------------------------------------------------------------------- |
-| 起動 | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス                                          |
-| PRO  | セッション宣言 → ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード） |
-| PLAY | セッション開始・残額 → レース予測（`session_mode=play`）→ 設定（読み取り専用）                                         |
-| 分離 | `uv run pytest tests/unit/test_play_session_isolation.py -v` を PASS                                                   |
-| 完了 | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                 |
+| 区分     | 確認内容                                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 起動     | `docker compose up` → legacy ヘッダー「v2 UI（試用）」または `/v2` 直アクセス                                                    |
+| PRO      | ダッシュボード（shrink / auto-halt）→ レース詳細（理由ラベル）→ 設定（mutation preview 2 段階ガード）                            |
+| ~~PLAY~~ | **廃止（2026-06-04）** — 本番 `/pro` のみ。[`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) |
+| 分離     | `uv run pytest tests/unit/test_weekly_scripts.py -k play_mode -v` を PASS（歴史 PLAY 行除外）                                    |
+| 完了     | 1 週試用後 `P17_ux_review_<yyyymmdd>.md` を起票（運用責任者 1 名以上）                                                           |
 
 ### データ到達待ち（2026-06-01 プローブ・正本 JSON 更新済）
 

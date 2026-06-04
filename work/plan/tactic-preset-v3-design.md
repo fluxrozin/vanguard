@@ -6,6 +6,8 @@ Status: **O0–O1 実装完了 · O2/Post-O2 検証完了（Gate O2 `go_candidat
 Doctrine: [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §07  
 前版実装: [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md) v2.1
 
+> **PLAY 廃止（2026-06-04）**: §4.4 の PLAY × 勝負非表示は **obsolete**。PLAY モード削除済 — 勝負は PRO `gamble` のみ（[`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)）。
+
 ---
 
 ## 1. 設計原則

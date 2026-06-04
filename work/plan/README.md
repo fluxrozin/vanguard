@@ -101,7 +101,7 @@
 4. `roadmap.md` で今週の自分の位置と前後の依存を確認（10 分）。
 5. 着手前に `checklist.md` の事前条件を確認、完了時に事後条件にチェックを入れる。
 
-なお、**P17 Web UI 全面新設計の担当者**は `docs/spec/webui-guide.md` v3.0 Stable と `frontend/src/app/(operator)/`（URL `/pro`・`/play`）の正本運用を参照する。Stage 2 並走期の `frontend/src/app/v2/` は Stage 4 で `(operator)/` に昇格済みである。Frontend 専属 / バックエンド専属の責任範囲を `plan.md` §5.17 と `roadmap.md` §7 役割分担で確認すること。**P17 はバックエンドの統計分離（`var/play_mode/`）と影響プレビュー API（preview / commit 2 段階分離）が伴うため、(1) 本格モード統計への混入禁止 (2) プレビュー省略 commit の API レベル拒否 を単体テストで保証する規律を最優先で守る**。既存 UI は `frontend/src/app/legacy/` に隔離（参照用）であり、新機能追加は P17 Stage 4 以降の新 UI に対してのみ受け入れる。
+なお、**P17 Web UI 全面新設計の担当者**は `docs/spec/webui-guide.md` v3.0 Stable と `frontend/src/app/(operator)/`（URL **`/pro` のみ**）の正本運用を参照する。Stage 2 並走期の `frontend/src/app/v2/` は Stage 4 で `(operator)/` に昇格済みである。**2026-06-04**: PLAY モード廃止 — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。Frontend 専属 / バックエンド専属の責任範囲を `plan.md` §5.17 と `roadmap.md` §7 役割分担で確認すること。**P17 は影響プレビュー API（preview / commit 2 段階分離）が伴うため、プレビュー省略 commit の API レベル拒否を単体テストで保証する規律を最優先で守る**。歴史 PLAY 行の統計混入防御は `pro_mode_stats_filter.py` で維持。既存 UI は `frontend/src/app/legacy/` に隔離（参照用）であり、新機能追加は P17 Stage 4 以降の新 UI に対してのみ受け入れる。
 
 ## 4. 改訂・同期の方針
 
@@ -120,11 +120,11 @@
 - 直近キュー: [`docs/guide/execution-backlog.md`](../../docs/guide/execution-backlog.md)
 - 仕様正本: [`docs/spec/`](../../docs/spec/) 配下（同期対象は `plan.md` §11.1）
 - UI 仕様正本: [`docs/spec/webui-guide.md`](../../docs/spec/webui-guide.md)（P17 Web UI 全面新設計 v3.0 Stable）
-- Frontend 実装: [`frontend/`](../../frontend/)（新 UI: `frontend/src/app/(operator)/` → URL `/pro`・`/play`。旧 UI: `frontend/src/app/legacy/` → URL `/legacy/*`）
+- Frontend 実装: [`frontend/`](../../frontend/)（新 UI: `frontend/src/app/(operator)/` → URL **`/pro` のみ**。旧 `/play/*` は `/pro` 301。旧 UI: `frontend/src/app/legacy/` → URL `/legacy/*`）
 - 実装監査スナップショット: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1（2026-05-27）
 - P17 Stage 4 証跡: [`doctrine_integration_P17_stage4_release_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)
 - P17 Stage 5 監視: [`doctrine_integration_P17_stage5_monitor_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)
-- P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は `/pro`・`/play`、レガシー UI コード削除は Stage 5 観察後）
+- P17 レガシー UI 運用・削除方針: [`doctrine_integration_P17_legacy_ui_ops_policy_20260527.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（本番は **`/pro` のみ**、レガシー UI コード削除は Stage 5 観察後）
 - P13 思想整合 UI 統合: [`doctrine_integration_P13_dashboard_integration_20260528.md`](../../docs/analysis/evidence/doctrine_integration_P13_dashboard_integration_20260528.md)
 - P17 旧統計スナップショット: `artifacts/legacy_single_race/<yyyymmdd>/`（Stage 4 リリース時点で読み取り専用・Plan §5.17.6.3）
 - オッズ時点パイプライン: [`odds-time-pipeline-design.md`](../../docs/spec/odds-time-pipeline-design.md)（C/D3 本番 · E No-Go · 2026-06-01）

@@ -35,7 +35,7 @@
 
 | 領域              | 状態                                                                                                        | 正本                                                                                                                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web UI（P17）** | v3.0 Stable — `/pro`・`/play` 正本。旧 UI は `/legacy`（**削除 PR 未着手**）。Stage 5 **4b w23 待ち**       | [`webui-guide.md`](../spec/webui-guide.md) · checklist §0.2                                                                                                          |
+| **Web UI（P17）** | v3.0 Stable — **`/pro` のみ** 正本。旧 UI は `/legacy`（**削除 PR 未着手**）。Stage 5 **4b w23 待ち**       | [`webui-guide.md`](../spec/webui-guide.md) · checklist §0.2 · PLAY 廃止 [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)        |
 | **認証**          | Google OAuth + per-user 予算。CF Access **廃止済**（2026-05-29）                                            | [`operations-guide.md`](operations-guide.md) §5.9                                                                                                                    |
 | **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../../work/review/plan_implementation_audit_20260603.md) |
 | **Doctrine 層 A** | P0 **w22 完走** · W1=w23 **`w1_ready=false`** · Gate 1–4 **未正式**                                         | [`execution-backlog.md`](execution-backlog.md) §未完了キュー                                                                                                         |
@@ -144,7 +144,7 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 
 **検証層の規律**（Plan §4.7）: 層 B / B+ の PASS は **Gate 正式の代替にならない**。過去週の forward 前倒し（w19/w20 事例）は **観測 replay のみ** — [revert 証跡](../analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)。
 
-**中止条件**（Plan §7.3）: 3 Gate 連続不通過でロードマップ中止検討。P17 PLAY 統計混入は最重大ロールバック（`operations-guide.md` §5.8）。
+**中止条件**（Plan §7.3）: 3 Gate 連続不通過でロードマップ中止検討。P17 統計汚染（旧 PLAY 混入等）は最重大ロールバック（`operations-guide.md` §5.8）。PLAY モードは 2026-06-04 廃止済 — 防御は `pro_mode_stats_filter` で維持。
 
 ---
 

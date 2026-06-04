@@ -8,6 +8,8 @@ Post-O2 証跡: [`tactic_preset_v3_post_o2_gate_20260603.md`](../../docs/analysi
 **O3 合議**: [`tactic_preset_v3_o3_council_minutes_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o3_council_minutes_20260603.md)  
 前版: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) **v2.1 完了** · [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)
 
+> **PLAY 廃止（2026-06-04）**: 本書の「PLAY × 勝負非表示」要件は **obsolete**。PLAY モード自体を製品から削除済 — 勝負は PRO `pro_race_tactic=gamble` のみ（[`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)）。
+
 ---
 
 ## 0. 文書の目的

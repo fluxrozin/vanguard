@@ -31,7 +31,7 @@
 - `docs/spec/feature-selection-protocol.md`（特徴量選択プロトコル・P4-5 正本。§11 にリーク境界・前走データを統合）
 - `docs/spec/layer1-decision-layer-spec.md`（Layer1 / Decision 分離仕様）
 - `docs/spec/future-work-track.md`（中長期タスク分解・P4 正本。§8.6 に異種スタック診断ガイドを統合）
-- `docs/spec/webui-guide.md`（P17 v3.0 Stable — PRO/PLAY 正本 UI）
+- `docs/spec/webui-guide.md`（P17 v3.0 Stable — PRO 単一 vessel 正本 UI）
 - `docs/spec/performance-dashboard-design.md`（性能ダッシュボード — **Implemented** Perf-1〜4）
 - `docs/spec/odds-time-pipeline-design.md`（オッズ時点パイプライン C→D→E。段階 0–3 完了・E Sprint 3 No-Go）
 - `docs/spec/glossary.md`（8 券種順序・戦術用語・Doctrine 翻訳）
@@ -100,14 +100,14 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 
 **Vol.VI 付録 C — 7 用語**（Plan §11.4 追補）:
 
-| Doctrine / 資金編       | Vanguard 正本                                                                              | 備考                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                              | §3.0.4 資金統治                                                   |
-| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                                 | [`optimization-design.md`](spec/optimization-design.md) §10.6     |
-| 乗数原理                | ガードレールは stake に乗算のみ                                                            | P7 auto-halt                                                      |
-| 本格モード / Pro Mode   | `session_mode=pro`                                                                         | P17 §9 Frozen                                                     |
-| 遊びモード / Play Mode  | `session_mode=play`・`var/play_mode/{session_id}/`（予測スナップショット・セッション状態） | 本格統計混入禁止・PRO `var/predictions/{user_id}/` へ二重保存禁止 |
-| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/`      | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3  |
-| セッション宣言          | 本格運用を既定（暗黙宣言可）・遊びモードは予算入力で明示開始                               | [`webui-guide.md`](spec/webui-guide.md) §9.2・§9.2.1              |
+| Doctrine / 資金編       | Vanguard 正本                                                                         | 備考                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 主軸（Sovereign Layer） | 1 レース比率（`kelly_fraction` × `kelly_max_bet_per_ticket`）                         | §3.0.4 資金統治                                                                          |
+| 4 層スタック            | パラメータ・賭け金・券種配分・ガードレール                                            | [`optimization-design.md`](spec/optimization-design.md) §10.6                            |
+| 乗数原理                | ガードレールは stake に乗算のみ                                                       | P7 auto-halt                                                                             |
+| 本格モード / Pro Mode   | 本格運用（PRO）— 本番 `/pro` のみ                                                     | P17 §9 · §1.1.6                                                                          |
+| 遊びモード / Play Mode  | **廃止（2026-06-04）** — 旧 `session_mode=play`・`var/play_mode/`                     | 証跡: [`play_mode_removal_20260604.md`](analysis/evidence/play_mode_removal_20260604.md) |
+| 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/` | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3                         |
+| セッション宣言          | **PRO 単一 vessel**（モード切替 UI なし）                                             | [`webui-guide.md`](spec/webui-guide.md) §1.1.6                                           |
 
 詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。**8 券種正本順序・採用券種マトリクス・v2.7 用語**は [`spec/glossary.md`](spec/glossary.md) を正本とする。

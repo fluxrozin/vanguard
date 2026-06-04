@@ -8,6 +8,8 @@ O0 計画: [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md
 詳細設計: [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md)  
 v2 実装正本: [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) · [`tactic-preset-redesign-design.md`](./tactic-preset-redesign-design.md)
 
+> **PLAY 廃止（2026-06-04）**: O1 計画内の「PLAY で勝負非表示」ゲートは **obsolete**。PLAY モード削除済（[`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)）。
+
 ---
 
 ## 0. 文書の目的

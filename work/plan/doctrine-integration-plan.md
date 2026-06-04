@@ -1443,6 +1443,8 @@ Vol.VI §04 の予算ミューテーション 3 種と影響プレビュー必�
 
 ### 5.17 P17 — Web UI 全面新設計（PRO/PLAY 2 vessel + Operator UX Doctrine の UI 具現）
 
+> **Supersession（2026-06-04）**: PLAY モード（遊びモード）を製品から **削除**し、PRO 単一 vessel に一本化した（commit `393209c`）。本節の PRO/PLAY 2 vessel 記述は **P17 Stage 0b–4 の設計史**として残す。現行仕様正本: [`webui-guide.md`](../../docs/spec/webui-guide.md) §1.1.6 · [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md) · [`system-design.md`](../../docs/spec/system-design.md) §7.3。
+
 **狙い**: Vol.VI §06–§08 / Vol.V §06-a / Vol.VI §04 の統合翻訳採用。**既存 Web UI を全面凍結し、白紙再設計に踏み切る**。理由は二つある。一つ目は、既存 `single_race_opt` モードが本格モード統計に混入する**過渡期タブー**（§5.17.0）を抱えており、Vol.VI §06 の器分離規律を満たせない構造になっているため。二つ目は、Vol.V §06-a Operator UX Doctrine と Vol.VI §04 影響プレビューを既存 UI に**差分追加**する設計では、思想体系の整合性が破綻するため。
 
 **スコープ（v2.3 改訂）**:

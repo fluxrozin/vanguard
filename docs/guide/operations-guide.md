@@ -331,12 +331,12 @@ uv run task analysis:check-weekly-operation-status -- \
 
 #### 4.2.2 auto-halt とライブ予測の境界（2026-06-02 · **設計意図: ライブ非配線**）
 
-**設計判断（2026-06-02 確定）**: `resolve_staking_mode_with_auto_halt` は **週次シミュレーション専用**とする。v2 PRO / PLAY ライブ推論（`prediction_service.py`）へ **配線しない**のは意図的である。理由: (1) ライブ賭け金は UI・運用者判断が正本、(2) 週次 shrink/stop（`operation_recommendation`）との二重制御を避ける、(3) auto-halt は P13 合議・四半期レビュー向けの**参考信号**に限定する。総合レビュー R-repo_head-003 は **doc 明記でクローズ**（コード配線 PR は不要）。
+**設計判断（2026-06-02 確定）**: `resolve_staking_mode_with_auto_halt` は **週次シミュレーション専用**とする。v2 PRO ライブ推論（`prediction_service.py`）へ **配線しない**のは意図的である。理由: (1) ライブ賭け金は UI・運用者判断が正本、(2) 週次 shrink/stop（`operation_recommendation`）との二重制御を避ける、(3) auto-halt は P13 合議・四半期レビュー向けの**参考信号**に限定する。総合レビュー R-repo_head-003 は **doc 明記でクローズ**（コード配線 PR は不要）。
 
-| 経路                         | auto-halt                                                | 人間が従う正本                                                          |
-| ---------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 週次 `run-weekly-pipeline`   | **監視 JSON のみ**（シミュレーション設定は TOML どおり） | `mvp_weekly/<week>.json` の `operation_recommendation`                  |
-| v2 PRO / PLAY ライブ予測 API | **非適用（意図的）**                                     | 週次 JSON と [`webui-guide.md`](../spec/webui-guide.md) §9.4 の手動判断 |
+| 経路                       | auto-halt                                                | 人間が従う正本                                                          |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 週次 `run-weekly-pipeline` | **監視 JSON のみ**（シミュレーション設定は TOML どおり） | `mvp_weekly/<week>.json` の `operation_recommendation`                  |
+| v2 PRO ライブ予測 API      | **非適用（意図的）**                                     | 週次 JSON と [`webui-guide.md`](../spec/webui-guide.md) §9.4 の手動判断 |
 
 週次で `operation_recommendation.action=shrink` 等が出た場合、運用者は **PRO 設定 UI または賭け金判断**で従う。auto-halt の halt 信号は **自動で賭けを止めない**。PRO ダッシュボードの「停止シグナル(監視)」も同様に参考表示のみである（[`webui-guide.md`](../spec/webui-guide.md) §9.12）。
 
@@ -758,7 +758,7 @@ flowchart TD
 
 **2026-05-27 確定**（[運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。
 
-1. **本番の入口は `/pro`・`/play` のみ**とする。ホーム・ブックマークを旧 `/` や `/race/*` のままにしない。
+1. **本番の入口は `/pro` のみ**とする。ホーム・ブックマークを旧 `/` や `/race/*` のままにしない。旧 `/play/*` は `/pro` へ 301（2026-06-04）。
 2. **旧 UI** は **`/legacy`**（必要時のみ・長期運用モード）。`single_race_opt` 系 REST は **410** — 単体最適化 UI は使わない。
 3. **旧統計** は `artifacts/legacy_single_race/20260527/` を参照する（`mvp_weekly` の Stage 4 時点スナップショット）。
 4. **レガシー UI のソース削除**は Stage 5 観察とアクセスログ確認後に別 PR で判断する（即時削除しない）。
@@ -885,7 +885,7 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 ### 5.8 思想ロールバック手順（Doctrine Plan §9）
 
-**開始条件**（いずれか系統）: α=0.20 でも ROI 不改善・Zone Brier 劣化・SHAP 四半期逆転・8 週採用ゲート未達・DD 4 視点で 2 項目以上同時発火・P17 PLAY 統計混入（最重大）。
+**開始条件**（いずれか系統）: α=0.20 でも ROI 不改善・Zone Brier 劣化・SHAP 四半期逆転・8 週採用ゲート未達・DD 4 視点で 2 項目以上同時発火・P17 統計汚染（旧 PLAY 混入等 · 最重大）。
 
 **5 ステップ**: (1) `docs/analysis/evidence/doctrine_rollback_<topic>_<yyyymmdd>.md` 起票 (2) 三者合議 (3) α 段階降下 (4) 思想素材改訂記録 (5) 4/8/12 週事後検証。
 

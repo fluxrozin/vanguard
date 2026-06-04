@@ -140,10 +140,7 @@
   - `strategy_mode` (`long_horizon | single_race_opt`, default `long_horizon`)
   - `single_race_overrides` (`object | null`, optional) — `single_race_opt` 時の上書き（`max_bet_per_race` 等。詳細は OpenAPI `PredictRaceRequest.SingleRaceOverrides`）
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
-  - `session_mode` (`pro | play`, default `pro`) — 本格モード / 遊びモード。PLAY 時は `play_session_id` 必須
-  - `play_session_id` (`string | null`, optional) — `session_mode=play` 時に必須。`POST /api/play/sessions` で発行
-  - `play_race_stance` (`normal | all_in | null`, optional, default `normal`) — **PLAY のみ**。`normal`=残額 30% cap + `long_horizon` / `all_in`=残額フル cap + `single_race_opt`（内部 `gamble` プリセット）。`pro_race_tactic` との同時指定は不可
-- `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — PRO 1 レース戦術（v3.0）。**PLAY では指定不可**。`VANGUARD_TACTIC_PROFILE_V2=1`（既定 ON）では内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — 1 レース戦術（v3.0）。`VANGUARD_TACTIC_PROFILE_V2=1`（既定 ON）では内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
   - **breaking change（v3.0）**: キー `aggressive` は **新積極**（参戦機会最大化 · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。UI と API は同一リリース必須（[`webui-guide.md`](webui-guide.md) §9.4.5.1）
   - 新規予測の snapshot / ジョブ結果には `tactic_profile_version`（`v2` | `v3` | `null`）を付与。v2 保存 snapshot の `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
@@ -192,7 +189,7 @@
 - 用途: 直近成功予測の復元取得（プロセス内に無い場合は `VANGUARD_PREDICTION_SNAPSHOTS_DIR` 配下の JSON から読み込む）
 - response: `200 OK`（`LatestPredictionResponse`。ジョブ成功時の `PredictionResultPayload` と同一形状）
   - トップレベル: `race_id`, `prediction_version`, `generated_at`, `data_version`, `snapshot_at`, `fallback_used`, `computed_minutes_before`, `applied_minutes_before`, `decision`, `no_bet_reason*` 各種, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `single_race_preset`（`string | null`）
-  - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等。v2（`session_mode=pro|play`）では `grade_special_target` は常に `false`（§9.4.5）
+  - `strategy_summary` (`PredictionStrategySummary`): `strategy_name`, `strategy_mode`, `objective_name`, `objective_score`, `n_tickets`, `total_recommended_bet`, `budget_per_race`, `budget_per_day`, `caution_message`, `source_path`, `grade_special_*` 等。v2 Web UI では `grade_special_target` は常に `false`（§9.4.5）
 - errors:
   - `404 Not Found`
 
@@ -288,7 +285,8 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - 保存先: `VANGUARD_PREDICTION_SNAPSHOTS_DIR`（既定 `var/predictions/{race_id}/{prediction_version}.json`）
 - response: `200 OK` — `PredictionSnapshotListItem[]`
   - 必須: `prediction_version`, `generated_at`, `snapshot_at`, `decision`, `strategy_mode`, `single_race_preset`
-  - 拡張（2026-05-26）: `session_mode`（PRO は `pro`）, `pro_race_tactic`, `purchase_status`（PRO は常に `null`）, `total_recommended_bet`, `ticket_count`, `is_adopted`（PRO のみ。採用 run は `true`）
+  - 拡張（2026-05-26）: `pro_race_tactic`, `purchase_status`（常に `null`）, `total_recommended_bet`, `ticket_count`, `is_adopted`（採用 run は `true`）
+  - 後方互換: 旧 PLAY スナップショットは `session_mode=play` を含みうる（読込のみ・新規保存は `pro`）
 
 ### 4.8.1 PRO 採用予測
 
@@ -300,9 +298,9 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 
 ### 4.8.2 レース運用ステータス（一覧）
 
-- `GET /api/races/operational-status?date=YYYY-MM-DD&session_mode=pro|play&play_session_id=...`
-- response: `RaceOperationalStatusItem[]` — `has_prediction`, `snapshot_count`, `adopted_prediction_version`（PRO）, `purchase_status` / `purchase_prediction_version`（PLAY）, `evaluation_outcome`（`hit` | `miss` | 省略）
-- errors: `400 INVALID_OPERATIONAL_STATUS_REQUEST`（`session_mode=play` で `play_session_id` 未指定）
+- `GET /api/races/operational-status?date=YYYY-MM-DD`
+- response: `RaceOperationalStatusItem[]` — `has_prediction`, `snapshot_count`, `adopted_prediction_version`, `evaluation_outcome`（`hit` | `miss` | 省略）
+- 後方互換: レスポンスの `purchase_status` / `purchase_prediction_version` は旧 PLAY データ用に残置（新規は常に `null`）
 
 ### 4.9 `GET /api/races/{race_id}/prediction/{prediction_version}`
 
@@ -336,9 +334,9 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 
 ### 4.11 `GET /api/predictions/single-race-options`（Stage 4: **410 Gone**）
 
-- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/pro`・`/play`（[`webui-guide.md`](webui-guide.md) §1.1.4）。
+- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/pro` のみ（[`webui-guide.md`](webui-guide.md) §1.1.4）。
 - 同様に `GET/PUT /api/predictions/single-race-ui-overrides` も **410 Gone**。
-- **内部**: PRO 戦術・PLAY 等は `POST /api/races/{race_id}/predict` 経由で `single_race_opt` エンジンを利用しうる（REST プリセット取得とは分離）。
+- **内部**: PRO 戦術は `POST /api/races/{race_id}/predict` 経由で `single_race_opt` エンジンを利用しうる（REST プリセット取得とは分離）。
 - （履歴）用途: `single_race_opt` 用プリセット。v3 戦術表示は `pro_race_tactic` / §9.4.5.1。旧 `200 OK` スキーマは OpenAPI に docstring 用に残置。
 
 ### 4.12 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
@@ -357,36 +355,13 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - **Phase 1（Perf-1）**: 本 endpoint は不要だった。既存 §4.12 weekly API のみで Dev 券種別表を実装した
 - **Phase 2（Perf-2）**: 本 endpoint を実装。4 プリセット比較のうち本番運用のみ Forward Ops 実績、残りは `available: false`（バックテスト artifact 待ち）
 
-### 4.13 `POST /api/play/sessions` / `GET /api/play/sessions/{session_id}`（P17 Stage 1）
+### 4.13 PLAY セッション API（**廃止 — 2026-06-04**）
 
-- 用途: PLAY mode セッションの開始・状態取得
-- `POST /api/play/sessions`:
-  - request body: `initial_budget_jpy` (`integer`, ≥ 100) — 今日の遊び予算
-  - response: `201 Created`（`PlaySessionRecord`）
-  - セッション状態は `VANGUARD_PLAY_MODE_DIR/{session_id}/session.json` に保存（Docker では `./var/play_mode` を bind mount）
-- `GET /api/play/sessions/{session_id}`:
-  - response: `200 OK`（`PlaySessionRecord`。`race_decisions` にレース単位の pending / committed / passed を含む）
-  - errors: `404 Not Found` — `PLAY_SESSION_NOT_FOUND`
-- **PLAY 予測スナップショット読取（PRO の §4.7–§4.9 と対称・2026-05-26）** — `session_mode=play` の予測 JSON は **PRO 用 `var/predictions/` には書かない**。PLAY 専用パスから読む。
-  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots` — `PredictionSnapshotListItem[]`（`generated_at` 降順）。`purchase_status` は当該 `prediction_version` が `race_decisions` の対象版のときのみ `pending` / `committed` / `passed`
-  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest` — `LatestPredictionResponse`（404 `PREDICTION_NOT_FOUND`）
-  - `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` — 版指定（404 `PREDICTION_NOT_FOUND`）
-  - 保存先: `VANGUARD_PLAY_MODE_DIR/{session_id}/predictions/{race_id}/{prediction_version}.json`
-  - **PLAY 予測履歴削除（PRO §4.9.1 と対称）**:
-    - `DELETE /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` または `POST .../{prediction_version}/delete`
-    - `DELETE /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots` または `POST .../snapshots/delete`
-    - response: `PredictionSnapshotDeleteResponse`
-  - errors（共通）: `404` `PLAY_SESSION_NOT_FOUND`（セッション不存在）
-- `POST /api/play/sessions/{session_id}/purchase`:
-  - request body: `race_id`, `prediction_version` — BET 予測に対する購入確定（推奨額合計を残額から控除）
-  - response: `200 OK`（更新後 `PlaySessionRecord`）
-  - errors: `404` `PLAY_SESSION_NOT_FOUND` / `400` `PLAY_PURCHASE_NOT_APPLICABLE` / `400` `PLAY_INSUFFICIENT_BALANCE` / `409` `PLAY_RACE_ALREADY_RESOLVED`
-- `POST /api/play/sessions/{session_id}/pass`:
-  - request body: `race_id`, `prediction_version` — BET 予測の見送り確定（残額は控除しない）
-  - response: `200 OK`（更新後 `PlaySessionRecord`）
-  - errors: `404` `PLAY_SESSION_NOT_FOUND` / `400` `PLAY_PURCHASE_NOT_APPLICABLE` / `409` `PLAY_RACE_ALREADY_RESOLVED`
+**Status**: **削除済**（commit `393209c`）。`/api/play/sessions/*` および PLAY 専用予測読取・purchase/pass は OpenAPI から除去した。
 
-**PLAY 予測と残額**: `POST /api/races/{race_id}/predict`（`session_mode=play`）は分析のみであり、**購入確定までは残額を減算しない**。`BET` 時は `race_decisions` を `pending` とし、**購入確定 (`committed`) または見送り確定 (`passed`) まで同一レースの再予測を許可**する。`NO_BET` は分析結果のみで `race_decisions` を確定しない（直前オッズ更新後の再予測を想定）。成功時の予測 JSON は `VANGUARD_PLAY_MODE_DIR` 配下に保存され、**API 再起動後も** §4.13 の PLAY 読取 API で復元できる（PRO は §4.7–§4.9 + `var/predictions/`）。
+- 旧仕様の正本は Git 履歴および [PLAY 廃止証跡](../analysis/evidence/play_mode_removal_20260604.md) を参照する。
+- 旧 `var/play_mode/{session_id}/` 配下の JSON は admin / local purge で削除可能（ランタイム正本ではなくなった）。
+- 勝負相当の体験は **`pro_race_tactic=gamble`**（§4.5）に集約する。
 
 ### 4.14 ポートフォリオ予算・mutation API（P17 Stage 1 + follow-up 2026-05-26）
 
@@ -664,7 +639,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 
-### 6.3 ポートフォリオ予算・mutation・session_mode（P17 Stage 1 + follow-up 2026-05-26）
+### 6.3 ポートフォリオ予算・mutation（P17 Stage 1 + follow-up 2026-05-26）
 
 **Status**: 実装済み（Stage 1: 2026-05-26 PR #3 / [`doctrine_integration_P17_stage1_api_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage1_api_20260526.md)。予算読取・effective merge: 2026-05-26 follow-up）。設計凍結は [`webui-guide.md`](webui-guide.md) §9.4。
 
@@ -686,8 +661,6 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 | `GET /api/portfolio/budget`            | 有効予算スナップショット（UI マウント時・commit 後再取得）                            |
 | `POST /api/portfolio/mutation/preview` | 3 種ミューテーションの影響を **有効予算** を before として計算。`preview_hash` を返す |
 | `POST /api/portfolio/mutation/commit`  | **`preview_hash` 必須**。省略・不一致・期限切れは **422**                             |
-| `POST /api/play/sessions`              | PLAY セッション開始（`initial_budget_jpy`）                                           |
-| `GET /api/play/sessions/{session_id}`  | PLAY セッション状態取得                                                               |
 
 #### 6.3.3 mutation 種別
 
@@ -705,7 +678,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 #### 6.3.5 ランタイム書込（Docker）
 
-`docker-compose.yml` は `./artifacts:/app/artifacts:ro` とする。mutation の書込は **`./var:/app/var` bind mount 配下のみ**とする（PLAY mode の `VANGUARD_PLAY_MODE_DIR` と同型）。
+`docker-compose.yml` は `./artifacts:/app/artifacts:ro` とする。mutation の書込は **`./var:/app/var` bind mount 配下のみ**とする。
 
 | 環境変数                                   | ホスト既定                                    | compose 内パス                                     |
 | ------------------------------------------ | --------------------------------------------- | -------------------------------------------------- |
@@ -718,14 +691,12 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 ライブ予測（`prediction_service._load_portfolio_params()`）は `best_portfolio_config.toml` に **予算正本 + `active_overrides` の effective 予算**をマージして読込む。PRO 設定 commit 時は `invalidate_portfolio_params_cache()` で再読込する（[`webui-guide.md`](webui-guide.md) §9.4.3）。
 
-#### 6.3.7 session_mode
+#### 6.3.7 ライブ予測と戦術プリセット
 
-**session_mode** (`pro` | `play`, 既定 `pro`):
+- `pro_race_tactic` は 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5。ロールバック: `VANGUARD_TACTIC_PROFILE_V2=0`
+- 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py` — 週次 JSONL に残る **`session_mode=play` 行を除外**（PLAY モード廃止後も歴史データ防御として維持）
 
-- predict 系リクエスト / ジョブ結果 / スナップショットに付与（`PortfolioParams` ではなく API 層の `PredictRaceRequest` / `SessionContext` 相当）
-- `play` 時は `play_session_id` 必須。予測スナップショットは `VANGUARD_PLAY_MODE_DIR/{session_id}/predictions/` に隔離（本格 `var/predictions/` へは二重保存しない）
-- `pro_race_tactic` は PRO 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5。ロールバック: `VANGUARD_TACTIC_PROFILE_V2=0`
-- 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py`（週次 `scripts/mvp_weekly_summary.py` への配線は follow-up）
+**PLAY モード（廃止 2026-06-04）**: `session_mode` / `play_session_id` / PLAY API は削除済。証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
 
 **single_race_opt REST（Stage 4 以降）**: §4.11 および `single-race-ui-overrides` は **`410 Gone`**（`SINGLE_RACE_OPT_RETIRED`）。運用・削除方針は [legacy UI 運用証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)。
 
@@ -883,23 +854,20 @@ uv run python scripts/stage1_data_inventory.py
 
 ### 9.1 endpoint 単位監査チェック
 
-| Endpoint                                                                              | 成否基準              | 必須検証項目                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/races/dates`                                                                | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                                                                                                                                     |
-| `GET /api/races?date=YYYY-MM-DD`                                                      | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                                                                                                                                             |
-| `GET /api/races/{race_id}`                                                            | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                                                                                                                                       |
-| `POST /api/races/{race_id}/refresh`                                                   | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                                                                                                                                                 |
-| `POST /api/races/{race_id}/predict`                                                   | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                                                                                                                                                 |
-| `GET /api/jobs/{job_id}`                                                              | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                                                                                                                                            |
-| `GET /api/races/{race_id}/prediction/latest`                                          | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること。§4.7.1 実装後は新規 JSON に `entry_snapshot` が含まれること |
-| `GET /api/races/{race_id}/prediction/snapshots`                                       | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順。拡張フィールド（`session_mode`, `ticket_count`, `total_recommended_bet` 等）を含むこと                                                                                                            |
-| `GET /api/races/{race_id}/prediction/{prediction_version}`                            | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                                                                                       |
-| `DELETE /api/races/{race_id}/prediction/{prediction_version}`                         | `200` / `404`         | `PredictionSnapshotDeleteResponse`。ディスク上 JSON も削除されること                                                                                                                                                                                     |
-| `POST /api/races/{race_id}/prediction/snapshots/delete`                               | `200`                 | 当該レースの全スナップショット削除。`deleted_versions` が返ること                                                                                                                                                                                        |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots`            | `200` / `404`         | PLAY セッションスコープで一覧。`404` は `PLAY_SESSION_NOT_FOUND`                                                                                                                                                                                         |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/latest`               | `200` / `404`         | PRO `latest` と同一スキーマ。PLAY JSON は `var/play_mode/` から読むこと                                                                                                                                                                                  |
-| `GET /api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | 版指定。ディスク上の PLAY スナップショットと一致すること                                                                                                                                                                                                 |
-| `POST /api/races/{race_id}/prediction/evaluate`                                       | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）。**PRO のみ**（PLAY には評価 API なし）                                                                                   |
+| Endpoint                                                      | 成否基準              | 必須検証項目                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/races/dates`                                        | `200`                 | `race_date` が `YYYY-MM-DD` 形式で配列返却されること                                                                                                                                                                                                     |
+| `GET /api/races?date=YYYY-MM-DD`                              | `200`                 | `RaceSummary[]` の必須列（`race_id`, `race_number`, `course_cd`, `starter_count`）を返すこと                                                                                                                                                             |
+| `GET /api/races/{race_id}`                                    | `200` / `404`         | `entries[]` に `horse_number`, `horse_name`, `odds` が含まれること                                                                                                                                                                                       |
+| `POST /api/races/{race_id}/refresh`                           | `200`                 | `refresh_status`, `data_version`, `snapshot_at`, `updated_fields`, `warnings` を返すこと                                                                                                                                                                 |
+| `POST /api/races/{race_id}/predict`                           | `202`                 | `job_id`, `status`, `race_id`, `data_version`, `snapshot_at`, `fallback_used` を返すこと                                                                                                                                                                 |
+| `GET /api/jobs/{job_id}`                                      | `200`                 | `job_id`, `race_id`, `status`, `progress_pct`, `started_at`, `finished_at`, `result`/`error` が契約に従うこと                                                                                                                                            |
+| `GET /api/races/{race_id}/prediction/latest`                  | `200` / `404`         | `decision`, `tickets`, `reference_tickets`, `bet_recommendation_score`, `bet_recommendation_stars`, `strategy_summary`（`strategy_name`, `total_recommended_bet` 等）が契約どおりであること。§4.7.1 実装後は新規 JSON に `entry_snapshot` が含まれること |
+| `GET /api/races/{race_id}/prediction/snapshots`               | `200`                 | `PredictionSnapshotListItem[]` が `generated_at` 降順。拡張フィールド（`session_mode`, `ticket_count`, `total_recommended_bet` 等）を含むこと                                                                                                            |
+| `GET /api/races/{race_id}/prediction/{prediction_version}`    | `200` / `404`         | `prediction/latest` と同一スキーマで返却されること                                                                                                                                                                                                       |
+| `DELETE /api/races/{race_id}/prediction/{prediction_version}` | `200` / `404`         | `PredictionSnapshotDeleteResponse`。ディスク上 JSON も削除されること                                                                                                                                                                                     |
+| `POST /api/races/{race_id}/prediction/snapshots/delete`       | `200`                 | 当該レースの全スナップショット削除。`deleted_versions` が返ること                                                                                                                                                                                        |
+| `POST /api/races/{race_id}/prediction/evaluate`               | `200` / `400` / `404` | BET 予測の `tickets` と `payouts` 突合せで `PredictionEvaluationResponse` が返ること（払戻未取り込み時は `PAYOUTS_NOT_FOUND`）                                                                                                                           |
 
 ### 9.2 拡張 I/O 契約監査
 
