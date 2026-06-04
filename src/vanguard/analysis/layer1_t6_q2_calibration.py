@@ -240,6 +240,18 @@ def _apply_band_holdout(
     return _apply_band_scales(target_proba, target_bands, scales)
 
 
+def apply_q2_c8_calibration_external(
+    target_pool: pd.DataFrame,
+    *,
+    fit_pool: pd.DataFrame | None = None,
+) -> np.ndarray:
+    """eval 窓全件 fit · 外部 holdout へ c8 校正を適用する (Q6 封印窓)."""
+    pool = fit_pool if fit_pool is not None else load_q2_calibration_pool()
+    work = target_pool.copy()
+    work["pred_proba_raw"] = pd.to_numeric(work["pred_proba"], errors="coerce").fillna(0.0)
+    return _apply_band_holdout(pool, work, band_kind="popularity", race_wise_first=True)
+
+
 def apply_q2_holdout_calibration(pool: pd.DataFrame, method_id: Q2CalibrationMethodId) -> np.ndarray:
     """leave-one-eval-window-out で baseline OOF に校正を適用する."""
     out = np.zeros(len(pool), dtype=float)

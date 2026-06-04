@@ -1,6 +1,6 @@
 # v36 Phase Q — チェックリスト
 
-Status: **§0 確認済 · Q1–Q5 完走 · Q6 着手可**  
+Status: **§0 確認済 · Q1–Q7 完走 · Phase Q NO-GO クローズ**  
 計画正本: [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md)  
 合議: [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)
 
@@ -95,24 +95,28 @@ Status: **§0 確認済 · Q1–Q5 完走 · Q6 着手可**
 ## Q6 — 封印窓 · DSR · 採用 GO/NO-GO
 
 - [x] 2026 Q1（2026-01 〜 2026-03）OOF · 決済データ可用性とレース母数を evidence 化 — [`phase_q_q6_holdout_race_count_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_race_count_20260604.md)（858 レース · 決済 100% · **holdout_race_count_ok**）
-- [ ] 封印窓 BT 専用実行（eval 窓 CSV を holdout に流用しない）
-- [ ] DSR / PBSR 計算（指南書 §6）
-- [ ] `uv run task analysis:build-pro-preset-quint-backtest-review` 再実行
-- [ ] **G-Q6** 判定 — `proceed: true/false` を evidence に記載
-- [ ] `results-history` §6 追記（G-Q6 確定時）
+- [x] 封印窓 BT 専用実行（eval 窓 CSV を holdout に流用しない）— [`phase_q_q6_holdout_gate_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_gate_20260604.md)
+- [x] DSR / PBSR 計算（指南書 §6）— eval 窓 DSR=0.61 · PBO=0.20
+- [x] `uv run task analysis:build-pro-preset-quint-backtest-review` 再実行 — c8 OOF · Q4 プロファイル反映
+- [x] **G-Q6** 判定 — `proceed: False`（封印窓 ROI 未達 · Q5 破綻 precheck NG）
+- [x] `results-history` §6 追記（G-Q6 確定時）
 
-**Q6 完了条件**: 封印窓 BT と G-Q6 判定が evidence 正本にあること。
+**Q6 完了条件**: ✅ 封印窓 BT と G-Q6 判定が evidence 正本にあること。**採用**: **NO-GO** — Q7 は NO-GO 前提で合議のみ。
 
 ---
 
-## Q7 — 本番反映判断
+## Q7 — NO-GO クローズ合議
 
-- [ ] Q6 PASS 時のみ AUD-26 staging **再開** を合議
-- [ ] 本番 flag / 層 C `T_preset` / TP-O5 の解凍判断
-- [ ] AUD-7 zone_filter 本番反映可否
-- [ ] spec / operations-guide / webui-guide の必要差分リスト（実装は別 PR 可）
+- [x] G-Q6 **NO-GO 正式承認** — `proceed: False`
+- [x] 本番 flag / 層 C / TP-O5 **据え置き · 解凍しない**
+- [x] AUD-26 staging **再開しない · pause 継続**
+- [x] AUD-7 zone_filter **本番反映しない**
+- [x] Phase Q **棄却実験成功** として **`phase_q_closed_no_go`** 宣言
+- [x] Q 延長禁止 · 2026 Q1 採用判定除外を合議固定
+- [x] Phase R 起票 — [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)
+- [x] 合議 minutes — [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
-**Q7 完了条件**: 合議 minutes 1 枚 · backlog 更新 · Phase Q クローズ宣言。
+**Q7 完了条件**: ✅ 合議記録済 · **Phase Q クローズ** · **Phase R R0 着手可**
 
 ---
 

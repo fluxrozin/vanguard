@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_OOF_WINDOWS, DEFAULT_PARAMS_TOML
+from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     DEFAULT_SETTLEMENT_DIR,
     resolve_settlement_supplements,
 )
+from vanguard.analysis.phase_q3_execution_layer import resolve_q2_c8_window_paths
 from vanguard.analysis.pro_preset_quint_backtest_review import (
     DEFAULT_EVIDENCE_MD,
     DEFAULT_JSON,
@@ -19,11 +20,16 @@ from vanguard.analysis.pro_preset_quint_backtest_review import (
 from vanguard.analysis.standard_v3_longterm_comparison import LongtermRunConfig
 
 
+def _default_c8_paths() -> dict[str, Path]:
+    return resolve_q2_c8_window_paths()
+
+
 def _parse_args() -> argparse.Namespace:
+    c8 = _default_c8_paths()
     parser = argparse.ArgumentParser(description="標準 + 四戦術 長期 BT レビュー (backtest_reporting_guide 準拠)")
     parser.add_argument("--params-toml", type=Path, default=DEFAULT_PARAMS_TOML)
-    parser.add_argument("--oof-2023", type=Path, default=DEFAULT_OOF_WINDOWS["2023_2024"])
-    parser.add_argument("--oof-2024", type=Path, default=DEFAULT_OOF_WINDOWS["2024_2025"])
+    parser.add_argument("--oof-2023", type=Path, default=c8["2023_2024"])
+    parser.add_argument("--oof-2024", type=Path, default=c8["2024_2025"])
     parser.add_argument("--json-path", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--review-md", type=Path, default=DEFAULT_REVIEW_MD)
     parser.add_argument("--evidence-md", type=Path, default=DEFAULT_EVIDENCE_MD)
@@ -43,7 +49,7 @@ def main() -> None:
     }
     supplements = resolve_settlement_supplements(
         window_to_path=window_to_path,
-        settlement_dir=args.settlement_dir,
+        settlement_dir=args.settlement_dir / "q2_calibrated",
         export_missing=bool(args.export_settlement or args.force_settlement_export),
         force_export=bool(args.force_settlement_export),
     )

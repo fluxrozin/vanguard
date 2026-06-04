@@ -1,6 +1,6 @@
 # v36 Phase Q: 執行スタック再校正（Execution Stack Remediation）
 
-Status: **Q1–Q5 完走 · Q6 着手可 · Q7 未着手**  
+Status: **Q1–Q7 完走 · Phase Q NO-GO クローズ · Phase R 起票済**  
 Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) · [`pro_preset_quint_backtest_review_20260604.md`](../review/pro_preset_quint_backtest_review_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)
 
 **2026-06-04**: Phase I（I3 キャリブ完走）· Phase N（NG クローズ）· 戦術 v3 O3（条件付き staging GO）· **pro_preset_quint 長期 BT（4198 レース）** の結果、全系 ROI 100% 未満を確定。**Phase N 次レーン**（selector / preset 再設計）を本 Phase に統合起票する。
@@ -93,7 +93,7 @@ JSON: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
 | **Q3** | L3–L4 執行層（EV/ERI · オッズ帯 · 候補生成） | ✅ **2026-06-04** | [`phase_q_q3_execution_layer_20260604.md`](../../docs/analysis/evidence/phase_q_q3_execution_layer_20260604.md) · 8 券種候補 · c8 OOF 中間 BT |
 | **Q4** | プリセット · selector 再設計 | ✅ **2026-06-05** | [`phase_q_q4_preset_selector_20260604.md`](../../docs/analysis/evidence/phase_q_q4_preset_selector_20260604.md) · G-Q4 **PASS** |
 | **Q5** | 資金制約 BT | ✅ **2026-06-05** | [`phase_q_q5_capital_constraint_20260604.md`](../../docs/analysis/evidence/phase_q_q5_capital_constraint_20260604.md) · G-Q6 precheck **要再評価**（4/5 破産） |
-| **Q6** | 封印窓 · DSR / PBSR · 採用 GO/NO-GO | ⏳ 母数確認済 · BT 未着手 | [`phase_q_q6_holdout_race_count_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_race_count_20260604.md) · 指南書 §7 |
+| **Q6** | 封印窓 · DSR / PBSR · 採用 GO/NO-GO | ✅ **2026-06-05** · **G-Q6 NG** | [`phase_q_q6_holdout_gate_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_gate_20260604.md) · `proceed: False` |
 | **Q7** | 本番反映判断 · AUD-26 再開可否 | ⏳ 未着手 | staging / prod flag · 層 C `T_preset` 解凍判断 |
 
 ### 3.1 依存関係
@@ -177,10 +177,22 @@ Q5 では **追加入金なし · 残高不足時購入停止 · 日次/連敗�
 
 | 項目 | 要件 |
 | --- | --- |
-| 封印窓 | **2026-01-01 〜 2026-03-31**（Q0 確定）— eval 窓と **非重複** · 母数確認 ✅ [`phase_q_q6_holdout_race_count_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_race_count_20260604.md)（858 レース） |
-| DSR / PBSR | 指南書 §6 相当 |
-| 正本 BT 再実行 | `uv run task analysis:build-pro-preset-quint-backtest-review`（Q1–Q4 反映後 · **eval 窓のみ**） |
-| holdout BT | 封印窓専用パイプライン（Q6）— eval 窓 CSV を holdout に流用しない |
+| 封印窓 | **2026-01-01 〜 2026-03-31**（Q0 確定）— eval 窓と **非重複** · 母数確認 ✅ |
+| DSR / PBSR | 指南書 §6 相当 — eval 窓 **DSR=0.61 · PBO=0.20** |
+| 正本 BT 再実行 | c8 OOF · Q4 プロファイル反映済 |
+| holdout BT | 専用窓 `sealed_2026Q1` · **858 レース** |
+
+**G-Q6 結果** ([`phase_q_q6_holdout_gate_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_gate_20260604.md)):
+
+| チェック | 結果 |
+| --- | --- |
+| holdout 全系 ROI ≥ 100% | **NG**（標準 68.0% · 最高 85.4% 分散） |
+| 月別 ROI ≥ 90% | **NG**（2026-01/03 が大幅未達） |
+| Q5 破綻なし | **NG**（eval 窓 4/5 破産） |
+| holdout 資金制約破綻 | **PASS** |
+| **proceed** | **False** |
+
+再現: `uv run task analysis:run-phase-q6-holdout-batch`
 
 ### Q7 — 本番判断
 
@@ -243,7 +255,9 @@ Q5 では **追加入金なし · 残高不足時購入停止 · 日次/連敗�
 | Q6 母数確認 | [`phase_q_q6_holdout_race_count_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_race_count_20260604.md) |
 | 正本 BT レビュー | `work/review/pro_preset_quint_backtest_review_20260604.md` |
 | 比較 evidence | `docs/analysis/evidence/pro_preset_quint_longterm_comparison_20260604.md` |
-| Q6 以降 BT JSON | `artifacts/monitoring/pro_preset_quint_longterm_<yyyymmdd>.json` |
+| Q6 holdout gate | [`phase_q_q6_holdout_gate_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_gate_20260604.md) |
+| Q6 holdout OOF (c8) | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_sealed_2026Q1.csv` |
+| Q6 holdout BT JSON | `artifacts/monitoring/phase_q_q6_pro_quint_bt_c8_race_wise_popularity_band_20260604.json` |
 | Q2 evidence | [`phase_q_q2_calibration_20260604.md`](../../docs/analysis/evidence/phase_q_q2_calibration_20260604.md) |
 | Q2 JSON | `artifacts/monitoring/phase_q_q2_calibration_20260604.json` |
 | Q2 校正 OOF (採用 c8) | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_2023_2024.csv` · `..._2024_2025.csv` |
@@ -262,10 +276,10 @@ Phase O (v3 staging · pause) ──┘
                                       │
                     ┌─────────────────┴─────────────────┐
                     │                                   │
-              Q6 PASS (G-Q6)                      Q6 NG
+              Q6 PASS (G-Q6)                      Q6 NG ✅
                     │                                   │
-         Q7 staging 再開 · 層 C 解凍判断          Phase Q NG クローズ
-         AUD-26 再開合議                         v3 本番 flag 凍結継続
+         Q7 staging 再開 · 層 C 解凍判断          Phase Q NO-GO クローズ ✅
+         AUD-26 再開合議                         → Phase R（L1 管線再設計）
 
 P0 / Doctrine W1 ── 並行（AUD-1〜4 · w23 待ち）
 Phase M shadow ── 並行継続（AUD-16）

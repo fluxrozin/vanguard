@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-06-05T00:00:00+00:00",
+  "approach": "phase_q7_no_go_closure",
+  "council_at": "2026-06-05",
+  "verdict": "phase_q_closed_no_go",
+  "phase_q_interpretation": "rejection_experiment_success",
+  "g_q6_affirmed": true,
+  "proceed": false,
+  "decisions": {
+    "g_q6_verdict": "NG",
+    "production_tactic_flag_change": false,
+    "aud_26_staging_resume": false,
+    "layer_c_t_preset_unfreeze": false,
+    "tp_o5_unfreeze": false,
+    "aud_7_zone_filter_production": false,
+    "phase_q_closed": true,
+    "phase_r_kickoff": true
+  },
+  "holdout_2026_q1_status": {
+    "period": "2026-01-01/2026-03-31",
+    "window_key": "sealed_2026Q1",
+    "race_count": 858,
+    "role": "diagnostic_holdout_used",
+    "adoption_gate_eligible": false,
+    "failure_decomposition_eligible": true
+  },
+  "g_q6_summary": {
+    "standard_holdout_roi_pct": 68.02,
+    "best_preset_holdout_roi_pct": 85.38,
+    "best_preset_key": "diversified",
+    "q5_eval_bankrupt_presets": 4,
+    "dsr": 0.6133255014606819,
+    "pbo_cscv": 0.2
+  },
+  "post_q_prohibitions": [
+    "adopt_diversified_85pct_holdout_alone",
+    "conditional_adopt_2026_02_standard_133pct",
+    "relax_monthly_roi_90pct_threshold",
+    "ev_threshold_purchase_rate_ticket_cap_only_retune",
+    "q4_profile_micro_tune",
+    "gamble_exacta_only_immediate_adopt",
+    "eval_window_slicing_adoption"
+  ],
+  "phase_q_preservation": [
+    "q1_skip_metrics",
+    "q2_c8_calibration",
+    "q3_ticket_candidates",
+    "q4_tactic_profiles",
+    "q5_capital_constraint",
+    "q6_holdout_gate_dsr_pbo"
+  ],
+  "next_phase": {
+    "id": "phase_r",
+    "plan": "work/plan/v37_phase_r_l1_pipeline_rebuild.md",
+    "checklist": "work/plan/v37_phase_r_checklist.md",
+    "first_steps": ["R0_new_holdout_seal", "R2_holdout_failure_decomposition", "R3_market_baseline"]
+  },
+  "evidence_refs": {
+    "q6_gate_md": "docs/analysis/evidence/phase_q_q6_holdout_gate_20260604.md",
+    "q6_gate_json": "artifacts/monitoring/phase_q_q6_holdout_gate_20260604.json",
+    "full_report_md": "docs/analysis/evidence/phase_q_full_report_20260605.md",
+    "q7_closure_md": "docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md"
+  }
+}
