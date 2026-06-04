@@ -6,12 +6,13 @@ from dataclasses import dataclass
 
 from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps_from_params
 from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, PortfolioParams
-from vanguard.analysis.single_race_optimizer import resolve_single_race_budget
+from vanguard.analysis.single_race_optimizer import resolve_single_race_budget, scale_single_race_selected_stakes
 from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.services.tactic_profile import TacticProfile, resolve_per_ticket_cap_jpy
 
 _BET_UNIT_JPY = 100
 _MODERATE_TARGET_RATIO = 0.85
+_DIVERSIFY_STAKE_UTIL_TARGET = 0.55
 
 
 @dataclass(frozen=True)
@@ -149,6 +150,87 @@ def _moderate_scale_up(
     return scaled
 
 
+def _within_stake_caps(
+    tickets: list[PredictionTicket],
+    *,
+    params: PortfolioParams,
+    b_disp: int,
+    per_ticket_cap: int,
+    kelly_max: int,
+) -> bool:
+    if sum(ticket.recommended_bet_unit for ticket in tickets) > b_disp:
+        return False
+    type_caps = compute_effective_bet_type_caps_from_params(params=params, budget_exec=b_disp)
+    max_horse_share = min(max(params.single_race_max_share_per_horse, 0.0), 1.0)
+    per_horse_cap = int(b_disp * max_horse_share) if max_horse_share > 0 else b_disp
+    effective_cap = max(per_ticket_cap, _BET_UNIT_JPY) if per_ticket_cap > 0 else kelly_max
+    by_type: dict[BetType, int] = dict.fromkeys(ALL_BET_TYPES, 0)
+    by_horse: dict[int, int] = {}
+    for ticket in tickets:
+        if ticket.recommended_bet_unit > effective_cap or ticket.recommended_bet_unit > kelly_max:
+            return False
+        by_type[ticket.bet_type] += ticket.recommended_bet_unit
+        if by_type[ticket.bet_type] > type_caps.get(ticket.bet_type, b_disp):
+            return False
+        for horse_number in _ticket_horse_numbers(ticket):
+            by_horse[horse_number] = by_horse.get(horse_number, 0) + ticket.recommended_bet_unit
+            if by_horse[horse_number] > per_horse_cap:
+                return False
+    return True
+
+
+def _incremental_stake_scale_up(
+    tickets: list[PredictionTicket],
+    *,
+    params: PortfolioParams,
+    b_disp: int,
+    per_ticket_cap: int,
+    kelly_max: int,
+    spend_target: int,
+) -> list[PredictionTicket]:
+    """100 円刻みで券種・馬 cap 内まで投資額を増やす (比例拡大の丸めで増えない場合の救済)."""
+    if not tickets or b_disp <= 0:
+        return tickets
+    working = list(tickets)
+    max_rounds = max(b_disp // _BET_UNIT_JPY, 1)
+    for _ in range(max_rounds):
+        total = sum(ticket.recommended_bet_unit for ticket in working)
+        if total >= spend_target:
+            break
+        best_index: int | None = None
+        best_total = total
+        for index, ticket in enumerate(working):
+            next_unit = ticket.recommended_bet_unit + _BET_UNIT_JPY
+            if next_unit > per_ticket_cap and per_ticket_cap > 0:
+                continue
+            if next_unit > kelly_max:
+                continue
+            trial = [
+                *working[:index],
+                ticket.model_copy(update={"recommended_bet_unit": next_unit}),
+                *working[index + 1 :],
+            ]
+            if not _within_stake_caps(
+                trial,
+                params=params,
+                b_disp=b_disp,
+                per_ticket_cap=per_ticket_cap,
+                kelly_max=kelly_max,
+            ):
+                continue
+            trial_total = sum(t.recommended_bet_unit for t in trial)
+            if trial_total > best_total:
+                best_total = trial_total
+                best_index = index
+        if best_index is None:
+            break
+        bumped = working[best_index]
+        working[best_index] = bumped.model_copy(
+            update={"recommended_bet_unit": bumped.recommended_bet_unit + _BET_UNIT_JPY}
+        )
+    return working
+
+
 def apply_tactic_stake_policy(
     *,
     tickets: list[PredictionTicket],
@@ -200,6 +282,48 @@ def apply_tactic_stake_policy(
         after_moderate = sum(ticket.recommended_bet_unit for ticket in moderate_result)
         stake_scaling_applied = after_moderate > before_moderate
         final = moderate_result
+    elif profile is not None and profile.tactic == "diversify":
+        before_scale = sum(ticket.recommended_bet_unit for ticket in scaled_down)
+        spend_target = max(_BET_UNIT_JPY, int(b_disp * _DIVERSIFY_STAKE_UTIL_TARGET))
+        spend_target = min(spend_target, b_disp)
+        if before_scale < spend_target:
+            scaled_up = scale_single_race_selected_stakes(
+                scaled_down,
+                params=params,
+                budget_cap=b_disp,
+            )
+            after_proportional = sum(ticket.recommended_bet_unit for ticket in scaled_up)
+            if after_proportional > before_scale:
+                scaled_up = _incremental_stake_scale_up(
+                    scaled_up,
+                    params=params,
+                    b_disp=b_disp,
+                    per_ticket_cap=per_ticket_cap,
+                    kelly_max=kelly_max,
+                    spend_target=spend_target,
+                )
+            elif after_proportional == before_scale:
+                scaled_up = _incremental_stake_scale_up(
+                    scaled_down,
+                    params=params,
+                    b_disp=b_disp,
+                    per_ticket_cap=per_ticket_cap,
+                    kelly_max=kelly_max,
+                    spend_target=spend_target,
+                )
+            else:
+                scaled_up = _incremental_stake_scale_up(
+                    scaled_up,
+                    params=params,
+                    b_disp=b_disp,
+                    per_ticket_cap=per_ticket_cap,
+                    kelly_max=kelly_max,
+                    spend_target=spend_target,
+                )
+            after_scale = sum(ticket.recommended_bet_unit for ticket in scaled_up)
+            if after_scale > before_scale:
+                stake_scaling_applied = True
+                final = scaled_up
 
     return TacticStakePolicyResult(
         tickets=final,

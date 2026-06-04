@@ -45,6 +45,20 @@ def test_none_mode_caps_per_ticket_without_expansion() -> None:
     assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= b_disp
 
 
+def test_diversify_stake_scales_up_when_underutilized() -> None:
+    """分散: 採用点数が少なく合計が低い場合、cap 内で賭け金を引き上げる."""
+    base = PortfolioParams(max_bet_per_race=1500, kelly_max_bet_per_ticket=500)
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="diversify")
+    profile = get_tactic_profile("diversify")
+    assert profile is not None
+    tickets = [_ticket(horse_number=1, bet=200), _ticket(horse_number=3, bet=200)]
+    result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
+    total = sum(ticket.recommended_bet_unit for ticket in result.tickets)
+    assert result.stake_scaling_applied is True
+    assert total > 400
+    assert total <= params.single_race_max_bet_per_race
+
+
 def test_none_mode_scales_down_when_over_budget() -> None:
     params = PortfolioParams(
         single_race_max_bet_per_race=1000,

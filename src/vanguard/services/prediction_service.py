@@ -3577,11 +3577,17 @@ def _build_prediction_payload_from_resolved_candidates(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        reference_tickets = _build_reference_tickets(
-            candidates=reference_candidates,
+        no_bet_analysis = _build_no_bet_analysis_from_candidates(
+            candidate_tickets=candidate_tickets,
+            show_wide_enabled=show_wide_enabled,
+            ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             race_id=detail.race_id,
+            include_executable_in_reference=True,
         )
+        reference_tickets = no_bet_analysis.reference_tickets
+        entry_marks = no_bet_analysis.entry_marks
+        mark_basis = no_bet_analysis.mark_basis
 
     strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
     summary = PredictionStrategySummary(
@@ -3901,11 +3907,17 @@ def _build_prediction_payload_odds_approximation_fallback(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        reference_tickets = _build_reference_tickets(
-            candidates=reference_candidates,
+        no_bet_analysis = _build_no_bet_analysis_from_candidates(
+            candidate_tickets=all_candidates,
+            show_wide_enabled=show_wide_enabled,
+            ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             race_id=detail.race_id,
+            include_executable_in_reference=True,
         )
+        reference_tickets = no_bet_analysis.reference_tickets
+        entry_marks = no_bet_analysis.entry_marks
+        mark_basis = no_bet_analysis.mark_basis
     strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
     summary = PredictionStrategySummary(
         strategy_name=strategy_name,

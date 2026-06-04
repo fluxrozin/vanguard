@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import structlog
 
 from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps_from_params
@@ -45,18 +47,29 @@ def _clamp_candidates_for_tactic_selection(
         per_ticket_cap = int(b_disp * 0.25) if b_disp > 0 else 0
 
     kelly_max = max(int(params.kelly_max_bet_per_ticket), _BET_UNIT_JPY)
-    min_tickets = max(1, int(params.single_race_gate_min_ticket_count))
     type_caps = compute_effective_bet_type_caps_from_params(params=params, budget_exec=b_disp)
     effective_per_ticket_cap = max(per_ticket_cap, _BET_UNIT_JPY) if per_ticket_cap > 0 else kelly_max
+    type_counts = Counter(ticket.bet_type for ticket in candidates if type_caps.get(ticket.bet_type, 0) > 0)
+    spread_caps_by_type: dict[BetType, int] = {}
+    for bet_type, count in type_counts.items():
+        type_cap = type_caps.get(bet_type, 0)
+        if type_cap <= 0:
+            continue
+        spread_cap = max(_BET_UNIT_JPY, int(type_cap // count))
+        spread_caps_by_type[bet_type] = int(spread_cap // _BET_UNIT_JPY) * _BET_UNIT_JPY
+    global_spread_cap = min(spread_caps_by_type.values()) if spread_caps_by_type else effective_per_ticket_cap
 
     clamped: list[PredictionTicket] = []
     for ticket in candidates:
         type_cap = type_caps.get(ticket.bet_type, b_disp)
         if type_cap <= 0:
             continue
-        per_type_unit_cap = type_cap
-        if min_tickets >= 2:
-            per_type_unit_cap = min(per_type_unit_cap, max(type_cap // min_tickets, _BET_UNIT_JPY))
+        per_type_unit_cap = min(
+            type_cap,
+            spread_caps_by_type.get(ticket.bet_type, type_cap),
+            global_spread_cap,
+            effective_per_ticket_cap,
+        )
         unit = min(
             ticket.recommended_bet_unit,
             effective_per_ticket_cap,

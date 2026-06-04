@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.single_race_optimizer import distinct_horse_numbers
 from vanguard.analysis.tactic_race_selector import select_tactic_race_tickets
 from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.services.tactic_profile import apply_tactic_profile_to_portfolio_params
@@ -222,3 +223,118 @@ def test_excluded_bet_type_win_not_selected_for_diversify() -> None:
     )
     assert result.gate_passed is True
     assert all(t.bet_type != "win" for t in result.tickets)
+
+
+def test_diversify_repairs_concentration_gate_instead_of_no_bet() -> None:
+    """同一軸に EV 候補が集中しても券種組み替え再最適化で BET できること."""
+    params = _diversify_params()
+    candidates = [
+        _ticket(
+            horse_number=11,
+            horse_number_2=5,
+            eri=1.956,
+            bet=300,
+            bet_type="wide",
+            confidence=0.99,
+        ),
+        PredictionTicket(
+            race_id="202601010101",
+            horse_number=11,
+            horse_name="H11",
+            bet_type="quinella",
+            horse_number_2=5,
+            confidence=0.75,
+            expected_return_index=2.051,
+            recommended_bet_unit=300,
+        ),
+        _ticket(
+            horse_number=5,
+            horse_number_2=13,
+            eri=1.313,
+            bet=300,
+            bet_type="wide",
+            confidence=0.67,
+        ),
+        _ticket(horse_number=13, eri=1.12, bet=300, bet_type="show", confidence=0.5),
+        _ticket(horse_number=3, horse_number_2=4, eri=1.08, bet=300, bet_type="wide", confidence=0.4),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="diversify",
+    )
+    assert result.gate_passed is True
+    assert len(result.tickets) >= 2
+    assert result.concentration_share <= 0.50 + 1e-9
+    bet_types = {ticket.bet_type for ticket in result.tickets}
+    assert len(bet_types) >= 2
+
+
+def test_diversify_budget_1500_three_candidates_passes_gates_instead_of_no_bet() -> None:
+    """予算 1,500・実質 3 候補 (馬連/ワイド2点) でも NO_BET にならないこと."""
+    base = PortfolioParams(
+        max_bet_per_race=1500,
+        single_race_min_expected_return_index=1.03,
+        kelly_max_bet_per_ticket=500,
+    )
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="diversify")
+    candidates = [
+        PredictionTicket(
+            race_id="202605310507",
+            horse_number=11,
+            horse_name="H11",
+            bet_type="quinella",
+            horse_number_2=5,
+            confidence=0.75,
+            expected_return_index=2.051,
+            recommended_bet_unit=300,
+        ),
+        _ticket(
+            horse_number=11,
+            horse_number_2=5,
+            eri=1.956,
+            bet=300,
+            bet_type="wide",
+            confidence=0.99,
+        ),
+        _ticket(
+            horse_number=5,
+            horse_number_2=13,
+            eri=1.313,
+            bet=300,
+            bet_type="wide",
+            confidence=0.67,
+        ),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="diversify",
+    )
+    assert result.gate_passed is True
+    assert result.ticket_count >= 2
+    assert len(distinct_horse_numbers(result.tickets)) >= 3
+    assert sum(t.recommended_bet_unit for t in result.tickets) >= 400
+
+
+def test_diversify_fills_three_wide_tickets_within_budget() -> None:
+    """ワイドのみ 3 候補でも min 枚数・異馬数を満たし複数点 BET できること."""
+    base = PortfolioParams(
+        max_bet_per_race=1500,
+        single_race_min_expected_return_index=1.03,
+        kelly_max_bet_per_ticket=500,
+    )
+    params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="diversify")
+    candidates = [
+        _ticket(horse_number=11, horse_number_2=5, eri=1.956, bet=300, bet_type="wide", confidence=0.99),
+        _ticket(horse_number=11, horse_number_2=13, eri=1.418, bet=300, bet_type="wide", confidence=0.67),
+        _ticket(horse_number=5, horse_number_2=13, eri=1.313, bet=300, bet_type="wide", confidence=0.67),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="diversify",
+    )
+    assert result.gate_passed is True
+    assert result.ticket_count == 3
+    assert sum(t.recommended_bet_unit for t in result.tickets) == 300
