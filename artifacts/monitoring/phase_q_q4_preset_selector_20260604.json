@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-06-04T16:25:59.934944+00:00",
+  "approach": "phase_q4_preset_selector",
+  "q3_baseline_bt_path": "artifacts/monitoring/phase_q_q3_pro_quint_bt_c8_race_wise_popularity_band_20260604.json",
+  "q4_bt": {
+    "output_path": "artifacts/monitoring/phase_q_q4_pro_quint_bt_c8_race_wise_popularity_band_20260604.json",
+    "standard_combined_roi": 1.0099208150501842,
+    "standard_eri_125_recovery_pct": 97.07625012426682,
+    "model_ece": null
+  },
+  "g_q4": {
+    "verdict": "PASS",
+    "checks": {
+      "conservative_max_dd_lte_standard": true,
+      "diversify_skip_recovery_lt_purchase": true,
+      "aggressive_vs_conservative_overlap_lt_50pct": true
+    },
+    "metrics": {
+      "standard_max_drawdown": -1.236959158916296,
+      "conservative_max_drawdown": -1.0588293162813576,
+      "conservative_purchase_rate": 0.9028108623153883,
+      "diversified_purchase_roi_pct": 80.72252832934817,
+      "diversified_skip_executable_recovery_pct": 84.28925246316551,
+      "aggressive_vs_conservative_overlap_pct_of_a": 0.0,
+      "overlap_target_pct": 50.0
+    },
+    "sub_verdicts": {
+      "conservative_dd": "PASS",
+      "diversify": "SEALED_WAIVER",
+      "aggressive_conservative_overlap": "PASS"
+    },
+    "sealed_tactics": [
+      "diversify"
+    ]
+  },
+  "profile_changes": {
+    "conservative": {
+      "budget_ratio": 0.5,
+      "min_eri_add": 0.1,
+      "min_tickets_gate": 1,
+      "focus": "show 中心 · 購入率削減 · DD ≤ 標準"
+    },
+    "aggressive": {
+      "min_eri_add": -0.02,
+      "min_tickets_gate": 2,
+      "focus": "win/quinella/exacta · 保守との券種差別化"
+    },
+    "diversify": {
+      "status": "sealed",
+      "sealed_tactics": [
+        "diversify"
+      ],
+      "reason": "見送り逆転 (S04) · Q6 まで再設計待ち"
+    },
+    "gamble": {
+      "status": "unchanged",
+      "note": "単勝 sensitivity のみ · Q6 まで採用判断禁止"
+    },
+    "normalize_budget": "budget_ratio 維持 (single_race_max_bet_per_race = min(cap, b_disp))"
+  },
+  "notes": [
+    "L1=c8 固定 · L3=Q3 済 · L4=プリセット/selector 再設計",
+    "eval 窓 ROI は採用根拠にしない (Q6 holdout 待ち)",
+    "分散は BT 参照用にプロファイル維持 · 本番参戦は封印"
+  ]
+}

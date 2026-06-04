@@ -67,7 +67,12 @@ def test_none_mode_scales_down_when_over_budget() -> None:
     params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
     profile = get_tactic_profile("conservative")
     assert profile is not None
-    tickets = [_ticket(horse_number=1, bet=2000), _ticket(horse_number=3, bet=2000), _ticket(horse_number=5, bet=2000)]
+    tickets = [
+        _ticket(horse_number=1, bet=2000),
+        _ticket(horse_number=3, bet=2000),
+        _ticket(horse_number=5, bet=2000),
+        _ticket(horse_number=7, bet=2000),
+    ]
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
     assert result.stake_scaling_applied is True
     assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= params.single_race_max_bet_per_race

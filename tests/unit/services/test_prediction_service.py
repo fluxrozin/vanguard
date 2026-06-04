@@ -34,7 +34,7 @@ def test_apply_pro_race_tactic_preset_v2_conservative_budget(monkeypatch: pytest
     monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
     base = PortfolioParams(max_bet_per_race=1000, single_race_max_bet_per_race=3000)
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="conservative")
-    assert merged.single_race_max_bet_per_race == 600
+    assert merged.single_race_max_bet_per_race == 380
     assert merged.single_race_max_tickets_total == 1
 
 
@@ -44,8 +44,8 @@ def test_apply_pro_race_tactic_preset_v2_conservative_max_tickets_at_5000(
     monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
     base = PortfolioParams(max_bet_per_race=5000)
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="conservative")
-    assert merged.single_race_max_bet_per_race == 3000
-    assert merged.single_race_max_tickets_total == 6
+    assert merged.single_race_max_bet_per_race == 1900
+    assert merged.single_race_max_tickets_total == 3
 
 
 def test_get_pro_race_tactic_budget_caps_v2(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -55,7 +55,7 @@ def test_get_pro_race_tactic_budget_caps_v2(monkeypatch: pytest.MonkeyPatch) -> 
     )
     assert caps == {
         "standard": 5000,
-        "conservative": 3000,
+        "conservative": 1900,
         "diversify": 5000,
         "aggressive": 5000,
         "gamble": 5000,

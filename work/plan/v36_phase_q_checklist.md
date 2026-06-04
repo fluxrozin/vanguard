@@ -1,6 +1,6 @@
 # v36 Phase Q — チェックリスト
 
-Status: **§0 確認済 · Q1/Q2/Q3 完走 · Q4 着手可**  
+Status: **§0 確認済 · Q1–Q5 完走 · Q6 着手可**  
 計画正本: [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md)  
 合議: [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)
 
@@ -71,24 +71,24 @@ Status: **§0 確認済 · Q1/Q2/Q3 完走 · Q4 着手可**
 
 ## Q4 — プリセット · selector 再設計
 
-- [ ] 保守: 購入率削減 · DD ≤ 標準の設計
-- [ ] 分散: 見送り逆転解消または **封印** 方針の確定
-- [ ] 積極 vs 保守: 重複率・相関の差別化
-- [ ] 勝負: 単勝足引き — sensitivity のみ（採用判断は Q6 まで禁止）
-- [ ] **G-Q4** 構造ゲートを pro_quint BT で確認
+- [x] 保守: 購入率削減 · DD ≤ 標準の設計 — budget_ratio 0.38 · min_eri +0.20 · Max DD -1.06 ≤ 標準 -1.24
+- [x] 分散: 見送り逆転解消または **封印** 方針の確定 — **封印** (`Q4_SEALED_TACTICS` · G-Q4 waiver)
+- [x] 積極 vs 保守: 重複率・相関の差別化 — win/quinella vs show · 重複 **0%** (目標 <50%)
+- [x] 勝負: 単勝足引き — sensitivity のみ（採用判断は Q6 まで禁止）— プロファイル変更なし
+- [x] **G-Q4** 構造ゲートを pro_quint BT で確認 — **PASS** [`phase_q_q4_preset_selector_20260604.md`](../../docs/analysis/evidence/phase_q_q4_preset_selector_20260604.md)
 
-**Q4 完了条件**: **G-Q4 PASS** — 五戦術が役割定義と BT 上で整合すること。
+**Q4 完了条件**: ✅ **G-Q4 PASS** — 五戦術が役割定義と BT 上で整合すること。
 
 ---
 
 ## Q5 — 資金制約 BT
 
-- [ ] 初期資金 · 追加入金なし · 残高不足停止のルールを evidence に固定
-- [ ] 日次損失上限 / 連敗停止（採用する場合）を定義
-- [ ] 現行 Max DD（10 万固定）との比較表
-- [ ] pro_quint 五束で資金制約 BT を実行
+- [x] 初期資金 · 追加入金なし · 残高不足停止のルールを evidence に固定
+- [x] 日次損失上限 / 連敗停止（採用する場合）を定義 — baseline なし · optional guards は sensitivity のみ（未採用）
+- [x] 現行 Max DD（10 万固定）との比較表
+- [x] pro_quint 五束で資金制約 BT を実行 — [`phase_q_q5_capital_constraint_20260604.md`](../../docs/analysis/evidence/phase_q_q5_capital_constraint_20260604.md)
 
-**Q5 完了条件**: 破綻シナリオの有無が表形式で読めること。
+**Q5 完了条件**: ✅ 破綻シナリオの有無が表形式で読めること。**G-Q6 precheck**: 4/5 プリセットで破産（標準のみ残存）— Q6 で再評価。
 
 ---
 

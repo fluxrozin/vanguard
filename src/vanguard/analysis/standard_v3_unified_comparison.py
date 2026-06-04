@@ -248,6 +248,7 @@ class UnifiedQuadCollection:
     preset_guide_analysis: dict[str, dict[str, object]]
     preset_extended: dict[str, dict[str, object]]
     guide_comparison_stats: dict[str, object]
+    purchased_frames: dict[str, pd.DataFrame]
 
 
 def collect_unified_quad_run(
@@ -386,6 +387,7 @@ def collect_unified_quad_run(
         preset_guide_analysis=preset_guide_analysis,
         preset_extended=preset_extended,
         guide_comparison_stats=guide_comparison_stats,
+        purchased_frames=purchased_frames,
     )
 
 

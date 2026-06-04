@@ -26,6 +26,15 @@ ProTacticKey = Literal["conservative", "diversify", "aggressive", "gamble"]
 
 PRO_TACTIC_KEYS: tuple[ProTacticKey, ...] = ("conservative", "diversify", "aggressive", "gamble")
 
+# Phase Q4: 見送り逆転等の理由で本番参戦を停止する戦術 (BT 参照用プロファイルは維持)
+Q4_SEALED_TACTICS: frozenset[ProTacticKey] = frozenset({"diversify"})
+
+
+def is_tactic_sealed_for_q4(tactic: ProTacticKey) -> bool:
+    """Phase Q4 で封印・再設計待ちと判定した戦術か."""
+    return tactic in Q4_SEALED_TACTICS
+
+
 # Delta が触ってはならない PortfolioParams フィールド (design §5.2 · 不変 4 要素根幹)
 _FORBIDDEN_DELTA_PORTFOLIO_FIELDS: frozenset[str] = frozenset(
     {
@@ -233,27 +242,27 @@ def _tactic_delta_from_profile(profile: TacticProfile) -> TacticDelta:
 _CONSERVATIVE = TacticProfile(
     tactic="conservative",
     objective_mode="min_drawdown",
-    budget_ratio=0.60,
+    budget_ratio=0.38,
     ticket_slot_jpy=500,
-    max_tickets_ceiling=10,
-    max_tickets_per_bet_type_ceiling=5,
+    max_tickets_ceiling=4,
+    max_tickets_per_bet_type_ceiling=2,
     min_tickets_gate=1,
     min_distinct_horses=1,
-    max_distinct_horses=3,
-    max_share_per_bet_type=0.45,
-    max_share_per_horse=0.55,
-    max_single_ticket_ratio=0.42,
-    min_eri_add=0.05,
-    gate_max_concentration=0.70,
+    max_distinct_horses=2,
+    max_share_per_bet_type=0.35,
+    max_share_per_horse=0.42,
+    max_single_ticket_ratio=0.32,
+    min_eri_add=0.20,
+    gate_max_concentration=0.62,
     stake_scaling_mode="moderate",
     cover_pass_enabled=False,
     selector_mode="greedy_marginal",
     bet_type_weights={
         "win": 0.00,
-        "show": 0.48,
-        "wide": 0.26,
-        "frame_quinella": 0.09,
-        "quinella": 0.09,
+        "show": 0.72,
+        "wide": 0.18,
+        "frame_quinella": 0.05,
+        "quinella": 0.05,
         "exacta": 0.00,
         "trio": 0.00,
         "trifecta": 0.00,
@@ -261,14 +270,14 @@ _CONSERVATIVE = TacticProfile(
     ev_threshold_add=_ev_add_from_levels(
         primary=frozenset({"show"}),
         adopt=frozenset({"wide"}),
-        auxiliary=frozenset({"frame_quinella", "quinella"}),
+        auxiliary=frozenset({"frame_quinella"}),
     ),
     objective_weights=ObjectiveWeights(
-        profit_sum_weight=0.85,
-        or_hit_weight=0.25,
+        profit_sum_weight=0.95,
+        or_hit_weight=0.15,
         ticket_count_weight=0.00,
-        concentration_penalty_weight=0.50,
-        profit_p10_weight=0.20,
+        concentration_penalty_weight=0.70,
+        profit_p10_weight=0.35,
     ),
     min_total_expected_profit_jpy=0,
 )
@@ -363,41 +372,41 @@ _AGGRESSIVE = TacticProfile(
     tactic="aggressive",
     objective_mode="max_participation",
     budget_ratio=1.00,
-    ticket_slot_jpy=250,
-    max_tickets_ceiling=20,
-    max_tickets_per_bet_type_ceiling=8,
-    min_tickets_gate=1,
+    ticket_slot_jpy=300,
+    max_tickets_ceiling=14,
+    max_tickets_per_bet_type_ceiling=5,
+    min_tickets_gate=2,
     min_distinct_horses=2,
-    max_distinct_horses=3,
-    max_share_per_bet_type=0.50,
-    max_share_per_horse=0.55,
-    max_single_ticket_ratio=0.30,
-    min_eri_add=0.05,
-    gate_max_concentration=0.60,
+    max_distinct_horses=5,
+    max_share_per_bet_type=0.45,
+    max_share_per_horse=0.50,
+    max_single_ticket_ratio=0.32,
+    min_eri_add=-0.02,
+    gate_max_concentration=0.50,
     stake_scaling_mode="none",
     cover_pass_enabled=False,
     selector_mode="greedy_marginal",
     bet_type_weights={
-        "win": 0.22,
-        "show": 0.05,
-        "wide": 0.30,
+        "win": 0.42,
+        "show": 0.00,
+        "wide": 0.00,
         "frame_quinella": 0.00,
-        "quinella": 0.28,
-        "exacta": 0.00,
-        "trio": 0.00,
+        "quinella": 0.38,
+        "exacta": 0.12,
+        "trio": 0.08,
         "trifecta": 0.00,
     },
     ev_threshold_add=_ev_add_from_levels(
-        primary=frozenset({"win", "wide"}),
-        adopt=frozenset({"quinella"}),
-        auxiliary=frozenset({"show"}),
+        primary=frozenset({"win", "quinella"}),
+        adopt=frozenset({"exacta"}),
+        auxiliary=frozenset({"trio"}),
     ),
     objective_weights=ObjectiveWeights(
-        profit_sum_weight=0.40,
-        or_hit_weight=0.25,
-        ticket_count_weight=0.45,
-        concentration_penalty_weight=0.18,
-        profit_p10_weight=0.00,
+        profit_sum_weight=0.55,
+        or_hit_weight=0.10,
+        ticket_count_weight=0.30,
+        concentration_penalty_weight=0.25,
+        profit_p10_weight=0.08,
     ),
     min_total_expected_profit_jpy=0,
 )

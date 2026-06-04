@@ -113,10 +113,12 @@ class ExperimentPresetRunSpec:
 
 def _apply_normalize_budget(params: PortfolioParams, budget_jpy: int) -> PortfolioParams:
     cap = max(100, int(budget_jpy))
+    race_cap = params.single_race_max_bet_per_race
+    race_cap = cap if race_cap <= 0 else min(cap, race_cap)
     return params.model_copy(
         update={
             "max_bet_per_race": cap,
-            "single_race_max_bet_per_race": cap,
+            "single_race_max_bet_per_race": race_cap,
         }
     )
 

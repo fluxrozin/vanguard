@@ -165,7 +165,12 @@ def test_ac08_conservative_profit_gate_no_bet() -> None:
         single_race_min_expected_return_index=1.03,
     )
     params = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
-    params = params.model_copy(update={"single_race_min_total_expected_profit_jpy": 500})
+    params = params.model_copy(
+        update={
+            "single_race_min_total_expected_profit_jpy": 500,
+            "single_race_min_expected_return_index": 1.03,
+        }
+    )
     candidates = [
         _ticket(horse_number=1, eri=1.12, bet=400, bet_type="show", confidence=0.15),
         _ticket(horse_number=2, eri=1.11, bet=400, bet_type="show", confidence=0.14),

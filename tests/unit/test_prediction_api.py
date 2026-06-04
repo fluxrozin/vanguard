@@ -1653,9 +1653,9 @@ def test_v2_pro_race_tactic_conservative_scales_pro_budget(monkeypatch) -> None:
         strategy_mode="single_race_opt",
         pro_race_tactic="conservative",
     )
-    assert payload.strategy_summary.budget_per_race == 600
+    assert payload.strategy_summary.budget_per_race == 380
     assert payload.single_race_applied_options is not None
-    assert payload.single_race_applied_options.max_bet_per_race == 600
+    assert payload.single_race_applied_options.max_bet_per_race == 380
 
 
 def test_v2_pro_race_tactic_diversify_respects_pro_ceiling(monkeypatch) -> None:
@@ -1766,7 +1766,7 @@ def test_get_pro_race_tactic_budget_caps_respects_pro_ceiling(monkeypatch) -> No
     caps = prediction_service.get_pro_race_tactic_budget_caps()
     assert caps == {
         "standard": 5000,
-        "conservative": 3000,
+        "conservative": 1900,
         "diversify": 5000,
         "aggressive": 5000,
         "gamble": 5000,

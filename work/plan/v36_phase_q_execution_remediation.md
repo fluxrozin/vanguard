@@ -1,6 +1,6 @@
 # v36 Phase Q: 執行スタック再校正（Execution Stack Remediation）
 
-Status: **Q1/Q2/Q3 完走 · Q4 着手可 · Q5–Q7 未着手**  
+Status: **Q1–Q5 完走 · Q6 着手可 · Q7 未着手**  
 Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) · [`pro_preset_quint_backtest_review_20260604.md`](../review/pro_preset_quint_backtest_review_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)
 
 **2026-06-04**: Phase I（I3 キャリブ完走）· Phase N（NG クローズ）· 戦術 v3 O3（条件付き staging GO）· **pro_preset_quint 長期 BT（4198 レース）** の結果、全系 ROI 100% 未満を確定。**Phase N 次レーン**（selector / preset 再設計）を本 Phase に統合起票する。
@@ -91,8 +91,8 @@ JSON: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
 | **Q1** | 計測基盤修正（見送り指標 · audit 分離） | ✅ **2026-06-04** | [`phase_q_q1_skip_metrics_20260604.md`](../../docs/analysis/evidence/phase_q_q1_skip_metrics_20260604.md) · S04/S08 分離 · `quality:backend` PASS |
 | **Q2** | L1 校正第2ラウンド | ✅ **2026-06-04** | [`phase_q_q2_calibration_20260604.md`](../../docs/analysis/evidence/phase_q_q2_calibration_20260604.md) · 採用 `c8` · G-Q2 **PASS** |
 | **Q3** | L3–L4 執行層（EV/ERI · オッズ帯 · 候補生成） | ✅ **2026-06-04** | [`phase_q_q3_execution_layer_20260604.md`](../../docs/analysis/evidence/phase_q_q3_execution_layer_20260604.md) · 8 券種候補 · c8 OOF 中間 BT |
-| **Q4** | プリセット · selector 再設計 | ⏳ **着手可** | `tactic_profile.py` · 購入率上限 · 五戦術差別化 |
-| **Q5** | 資金制約 BT | ⏳ 未着手 | 残高不足停止 · 連敗停止 · 日次/月次停止モデル |
+| **Q4** | プリセット · selector 再設計 | ✅ **2026-06-05** | [`phase_q_q4_preset_selector_20260604.md`](../../docs/analysis/evidence/phase_q_q4_preset_selector_20260604.md) · G-Q4 **PASS** |
+| **Q5** | 資金制約 BT | ✅ **2026-06-05** | [`phase_q_q5_capital_constraint_20260604.md`](../../docs/analysis/evidence/phase_q_q5_capital_constraint_20260604.md) · G-Q6 precheck **要再評価**（4/5 破産） |
 | **Q6** | 封印窓 · DSR / PBSR · 採用 GO/NO-GO | ⏳ 母数確認済 · BT 未着手 | [`phase_q_q6_holdout_race_count_20260604.md`](../../docs/analysis/evidence/phase_q_q6_holdout_race_count_20260604.md) · 指南書 §7 |
 | **Q7** | 本番反映判断 · AUD-26 再開可否 | ⏳ 未着手 | staging / prod flag · 層 C `T_preset` 解凍判断 |
 
@@ -155,6 +155,23 @@ Q0 ──┬──→ Q1 ──→ Q3 ──→ Q4 ──→ Q5 ──→ Q6 ─
 
 現行 Max DD は初期資金 10 万円固定 · 残高不足停止なしのため 100% 超 DD になりうる。  
 Q5 では **追加入金なし · 残高不足時購入停止 · 日次/連敗停止** を入れた BT を追加する。
+
+**成果** ([`phase_q_q5_capital_constraint_20260604.md`](../../docs/analysis/evidence/phase_q_q5_capital_constraint_20260604.md)):
+
+| ルール | 内容 |
+| --- | --- |
+| baseline | 初期 10 万 · 追加入金禁止 · 購入額 > 残高 → レース見送り · 残高 < 100 円 → 破産 |
+| optional guards | 日次 -30% / 連敗 5 — **sensitivity のみ · G-Q6 未採用** |
+
+| プリセット | fixed Max DD | constrained Max DD | 破産 |
+| --- | ---: | ---: | --- |
+| 標準 | -123.70% | -99.91% | No |
+| 保守 | -105.88% | -99.93% | **Yes** |
+| 分散 | -583.01% | -99.98% | **Yes** |
+| 積極 | -174.98% | -99.94% | **Yes** |
+| 勝負 | -198.04% | -100.00% | **Yes** |
+
+再現: `uv run task analysis:run-phase-q5-capital-batch`
 
 ### Q6 — 封印 · 統計
 

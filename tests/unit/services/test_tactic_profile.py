@@ -6,6 +6,7 @@ import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.services.tactic_profile import (
+    Q4_SEALED_TACTICS,
     TACTIC_DELTAS,
     TACTIC_PROFILES,
     ProTacticKey,
@@ -15,6 +16,7 @@ from vanguard.services.tactic_profile import (
     extract_standard_surface,
     get_tactic_delta,
     get_tactic_profile,
+    is_tactic_sealed_for_q4,
     resolve_budget,
     resolve_max_tickets,
     resolve_max_tickets_from_delta,
@@ -42,10 +44,10 @@ def test_resolve_budget(b_0: int, ratio: float, expected: int) -> None:
 @pytest.mark.parametrize(
     ("tactic", "b_disp", "expected_tickets"),
     [
-        ("conservative", 3000, 6),
+        ("conservative", 1900, 3),
         ("diversify", 5000, 25),
         ("diversify", 2400, 12),
-        ("aggressive", 5000, 20),
+        ("aggressive", 5000, 14),
         ("gamble", 5000, 15),
     ],
 )
@@ -94,11 +96,11 @@ def test_apply_diversify_writes_v2_objective_weights() -> None:
 def test_apply_conservative_scales_budget_and_tickets() -> None:
     base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
-    assert merged.single_race_max_bet_per_race == 3000
-    assert merged.single_race_max_tickets_total == 6
+    assert merged.single_race_max_bet_per_race == 1900
+    assert merged.single_race_max_tickets_total == 3
     assert merged.w_win == 0.0
-    assert merged.w_show == pytest.approx(0.48)
-    assert merged.single_race_min_expected_return_index == pytest.approx(1.08)
+    assert merged.w_show == pytest.approx(0.72)
+    assert merged.single_race_min_expected_return_index == pytest.approx(1.23)
     assert merged.single_race_stake_scaling_mode == "moderate"
 
 
@@ -116,14 +118,14 @@ def test_apply_aggressive_uses_greedy_max_participation() -> None:
     """v3 積極は greedy + max_participation 重み."""
     base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="aggressive")
-    assert merged.single_race_max_tickets_total == 20
+    assert merged.single_race_max_tickets_total == 14
     assert merged.single_race_selector_mode == "greedy"
-    assert merged.w_win == pytest.approx(0.22)
-    assert merged.w_wide == pytest.approx(0.30)
-    assert merged.w_quinella == pytest.approx(0.28)
+    assert merged.w_win == pytest.approx(0.42)
+    assert merged.w_quinella == pytest.approx(0.38)
+    assert merged.w_wide == 0.0
     assert merged.single_race_min_distinct_horses == 2
-    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.45)
-    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.25)
+    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.30)
+    assert merged.single_race_min_expected_return_index == pytest.approx(1.01)
 
 
 def test_gamble_differs_from_new_aggressive() -> None:
@@ -134,7 +136,8 @@ def test_gamble_differs_from_new_aggressive() -> None:
     assert gamble.objective_mode == "max_expected_profit"
     assert aggressive.objective_mode == "max_participation"
     assert gamble.bet_type_weights["exacta"] > aggressive.bet_type_weights["exacta"]
-    assert aggressive.bet_type_weights["wide"] > gamble.bet_type_weights["wide"]
+    assert gamble.bet_type_weights["win"] > aggressive.bet_type_weights["win"]
+    assert aggressive.bet_type_weights["quinella"] > gamble.bet_type_weights["quinella"]
 
 
 def test_resolve_pro_race_tactic_for_execution_v2_snapshot_maps_aggressive_to_gamble() -> None:
@@ -161,8 +164,14 @@ def test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gambl
 def test_apply_conservative_b0_100_ac10() -> None:
     base = PortfolioParams(max_bet_per_race=100, single_race_min_expected_return_index=1.03)
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
-    assert merged.single_race_max_bet_per_race == 60
+    assert merged.single_race_max_bet_per_race == 38
     assert merged.single_race_max_tickets_total >= 1
+
+
+def test_q4_diversify_sealed() -> None:
+    assert is_tactic_sealed_for_q4("diversify") is True
+    assert is_tactic_sealed_for_q4("conservative") is False
+    assert "diversify" in Q4_SEALED_TACTICS
 
 
 def test_build_tactic_profile_snapshot() -> None:
