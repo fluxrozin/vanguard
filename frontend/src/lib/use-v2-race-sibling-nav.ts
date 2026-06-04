@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { fetchRacesByDate } from "@/lib/api-client";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/lib/race-schedule-utils";
 import type { RaceSummary } from "@/lib/types";
 import { buildV2RaceListHref } from "@/lib/v2-race-list-href";
+import { syncRaceListUrl } from "@/lib/sync-race-list-url";
 
 interface UseV2RaceSiblingNavOptions {
   raceId: string;
@@ -33,6 +34,7 @@ export function useV2RaceSiblingNav({
   raceDate,
 }: UseV2RaceSiblingNavOptions) {
   const pathname = usePathname();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [sameDayRaces, setSameDayRaces] = useState<RaceSummary[]>([]);
 
@@ -129,26 +131,23 @@ export function useV2RaceSiblingNav({
 
   // 一覧から遷移時に付与された date/course を維持。欠けていれば race 情報から補完する。
   useEffect(() => {
-    if (!effectiveDate && !resolvedCourse) return;
-
-    const p = new URLSearchParams(searchParams.toString());
-    let changed = false;
-
-    if (effectiveDate && searchParams.get("date") !== effectiveDate) {
-      p.set("date", effectiveDate);
-      changed = true;
-    }
-    if (resolvedCourse && searchParams.get("course") !== resolvedCourse) {
-      p.set("course", resolvedCourse);
-      changed = true;
+    if (!effectiveDate && !resolvedCourse) {
+      return;
     }
 
-    if (!changed) return;
+    const needsDate =
+      effectiveDate && searchParams.get("date") !== effectiveDate;
+    const needsCourse =
+      resolvedCourse && searchParams.get("course") !== resolvedCourse;
+    if (!needsDate && !needsCourse) {
+      return;
+    }
 
-    const query = p.toString();
-    const nextUrl = query ? `${pathname}?${query}` : pathname;
-    window.history.replaceState(null, "", nextUrl);
-  }, [effectiveDate, pathname, resolvedCourse, searchParams]);
+    syncRaceListUrl(router, pathname, searchParams, {
+      date: effectiveDate || undefined,
+      course: resolvedCourse || undefined,
+    });
+  }, [effectiveDate, pathname, resolvedCourse, router, searchParams]);
 
   return {
     prevRace,

@@ -27,8 +27,8 @@ export function DateSelector({
   className,
 }: DateSelectorProps) {
   const [open, setOpen] = useState(false);
-  const isHydrated = typeof window !== "undefined";
   const availableDateObjects = availableDates.map((v) => parseISO(v));
+  const formattedDate = format(date, "yyyy年M月d日 (EEE)", { locale: ja });
 
   const isDateDisabled = (day: Date): boolean => {
     if (availableDateObjects.length === 0) {
@@ -49,11 +49,7 @@ export function DateSelector({
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          <span suppressHydrationWarning>
-            {isHydrated
-              ? format(date, "yyyy年M月d日 (EEE)", { locale: ja })
-              : "日付を選択"}
-          </span>
+          <span suppressHydrationWarning>{formattedDate}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

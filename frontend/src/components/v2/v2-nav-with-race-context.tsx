@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { V2Nav } from "@/components/v2/v2-nav";
+import { readRaceListContext } from "@/lib/race-list-context";
 import {
   buildV2RaceListHref,
   getV2RaceListPath,
@@ -11,6 +12,7 @@ import {
 
 /**
  * 出馬表（レース詳細）表示中は、ナビの「レース一覧」リンクに date/course を引き継ぐ。
+ * 他画面から戻る場合は sessionStorage に保持した直近の一覧コンテキストを使う。
  */
 export function V2NavWithRaceContext() {
   const pathname = usePathname();
@@ -18,13 +20,25 @@ export function V2NavWithRaceContext() {
 
   const racesHref = useMemo(() => {
     const listPath = getV2RaceListPath();
-    if (!isV2RaceDetailPath(pathname)) {
-      return listPath;
+    const date = searchParams.get("date")?.trim();
+    const course = searchParams.get("course")?.trim();
+
+    if (date) {
+      return buildV2RaceListHref({ date, course: course || undefined });
     }
-    return buildV2RaceListHref({
-      date: searchParams.get("date") ?? undefined,
-      course: searchParams.get("course") ?? undefined,
-    });
+
+    if (isV2RaceDetailPath(pathname)) {
+      return buildV2RaceListHref({
+        course: course || undefined,
+      });
+    }
+
+    const persisted = readRaceListContext();
+    if (persisted) {
+      return buildV2RaceListHref(persisted);
+    }
+
+    return listPath;
   }, [pathname, searchParams]);
 
   return <V2Nav racesHref={racesHref} />;

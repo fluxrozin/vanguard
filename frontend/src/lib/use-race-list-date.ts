@@ -4,6 +4,10 @@ import { format, parseISO } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchDefaultRaceDate, fetchRaceDates } from "@/lib/api-client";
 import {
+  readRaceListContext,
+  writeRaceListContext,
+} from "@/lib/race-list-context";
+import {
   parseRaceDateQueryParam,
   resolveDefaultRaceDate,
 } from "@/lib/resolve-default-race-date";
@@ -17,17 +21,33 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
     () => parseRaceDateQueryParam(searchParams),
     [searchParams],
   );
+  const persistedDate =
+    explicitDate === null
+      ? (() => {
+          const dateStr = readRaceListContext()?.date;
+          if (!dateStr) {
+            return null;
+          }
+          const parsed = parseISO(dateStr);
+          return Number.isNaN(parsed.getTime()) ? null : parsed;
+        })()
+      : null;
+
+  const resolvedExplicitDate = explicitDate ?? persistedDate;
   const referenceDateStr = format(new Date(), "yyyy-MM-dd");
   const [overrideDate, setOverrideDate] = useState<Date | null>(null);
   const [autoDate, setAutoDate] = useState<Date | null>(null);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
-  const [autoDateReady, setAutoDateReady] = useState(explicitDate !== null);
-  const [trackedExplicitDate, setTrackedExplicitDate] = useState(explicitDate);
+  const [autoDateReady, setAutoDateReady] = useState(
+    resolvedExplicitDate !== null,
+  );
+  const [trackedExplicitDate, setTrackedExplicitDate] =
+    useState(resolvedExplicitDate);
 
-  if (explicitDate !== trackedExplicitDate) {
-    setTrackedExplicitDate(explicitDate);
-    setOverrideDate(null);
-    if (explicitDate) {
+  if (resolvedExplicitDate !== trackedExplicitDate) {
+    setTrackedExplicitDate(resolvedExplicitDate);
+    if (resolvedExplicitDate !== null) {
+      setOverrideDate(null);
       setAutoDateReady(true);
     }
   }
@@ -45,7 +65,7 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
       })
       .catch(() => [] as { race_date: string }[]);
 
-    if (explicitDate) {
+    if (resolvedExplicitDate) {
       return () => {
         cancelled = true;
       };
@@ -72,15 +92,22 @@ export function useRaceListDate(searchParams: SearchParamsLike) {
     return () => {
       cancelled = true;
     };
-  }, [explicitDate, referenceDateStr]);
+  }, [resolvedExplicitDate, referenceDateStr]);
 
-  const date = overrideDate ?? explicitDate ?? autoDate ?? new Date();
-  const dateReady = explicitDate !== null || autoDateReady;
+  const date = overrideDate ?? resolvedExplicitDate ?? autoDate ?? new Date();
+  const dateReady = resolvedExplicitDate !== null || autoDateReady;
   const setDate = useCallback((next: Date) => {
     setOverrideDate(next);
   }, []);
 
   const dateStr = format(date, "yyyy-MM-dd");
+
+  useEffect(() => {
+    if (!dateReady) {
+      return;
+    }
+    writeRaceListContext({ date: dateStr });
+  }, [dateReady, dateStr]);
 
   return {
     date,

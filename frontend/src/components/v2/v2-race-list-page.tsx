@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   DevRaceListFilters,
   matchesDevRaceFilter,
@@ -15,6 +15,8 @@ import { fetchRaceOperationalStatus, fetchRacesByDate } from "@/lib/api-client";
 import type { DevRaceSummaryItem } from "@/lib/dev-inspection-types";
 import type { RaceOperationalStatusItem, RaceSummary } from "@/lib/types";
 import { useRaceListDate } from "@/lib/use-race-list-date";
+import { syncRaceListUrl } from "@/lib/sync-race-list-url";
+import { writeRaceListContext } from "@/lib/race-list-context";
 
 function V2RaceListPageSkeleton() {
   return (
@@ -49,6 +51,8 @@ function V2RaceListPageContent({
   showDevFilters = false,
 }: V2RaceListPageProps) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
   const { date, setDate, dateStr, availableDates, dateReady } =
     useRaceListDate(searchParams);
   const [devFilter, setDevFilter] = useState<DevRaceListFilter>("all");
@@ -88,18 +92,15 @@ function V2RaceListPageContent({
     if (!dateReady) {
       return;
     }
-    const params = new URLSearchParams(window.location.search);
-    params.set("date", dateStr);
-    if (activeCourseCd) {
-      params.set("course", activeCourseCd);
-    } else {
-      params.delete("course");
-    }
-    const nextUrl = `${window.location.pathname}?${params.toString()}`;
-    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
-      window.history.replaceState(null, "", nextUrl);
-    }
-  }, [dateReady, dateStr, activeCourseCd]);
+    syncRaceListUrl(router, pathname, searchParams, {
+      date: dateStr,
+      course: activeCourseCd || null,
+    });
+    writeRaceListContext({
+      date: dateStr,
+      course: activeCourseCd || undefined,
+    });
+  }, [dateReady, dateStr, activeCourseCd, pathname, router, searchParams]);
 
   useEffect(() => {
     if (!dateReady) {

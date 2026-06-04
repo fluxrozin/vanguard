@@ -1,13 +1,14 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DateSelector } from "@/components/date-selector";
 import { RaceList } from "@/components/race-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchRacesByDate } from "@/lib/api-client";
 import type { RaceSummary } from "@/lib/types";
 import { useRaceListDate } from "@/lib/use-race-list-date";
+import { syncRaceListUrl } from "@/lib/sync-race-list-url";
 
 function HomePageSkeleton() {
   return (
@@ -27,6 +28,8 @@ function HomePageSkeleton() {
 
 function HomePageContent() {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
   const { date, setDate, dateStr, availableDates, dateReady } =
     useRaceListDate(searchParams);
   const [selectedCourseCd, setSelectedCourseCd] = useState<string>(
@@ -56,18 +59,11 @@ function HomePageContent() {
     if (!dateReady) {
       return;
     }
-    const params = new URLSearchParams(window.location.search);
-    params.set("date", dateStr);
-    if (activeCourseCd) {
-      params.set("course", activeCourseCd);
-    } else {
-      params.delete("course");
-    }
-    const nextUrl = `${window.location.pathname}?${params.toString()}`;
-    if (nextUrl !== `${window.location.pathname}${window.location.search}`) {
-      window.history.replaceState(null, "", nextUrl);
-    }
-  }, [dateReady, dateStr, activeCourseCd]);
+    syncRaceListUrl(router, pathname, searchParams, {
+      date: dateStr,
+      course: activeCourseCd || null,
+    });
+  }, [dateReady, dateStr, activeCourseCd, pathname, router, searchParams]);
 
   useEffect(() => {
     if (!dateReady) {
