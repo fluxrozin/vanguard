@@ -9,6 +9,7 @@ from vanguard.api.deprecation import attach_single_race_deprecation, raise_singl
 from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import (
+    ClearProAdoptedPredictionResponse,
     EvaluatePredictionRequest,
     JobStatusResponse,
     LatestPredictionResponse,
@@ -34,6 +35,7 @@ from vanguard.services.prediction_evaluation_service import (
     evaluate_stored_prediction,
 )
 from vanguard.services.prediction_service import (
+    clear_pro_adopted_prediction_for_race,
     get_job_status,
     get_latest_prediction,
     get_prediction_by_version,
@@ -241,6 +243,28 @@ def put_pro_adopted_prediction(
                 "details": {"race_id": race_id, "prediction_version": body.prediction_version},
             },
         ) from exc
+
+
+@router.delete(
+    "/races/{race_id}/prediction/adopted",
+    response_model=ClearProAdoptedPredictionResponse,
+)
+def delete_pro_adopted_prediction(
+    race_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> ClearProAdoptedPredictionResponse:
+    """PRO レースの採用予測を手動解除する."""
+    cleared = clear_pro_adopted_prediction_for_race(user_id=user.user_id, race_id=race_id)
+    if not cleared:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={
+                "code": "ADOPTED_PREDICTION_NOT_FOUND",
+                "message": "採用予測が設定されていない",
+                "details": {"race_id": race_id},
+            },
+        )
+    return ClearProAdoptedPredictionResponse()
 
 
 @router.delete(

@@ -678,6 +678,12 @@ class PutProAdoptedPredictionRequest(BaseModel):
     prediction_version: str
 
 
+class ClearProAdoptedPredictionResponse(BaseModel):
+    """PRO 採用予測の手動解除レスポンス."""
+
+    cleared: bool = Field(default=True, description="採用予測を解除した")
+
+
 class RaceOperationalStatusItem(BaseModel):
     """レース一覧向けの運用ステータス (1 レース 1 行)."""
 

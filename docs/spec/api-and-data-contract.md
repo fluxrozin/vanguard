@@ -294,6 +294,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - **自動採用**: PRO で BET 予測スナップショット保存時に当該 `prediction_version` を採用する（NO_BET は採用を変更しない）
 - `GET /api/races/{race_id}/prediction/adopted` — `200` / `404 ADOPTED_PREDICTION_NOT_FOUND`
 - `PUT /api/races/{race_id}/prediction/adopted` — body `{ "prediction_version": "..." }`。`400 INVALID_ADOPTED_PREDICTION`（版が存在しない）
+- `DELETE /api/races/{race_id}/prediction/adopted` — 採用解除。`200 { "cleared": true }` / `404 ADOPTED_PREDICTION_NOT_FOUND`
 - UI 既定表示: URL `pv` 省略時は **採用版**（未設定時は最新 run）。`POST .../prediction/evaluate` の `prediction_version` 省略時も採用版を優先する
 
 ### 4.8.2 レース運用ステータス（一覧）

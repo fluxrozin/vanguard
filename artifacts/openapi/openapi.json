@@ -1316,6 +1316,47 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "predictions"
+        ],
+        "summary": "Delete Pro Adopted Prediction",
+        "description": "PRO レースの採用予測を手動解除する.",
+        "operationId": "delete_pro_adopted_prediction_api_races__race_id__prediction_adopted_delete",
+        "parameters": [
+          {
+            "name": "race_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Race Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearProAdoptedPredictionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/races/{race_id}/prediction/snapshots/delete": {
@@ -2591,6 +2632,19 @@
         "type": "object",
         "title": "BetRecommendationDecomposition",
         "description": "bet_recommendation_score の内訳."
+      },
+      "ClearProAdoptedPredictionResponse": {
+        "properties": {
+          "cleared": {
+            "type": "boolean",
+            "title": "Cleared",
+            "description": "採用予測を解除した",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "ClearProAdoptedPredictionResponse",
+        "description": "PRO 採用予測の手動解除レスポンス."
       },
       "DevPredictDryRunRequest": {
         "properties": {

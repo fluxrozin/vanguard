@@ -608,7 +608,11 @@ export interface paths {
      */
     put: operations["put_pro_adopted_prediction_api_races__race_id__prediction_adopted_put"];
     post?: never;
-    delete?: never;
+    /**
+     * Delete Pro Adopted Prediction
+     * @description PRO レースの採用予測を手動解除する.
+     */
+    delete: operations["delete_pro_adopted_prediction_api_races__race_id__prediction_adopted_delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1202,6 +1206,18 @@ export interface components {
       score?: number | null;
       /** Stars */
       stars?: number | null;
+    };
+    /**
+     * ClearProAdoptedPredictionResponse
+     * @description PRO 採用予測の手動解除レスポンス.
+     */
+    ClearProAdoptedPredictionResponse: {
+      /**
+       * Cleared
+       * @description 採用予測を解除した
+       * @default true
+       */
+      cleared: boolean;
     };
     /**
      * DevPredictDryRunRequest
@@ -4177,6 +4193,37 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProAdoptedPredictionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_pro_adopted_prediction_api_races__race_id__prediction_adopted_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        race_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ClearProAdoptedPredictionResponse"];
         };
       };
       /** @description Validation Error */

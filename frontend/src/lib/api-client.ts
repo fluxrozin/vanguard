@@ -226,6 +226,21 @@ export function putProAdoptedPrediction(
   );
 }
 
+export function deleteProAdoptedPrediction(
+  raceId: string,
+): Promise<{ cleared: boolean }> {
+  invalidateRacePredictionCaches(raceId);
+  return fetchJson<{ cleared: boolean }>(
+    `/races/${raceId}/prediction/adopted`,
+    {
+      method: "DELETE",
+      headers: {
+        accept: "application/json",
+      },
+    },
+  );
+}
+
 export function fetchRaceDetail(raceId: string): Promise<RaceDetail> {
   return fetchWithReadCache(
     `race:${raceId}`,

@@ -142,6 +142,7 @@ function V2ProRaceDetailViewContent({
     snapshotsDeleting,
     snapshotsDeleteError,
     adoptPredictionVersion,
+    clearAdoptedPrediction,
     adoptingPrediction,
     adoptPredictionError,
     defaultSnapshotVersion,
@@ -279,6 +280,7 @@ function V2ProRaceDetailViewContent({
               preferRaceCardOnly,
               enableAdopt: !readOnly,
               onAdopt: readOnly ? undefined : adoptPredictionVersion,
+              onClearAdoption: readOnly ? undefined : clearAdoptedPrediction,
               adopting: readOnly ? false : adoptingPrediction,
               adoptError: readOnly ? null : adoptPredictionError,
             }}

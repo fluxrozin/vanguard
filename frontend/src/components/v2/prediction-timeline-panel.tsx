@@ -44,6 +44,7 @@ interface PredictionTimelinePanelProps {
   preferRaceCardOnly?: boolean;
   enableAdopt?: boolean;
   onAdopt?: (predictionVersion: string) => Promise<void>;
+  onClearAdoption?: () => Promise<void>;
   adopting?: boolean;
   adoptError?: string | null;
   /** Dev `/dev/pro` のみ: 各行に予測日時・データ世代を表示 */
@@ -245,6 +246,7 @@ export function PredictionTimelinePanel({
   preferRaceCardOnly = false,
   enableAdopt = false,
   onAdopt,
+  onClearAdoption,
   adopting = false,
   adoptError = null,
   showDevDiagnostics = false,
@@ -284,6 +286,11 @@ export function PredictionTimelinePanel({
     Boolean(onAdopt) &&
     selectedRow != null &&
     !selectedRow.is_adopted;
+  const canClearAdoption =
+    enableAdopt &&
+    Boolean(onClearAdoption) &&
+    selectedRow != null &&
+    selectedRow.is_adopted;
 
   const handleSelect = (predictionVersion: string | null): void => {
     if (predictionVersion === null) {
@@ -343,6 +350,16 @@ export function PredictionTimelinePanel({
               }}
             >
               {adopting ? "採用中..." : "この予測を採用"}
+            </TimelineActionLink>
+          )}
+          {canClearAdoption && onClearAdoption && (
+            <TimelineActionLink
+              disabled={actionsDisabled}
+              onClick={() => {
+                void onClearAdoption();
+              }}
+            >
+              {adopting ? "解除中..." : "採用から外す"}
             </TimelineActionLink>
           )}
           {canDelete && selectedRow && onDeleteSelected && (

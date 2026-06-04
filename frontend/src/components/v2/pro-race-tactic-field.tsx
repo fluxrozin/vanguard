@@ -109,25 +109,17 @@ export function ProRaceTacticField({
             const budgetLabel = formatTacticBudget(
               resolveTacticBudgetCap(choice.value, tacticBudgetCaps),
             );
-            const choiceLabel =
-              choice.value === value
-                ? resolveProRaceTacticDisplayLabel(
-                    rawProRaceTactic,
-                    choice.value,
-                    { tacticProfileVersion },
-                  )
-                : choice.label;
             return (
               <SegmentedControlItem
                 key={segmentValue}
                 value={segmentValue}
-                aria-label={choiceLabel}
+                aria-label={choice.label}
                 className="min-w-[4.5rem] flex-1 px-2 py-1.5 text-xs"
               >
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="flex w-full flex-col items-center justify-center gap-0.5">
-                      <span>{choiceLabel}</span>
+                      <span>{choice.label}</span>
                       {budgetLabel && (
                         <span
                           className={cn(

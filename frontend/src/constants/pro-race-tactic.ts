@@ -30,6 +30,18 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   gamble: "勝負",
 };
 
+/** 戦術セグメント選択時・見出し用のラベル（短い `PRO_RACE_TACTIC_LABELS` とは別） */
+export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
+  ProRaceTacticUiKey | "standard",
+  string
+> = {
+  standard: "標準（システム推奨の戦術）",
+  conservative: "保守（資産の下落率の最小化）",
+  diversify: "分散（的中頻度の最大化）",
+  aggressive: "積極（参戦機会の最大化）",
+  gamble: "勝負（回収期待幅の最大化）",
+};
+
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
 
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
@@ -108,7 +120,7 @@ export function resolveProRaceTacticDisplayLabel(
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
 ): string {
   if (uiValue == null) {
-    return "標準";
+    return PRO_RACE_TACTIC_SELECTED_LABELS.standard;
   }
   if (
     uiValue === "gamble" &&
@@ -119,5 +131,5 @@ export function resolveProRaceTacticDisplayLabel(
   ) {
     return LEGACY_V2_AGGRESSIVE_LABEL;
   }
-  return PRO_RACE_TACTIC_LABELS[uiValue];
+  return PRO_RACE_TACTIC_SELECTED_LABELS[uiValue];
 }

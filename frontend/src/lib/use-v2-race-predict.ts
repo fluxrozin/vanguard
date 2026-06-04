@@ -10,6 +10,7 @@ import {
   invalidateRacePredictionCaches,
   predictRace,
   putProAdoptedPrediction,
+  deleteProAdoptedPrediction,
   refreshRaceData,
 } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/format-utils";
@@ -103,6 +104,7 @@ export interface UseV2RacePredictResult {
   snapshotsDeleting: boolean;
   snapshotsDeleteError: string | null;
   adoptPredictionVersion: (predictionVersion: string) => Promise<void>;
+  clearAdoptedPrediction: () => Promise<void>;
   adoptingPrediction: boolean;
   adoptPredictionError: string | null;
   defaultSnapshotVersion: string | null;
@@ -429,6 +431,42 @@ export function useV2RacePredict({
     },
     [predictionVersionFromUrl, raceId, reloadSnapshots],
   );
+
+  const clearAdoptedPrediction = useCallback(async (): Promise<void> => {
+    setAdoptingPrediction(true);
+    setAdoptPredictionError(null);
+    const viewingVersion =
+      predictionVersionFromUrl ??
+      prediction?.prediction_version ??
+      adoptedSnapshotVersion ??
+      null;
+    const shouldPinVersion =
+      viewingVersion != null && predictionVersionFromUrl == null;
+
+    try {
+      if (shouldPinVersion) {
+        replaceQueryParams({ pv: viewingVersion });
+        setResolvedPredictionKey(`${snapshotScopeKey}:${viewingVersion}`);
+      }
+      await deleteProAdoptedPrediction(raceId);
+      reloadSnapshots();
+      onSnapshotsMutatedRef.current?.();
+    } catch (e) {
+      setAdoptPredictionError(
+        getErrorMessage(e, "採用予測の解除に失敗しました"),
+      );
+    } finally {
+      setAdoptingPrediction(false);
+    }
+  }, [
+    adoptedSnapshotVersion,
+    prediction?.prediction_version,
+    predictionVersionFromUrl,
+    raceId,
+    reloadSnapshots,
+    replaceQueryParams,
+    snapshotScopeKey,
+  ]);
 
   const selectPredictionVersion = useCallback(
     (predictionVersion: string | null): void => {
@@ -879,6 +917,7 @@ export function useV2RacePredict({
     snapshotsDeleting,
     snapshotsDeleteError,
     adoptPredictionVersion,
+    clearAdoptedPrediction,
     adoptingPrediction,
     adoptPredictionError,
     defaultSnapshotVersion,

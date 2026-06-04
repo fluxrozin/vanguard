@@ -493,6 +493,13 @@ def test_api_adopted_prediction_endpoints(mocker: MockerFixture, tmp_path: Path)
     assert len(adopted_rows) == 1
     assert adopted_rows[0]["prediction_version"] == "pred_adopt01"
 
+    delete_res = client.delete(f"/api/races/{race_id}/prediction/adopted")
+    assert delete_res.status_code == 200
+    assert delete_res.json()["cleared"] is True
+    assert client.get(f"/api/races/{race_id}/prediction/adopted").status_code == 404
+    snapshots_after_clear = client.get(f"/api/races/{race_id}/prediction/snapshots")
+    assert all(not row["is_adopted"] for row in snapshots_after_clear.json())
+
 
 def test_list_user_prediction_snapshots_includes_memory_when_disk_empty(
     mocker: MockerFixture,

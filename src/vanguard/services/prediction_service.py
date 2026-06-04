@@ -92,6 +92,7 @@ from vanguard.services.prediction_race_inference import (
     resolve_daily_spent_jpy,
 )
 from vanguard.services.prediction_snapshot_store import (
+    clear_pro_adopted_prediction,
     delete_all_prediction_snapshots,
     delete_prediction_snapshot,
     list_prediction_snapshots,
@@ -3140,6 +3141,19 @@ def set_pro_adopted_prediction(
         prediction_version=prediction_version,
         source="manual",
     )
+
+
+def clear_pro_adopted_prediction_for_race(*, user_id: str, race_id: str) -> bool:
+    """PRO レースの採用予測を手動解除する.
+
+    Returns:
+        採用予測が存在し解除した場合は ``True``。未設定の場合は ``False``。
+    """
+    adopted = read_pro_adopted_prediction(user_id=user_id, race_id=race_id)
+    if adopted is None:
+        return False
+    clear_pro_adopted_prediction(user_id=user_id, race_id=race_id)
+    return True
 
 
 def remove_all_prediction_snapshots(*, user_id: str, race_id: str) -> list[str]:
