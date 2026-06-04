@@ -198,6 +198,7 @@ class AppAuthSettings(BaseSettings):
     internal_auth_secret: str = Field(default="", alias="VANGUARD_INTERNAL_AUTH_SECRET")
     auth_bypass: bool = Field(default=False, alias="VANGUARD_AUTH_BYPASS")
     bootstrap_admin_email: str = Field(default="", alias="VANGUARD_BOOTSTRAP_ADMIN_EMAIL")
+    vanguard_env: str = Field(default="development", alias="VANGUARD_ENV")
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
@@ -205,6 +206,11 @@ class AppAuthSettings(BaseSettings):
     def auth_bypass_enabled(self) -> bool:
         """開発用 auth bypass が有効か (``VANGUARD_AUTH_BYPASS=1``)."""
         return self.auth_bypass
+
+    @property
+    def is_production(self) -> bool:
+        """本番環境か (``VANGUARD_ENV=production``)."""
+        return self.vanguard_env.strip().lower() == "production"
 
 
 class AutoPredictSettings(BaseSettings):

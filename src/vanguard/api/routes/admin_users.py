@@ -48,7 +48,8 @@ def _to_item(row: AdminUserRow) -> AdminUserItem:
     )
 
 
-def _ensure_user_exists_for_purge(user_id: str) -> None:
+def _validate_user_id_path(user_id: str) -> None:
+    """パスパラメータ ``user_id`` を UUID 形式で検証する (m-A7)."""
     try:
         validate_user_id(user_id)
     except ValueError as exc:
@@ -56,6 +57,10 @@ def _ensure_user_exists_for_purge(user_id: str) -> None:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "VALIDATION_ERROR", "message": str(exc)},
         ) from exc
+
+
+def _ensure_user_exists_for_purge(user_id: str) -> None:
+    _validate_user_id_path(user_id)
     if get_admin_user_by_id(user_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -66,10 +71,10 @@ def _ensure_user_exists_for_purge(user_id: str) -> None:
 @router.get("", response_model=AdminUserListResponse)
 def get_admin_users(
     _admin: Annotated[UserContext, Depends(require_active_admin)],
-    status: Annotated[UserStatus | None, Query()] = None,
+    status_filter: Annotated[UserStatus | None, Query(alias="status")] = None,
 ) -> AdminUserListResponse:
     """ユーザー一覧を返す."""
-    rows = list_admin_users(status=status)
+    rows = list_admin_users(status=status_filter)
     return AdminUserListResponse(users=[_to_item(row) for row in rows])
 
 
@@ -80,6 +85,7 @@ def post_approve_user(
     _admin: Annotated[UserContext, Depends(require_active_admin)],
 ) -> AdminUserItem:
     """pending ユーザーを承認する."""
+    _validate_user_id_path(user_id)
     try:
         row = approve_user(
             user_id=user_id,
@@ -107,6 +113,7 @@ def post_reject_user(
     _admin: Annotated[UserContext, Depends(require_active_admin)],
 ) -> AdminUserItem:
     """pending ユーザーを拒否 (disabled) する."""
+    _validate_user_id_path(user_id)
     try:
         row = reject_user(user_id=user_id)
     except UserNotFoundError as e:
@@ -129,6 +136,7 @@ def patch_admin_user(
     _admin: Annotated[UserContext, Depends(require_active_admin)],
 ) -> AdminUserItem:
     """表示名を更新するか、ユーザーを無効化する."""
+    _validate_user_id_path(user_id)
     try:
         row = patch_user_admin(
             user_id=user_id,

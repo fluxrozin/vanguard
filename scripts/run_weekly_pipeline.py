@@ -17,7 +17,11 @@ from typing import cast
 import pandas as pd
 import structlog
 
-from vanguard.analysis.auto_halt import build_auto_halt_precheck_audit, load_auto_halt_history_from_mvp_weekly
+from vanguard.analysis.auto_halt import (
+    build_auto_halt_history_from_bet_rows,
+    build_auto_halt_precheck_audit,
+    load_auto_halt_history_from_mvp_weekly,
+)
 from vanguard.analysis.performance_dashboard_builder import refresh_performance_dashboard_json
 from vanguard.analysis.portfolio_simulator import (
     compute_metrics_by_bet_type,
@@ -1265,6 +1269,33 @@ def _run_portfolio_audit(
         bets_path = output_dir / f"{week_label}{suffix}_portfolio_bets.csv"
         result.tickets.to_csv(bets_path, index=False)
         logger.info("券種別ベット明細を出力", path=str(bets_path), n_tickets=len(result.tickets))
+        from vanguard.analysis.ruin_probability import ruin_probability_from_bet_rows
+
+        week_rows = [
+            {col: str(result.tickets.iloc[i][col]) for col in result.tickets.columns}
+            for i in range(len(result.tickets))
+        ]
+        ruin_p = ruin_probability_from_bet_rows(
+            week_rows,
+            initial_bankroll_jpy=float(params.kelly_bankroll),
+        )
+        refreshed_history = build_auto_halt_history_from_bet_rows(
+            week_rows,
+            weekly_roi=halt_history.weekly_roi,
+            base=halt_history,
+            reference_bankroll_jpy=float(params.kelly_bankroll),
+            ruin_probability_mc=ruin_p,
+        )
+        halt_precheck = build_auto_halt_precheck_audit(
+            week_label=week_label,
+            variant_label=variant_label,
+            history=refreshed_history,
+            staking_mode_for_simulation=params.staking_mode,
+        )
+        halt_audit_path.write_text(
+            json.dumps(halt_precheck, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
     race_decision_path = run_meta_path.parent / "race_decision.csv"
     result.race_decision.to_csv(race_decision_path, index=False)

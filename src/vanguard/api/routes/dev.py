@@ -29,8 +29,8 @@ from vanguard.services.prediction_service import get_latest_prediction, get_pred
 router = APIRouter(prefix="/dev", tags=["dev"])
 
 
-def _require_dev_ui(request: Request) -> None:
-    """Dev UI が有効かつ Dev debug ヘッダーがあることを要求する."""
+def require_dev_ui(request: Request) -> None:
+    """Dev UI が有効かつ Dev debug ヘッダーがあることを要求する (m-A6)."""
     if not settings_api.dev_ui_enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dev UI は無効")
     if not dev_debug_requested(request):
@@ -43,7 +43,7 @@ def _require_dev_ui(request: Request) -> None:
 @router.get("/races/{race_id}/inspection", response_model=RaceDevInspectionResponse)
 def get_race_dev_inspection(
     race_id: str,
-    request: Request,
+    _dev: Annotated[None, Depends(require_dev_ui)],
     user: Annotated[UserContext, Depends(get_current_user)],
     prediction_version: Annotated[
         str | None,
@@ -51,7 +51,6 @@ def get_race_dev_inspection(
     ] = None,
 ) -> RaceDevInspectionResponse:
     """レース単位の Dev 監査 (データ品質・ゲート・ソース乖離)."""
-    _require_dev_ui(request)
     latest: LatestPredictionResponse | None
     if prediction_version:
         latest = get_prediction_by_version(
@@ -76,11 +75,10 @@ def get_race_dev_inspection(
 def post_race_predict_dry_run(
     race_id: str,
     body: DevPredictDryRunRequest,
-    request: Request,
+    _dev: Annotated[None, Depends(require_dev_ui)],
     _user: Annotated[UserContext, Depends(get_current_user)],
 ) -> DevPredictDryRunResponse:
     """スナップショット保存なしの dry-run 予測."""
-    _require_dev_ui(request)
     try:
         return run_dev_dry_run_prediction(
             race_id=race_id,
@@ -97,21 +95,19 @@ def post_race_predict_dry_run(
 
 @router.get("/races/summary", response_model=DevRaceSummaryResponse)
 def get_dev_race_summaries(
-    request: Request,
+    _dev: Annotated[None, Depends(require_dev_ui)],
     user: Annotated[UserContext, Depends(get_current_user)],
     date: Annotated[str, Query(description="レース開催日 YYYY-MM-DD")],
 ) -> DevRaceSummaryResponse:
     """Dev レース一覧フィルタ用の予測サマリー."""
-    _require_dev_ui(request)
     return build_dev_race_summaries(user_id=user.user_id, race_date=date)
 
 
 @router.get("/monitoring/weekly-no-bet-races", response_model=WeeklyNoBetDrilldownResponse)
 def get_weekly_no_bet_drilldown(
-    request: Request,
+    _dev: Annotated[None, Depends(require_dev_ui)],
     _user: Annotated[UserContext, Depends(get_current_user)],
     week_label: Annotated[str, Query(description="週ラベル (例: 2026w21)")],
 ) -> WeeklyNoBetDrilldownResponse:
     """週次 NO_BET レースのドリルダウン."""
-    _require_dev_ui(request)
     return load_weekly_no_bet_drilldown(week_label=week_label)

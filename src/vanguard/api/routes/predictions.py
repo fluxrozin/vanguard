@@ -87,7 +87,10 @@ def put_single_race_ui_overrides(
 
 
 @router.post("/races/{race_id}/refresh", response_model=RefreshRaceResponse)
-def refresh_race(race_id: str) -> RefreshRaceResponse:
+def refresh_race(
+    race_id: str,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> RefreshRaceResponse:
     """対象レースの最新データを再同期する."""
     try:
         return refresh_race_data(race_id=race_id)
@@ -134,9 +137,12 @@ def predict_race(
 
 
 @router.get("/jobs/{job_id}", response_model=JobStatusResponse)
-def fetch_job_status(job_id: str) -> JobStatusResponse:
+def fetch_job_status(
+    job_id: str,
+    user: Annotated[UserContext, Depends(get_current_user)],
+) -> JobStatusResponse:
     """ジョブ状態を取得する."""
-    job = get_job_status(job_id=job_id)
+    job = get_job_status(job_id=job_id, user_id=user.user_id)
     if job is None:
         raise HTTPException(
             status_code=404,
@@ -453,4 +459,11 @@ def evaluate_prediction_endpoint(
                     "details": {"race_id": race_id},
                 },
             ) from exc
-        raise
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": "EVALUATION_ERROR",
+                "message": "評価処理でエラーが発生した",
+                "details": {"race_id": race_id},
+            },
+        ) from exc

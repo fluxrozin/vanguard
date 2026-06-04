@@ -28,6 +28,7 @@ dependencies = [
     "scipy>=1.17.0",
     "sqlalchemy>=2.0.50",
     "structlog>=25.5.0",
+    "tomli-w>=1.2.0",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
     "uvicorn[standard]>=0.41.0",

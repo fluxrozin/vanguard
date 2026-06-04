@@ -10,6 +10,7 @@ from pytest_mock import MockerFixture
 
 from vanguard.auth.hmac import build_auth_token_payload, sign_auth_token
 from vanguard.config import AppAuthSettings
+from vanguard.exceptions import DbConnectionError, VanguardError
 from vanguard.middleware.auth import AuthMiddleware
 
 
@@ -53,7 +54,10 @@ def test_api_requires_auth_when_secret_configured(mocker: MockerFixture) -> None
     client = TestClient(_build_test_app())
     resp = client.post("/api/races/x/predict")
     assert resp.status_code == 401
-    assert resp.json()["code"] == "AUTH_REQUIRED"
+    body = resp.json()
+    assert body["code"] == "AUTH_REQUIRED"
+    assert body["message"]
+    assert "detail" not in body
 
 
 def test_api_accepts_valid_hmac(mocker: MockerFixture) -> None:
@@ -145,3 +149,67 @@ def test_pending_user_can_patch_me(mocker: MockerFixture) -> None:
         headers={"X-Vanguard-Auth": token},
     )
     assert resp.status_code == 200
+
+
+def test_auth_bypass_rejected_in_production(mocker: MockerFixture) -> None:
+    """本番環境では VANGUARD_AUTH_BYPASS を拒否すること."""
+    mocker.patch(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate(
+            {
+                "VANGUARD_INTERNAL_AUTH_SECRET": "",
+                "VANGUARD_AUTH_BYPASS": True,
+                "VANGUARD_ENV": "production",
+            },
+        ),
+    )
+    client = TestClient(_build_test_app())
+    resp = client.post("/api/races/x/predict")
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "AUTH_BYPASS_FORBIDDEN"
+
+
+def test_db_connection_error_returns_service_unavailable(mocker: MockerFixture) -> None:
+    """認証 DB 接続失敗時は 503 を返し 401 と区別すること."""
+    mocker.patch(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate({"VANGUARD_INTERNAL_AUTH_SECRET": "secret", "VANGUARD_AUTH_BYPASS": False}),
+    )
+    mocker.patch(
+        "vanguard.middleware.auth.refresh_user_status",
+        side_effect=DbConnectionError("app-db 接続エラー"),
+    )
+    payload = build_auth_token_payload(
+        user_id="11111111-1111-4111-8111-111111111111",
+        email="user@example.com",
+        role="member",
+        status="active",
+    )
+    token = sign_auth_token(payload, secret="secret")
+    client = TestClient(_build_test_app())
+    resp = client.post("/api/races/x/predict", headers={"X-Vanguard-Auth": token})
+    assert resp.status_code == 503
+    assert resp.json()["code"] == "SERVICE_UNAVAILABLE"
+
+
+def test_missing_user_returns_auth_invalid(mocker: MockerFixture) -> None:
+    """ユーザー不在時は 401 AUTH_INVALID を返すこと."""
+    mocker.patch(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate({"VANGUARD_INTERNAL_AUTH_SECRET": "secret", "VANGUARD_AUTH_BYPASS": False}),
+    )
+    mocker.patch(
+        "vanguard.middleware.auth.refresh_user_status",
+        side_effect=VanguardError("ユーザーが存在しない"),
+    )
+    payload = build_auth_token_payload(
+        user_id="11111111-1111-4111-8111-111111111111",
+        email="user@example.com",
+        role="member",
+        status="active",
+    )
+    token = sign_auth_token(payload, secret="secret")
+    client = TestClient(_build_test_app())
+    resp = client.post("/api/races/x/predict", headers={"X-Vanguard-Auth": token})
+    assert resp.status_code == 401
+    assert resp.json()["code"] == "AUTH_INVALID"

@@ -134,6 +134,8 @@ class ModelArtifacts:
     catboost_model: cb.CatBoostClassifier | None = None
     xgboost_model: xgb.XGBClassifier | None = None
     tree_ensemble_blend: TreeEnsembleBlendConfig | None = None
+    stack_meta: LogisticRegression | None = None
+    stack_meta_include_xgboost: bool = False
 
 
 @dataclass
@@ -413,6 +415,26 @@ def _split_train_calib(
     return train_df[fit_mask], train_df[calib_mask]
 
 
+def _iter_walk_forward_inner_date_splits(
+    unique_dates: list,
+    n_splits: int,
+) -> list[tuple[set[object], set[object]]]:
+    """等分割した日付チャンクに対し walk-forward の (train_dates, val_dates) を返す.
+
+    先頭チャンクのみを val に取る分割は train が空になるため含めない。
+    """
+    chunks = np.array_split(np.array(unique_dates, dtype=object), n_splits)
+    splits: list[tuple[set[object], set[object]]] = []
+    for k in range(1, len(chunks)):
+        train_dates: set[object] = set()
+        for i in range(k):
+            train_dates.update(chunks[i].tolist())
+        val_dates = set(chunks[k].tolist())
+        if train_dates and val_dates:
+            splits.append((train_dates, val_dates))
+    return splits
+
+
 def _fit_ensemble_oof_stack_logistic(
     *,
     raw_fit_aligned: pd.DataFrame,
@@ -444,7 +466,10 @@ def _fit_ensemble_oof_stack_logistic(
     if n_sp < 2 or len(u_dates) < n_sp + 2:
         return None
 
-    chunks = np.array_split(np.array(u_dates, dtype=object), n_sp)
+    date_split_pairs = _iter_walk_forward_inner_date_splits(u_dates, n_sp)
+    if not date_split_pairs:
+        return None
+
     n_fit = len(fit_df)
     oof_lgb = np.full(n_fit, np.nan, dtype=np.float64)
     oof_cb = np.full(n_fit, np.nan, dtype=np.float64)
@@ -452,9 +477,8 @@ def _fit_ensemble_oof_stack_logistic(
     y_fit = fit_df[target_col].to_numpy(dtype=np.int64)
 
     rs_base = int(random_state)
-    for k, val_dates_arr in enumerate(chunks):
-        val_dates = set(val_dates_arr.tolist())
-        tr_mask = ~raw_fit_aligned["race_date"].isin(val_dates)
+    for k, (train_dates, val_dates) in enumerate(date_split_pairs):
+        tr_mask = raw_fit_aligned["race_date"].isin(train_dates)
         va_mask = raw_fit_aligned["race_date"].isin(val_dates)
         inner_train_raw = raw_fit_aligned.loc[tr_mask]
         inner_val_raw = raw_fit_aligned.loc[va_mask]
@@ -513,9 +537,10 @@ def _fit_ensemble_oof_stack_logistic(
         if xgb_inner is not None:
             oof_xgb[pos] = xgb_inner.predict_proba(enc_va[all_feature_cols])[:, 1]
 
-    if not (np.all(np.isfinite(oof_lgb)) and np.all(np.isfinite(oof_cb))):
-        return None
-    if ensemble_include_xgboost and not np.all(np.isfinite(oof_xgb)):
+    valid = np.isfinite(oof_lgb) & np.isfinite(oof_cb)
+    if ensemble_include_xgboost:
+        valid &= np.isfinite(oof_xgb)
+    if int(valid.sum()) < 80:
         return None
 
     if ensemble_include_xgboost:
@@ -525,7 +550,7 @@ def _fit_ensemble_oof_stack_logistic(
 
     meta = LogisticRegression(solver="lbfgs", max_iter=2000, random_state=rs_base)
     try:
-        meta.fit(x_stack, y_fit)
+        meta.fit(x_stack[valid], y_fit[valid])
     except ValueError:
         return None
     return meta
@@ -1325,7 +1350,10 @@ def _fit_diverse_oof_stack_logistic(
     if n_sp < 2 or len(u_dates) < n_sp + 2:
         return None, None
 
-    chunks = np.array_split(np.array(u_dates, dtype=object), n_sp)
+    date_split_pairs = _iter_walk_forward_inner_date_splits(u_dates, n_sp)
+    if not date_split_pairs:
+        return None, None
+
     n_fit = len(fit_df)
     oof_lgb = np.full(n_fit, np.nan, dtype=np.float64)
     oof_by_tag: dict[str, np.ndarray] = {tag: np.full(n_fit, np.nan, dtype=np.float64) for tag in canonical}
@@ -1341,9 +1369,8 @@ def _fit_diverse_oof_stack_logistic(
     cfg_tab = _tabnet_params_resolved(tabnet_params)
     inner_tab_epochs = int(cfg_tab["max_epochs_inner"])
 
-    for k, val_dates_arr in enumerate(chunks):
-        val_dates = set(val_dates_arr.tolist())
-        tr_mask = ~raw_fit_aligned["race_date"].isin(val_dates)
+    for k, (train_dates, val_dates) in enumerate(date_split_pairs):
+        tr_mask = raw_fit_aligned["race_date"].isin(train_dates)
         va_mask = raw_fit_aligned["race_date"].isin(val_dates)
         inner_train_raw = raw_fit_aligned.loc[tr_mask]
         inner_val_raw = raw_fit_aligned.loc[va_mask]
@@ -1492,12 +1519,13 @@ def _fit_diverse_oof_stack_logistic(
     for tag in canonical:
         stack_cols.append(oof_by_tag[tag])
     x_stack = np.column_stack(stack_cols)
-    if not np.all(np.isfinite(x_stack)):
+    valid = np.all(np.isfinite(x_stack), axis=1)
+    if int(valid.sum()) < 80:
         return None, None
 
     meta = LogisticRegression(solver="lbfgs", max_iter=2000, random_state=rs_base, C=float(meta_c))
     try:
-        meta.fit(x_stack, y_fit)
+        meta.fit(x_stack[valid], y_fit[valid])
     except ValueError:
         return None, None
     return meta, x_stack
@@ -1841,6 +1869,8 @@ def _finalize_walk_forward_to_result(
     last_cb_model: cb.CatBoostClassifier | None,
     last_xgb_model: xgb.XGBClassifier | None,
     last_tree_ensemble_blend: TreeEnsembleBlendConfig | None,
+    last_stack_meta: LogisticRegression | None = None,
+    last_stack_meta_include_xgboost: bool = False,
 ) -> WalkForwardResult:
     """Walk-Forward ループ後の集約・ログ・WalkForwardResult 組み立て."""
     if not all_preds:
@@ -1917,8 +1947,15 @@ def _finalize_walk_forward_to_result(
                 catboost_model=last_cb_model,
                 xgboost_model=last_xgb_model,
                 tree_ensemble_blend=last_tree_ensemble_blend,
+                stack_meta=last_stack_meta,
+                stack_meta_include_xgboost=last_stack_meta_include_xgboost,
             )
-            if last_tree_ensemble_blend is not None:
+            if last_stack_meta is not None:
+                logger.info(
+                    "OOF スタックメタ込みの推論用アーティファクトを構築",
+                    include_xgboost=last_stack_meta_include_xgboost,
+                )
+            elif last_tree_ensemble_blend is not None:
                 logger.info(
                     "ツリーアンサンブル込みの推論用アーティファクトを構築",
                     w_lgb=last_tree_ensemble_blend.w_lgb,
@@ -2186,6 +2223,8 @@ def run_walk_forward(
     last_cb_model: cb.CatBoostClassifier | None = None
     last_xgb_model: xgb.XGBClassifier | None = None
     last_tree_ensemble_blend: TreeEnsembleBlendConfig | None = None
+    last_stack_meta: LogisticRegression | None = None
+    last_stack_meta_include_xgboost: bool = False
 
     fold_id = 0
     test_start_idx = MIN_TRAIN_DAYS
@@ -2193,6 +2232,7 @@ def run_walk_forward(
     def _wf_process_one_fold(fold_id: int, test_start_idx: int) -> tuple[int, int]:
         nonlocal last_lgbm_model, last_ranker, last_calibrator, last_te_maps, last_te_global_mean
         nonlocal last_cb_model, last_xgb_model, last_tree_ensemble_blend
+        nonlocal last_stack_meta, last_stack_meta_include_xgboost
         test_end_idx = min(test_start_idx + fold_size_days, n_dates)
 
         train_dates = unique_dates[:test_start_idx]
@@ -2763,12 +2803,18 @@ def run_walk_forward(
             last_xgb_model = xgb_model
             if stack_meta is None:
                 last_tree_ensemble_blend = TreeEnsembleBlendConfig(w_lgb=w_lgb, w_cat=w_cat, w_xgb=w_xgb)
+                last_stack_meta = None
+                last_stack_meta_include_xgboost = False
             else:
                 last_tree_ensemble_blend = None
+                last_stack_meta = stack_meta
+                last_stack_meta_include_xgboost = ensemble_include_xgboost
         if not ensemble:
             last_cb_model = None
             last_xgb_model = None
             last_tree_ensemble_blend = None
+            last_stack_meta = None
+            last_stack_meta_include_xgboost = False
 
         fold_elapsed_sec = time.perf_counter() - fold_started_at
         fold_done_kw: dict[str, Any] = {
@@ -2816,6 +2862,8 @@ def run_walk_forward(
         last_cb_model=last_cb_model,
         last_xgb_model=last_xgb_model,
         last_tree_ensemble_blend=last_tree_ensemble_blend,
+        last_stack_meta=last_stack_meta,
+        last_stack_meta_include_xgboost=last_stack_meta_include_xgboost,
     )
 
 

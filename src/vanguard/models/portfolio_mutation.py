@@ -20,18 +20,40 @@ class PortfolioMutationPreviewRequest(BaseModel):
     max_bet_per_day: int | None = Field(default=None, ge=100)
     kelly_bankroll: int | None = Field(default=None, ge=1)
     bankroll_delta_jpy: int | None = Field(default=None, description="入金 (+) / 出金 (-)")
+    apply_latest_weekly_kelly: bool = Field(
+        default=False,
+        description="直近 mvp_weekly JSON の kelly_bankroll_recommendation を適用する (bankroll_adjustment のみ)",
+    )
     bet_size_scale: float | None = Field(default=None, ge=0.0, le=1.0, description="一時調整乗数")
     temporary_until: date | None = Field(default=None, description="一時調整の期限 (必須: temporary_guardrail)")
 
     @model_validator(mode="after")
-    def _validate_temporary_guardrail(self) -> PortfolioMutationPreviewRequest:
+    def _validate_mutation_request(self) -> PortfolioMutationPreviewRequest:
         if self.mutation_kind == "temporary_guardrail" and self.temporary_until is None:
             msg = "temporary_guardrail では temporary_until が必須である"
             raise ValueError(msg)
         if self.mutation_kind == "temporary_guardrail" and self.bet_size_scale is None:
             msg = "temporary_guardrail では bet_size_scale が必須である"
             raise ValueError(msg)
+        if self.apply_latest_weekly_kelly:
+            if self.mutation_kind != "bankroll_adjustment":
+                msg = "apply_latest_weekly_kelly は bankroll_adjustment のみ利用可能である"
+                raise ValueError(msg)
+            if self.kelly_bankroll is not None or self.bankroll_delta_jpy is not None:
+                msg = "apply_latest_weekly_kelly 時は kelly_bankroll / bankroll_delta_jpy を指定しないこと"
+                raise ValueError(msg)
         return self
+
+
+class WeeklyKellySyncInfo(BaseModel):
+    """直近週次 JSON の Kelly 推奨 (mutation プレビュー開示用)."""
+
+    available: bool
+    reason: str
+    week_label: str | None = None
+    recommended_kelly_bankroll_jpy: int | None = None
+    realized_profit_week_jpy: int | None = None
+    current_kelly_bankroll_jpy: int | None = None
 
 
 class AdoptionGateRelation(BaseModel):
@@ -86,6 +108,10 @@ class PortfolioMutationPreviewResponse(BaseModel):
     past_4_week_avg_stake_before_jpy: float | None
     past_4_week_avg_stake_after_jpy: float | None
     adoption_gate: AdoptionGateRelation
+    weekly_kelly_sync: WeeklyKellySyncInfo | None = Field(
+        default=None,
+        description="直近 mvp_weekly の kelly_bankroll_recommendation (bankroll_adjustment 時)",
+    )
     expires_at: str
 
 

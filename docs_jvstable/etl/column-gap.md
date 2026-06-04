@@ -47,7 +47,7 @@
 | カラム                                                                                                                                                         | 状態              | 備考                                                                                                                                                  |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | race_id, date, course_cd, round_number, day_number, race_number                                                                                                | ✅                | upsert_races_batch / \_upsert_race で投入                                                                                                             |
-| data_division, weekday_cd                                                                                                                                      | ✅                | RA から投入                                                                                                                                           |
+| data_division, weekday_cd                                                                                                                                      | ✅                | RA から投入。`data_division` は monotonic merge（[ETL README §3.2](../etl/README.md#32-複合体テーブルraces-race_entriesの-monotonic-merge)）          |
 | race_name, race_name_sub, race_name_bracket, race_name_eng, race_name_sub_eng, race_name_bracket_eng, race_name_short_10, race_name_short_6, race_name_short_3 | ✅                | RA の race_info 等から投入                                                                                                                            |
 | race_name_netkeiba (VARCHAR(24))                                                                                                                               | 🌐 スクレイピング | `scrape` CLI コマンドで netkeiba からスクレイピングして UPDATE。JV-Data に該当フィールドなし                                                          |
 | race_type                                                                                                                                                      | ✅                | RA から投入                                                                                                                                           |
@@ -82,7 +82,7 @@
 | カラム                                                                                                | 状態              | 備考                                                                                                                |
 | ----------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
 | id (BIGSERIAL)                                                                                        | ✅                | AUTO INCREMENT                                                                                                      |
-| race_id, horse_cd, race_date, course_cd, data_division                                                | ✅                | SE から投入                                                                                                         |
+| race_id, horse_cd, race_date, course_cd, data_division                                                | ✅                | SE から投入。`data_division` / `post_*` は monotonic merge（同上）                                                  |
 | bracket_number, horse_number                                                                          | ✅                | SE から投入                                                                                                         |
 | horse_name, horse_sex_cd, horse_age, breed_cd, coat_color_cd, horse_symbol_cd, region_cd              | ✅                | SE から \_build_race_entry_params で投入                                                                            |
 | jockey_cd, jockey_name, jockey_short_name                                                             | ✅                | SE から投入。jockey_name は jockeys マスタから参照。JC（騎手変更）でも更新                                          |
@@ -326,7 +326,8 @@
 
 - **SE から投入済み**: 主要カラムすべて（`is_cancelled` は exception_cd から導出、`post_time_sec` は post_time から導出、`post_margin_length` は post_margin_cd から導出）
 - **冗長化同期**: `track_cd`, `distance`, `track_condition_cd` は `_sync_race_entries_redundant_batch` で races から同期
-- **速報更新**: `body_weight` 等は WH、`jockey_cd` 等は JC、`exception_cd`/`is_cancelled` は AV で更新
+- **速報更新**: `body_weight` 等は WH、`jockey_cd` 等は JC、`exception_cd`/`is_cancelled` は AV で更新（`apply_av_exception`、`realtime` §4.3）
+- **管理 UI 出馬表**: 既定で `exception_cd IN ('1','2','3')` および `is_cancelled` を一覧から除外。`include_cancelled` で任意表示（[../admin-ui/README.md](../admin-ui/README.md)）
 - **派生カラム**: `interval_days`, `post_speed_figure`, `post_pace_position_4c_ratio` は `refresh-derived` CLI で一括計算（`orchestration/derived_columns.py`）
 - **リアルタイム**: `odds_anomaly` は `realtime` コマンドでのみ投入
 - **スクレイピング**: `post_speed_figure_nishida` は外部サイトからスクレイピングで補完

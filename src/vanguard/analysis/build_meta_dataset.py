@@ -26,6 +26,9 @@ from vanguard.analysis.profitability_runner import load_config
 
 logger = structlog.get_logger()
 
+# partial_predictions_odds_fallback 行数がこの値以上なら ERROR (採用ゲート監査用)
+PARTIAL_FALLBACK_ROWS_ALERT_THRESHOLD = 50
+
 
 @dataclass
 class BuildSummary:
@@ -44,6 +47,7 @@ class BuildSummary:
     odds_snapshot_key: str
     secondary_odds_snapshot_key: str | None
     partial_fallback_rows: int = 0
+    excluded_partial_fallback_rows: int = 0
     confirmed_odds_source: str | None = None
     confirmed_odds_joined: int = 0
     confirmed_odds_missing: int = 0
@@ -95,6 +99,11 @@ def _parse_args() -> argparse.Namespace:
         "--partial-predictions-odds-fallback",
         action="store_true",
         help="T-30がある行は実スナップショットを使用し、ない行のみ predictions.odds で補完する",
+    )
+    parser.add_argument(
+        "--no-exclude-partial-fallback-rows",
+        action="store_true",
+        help="partial fallback で predictions.odds を使った行も出力に残す (研究用。既定は除外)",
     )
     parser.add_argument(
         "--odds-snapshot",
@@ -591,6 +600,25 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
     output_cols += [c for c in META_TAU_FEATURE_COLUMNS if c in merged.columns]
     output_cols = [c for c in output_cols if c in merged.columns]
 
+    excluded_partial_fallback_rows = 0
+    if partial_fallback_rows > 0:
+        log_fn = logger.error if partial_fallback_rows >= PARTIAL_FALLBACK_ROWS_ALERT_THRESHOLD else logger.warning
+        log_fn(
+            "partial_predictions_odds_fallback で確定オッズ由来行を検出",
+            partial_fallback_rows=partial_fallback_rows,
+            merged_rows=merged_rows,
+            alert_threshold=PARTIAL_FALLBACK_ROWS_ALERT_THRESHOLD,
+        )
+    if not getattr(args, "no_exclude_partial_fallback_rows", False) and "odds_t30_source" in merged.columns:
+        leak_mask = merged["odds_t30_source"] == "predictions_odds"
+        excluded_partial_fallback_rows = int(leak_mask.sum())
+        if excluded_partial_fallback_rows > 0:
+            logger.info(
+                "確定オッズ proxy 行をメタデータセットから除外",
+                excluded_rows=excluded_partial_fallback_rows,
+            )
+            merged = merged.loc[~leak_mask].copy()
+
     out_df = merged[output_cols].sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
     summary = BuildSummary(
         input_rows=input_rows,
@@ -608,6 +636,7 @@ def build_meta_dataset(args: argparse.Namespace) -> tuple[pd.DataFrame, BuildSum
         odds_snapshot_key=args.odds_snapshot,
         secondary_odds_snapshot_key=secondary_snapshot_key,
         partial_fallback_rows=partial_fallback_rows,
+        excluded_partial_fallback_rows=excluded_partial_fallback_rows,
         confirmed_odds_source=confirmed_odds_source_path,
         confirmed_odds_joined=confirmed_odds_joined,
         confirmed_odds_missing=confirmed_odds_missing,

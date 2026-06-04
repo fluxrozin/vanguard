@@ -126,6 +126,7 @@ def test_build_meta_dataset_force_fallback_skips_snapshot_db_load(mocker: Mocker
             odds_snapshot="t6",
             secondary_odds_snapshot=None,
             confirmed_odds_source=None,
+            no_exclude_partial_fallback_rows=False,
         )
         out_df, summary = module.build_meta_dataset(args)
 

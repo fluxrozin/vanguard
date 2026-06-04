@@ -17,6 +17,10 @@ from typing import Literal
 import structlog
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.ruin_probability import (
+    RUIN_PROBABILITY_HALT_THRESHOLD,
+    RUIN_PROBABILITY_WARN_THRESHOLD,
+)
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 logger = structlog.get_logger()
@@ -55,6 +59,16 @@ AUTO_HALT_TRIGGERS: tuple[AutoHaltTriggerSpec, ...] = (
         condition="weekly_roi < 0.7",
         action="warn",
     ),
+    AutoHaltTriggerSpec(
+        name="ruin_probability_mc_high",
+        condition=f"ruin_probability_mc >= {RUIN_PROBABILITY_HALT_THRESHOLD}",
+        action="halt_until_manual_review",
+    ),
+    AutoHaltTriggerSpec(
+        name="ruin_probability_mc_elevated",
+        condition=f"ruin_probability_mc >= {RUIN_PROBABILITY_WARN_THRESHOLD}",
+        action="warn",
+    ),
 )
 
 _HALT_TRIGGER_NAMES: frozenset[str] = frozenset(
@@ -71,6 +85,7 @@ class AutoHaltHistory:
     bet_rois: list[float] = field(default_factory=list)
     weekly_roi: float | None = None
     equity_curve: list[float] = field(default_factory=list)
+    ruin_probability_mc: float | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +95,25 @@ class AutoHaltCheckResult:
     status: AutoHaltStatus
     triggered: tuple[str, ...]
     should_halt: bool
+
+
+@dataclass(frozen=True)
+class AutoHaltReleaseRecord:
+    """manual_review 完了後の halt 解除記録 (運用・合議の証跡)."""
+
+    released_at: str
+    released_by: str
+    triggered_names: tuple[str, ...]
+    review_note: str
+
+
+def validate_halt_release(record: AutoHaltReleaseRecord) -> bool:
+    """halt 解除記録が最低限の監査項目を満たすか.
+
+    I7 (Shadow + 採用ゲート + 合議) の完了確認は運用手順で行い、
+    本関数は記録の形式検証のみを担う。
+    """
+    return bool(record.released_by.strip()) and bool(record.review_note.strip())
 
 
 def count_consecutive_losses(bet_wins: list[bool]) -> int:
@@ -93,7 +127,12 @@ def count_consecutive_losses(bet_wins: list[bool]) -> int:
 
 
 def rolling_roi(bet_rois: list[float], *, window: int) -> float | None:
-    """直近 window 件の per-bet ROI 平均を返す."""
+    """直近 window 件の per-bet ROI 平均を返す.
+
+    入力 ``bet_rois`` は ``max(0.0, (bet_amount + profit) / bet_amount)`` で構築する想定である。
+    不的中でも賭け金以上は失わないため ROI を 0 未満に切り上げており、
+    連敗ストリークは ``consecutive_losses`` で別途監視する。
+    """
     if len(bet_rois) < window:
         return None
     recent = bet_rois[-window:]
@@ -132,6 +171,12 @@ def auto_halt_check(history: AutoHaltHistory) -> AutoHaltCheckResult:
     if history.weekly_roi is not None and history.weekly_roi < 0.7:
         triggered.append("weekly_roi_below_0_7")
 
+    if history.ruin_probability_mc is not None:
+        if history.ruin_probability_mc >= RUIN_PROBABILITY_HALT_THRESHOLD:
+            triggered.append("ruin_probability_mc_high")
+        elif history.ruin_probability_mc >= RUIN_PROBABILITY_WARN_THRESHOLD:
+            triggered.append("ruin_probability_mc_elevated")
+
     halt_names = tuple(name for name in triggered if name in _HALT_TRIGGER_NAMES)
     warn_names = tuple(name for name in triggered if name in _WARN_TRIGGER_NAMES)
 
@@ -147,12 +192,21 @@ def build_auto_halt_history_from_bet_rows(
     *,
     weekly_roi: float | None = None,
     base: AutoHaltHistory | None = None,
+    reference_bankroll_jpy: float | None = None,
+    ruin_probability_mc: float | None = None,
 ) -> AutoHaltHistory:
-    """portfolio_bets 行から AutoHaltHistory を構築する (base があれば末尾に連結)."""
+    """portfolio_bets 行から AutoHaltHistory を構築する (base があれば末尾に連結).
+
+    ``equity_curve`` は ``reference_bankroll_jpy`` を起点に絶対損益 (円) を累積する。
+    100 円ベットと 5,000 円ベットのバンクロール影響を同等に扱わない。
+    """
+    ref_bankroll = float(
+        reference_bankroll_jpy if reference_bankroll_jpy is not None else PortfolioParams().kelly_bankroll
+    )
     bet_wins = list(base.bet_wins) if base else []
     bet_rois = list(base.bet_rois) if base else []
-    equity_curve = list(base.equity_curve) if base else [1.0]
-    cumulative = equity_curve[-1] if equity_curve else 1.0
+    equity_curve = list(base.equity_curve) if base else [ref_bankroll]
+    cumulative = equity_curve[-1] if equity_curve else ref_bankroll
 
     for row in rows:
         bet_amount = float(row.get("bet_amount", 0.0) or 0.0)
@@ -160,16 +214,21 @@ def build_auto_halt_history_from_bet_rows(
         if bet_amount <= 0.0:
             continue
         bet_wins.append(profit > 0.0)
+        # 不的中でも賭け金以上は失わないため ROI は 0 未満にしない (rolling_roi 用)
         bet_rois.append(max(0.0, (bet_amount + profit) / bet_amount))
-        cumulative += profit / max(bet_amount, 1.0)
+        cumulative += profit
         equity_curve.append(cumulative)
 
     resolved_weekly_roi = weekly_roi if weekly_roi is not None else (base.weekly_roi if base else None)
+    resolved_ruin = (
+        ruin_probability_mc if ruin_probability_mc is not None else (base.ruin_probability_mc if base else None)
+    )
     return AutoHaltHistory(
         bet_wins=bet_wins,
         bet_rois=bet_rois,
         weekly_roi=resolved_weekly_roi,
         equity_curve=equity_curve,
+        ruin_probability_mc=resolved_ruin,
     )
 
 
@@ -250,6 +309,7 @@ def build_auto_halt_precheck_audit(
         "staking_mode_for_simulation": staking_mode_for_simulation,
         "prior_bet_count": len(history.bet_wins),
         "prior_weekly_roi": history.weekly_roi,
+        "ruin_probability_mc": history.ruin_probability_mc,
     }
 
 

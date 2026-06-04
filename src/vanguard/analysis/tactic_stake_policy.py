@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import structlog
+
 from vanguard.analysis.bet_type_budget_caps import compute_effective_bet_type_caps_from_params
 from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, PortfolioParams
 from vanguard.analysis.single_race_optimizer import resolve_single_race_budget, scale_single_race_selected_stakes
 from vanguard.models.prediction import BetType, PredictionTicket
 from vanguard.services.tactic_profile import TacticProfile, resolve_per_ticket_cap_jpy
+
+logger = structlog.get_logger()
 
 _BET_UNIT_JPY = 100
 _MODERATE_TARGET_RATIO = 0.85
@@ -72,7 +76,10 @@ def _scale_down_to_budget(
         unit = min(unit, per_ticket_cap if per_ticket_cap > 0 else kelly_max, kelly_max)
         if unit >= _BET_UNIT_JPY:
             scaled.append(ticket.model_copy(update={"recommended_bet_unit": unit}))
-    while scaled and sum(ticket.recommended_bet_unit for ticket in scaled) > b_disp:
+    max_rounds = max(b_disp // _BET_UNIT_JPY + 1, 1)
+    for _round in range(max_rounds):
+        if not scaled or sum(ticket.recommended_bet_unit for ticket in scaled) <= b_disp:
+            break
         over_total = sum(ticket.recommended_bet_unit for ticket in scaled)
         scale = b_disp / max(over_total, 1)
         next_scaled: list[PredictionTicket] = []
@@ -87,6 +94,13 @@ def _scale_down_to_budget(
         ):
             break
         scaled = next_scaled
+    else:
+        logger.warning(
+            "予算内スケールダウンが最大反復に達した",
+            b_disp=b_disp,
+            max_rounds=max_rounds,
+            total_bet=sum(ticket.recommended_bet_unit for ticket in scaled),
+        )
     return scaled
 
 
@@ -131,7 +145,7 @@ def _moderate_scale_up(
             s_max = min(s_max, float(per_ticket_cap if per_ticket_cap > 0 else kelly_max) / float(unit))
             s_max = min(s_max, float(kelly_max) / float(unit))
 
-    if s_max < 1.0 - 1e-9:
+    if s_max <= 1.0 + 1e-9:
         return tickets
 
     scaled: list[PredictionTicket] = []

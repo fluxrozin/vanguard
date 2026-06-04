@@ -330,7 +330,19 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 - 導入後は本書 §3〜§6 に従い ablation・相関監査を行う。
 - **パイロット実装**: `load_prev_k_position_pilot` が `prev1_position`〜`prev5_position` と `prev_runs_available_5` を結合する。**本番既定では `get_feature_columns` に含めない**（`include_prev_k_pilot=False`）。
 
-### 11.5 `race_entry_stats` の段階導入手順
+### 11.5 `race_entry_stats`（CK）と `data_division` のリーク境界
+
+JV-Data の **CK（出走別着度数）** は **レース後に配信** されるが、格納値は **出走時点のスナップショット**（番組表時点の本年・累計着回数）である。`docs_jvstable/database/tables-auxiliary.md` §4 を正本とする。
+
+| 層                             | 役割                                        | Vanguard / jvstable                                                                                             |
+| ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `race_entries.data_division`   | 同じ馬行の **確定度**（`7` = 確定寄り成績） | SE は monotonic merge（`7` 確定後に `2` 再送でも `7` 維持）。`post_*` は区分ランクが上がったときのみ更新        |
+| `race_entry_stats`             | 騎手・調教師等の **事前統計**               | CK は UPSERT 再投入あり。意味論は「出走時点固定」。機械的な確定後非更新ルールは SE ほど docs に明示されていない |
+| `data_loader._SQL_ENTRY_STATS` | 学習結合                                    | **`re.data_division = '7'`** の行のみと結合（速報区分との結合を避ける）                                         |
+
+**消費側の前提**: `jockey_year_win_rate` 等は CK スナップショット由来であり、**当該レースの着順を含まない**ことは JV CK のフィールド意味と jvstable 設計意図に依存する。再 ETL で数値が変わる場合は `updated_at` 等の監査が必要（jvstable `loaders/stats.py` で要確認）。
+
+### 11.6 `race_entry_stats` の段階導入手順
 
 1. **候補の選定と棚卸し**: 本書 §2.1（フェーズ 0）。`p45_race_entry_stats_inventory_vs_loader_res.csv` で候補を絞る。
 2. **重複整理**: 既存 `_SQL_ENTRY_STATS` / `_SQL_EXPANDED_STATS` の派生列と統合方針を決める。
@@ -339,7 +351,7 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 5. **DataFrame のみの段階（任意）**: 学習用 DataFrame に列が乗るが `get_feature_columns()` にまだ入れないパターン。
 6. **モデル投入**: `features.py` の該当タプルへ**少数列ずつ**追加し、本書 §3〜§6 で採否を決める。
 
-### 11.6 棚卸しツールとの関係
+### 11.7 棚卸しツールとの関係
 
 `uv run task analysis:report-feature-inventory-loader-gap` の出力:
 
@@ -347,7 +359,7 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 - **`p45_race_entry_stats_inventory_vs_loader_res.csv`**: `race_entry_stats` 限定の従来形式
 - **`p45_loader_columns_not_in_model_allowlist.csv`**: ローダにあってモデル正本に無い列（採否は本書 §2.2 を正本）
 
-### 11.7 実装チェックリスト
+### 11.8 実装チェックリスト
 
 | 優先 | 内容                                           | 状態       |
 | ---- | ---------------------------------------------- | ---------- |
@@ -358,7 +370,7 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 | 低   | `interval_days` と前走定義の整合検証           | 文書化済み |
 | 低   | 5 走生列パイロット、`race_entry_stats` 大量列  | 段階導入中 |
 
-### 11.8 Pre-Off チャネル時間軸規律（P11・Plan §5.11）
+### 11.9 Pre-Off チャネル時間軸規律（P11・Plan §5.11）
 
 Decision 層のみが読む Pre-Off 列（`body_weight_today_z`・`odds_flow_signed` 等）は **Layer1 学習行列に載せない**。`DecisionInputContract.assert_legal_input` で post-race 列混入を拒否する。
 

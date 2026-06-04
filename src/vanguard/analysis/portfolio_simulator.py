@@ -1872,5 +1872,23 @@ def main() -> None:
     logger.info("ポートフォリオシミュレーション完了", output=str(args.output_dir))
 
 
+def update_kelly_bankroll_from_weekly_pnl(
+    params: PortfolioParams,
+    realized_pnl_week_jpy: int,
+    *,
+    floor_ratio: float = 0.5,
+) -> PortfolioParams:
+    """週次実現損益で ``kelly_bankroll`` を更新する (m-P3).
+
+    下限は ``floor_ratio * 現行 bankroll`` とする。上振れは損益をそのまま加算する。
+    """
+    if floor_ratio <= 0.0 or floor_ratio > 1.0:
+        msg = f"floor_ratio は (0, 1] が必要: {floor_ratio}"
+        raise ValueError(msg)
+    floor = int(params.kelly_bankroll * floor_ratio)
+    new_bankroll = max(floor, int(params.kelly_bankroll) + int(realized_pnl_week_jpy))
+    return params.model_copy(update={"kelly_bankroll": new_bankroll})
+
+
 if __name__ == "__main__":
     main()

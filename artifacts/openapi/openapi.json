@@ -3945,6 +3945,12 @@
             "title": "Bankroll Delta Jpy",
             "description": "入金 (+) / 出金 (-)"
           },
+          "apply_latest_weekly_kelly": {
+            "type": "boolean",
+            "title": "Apply Latest Weekly Kelly",
+            "description": "直近 mvp_weekly JSON の kelly_bankroll_recommendation を適用する (bankroll_adjustment のみ)",
+            "default": false
+          },
           "bet_size_scale": {
             "anyOf": [
               {
@@ -4043,6 +4049,17 @@
           },
           "adoption_gate": {
             "$ref": "#/components/schemas/AdoptionGateRelation"
+          },
+          "weekly_kelly_sync": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyKellySyncInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "直近 mvp_weekly の kelly_bankroll_recommendation (bankroll_adjustment 時)"
           },
           "expires_at": {
             "type": "string",
@@ -6782,6 +6799,69 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WeeklyKellySyncInfo": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "week_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Label"
+          },
+          "recommended_kelly_bankroll_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Kelly Bankroll Jpy"
+          },
+          "realized_profit_week_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Realized Profit Week Jpy"
+          },
+          "current_kelly_bankroll_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Kelly Bankroll Jpy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "reason"
+        ],
+        "title": "WeeklyKellySyncInfo",
+        "description": "直近週次 JSON の Kelly 推奨 (mutation プレビュー開示用)."
       },
       "WeeklyNoBetDrilldownResponse": {
         "properties": {

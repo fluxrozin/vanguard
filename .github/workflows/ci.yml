@@ -39,6 +39,33 @@ jobs:
       - name: Run backend quality checks
         run: uv run task quality:backend
 
+  strategy-gate-check:
+    name: Strategy Gate Check
+    runs-on: ubuntu-latest
+    env:
+      DB_HOST: "127.0.0.1"
+      DB_PORT: "5432"
+      DB_NAME: ci
+      DB_USER: ci
+      DB_PASSWORD: ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: true
+          cache-suffix: strategy-gate
+
+      - name: Install backend dependencies
+        run: uv sync --frozen --all-groups
+
       - name: T2-8 L2a revenue gate (budget5k CI fixture)
         run: uv run task t2-8-l2a-gate-check-ci
 

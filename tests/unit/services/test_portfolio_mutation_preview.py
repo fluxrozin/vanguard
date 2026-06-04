@@ -484,7 +484,7 @@ def test_adoption_gate_relation_within_composite_gate(
     assert relation.within_adoption_gate is True
     assert relation.current_max_drawdown == pytest.approx(-0.25)
     assert relation.max_drawdown_composite_min == pytest.approx(-0.30)
-    assert relation.dd_headroom_jpy == pytest.approx(-6000.0)
+    assert relation.dd_headroom_jpy == pytest.approx(4000.0)
 
 
 def test_adoption_gate_relation_outside_composite_gate(
@@ -510,7 +510,206 @@ def test_adoption_gate_relation_outside_composite_gate(
 
     assert relation.within_adoption_gate is False
     assert relation.current_max_drawdown == pytest.approx(-0.35)
-    assert relation.dd_headroom_jpy == pytest.approx(5000.0)
+    assert relation.dd_headroom_jpy == pytest.approx(-5000.0)
+
+
+def test_preview_apply_latest_weekly_kelly_from_mvp_weekly(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """apply_latest_weekly_kelly が直近週次 JSON の推奨値を after に反映すること."""
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\nkelly_bankroll = 100000\n",
+        encoding="utf-8",
+    )
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w12.json").write_text(
+        json.dumps(
+            {
+                "kelly_bankroll_recommendation": {
+                    "available": True,
+                    "reason": "ok",
+                    "current_kelly_bankroll_jpy": 100_000,
+                    "recommended_kelly_bankroll_jpy": 115_000,
+                    "realized_profit_week_jpy": 15_000,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    response = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            apply_latest_weekly_kelly=True,
+        )
+    )
+    assert response.kelly_bankroll_before_jpy == 100_000
+    assert response.kelly_bankroll_after_jpy == 115_000
+    assert response.weekly_kelly_sync is not None
+    assert response.weekly_kelly_sync.available is True
+    assert response.weekly_kelly_sync.week_label == "2026w12"
+    assert response.weekly_kelly_sync.recommended_kelly_bankroll_jpy == 115_000
+
+
+def test_preview_apply_latest_weekly_kelly_rejects_unavailable_recommendation(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """週次推奨が unavailable のときプレビューが拒否されること."""
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w12.json").write_text(
+        json.dumps({"kelly_bankroll_recommendation": {"available": False, "reason": "no_pnl"}}),
+        encoding="utf-8",
+    )
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text("kelly_bankroll = 100000\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    with pytest.raises(ValueError, match="週次 kelly 推奨が利用できない"):
+        preview_portfolio_mutation(
+            PortfolioMutationPreviewRequest(
+                mutation_kind="bankroll_adjustment",
+                apply_latest_weekly_kelly=True,
+            )
+        )
+
+
+def test_commit_apply_latest_weekly_kelly_writes_global_override(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """週次 Kelly 同期 commit が runtime override に kelly_bankroll 差分を書くこと."""
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\nkelly_bankroll = 100000\n",
+        encoding="utf-8",
+    )
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w12.json").write_text(
+        json.dumps(
+            {
+                "kelly_bankroll_recommendation": {
+                    "available": True,
+                    "reason": "ok",
+                    "current_kelly_bankroll_jpy": 100_000,
+                    "recommended_kelly_bankroll_jpy": 112_000,
+                    "realized_profit_week_jpy": 12_000,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            apply_latest_weekly_kelly=True,
+        )
+    )
+    committed = commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="bankroll_adjustment",
+        )
+    )
+    override_path = Path(committed.runtime_override_path)
+    assert override_path.is_file()
+    from vanguard.analysis.portfolio_toml import load_runtime_override_dict
+
+    overrides = load_runtime_override_dict(override_path)
+    assert overrides.get("kelly_bankroll") == 112_000
+
+
+def test_commit_apply_latest_weekly_kelly_updates_per_user(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mocker: MockerFixture,
+) -> None:
+    """週次 Kelly 同期が per-user の kelly_bankroll を更新すること."""
+    weekly_dir = tmp_path / "mvp_weekly"
+    weekly_dir.mkdir()
+    (weekly_dir / "2026w12.json").write_text(
+        json.dumps(
+            {
+                "kelly_bankroll_recommendation": {
+                    "available": True,
+                    "reason": "ok",
+                    "recommended_kelly_bankroll_jpy": 108_000,
+                    "realized_profit_week_jpy": 8_000,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("vanguard.services.portfolio_mutation_service.MVP_WEEKLY_DIR", weekly_dir)
+    user_id = "11111111-1111-4111-8111-111111111111"
+    mocker.patch(
+        "vanguard.services.portfolio_mutation_service.get_admin_user_by_id",
+        return_value=_admin_user_row(kelly_bankroll_jpy=100_000),
+    )
+    update_mock = mocker.patch(
+        "vanguard.services.portfolio_mutation_service.update_user_budget",
+        return_value=_admin_user_row(),
+    )
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            apply_latest_weekly_kelly=True,
+        ),
+        user_id=user_id,
+    )
+    commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="bankroll_adjustment",
+        ),
+        user_id=user_id,
+    )
+    update_mock.assert_called_once_with(
+        user_id=user_id,
+        kelly_bankroll_jpy=108_000,
+        max_bet_per_race_jpy=3000,
+        max_bet_per_day_jpy=120_000,
+    )
+
+
+def test_apply_latest_weekly_kelly_rejects_conflicting_fields() -> None:
+    """apply_latest_weekly_kelly と手動 kelly 指定の併用を拒否すること."""
+    with pytest.raises(ValueError, match="bankroll_delta_jpy"):
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            apply_latest_weekly_kelly=True,
+            kelly_bankroll=200_000,
+        )
 
 
 def test_adoption_gate_relation_without_weekly_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import structlog
+import tomli_w
 
 from vanguard.analysis.doctrine_gate1_forward import adoption_gate_drawdown_min, adoption_gate_pass
 from vanguard.analysis.doctrine_layer_a_config import (
@@ -37,6 +38,7 @@ from vanguard.models.portfolio_mutation import (
     PortfolioMutationCommitResponse,
     PortfolioMutationPreviewRequest,
     PortfolioMutationPreviewResponse,
+    WeeklyKellySyncInfo,
 )
 from vanguard.services.prediction_snapshot_store import validate_preview_hash
 
@@ -79,8 +81,7 @@ def _write_runtime_override_delta(delta: dict[str, Any], override_path: Path) ->
             override_path.unlink()
         return
     override_path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in sorted(delta.items())]
-    override_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    override_path.write_text(tomli_w.dumps(delta), encoding="utf-8")
 
 
 def _load_runtime_override_dict() -> dict[str, Any]:
@@ -93,6 +94,79 @@ def _load_effective_budget_profile() -> dict[str, Any]:
     return load_effective_budget_dict(
         budget_path=budget_profile_toml_path(),
         override_path=_runtime_override_path(),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _WeeklyKellyRecommendation:
+    """直近 mvp_weekly JSON から読み取った Kelly 推奨."""
+
+    available: bool
+    reason: str
+    week_label: str | None = None
+    recommended_kelly_bankroll_jpy: int | None = None
+    realized_profit_week_jpy: int | None = None
+    current_kelly_bankroll_jpy: int | None = None
+
+
+def _load_latest_weekly_kelly_recommendation() -> _WeeklyKellyRecommendation:
+    """最新週次 JSON の ``kelly_bankroll_recommendation`` を返す."""
+    files = _list_recent_mvp_weekly_files(limit=1)
+    if not files:
+        return _WeeklyKellyRecommendation(available=False, reason="mvp_weekly_json_not_found")
+    path = files[0]
+    week_label = path.stem
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("weekly_kelly_load_failed", path=str(path), error=str(exc))
+        return _WeeklyKellyRecommendation(
+            available=False,
+            reason="mvp_weekly_json_parse_failed",
+            week_label=week_label,
+        )
+    block = data.get("kelly_bankroll_recommendation")
+    if not isinstance(block, dict):
+        return _WeeklyKellyRecommendation(
+            available=False,
+            reason="kelly_bankroll_recommendation_missing",
+            week_label=week_label,
+        )
+    if not bool(block.get("available")):
+        return _WeeklyKellyRecommendation(
+            available=False,
+            reason=str(block.get("reason", "unavailable")),
+            week_label=week_label,
+        )
+    recommended = block.get("recommended_kelly_bankroll_jpy")
+    if not isinstance(recommended, int | float):
+        return _WeeklyKellyRecommendation(
+            available=False,
+            reason="recommended_kelly_bankroll_jpy_missing",
+            week_label=week_label,
+        )
+    profit_raw = block.get("realized_profit_week_jpy")
+    profit_jpy = int(profit_raw) if isinstance(profit_raw, int | float) else None
+    current_raw = block.get("current_kelly_bankroll_jpy")
+    current_jpy = int(current_raw) if isinstance(current_raw, int | float) else None
+    return _WeeklyKellyRecommendation(
+        available=True,
+        reason="ok",
+        week_label=week_label,
+        recommended_kelly_bankroll_jpy=int(recommended),
+        realized_profit_week_jpy=profit_jpy,
+        current_kelly_bankroll_jpy=current_jpy,
+    )
+
+
+def _weekly_kelly_sync_info(rec: _WeeklyKellyRecommendation) -> WeeklyKellySyncInfo:
+    return WeeklyKellySyncInfo(
+        available=rec.available,
+        reason=rec.reason,
+        week_label=rec.week_label,
+        recommended_kelly_bankroll_jpy=rec.recommended_kelly_bankroll_jpy,
+        realized_profit_week_jpy=rec.realized_profit_week_jpy,
+        current_kelly_bankroll_jpy=rec.current_kelly_bankroll_jpy,
     )
 
 
@@ -184,7 +258,13 @@ def _apply_mutation_to_profile(
         if request.max_bet_per_day is not None:
             updated["max_bet_per_day"] = request.max_bet_per_day
     elif request.mutation_kind == "bankroll_adjustment":
-        if request.kelly_bankroll is not None:
+        if request.apply_latest_weekly_kelly:
+            rec = _load_latest_weekly_kelly_recommendation()
+            if not rec.available or rec.recommended_kelly_bankroll_jpy is None:
+                msg = f"週次 kelly 推奨が利用できない: {rec.reason}"
+                raise ValueError(msg)
+            updated["kelly_bankroll"] = rec.recommended_kelly_bankroll_jpy
+        elif request.kelly_bankroll is not None:
             updated["kelly_bankroll"] = request.kelly_bankroll
         elif request.bankroll_delta_jpy is not None:
             current = int(updated.get("kelly_bankroll", 100_000))
@@ -213,7 +293,8 @@ def _list_recent_mvp_weekly_files(*, limit: int = 4) -> list[Path]:
 def _avg_stake_from_weekly(path: Path) -> float | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("weekly_file_parse_failed", path=str(path), error=str(exc))
         return None
     n_bets = int(data.get("n_bets", 0) or 0)
     if n_bets <= 0:
@@ -250,11 +331,11 @@ def _build_adoption_gate_relation(*, max_bet_delta_jpy: int) -> AdoptionGateRela
             latest = json.loads(files[0].read_text(encoding="utf-8"))
             current_dd = float(latest.get("max_drawdown", 0))
             within_gate = adoption_gate_pass(latest, composite_portfolio=True)
-        except (OSError, json.JSONDecodeError, TypeError, ValueError):
-            pass
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            logger.warning("adoption_gate_load_failed", error=str(exc))
     dd_headroom = None
     if current_dd is not None:
-        dd_headroom = (dd_min - current_dd) * 100_000 - max_bet_delta_jpy
+        dd_headroom = (current_dd - dd_min) * 100_000 - max_bet_delta_jpy
     return AdoptionGateRelation(
         current_max_drawdown=current_dd,
         dd_headroom_jpy=dd_headroom,
@@ -344,6 +425,11 @@ def preview_portfolio_mutation(
     delta_pct = (delta_jpy / before_max * 100.0) if before_max > 0 else 0.0
     stake_before, stake_after = _compute_past_4_week_avg_stake(after_max, current_max=before_max)
     adoption_gate = _build_adoption_gate_relation(max_bet_delta_jpy=delta_jpy)
+    weekly_kelly_sync = (
+        _weekly_kelly_sync_info(_load_latest_weekly_kelly_recommendation())
+        if request.mutation_kind == "bankroll_adjustment"
+        else None
+    )
     expires_at = (datetime.now(tz=UTC) + PREVIEW_TTL).isoformat()
     payload = _canonical_preview_payload(request=request, before_max=before_max, after_max=after_max)
     preview_hash = _preview_hash(payload)
@@ -359,6 +445,7 @@ def preview_portfolio_mutation(
         past_4_week_avg_stake_before_jpy=stake_before,
         past_4_week_avg_stake_after_jpy=stake_after,
         adoption_gate=adoption_gate,
+        weekly_kelly_sync=weekly_kelly_sync,
         expires_at=expires_at,
     )
     _store_preview(preview_hash=preview_hash, payload=payload, response=response)

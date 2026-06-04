@@ -122,6 +122,7 @@ from vanguard.services.user_budget_service import get_user_budget_profile
 logger = structlog.get_logger()
 
 _jobs: dict[str, JobStatusResponse] = {}
+_job_owners: dict[str, str] = {}
 _latest_predictions: dict[str, LatestPredictionResponse] = {}
 _predictions_by_race: dict[str, dict[str, LatestPredictionResponse]] = {}
 _store_lock = Lock()
@@ -639,6 +640,7 @@ def reset_module_state_for_tests() -> None:
     invalidate_portfolio_params_cache()
     with _store_lock:
         _jobs.clear()
+        _job_owners.clear()
     _daily_budget_usage_jpy.clear()
     _grade_special_daily_budget_usage_jpy.clear()
     _pipeline_predictions_cache = None
@@ -2844,6 +2846,7 @@ def start_prediction_job(
     job_id = f"job_{uuid.uuid4().hex[:12]}"
 
     with _store_lock:
+        _job_owners[job_id] = user_id
         _jobs[job_id] = JobStatusResponse(
             job_id=job_id,
             status="running",
@@ -2985,9 +2988,11 @@ def start_prediction_job(
     )
 
 
-def get_job_status(*, job_id: str) -> JobStatusResponse | None:
-    """ジョブ状態を返す."""
+def get_job_status(*, job_id: str, user_id: str) -> JobStatusResponse | None:
+    """ジョブ状態を返す (所有者が ``user_id`` と一致する場合のみ)."""
     with _store_lock:
+        if _job_owners.get(job_id) != user_id:
+            return None
         job = _jobs.get(job_id)
     return job
 

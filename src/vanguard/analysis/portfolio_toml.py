@@ -67,10 +67,17 @@ def load_toml_merged(
 
 
 def load_runtime_override_dict(override_path: Path) -> dict[str, Any]:
-    """PRO 設定 commit 先 TOML (JSON 値行形式) を読む."""
+    """PRO 設定 commit 先 TOML を読む (tomli_w 出力または従来の JSON 値行形式)."""
     resolved = resolve_runtime_path(override_path)
     if not resolved.is_file():
         return {}
+    try:
+        with resolved.open("rb") as handle:
+            parsed = tomllib.load(handle)
+        if isinstance(parsed, dict):
+            return dict(parsed)
+    except tomllib.TOMLDecodeError:
+        pass
     raw: dict[str, Any] = {}
     for line in resolved.read_text(encoding="utf-8").splitlines():
         line = line.strip()

@@ -11,12 +11,13 @@ from vanguard.app_db.users import refresh_user_status
 from vanguard.auth.context import AUTH_HEADER, DevBypassUser, UserContext
 from vanguard.auth.hmac import AuthTokenError, verify_auth_token
 from vanguard.config import settings_api, settings_app_auth
+from vanguard.exceptions import DbConnectionError, VanguardError
 
 logger = structlog.get_logger()
 
 
-def _json_error(status_code: int, code: str, detail: str) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content={"code": code, "detail": detail})
+def _json_error(status_code: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content={"code": code, "message": message})
 
 
 def _is_public_path(path: str) -> bool:
@@ -42,6 +43,9 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if _is_public_path(path):
             return await call_next(request)
 
+        # /api/internal/ は HMAC ミドルウェアをバイパスする。
+        # 各ルートハンドラが X-Vanguard-Internal-Secret ヘッダを
+        # _verify_internal_secret() で独自検証すること (internal_auth.py 参照)。
         if path.startswith("/api/internal/"):
             return await call_next(request)
 
@@ -57,6 +61,13 @@ class AuthMiddleware(BaseHTTPMiddleware):
             )
 
         if settings_app_auth.auth_bypass_enabled:
+            if settings_app_auth.is_production:
+                logger.error("本番環境で VANGUARD_AUTH_BYPASS が有効")
+                return _json_error(
+                    503,
+                    "AUTH_BYPASS_FORBIDDEN",
+                    "認証バイパスは本番環境では使用不可",
+                )
             request.state.user = DevBypassUser().to_context()
             return await call_next(request)
 
@@ -72,6 +83,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         try:
             record = refresh_user_status(user)
+        except DbConnectionError as e:
+            logger.error("認証サービス DB 接続失敗", error=str(e), user_id=user.user_id)
+            return _json_error(503, "SERVICE_UNAVAILABLE", "認証サービスが一時的に利用できない")
+        except VanguardError:
+            return _json_error(401, "AUTH_INVALID", "ユーザーが存在しない")
         except Exception as e:
             logger.error("ユーザー再読込失敗", error=str(e), user_id=user.user_id)
             return _json_error(401, "AUTH_INVALID", "ユーザーが存在しない")

@@ -14,6 +14,14 @@ from pathlib import Path
 from typing import cast
 
 from vanguard.analysis.doctrine_gate1_forward import compute_p20_weekly_bets
+from vanguard.analysis.portfolio_simulator import PortfolioParams, update_kelly_bankroll_from_weekly_pnl
+from vanguard.analysis.ruin_probability import (
+    RUIN_PROBABILITY_HALT_THRESHOLD,
+    RUIN_PROBABILITY_WARN_THRESHOLD,
+    classify_ruin_risk,
+    estimate_ruin_probability_monte_carlo,
+    per_bet_roi_from_stakes,
+)
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 
@@ -741,6 +749,83 @@ def _extract_grade_special_bet_amount_monitoring(*, week_label: str, output_dir:
     }
 
 
+def _extract_ruin_probability_monitoring(
+    *,
+    week_label: str,
+    output_dir: Path,
+    initial_bankroll_jpy: float | None = None,
+    n_trials: int = 10_000,
+) -> dict[str, object]:
+    """portfolio_bets.csv から破産確率のモンテカルロ推定を行う (M-S4)."""
+    portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
+    if not portfolio_bets_path.exists():
+        return {
+            "available": False,
+            "reason": "portfolio_bets_not_found",
+            "portfolio_bets_path": str(portfolio_bets_path),
+        }
+
+    rows = _load_pro_mode_portfolio_bet_rows(portfolio_bets_path=portfolio_bets_path)
+    if not rows:
+        return {
+            "available": False,
+            "reason": "portfolio_bets_empty",
+            "portfolio_bets_path": str(portfolio_bets_path),
+        }
+
+    amounts = [_to_float(r.get("bet_amount", 0.0)) for r in rows]
+    profits = [_to_float(r.get("profit", 0.0)) for r in rows]
+    bet_rois = per_bet_roi_from_stakes(bet_amounts=amounts, profits=profits)
+    bankroll = float(initial_bankroll_jpy if initial_bankroll_jpy is not None else PortfolioParams().kelly_bankroll)
+    result = estimate_ruin_probability_monte_carlo(
+        bet_rois,
+        initial_bankroll_jpy=bankroll,
+        n_trials=n_trials,
+    )
+    ruin_p = float(result["ruin_probability"]) if result["available"] else None
+    return {
+        "available": result["available"],
+        "reason": "ok" if result["available"] else "insufficient_data",
+        "portfolio_bets_path": str(portfolio_bets_path),
+        "initial_bankroll_jpy": result["initial_bankroll_jpy"],
+        "ruin_bankroll_jpy": result["ruin_bankroll_jpy"],
+        "ruin_probability": ruin_p,
+        "ruin_risk_level": classify_ruin_risk(ruin_p),
+        "warn_threshold": RUIN_PROBABILITY_WARN_THRESHOLD,
+        "halt_threshold": RUIN_PROBABILITY_HALT_THRESHOLD,
+        "n_trials": result["n_trials"],
+        "n_bets": result["n_bets"],
+        "seed": result["seed"],
+    }
+
+
+def _kelly_bankroll_weekly_recommendation(
+    *,
+    realized_pnl_decomposition: dict[str, object],
+    current_kelly_bankroll_jpy: int | None = None,
+) -> dict[str, object]:
+    """週次実現損益から ``kelly_bankroll`` 更新案を算出する (m-P3)."""
+    if not bool(realized_pnl_decomposition.get("available")):
+        return {"available": False, "reason": str(realized_pnl_decomposition.get("reason", "unavailable"))}
+    profit_raw = realized_pnl_decomposition.get("realized_profit")
+    if not isinstance(profit_raw, (int, float)):
+        return {"available": False, "reason": "realized_profit_missing"}
+    if current_kelly_bankroll_jpy is not None:
+        current = int(current_kelly_bankroll_jpy)
+    else:
+        current = int(PortfolioParams().kelly_bankroll)
+    profit_jpy = round(float(profit_raw))
+    params = PortfolioParams(kelly_bankroll=current)
+    updated = update_kelly_bankroll_from_weekly_pnl(params, profit_jpy)
+    return {
+        "available": True,
+        "reason": "ok",
+        "current_kelly_bankroll_jpy": current,
+        "recommended_kelly_bankroll_jpy": updated.kelly_bankroll,
+        "realized_profit_week_jpy": profit_jpy,
+    }
+
+
 def _extract_realized_pnl_decomposition(*, week_label: str, output_dir: Path) -> dict[str, object]:
     """portfolio_bets.csv から実現PnLの分解監視値を抽出する."""
     portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
@@ -1403,6 +1488,13 @@ def main() -> None:
         week_label=args.week_label,
         output_dir=output_dir,
     )
+    ruin_probability_monitoring = _extract_ruin_probability_monitoring(
+        week_label=args.week_label,
+        output_dir=output_dir,
+    )
+    kelly_bankroll_recommendation = _kelly_bankroll_weekly_recommendation(
+        realized_pnl_decomposition=realized_pnl_decomposition,
+    )
     doctrine_alignment = _extract_doctrine_alignment(
         week_label=args.week_label,
         output_dir=output_dir,
@@ -1450,6 +1542,8 @@ def main() -> None:
         "metrics_source": metrics_source,
         "slippage_band_monitoring": slippage_band_monitoring,
         "realized_pnl_decomposition": realized_pnl_decomposition,
+        "ruin_probability_monitoring": ruin_probability_monitoring,
+        "kelly_bankroll_recommendation": kelly_bankroll_recommendation,
         "doctrine_alignment": doctrine_alignment,
         "zone_share": doctrine_alignment.get("zone_share", {"A": 0.0, "B": 0.0, "C": 0.0}),
         "no_bet_breakdown": no_bet_breakdown,

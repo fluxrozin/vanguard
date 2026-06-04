@@ -2,6 +2,12 @@
 
 モデルの予測確率とオッズから期待値を算出し、
 EV > 0 の馬にのみ賭ける戦略を構築・評価する。
+
+``compute_ev`` の ``analysis_alpha`` / ``ev_085`` は ``odds_slippage_alpha`` により
+券種別 effective alpha (= 1 - スリッページ率) を用いる (``PortfolioParams`` 既定と整合)。
+``bet_type`` 列が無い場合のみ ``settings_analysis.alpha_strict`` にフォールバックする。
+本番 ``ev_adj`` は ``portfolio_simulator`` の ``odds_adj`` 経路であり、定義は一致するが
+オッズキャップ・合成確率など前処理は異なりうる。
 """
 
 from dataclasses import dataclass
@@ -12,9 +18,33 @@ import structlog
 from scipy.stats import binomtest
 
 from vanguard.analysis.backtest import ODDS_ZONES, cap_odds
+from vanguard.analysis.odds_slippage_alpha import effective_alpha_series
 from vanguard.config import settings_analysis
 
 logger = structlog.get_logger()
+
+# 事前フィルタなし (全行を母集団とする) を表す EV 閾値。``-1.0`` ではなく ``-inf`` を正とする。
+EV_THRESHOLD_NO_FILTER: float = float("-inf")
+
+# 分析用オッズキャップ (券種別)。本番 ``portfolio_simulator`` の max_odds_* とは別枠。
+_ANALYSIS_ODDS_CAP_BY_BET_TYPE: dict[str, float] = {
+    "win": 50.0,
+    "show": 50.0,
+    "wide": 50.0,
+    "quinella": 50.0,
+    "exacta": 50.0,
+    "frame_quinella": 50.0,
+    "trio": 500.0,
+    "trifecta": 2000.0,
+}
+
+
+def _cap_odds_for_analysis(df: pd.DataFrame) -> pd.Series:
+    """券種列があれば券種別キャップ、無ければ従来の単一キャップを使う."""
+    if "bet_type" not in df.columns:
+        return cap_odds(df["odds"])
+    caps = df["bet_type"].map(lambda bt: _ANALYSIS_ODDS_CAP_BY_BET_TYPE.get(str(bt), settings_analysis.odds_cap))
+    return df["odds"].combine(caps, lambda odds, cap: min(float(odds), float(cap)))
 
 
 @dataclass
@@ -56,9 +86,11 @@ def compute_ev(
         EV カラムが追加された DataFrame。
     """
     out = predictions.copy()
-    capped = cap_odds(out["odds"])
+    capped = _cap_odds_for_analysis(out)
     out["capped_odds"] = capped
-    out["ev_085"] = out["pred_proba"] * (capped * settings_analysis.alpha_strict) - 1
+    alpha_row = effective_alpha_series(out, fallback_alpha=settings_analysis.alpha_strict)
+    out["analysis_alpha"] = alpha_row
+    out["ev_085"] = out["pred_proba"] * (capped * alpha_row) - 1
     out["ev_090"] = out["pred_proba"] * (capped * settings_analysis.alpha_standard) - 1
     out["ev_raw"] = out["pred_proba"] * capped - 1
 
@@ -123,6 +155,10 @@ def evaluate_ev_strategy(
         )
 
     capped = df["capped_odds"].values
+    if "analysis_alpha" in df.columns:
+        alpha_vals = df["analysis_alpha"].astype(float).values
+    else:
+        alpha_vals = np.full(n_bets, cfg.alpha_strict, dtype=float)
     is_hit = (df["post_final_position"] == 1).values if bet_type == "win" else (df["post_final_position"] <= 3).values
     n_hits = int(is_hit.sum())
     hit_rate = n_hits / n_bets
@@ -130,11 +166,11 @@ def evaluate_ev_strategy(
     # ROI 計算
     if bet_type == "win":
         roi_raw = float(np.sum(is_hit * capped)) / n_bets
-        roi_085 = float(np.sum(is_hit * capped * cfg.alpha_strict)) / n_bets
+        roi_085 = float(np.sum(is_hit * capped * alpha_vals)) / n_bets
         roi_090 = float(np.sum(is_hit * capped * cfg.alpha_standard)) / n_bets
     else:
         roi_raw = df["place_payout"].sum() / (n_bets * 100) if n_bets > 0 else 0
-        roi_085 = roi_raw * cfg.alpha_strict
+        roi_085 = roi_raw * float(np.mean(alpha_vals))
         roi_090 = roi_raw * cfg.alpha_standard
 
     avg_odds = float(df["odds"].mean())
@@ -142,7 +178,7 @@ def evaluate_ev_strategy(
     avg_pred = float(df["pred_proba"].mean())
 
     # Max Drawdown
-    pnl = np.where(is_hit, capped * cfg.alpha_strict - 1, -1.0)
+    pnl = np.where(is_hit, capped * alpha_vals - 1, -1.0)
     cumsum = np.cumsum(pnl)
     initial_capital = n_bets
     equity = initial_capital + cumsum
@@ -221,7 +257,7 @@ def run_ev_strategies(
     # TOP 予測確率: レース内で pred_proba が最高の馬に賭ける
     top_per_race = ev_df.loc[ev_df.groupby("race_id")["pred_proba"].idxmax()]
     for zone in zones:
-        r = evaluate_ev_strategy(top_per_race, -1.0, bet_type, zone, "レース内TOP確率")
+        r = evaluate_ev_strategy(top_per_race, EV_THRESHOLD_NO_FILTER, bet_type, zone, "レース内TOP確率")
         results.append(r)
 
     # B ゾーン特化: レース内 TOP 確率 かつ odds 5-20 倍 かつ EV>0
@@ -229,7 +265,7 @@ def run_ev_strategies(
         (top_per_race["odds"] >= 5.0) & (top_per_race["odds"] < 20.0) & (top_per_race["ev_085"] > 0)
     ]
     if len(b_zone_top) > 0:
-        r = evaluate_ev_strategy(b_zone_top, -1.0, bet_type, "B_5_20", "B特化TOP+EV>0")
+        r = evaluate_ev_strategy(b_zone_top, EV_THRESHOLD_NO_FILTER, bet_type, "B_5_20", "B特化TOP+EV>0")
         results.append(r)
 
     # B ゾーン特化: レース内 TOP 2 かつ odds 5-20 倍
@@ -239,7 +275,7 @@ def run_ev_strategies(
         (top2_per_race["odds"] >= 5.0) & (top2_per_race["odds"] < 20.0) & (top2_per_race["ev_085"] > 0)
     ]
     if len(b_zone_top2) > 0:
-        r = evaluate_ev_strategy(b_zone_top2, -1.0, bet_type, "B_5_20", "B特化TOP2+EV>0")
+        r = evaluate_ev_strategy(b_zone_top2, EV_THRESHOLD_NO_FILTER, bet_type, "B_5_20", "B特化TOP2+EV>0")
         results.append(r)
 
     # 残差シグナル戦略: model_edge (pred_proba - 1/odds) が大きい馬に賭ける
@@ -251,19 +287,19 @@ def run_ev_strategies(
         ]:
             edge_df = ev_df[ev_df["model_edge"] >= edge_threshold]
             for zone in zones:
-                r = evaluate_ev_strategy(edge_df, -1.0, bet_type, zone, label)
+                r = evaluate_ev_strategy(edge_df, EV_THRESHOLD_NO_FILTER, bet_type, zone, label)
                 results.append(r)
 
         # 残差 TOP: レース内で model_edge が最大の馬
         edge_top = ev_df.loc[ev_df.groupby("race_id")["model_edge"].idxmax()]
         for zone in zones:
-            r = evaluate_ev_strategy(edge_top, -1.0, bet_type, zone, "残差TOP")
+            r = evaluate_ev_strategy(edge_top, EV_THRESHOLD_NO_FILTER, bet_type, zone, "残差TOP")
             results.append(r)
 
         # 残差 TOP + B ゾーン + EV > 0
         edge_top_b = edge_top[(edge_top["odds"] >= 5.0) & (edge_top["odds"] < 20.0) & (edge_top["ev_085"] > 0)]
         if len(edge_top_b) > 0:
-            r = evaluate_ev_strategy(edge_top_b, -1.0, bet_type, "B_5_20", "残差TOP+B+EV>0")
+            r = evaluate_ev_strategy(edge_top_b, EV_THRESHOLD_NO_FILTER, bet_type, "B_5_20", "残差TOP+B+EV>0")
             results.append(r)
 
     return results

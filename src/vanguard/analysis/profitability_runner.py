@@ -1592,6 +1592,27 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
             joblib.dump(artifacts.xgboost_model, xgb_path)
             logger.info("XGBoost モデルを保存", path=str(xgb_path))
 
+    if artifacts.stack_meta is not None:
+        stack_path = output_dir / "stage1_stack_meta.joblib"
+        joblib.dump(artifacts.stack_meta, stack_path)
+        stack_meta_path = output_dir / "stage1_stack_meta.json"
+        stack_meta_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "include_xgboost": bool(artifacts.stack_meta_include_xgboost),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        logger.info(
+            "OOF スタックメタを保存",
+            path=str(stack_path),
+            include_xgboost=artifacts.stack_meta_include_xgboost,
+        )
+
     return output_dir
 
 
@@ -1612,7 +1633,11 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
             coverage=t6_summary["t6_coverage_rate"],
             snapshot_key=t6_summary["snapshot_key"],
         )
-    feat_df = build_features(base_df, layer1_t6_market_stage=cfg.model.layer1_t6_market_stage)
+    feat_df = build_features(
+        base_df,
+        layer1_t6_market_stage=cfg.model.layer1_t6_market_stage,
+        layer1_pure=cfg.model.layer1_pure,
+    )
     if cfg.model.include_prev_k_pilot and not cfg.run.include_previous_features:
         logger.warning(
             "include_prev_k_pilot が真だが include_previous_features が偽のため、"

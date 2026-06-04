@@ -68,6 +68,8 @@ class _InferenceEngineState:
         tree_blend_weights: tuple[float, float, float] | None = None,
         catboost_model: Any | None = None,
         xgboost_model: Any | None = None,
+        stack_meta: Any | None = None,
+        stack_meta_include_xgboost: bool = False,
     ) -> None:
         self.lgbm_model = lgbm_model
         self.calibrator = calibrator
@@ -81,6 +83,8 @@ class _InferenceEngineState:
         self.tree_blend_weights = tree_blend_weights
         self.catboost_model = catboost_model
         self.xgboost_model = xgboost_model
+        self.stack_meta = stack_meta
+        self.stack_meta_include_xgboost = stack_meta_include_xgboost
 
 
 def _lgbm_sklearn_feature_names(est: Any) -> list[str] | None:
@@ -157,7 +161,11 @@ def _load_engine() -> _InferenceEngineState | None:
 
         import joblib
 
-        lgbm_model = joblib.load(model_path)
+        try:
+            lgbm_model = joblib.load(model_path)
+        except Exception:
+            logger.error("stage1 モデルのロードに失敗", path=str(model_path), exc_info=True)
+            return None
 
         calibrator_data: dict[str, object] = {"calibrator": None, "method": "none"}
         calibrator_path = models_dir / "stage1_calibrator.joblib"
@@ -256,6 +264,16 @@ def _load_engine() -> _InferenceEngineState | None:
                                 path=str(xgb_path),
                             )
                             blend_ok = False
+                    total = wl + wc + wx
+                    if abs(total - 1.0) > 1e-4:
+                        logger.error(
+                            "ツリーブレンド重みの合計が 1.0 ではない",
+                            w_lgb=wl,
+                            w_cat=wc,
+                            w_xgb=wx,
+                            total=total,
+                        )
+                        blend_ok = False
                     if blend_ok:
                         tree_blend_weights = (wl, wc, wx)
                     else:
@@ -266,6 +284,42 @@ def _load_engine() -> _InferenceEngineState | None:
                 tree_blend_weights = None
                 catboost_model = None
                 xgboost_model = None
+
+        stack_meta: Any | None = None
+        stack_meta_include_xgboost = False
+        stack_path = models_dir / "stage1_stack_meta.joblib"
+        stack_json_path = models_dir / "stage1_stack_meta.json"
+        if stack_path.exists():
+            try:
+                stack_meta = joblib.load(stack_path)
+                if stack_json_path.exists():
+                    meta_info = json.loads(stack_json_path.read_text(encoding="utf-8"))
+                    if isinstance(meta_info, dict):
+                        stack_meta_include_xgboost = bool(meta_info.get("include_xgboost", False))
+                tree_blend_weights = None
+                if catboost_model is None:
+                    cat_path = models_dir / "stage1_catboost_model.joblib"
+                    if cat_path.exists():
+                        catboost_model = joblib.load(cat_path)
+                    else:
+                        logger.warning(
+                            "OOF スタックメタ無効: stage1_catboost_model.joblib が無い",
+                            path=str(cat_path),
+                        )
+                        stack_meta = None
+                if stack_meta is not None and stack_meta_include_xgboost and xgboost_model is None:
+                    xgb_path = models_dir / "stage1_xgboost_model.joblib"
+                    if xgb_path.exists():
+                        xgboost_model = joblib.load(xgb_path)
+                    else:
+                        logger.warning(
+                            "OOF スタックメタ無効: include_xgboost だが stage1_xgboost_model.joblib が無い",
+                            path=str(xgb_path),
+                        )
+                        stack_meta = None
+            except Exception:
+                logger.warning("stage1_stack_meta.joblib の読込に失敗したためスタックメタを無効化", exc_info=True)
+                stack_meta = None
 
         _cached_engine = _InferenceEngineState(
             lgbm_model=lgbm_model,
@@ -280,9 +334,12 @@ def _load_engine() -> _InferenceEngineState | None:
             tree_blend_weights=tree_blend_weights,
             catboost_model=catboost_model,
             xgboost_model=xgboost_model,
+            stack_meta=stack_meta,
+            stack_meta_include_xgboost=stack_meta_include_xgboost,
         )
         rank_blend_on = ranking_ranker is not None and ranking_aux_mode == "blend" and ranking_aux_weight > 0.01
         tree_blend_on = tree_blend_weights is not None
+        stack_meta_on = stack_meta is not None
         logger.info(
             "推論エンジンをロード",
             model_path=str(model_path),
@@ -290,6 +347,7 @@ def _load_engine() -> _InferenceEngineState | None:
             calibration=_cached_engine.calibration_method,
             ranking_aux_enabled=rank_blend_on,
             tree_blend_enabled=tree_blend_on,
+            stack_meta_enabled=stack_meta_on,
         )
         return _cached_engine
 
@@ -368,15 +426,36 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
     x = feat_df[available_cols]
 
     try:
-        if engine.tree_blend_weights is not None:
+        lgb_proba = engine.lgbm_model.predict_proba(x)[:, 1]
+        if engine.stack_meta is not None:
+            if engine.catboost_model is None:
+                return RealtimeMlEngineResult(
+                    predictions=None,
+                    failure_code="engine_unavailable",
+                    failure_message="OOF スタックメタ推論に CatBoost モデルが必要だが未配置",
+                )
+            cb_proba = engine.catboost_model.predict_proba(x)[:, 1]
+            if engine.stack_meta_include_xgboost:
+                if engine.xgboost_model is None:
+                    return RealtimeMlEngineResult(
+                        predictions=None,
+                        failure_code="engine_unavailable",
+                        failure_message="OOF スタックメタ推論に XGBoost モデルが必要だが未配置",
+                    )
+                xgb_proba = engine.xgboost_model.predict_proba(x)[:, 1]
+                x_stack = np.column_stack([lgb_proba, cb_proba, xgb_proba])
+            else:
+                x_stack = np.column_stack([lgb_proba, cb_proba])
+            raw_tree = engine.stack_meta.predict_proba(x_stack)[:, 1]
+        elif engine.tree_blend_weights is not None:
             wl, wc, wx = engine.tree_blend_weights
-            raw_tree = wl * engine.lgbm_model.predict_proba(x)[:, 1]
+            raw_tree = wl * lgb_proba
             if wc > _TREE_BLEND_TOL and engine.catboost_model is not None:
                 raw_tree = raw_tree + wc * engine.catboost_model.predict_proba(x)[:, 1]
             if wx > _TREE_BLEND_TOL and engine.xgboost_model is not None:
                 raw_tree = raw_tree + wx * engine.xgboost_model.predict_proba(x)[:, 1]
         else:
-            raw_tree = engine.lgbm_model.predict_proba(x)[:, 1]
+            raw_tree = lgb_proba
     except Exception:
         logger.warning("モデル推論に失敗", race_id=race_id, exc_info=True)
         return RealtimeMlEngineResult(

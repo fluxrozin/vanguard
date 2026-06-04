@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import structlog
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from vanguard.api.routes.admin_prediction_history import router as admin_prediction_history_router
 from vanguard.api.routes.admin_users import router as admin_users_router
@@ -18,16 +20,22 @@ from vanguard.api.routes.portfolio import router as portfolio_router
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
 from vanguard.app_db import run_app_db_migrations, seed_bootstrap_admin
-from vanguard.config import settings_api, settings_app_db
+from vanguard.auth.context import AUTH_HEADER
+from vanguard.config import settings_api, settings_app_auth, settings_app_db
 from vanguard.middleware.auth import AuthMiddleware
 from vanguard.middleware.request_logging import RequestLoggingMiddleware
 from vanguard.scheduler.auto_predict import start_auto_predict_scheduler, stop_auto_predict_scheduler
 from vanguard.services.prediction_storage_bootstrap import ensure_prediction_storage_ready
 
+logger = structlog.get_logger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """起動時に app-db マイグレーションと bootstrap seed を実行する."""
+    if settings_app_auth.auth_bypass_enabled and settings_app_auth.is_production:
+        msg = "VANGUARD_AUTH_BYPASS は本番環境 (VANGUARD_ENV=production) では使用不可"
+        raise RuntimeError(msg)
     if settings_app_db.is_configured:
         run_app_db_migrations()
         seed_bootstrap_admin()
@@ -51,12 +59,15 @@ app = FastAPI(
 )
 
 # 開発環境では localhost / 127.0.0.1 / WSL の転送先 IP からのアクセスを許可する。
-# 本番でフロントと API を別オリジンにする場合は VANGUARD_CORS_EXTRA_ORIGINS にフロントの URL を追加する。
-_DEFAULT_CORS_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://10.255.255.254:3000",
-]
+# 本番 (VANGUARD_ENV=production) では CORS 既定を空とし、VANGUARD_CORS_EXTRA_ORIGINS で明示指定する。
+if settings_app_auth.is_production:
+    _DEFAULT_CORS_ORIGINS: list[str] = []
+else:
+    _DEFAULT_CORS_ORIGINS = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://10.255.255.254:3000",
+    ]
 _ALLOWED_ORIGINS = list(
     dict.fromkeys(_DEFAULT_CORS_ORIGINS + settings_api.cors_allow_origins_extra()),
 )
@@ -65,11 +76,22 @@ app.add_middleware(
     CORSMiddleware,  # type: ignore[arg-type]
     allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", AUTH_HEADER],
 )
 app.add_middleware(RequestLoggingMiddleware)  # type: ignore[arg-type]
 app.add_middleware(AuthMiddleware)  # type: ignore[arg-type]
+
+
+@app.exception_handler(Exception)
+async def _generic_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    """未捕捉例外をログに残し、スタックトレースを露出しない JSON を返す."""
+    logger.error("未捕捉例外", path=str(request.url.path), exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"code": "INTERNAL_ERROR", "message": "内部エラーが発生した"},
+    )
+
 
 app.include_router(internal_auth_router, prefix="/api")
 app.include_router(admin_users_router, prefix="/api")

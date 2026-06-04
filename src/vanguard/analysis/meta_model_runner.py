@@ -205,6 +205,22 @@ def _filter_period(df: pd.DataFrame, period: PeriodConfig) -> pd.DataFrame:
     return out.sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
 
 
+def _exclude_confirmed_odds_leak_rows(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """``odds_t30_source=predictions_odds`` (確定オッズ proxy) 行を学習母集団から除外する."""
+    if "odds_t30_source" not in df.columns:
+        return df, 0
+    leak_mask = df["odds_t30_source"] == "predictions_odds"
+    n_excluded = int(leak_mask.sum())
+    if n_excluded == 0:
+        return df, 0
+    logger.warning(
+        "meta 学習から確定オッズ proxy 行を除外",
+        excluded_rows=n_excluded,
+        rows_before=len(df),
+    )
+    return df.loc[~leak_mask].copy(), n_excluded
+
+
 def _build_feature_columns(df: pd.DataFrame, *, target_col: str, aux_target_col: str) -> list[str]:
     exclude = {
         "race_id",
@@ -214,6 +230,7 @@ def _build_feature_columns(df: pd.DataFrame, *, target_col: str, aux_target_col:
         "raw_return",
         # 確定オッズは事後情報であるため、特徴量としては常に除外する。
         "odds_confirmed",
+        "odds_t30_source",
         target_col,
         aux_target_col,
     }
@@ -1056,6 +1073,10 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
 
     df = pd.read_csv(cfg.data.input_path)
     scoped_df = _filter_period(df, cfg.period)
+    scoped_df, excluded_odds_leak = _exclude_confirmed_odds_leak_rows(scoped_df)
+    if excluded_odds_leak > 0 and scoped_df.empty:
+        msg = "確定オッズ proxy 行の除外後に学習データが空になった"
+        raise ValueError(msg)
     feature_cols = _build_feature_columns(
         scoped_df,
         target_col=cfg.data.target_column,

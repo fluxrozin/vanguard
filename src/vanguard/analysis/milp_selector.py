@@ -15,6 +15,10 @@ L2c 系: 券別最小購入 (円) は `PortfolioParams.milp_min_spend_jpy_by_bet
 
 単体レース用 MILP (`single_race_optimizer` 等) とは目的・制約が異なる。週次 P2-7.1
 試行手順は `docs/analysis/evidence/step5_shadow_milp_audit_20260416.md` を正本とする。
+
+目的関数は ``maximize Σ bet_amount x ev_adj`` (期待利益最大化) でありリスク中立である。
+Kelly 最大化 (期待対数資産) とは異なるが、``kelly_max_bet_per_ticket`` 等のハードキャップと
+2 段階 (MILP 選抜 → Kelly サイジング) で実運用リスクを抑える設計とする。
 """
 
 from __future__ import annotations
@@ -40,7 +44,7 @@ _MinpFloor = Literal["hard", "soft"]
 
 def _cbc_time_limit_sec(params: PortfolioParams) -> int:
     t = float(params.milp_cbc_time_limit_sec)
-    return int(max(1, min(300, round(t))))
+    return int(max(1, min(30, round(t))))
 
 
 def _any_milp_floor_configured(params: PortfolioParams) -> bool:
@@ -191,9 +195,15 @@ def _solve_milp_dataframe(
     prob += obj
     prob += pulp.lpSum(y[i] * 100 for i in idx) <= params.max_bet_per_race
 
+    type_cap_by_idx: list[int] = []
+    for i in idx:
+        bt = bet_types_col[i]
+        w = weights.get(bt, 0.0)
+        type_cap_by_idx.append(int(params.max_bet_per_race * w))
+
     for i in idx:
         prob += y[i] >= x[i]
-        prob += y[i] * 100 <= params.max_bet_per_race * x[i]
+        prob += y[i] * 100 <= type_cap_by_idx[i] * x[i]
 
     tlim = _cbc_time_limit_sec(params)
     status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=tlim))
@@ -243,7 +253,9 @@ def _solve_milp_tickets(
     prob = pulp.LpProblem("api_ticket_selection", pulp.LpMaximize)
 
     x = [prob.add_variable(f"x_{i}", cat="Binary") for i in idx]
-    obj = pulp.lpSum(x[i] * (candidates[i].expected_return_index - 1.0) for i in idx)
+    obj = pulp.lpSum(
+        x[i] * candidates[i].recommended_bet_unit * (candidates[i].expected_return_index - 1.0) for i in idx
+    )
 
     for bt in _MILP_BET_TYPE_ORDER:
         bt_indices = [i for i in idx if candidates[i].bet_type == bt]

@@ -7,9 +7,15 @@ import hashlib
 import hmac
 import json
 import time
+import uuid
+from threading import Lock
 from typing import Any
 
 from vanguard.auth.context import AUTH_SKEW_SECONDS, UserContext, UserRole, UserStatus
+
+_JTI_CACHE: dict[str, int] = {}
+_JTI_LOCK = Lock()
+_MAX_JTI_CACHE_ENTRIES = 10_000
 
 
 class AuthTokenError(ValueError):
@@ -25,6 +31,25 @@ def _b64url_decode(text: str) -> bytes:
     return base64.urlsafe_b64decode(text + padding)
 
 
+def _prune_jti_cache(*, now: int) -> None:
+    expired = [jti for jti, exp in _JTI_CACHE.items() if exp < now]
+    for jti in expired:
+        del _JTI_CACHE[jti]
+    while len(_JTI_CACHE) > _MAX_JTI_CACHE_ENTRIES:
+        oldest = next(iter(_JTI_CACHE))
+        del _JTI_CACHE[oldest]
+
+
+def _consume_jti(jti: str, exp: int) -> None:
+    """``jti`` の一回限り使用を保証する (プロセス内キャッシュ)."""
+    with _JTI_LOCK:
+        _prune_jti_cache(now=int(time.time()))
+        if jti in _JTI_CACHE:
+            msg = "トークンリプレイ"
+            raise AuthTokenError(msg)
+        _JTI_CACHE[jti] = exp
+
+
 def build_auth_token_payload(
     *,
     user_id: str,
@@ -33,7 +58,11 @@ def build_auth_token_payload(
     status: UserStatus,
     ttl_seconds: int = 300,
 ) -> dict[str, Any]:
-    """署名対象ペイロードを組み立てる."""
+    """署名対象ペイロードを組み立てる.
+
+    ``jti`` を付与し、``verify_auth_token`` 側で一回限り消費する (m-A4)。
+    マルチワーカー間の共有には別途 Redis 等が必要である。
+    """
     now = int(time.time())
     return {
         "user_id": user_id,
@@ -41,6 +70,7 @@ def build_auth_token_payload(
         "role": role,
         "status": status,
         "exp": now + ttl_seconds,
+        "jti": uuid.uuid4().hex,
     }
 
 
@@ -91,6 +121,10 @@ def verify_auth_token(token: str, *, secret: str, now: int | None = None) -> Use
     if exp > ts + AUTH_SKEW_SECONDS + 3600:
         msg = "exp が未来すぎる"
         raise AuthTokenError(msg)
+
+    jti = payload.get("jti")
+    if isinstance(jti, str) and jti:
+        _consume_jti(jti, exp)
 
     user_id = payload.get("user_id")
     email = payload.get("email")

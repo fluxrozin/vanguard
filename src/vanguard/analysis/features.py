@@ -437,9 +437,10 @@ TARGET_ENCODING_KEYS = _TE_KEYS_BASE
 """Walk-Forward 内で Target Encoding する対象カラム."""
 
 # Layer1 純粋レーン: 学習ホワイトリストから必ず外す市場・オッズ由来列
-# (`include_odds=false` でも DataFrame 上は生成され得るが、Layer1 には載せない)
-# 禁止 JSON (`configs/layer1_pure/banned_feature_columns.json`) の exact と同期すること
-# (tests が整合を検証する)。
+# (`include_odds=false` でも DataFrame 上は生成され得るが、Layer1 には載せない)。
+# 本定数はコード側のフィルタ用の最小集合である。
+# `configs/layer1_pure/banned_feature_columns.json` は Portfolio/Decision 層向けに
+# より広い集合 (rank_ratio, signed_kl 等) を含む。意図的な差分であり tests が JSON 整合を検証する。
 LAYER1_PURE_CODE_EXCLUDED_FEATURES: frozenset[str] = frozenset(
     {
         "log_odds",
@@ -965,8 +966,12 @@ def _bf_stage_burden_cross_synthetic_sire(out: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def _bf_stage_flags_targets_validate(out: pd.DataFrame) -> pd.DataFrame:
-    """観測フラグ・ターゲット・パイロット特徴・列検証と数値化."""
+def _bf_stage_flags_targets_validate(out: pd.DataFrame, *, layer1_pure: bool = False) -> pd.DataFrame:
+    """観測フラグ・ターゲット・パイロット特徴・列検証と数値化.
+
+    ``layer1_pure=True`` のときは ``get_feature_columns(layer1_pure=True)`` で検証し、
+    中間生成のみの市場代理列 (``market_consensus`` 等) を欠損警告の対象から外す。
+    """
     # --- データ観測可否フラグ (仮説 1: 前走スカラー・拡張条件統計の有無を明示) ---
     prev_pos = _numeric_series_or_nan(out, "prev_position")
     out["has_prev_scalar_features"] = prev_pos.notna().astype(np.float64)
@@ -1017,6 +1022,7 @@ def _bf_stage_flags_targets_validate(out: pd.DataFrame) -> pd.DataFrame:
         include_sire_stats=has_sire,
         include_synthetic=include_synthetic,
         include_prev_k_pilot=include_prev_k_pilot,
+        layer1_pure=layer1_pure,
     )
     present = [c for c in feature_cols if c in out.columns]
     missing = [c for c in feature_cols if c not in out.columns]
@@ -1045,12 +1051,14 @@ def build_features(
     df: pd.DataFrame,
     *,
     layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
+    layer1_pure: bool = False,
 ) -> pd.DataFrame:
     """バックテスト DataFrame からモデル用の特徴量を生成する.
 
     Args:
         df: build_backtest_dataframe() の出力。
         layer1_t6_market_stage: Phase I2 t6 market 拡張 stage (i2_0〜i2_4)。
+        layer1_pure: True のとき列検証を Layer1 純粋レーンのホワイトリストに合わせる。
 
     Returns:
         特徴量が追加された DataFrame(元の df は変更しない)。
@@ -1062,7 +1070,7 @@ def build_features(
     out = _bf_stage_odds_through_tm_zscore(out)
     out = append_layer1_t6_market_features_by_stage(out, stage=layer1_t6_market_stage)
     out = _bf_stage_burden_cross_synthetic_sire(out)
-    out = _bf_stage_flags_targets_validate(out)
+    out = _bf_stage_flags_targets_validate(out, layer1_pure=layer1_pure)
     return out
 
 

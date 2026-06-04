@@ -1780,6 +1780,12 @@ export interface components {
        */
       bankroll_delta_jpy?: number | null;
       /**
+       * Apply Latest Weekly Kelly
+       * @description 直近 mvp_weekly JSON の kelly_bankroll_recommendation を適用する (bankroll_adjustment のみ)
+       * @default false
+       */
+      apply_latest_weekly_kelly: boolean;
+      /**
        * Bet Size Scale
        * @description 一時調整乗数
        */
@@ -1822,6 +1828,8 @@ export interface components {
       /** Past 4 Week Avg Stake After Jpy */
       past_4_week_avg_stake_after_jpy: number | null;
       adoption_gate: components["schemas"]["AdoptionGateRelation"];
+      /** @description 直近 mvp_weekly の kelly_bankroll_recommendation (bankroll_adjustment 時) */
+      weekly_kelly_sync?: components["schemas"]["WeeklyKellySyncInfo"] | null;
       /** Expires At */
       expires_at: string;
     };
@@ -3063,6 +3071,24 @@ export interface components {
       input?: unknown;
       /** Context */
       ctx?: Record<string, never>;
+    };
+    /**
+     * WeeklyKellySyncInfo
+     * @description 直近週次 JSON の Kelly 推奨 (mutation プレビュー開示用).
+     */
+    WeeklyKellySyncInfo: {
+      /** Available */
+      available: boolean;
+      /** Reason */
+      reason: string;
+      /** Week Label */
+      week_label?: string | null;
+      /** Recommended Kelly Bankroll Jpy */
+      recommended_kelly_bankroll_jpy?: number | null;
+      /** Realized Profit Week Jpy */
+      realized_profit_week_jpy?: number | null;
+      /** Current Kelly Bankroll Jpy */
+      current_kelly_bankroll_jpy?: number | null;
     };
     /**
      * WeeklyNoBetDrilldownResponse

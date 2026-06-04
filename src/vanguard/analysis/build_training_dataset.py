@@ -44,6 +44,7 @@ _CONTRACT_COLUMNS = [
     "race_confidence_gap_max",
     "race_implied_prob_std",
     "race_odds_cv",
+    "is_t30_proxy",
 ]
 
 _PLACEHOLDER_COLUMNS = [
@@ -64,6 +65,10 @@ class RunConfig(BaseModel):
     statement_timeout_ms: int = 300000
     assertion_mode: str = Field(default="warn", pattern="^(warn|raise)$")
     parquet_engine: Literal["auto", "pyarrow", "fastparquet"] = "pyarrow"
+    exclude_t30_proxy_rows: bool = Field(
+        default=True,
+        description="T-30 欠損を確定オッズで補完した行 (is_t30_proxy=True) を feature_v0 / train_long から除外する",
+    )
 
 
 class PeriodConfig(BaseModel):
@@ -265,6 +270,16 @@ def build_dataset(cfg: BuildDatasetConfig, *, output_root: Path) -> BuildMeta:
     for col in _PLACEHOLDER_COLUMNS:
         feat[col] = np.nan
     feature_v0 = feat[_CONTRACT_COLUMNS].copy()
+    if cfg.run.exclude_t30_proxy_rows:
+        proxy_mask = feature_v0["is_t30_proxy"].fillna(False)
+        n_proxy_excluded = int(proxy_mask.sum())
+        if n_proxy_excluded > 0:
+            logger.info(
+                "T-30 proxy 行を学習データから除外",
+                excluded_rows=n_proxy_excluded,
+                rows_before=len(feature_v0),
+            )
+            feature_v0 = feature_v0.loc[~proxy_mask].copy()
     feature_v0 = _downcast_frame(feature_v0)
     feature_v0_path = output_root / "feature_v0.parquet"
     feature_v0.to_parquet(feature_v0_path, index=False, engine=cfg.run.parquet_engine)
@@ -279,7 +294,7 @@ def build_dataset(cfg: BuildDatasetConfig, *, output_root: Path) -> BuildMeta:
     numeric_cols = [
         c
         for c in _CONTRACT_COLUMNS
-        if c not in {"race_id", "race_date", "course_cd", "track_cd", *set(_PLACEHOLDER_COLUMNS)}
+        if c not in {"race_id", "race_date", "course_cd", "track_cd", "is_t30_proxy", *set(_PLACEHOLDER_COLUMNS)}
     ]
     feature_missing_rate = float(feature_v0[numeric_cols].isna().mean().mean()) if len(feature_v0) > 0 else 0.0
     rows_with_t30 = int(validated["odds_t30_actual"].notna().sum()) if len(validated) > 0 else 0
