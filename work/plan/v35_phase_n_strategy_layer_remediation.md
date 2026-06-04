@@ -3,7 +3,7 @@
 Status: **Phase N 正式クローズ (2026-06-03) · N0–N4 完走 · E5 再開不可**  
 Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`layer1_t6_i5_consensus_decision_20260603.md`](../../docs/analysis/evidence/layer1_t6_n0_consensus_20260603.md) · [`v34_phase_m_shadow_run_execution_design.md`](./v34_phase_m_shadow_run_execution_design.md)
 
-**2026-06-03**: Phase I（I0–I5）完走 → **Phase N（N0–N4）完走 · `phase_n_closed_ng` 確定** · E5 再開不可。N4 で D6 gate 再判定 NG を正式固定（ROI 87.86% · 窓別 min 83.09%）。**次は Phase N 外**（P0/Doctrine W1 · selector/preset 上位再設計 · Phase M shadow 継続）。
+**2026-06-03**: Phase I（I0–I5）完走 → **Phase N（N0–N4）完走 · `phase_n_closed_ng` 確定** · E5 再開不可。N4 で D6 gate 再判定 NG を正式固定（ROI 87.86% · 窓別 min 83.09%）。**次レーンは Phase Q に統合起票**（2026-06-04）— [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md)。
 
 ---
 
@@ -41,14 +41,15 @@ Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.
 
 **主因**: ROI 絶対水準と窓別安定性。win_focus（ROI 100.3% · window min 89.7%）は **sensitivity only**（採用候補ではない）。
 
-### 次レーン（Phase N 外）
+### 次レーン（Phase N 外 → **Phase Q に統合 · 2026-06-04**）
 
-| レーン              | 位置づけ                                   |
-| ------------------- | ------------------------------------------ |
-| P0 / Doctrine W1    | w23 DB 到達後の主開発候補                  |
-| 新 selector 設計    | 既存 D6 selector/gate の延命ではなく再設計 |
-| preset 再設計       | standard / v3 / D3 / D6 の役割再定義       |
-| Phase M 日次 shadow | L2 定義を変えず運用監査として継続          |
+| レーン              | 位置づけ                                                                 |
+| ------------------- | ------------------------------------------------------------------------ |
+| **Phase Q**         | **執行スタック再校正** — [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md) |
+| P0 / Doctrine W1    | w23 DB 到達後 · Phase Q と並行                                           |
+| 新 selector 設計    | → **Q4**                                                                 |
+| preset 再設計       | → **Q4**（pro_preset_quint 正本 BT）                                     |
+| Phase M 日次 shadow | L2 定義を変えず運用監査として継続                                        |
 
 ---
 
@@ -158,7 +159,7 @@ slice 定義は Phase L `build_l_scenario_frames` を変更しない。
 | L2/P1                           |         — |          — | —          | N2 固定で本線から除外         |
 
 - **n3_verdict**: `win_focus_signal_found_but_gate_unmet`
-- **次レーン**: P0 / Doctrine W1 · selector/preset 上位方針 · Phase M shadow 継続
+- **次レーン**: **Phase Q**（執行スタック再校正）— P0 / Doctrine W1 · selector/preset 上位方針 · Phase M shadow 継続
 
 ### N4 結果 (2026-06-03)
 

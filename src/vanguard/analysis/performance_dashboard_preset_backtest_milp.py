@@ -213,6 +213,22 @@ def _load_oof_predictions(path: Path, *, odds_contract: OofOddsContractMode | No
     return df
 
 
+def _bracket_by_horse_for_race(race_df: pd.DataFrame) -> dict[int, int]:
+    """レース DataFrame から馬番→枠番マップを構築する. 列が無い場合は空 dict."""
+    if "bracket_number" not in race_df.columns:
+        return {}
+    mapping: dict[int, int] = {}
+    for row in race_df.to_dict(orient="records"):
+        horse_number = int(row["horse_number"])
+        bracket_raw = row.get("bracket_number")
+        if bracket_raw is None or pd.isna(bracket_raw):
+            continue
+        bracket = int(bracket_raw)
+        if bracket > 0:
+            mapping[horse_number] = bracket
+    return mapping
+
+
 def _build_runners_for_race(race_df: pd.DataFrame) -> list[tuple[int, str, float, float, float | None]]:
     local = race_df.copy()
     local["blend_proba"] = local["pred_proba"]
@@ -420,6 +436,7 @@ def collect_preset_race_structure_rows(
             runners=runners,
             reason_suffix="preset_backtest_milp_structure",
             params=params,
+            bracket_by_horse=_bracket_by_horse_for_race(race_df),
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
         selected = _select_tickets_for_preset_backtest(
@@ -495,6 +512,7 @@ def simulate_preset_milp_on_dataframe(
             runners=runners,
             reason_suffix="preset_backtest_milp",
             params=params,
+            bracket_by_horse=_bracket_by_horse_for_race(race_df),
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
         selected = _select_tickets_for_preset_backtest(

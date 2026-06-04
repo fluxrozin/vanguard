@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-06-04T15:43:01.324230+00:00",
+  "approach": "phase_q3_execution_layer",
+  "q2_baseline_bt_path": "artifacts/monitoring/phase_q_q2_pro_quint_bt_c8_race_wise_popularity_band_20260604.json",
+  "q3_bt": {
+    "output_path": "artifacts/monitoring/phase_q_q3_pro_quint_bt_c8_race_wise_popularity_band_20260604.json",
+    "standard_combined_roi": 1.0099208150501842,
+    "standard_eri_125_recovery_pct": 97.07625012426682,
+    "model_ece": null
+  },
+  "comparison": {
+    "q2_standard_roi": 1.0854660962012188,
+    "q3_standard_roi": 1.0099208150501842,
+    "delta_standard_roi_pct": -7.554528115103465,
+    "q2_eri_125_recovery_pct": 97.06845238095238,
+    "q3_eri_125_recovery_pct": 97.07625012426682,
+    "delta_eri_125_pct": 0.007797743314441163
+  },
+  "l3_l4_scope": {
+    "ticket_candidates": "prediction_service._build_ticket_candidates に trio/trifecta/frame_quinella 追加 (案 A)",
+    "oof_input": {
+      "2023_2024": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_2023_2024.csv",
+      "2024_2025": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_2024_2025.csv"
+    },
+    "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml (変更なし)",
+    "zone_filter": "AUD-7 · 本番 OFF 維持 · Q3 ではオフライン BT のみ",
+    "sealed_holdout": "2026 Q1 · Q6 まで未使用"
+  },
+  "notes": [
+    "効果分離: L1=c8 固定 · L3 差分=券種候補 8 種化",
+    "frame_quinella は OOF に bracket_number 列が無いため BT では候補 0 · 本番 RaceDetail 経由で有効",
+    "eval 窓 ROI は採用根拠にしない (Q6 holdout 待ち)"
+  ]
+}

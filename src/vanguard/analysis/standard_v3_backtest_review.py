@@ -30,7 +30,11 @@ from vanguard.analysis.performance_dashboard_preset_backtest import (
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import _load_oof_predictions
 from vanguard.analysis.portfolio_simulator import load_params_from_toml
 from vanguard.analysis.preset_experiment_pipeline import _apply_normalize_budget
-from vanguard.analysis.standard_v3_audit_collect import collect_preset_audit_frames
+from vanguard.analysis.standard_v3_audit_collect import (
+    collect_preset_audit_frames,
+    filter_skipped_below_ev,
+    filter_skipped_executable_not_selected,
+)
 from vanguard.analysis.standard_v3_longterm_comparison import (
     APPROACH_VERSION,
     LongtermRunConfig,
@@ -155,7 +159,7 @@ def _recovery_by_band(tickets: pd.DataFrame, band_column: str) -> list[dict[str,
 
 
 def _virtual_recovery_from_skipped(skipped: pd.DataFrame) -> dict[str, object]:
-    """指南書 §5.6.4: EV 通過だが未購入候補の仮想回収率 (推奨賭け金で決済)."""
+    """見送り候補サブセットの仮想回収率 (推奨賭け金で決済)."""
     if skipped.empty:
         return {"available": False, "n_bets": 0, "recovery_rate_pct": None}
     summary = _summarize_simulation_tickets(skipped)
@@ -221,25 +225,43 @@ def _skip_metrics(
     """指南書 §5.6: 見送りレース・候補見送り・仮想回収."""
     skipped_races = max(oof_race_count - n_bet_races, 0)
     rate = float(skipped_races / oof_race_count) if oof_race_count > 0 else 0.0
-    virtual = _virtual_recovery_from_skipped(skipped_df)
+    n_below_ev = audit_counters.get("n_below_ev_threshold", 0)
+    n_executable = audit_counters.get(
+        "n_executable_not_selected",
+        audit_counters.get("n_executable_skipped", 0),
+    )
+    skipped_below_ev = filter_skipped_below_ev(skipped_df)
+    skipped_executable = filter_skipped_executable_not_selected(skipped_df)
+    virtual_executable = _virtual_recovery_from_skipped(skipped_executable)
+    virtual_below_ev = _virtual_recovery_from_skipped(skipped_below_ev)
     return {
         "oof_race_count": oof_race_count,
         "n_bet_races": n_bet_races,
         "skipped_races": skipped_races,
         "skip_rate": rate,
-        "n_below_ev_threshold": audit_counters.get("n_below_ev_threshold", 0),
-        "n_executable_skipped_bets": audit_counters.get("n_executable_skipped", 0),
-        "virtual_skipped_executable": virtual,
-        "virtual_recovery_rate_pct": virtual.get("recovery_rate_pct"),
-        "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+        "n_below_ev_threshold": n_below_ev,
+        "n_executable_skipped_bets": n_executable,
+        "n_executable_not_selected": n_executable,
+        "n_skipped_bets_total": audit_counters.get(
+            "n_skipped_bets_total",
+            n_below_ev + n_executable,
+        ),
+        "virtual_skipped_executable": virtual_executable,
+        "virtual_skipped_below_ev": virtual_below_ev,
+        "virtual_recovery_rate_pct": virtual_executable.get("recovery_rate_pct"),
+        "note": (
+            "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補"
+            " (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照"
+        ),
     }
 
 
 def _preset_guide_analysis(*, purchased: pd.DataFrame, skipped: pd.DataFrame) -> dict[str, object]:
+    skipped_executable = filter_skipped_executable_not_selected(skipped)
     return {
         "ev_band_purchased": _recovery_by_band(purchased, "ev_band"),
         "odds_band_purchased": _recovery_by_band(purchased, "odds_band"),
-        "ev_band_skipped_executable": _recovery_by_band(skipped, "ev_band"),
+        "ev_band_skipped_executable": _recovery_by_band(skipped_executable, "ev_band"),
     }
 
 

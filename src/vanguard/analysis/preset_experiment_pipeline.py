@@ -42,6 +42,7 @@ from vanguard.analysis.performance_dashboard_preset_backtest import (
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     _apply_cover_pass_if_enabled,
     _apply_stake_policy_for_preset_backtest,
+    _bracket_by_horse_for_race,
     _build_runners_for_race,
     _load_oof_predictions,
     _select_tickets_for_preset_backtest,
@@ -266,6 +267,7 @@ def simulate_experiment_preset_on_dataframe(
             runners=runners,
             reason_suffix=f"preset_experiment/{spec.key}",
             params=params,
+            bracket_by_horse=_bracket_by_horse_for_race(race_df),
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
         selected = _select_for_experiment(executable=executable, params=params, spec=spec)

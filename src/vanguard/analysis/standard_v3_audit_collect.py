@@ -11,6 +11,7 @@ from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     _apply_cover_pass_if_enabled,
     _apply_stake_policy_for_preset_backtest,
+    _bracket_by_horse_for_race,
     _build_runners_for_race,
     _load_oof_predictions,
     _ticket_rows_from_settled_race,
@@ -68,6 +69,34 @@ def assign_ev_band(eri: float) -> str:
         if lo is not None and hi is not None and lo <= eri < hi:
             return label
     return "その他"
+
+
+SKIP_PURCHASE_STATUS_BELOW_EV = "skipped_below_ev"
+SKIP_PURCHASE_STATUS_EXECUTABLE = "skipped_executable"
+SKIP_REASON_BELOW_EV = "期待値不足"
+SKIP_REASON_EXECUTABLE_NOT_SELECTED = "選抜未採用"
+
+
+def filter_skipped_below_ev(skipped_df: pd.DataFrame) -> pd.DataFrame:
+    """EV 閾値未達 (below_ev) で見送った候補のみ."""
+    if skipped_df.empty:
+        return skipped_df
+    if "purchase_status" in skipped_df.columns:
+        return skipped_df.loc[skipped_df["purchase_status"] == SKIP_PURCHASE_STATUS_BELOW_EV].copy()
+    if "skip_reason" in skipped_df.columns:
+        return skipped_df.loc[skipped_df["skip_reason"] == SKIP_REASON_BELOW_EV].copy()
+    return skipped_df.iloc[0:0].copy()
+
+
+def filter_skipped_executable_not_selected(skipped_df: pd.DataFrame) -> pd.DataFrame:
+    """EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ."""
+    if skipped_df.empty:
+        return skipped_df
+    if "purchase_status" in skipped_df.columns:
+        return skipped_df.loc[skipped_df["purchase_status"] == SKIP_PURCHASE_STATUS_EXECUTABLE].copy()
+    if "skip_reason" in skipped_df.columns:
+        return skipped_df.loc[skipped_df["skip_reason"] == SKIP_REASON_EXECUTABLE_NOT_SELECTED].copy()
+    return skipped_df.iloc[0:0].copy()
 
 
 def _enrich_ticket_rows(
@@ -148,7 +177,11 @@ def collect_preset_audit_frames(
     max_races_per_window: int = 0,
     normalize_budget_jpy: int | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
-    """購入済み・見送り候補 (EV 閾値通過だが未購入) の決済 DataFrame を返す."""
+    """購入済み・見送り候補の決済 DataFrame を返す.
+
+    見送り候補は ``below_ev`` (期待値不足) と ``executable_not_selected`` (選抜未採用) を
+    ``purchase_status`` / ``skip_reason`` で区別する。S04 仮想回収は後者のみが正本である。
+    """
     params = spec.resolve_params(base_params)
     if normalize_budget_jpy is not None:
         params = _apply_normalize_budget(params, normalize_budget_jpy)
@@ -190,6 +223,7 @@ def collect_preset_audit_frames(
                 runners=runners,
                 reason_suffix=f"audit/{spec.key}",
                 params=params,
+                bracket_by_horse=_bracket_by_horse_for_race(race_df),
             )
             counters["n_candidates_total"] += len(candidates)
             below_ev = [t for t in candidates if t.expected_return_index < ev_thresholds[t.bet_type]]
@@ -261,6 +295,8 @@ def collect_preset_audit_frames(
         purchased_df["window"] = purchased_df.get("window", "")
     if not skipped_df.empty:
         skipped_df["window"] = skipped_df.get("window", "")
+    counters["n_executable_not_selected"] = counters["n_executable_skipped"]
+    counters["n_skipped_bets_total"] = counters["n_below_ev_threshold"] + counters["n_executable_skipped"]
     logger.info(
         "監査フレーム収集完了",
         preset=spec.key,

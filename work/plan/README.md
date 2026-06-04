@@ -2,6 +2,10 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
+**直近改訂（2026-06-05 Phase Q Q1/Q2 完走）**: **v36 Phase Q** — Q1 計測基盤 · Q2 L1 校正（G-Q2 PASS · `c8`）完走 · **Q3 着手可** — [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md) · [`v36_phase_q_checklist.md`](./v36_phase_q_checklist.md) · Q1 [`phase_q_q1_skip_metrics_20260604.md`](../../docs/analysis/evidence/phase_q_q1_skip_metrics_20260604.md) · Q2 [`phase_q_q2_calibration_20260604.md`](../../docs/analysis/evidence/phase_q_q2_calibration_20260604.md) · backlog **AUD-27**。
+
+**直近改訂（2026-06-04 Phase Q 起票）**: **v36 Phase Q** 執行スタック再校正 — pro_preset_quint 長期 BT を正本に L1 校正 · L3–L4 · 封印検証を統合 — [`phase_q_q0_kickoff_20260604.md`](../../docs/analysis/evidence/phase_q_q0_kickoff_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)。
+
 **直近改訂（2026-06-04 ドキュメント全同期）**: **AUD-11** P17 legacy UI 削除 · **戦術 v3 O2 フォロー M6** 完走 — [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) · [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · `results-history` §6.33–§6.34 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md)。
 
 **直近改訂（2026-06-04 計画書同期 · PLAY 廃止残務）**: v31 Phase E/I/production mapping を evidence 同期 · 逆順馬単 Phase R を PRO 単一 vessel に整理 · [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md) 残務完走（monitor スクリプト · 統計分離テスト正本）。
@@ -69,6 +73,8 @@
 | 14  | [`v31_phase_g_t6_native_evaluation.md`](./v31_phase_g_t6_native_evaluation.md)                                                                       | t6-native G1/G2 BT                                             | 実装担当                        |
 | 15  | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)                                                                             | Layer1 t6 再設計（**I0–I5 完了 · Phase N へ分岐**）            | 実装担当                        |
 | 20  | [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_layer_remediation.md)                                                               | 戦略層 remediation（**N0–N4 完走 · NG クローズ**）                | 研究担当                        |
+| 25  | [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md)                                                                         | **Phase Q** 執行スタック再校正（**Q1/Q2 完走 · Q3 着手可**）     | 研究担当 · 実装担当             |
+| 26  | [`v36_phase_q_checklist.md`](./v36_phase_q_checklist.md)                                                                                                 | Phase Q Gate チェックリスト                                      | Gate 判定者 · 合議              |
 | 16  | [`v31_phase_j3_bet_type_native_ev.md`](./v31_phase_j3_bet_type_native_ev.md)                                                                           | 券種別 native EV 診断（**完了**）                              | 研究担当                        |
 | 17  | [`v32_phase_k_prototype_shadow_diagnostic.md`](./v32_phase_k_prototype_shadow_diagnostic.md)                                                         | prototype shadow 診断（**完了**）                            | 研究担当                        |
 | 18  | [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md)                                                                               | production-like shadow design（**凍結**）                      | 研究担当                        |

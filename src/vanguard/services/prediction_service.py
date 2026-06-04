@@ -11,7 +11,7 @@ import uuid
 from collections import deque
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, time
-from itertools import combinations, groupby
+from itertools import combinations, groupby, permutations
 from pathlib import Path
 from threading import Lock
 from typing import Literal, NamedTuple
@@ -28,6 +28,10 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_quinella_probability,
     predict_show_odds,
     predict_show_probability,
+    predict_trifecta_odds,
+    predict_trifecta_probability,
+    predict_trio_odds,
+    predict_trio_probability,
 )
 from vanguard.analysis.bet_type_spec import apply_bet_type_spec_if_enabled
 from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
@@ -1051,6 +1055,68 @@ def _estimate_exacta_odds(win_odds_1: float, win_odds_2: float, *, params: Portf
     return max(params.min_odds_exacta, float(result[0]))
 
 
+def _estimate_trio_probability(win_p_1: float, win_p_2: float, win_p_3: float, *, params: PortfolioParams) -> float:
+    """三連複の同時入線確率を推定する."""
+    calibrators = get_bet_type_calibrators()
+    raw = win_p_1 * win_p_2 * win_p_3
+    result = predict_trio_probability(
+        calibrators,
+        raw,
+        fallback_multiplier=params.trio_prob_multiplier,
+        fallback_cap=0.999,
+    )
+    return float(result[0])
+
+
+def _estimate_trio_odds(win_odds_1: float, win_odds_2: float, win_odds_3: float, *, params: PortfolioParams) -> float:
+    """三連複オッズを推定する."""
+    calibrators = get_bet_type_calibrators()
+    base = min(win_odds_1, win_odds_2, win_odds_3)
+    result = predict_trio_odds(
+        calibrators,
+        base,
+        fallback_multiplier=params.trio_odds_multiplier,
+    )
+    return max(params.min_odds_trio, float(result[0]))
+
+
+def _estimate_trifecta_probability(
+    win_p_1: float,
+    win_p_2: float,
+    win_p_3: float,
+    *,
+    params: PortfolioParams,
+) -> float:
+    """三連単の順序付き同時入線確率を推定する."""
+    calibrators = get_bet_type_calibrators()
+    raw = win_p_1 * win_p_2 * win_p_3
+    result = predict_trifecta_probability(
+        calibrators,
+        raw,
+        fallback_multiplier=params.trifecta_prob_multiplier,
+        fallback_cap=0.999,
+    )
+    return float(result[0])
+
+
+def _estimate_trifecta_odds(
+    win_odds_1: float,
+    win_odds_2: float,
+    win_odds_3: float,
+    *,
+    params: PortfolioParams,
+) -> float:
+    """三連単オッズを推定する."""
+    calibrators = get_bet_type_calibrators()
+    base = max(win_odds_1, win_odds_2, win_odds_3)
+    result = predict_trifecta_odds(
+        calibrators,
+        base,
+        fallback_multiplier=params.trifecta_odds_multiplier,
+    )
+    return max(params.min_odds_trifecta, float(result[0]))
+
+
 def _compute_kelly_bet_amount(p_hit: float, odds_adj: float, *, params: PortfolioParams) -> int:
     """分数 Kelly でベット額を算出する (100円単位丸め, portfolio_simulator と同一)."""
     b = odds_adj - 1.0
@@ -1870,6 +1936,7 @@ def _build_ticket_candidates(
     runtime_slippage_rate: float | None = None,
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
+    bracket_by_horse: dict[int, int] | None = None,
 ) -> list[PredictionTicket]:
     """券種別EVに基づいて候補チケット群を組み立てる(portfolio_simulator 準拠).
 
@@ -1914,6 +1981,8 @@ def _build_ticket_candidates(
         p_hit: float | None = None,
         horse_number_2: int | None = None,
         horse_name_2: str | None = None,
+        horse_number_3: int | None = None,
+        horse_name_3: str | None = None,
     ) -> None:
         bet_unit = _resolve_recommended_bet_unit(odds_adj, params=params, p_hit=p_hit, bet_type=bet_type)
         if bet_unit is None:
@@ -1925,6 +1994,8 @@ def _build_ticket_candidates(
                 horse_name=horse_name,
                 horse_number_2=horse_number_2,
                 horse_name_2=horse_name_2,
+                horse_number_3=horse_number_3,
+                horse_name_3=horse_name_3,
                 bet_type=bet_type,
                 confidence=round(_clip(confidence, low=0.0, high=1.0), 4),
                 expected_return_index=round(expected_return_index, 4),
@@ -2041,6 +2112,110 @@ def _build_ticket_candidates(
                 p_hit=exacta_probability,
                 reason=f"馬単{hn_1}->{hn_2} EV={exacta_eri:.3f}(推定順序確率x調整後オッズ)/{reason_suffix}",
             )
+
+    if bracket_by_horse and params.w_frame_quinella > 0:
+        bracket_reps: dict[int, tuple[int, str, float, float, float | None]] = {}
+        for horse_number, horse_name, win_probability, win_odds, popularity in sorted_runners:
+            bracket = bracket_by_horse.get(horse_number)
+            if bracket is None or bracket <= 0:
+                continue
+            current = bracket_reps.get(bracket)
+            if current is None or win_probability > current[2]:
+                bracket_reps[bracket] = (horse_number, horse_name, win_probability, win_odds, popularity)
+        frame_topk = max(2, int(params.frame_quinella_pair_topk))
+        frame_reps = sorted(bracket_reps.values(), key=lambda item: item[2], reverse=True)[:frame_topk]
+        for left, right in combinations(frame_reps, 2):
+            b_lo_h, _b_lo_name, wp_lo, odds_lo, _ = left
+            b_hi_h, _b_hi_name, wp_hi, odds_hi, _ = right
+            bracket_lo = bracket_by_horse[b_lo_h]
+            bracket_hi = bracket_by_horse[b_hi_h]
+            if bracket_lo == bracket_hi:
+                continue
+            b_lo, b_hi = (bracket_lo, bracket_hi) if bracket_lo < bracket_hi else (bracket_hi, bracket_lo)
+            fq_odds_raw_pre = _estimate_quinella_odds(odds_lo, odds_hi, params=params)
+            fq_odds_factor, fq_slippage_rate = resolve_runtime_for_odds(fq_odds_raw_pre)
+            fq_odds_raw = fq_odds_raw_pre * fq_odds_factor
+            if not (params.min_odds_frame_quinella <= fq_odds_raw <= params.max_odds_frame_quinella):
+                continue
+            fq_probability = _estimate_quinella_pair_probability(wp_lo, wp_hi, params=params)
+            fq_odds_adj = fq_odds_raw * (1.0 - fq_slippage_rate)
+            fq_eri = fq_probability * fq_odds_adj
+            append_candidate(
+                bet_type="frame_quinella",
+                horse_number=b_lo,
+                horse_name=f"枠{b_lo}",
+                horse_number_2=b_hi,
+                horse_name_2=f"枠{b_hi}",
+                confidence=fq_probability,
+                expected_return_index=fq_eri,
+                odds_adj=fq_odds_adj,
+                p_hit=fq_probability,
+                reason=f"枠連{b_lo}-{b_hi} EV={fq_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
+            )
+
+    trio_topk = max(int(params.trio_topk), int(params.trifecta_topk), 3)
+    top_for_trio = sorted_runners[:trio_topk]
+    if len(top_for_trio) >= 3 and (params.w_trio > 0 or params.w_trifecta > 0):
+        if params.w_trio > 0:
+            for left, middle, right in combinations(top_for_trio, 3):
+                hn_1, name_1, wp_1, odds_1, _ = left
+                hn_2, name_2, wp_2, odds_2, _ = middle
+                hn_3, name_3, wp_3, odds_3, _ = right
+                trio_odds_raw_pre = _estimate_trio_odds(odds_1, odds_2, odds_3, params=params)
+                trio_odds_factor, _trio_slippage_rate = resolve_runtime_for_odds(trio_odds_raw_pre)
+                trio_odds_raw = trio_odds_raw_pre * trio_odds_factor
+                if trio_odds_raw > params.max_odds_trio:
+                    continue
+                trio_probability = _estimate_trio_probability(wp_1, wp_2, wp_3, params=params)
+                trio_slippage = _clip(float(params.odds_slippage_rate_trio), low=0.0, high=0.99)
+                trio_odds_adj = trio_odds_raw * (1.0 - trio_slippage)
+                trio_eri = trio_probability * trio_odds_adj
+                label = "-".join(str(n) for n in sorted((hn_1, hn_2, hn_3)))
+                append_candidate(
+                    bet_type="trio",
+                    horse_number=hn_1,
+                    horse_name=name_1,
+                    horse_number_2=hn_2,
+                    horse_name_2=name_2,
+                    horse_number_3=hn_3,
+                    horse_name_3=name_3,
+                    confidence=trio_probability,
+                    expected_return_index=trio_eri,
+                    odds_adj=trio_odds_adj,
+                    p_hit=trio_probability,
+                    reason=f"三連複{label} EV={trio_eri:.3f}(推定3頭確率x調整後オッズ)/{reason_suffix}",
+                )
+
+        if params.w_trifecta > 0:
+            for first, second, third in permutations(top_for_trio, 3):
+                hn_1, name_1, wp_1, odds_1, _ = first
+                hn_2, name_2, wp_2, odds_2, _ = second
+                hn_3, name_3, wp_3, odds_3, _ = third
+                trifecta_odds_raw_pre = _estimate_trifecta_odds(odds_1, odds_2, odds_3, params=params)
+                trifecta_odds_factor, _ = resolve_runtime_for_odds(trifecta_odds_raw_pre)
+                trifecta_odds_raw = trifecta_odds_raw_pre * trifecta_odds_factor
+                if trifecta_odds_raw > params.max_odds_trifecta:
+                    continue
+                trifecta_probability = _estimate_trifecta_probability(wp_1, wp_2, wp_3, params=params)
+                trifecta_slippage = _clip(float(params.odds_slippage_rate_trifecta), low=0.0, high=0.99)
+                trifecta_odds_adj = trifecta_odds_raw * (1.0 - trifecta_slippage)
+                trifecta_eri = trifecta_probability * trifecta_odds_adj
+                append_candidate(
+                    bet_type="trifecta",
+                    horse_number=hn_1,
+                    horse_name=name_1,
+                    horse_number_2=hn_2,
+                    horse_name_2=name_2,
+                    horse_number_3=hn_3,
+                    horse_name_3=name_3,
+                    confidence=trifecta_probability,
+                    expected_return_index=trifecta_eri,
+                    odds_adj=trifecta_odds_adj,
+                    p_hit=trifecta_probability,
+                    reason=(
+                        f"三連単{hn_1}->{hn_2}->{hn_3} EV={trifecta_eri:.3f}(推定順序確率x調整後オッズ)/{reason_suffix}"
+                    ),
+                )
 
     return candidates
 

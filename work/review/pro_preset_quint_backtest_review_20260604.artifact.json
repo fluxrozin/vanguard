@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-06-04T13:30:18.211435+00:00",
+  "generated_at": "2026-06-04T15:25:04.989822+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "longterm": {
-    "generated_at": "2026-06-04T13:30:13.267221+00:00",
+    "generated_at": "2026-06-04T15:24:58.694823+00:00",
     "approach": "pro_preset_quint",
     "approach_version": "pro_preset_quint_longterm_v1",
     "note": "現行 PRO 正本: 標準 (MILP) + 保守/分散/積極/勝負 (v3 TacticProfile)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 B: 系全体 (モデル + プリセット + ゲート) として比較。",
@@ -6159,17 +6159,28 @@
       "skip_rate": 0.7677465459742735,
       "n_below_ev_threshold": 3318,
       "n_executable_skipped_bets": 15611,
+      "n_executable_not_selected": 15611,
+      "n_skipped_bets_total": 18929,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 18929,
-        "total_bet": 81407300,
-        "total_return": 68395390,
-        "total_profit": -13011910,
-        "recovery_rate_pct": 84.0162860087486,
-        "roi": 0.840162860087486
+        "n_bets": 15611,
+        "total_bet": 73681500,
+        "total_return": 62278180,
+        "total_profit": -11403320,
+        "recovery_rate_pct": 84.52349640004616,
+        "roi": 0.8452349640004615
       },
-      "virtual_recovery_rate_pct": 84.0162860087486,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "virtual_skipped_below_ev": {
+        "available": true,
+        "n_bets": 3318,
+        "total_bet": 7725800,
+        "total_return": 6117210,
+        "total_profit": -1608590,
+        "recovery_rate_pct": 79.17898470061353,
+        "roi": 0.7917898470061353
+      },
+      "virtual_recovery_rate_pct": 84.52349640004616,
+      "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "選抜未採用",
@@ -6196,17 +6207,28 @@
       "skip_rate": 0.2584564078132444,
       "n_below_ev_threshold": 7406,
       "n_executable_skipped_bets": 6353,
+      "n_executable_not_selected": 6353,
+      "n_skipped_bets_total": 13759,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 13759,
-        "total_bet": 51631200,
-        "total_return": 43234080,
-        "total_profit": -8397120,
-        "recovery_rate_pct": 83.73634546553247,
-        "roi": 0.8373634546553247
+        "n_bets": 6353,
+        "total_bet": 30728900,
+        "total_return": 25032750,
+        "total_profit": -5696150,
+        "recovery_rate_pct": 81.46321540959813,
+        "roi": 0.8146321540959813
       },
-      "virtual_recovery_rate_pct": 83.73634546553247,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "virtual_skipped_below_ev": {
+        "available": true,
+        "n_bets": 7406,
+        "total_bet": 20902300,
+        "total_return": 18201330,
+        "total_profit": -2700970,
+        "recovery_rate_pct": 87.07812058960019,
+        "roi": 0.8707812058960018
+      },
+      "virtual_recovery_rate_pct": 81.46321540959813,
+      "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
@@ -6233,17 +6255,28 @@
       "skip_rate": 0.5138161029061458,
       "n_below_ev_threshold": 7396,
       "n_executable_skipped_bets": 2601,
+      "n_executable_not_selected": 2601,
+      "n_skipped_bets_total": 9997,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 9997,
-        "total_bet": 33649600,
-        "total_return": 29432890,
-        "total_profit": -4216710,
-        "recovery_rate_pct": 87.4687663449194,
-        "roi": 0.874687663449194
+        "n_bets": 2601,
+        "total_bet": 12790900,
+        "total_return": 11285740,
+        "total_profit": -1505160,
+        "recovery_rate_pct": 88.23257159386752,
+        "roi": 0.8823257159386751
       },
-      "virtual_recovery_rate_pct": 87.4687663449194,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "virtual_skipped_below_ev": {
+        "available": true,
+        "n_bets": 7396,
+        "total_bet": 20858700,
+        "total_return": 18147150,
+        "total_profit": -2711550,
+        "recovery_rate_pct": 87.00038832717284,
+        "roi": 0.8700038832717284
+      },
+      "virtual_recovery_rate_pct": 88.23257159386752,
+      "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
@@ -6270,17 +6303,28 @@
       "skip_rate": 0.2584564078132444,
       "n_below_ev_threshold": 5018,
       "n_executable_skipped_bets": 8906,
+      "n_executable_not_selected": 8906,
+      "n_skipped_bets_total": 13924,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 13924,
-        "total_bet": 53622500,
-        "total_return": 44655360,
-        "total_profit": -8967140,
-        "recovery_rate_pct": 83.27728099212085,
-        "roi": 0.8327728099212085
+        "n_bets": 8906,
+        "total_bet": 41279500,
+        "total_return": 33650280,
+        "total_profit": -7629220,
+        "recovery_rate_pct": 81.51813854334476,
+        "roi": 0.8151813854334476
       },
-      "virtual_recovery_rate_pct": 83.27728099212085,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "virtual_skipped_below_ev": {
+        "available": true,
+        "n_bets": 5018,
+        "total_bet": 12343000,
+        "total_return": 11005080,
+        "total_profit": -1337920,
+        "recovery_rate_pct": 89.16049582759459,
+        "roi": 0.8916049582759459
+      },
+      "virtual_recovery_rate_pct": 81.51813854334476,
+      "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "選抜未採用",
@@ -6307,17 +6351,28 @@
       "skip_rate": 0.41472129585516915,
       "n_below_ev_threshold": 15733,
       "n_executable_skipped_bets": 2,
+      "n_executable_not_selected": 2,
+      "n_skipped_bets_total": 15735,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 15735,
-        "total_bet": 68495400,
-        "total_return": 56711790,
-        "total_profit": -11783610,
-        "recovery_rate_pct": 82.79649436312512,
-        "roi": 0.8279649436312512
+        "n_bets": 2,
+        "total_bet": 3100,
+        "total_return": 0,
+        "total_profit": -3100,
+        "recovery_rate_pct": 0.0,
+        "roi": 0.0
       },
-      "virtual_recovery_rate_pct": 82.79649436312512,
-      "note": "仮想回収は EV 閾値通過後に選抜されなかった候補を推奨賭け金で決済した場合",
+      "virtual_skipped_below_ev": {
+        "available": true,
+        "n_bets": 15733,
+        "total_bet": 68492300,
+        "total_return": 56711790,
+        "total_profit": -11780510,
+        "recovery_rate_pct": 82.80024177900289,
+        "roi": 0.8280024177900289
+      },
+      "virtual_recovery_rate_pct": 0.0,
+      "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
@@ -6428,17 +6483,17 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 3543,
-          "recovery_rate_pct": 77.99900256160316,
-          "hit_rate": 0.12362404741744284,
-          "total_profit": -1941060
+          "n_bets": 283,
+          "recovery_rate_pct": 68.59137826350941,
+          "hit_rate": 0.19434628975265017,
+          "total_profit": -362110
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 4157,
-          "recovery_rate_pct": 83.30973768144243,
-          "hit_rate": 0.1371181140245369,
-          "total_profit": -3076950
+          "n_bets": 4099,
+          "recovery_rate_pct": 83.42006039337305,
+          "hit_rate": 0.1388143449621859,
+          "total_profit": -3047310
         },
         {
           "band": "1.25以上",
@@ -6506,24 +6561,24 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 3793,
-          "recovery_rate_pct": 78.20386395653048,
-          "hit_rate": 0.11943052992354337,
-          "total_profit": -1949490
+          "n_bets": 56,
+          "recovery_rate_pct": 43.08472121650978,
+          "hit_rate": 0.03571428571428571,
+          "total_profit": -157200
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 3332,
-          "recovery_rate_pct": 84.02839639301733,
-          "hit_rate": 0.10114045618247298,
-          "total_profit": -2043950
+          "n_bets": 2229,
+          "recovery_rate_pct": 85.47011075933762,
+          "hit_rate": 0.10273665320771647,
+          "total_profit": -1473200
         },
         {
           "band": "1.25以上",
-          "n_bets": 6634,
-          "recovery_rate_pct": 85.26684866977142,
-          "hit_rate": 0.07853482062104311,
-          "total_profit": -4403680
+          "n_bets": 4068,
+          "recovery_rate_pct": 79.9850838846881,
+          "hit_rate": 0.07423795476892822,
+          "total_profit": -4065750
         }
       ]
     },
@@ -6584,24 +6639,24 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 3759,
-          "recovery_rate_pct": 78.78398851766207,
-          "hit_rate": 0.12051077414205906,
-          "total_profit": -1862490
+          "n_bets": 30,
+          "recovery_rate_pct": 65.25155065472089,
+          "hit_rate": 0.13333333333333333,
+          "total_profit": -50420
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 2166,
-          "recovery_rate_pct": 90.39791452111226,
-          "hit_rate": 0.13573407202216067,
-          "total_profit": -745890
+          "n_bets": 1065,
+          "recovery_rate_pct": 96.3988356873547,
+          "hit_rate": 0.17464788732394365,
+          "total_profit": -184340
         },
         {
           "band": "1.25以上",
-          "n_bets": 4072,
-          "recovery_rate_pct": 90.59615620742682,
-          "hit_rate": 0.12819253438113948,
-          "total_profit": -1608330
+          "n_bets": 1506,
+          "recovery_rate_pct": 83.12186956117392,
+          "hit_rate": 0.20119521912350596,
+          "total_profit": -1270400
         }
       ]
     },
@@ -6669,24 +6724,24 @@
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 3728,
-          "recovery_rate_pct": 78.40612676458821,
-          "hit_rate": 0.11936695278969957,
-          "total_profit": -1889140
+          "n_bets": 468,
+          "recovery_rate_pct": 71.24675565443084,
+          "hit_rate": 0.13247863247863248,
+          "total_profit": -310190
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 3146,
-          "recovery_rate_pct": 84.08375120964195,
-          "hit_rate": 0.10044500953591863,
-          "total_profit": -1990120
+          "n_bets": 2767,
+          "recovery_rate_pct": 83.63956513813162,
+          "hit_rate": 0.10516805204192266,
+          "total_profit": -1974410
         },
         {
           "band": "1.25以上",
-          "n_bets": 7050,
-          "recovery_rate_pct": 84.28225873717574,
-          "hit_rate": 0.07602836879432624,
-          "total_profit": -5087880
+          "n_bets": 5671,
+          "recovery_rate_pct": 81.0019728072514,
+          "hit_rate": 0.07794039851877976,
+          "total_profit": -5344620
         }
       ]
     },
@@ -6753,25 +6808,18 @@
       ],
       "ev_band_skipped_executable": [
         {
-          "band": "1.00-1.10",
-          "n_bets": 3344,
-          "recovery_rate_pct": 78.51107013353464,
-          "hit_rate": 0.11692583732057417,
-          "total_profit": -1736370
-        },
-        {
           "band": "1.10-1.25",
-          "n_bets": 3556,
-          "recovery_rate_pct": 83.98713609082141,
-          "hit_rate": 0.13667041619797526,
-          "total_profit": -2606590
+          "n_bets": 1,
+          "recovery_rate_pct": 0.0,
+          "hit_rate": 0.0,
+          "total_profit": -1200
         },
         {
           "band": "1.25以上",
-          "n_bets": 8835,
-          "recovery_rate_pct": 83.14192174366178,
-          "hit_rate": 0.10514997170345218,
-          "total_profit": -7440650
+          "n_bets": 1,
+          "recovery_rate_pct": 0.0,
+          "hit_rate": 0.0,
+          "total_profit": -1900
         }
       ]
     }
@@ -13656,9 +13704,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.010261708800081797,
-        "ci_95_low": -0.04877589422380661,
-        "ci_95_high": 0.029636588821912935,
+        "mean_roi_diff": -0.010339959490007608,
+        "ci_95_low": -0.05132293422933599,
+        "ci_95_high": 0.03094977674291926,
         "excludes_zero": false
       },
       {
@@ -13668,9 +13716,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.06086244167508198,
-        "ci_95_low": -0.016292710561955605,
-        "ci_95_high": 0.13158332719966043,
+        "mean_roi_diff": 0.06179770881957481,
+        "ci_95_low": -0.014052504726495866,
+        "ci_95_high": 0.13225007999573068,
         "excludes_zero": false
       },
       {
@@ -13680,9 +13728,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.015549796879435845,
-        "ci_95_low": -0.15680767013529523,
-        "ci_95_high": 0.10675921126378714,
+        "mean_roi_diff": -0.014207298995350321,
+        "ci_95_low": -0.15576437059535622,
+        "ci_95_high": 0.10961425948605204,
         "excludes_zero": false
       },
       {
@@ -13692,9 +13740,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.05340714045389835,
-        "ci_95_low": -0.41933749274959553,
-        "ci_95_high": 0.30273638175007606,
+        "mean_roi_diff": -0.060617647123425274,
+        "ci_95_low": -0.4384414921648815,
+        "ci_95_high": 0.2936423725909689,
         "excludes_zero": false
       },
       {
@@ -13704,9 +13752,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.07109272814950467,
-        "ci_95_low": 0.007903609189144357,
-        "ci_95_high": 0.1347653733510307,
+        "mean_roi_diff": 0.07123251039823701,
+        "ci_95_low": 0.008323692820123314,
+        "ci_95_high": 0.1347365298808097,
         "excludes_zero": true
       },
       {
@@ -13716,9 +13764,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.004607018289229773,
-        "ci_95_low": -0.19455963316361227,
-        "ci_95_high": 0.15376011687561617,
+        "mean_roi_diff": -0.00581002215926907,
+        "ci_95_low": -0.17671586395400551,
+        "ci_95_high": 0.1542381261475571,
         "excludes_zero": false
       },
       {
@@ -13728,9 +13776,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.04785052356272493,
-        "ci_95_low": -0.399399381768568,
-        "ci_95_high": 0.3254481876203561,
+        "mean_roi_diff": -0.045148547334858555,
+        "ci_95_low": -0.43575947473325394,
+        "ci_95_high": 0.32121096069438443,
         "excludes_zero": false
       },
       {
@@ -13740,9 +13788,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.07812685112789043,
-        "ci_95_low": -0.26058767705688546,
-        "ci_95_high": 0.08303311150326424,
+        "mean_roi_diff": -0.0739624298763853,
+        "ci_95_low": -0.261170981585113,
+        "ci_95_high": 0.0914218175767592,
         "excludes_zero": false
       },
       {
@@ -13752,9 +13800,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.1120602049161454,
-        "ci_95_low": -0.5153761155095532,
-        "ci_95_high": 0.24628611911426165,
+        "mean_roi_diff": -0.12041209286111715,
+        "ci_95_low": -0.5057273980904622,
+        "ci_95_high": 0.23779948968465747,
         "excludes_zero": false
       },
       {
@@ -13764,9 +13812,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.051536773807716825,
-        "ci_95_low": -0.35889573600226476,
-        "ci_95_high": 0.2586153974749559,
+        "mean_roi_diff": -0.04194322913143889,
+        "ci_95_low": -0.3639880484969782,
+        "ci_95_high": 0.25426157874978395,
         "excludes_zero": false
       }
     ],

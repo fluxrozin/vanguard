@@ -10,7 +10,7 @@ alwaysApply: true
 - **回答は日本語**で行うこと（コード中のコメント・docstring も日本語可）
 - **文体は「である調」（常体）**で統一すること（「です・ます調」は使用しない）
 - ドキュメント（`.md`, `.mdc`）の作成・修正時も同様に日本語・である調とすること
-- **一般人にも分かる平易な解説**を心がけること。詳細は `plain-language-responses.mdc`（AI 回答）・`plain-language-docs.mdc`（ドキュメント）を参照
+- **平易な解説は必須**である。AI 回答は `plain-language-responses.mdc`、ドキュメントは `plain-language-docs.mdc` に**必ず従う**こと（「心がける」「参照」では不十分）
 
 ## プロジェクト概要
 
