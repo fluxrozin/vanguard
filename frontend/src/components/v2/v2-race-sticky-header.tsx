@@ -11,6 +11,7 @@ import {
   gradeColors,
 } from "@/lib/format-utils";
 import type { RaceDetail, RaceSummary } from "@/lib/types";
+import type { CourseNavTarget } from "@/lib/race-schedule-utils";
 import { cn } from "@/lib/utils";
 
 interface V2RaceStickyHeaderProps {
@@ -18,7 +19,11 @@ interface V2RaceStickyHeaderProps {
   vessel: "pro" | "play";
   prevRace: RaceSummary | null;
   nextRace: RaceSummary | null;
+  /** PC のみ: 同日の前後競馬場 */
+  prevCourse?: CourseNavTarget | null;
+  nextCourse?: CourseNavTarget | null;
   buildSiblingHref: (raceId: string) => string;
+  buildCourseHref?: (target: CourseNavTarget) => string;
   /** 当日の次走レースか（R バッジ operational 色用） */
   isNextRace?: boolean;
   /** Dev: 左右マージンを最小化 */
@@ -31,13 +36,17 @@ interface V2RaceStickyHeaderProps {
  *
  * 1 行目: 日時 + 開催表記 +（md 以上）条件行（クラス・年齢・牝限定等）
  * 2 行目: R バッジ + レース名（2 段: 名称 + 芝/ダ・距離・コース・頭数・天候・馬場）+ グレード + 前後レース
+ * PC (`md+`) のみ: 前後レースボタンの上に前後競馬場ボタンを積む
  */
 export function V2RaceStickyHeader({
   race,
   vessel,
   prevRace,
   nextRace,
+  prevCourse = null,
+  nextCourse = null,
   buildSiblingHref,
+  buildCourseHref,
   isNextRace = false,
   compactMargins = false,
   className,
@@ -50,6 +59,8 @@ export function V2RaceStickyHeader({
     ? `${metaBase}\u3000${conditionLine}`
     : metaBase;
   const gradeLabel = race.grade?.trim() ?? "";
+  const showCourseNav =
+    buildCourseHref != null && (prevCourse != null || nextCourse != null);
 
   return (
     <div
@@ -111,49 +122,105 @@ export function V2RaceStickyHeader({
               {raceSubtitle}
             </p>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              disabled={!prevRace}
-              aria-label="前のレース"
-            >
-              {prevRace ? (
-                <Link href={buildSiblingHref(prevRace.race_id)}>
-                  <ArrowLeft className="hidden size-4 md:block" />
-                  <span className="font-numeric tabular-nums">
-                    {prevRace.race_number}R
+          <div className="ml-auto flex shrink-0 flex-col items-end gap-1.5">
+            {showCourseNav ? (
+              <div className="hidden items-center gap-1.5 md:flex">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                  disabled={!prevCourse}
+                  aria-label={
+                    prevCourse
+                      ? `前の競馬場: ${prevCourse.courseName}`
+                      : "前の競馬場"
+                  }
+                >
+                  {prevCourse ? (
+                    <Link href={buildCourseHref!(prevCourse)}>
+                      <ArrowLeft className="size-4" />
+                      <span className="max-w-[5rem] truncate">
+                        {prevCourse.courseName}
+                      </span>
+                    </Link>
+                  ) : (
+                    <span aria-disabled="true" className="opacity-40">
+                      <ArrowLeft className="size-4" />
+                      <span>前</span>
+                    </span>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                  disabled={!nextCourse}
+                  aria-label={
+                    nextCourse
+                      ? `次の競馬場: ${nextCourse.courseName}`
+                      : "次の競馬場"
+                  }
+                >
+                  {nextCourse ? (
+                    <Link href={buildCourseHref!(nextCourse)}>
+                      <span className="max-w-[5rem] truncate">
+                        {nextCourse.courseName}
+                      </span>
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  ) : (
+                    <span aria-disabled="true" className="opacity-40">
+                      <span>次</span>
+                      <ArrowRight className="size-4" />
+                    </span>
+                  )}
+                </Button>
+              </div>
+            ) : null}
+            <div className="flex items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                disabled={!prevRace}
+                aria-label="前のレース"
+              >
+                {prevRace ? (
+                  <Link href={buildSiblingHref(prevRace.race_id)}>
+                    <ArrowLeft className="hidden size-4 md:block" />
+                    <span className="font-numeric tabular-nums">
+                      {prevRace.race_number}R
+                    </span>
+                  </Link>
+                ) : (
+                  <span aria-disabled="true" className="opacity-40">
+                    <ArrowLeft className="hidden size-4 md:block" />
+                    <span>前</span>
                   </span>
-                </Link>
-              ) : (
-                <span aria-disabled="true" className="opacity-40">
-                  <ArrowLeft className="hidden size-4 md:block" />
-                  <span>前</span>
-                </span>
-              )}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              disabled={!nextRace}
-              aria-label="次のレース"
-            >
-              {nextRace ? (
-                <Link href={buildSiblingHref(nextRace.race_id)}>
-                  <span className="font-numeric tabular-nums">
-                    {nextRace.race_number}R
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                disabled={!nextRace}
+                aria-label="次のレース"
+              >
+                {nextRace ? (
+                  <Link href={buildSiblingHref(nextRace.race_id)}>
+                    <span className="font-numeric tabular-nums">
+                      {nextRace.race_number}R
+                    </span>
+                    <ArrowRight className="hidden size-4 md:block" />
+                  </Link>
+                ) : (
+                  <span aria-disabled="true" className="opacity-40">
+                    <span>次</span>
+                    <ArrowRight className="hidden size-4 md:block" />
                   </span>
-                  <ArrowRight className="hidden size-4 md:block" />
-                </Link>
-              ) : (
-                <span aria-disabled="true" className="opacity-40">
-                  <span>次</span>
-                  <ArrowRight className="hidden size-4 md:block" />
-                </span>
-              )}
-            </Button>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

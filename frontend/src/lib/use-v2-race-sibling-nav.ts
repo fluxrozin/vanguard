@@ -3,7 +3,11 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { fetchRacesByDate } from "@/lib/api-client";
-import { computeNextRaceId } from "@/lib/race-schedule-utils";
+import {
+  computeNextRaceId,
+  resolveAdjacentCourseNav,
+  type CourseNavTarget,
+} from "@/lib/race-schedule-utils";
 import type { RaceSummary } from "@/lib/types";
 import {
   buildV2RaceListHref,
@@ -106,6 +110,27 @@ export function useV2RaceSiblingNav({
       : `${raceBasePath}/${raceIdToGo}`;
   };
 
+  const buildCourseHref = (target: CourseNavTarget): string => {
+    const p = new URLSearchParams();
+    if (effectiveDate) p.set("date", effectiveDate);
+    p.set("course", target.courseCd);
+    const query = p.toString();
+    return query
+      ? `${raceBasePath}/${target.raceId}?${query}`
+      : `${raceBasePath}/${target.raceId}`;
+  };
+
+  const { prevCourse, nextCourse } = useMemo(() => {
+    if (!resolvedCourse || currentSummary == null) {
+      return { prevCourse: null, nextCourse: null };
+    }
+    return resolveAdjacentCourseNav(
+      sameDayRaces,
+      resolvedCourse,
+      currentSummary.race_number,
+    );
+  }, [currentSummary, resolvedCourse, sameDayRaces]);
+
   // 一覧から遷移時に付与された date/course を維持。欠けていれば race 情報から補完する。
   useEffect(() => {
     if (!effectiveDate && !resolvedCourse) return;
@@ -132,7 +157,10 @@ export function useV2RaceSiblingNav({
   return {
     prevRace,
     nextRace,
+    prevCourse,
+    nextCourse,
     buildSiblingHref,
+    buildCourseHref,
     listHref,
     effectiveDate,
     resolvedCourse,

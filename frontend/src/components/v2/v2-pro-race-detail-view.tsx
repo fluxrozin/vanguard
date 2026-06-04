@@ -175,14 +175,21 @@ function V2ProRaceDetailViewContent({
     prediction?.tactic_profile_version,
   ]);
 
-  const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
-    useV2RaceSiblingNav({
-      raceId,
-      backDate,
-      backCourse,
-      raceBasePath,
-      raceDate: race?.race_date,
-    });
+  const {
+    prevRace,
+    nextRace,
+    prevCourse,
+    nextCourse,
+    buildSiblingHref,
+    buildCourseHref,
+    isCurrentNextRace,
+  } = useV2RaceSiblingNav({
+    raceId,
+    backDate,
+    backCourse,
+    raceBasePath,
+    raceDate: race?.race_date,
+  });
 
   const displayedRaceTactic = useMemo((): ProRaceTacticUiKey | null => {
     if (raceTacticOverride !== undefined) {
@@ -242,7 +249,10 @@ function V2ProRaceDetailViewContent({
           vessel="pro"
           prevRace={prevRace}
           nextRace={nextRace}
+          prevCourse={prevCourse}
+          nextCourse={nextCourse}
           buildSiblingHref={buildSiblingHref}
+          buildCourseHref={buildCourseHref}
           isNextRace={isCurrentNextRace}
           compactMargins={showInternalMetrics}
         />
@@ -318,7 +328,10 @@ function V2ProRaceDetailViewContent({
           ) : null}
 
           {!readOnly ? (
-            <section aria-label="予測実行" className="space-y-3 text-sm">
+            <section
+              aria-label="予測実行"
+              className="space-y-3 px-4 text-sm md:px-0"
+            >
               <h3 className="text-base font-semibold">予測実行</h3>
               <ProRaceTacticField
                 value={displayedRaceTactic}

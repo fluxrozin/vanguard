@@ -93,14 +93,21 @@ function V2PlayRaceDetailContent() {
 
   const entryDisplay = useRaceEntryDisplay(race, prediction);
 
-  const { prevRace, nextRace, buildSiblingHref, isCurrentNextRace } =
-    useV2RaceSiblingNav({
-      raceId,
-      backDate,
-      backCourse,
-      raceBasePath: "/play/race",
-      raceDate: race?.race_date,
-    });
+  const {
+    prevRace,
+    nextRace,
+    prevCourse,
+    nextCourse,
+    buildSiblingHref,
+    buildCourseHref,
+    isCurrentNextRace,
+  } = useV2RaceSiblingNav({
+    raceId,
+    backDate,
+    backCourse,
+    raceBasePath: "/play/race",
+    raceDate: race?.race_date,
+  });
 
   const raceDecision: PlayRaceDecision | undefined =
     playRecord?.race_decisions?.[raceId];
@@ -178,7 +185,10 @@ function V2PlayRaceDetailContent() {
           vessel="play"
           prevRace={prevRace}
           nextRace={nextRace}
+          prevCourse={prevCourse}
+          nextCourse={nextCourse}
           buildSiblingHref={buildSiblingHref}
+          buildCourseHref={buildCourseHref}
           isNextRace={isCurrentNextRace}
         />
       }

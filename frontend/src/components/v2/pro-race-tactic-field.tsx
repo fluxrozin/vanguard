@@ -131,7 +131,7 @@ export function ProRaceTacticField({
                       {budgetLabel && (
                         <span
                           className={cn(
-                            "text-muted-foreground/60 text-[10px] font-normal tabular-nums",
+                            "text-muted-foreground/60 hidden text-[10px] font-normal tabular-nums md:block",
                             "group-data-[state=on]:text-primary-foreground/80",
                           )}
                         >
