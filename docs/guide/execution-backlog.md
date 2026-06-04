@@ -3,7 +3,7 @@
 ## 目次
 
 - [今週の優先タスク](#今週の優先タスク)
-- [未完了・本番未反映キュー（実装監査 2026-06-03）](#未完了本番未反映キュー実装監査-2026-06-03)
+- [未完了・本番未反映キュー（実装監査 2026-06-04 同期）](#未完了本番未反映キュー実装監査-2026-06-04-同期)
 - [Doctrine Integration 週次キュー（W1–W4）](#doctrine-integration-週次キューw1w4)
 - [実行コマンド](#実行コマンド)
 - [完了条件](#完了条件)
@@ -16,7 +16,9 @@
 
 **Doctrine Integration（2026-06-02 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **層 B+ 準備完走**（[w22 shadow prep](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）· **C25-GO-2 / W1 本実行**は **`2026w23` DB 到達後**。**w23 4 TOML `test_end=2026-06-07` 先行延長済**（[executable batch](../analysis/evidence/immediate_tasks_executable_20260602.md) §2 · R1/R4 は未到達のため未実行）。
 
-**マルチユーザー + 自動予測（2026-06-04 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY モード廃止**（2026-06-04）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
+**マルチユーザー + 自動予測（2026-06-04 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY モード廃止** · **P17 legacy UI 削除（AUD-11）**（2026-06-04）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。
+
+**戦術 v3（2026-06-04 更新）**: O3 **条件付き staging GO** · **O2 フォロー M6 完走**（H2 historical PASS）· staging 観察 1〜2 週継続 · 本番 flag / TP-O5 **凍結**。正本: [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md) · [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · [`tactic_preset_v3_staging_observation_20260604.md`](../analysis/evidence/tactic_preset_v3_staging_observation_20260604.md)。
 
 **オッズ時点パイプライン（2026-05-31 合議・2026-06-01 運用締め）**: 設計正本 [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)。**段階 0〜3（C・D2・D3）完了**。**段階 4（E）Sprint 1〜3 完了**（2026-06-01）— 研究レーンのみ・**本番 Stage1 / Meta 配線は No-Go**（[`otp_e_trajectory_sprint3_w19_w21_20260601.md`](../analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md)）。
 
@@ -49,9 +51,9 @@
 
 ---
 
-## 未完了・本番未反映キュー（実装監査 2026-06-03）
+## 未完了・本番未反映キュー（実装監査 2026-06-04 同期）
 
-正本: [`plan_implementation_audit_20260603.md`](../../work/review/plan_implementation_audit_20260603.md) · Doctrine 詳細: [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.2
+正本: [`plan_implementation_audit_20260603.md`](../../work/review/plan_implementation_audit_20260603.md)（§6 で 2026-06-04 追記） · Doctrine 詳細: [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.2
 
 **コード実装率 91% · 本番反映率 58%** — 未消化の中心は **層 A forward（DB 待ち）**。**v31 Phase N は NG クローズ済**（E5 再開不可）。
 
@@ -77,27 +79,29 @@
 
 ### 未実装・コード整理
 
-| ID     | 項目                                              | 状態                        | 正本                                                                                                                    |
-| ------ | ------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| AUD-11 | P17 legacy UI 削除                                | 未着手                      | `frontend/src/app/legacy/` · Stage 5 後                                                                                 |
-| AUD-12 | `VANGUARD_TACTIC_PROFILE_V2` 削除                 | 未着手                      | [`tactic-preset-redesign-plan.md`](../../work/plan/tactic-preset-redesign-plan.md) §8 O5                                |
-| AUD-13 | C#19 最大連敗事前開示 UI                          | 未着手                      | Plan §10 #19 · 2026-09 合議                                                                                             |
-| AUD-14 | v31 Phase **I5** 4 preset 再 BT                   | ✅ 完走 · D6 87.9%          | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md)     |
-| AUD-15 | v31 G2 **D6 ROI** ゲート再 PASS                   | **未達・確定** (N4: 87.86%) | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)                 |
-| AUD-20 | v31 Phase **N0** I5 合議 · Phase N 分岐           | ✅ **2026-06-03**           | [`layer1_t6_n0_consensus_20260603.md`](../analysis/evidence/layer1_t6_n0_consensus_20260603.md)                         |
-| AUD-21 | v31 Phase **N1** funnel counterfactual            | ✅ **2026-06-03**           | [`layer1_t6_n1_funnel_counterfactual_20260603.md`](../analysis/evidence/layer1_t6_n1_funnel_counterfactual_20260603.md) |
-| AUD-22 | v31 Phase **N2** basket overlay BT                | ✅ **2026-06-03**           | [`layer1_t6_n2_basket_overlay_20260603.md`](../analysis/evidence/layer1_t6_n2_basket_overlay_20260603.md)               |
-| AUD-24 | v31 Phase **N4** gate decision · Phase N クローズ | ✅ **2026-06-03**           | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)                 |
-| AUD-23 | v31 Phase **N3** strategy 4-preset BT             | ✅ **2026-06-03**           | [`layer1_t6_n3_strategy_backtest_20260603.md`](../analysis/evidence/layer1_t6_n3_strategy_backtest_20260603.md)         |
+| ID     | 項目                                              | 状態                        | 正本                                                                                                                                    |
+| ------ | ------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| AUD-11 | P17 legacy UI 削除                                | ✅ **2026-06-04**           | [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) |
+| AUD-12 | `VANGUARD_TACTIC_PROFILE_V2` 削除                 | 未着手                      | [`tactic-preset-redesign-plan.md`](../../work/plan/tactic-preset-redesign-plan.md) §8 O5                                                |
+| AUD-13 | C#19 最大連敗事前開示 UI                          | 未着手                      | Plan §10 #19 · 2026-09 合議                                                                                                             |
+| AUD-14 | v31 Phase **I5** 4 preset 再 BT                   | ✅ 完走 · D6 87.9%          | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md)                     |
+| AUD-15 | v31 G2 **D6 ROI** ゲート再 PASS                   | **未達・確定** (N4: 87.86%) | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)                                 |
+| AUD-20 | v31 Phase **N0** I5 合議 · Phase N 分岐           | ✅ **2026-06-03**           | [`layer1_t6_n0_consensus_20260603.md`](../analysis/evidence/layer1_t6_n0_consensus_20260603.md)                                         |
+| AUD-21 | v31 Phase **N1** funnel counterfactual            | ✅ **2026-06-03**           | [`layer1_t6_n1_funnel_counterfactual_20260603.md`](../analysis/evidence/layer1_t6_n1_funnel_counterfactual_20260603.md)                 |
+| AUD-22 | v31 Phase **N2** basket overlay BT                | ✅ **2026-06-03**           | [`layer1_t6_n2_basket_overlay_20260603.md`](../analysis/evidence/layer1_t6_n2_basket_overlay_20260603.md)                               |
+| AUD-24 | v31 Phase **N4** gate decision · Phase N クローズ | ✅ **2026-06-03**           | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md)                                 |
+| AUD-23 | v31 Phase **N3** strategy 4-preset BT             | ✅ **2026-06-03**           | [`layer1_t6_n3_strategy_backtest_20260603.md`](../analysis/evidence/layer1_t6_n3_strategy_backtest_20260603.md)                         |
 
 ### 研究・観測（本番禁止 · 継続中）
 
-| ID     | 項目                              | 状態                      | 正本                                      |
-| ------ | --------------------------------- | ------------------------- | ----------------------------------------- |
-| AUD-16 | Phase M 日次 shadow 観測          | 進行中                    | `scripts/run_phase_m_shadow_run_daily.sh` |
-| AUD-17 | v31 E5 adoption（t6-native 系列） | **不可** (N4 NG クローズ) | E5 `not_approved` · 別レーンで再設計      |
-| AUD-18 | OTP-E 本番配線                    | **No-Go**（意図的）       | `odds-time-pipeline-design.md` §7.2       |
-| AUD-19 | P5-1 異種アンサンブル主系昇格     | 研究中                    | `future-work-track.md` §8                 |
+| ID     | 項目                              | 状態                      | 正本                                                                                                                                                               |
+| ------ | --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| AUD-16 | Phase M 日次 shadow 観測          | 進行中                    | `scripts/run_phase_m_shadow_run_daily.sh`                                                                                                                          |
+| AUD-17 | v31 E5 adoption（t6-native 系列） | **不可** (N4 NG クローズ) | E5 `not_approved` · 別レーンで再設計                                                                                                                               |
+| AUD-18 | OTP-E 本番配線                    | **No-Go**（意図的）       | `odds-time-pipeline-design.md` §7.2                                                                                                                                |
+| AUD-19 | P5-1 異種アンサンブル主系昇格     | 研究中                    | `future-work-track.md` §8                                                                                                                                          |
+| AUD-25 | 戦術 v3 O2 フォロー（M6）         | ✅ **2026-06-04**         | [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · `analysis:build-tactic-preset-v3-o2-followup`        |
+| AUD-26 | 戦術 v3 staging 観察（1〜2 週）   | 進行中                    | [`tactic_preset_v3_staging_observation_20260604.md`](../analysis/evidence/tactic_preset_v3_staging_observation_20260604.md) · `app:smoke-tactic-preset-v3-staging` |
 
 運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。P0 / Doctrine データ待ちプローブ正本は `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`uv run task analysis:probe-doctrine-forward-weeks`）。
 

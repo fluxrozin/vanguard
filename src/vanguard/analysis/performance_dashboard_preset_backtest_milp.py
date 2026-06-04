@@ -340,6 +340,9 @@ def _ticket_rows_from_settled_race(
                 "profit": int(result.profit_jpy),
                 "is_hit": 1 if result.is_hit else 0,
                 "bet_type": ticket.bet_type,
+                "horse_number": int(ticket.horse_number),
+                "horse_number_2": int(ticket.horse_number_2 or 0),
+                "horse_number_3": int(ticket.horse_number_3 or 0),
                 "settlement_outcome": result.settlement_outcome,
             }
         )

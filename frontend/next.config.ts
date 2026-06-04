@@ -14,10 +14,30 @@ const nextConfig: NextConfig = {
     return [
       { source: "/v2", destination: "/", permanent: true },
       { source: "/v2/:path*", destination: "/:path*", permanent: true },
-      // Stage 4 以前のブックマーク互換（本番正本は /legacy）
+      // 週次監視は Dev ダッシュボードへ（legacy UI 削除 · AUD-11）
       {
         source: "/monitoring",
-        destination: "/legacy/monitoring",
+        destination: "/dev",
+        permanent: true,
+      },
+      {
+        source: "/legacy/monitoring",
+        destination: "/dev",
+        permanent: true,
+      },
+      {
+        source: "/legacy/race/:raceId",
+        destination: "/race/:raceId",
+        permanent: true,
+      },
+      {
+        source: "/legacy",
+        destination: "/races",
+        permanent: true,
+      },
+      {
+        source: "/legacy/:path*",
+        destination: "/",
         permanent: true,
       },
       {

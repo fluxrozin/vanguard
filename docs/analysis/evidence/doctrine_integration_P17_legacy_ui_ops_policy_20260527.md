@@ -44,9 +44,11 @@ Stage 4 初回実装後、レガシー UI 内の「レース一覧」「戻る�
 | `legacy/race/[raceId]/page.tsx` | `backHref` → `/legacy`、URL 同期 → `/legacy/race/...`                             |
 | `next.config.ts`                | `/monitoring`・`/race/:raceId` → `/legacy/*` へ 301                               |
 
-## 4. レガシー UI のコード削除 — タイミング（延期）
+## 4. レガシー UI のコード削除 — タイミング
 
-**即時削除は行わない。** Stage 5 観察完了とログ確認後に、別 PR で削除 GO を合議する。
+**2026-06-04 完走（AUD-11）** — [削除証跡](doctrine_integration_P17_legacy_ui_removal_20260604.md)。以下 §4.1 は当時の GO 条件の記録である。
+
+**2026-05-27 時点の方針（履歴）**: 即時削除は行わず、Stage 5 観察後に別 PR で削除 GO を合議する — 2026-05-28 延期可決後、観察継続のまま 2026-06-04 に実施した。
 
 ### 4.1 削除 GO の条件（すべて満たすこと）
 
@@ -70,7 +72,16 @@ Stage 4 初回実装後、レガシー UI 内の「レース一覧」「戻る�
 - 旧統計スナップショット（`artifacts/legacy_single_race/`）
 - `410 Gone` の API 挙動
 - `/v2/*` → `/pro` の恒久リダイレクト
-- Plan 想定の **緊急ロールバック**用に、削除 GO までは `legacy/` ソースをリポジトリに残す
+- ~~Plan 想定の緊急ロールバック用に `legacy/` ソースを残す~~ — **2026-06-04 削除済**。ロールバックは git revert（[削除証跡](doctrine_integration_P17_legacy_ui_removal_20260604.md) §4）
+
+### 4.4 削除実施（2026-06-04）
+
+| 項目                           | 状態                                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `frontend/src/app/legacy/`     | **削除**                                                                                                         |
+| `race-list.tsx`（legacy 専用） | **削除**                                                                                                         |
+| `/legacy/*`                    | **301** で正本 UI へ                                                                                             |
+| 証跡                           | [doctrine_integration_P17_legacy_ui_removal_20260604.md](doctrine_integration_P17_legacy_ui_removal_20260604.md) |
 
 ## 5. 手動確認チェックリスト（PR #6 マージ・本番デプロイ後）
 
@@ -117,7 +128,7 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/sin
 - [ ] 新 PRO mode 統計 1 週分蓄積
 - [ ] PLAY 混入ゼロ（`mvp_weekly`）
 - [ ] 旧 `single-race-*` API アクセスゼロ（ログ）
-- [ ] §4 削除 GO 判定（合議・evidence 追記）
+- [x] §4 削除 GO 判定 — **2026-06-04 実施**（[removal](doctrine_integration_P17_legacy_ui_removal_20260604.md)）
 
 ## 7. 参照
 

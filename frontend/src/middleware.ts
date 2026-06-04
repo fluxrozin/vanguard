@@ -89,7 +89,7 @@ async function handleProtectedRoute(
   }
 
   if (
-    (path.startsWith("/monitoring") || path.startsWith("/legacy/monitoring")) &&
+    path.startsWith("/monitoring") &&
     (status !== "active" || role !== "admin")
   ) {
     return forbidden("monitoring は admin のみ利用できる。");
@@ -149,7 +149,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return handleLoginRoute(request);
   }
 
-  const protectedPrefixes = ["/monitoring", "/legacy/monitoring", "/admin"];
+  const protectedPrefixes = ["/monitoring", "/admin"];
   const isProtectedPage =
     isOperatorProtectedPath(path) ||
     protectedPrefixes.some((prefix) => path.startsWith(prefix));
@@ -176,7 +176,6 @@ export const config = {
     "/admin/:path*",
     "/doctrine",
     "/monitoring",
-    "/legacy/monitoring/:path*",
     "/api/:path*",
     "/login",
     "/pending",

@@ -86,6 +86,7 @@ def build_unified_backtest_review_artifact(
             "payout_concentration": run.payout_concentration,
             "preset_guide_analysis": run.preset_guide_analysis,
             "preset_extended": run.preset_extended,
+            "guide_comparison_stats": run.guide_comparison_stats,
             "guide_coverage": _guide_coverage_flags(),
             "unified": True,
             "column_order": [list(pair) for pair in COLUMN_ORDER],

@@ -1,6 +1,6 @@
 # WebUI ガイド（統合版）
 
-**Status**: **Stable (v3.0)** — P17 Stage 4 リリース（2026-05-27）。本番 UI は **`/` 根**（PRO 単一 vessel）。**PLAY モード（遊びモード）は 2026-06-04 に廃止**（commit `393209c`）。**URL `/pro` プレフィックスは同日 follow-up で廃止**（§9.1）。旧 UI は `/legacy` に隔離。証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`pro_url_prefix_removal_20260604.md`](../analysis/evidence/pro_url_prefix_removal_20260604.md)。
+**Status**: **Stable (v3.0)** — P17 Stage 4 リリース（2026-05-27）。本番 UI は **`/` 根**（PRO 単一 vessel）。**PLAY モードは 2026-06-04 に廃止**。**legacy UI ソースは 2026-06-04 に削除**（AUD-11 · `/legacy/*` は 301 で正本へ）。証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。
 
 ## 1. 目的
 
@@ -12,14 +12,14 @@
 
 ### 1.1.1 凍結対象と新設計への移行範囲
 
-| 観点                 | 凍結対象（本書 v2.x）                                  | 新設計（本書 v3.0・P17）                                                                       |
-| -------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                | **PRO 単一 vessel**（本格運用のみ。PLAY モードは 2026-06-04 廃止 — §1.1.6）                    |
-| 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                        | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装                            |
-| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入） | **PRO mode 統計のみ採用ゲート集計**（PLAY mode 分離は廃止 — §1.1.6）                           |
-| Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）              | 新 UI に統合実装（v3.0 で Stable 格上げ）                                                      |
-| パラメータ変更フロー | §3.x 即時変更を許容                                    | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）                      |
-| `frontend/` 配置     | `frontend/src/app/legacy/`（旧 UI・参照のみ）          | Stage 4 完了: 新 UI は `frontend/src/app/(operator)/`（URL `/` のみ）。`/play/*` は `/` へ 301 |
+| 観点                 | 凍結対象（本書 v2.x）                                   | 新設計（本書 v3.0・P17）                                                    |
+| -------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                 | **PRO 単一 vessel**（本格運用のみ。PLAY モードは 2026-06-04 廃止 — §1.1.6） |
+| 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                         | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装         |
+| 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入）  | **PRO mode 統計のみ採用ゲート集計**（PLAY mode 分離は廃止 — §1.1.6）        |
+| Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）               | 新 UI に統合実装（v3.0 で Stable 格上げ）                                   |
+| パラメータ変更フロー | §3.x 即時変更を許容                                     | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）   |
+| `frontend/` 配置     | ~~`frontend/src/app/legacy/`~~ **削除済**（2026-06-04） | 新 UI は `frontend/src/app/(operator)/`（URL `/` のみ）。`/legacy/*` は 301 |
 
 ### 1.1.2 `single_race_opt` 廃止予告
 
@@ -33,14 +33,13 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-27 確定**（[運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)）。
 
-| 観点             | 方針                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 本番正本         | 日常は **`/` のみ**（§9.1 ルート表）。`/play/*` は `/` へ 301                                                                                           |
-| レガシー UI      | **`/legacy/*` に隔離**しソースは残す。参照・長期運用確認用。単体最適化 UI は API 410 のため非推奨                                                       |
-| 旧統計           | **`artifacts/legacy_single_race/<yyyymmdd>/`** を正本（UI 削除後も参照可）                                                                              |
-| 旧 URL           | `/monitoring` は **`/legacy/monitoring` へ 301**。旧 **`/pro/*`**・**`/dev/pro/*`**・**`/play/*`** は **`/` 根**（または `/dev/*`）へ 301（2026-06-04） |
-| レガシー内リンク | 一覧・戻る・URL 同期は **`/legacy` 配下**（`race-list.tsx` の `raceBasePath`、`legacy/race` の `router.replace`）                                       |
-| コード削除       | **即時削除しない**。Stage 5 観察（ログで `/legacy`・旧 API ヒットゼロ）後に別 PR・合議で GO                                                             |
+| 観点        | 方針                                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 本番正本    | 日常は **`/` のみ**（§9.1 ルート表）。`/play/*` は `/` へ 301                                                                                             |
+| レガシー UI | **削除済**（2026-06-04 · [証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)）。`/legacy/*` は 301 で正本 UI へ誘導       |
+| 旧統計      | **`artifacts/legacy_single_race/<yyyymmdd>/`** を正本（UI 削除後も参照可）                                                                                |
+| 旧 URL      | `/monitoring`・`/legacy/monitoring` → **`/dev`**。`/legacy` → **`/races`**。`/legacy/race/:id` → **`/race/:id`**。旧 **`/pro/*`**・**`/play/*`** → `/` 根 |
+| コード削除  | **完了**（AUD-11）。`race-list.tsx`（legacy 専用）も削除                                                                                                  |
 
 ### 1.1.3 新設計の仕様起票位置
 
@@ -573,10 +572,10 @@ Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integrati
 | `/race/[raceId]`     | PRO    | PRO 1 レース（3 層 UX）                                    | 正本 **長期運用** + 任意 **戦術**（§9.4.5.1 `ProRaceTacticField`）                                                                 |
 | `/settings`          | PRO    | 設定（影響プレビュー 2 段階）                              | 数値はプレビュー時のみ                                                                                                             |
 | `/admin/users`       | PRO    | 管理者（ユーザー承認）                                     | admin のみ                                                                                                                         |
-| `/legacy`            | —      | 旧 UI トップ（レース一覧）                                 | **参照用**。本番日常は `/`                                                                                                         |
-| `/legacy/monitoring` | —      | 旧週次モニタリング（参照用）                               | CG-1・推奨アクション 5 週。**正本は Dev `/dev` 週次タブ**（§9.12.8）                                                               |
-| `/legacy/race/[id]`  | —      | 旧 1 レース画面                                            | **長期運用**のみ推奨。`single_race_opt` は API 410                                                                                 |
-| （301）              | —      | `/monitoring` → `/legacy/monitoring`                       | 旧ブックマーク互換（`next.config.ts`）                                                                                             |
+| `/legacy`            | —      | （**301** → `/races`）                                     | ソース削除済（AUD-11 · 2026-06-04）                                                                                                |
+| `/legacy/monitoring` | —      | （**301** → `/dev`）                                       | 週次監視の正本は Dev `/dev` 週次タブ（§9.12.8）                                                                                    |
+| `/legacy/race/[id]`  | —      | （**301** → `/race/[id]`）                                 | 旧 1 レース画面は廃止。PRO 正本は `/race/[id]`                                                                                     |
+| （301）              | —      | `/monitoring` → `/dev`                                     | 旧ブックマーク互換（`next.config.ts` · 2026-06-04）                                                                                |
 | （301）              | —      | `/pro/*` → `/*`、`/dev/pro/*` → `/dev/*`、`/play/*` → `/`  | 2026-06-04 以前のブックマーク互換                                                                                                  |
 | `/dev`               | —      | Dev ダッシュボード（§9.11 + §9.12）                        | 性能タブ統合。**週次タブ** + **P13** 思想整合。`/` からの導線なし                                                                  |
 | `/dev/performance`   | —      | （301）→ `/dev`                                            | 旧ブックマーク互換。`?section=` を引き継ぐ                                                                                         |
@@ -849,12 +848,12 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 
 ### 9.5 `single_race_opt` 廃止方針（凍結案）
 
-| 段階                | API / UI                                             | 統計                                                                                                                                                 |
-| ------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage 0–3（過渡期） | 旧 UI 凍結。`single_race_opt` は legacy のみ動作     | `single_race_opt_monitoring` が `mvp_weekly` に混入しうる（タブー明示）                                                                              |
-| Stage 1             | `Deprecation` ヘッダ付与                             | 変更なし                                                                                                                                             |
-| Stage 4             | `single_race_opt` 系 API → **410 Gone**              | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット                                                                               |
-| Stage 5 以降        | legacy UI は `/legacy` 隔離（**ソース削除は別 PR**） | **新 PRO mode 統計のみ**で Gate 4 評価。削除 GO は [運用方針証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md) §4 |
+| 段階                | API / UI                                          | 統計                                                                                                                                                      |
+| ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 0–3（過渡期） | 旧 UI 凍結。`single_race_opt` は legacy のみ動作  | `single_race_opt_monitoring` が `mvp_weekly` に混入しうる（タブー明示）                                                                                   |
+| Stage 1             | `Deprecation` ヘッダ付与                          | 変更なし                                                                                                                                                  |
+| Stage 4             | `single_race_opt` 系 API → **410 Gone**           | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット                                                                                    |
+| Stage 5 以降        | legacy UI **ソース削除済**（AUD-11 · 2026-06-04） | **新 PRO mode 統計のみ**で Gate 4 評価。`/legacy/*` は 301 のみ — [削除証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) |
 
 PRO 1 レースの戦術は **標準 = 長期運用**、または **保守 / 分散 / 積極** の 4 択ボタン（`ProRaceTacticField`・見出し「戦術」）。**積極**は旧攻めと勝負の中間リスク（予算・点数・ERI 等を両者の中間で補間）。指定時は API 内部で `single_race_opt` に切替え、**PRO 有効予算基準のプリセット数値**を適用する。
 
@@ -1690,7 +1689,7 @@ Dev パネル内では **生 JSON・内部キー表示を許可** する（§9.9
 
 - **§9.3 Operator UX**: `/` では不変。Dev は別ルートの例外。
 - **§9.8.7 カラーモード**: Dev の黒ヘッダーは **vessel アクセント** であり、ダークモード follow-up ではない（§9.8.7「将来」非搭載決定と矛盾しない）。
-- **`/legacy/monitoring`**: **2026-05-28** に CG-1 詳細・推奨アクション 5 週表を Dev `/dev` 週次タブへ統合済み（§9.12.8）。`/legacy/monitoring` は共有コンポーネントの参照用。legacy ルート群のコード削除は Stage 5 観察後に別 PR（§1.1.4）。
+- **旧週次モニタリング**: **2026-05-28** Dev 週次タブへ統合（§9.12.8）· **2026-06-04** legacy ソース削除（§1.1.4 · AUD-11）。
 
 #### 9.11.8 実装フェーズ（目安）
 
@@ -1793,13 +1792,13 @@ Plan §5.13（P13 週次レポート）の `doctrine_alignment` ブロックを�
 
 - **§9.3 Operator UX**: `/` では変更しない。性能数値の生開示は Dev のみ。
 - **§9.11 Dev UI**: 性能ダッシュボードの **フル表示面**。mutation 禁止・`session_mode=pro` 固定は維持。
-- **`/legacy/monitoring`**: **2026-05-28** 時点で週次監視の**実装正本は Dev `/dev` 週次タブ**（§9.12.8）。legacy ページは同一カードの参照用。legacy ルート削除後も Dev が後継。
+- **旧週次モニタリング**: **2026-05-28** に Dev `/dev` 週次タブへ統合（§9.12.8）。**2026-06-04** に legacy ソース削除 — `/legacy/monitoring` は **301 → `/dev`** のみ。
 
 #### 9.12.8 旧週次モニタリング（`/legacy/monitoring`）の Dev 統合
 
-**Status**: **Implemented**（2026-05-28）
+**Status**: **Implemented**（2026-05-28）· legacy ルート **廃止**（301 · 2026-06-04）
 
-旧 UI の週次運用状況画面（`frontend/src/app/legacy/monitoring/page.tsx`）が担っていた **運用監視の必須要素**を、Dev 性能ダッシュボードの **「今週の状況」タブ**（`V2ProPerformanceDashboardView` · `showDevOpsPanels=true`）へ統合した。`/` ホームは §9.1 のとおり **簡易 KPI + 思想整合 + 性能要約**のままとし、5 週テーブル等の詳細は Dev のみとする。
+2026-05-28 以前の legacy 週次画面が担っていた **運用監視の必須要素**を、Dev 性能ダッシュボードの **「今週の状況」タブ**（`V2ProPerformanceDashboardView` · `showDevOpsPanels=true`）へ統合した。`/` ホームは §9.1 のとおり **簡易 KPI + 思想整合 + 性能要約**のままとし、5 週テーブル等の詳細は Dev のみとする。
 
 | 旧 `/legacy/monitoring`                     | Dev 週次タブでの配置           | コンポーネント                                                           |
 | ------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------ |

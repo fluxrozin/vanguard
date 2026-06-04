@@ -32,7 +32,7 @@
 | 部分合議 proceed | P9                    | Phase 1–2 実装済             | 未本番                             | READ Shadow 発火 0（waiver）                                                   | Gate 3 部分合議 4 件可決（2026-05-27）                                                                                                                                                                              |
 | Optuna 層 B      | P4                    | `_doctrine_penalty` 実装     | **α=0.0 固定**                     | Firm bounded 候補                                                              | **Firm bounded 本番置換は層 A forward PASS 後** — [bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                        |
 | 完了             | P16                   | Stage 0–1                    | API ラベル・NO_BET コード          | —                                                                              | UI Stage 2+ は P17 へ移管                                                                                                                                                                                           |
-| Stage 4 完了     | P17                   | `(operator)/` + `/legacy`    | **`/pro` のみ** 正本（PLAY 廃止 2026-06-04） | Legacy API **410**（ローカル monitor ✅）                                      | Stage 5 **進行中** — **4b 本番旧 API 410 ログ w23 待ち** · **legacy UI 削除 PR は Stage 5 後** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) · [PLAY 廃止](../../docs/analysis/evidence/play_mode_removal_20260604.md) |
+| Stage 4 完了     | P17                   | `(operator)/` のみ           | **`/` 根** 正本（PLAY 廃止 · legacy UI 削除 2026-06-04） | Legacy API **410**（ローカル monitor ✅）                                      | Stage 5 **進行中** — **4b 本番旧 API 410 ログ w23 待ち** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md) · [legacy 削除](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) |
 | 層 B 完了        | P8                    | Phase 8.A–D **全 10 特徴量** | —                                  | WF 7 + Decision ix                                                             | [8.D ix](../../docs/analysis/evidence/doctrine_integration_P8_odds_flow_signed_20260527.md)                                                                                                                        |
 | 層 B 完了        | P14                   | PL Portfolio 接続 Shadow     | **`independent` 既定**             | PL Shadow 実装保持・**本番切替不可**（waiver 可決）                            | [PL connect](../../docs/analysis/evidence/doctrine_integration_P14_portfolio_pl_connect_20260527.md)                                                                                                                 |
 | 部分実装         | P11                   | Pre-Off dataset + scorer     | —                                  | 骨格 + 配線（本番 Stage 3 待ち）                                               | [connect](../../docs/analysis/evidence/doctrine_integration_P11_pre_off_connect_20260527.md)                                                                                                                        |
@@ -58,7 +58,7 @@
 #### P17 · 合議持ち越し
 
 - [ ] P17 Stage 5 **4b**: 本番環境で旧 API **410** ログ確認（w23 週次完走後）
-- [ ] P17 **legacy UI コード削除** PR（`frontend/src/app/legacy/`）— Stage 5 観察後
+- [x] P17 **legacy UI コード削除**（`frontend/src/app/legacy/`）— **2026-06-04** — [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)
 - [ ] C#25 **C25-GO-2**: BetTypeSpec forward 週次目視（w23 P0-A 後）
 - [ ] §10 **#19**: 最大連敗事前開示 UI — **2026-09 GO/NO-GO** 合議
 
@@ -68,6 +68,8 @@
 | --- | --- | --- |
 | MU-1 | 自動予測初回 `success` / t6 retry | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md) |
 | TP-O5 | `VANGUARD_TACTIC_PROFILE_V2` env 削除 | [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) §8 O5 |
+| TP-O2F | 戦術 v3 O2 フォロー（M6 · H2 historical） | [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) |
+| TP-O3S | 戦術 v3 staging 観察（1〜2 週） | [`tactic_preset_v3_staging_observation_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_staging_observation_20260604.md) |
 | V31-I5 | Phase I5 · 4 preset 再 BT | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) |
 | V31-M1 | Phase M 日次 shadow 観測 | [`v34_phase_m_shadow_run_execution_design.md`](./v34_phase_m_shadow_run_execution_design.md) |
 
@@ -374,7 +376,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P14: `joint_distribution_mode="plackett_luce"` EV 比較 evidence 保存 — [weekly EV replay](../../docs/analysis/evidence/doctrine_integration_P14_pl_weekly_ev_replay_20260527.md)（**EV 改善なし**・**案 A waiver 可決** — independent 既定維持 — [minutes](../../docs/analysis/evidence/doctrine_integration_gate4_p14_council_minutes_20260527.md)）
 - [x] **P17 Stage 4 リリース完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 UI が `frontend/src/app/(operator)/` に昇格（URL `/pro`・`/play`）、旧 UI が `frontend/src/app/legacy/` に隔離、旧 `single_race_opt` 系 API が `410 Gone`、旧統計が `artifacts/legacy_single_race/20260527/` にスナップショット保存、`webui-guide.md` v3.0 Stable — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) / [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（PR [#6](https://github.com/fluxrozin/vanguard/pull/6) マージ @ `9711d3f` 2026-05-27）
 - [ ] **P17 Stage 5 観察完了**（Plan v2.3 で Gate 4 通過判定の前提に含む）: 新 PRO mode 統計が 1 週分蓄積され、歴史 PLAY 行が週次集計から除外されていること、旧 `single_race_opt` 系 API へのアクセスゼロを運用ログで確認 — [kickoff](../../docs/analysis/evidence/doctrine_integration_P17_stage5_kickoff_20260527.md)
-  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/pro` `/legacy` **200**、`/play` **301/308**（2026-06-04 PLAY 廃止）、歴史 PLAY 行除外 pytest **PASS** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）/ [PLAY 廃止残務](../../docs/analysis/evidence/play_mode_removal_20260604.md) §残務完走（2026-06-04）
+  - [x] **HTTP 監視 PASS**（Docker 安定後）: Legacy API **410**、`/` **200**、`/legacy` **301**（2026-06-04 legacy UI 削除）、`/play` **301**、歴史 PLAY 行除外 pytest **PASS** — [monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)（2026-05-27）/ [legacy 削除](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) / [PLAY 廃止](../../docs/analysis/evidence/play_mode_removal_20260604.md) §残務完走（2026-06-04）
   - [x] **本番 legacy 410 挙動** — Access 認証後 smoke **410**；未認証 curl は CF **302**（想定内）— [prod 410 verify](../../docs/analysis/evidence/doctrine_integration_P17_prod_legacy_410_verify_20260527.md)
   - [ ] **新 PRO 統計 1 週蓄積**（w23 DB 到達待ち）
   - [ ] **本番アクセスログで旧 API ゼロ確認**（forward 週到達後）
@@ -725,7 +727,7 @@ Stage 3b 残タスク完了確認と §10 #19–#21 の着手判定を **1 セ�
   - [x] **UI-19**: 案 **A** — 本実装延期・暫定 BT テーブル準備承認・2026-09 GO/NO-GO
   - [x] **UI-20**: 案 **A** — 本期構想のみ・OVERRIDE 継続・2026-09 再議
   - [x] **UI-21**: 案 **A** — 整合案 C 監視のみ正式可決
-  - [x] **UI-P17-2**: Stage 5 観察継続・legacy 削除は別合議
+  - [x] **UI-P17-2**: Stage 5 観察継続 · legacy 削除は **2026-06-04 完走**（[removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)）
 - [x] 議事録確定 — [minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)
 
 ### 4.22 現在地トレース履歴（四半期更新）
@@ -954,7 +956,7 @@ Gate 正式（層 A 未到達）・§10 延期 4 件・P4 Hard/OPT・P17 legacy 
 - [x] **P17 Stage 4: ルート昇格** — `frontend/src/app/legacy/` 隔離 + `(operator)/` 昇格（`/pro`・`/play`）、`/v2/*` 恒久リダイレクト — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)（2026-05-27）
 - [x] **P17 Stage 4 follow-up: レガシー内リンク修正** — `race-list` / `legacy/race` / 旧 URL 301（`1c2b721`）— [運用方針 §3](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#3-フォローアップ-レガシー内リンクが-pro-に飛ぶ問題1c2b721)
 - [x] **P17 本番運用方針（選択肢 A）確定** — 日常 `/pro`・`/play`、レガシーは参照用、UI 削除は Stage 5 後 — [運用方針](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)（2026-05-27）
-- [x] **P17 レガシー UI コード削除** — **2026-05-28 延期可決**（Stage 5 統計 1 週 + legacy API 0 access 確認後 **別 PR**）— [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
+- [x] **P17 レガシー UI コード削除** — **2026-05-28 延期可決** → **2026-06-04 完走（AUD-11）** — [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) · [pending closure minutes](../../docs/analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)
 - [x] **Dev UI（§9.11）Dev-0**: `VANGUARD_DEV_UI_ENABLED` + middleware + `DevLayoutShell` + env off 時 404 — [§9.11](../../docs/spec/webui-guide.md#911-dev-ui--閲覧専用デバッグ-ui)
 - [x] **Dev UI Dev-1**: `/dev/pro/race/[id]` — 共有 PRO 1 レース + `readOnly` + 内部数値パネル（API `session_mode=pro` 固定）
 - [x] **Dev UI Dev-2〜3**: `/dev/pro` ダッシュボード・races・settings preview・predictions（思想整合は週次タブ統合 · `/dev/pro/performance` は 301）

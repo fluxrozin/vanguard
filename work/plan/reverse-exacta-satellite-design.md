@@ -1,6 +1,6 @@
 # 逆順馬単サテライト — 実装設計書
 
-Status: **設計凍結（R0）· コード未着手**  
+Status: **設計凍結（R0）· R0/R1/R2 BT 完走 · Gate R 不採用クローズ**  
 全体計画: [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md)  
 BT 計画: [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md)
 
@@ -226,3 +226,4 @@ TOML / `PortfolioParams` への載せ方は R2 BT 結果を見て R3 で確定�
 | 日付 | 内容 |
 | --- | --- |
 | 2026-06-04 | 初版 — Phase B パイプライン · ゲート G1–G5 · モジュール構成 |
+| 2026-06-04 | Gate R 不採用 — R3 実装節は **参照のみ**（実装着手禁止） |

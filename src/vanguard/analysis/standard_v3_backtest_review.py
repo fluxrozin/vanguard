@@ -58,6 +58,7 @@ class BacktestReviewArtifact(TypedDict, total=False):
     preset_guide_analysis: dict[str, dict[str, object]]
     preset_extended: dict[str, dict[str, object]]
     guide_coverage: dict[str, bool]
+    guide_comparison_stats: dict[str, object]
     unified: bool
     column_order: list[list[str]]
 
@@ -197,6 +198,19 @@ def _compute_ece_from_calibration_bins(calibration_bins: list[dict[str, object]]
     return {"available": ece is not None, "ece": ece, "bins": gaps}
 
 
+def format_calibration_ece_display(calibration_ece: object) -> str:
+    """Markdown 表用の ECE 表示 (dict をそのまま出さない)."""
+    if not isinstance(calibration_ece, dict):
+        return "—"
+    block = as_dict(calibration_ece)
+    if not block.get("available"):
+        return "—"
+    ece = block.get("ece")
+    if not isinstance(ece, (int, float)):
+        return "—"
+    return f"{float(ece) * 100.0:.2f} pt"
+
+
 def _skip_metrics(
     *,
     n_bet_races: int,
@@ -252,6 +266,9 @@ def _guide_coverage_flags() -> dict[str, bool]:
         "sortino_calmar_var": True,
         "pr_auc_topk_ndcg": True,
         "rolling_roi": True,
+        "section_6_statistical_comparison": True,
+        "section_6_3_correlation_overlap": True,
+        "section_6_4_sealed_holdout_proxy": True,
     }
 
 

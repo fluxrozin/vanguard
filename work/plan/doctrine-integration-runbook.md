@@ -1240,7 +1240,7 @@ Stage 0–1 で起票した `no_bet_reason_code` / `no_bet_reason_label` のラ�
 **優先度**: 高（**Frontend 専属クリティカルパス** — **Stage 0a–4 完了済 2026-05-27**）  
 **担当レイヤ**: Spec + API + Frontend + バックエンド（統計分離）
 
-Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**Stage 4 リリース済**（2026-05-27）。正本 UI は `frontend/src/app/(operator)/`（URL `/pro`・`/play`）。旧 UI は `frontend/src/app/legacy/`（URL `/legacy/*`）。**Stage 5 観察継続中**。Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
+Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**Stage 4 リリース済**（2026-05-27）。**現行（2026-06-04）**: 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）· PLAY 廃止 · **legacy UI ソース削除済**（AUD-11 · `/legacy/*` は 301）— [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。**Stage 5 観察継続中**（4b 本番 410 ログ · 新 PRO 統計 1 週は w23 待ち）。Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
 
 ### 17.1 前提・依存
 
@@ -1402,14 +1402,14 @@ Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へ�
 #### Stage 5 (W16・Gate 4 前)
 
 - [ ] 新 PRO mode 統計が 1 週分蓄積され、歴史 PLAY 行除外を確認（`test_weekly_scripts -k play_mode`）
-- [ ] 旧 `single_race_opt` 系 API へのアクセスがゼロ
-- [ ] `/legacy` アクセス実質ゼロ（ログ）
-- [ ] Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記
+- [ ] 旧 `single_race_opt` 系 API へのアクセスがゼロ（本番ログ · w23 後）
+- [x] `/legacy` — UI ソース削除済（2026-06-04）。ブックマークは **301** のみ（[removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)）
+- [x] Gate 4 議事録に「新統計での採用ゲート PASS / FAIL 確定は次クォーター四半期合議に持ち越し」と明記
 
-#### レガシー UI 削除（Stage 5 後・任意）
+#### レガシー UI 削除（Stage 5 後）
 
-- [ ] [運用方針証跡 §4](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#4-レガシー-ui-のコード削除--タイミング延期) の GO 条件を合議で確認
-- [ ] 削除 PR 起票・マージ（`frontend/src/app/legacy/` 等）
+- [x] [運用方針証跡 §4](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md#4-レガシー-ui-のコード削除--タイミング) — **2026-06-04 完走（AUD-11）**
+- [x] 削除実施 — `frontend/src/app/legacy/` · `race-list.tsx` · 301 互換 — [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)
 
 ### 17.5 検証
 

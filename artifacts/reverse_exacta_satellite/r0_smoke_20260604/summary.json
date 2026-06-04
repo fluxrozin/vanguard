@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-06-04T12:17:00.881879+00:00",
+  "approach": "reverse_exacta_satellite_r0",
+  "approach_version": "reverse_exacta_satellite_r0_v1",
+  "phase": "R0_reverse_exacta_ev_only",
+  "plan_ref": "work/plan/reverse-exacta-satellite-backtest-plan.md",
+  "diagnostic_only": true,
+  "adoption_prohibited": true,
+  "command": "uv run python scripts/run_reverse_exacta_satellite_r0.py --output-dir artifacts/reverse_exacta_satellite/r0_smoke_20260604 --max-races-per-window 30",
+  "preconditions": {
+    "phase_e_t6_odds_available": true,
+    "pre_race_popularity_available": true,
+    "settlement_supplement_available": true,
+    "supplement_by_window": {
+      "eval_2025H2": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2025H2.csv",
+        "exists": true,
+        "row_count": 13891,
+        "exacta_or_umatan_rows": 1739
+      },
+      "eval_2026H1": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2026H1.csv",
+        "exists": true,
+        "row_count": 11697,
+        "exacta_or_umatan_rows": 1462
+      }
+    },
+    "pool_rows": 43767,
+    "pool_windows": [
+      "eval_2025H2",
+      "eval_2026H1"
+    ]
+  },
+  "summary": {
+    "n_races_evaluated": 56,
+    "n_races_purchased": 56,
+    "purchase_rate": 1.0,
+    "ticket_roi": 0.12857142857142856,
+    "race_mean_profit_rate": -0.8714285714285713,
+    "hit_rate": 0.017857142857142856,
+    "total_stake_jpy": 5600,
+    "total_return_jpy": 720,
+    "total_profit_jpy": -4880
+  },
+  "payout_dependency": {
+    "available": true,
+    "baseline_ticket_roi": 0.12857142857142856,
+    "roi_excluding_top_hits": [
+      {
+        "exclude_top_n_hits": 1,
+        "available": false,
+        "reason": "insufficient_hits"
+      },
+      {
+        "exclude_top_n_hits": 5,
+        "available": false,
+        "reason": "insufficient_hits"
+      }
+    ]
+  },
+  "post_hoc_segments": {
+    "available": true,
+    "by_axis_popularity_band": [
+      {
+        "axis_popularity_band": "fav_1_3",
+        "n_purchased": 54,
+        "ticket_roi": 0.13333333333333333,
+        "hit_rate": 0.018518518518518517
+      },
+      {
+        "axis_popularity_band": "mid_4_6",
+        "n_purchased": 2,
+        "ticket_roi": 0.0,
+        "hit_rate": 0.0
+      }
+    ]
+  },
+  "prohibition": [
+    "本番 adoption / freeze / shadow run 本番反映",
+    "D6_t6 gate / EV 帯閾値再探索",
+    "本線 MILP / Kelly 再最適化"
+  ]
+}

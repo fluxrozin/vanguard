@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-06-04T12:17:41.420869+00:00",
+  "approach": "reverse_exacta_satellite_r0",
+  "approach_version": "reverse_exacta_satellite_r0_v1",
+  "phase": "R0_reverse_exacta_ev_only",
+  "plan_ref": "work/plan/reverse-exacta-satellite-backtest-plan.md",
+  "diagnostic_only": true,
+  "adoption_prohibited": true,
+  "command": "uv run python scripts/run_reverse_exacta_satellite_r0.py --output-dir artifacts/reverse_exacta_satellite/r0_20260604 --max-races-per-window 0",
+  "preconditions": {
+    "phase_e_t6_odds_available": true,
+    "pre_race_popularity_available": true,
+    "settlement_supplement_available": true,
+    "supplement_by_window": {
+      "eval_2025H2": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2025H2.csv",
+        "exists": true,
+        "row_count": 13891,
+        "exacta_or_umatan_rows": 1739
+      },
+      "eval_2026H1": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2026H1.csv",
+        "exists": true,
+        "row_count": 11697,
+        "exacta_or_umatan_rows": 1462
+      }
+    },
+    "pool_rows": 43767,
+    "pool_windows": [
+      "eval_2025H2",
+      "eval_2026H1"
+    ]
+  },
+  "summary": {
+    "n_races_evaluated": 2741,
+    "n_races_purchased": 2741,
+    "purchase_rate": 1.0,
+    "ticket_roi": 0.9167092302079533,
+    "race_mean_profit_rate": -0.08329076979204669,
+    "hit_rate": 0.05910251732944181,
+    "total_stake_jpy": 274100,
+    "total_return_jpy": 251270,
+    "total_profit_jpy": -22830
+  },
+  "payout_dependency": {
+    "available": true,
+    "baseline_ticket_roi": 0.9167092302079533,
+    "roi_excluding_top_hits": [
+      {
+        "exclude_top_n_hits": 1,
+        "ticket_roi": 0.8858394160583941,
+        "available": true,
+        "ticket_level": {
+          "available": true,
+          "n_bets": 2740,
+          "n_races": 2740,
+          "tickets_per_race": 1.0,
+          "roi": 0.8858394160583941,
+          "hit_rate": 0.05875912408759124,
+          "total_profit": -31280.0
+        },
+        "race_level": {
+          "available": true,
+          "n_races": 2740,
+          "race_mean_profit_rate": -0.11416058394160584,
+          "race_mean_recovery_rate": 0.8858394160583942,
+          "positive_race_share": 0.05875912408759124
+        }
+      },
+      {
+        "exclude_top_n_hits": 5,
+        "ticket_roi": 0.7813230994152047,
+        "available": true,
+        "ticket_level": {
+          "available": true,
+          "n_bets": 2736,
+          "n_races": 2736,
+          "tickets_per_race": 1.0,
+          "roi": 0.7813230994152047,
+          "hit_rate": 0.057383040935672515,
+          "total_profit": -59830.0
+        },
+        "race_level": {
+          "available": true,
+          "n_races": 2736,
+          "race_mean_profit_rate": -0.2186769005847953,
+          "race_mean_recovery_rate": 0.7813230994152046,
+          "positive_race_share": 0.057383040935672515
+        }
+      }
+    ]
+  },
+  "post_hoc_segments": {
+    "available": true,
+    "by_axis_popularity_band": [
+      {
+        "axis_popularity_band": "fav_1_3",
+        "n_purchased": 2634,
+        "ticket_roi": 0.9369020501138953,
+        "hit_rate": 0.060744115413819286
+      },
+      {
+        "axis_popularity_band": "long_7plus",
+        "n_purchased": 18,
+        "ticket_roi": 1.0,
+        "hit_rate": 0.05555555555555555
+      },
+      {
+        "axis_popularity_band": "mid_4_6",
+        "n_purchased": 89,
+        "ticket_roi": 0.302247191011236,
+        "hit_rate": 0.011235955056179775
+      }
+    ]
+  },
+  "prohibition": [
+    "本番 adoption / freeze / shadow run 本番反映",
+    "D6_t6 gate / EV 帯閾値再探索",
+    "本線 MILP / Kelly 再最適化"
+  ]
+}

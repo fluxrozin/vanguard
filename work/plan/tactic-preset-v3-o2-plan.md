@@ -162,3 +162,4 @@ evidence 正本: `docs/analysis/evidence/tactic_preset_v3_o2_oof_20260603.md`
 | ---------- | ------------------------------------------------------------ |
 | 2026-06-03 | 初版 — O1 引き渡し後 O2 計画起票 · O2-a パイプライン着手     |
 | 2026-06-03 | O2-d 完了 — Gate O2 NO_GO 確定 · design-plan 同期 · 合議引き渡し |
+| 2026-06-04 | **O2 フォロー M6 完走** — v2 baseline 再 BT · H2 historical PASS — [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) |

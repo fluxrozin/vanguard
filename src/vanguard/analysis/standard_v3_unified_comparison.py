@@ -13,9 +13,17 @@ import structlog
 
 from vanguard.analysis.bet_type_labels import bet_type_label_ja
 from vanguard.analysis.object_coercion import as_dict, as_float, as_int, as_list
-from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML, resolve_oof_window_paths
+from vanguard.analysis.performance_dashboard_preset_backtest import (
+    BACKTEST_PRESET_KEYS,
+    DEFAULT_PARAMS_TOML,
+    resolve_oof_window_paths,
+)
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
-from vanguard.analysis.preset_experiment_pipeline import ExperimentPresetRunSpec, _apply_normalize_budget
+from vanguard.analysis.preset_experiment_pipeline import (
+    ExperimentPresetRunSpec,
+    _apply_normalize_budget,
+    build_experiment_preset_specs,
+)
 from vanguard.analysis.standard_v3_ablation import (
     V3AblationProfile,
     build_v3_ablation_spec,
@@ -24,7 +32,6 @@ from vanguard.analysis.standard_v3_ablation import (
 from vanguard.analysis.standard_v3_audit_collect import collect_preset_audit_frames
 from vanguard.analysis.standard_v3_longterm_comparison import (
     LongtermRunConfig,
-    _resolve_standard_and_v3_specs,
     build_extended_preset_metrics,
     comparison_by_bet_type,
     count_oof_races_in_path,
@@ -58,7 +65,7 @@ class UnifiedLongtermArtifact(TypedDict, total=False):
 
 @dataclass(frozen=True)
 class UnifiedPresetSlot:
-    key: UnifiedPresetKey
+    key: str
     label: str
     kind: Literal["experiment", "ablation"]
     profile_id: str | None = None
@@ -78,6 +85,10 @@ UNIFIED_PRESET_SLOTS: tuple[UnifiedPresetSlot, ...] = (
     UnifiedPresetSlot(key="v31_d6", label="v3.1 (D6)", kind="ablation", profile_id="D6"),
 )
 
+PRO_PRESET_SLOTS: tuple[UnifiedPresetSlot, ...] = tuple(
+    UnifiedPresetSlot(key=key, label=label, kind="experiment") for key, label in BACKTEST_PRESET_KEYS
+)
+
 _COMPARISON_METRIC_KEYS: tuple[str, ...] = (
     "roi",
     "hit_rate",
@@ -94,12 +105,19 @@ _COMPARISON_METRIC_KEYS: tuple[str, ...] = (
 )
 
 
-def _resolve_experiment_spec(key: UnifiedPresetKey) -> ExperimentPresetRunSpec:
-    standard_spec, v3_spec = _resolve_standard_and_v3_specs()
-    if key == "standard":
-        return standard_spec
-    if key == "candidate_standard_v3":
-        return v3_spec
+def _experiment_specs_by_key(*, include_candidate: bool) -> dict[str, ExperimentPresetRunSpec]:
+    versions: tuple[str, ...] = ("candidate_standard_v3",) if include_candidate else ()
+    specs = build_experiment_preset_specs(
+        include_candidate=include_candidate,
+        candidate_versions=versions,
+    )
+    return {spec.key: spec for spec in specs}
+
+
+def _resolve_experiment_spec(key: str) -> ExperimentPresetRunSpec:
+    by_key = _experiment_specs_by_key(include_candidate=True)
+    if key in by_key:
+        return by_key[key]
     msg = f"experiment spec がない key: {key}"
     raise KeyError(msg)
 
@@ -229,6 +247,7 @@ class UnifiedQuadCollection:
     payout_concentration: dict[str, dict[str, object]]
     preset_guide_analysis: dict[str, dict[str, object]]
     preset_extended: dict[str, dict[str, object]]
+    guide_comparison_stats: dict[str, object]
 
 
 def collect_unified_quad_run(
@@ -271,6 +290,7 @@ def collect_unified_quad_run(
     payout_concentration: dict[str, dict[str, object]] = {}
     preset_guide_analysis: dict[str, dict[str, object]] = {}
     preset_extended: dict[str, dict[str, object]] = {}
+    purchased_frames: dict[str, pd.DataFrame] = {}
 
     for slot in slots:
         logger.info("統合 BT 開始", preset=slot.key, kind=slot.kind)
@@ -325,6 +345,7 @@ def collect_unified_quad_run(
             "rolling_roi": compute_rolling_roi_metrics(purchased),
             "equity_curve": build_equity_curve_jpy(purchased),
         }
+        purchased_frames[slot.key] = purchased
 
         if isinstance(metrics.get("by_window"), dict):
             by_window_metrics = as_dict(metrics.get("by_window"))
@@ -343,6 +364,17 @@ def collect_unified_quad_run(
             purchase_rate=metrics.get("purchase_rate"),
         )
 
+    from vanguard.analysis.guide_comparison_statistics import build_guide_comparison_statistics
+
+    slot_labels = {s.key: s.label for s in slots}
+    guide_comparison_stats = dict(
+        build_guide_comparison_statistics(
+            purchased_frames,
+            slot_labels=slot_labels,
+            by_window=by_window_out,
+        )
+    )
+
     return UnifiedQuadCollection(
         resolved=resolved,
         oof_counts=oof_counts,
@@ -353,6 +385,7 @@ def collect_unified_quad_run(
         payout_concentration=payout_concentration,
         preset_guide_analysis=preset_guide_analysis,
         preset_extended=preset_extended,
+        guide_comparison_stats=guide_comparison_stats,
     )
 
 

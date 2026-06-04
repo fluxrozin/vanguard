@@ -14,22 +14,22 @@ Post-O2 / O3 合議後に残っていた **H2 historical parity (M6)** を、**�
 
 ## 2. 実施内容
 
-| 手順 | CLI | 結果 |
-| --- | --- | --- |
-| v2 baseline 再 BT | `uv run task analysis:build-tactic-preset-v2-baseline` | 4 preset 出力 (`aggressive` = gamble 実体) |
-| v3 全 preset 再 BT | `uv run task analysis:build-preset-backtest-milp` | 5 preset 同期更新 |
-| drift 再評価 | `uv run task analysis:build-tactic-preset-v3-o2-followup -- --skip-v2-rerun --skip-gamble-rerun` | **H2 PASS** |
+| 手順               | CLI                                                                                              | 結果                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| v2 baseline 再 BT  | `uv run task analysis:build-tactic-preset-v2-baseline`                                           | 4 preset 出力 (`aggressive` = gamble 実体) |
+| v3 全 preset 再 BT | `uv run task analysis:build-preset-backtest-milp`                                                | 5 preset 同期更新                          |
+| drift 再評価       | `uv run task analysis:build-tactic-preset-v3-o2-followup -- --skip-v2-rerun --skip-gamble-rerun` | **H2 PASS**                                |
 
 一括実行用: `uv run task analysis:build-tactic-preset-v3-o2-followup -- --refresh-v3-backtest`
 
 ## 3. v2 baseline 再 BT サマリ (rerun)
 
-| preset | n_bets | roi | hit_rate | selector |
-| --- | ---: | ---: | ---: | --- |
-| standard | 1778 | 0.815 | 0.051 | milp |
-| conservative | 6237 | 0.879 | 0.149 | greedy |
-| diversified | 9999 | 0.806 | 0.097 | greedy |
-| aggressive (= gamble) | 4261 | 0.887 | 0.102 | milp |
+| preset                | n_bets |   roi | hit_rate | selector |
+| --------------------- | -----: | ----: | -------: | -------- |
+| standard              |   1778 | 0.815 |    0.051 | milp     |
+| conservative          |   6237 | 0.879 |    0.149 | greedy   |
+| diversified           |   9999 | 0.806 |    0.097 | greedy   |
+| aggressive (= gamble) |   4261 | 0.887 |    0.102 | milp     |
 
 historical (20260530) との差は **pipeline_wide** が主因であることは O2-b / Post-O2 pipeline 調査どおり。本フォロー以降の H2 対照は **rerun baseline** を正本とする。
 
@@ -37,29 +37,29 @@ historical (20260530) との差は **pipeline_wide** が主因であることは
 
 ### 4.1 cross_preset (v2 rerun vs v3 同期)
 
-| 対照 | n_bets Δ | roi Δ | 判定 |
-| --- | ---: | ---: | --- |
-| standard | 0% | 0 | **一致** |
-| conservative | 0% | 0 | **一致** |
-| diversified | 0% | 0 | **一致** |
-| aggressive → gamble | 0% | 0 | **一致** |
+| 対照                | n_bets Δ | roi Δ | 判定     |
+| ------------------- | -------: | ----: | -------- |
+| standard            |       0% |     0 | **一致** |
+| conservative        |       0% |     0 | **一致** |
+| diversified         |       0% |     0 | **一致** |
+| aggressive → gamble |       0% |     0 | **一致** |
 
 ### 4.2 H2
 
-| チェック | 判定 |
-| --- | --- |
-| h2_historical_parity (v2 rerun aggressive vs v3 gamble) | **PASS** |
-| h2_rerun_vs_v2_parity | **PASS** |
-| gamble_rerun_reproducible | **PASS** |
-| gate_o2_g2_note | `H2 historical parity PASS` |
+| チェック                                                | 判定                        |
+| ------------------------------------------------------- | --------------------------- |
+| h2_historical_parity (v2 rerun aggressive vs v3 gamble) | **PASS**                    |
+| h2_rerun_vs_v2_parity                                   | **PASS**                    |
+| gamble_rerun_reproducible                               | **PASS**                    |
+| gate_o2_g2_note                                         | `H2 historical parity PASS` |
 
 ## 5. monitoring クローズ
 
-| ID | 項目 | 状態 |
-| --- | --- | --- |
-| M6 | H2 historical parity · v2 baseline 再生成 | **完走** |
-| M5 | S63-03 pipeline drift | **monitoring 継続** (historical 分母のみ) |
-| M2 | 券種 HHI | Post-O2 **waiver 採用済** · コード変更なし |
+| ID  | 項目                                      | 状態                                       |
+| --- | ----------------------------------------- | ------------------------------------------ |
+| M6  | H2 historical parity · v2 baseline 再生成 | **完走**                                   |
+| M5  | S63-03 pipeline drift                     | **monitoring 継続** (historical 分母のみ)  |
+| M2  | 券種 HHI                                  | Post-O2 **waiver 採用済** · コード変更なし |
 
 ## 6. 凍結 (変更なし)
 
@@ -72,6 +72,7 @@ historical (20260530) との差は **pipeline_wide** が主因であることは
 
 ## 8. 改訂履歴
 
-| 日付 | 内容 |
-| --- | --- |
-| 2026-06-04 | 初版 — M6 完走 · H2 historical PASS · CLI/task 追加 |
+| 日付       | 内容                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-04 | 初版 — M6 完走 · H2 historical PASS · CLI/task 追加                                                                   |
+| 2026-06-04 | ドキュメント全同期 — `results-history` §6.34 · `execution-backlog` AUD-25 · checklist TP-O2F · `strategy-and-roadmap` |

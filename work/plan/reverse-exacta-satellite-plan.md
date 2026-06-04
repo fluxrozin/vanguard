@@ -1,6 +1,6 @@
 # 逆順馬単サテライト — 全体計画（Phase R）
 
-Status: **Phase R0 設計凍結 · 実装・BT 未着手**  
+Status: **Gate R 不採用 · Phase R クローズ**  
 詳細設計: [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md)  
 BT 計画: [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md)  
 チェックリスト: [`reverse-exacta-satellite-checklist.md`](./reverse-exacta-satellite-checklist.md)  
@@ -115,6 +115,8 @@ R4  staging smoke + 合議（本番 GO は別 Gate）
 
 **Gate R PASS** = GR-1 + GR-4 + GR-5 + GR-7 必須。GR-2/3/6 は合議で重み付け。
 
+**Gate R 合議（2026-06-04）**: **No-Go（不採用）** — 目的=回収率向上未達。R3/R4 着手禁止。正本: [`reverse_exacta_satellite_gate_r_20260604.md`](../../docs/analysis/evidence/reverse_exacta_satellite_gate_r_20260604.md)
+
 ---
 
 ## 5. プリセット横断方針
@@ -159,3 +161,4 @@ R4  staging smoke + 合議（本番 GO は別 Gate）
 | --- | --- |
 | 2026-06-04 | 初版 — Phase R 全体計画 · Gate R ドラフト · R0–R4 構成 |
 | 2026-06-04 | PLAY 廃止に伴い PRO 単一 vessel にスコープ整理 |
+| 2026-06-04 | Gate R 合議 **不採用** — Phase R クローズ |

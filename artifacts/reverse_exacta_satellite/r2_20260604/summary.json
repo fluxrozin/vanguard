@@ -1,0 +1,185 @@
+{
+  "generated_at": "2026-06-04T12:47:55.460161+00:00",
+  "approach": "reverse_exacta_satellite_r2",
+  "approach_version": "reverse_exacta_satellite_r2_v1",
+  "phase": "R2_preset_overlay",
+  "plan_ref": "work/plan/reverse-exacta-satellite-backtest-plan.md",
+  "diagnostic_only": true,
+  "adoption_prohibited": true,
+  "command": "uv run python scripts/run_reverse_exacta_satellite_r2.py --output-dir artifacts/reverse_exacta_satellite/r2_20260604 --max-races-per-window 0",
+  "preconditions": {
+    "phase_e_t6_odds_available": true,
+    "pre_race_popularity_available": true,
+    "settlement_supplement_available": true,
+    "supplement_by_window": {
+      "eval_2025H2": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2025H2.csv",
+        "exists": true,
+        "row_count": 13891,
+        "exacta_or_umatan_rows": 1739
+      },
+      "eval_2026H1": {
+        "path": "artifacts/monitoring/preset_backtest_milp_settlement/t6_native_i3/settlement_supplement_eval_2026H1.csv",
+        "exists": true,
+        "row_count": 11697,
+        "exacta_or_umatan_rows": 1462
+      }
+    },
+    "pool_rows": 43767,
+    "pool_windows": [
+      "eval_2025H2",
+      "eval_2026H1"
+    ]
+  },
+  "running_style_join": {
+    "available": true,
+    "start_date": "2025-07-05",
+    "end_date": "2026-05-31",
+    "pool_horse_rows": 43767,
+    "joined_rows": 43767,
+    "join_rate": 1.0,
+    "join_rate_pass": true
+  },
+  "preset_overlay": [
+    {
+      "preset": "standard",
+      "preset_label": "標準",
+      "main_roi": 0.7466354260187882,
+      "satellite_roi": 0.9967741935483871,
+      "overlay_roi": 0.7468051118210862,
+      "delta_race_mean_profit": 0.0007531169679588778,
+      "satellite_purchase_rate": 0.024256651017214397,
+      "main_n_races": 1827,
+      "main_n_bets": 2653,
+      "main_total_bet_jpy": 4566700,
+      "main_total_return_jpy": 3409660,
+      "satellite_n_purchased": 31,
+      "n_races_evaluated_for_satellite": 1278,
+      "gr1_main_stake_unchanged": true,
+      "gr3_overlay_delta_nonneg": true
+    },
+    {
+      "preset": "conservative",
+      "preset_label": "保守",
+      "main_roi": 0.8664362253715866,
+      "satellite_roi": null,
+      "overlay_roi": 0.8664362253715866,
+      "delta_race_mean_profit": 0.0,
+      "satellite_purchase_rate": null,
+      "main_n_races": 3149,
+      "main_n_bets": 8991,
+      "main_total_bet_jpy": 1157200,
+      "main_total_return_jpy": 1002640,
+      "satellite_n_purchased": 0,
+      "n_races_evaluated_for_satellite": 0,
+      "gr1_main_stake_unchanged": true,
+      "gr3_overlay_delta_nonneg": true
+    },
+    {
+      "preset": "diversified",
+      "preset_label": "分散",
+      "main_roi": 0.8538137901810037,
+      "satellite_roi": null,
+      "overlay_roi": 0.8538137901810037,
+      "delta_race_mean_profit": 0.0,
+      "satellite_purchase_rate": null,
+      "main_n_races": 2906,
+      "main_n_bets": 17394,
+      "main_total_bet_jpy": 3303800,
+      "main_total_return_jpy": 2820830,
+      "satellite_n_purchased": 0,
+      "n_races_evaluated_for_satellite": 0,
+      "gr1_main_stake_unchanged": true,
+      "gr3_overlay_delta_nonneg": true
+    },
+    {
+      "preset": "aggressive",
+      "preset_label": "積極",
+      "main_roi": 0.8991115647801595,
+      "satellite_roi": null,
+      "overlay_roi": 0.8991115647801595,
+      "delta_race_mean_profit": 0.0,
+      "satellite_purchase_rate": null,
+      "main_n_races": 3149,
+      "main_n_bets": 8533,
+      "main_total_bet_jpy": 2645100,
+      "main_total_return_jpy": 2378240,
+      "satellite_n_purchased": 0,
+      "n_races_evaluated_for_satellite": 0,
+      "gr1_main_stake_unchanged": true,
+      "gr3_overlay_delta_nonneg": true
+    },
+    {
+      "preset": "gamble",
+      "preset_label": "勝負",
+      "main_roi": 0.8064378097091667,
+      "satellite_roi": 0.8803921568627451,
+      "overlay_roi": 0.8064898342023228,
+      "delta_race_mean_profit": -0.00015656819376061448,
+      "satellite_purchase_rate": 0.0194954128440367,
+      "main_n_races": 3153,
+      "main_n_bets": 11293,
+      "main_total_bet_jpy": 7244700,
+      "main_total_return_jpy": 5842400,
+      "satellite_n_purchased": 51,
+      "n_races_evaluated_for_satellite": 2616,
+      "gr1_main_stake_unchanged": true,
+      "gr3_overlay_delta_nonneg": false
+    }
+  ],
+  "gate_r_partial": {
+    "GR1_main_stake_unchanged": {
+      "expected": "overlay does not alter main stakes",
+      "pass": true
+    },
+    "GR3_overlay_delta_nonneg": {
+      "expected": "delta_race_mean_profit >= 0 per preset",
+      "pass_count": 4,
+      "preset_count": 5,
+      "pass": false
+    },
+    "GR6_satellite_exclude_top_hits_roi": {
+      "expected": "exclude top-5 hits satellite ROI >= 60%",
+      "baseline_satellite_roi": 0.9243902439024391,
+      "exclude_top5_roi": 0.0,
+      "pass": false
+    }
+  },
+  "satellite_payout_dependency": {
+    "available": true,
+    "baseline_ticket_roi": 0.9243902439024391,
+    "roi_excluding_top_hits": [
+      {
+        "exclude_top_n_hits": 1,
+        "ticket_roi": 0.554320987654321,
+        "available": true,
+        "ticket_level": {
+          "available": true,
+          "n_bets": 81,
+          "n_races": 61,
+          "tickets_per_race": 1.3278688524590163,
+          "roi": 0.554320987654321,
+          "hit_rate": 0.024691358024691357,
+          "total_profit": -3610.0
+        },
+        "race_level": {
+          "available": true,
+          "n_races": 61,
+          "race_mean_profit_rate": -0.26393442622950825,
+          "race_mean_recovery_rate": 0.7360655737704918,
+          "positive_race_share": 0.03278688524590164
+        }
+      },
+      {
+        "exclude_top_n_hits": 5,
+        "available": false,
+        "reason": "insufficient_hits"
+      }
+    ]
+  },
+  "prohibition": [
+    "本番 adoption / freeze / shadow run 本番反映",
+    "D6_t6 gate / EV 帯閾値再探索",
+    "本線 MILP / Kelly 再最適化"
+  ]
+}

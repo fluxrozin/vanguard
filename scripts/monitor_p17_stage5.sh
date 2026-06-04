@@ -29,10 +29,13 @@ done
 echo
 
 echo "--- Frontend routes ---"
-for path in "/" "/legacy"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}${path}" || echo "000")
-  echo "${path}: HTTP ${code} (expect 200 or 307)"
-done
+code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}/" || echo "000")
+echo "/: HTTP ${code} (expect 200 or 307)"
+# legacy UI 削除 (AUD-11): /legacy は /races へ 301（追従なし）
+legacy_code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}/legacy" || echo "000")
+echo "/legacy: HTTP ${legacy_code} (expect 301 or 308 → /races)"
+legacy_mon_code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}/legacy/monitoring" || echo "000")
+echo "/legacy/monitoring: HTTP ${legacy_mon_code} (expect 301 or 308 → /dev)"
 # PLAY 廃止: /play は / へ永久リダイレクト（リダイレクト追従なし）
 play_code=$(curl -s -o /dev/null -w "%{http_code}" "${FRONTEND_BASE}/play" || echo "000")
 echo "/play: HTTP ${play_code} (expect 301 or 308 → /)"

@@ -21,6 +21,8 @@
   - [6.29 総合レビュー follow-up 消化（2026-06-02）](#629-総合レビュー-follow-up-消化2026-06-02)
   - [6.31 PLAY モード廃止・PRO 単一 vessel 一本化（2026-06-04）](#631-play-モード廃止pro-単一-vessel-一本化2026-06-04)
   - [6.32 URL `/pro` プレフィックス廃止（2026-06-04）](#632-url-pro-プレフィックス廃止2026-06-04)
+  - [6.33 P17 legacy UI ソース削除（2026-06-04）](#633-p17-legacy-ui-ソース削除2026-06-04)
+  - [6.34 戦術 v3 O2 フォロー M6（2026-06-04）](#634-戦術-v3-o2-フォロー-m62026-06-04)
 
 ---
 
@@ -30,7 +32,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.32 `/pro` URL 廃止 · §6.31 PLAY 廃止 · §6.30 L1-3 本番切替（2026-06-04）。
+**直近 §6**: §6.34 戦術 v3 O2 フォロー · §6.33 legacy UI 削除 · §6.32 `/pro` URL 廃止 · §6.31 PLAY 廃止（2026-06-04）。
 
 ## 2. 基準線履歴
 
@@ -443,3 +445,25 @@
 | ルーティング | `(operator)/pro/` 配下を `(operator)/` 直下へ移動                                                                |
 | 文書         | [`webui-guide.md`](../spec/webui-guide.md) §9.1 · [`operations-guide.md`](../guide/operations-guide.md) §5.2.0.3 |
 | 証跡         | [`pro_url_prefix_removal_20260604.md`](../analysis/evidence/pro_url_prefix_removal_20260604.md)                  |
+
+### 6.33 P17 legacy UI ソース削除（2026-06-04）
+
+| 項目     | 内容                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 監査 ID  | **AUD-11**                                                                                                                              |
+| 削除     | `frontend/src/app/legacy/` · `race-list.tsx`（legacy 専用）                                                                             |
+| 301 互換 | `/legacy` → `/races` · `/legacy/monitoring` → `/dev` · `/legacy/race/:id` → `/race/:id` · `/monitoring` → `/dev`                        |
+| 維持     | `artifacts/legacy_single_race/` · 旧 `single-race-*` API **410 Gone** · 内部 `single_race_opt` エンジン（PRO 戦術）                     |
+| 文書     | [`webui-guide.md`](../spec/webui-guide.md) §1.1.4                                                                                       |
+| 証跡     | [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) |
+
+### 6.34 戦術 v3 O2 フォロー M6（2026-06-04）
+
+| 項目     | 内容                                                                                                                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| コミット | `2c97c50`                                                                                                                                                                                          |
+| 目的     | Post-O2 残務 **M6** — v2 baseline 再 BT と v3 artifact 同期後 **H2 historical PASS**                                                                                                               |
+| CLI      | `uv run task analysis:build-tactic-preset-v3-o2-followup` · `analysis:build-tactic-preset-v2-baseline`                                                                                             |
+| artifact | `preset_backtest_milp_v2_baseline_rerun_20260604.json` · `preset_backtest_milp.json`（再生成）                                                                                                     |
+| 凍結継続 | 本番 flag ON · TP-O5 · 層 C — O3 条件付き staging GO のまま · staging 観察 1〜2 週継続                                                                                                             |
+| 証跡     | [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md) |

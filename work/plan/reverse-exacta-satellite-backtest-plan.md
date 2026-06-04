@@ -1,6 +1,6 @@
 # 逆順馬単サテライト — バックテスト計画
 
-Status: **計画凍結 · 実行未着手**  
+Status: **Gate R 不採用 · Phase R クローズ**  
 全体計画: [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md)  
 実装設計: [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md)
 
@@ -261,3 +261,4 @@ Command: `uv run python scripts/...`
 | 日付 | 内容 |
 | --- | --- |
 | 2026-06-04 | 初版 — R0/R1/R2 手順 · 指標 · evidence テンプレ |
+| 2026-06-04 | Gate R 合議 **不採用** — BT 目的（Go/No-Go）完結 |
