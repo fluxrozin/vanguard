@@ -2,6 +2,8 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
+**直近改訂（2026-06-04 逆順馬単サテライト Phase R）**: 全体計画 [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md) · 実装設計 [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md) · BT 計画 [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md) · チェックリスト [`reverse-exacta-satellite-checklist.md`](./reverse-exacta-satellite-checklist.md) 起票 — **R0 設計凍結 · BT/実装未着手**。
+
 **直近改訂（2026-06-03 戦術 v3 O1 レビュー）**: O1 計画レビュー **PASS** — evidence [`tactic_preset_v3_o1_plan_review_20260603.md`](../../docs/analysis/evidence/tactic_preset_v3_o1_plan_review_20260603.md) · **O1-PR1 着手可**。
 
 **直近改訂（2026-06-03 戦術 v3 O1 計画）**: O1 実装・実験計画 [`tactic-preset-v3-o1-plan.md`](./tactic-preset-v3-o1-plan.md) 起票 — PR 系列 O1-a〜e · Gate O1 で O2 着手可（本番 GO は O2）。
@@ -70,6 +72,10 @@
 | 17  | [`v32_phase_k_prototype_shadow_diagnostic.md`](./v32_phase_k_prototype_shadow_diagnostic.md)                                                         | prototype shadow 診断（**完了**）                            | 研究担当                        |
 | 18  | [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md)                                                                               | production-like shadow design（**凍結**）                      | 研究担当                        |
 | 19  | [`v34_phase_m_shadow_run_execution_design.md`](./v34_phase_m_shadow_run_execution_design.md)                                                           | shadow run 実行設計（**日次観測継続**）                        | 研究担当                        |
+| 21  | [`reverse-exacta-satellite-plan.md`](./reverse-exacta-satellite-plan.md)                                                                               | **Phase R** — 逆順馬単サテライト全体計画（**R0 設計凍結**）    | 研究担当 · 実装担当             |
+| 22  | [`reverse-exacta-satellite-design.md`](./reverse-exacta-satellite-design.md)                                                                           | 同上 実装設計（Phase A/B · ゲート · API）                      | 実装担当                        |
+| 23  | [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satellite-backtest-plan.md)                                                           | 同上 R0–R2 オフライン BT 計画                                  | 研究担当                        |
+| 24  | [`reverse-exacta-satellite-checklist.md`](./reverse-exacta-satellite-checklist.md)                                                                     | 同上 Gate R チェックリスト                                     | Gate 判定者                     |
 
 ## 2. 文書間の責務分担
 
