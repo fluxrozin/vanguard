@@ -39,8 +39,6 @@ interface V2RaceListPageProps {
   title: string;
   description?: string;
   buildRaceHref: (raceId: string, date: string, courseCd: string) => string;
-  sessionMode?: "pro" | "play";
-  playSessionId?: string;
   showDevFilters?: boolean;
 }
 
@@ -48,8 +46,6 @@ function V2RaceListPageContent({
   title,
   description,
   buildRaceHref,
-  sessionMode = "pro",
-  playSessionId,
   showDevFilters = false,
 }: V2RaceListPageProps) {
   const searchParams = useSearchParams();
@@ -136,18 +132,8 @@ function V2RaceListPageContent({
     if (!racesLoaded) {
       return;
     }
-    if (sessionMode === "play" && !playSessionId) {
-      return;
-    }
     const ac = new AbortController();
-    void fetchRaceOperationalStatus(
-      {
-        date: dateStr,
-        sessionMode,
-        playSessionId,
-      },
-      { signal: ac.signal },
-    )
+    void fetchRaceOperationalStatus(dateStr, { signal: ac.signal })
       .then((rows) => {
         if (!ac.signal.aborted) {
           setOperationalStatuses(rows);
@@ -159,7 +145,7 @@ function V2RaceListPageContent({
         }
       });
     return () => ac.abort();
-  }, [racesLoaded, dateStr, sessionMode, playSessionId]);
+  }, [racesLoaded, dateStr]);
 
   const filteredRaces = useMemo(() => {
     if (!showDevFilters || devFilter === "all") {
@@ -186,7 +172,7 @@ function V2RaceListPageContent({
             availableDates={availableDates}
             className="min-w-0 flex-1 sm:flex-none"
           />
-          <V2RaceOperationalStatusHelpModal sessionMode={sessionMode} />
+          <V2RaceOperationalStatusHelpModal />
         </div>
       </div>
 

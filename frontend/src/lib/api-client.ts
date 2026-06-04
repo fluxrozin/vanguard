@@ -5,9 +5,6 @@ import type {
   EvaluatePredictionRequestInput,
   JobStatusResponse,
   LatestPredictionResponse,
-  PlaySessionRecord,
-  PlaySessionStartRequest,
-  PlayRaceDecisionRequest,
   PortfolioBudgetSnapshot,
   PortfolioMutationCommitRequest,
   PortfolioMutationCommitResponse,
@@ -200,20 +197,10 @@ export function fetchRacesByDate(
 }
 
 export function fetchRaceOperationalStatus(
-  params: {
-    date: string;
-    sessionMode?: "pro" | "play";
-    playSessionId?: string;
-  },
+  date: string,
   init?: RequestInit,
 ): Promise<RaceOperationalStatusItem[]> {
-  const search = new URLSearchParams({ date: params.date });
-  if (params.sessionMode) {
-    search.set("session_mode", params.sessionMode);
-  }
-  if (params.playSessionId) {
-    search.set("play_session_id", params.playSessionId);
-  }
+  const search = new URLSearchParams({ date });
   return fetchJson<RaceOperationalStatusItem[]>(
     `/races/operational-status?${search.toString()}`,
     init,
@@ -258,16 +245,9 @@ export function invalidateRaceDetailCache(raceId: string): void {
   invalidateReadCache(`race:${raceId}`);
 }
 
-export function invalidateRacePredictionCaches(
-  raceId: string,
-  options?: { playSessionId?: string },
-): void {
+export function invalidateRacePredictionCaches(raceId: string): void {
   invalidateReadCache(`snapshots:pro:${raceId}`);
   invalidateReadCache(`prediction:pro:${raceId}:`);
-  if (options?.playSessionId) {
-    invalidateReadCache(`snapshots:play:${options.playSessionId}:${raceId}`);
-    invalidateReadCache(`prediction:play:${options.playSessionId}:${raceId}:`);
-  }
 }
 
 export function refreshRaceData(raceId: string): Promise<RefreshRaceResponse> {
@@ -286,18 +266,13 @@ export function predictRace(
     use_latest_data: req.use_latest_data ?? true,
     allow_fallback: req.allow_fallback ?? true,
     strategy_mode: req.strategy_mode ?? "long_horizon",
-    session_mode: req.session_mode ?? "pro",
-    play_session_id: req.play_session_id ?? null,
     pro_race_tactic: req.pro_race_tactic ?? null,
-    play_race_stance: req.play_race_stance ?? null,
     single_race_overrides: req.single_race_overrides,
     single_race_preset: req.single_race_preset ?? null,
     idempotency_key: req.idempotency_key ?? null,
   };
   invalidateRaceDetailCache(raceId);
-  invalidateRacePredictionCaches(raceId, {
-    playSessionId: normalizedReq.play_session_id ?? undefined,
-  });
+  invalidateRacePredictionCaches(raceId);
   return postJson<PredictRaceRequest, PredictRaceAccepted>(
     `/races/${raceId}/predict`,
     normalizedReq,
@@ -368,73 +343,6 @@ export function deleteAllPredictionSnapshots(
   );
 }
 
-export function fetchPlayPredictionSnapshots(
-  sessionId: string,
-  raceId: string,
-  options: ReadCacheOptions = {},
-): Promise<PredictionSnapshotListItem[]> {
-  return fetchWithReadCache(
-    `snapshots:play:${sessionId}:${raceId}`,
-    () =>
-      fetchJson<PredictionSnapshotListItem[]>(
-        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots`,
-      ),
-    { ttlMs: 30_000, skipCacheWhenEmpty: true, ...options },
-  );
-}
-
-export function fetchLatestPlayPrediction(
-  sessionId: string,
-  raceId: string,
-): Promise<LatestPredictionResponse> {
-  return fetchWithReadCache(
-    `prediction:play:${sessionId}:${raceId}:latest`,
-    () =>
-      fetchJson<LatestPredictionResponse>(
-        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/latest`,
-      ),
-    { ttlMs: 30_000 },
-  );
-}
-
-export function fetchPlayPredictionByVersion(
-  sessionId: string,
-  raceId: string,
-  predictionVersion: string,
-): Promise<LatestPredictionResponse> {
-  return fetchWithReadCache(
-    `prediction:play:${sessionId}:${raceId}:${predictionVersion}`,
-    () =>
-      fetchJson<LatestPredictionResponse>(
-        `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}`,
-      ),
-    { ttlMs: 30_000 },
-  );
-}
-
-export function deletePlayPredictionSnapshot(
-  sessionId: string,
-  raceId: string,
-  predictionVersion: string,
-): Promise<PredictionSnapshotDeleteResponse> {
-  invalidateRacePredictionCaches(raceId, { playSessionId: sessionId });
-  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}/delete`,
-    {},
-  );
-}
-
-export function deleteAllPlayPredictionSnapshots(
-  sessionId: string,
-  raceId: string,
-): Promise<PredictionSnapshotDeleteResponse> {
-  invalidateRacePredictionCaches(raceId, { playSessionId: sessionId });
-  return postJson<Record<string, never>, PredictionSnapshotDeleteResponse>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/snapshots/delete`,
-    {},
-  );
-}
-
 export function evaluatePrediction(
   raceId: string,
   req: EvaluatePredictionRequestInput = {},
@@ -468,17 +376,6 @@ export async function fetchStoredPredictionEvaluation(
 ): Promise<PredictionEvaluationResponse | null> {
   return fetchStoredEvaluationAtPath(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`,
-  );
-}
-
-/** PLAY: ディスク保存済み評価があれば返す。無い場合は null (404 をエラーにしない)。 */
-export async function fetchStoredPlayPredictionEvaluation(
-  sessionId: string,
-  raceId: string,
-  predictionVersion: string,
-): Promise<PredictionEvaluationResponse | null> {
-  return fetchStoredEvaluationAtPath(
-    `/play/sessions/${encodeURIComponent(sessionId)}/races/${encodeURIComponent(raceId)}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`,
   );
 }
 
@@ -596,54 +493,6 @@ export function fetchWeeklyLatest(): Promise<Record<string, unknown>> {
 /** 性能ダッシュボード集約 JSON（Perf-2） */
 export function fetchPerformanceDashboard(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/monitoring/performance");
-}
-
-export function startPlaySession(
-  body: PlaySessionStartRequest,
-): Promise<PlaySessionRecord> {
-  return postJson<PlaySessionStartRequest, PlaySessionRecord>(
-    "/play/sessions",
-    body,
-  );
-}
-
-export function fetchPlaySession(
-  sessionId: string,
-): Promise<PlaySessionRecord> {
-  return fetchWithReadCache(
-    `play-session:${sessionId}`,
-    () =>
-      fetchJson<PlaySessionRecord>(
-        `/play/sessions/${encodeURIComponent(sessionId)}`,
-      ),
-    { ttlMs: 15_000 },
-  );
-}
-
-export function invalidatePlaySessionCache(sessionId: string): void {
-  invalidateReadCache(`play-session:${sessionId}`);
-}
-
-export function commitPlayPurchase(
-  sessionId: string,
-  body: PlayRaceDecisionRequest,
-): Promise<PlaySessionRecord> {
-  invalidatePlaySessionCache(sessionId);
-  return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/purchase`,
-    body,
-  );
-}
-
-export function passPlayRace(
-  sessionId: string,
-  body: PlayRaceDecisionRequest,
-): Promise<PlaySessionRecord> {
-  invalidatePlaySessionCache(sessionId);
-  return postJson<PlayRaceDecisionRequest, PlaySessionRecord>(
-    `/play/sessions/${encodeURIComponent(sessionId)}/pass`,
-    body,
-  );
 }
 
 export function fetchPortfolioBudget(): Promise<PortfolioBudgetSnapshot> {

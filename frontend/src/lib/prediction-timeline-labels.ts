@@ -1,4 +1,3 @@
-import { playRaceStanceLabel } from "@/constants/play-race-stance";
 import {
   PRO_RACE_TACTIC_LABELS,
   isProRaceTacticKey,
@@ -25,9 +24,6 @@ const PURCHASE_STATUS_LABELS = {
 } as const;
 
 function strategyLabel(row: PredictionSnapshotListItem): string {
-  if (row.session_mode === "play") {
-    return playRaceStanceLabel(row.play_race_stance ?? "normal");
-  }
   if (row.pro_race_tactic && isProRaceTacticKey(row.pro_race_tactic)) {
     const version = row.tactic_profile_version ?? null;
     if (
@@ -65,7 +61,7 @@ const EVALUATION_OUTCOME_LABELS = {
   miss: "外れ",
 } as const;
 
-/** 予測履歴の補助行（点数・金額・的中/外れ・PLAY 確定状態・採用）。見送り時も 0 点・0 円で 2 行固定 */
+/** 予測履歴の補助行（点数・金額・的中/外れ・採用）。見送り時も 0 点・0 円で 2 行固定 */
 export function formatPredictionTimelineMeta(
   row: PredictionSnapshotListItem,
 ): string {

@@ -5,7 +5,6 @@ from __future__ import annotations
 import datetime
 from pathlib import Path
 
-import pytest
 from pytest_mock import MockerFixture
 
 from tests.conftest import TEST_USER_ID
@@ -14,7 +13,6 @@ from vanguard.config import settings_api
 from vanguard.models.race import RaceSummary
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
-from vanguard.services.play_session_service import create_play_session
 from vanguard.services.prediction_snapshot_store import write_prediction_snapshot
 from vanguard.services.race_operational_status_service import get_race_operational_statuses
 
@@ -53,10 +51,6 @@ def _mock_payouts(mocker: MockerFixture, *, race_id: str) -> None:
         return_value=rows,
     )
     mocker.patch(
-        "vanguard.services.race_operational_status_service.fetch_payouts_for_race",
-        return_value=rows,
-    )
-    mocker.patch(
         "vanguard.services.prediction_evaluation_service.fetch_race_result_top_places",
         return_value=[
             {
@@ -69,7 +63,7 @@ def _mock_payouts(mocker: MockerFixture, *, race_id: str) -> None:
 
 
 def test_operational_status_pro_has_prediction(mocker: MockerFixture, tmp_path: Path) -> None:
-    """PRO モードで予測済みステータスが返ること."""
+    """予測済みステータスが返ること."""
     mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
     race_date = datetime.date(2026, 5, 10)
     race_id = "202605010811"
@@ -85,7 +79,6 @@ def test_operational_status_pro_has_prediction(mocker: MockerFixture, tmp_path: 
     rows = get_race_operational_statuses(
         user_id=TEST_USER_ID,
         race_date=race_date,
-        session_mode="pro",
     )
     assert len(rows) == 1
     assert rows[0].race_id == race_id
@@ -94,7 +87,7 @@ def test_operational_status_pro_has_prediction(mocker: MockerFixture, tmp_path: 
 
 
 def test_operational_status_pro_adopted_version(mocker: MockerFixture, tmp_path: Path) -> None:
-    """PRO 採用版が operational status に含まれること."""
+    """採用版が operational status に含まれること."""
     mocker.patch.object(settings_api, "prediction_snapshots_dir", tmp_path)
     race_date = datetime.date(2026, 5, 10)
     race_id = "202605010811"
@@ -110,7 +103,6 @@ def test_operational_status_pro_adopted_version(mocker: MockerFixture, tmp_path:
     rows = get_race_operational_statuses(
         user_id=TEST_USER_ID,
         race_date=race_date,
-        session_mode="pro",
     )
     assert rows[0].adopted_prediction_version == "pred_status_bet"
 
@@ -133,7 +125,6 @@ def test_operational_status_pro_auto_evaluates_adopted_bet(mocker: MockerFixture
     rows = get_race_operational_statuses(
         user_id=TEST_USER_ID,
         race_date=race_date,
-        session_mode="pro",
     )
     assert rows[0].evaluation_outcome == "hit"
     stored = read_evaluation_snapshot(
@@ -143,31 +134,3 @@ def test_operational_status_pro_auto_evaluates_adopted_bet(mocker: MockerFixture
     )
     assert stored is not None
     assert stored.total_return_jpy > 0
-
-
-def test_operational_status_play_requires_session_id() -> None:
-    """PLAY モードで session_id 未指定は ValueError であること."""
-    with pytest.raises(ValueError, match="play_session_id"):
-        get_race_operational_statuses(
-            user_id=TEST_USER_ID,
-            race_date=datetime.date(2026, 5, 10),
-            session_mode="play",
-            play_session_id=None,
-        )
-
-
-def test_operational_status_play_rejects_other_users_session(
-    mocker: MockerFixture,
-    tmp_path: Path,
-) -> None:
-    """PLAY モードで他人の session_id は拒否されること."""
-    mocker.patch.object(settings_api, "play_mode_dir", tmp_path / "play_mode")
-    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=5000)
-    other_user = "22222222-2222-4222-8222-222222222222"
-    with pytest.raises(ValueError, match="PLAY セッションが存在しない"):
-        get_race_operational_statuses(
-            user_id=other_user,
-            race_date=datetime.date(2026, 5, 10),
-            session_mode="play",
-            play_session_id=session.session_id,
-        )

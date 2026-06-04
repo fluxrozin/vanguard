@@ -9,7 +9,6 @@ import structlog
 from pydantic import ValidationError
 
 from vanguard.models.prediction import PredictionEvaluationResponse
-from vanguard.services.play_session_service import play_race_predictions_dir
 from vanguard.services.prediction_snapshot_store import race_snapshot_dir_for_race
 
 logger = structlog.get_logger(__name__)
@@ -19,17 +18,6 @@ _EVALUATION_SUFFIX = ".evaluation.json"
 
 def _evaluation_path(*, user_id: str, race_id: str, prediction_version: str) -> Path:
     base = race_snapshot_dir_for_race(user_id=user_id, race_id=race_id)
-    return base / f"{prediction_version}{_EVALUATION_SUFFIX}"
-
-
-def play_evaluation_snapshot_path(
-    *,
-    session_id: str,
-    race_id: str,
-    prediction_version: str,
-) -> Path:
-    """PLAY 予測スナップショットと同じディレクトリの評価 JSON パス."""
-    base = play_race_predictions_dir(session_id=session_id, race_id=race_id)
     return base / f"{prediction_version}{_EVALUATION_SUFFIX}"
 
 
@@ -90,27 +78,6 @@ def write_evaluation_snapshot(*, user_id: str, evaluation: PredictionEvaluationR
     )
 
 
-def write_play_evaluation_snapshot(
-    *,
-    session_id: str,
-    evaluation: PredictionEvaluationResponse,
-) -> None:
-    """PLAY 予測と同じディレクトリへ評価結果を原子書き込みする."""
-    path = play_evaluation_snapshot_path(
-        session_id=session_id,
-        race_id=evaluation.race_id,
-        prediction_version=evaluation.prediction_version,
-    )
-    _write_evaluation_at_path(path=path, evaluation=evaluation)
-    logger.info(
-        "PLAY 評価スナップショットを保存",
-        path=str(path),
-        session_id=session_id,
-        race_id=evaluation.race_id,
-        prediction_version=evaluation.prediction_version,
-    )
-
-
 def read_evaluation_snapshot(
     *,
     user_id: str,
@@ -119,19 +86,4 @@ def read_evaluation_snapshot(
 ) -> PredictionEvaluationResponse | None:
     """ディスクから単一の保存済み評価を読む."""
     path = _evaluation_path(user_id=user_id, race_id=race_id, prediction_version=prediction_version)
-    return _read_evaluation_at_path(path=path, race_id=race_id, prediction_version=prediction_version)
-
-
-def read_play_evaluation_snapshot(
-    *,
-    session_id: str,
-    race_id: str,
-    prediction_version: str,
-) -> PredictionEvaluationResponse | None:
-    """PLAY セッション内の保存済み評価を読む."""
-    path = play_evaluation_snapshot_path(
-        session_id=session_id,
-        race_id=race_id,
-        prediction_version=prediction_version,
-    )
     return _read_evaluation_at_path(path=path, race_id=race_id, prediction_version=prediction_version)

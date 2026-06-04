@@ -5,7 +5,7 @@ import { V2LayoutShell } from "@/components/v2/v2-layout-shell";
 import { isDevUiEnabled } from "@/lib/dev-ui-config";
 
 export const metadata: Metadata = {
-  description: "本格運用と遊びモード",
+  description: "本格運用",
 };
 
 /** セッション依存 UI のため静的生成しない（RSC ナビゲーション安定化） */

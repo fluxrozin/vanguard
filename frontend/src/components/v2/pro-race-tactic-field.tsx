@@ -77,7 +77,7 @@ export function ProRaceTacticField({
   rawProRaceTactic = null,
   tacticProfileVersion = null,
 }: ProRaceTacticFieldProps) {
-  const choices = getProRaceTacticUiChoices({ sessionMode: "pro" });
+  const choices = getProRaceTacticUiChoices();
   const selectedLabel = resolveProRaceTacticDisplayLabel(
     rawProRaceTactic,
     value,

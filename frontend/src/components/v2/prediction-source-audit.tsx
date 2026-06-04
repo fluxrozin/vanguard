@@ -15,9 +15,9 @@ interface PredictionSourceAuditProps {
   prediction: LatestPredictionResponse;
   /** 参照オッズの JST 実日時併記に使用 */
   race?: RaceDetail | null;
-  /** Stage 3b §5.1: vessel ごとに strategy badge のアクセント色を切替 */
-  vessel?: "pro" | "play";
 }
+
+const PRO_ACCENT_BADGE = "border-vg-pro-accent/40 text-vg-pro-primary";
 
 function formatMinutesOffset(value: number | null | undefined): string {
   if (value == null) {
@@ -31,11 +31,6 @@ function isPastRacePostTime(
 ): boolean {
   return computedMinutesBefore != null && computedMinutesBefore <= 0;
 }
-
-const VESSEL_ACCENT_BADGE: Record<"pro" | "play", string> = {
-  pro: "border-vg-pro-accent/40 text-vg-pro-primary",
-  play: "border-vg-play-accent/40 text-vg-play-accent",
-};
 
 function AppliedOddsReferenceLabel({
   race,
@@ -62,7 +57,6 @@ function AppliedOddsReferenceLabel({
 export function PredictionSourceAudit({
   prediction,
   race = null,
-  vessel = "pro",
 }: PredictionSourceAuditProps) {
   const strategyName = prediction.strategy_summary.strategy_name;
   const isDegraded =
@@ -73,7 +67,6 @@ export function PredictionSourceAudit({
     <div
       className="space-y-2 rounded-md border px-3 py-2 text-xs"
       data-testid="prediction-source-audit"
-      data-vessel={vessel}
     >
       <div className="flex flex-wrap items-center gap-2">
         <Badge
@@ -83,7 +76,7 @@ export function PredictionSourceAudit({
         </Badge>
         <Badge
           variant="outline"
-          className={cn("font-medium", VESSEL_ACCENT_BADGE[vessel])}
+          className={cn("font-medium", PRO_ACCENT_BADGE)}
         >
           {getStrategyNameLabel(strategyName)}
         </Badge>

@@ -5,11 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ApiClientError,
   fetchJobStatus,
-  fetchPlaySession,
   fetchRaceDetail,
-  fetchStoredPlayPredictionEvaluation,
   fetchStoredPredictionEvaluation,
-  invalidatePlaySessionCache,
   invalidateRacePredictionCaches,
   predictRace,
   putProAdoptedPrediction,
@@ -33,11 +30,9 @@ import {
 import {
   createPredictionSnapshotClient,
   type PredictionSnapshotClient,
-  type PredictionVessel,
 } from "@/lib/prediction-snapshot-client";
 import type {
   LatestPredictionResponse,
-  PlaySessionRecord,
   PredictRaceRequestInput,
   PredictionEvaluationResponse,
   PredictionSnapshotListItem,
@@ -77,8 +72,6 @@ async function restoreLatestPredictionFromServer(
 
 export interface UseV2RacePredictOptions {
   raceId: string;
-  vessel: PredictionVessel;
-  playSessionId?: string;
   predictRequest: PredictRaceRequestInput;
   /** 予測実行直前に `pro_race_tactic` を上書きする（UI 表示と API 送信の同期用） */
   resolveProRaceTactic?: () => PredictRaceRequestInput["pro_race_tactic"];
@@ -121,15 +114,13 @@ export interface UseV2RacePredictResult {
 
 export function useV2RacePredict({
   raceId,
-  vessel,
-  playSessionId,
   predictRequest,
   resolveProRaceTactic,
   onPredictSuccess,
   onSnapshotsMutated,
   preferRaceCardOnly = false,
 }: UseV2RacePredictOptions): UseV2RacePredictResult {
-  const snapshotScopeKey = `${vessel}:${playSessionId ?? ""}:${raceId}`;
+  const snapshotScopeKey = `pro:${raceId}`;
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -139,12 +130,10 @@ export function useV2RacePredict({
   const recentlyDeletedVersionsRef = useRef(new Set<string>());
   const snapshotScopeTrackRef = useRef(snapshotScopeKey);
 
-  const snapshotClient = useMemo((): PredictionSnapshotClient | null => {
-    if (vessel === "play" && !playSessionId) {
-      return null;
-    }
-    return createPredictionSnapshotClient(vessel, playSessionId);
-  }, [vessel, playSessionId]);
+  const snapshotClient = useMemo(
+    (): PredictionSnapshotClient => createPredictionSnapshotClient(),
+    [],
+  );
 
   const [race, setRace] = useState<RaceDetail | null>(null);
   const [loadedRaceId, setLoadedRaceId] = useState<string | null>(null);
@@ -209,8 +198,6 @@ export function useV2RacePredict({
   }, [predictionSnapshots]);
 
   const predictionQueryKey = `${snapshotScopeKey}:${predictionVersionFromUrl ?? ""}`;
-  const latestSnapshotVersion =
-    predictionSnapshots[0]?.prediction_version ?? null;
   const adoptedSnapshotVersion = useMemo(() => {
     const adoptedRow = predictionSnapshots.find((row) => row.is_adopted);
     return adoptedRow?.prediction_version ?? null;
@@ -222,9 +209,7 @@ export function useV2RacePredict({
     return autoRow?.prediction_version ?? null;
   }, [predictionSnapshots]);
   const defaultSnapshotVersion =
-    vessel === "pro"
-      ? (adoptedSnapshotVersion ?? latestAutoSnapshotVersion)
-      : latestSnapshotVersion;
+    adoptedSnapshotVersion ?? latestAutoSnapshotVersion;
   const snapshotsSettled = snapshotsLoadedKey === snapshotScopeKey;
   const snapshotsEmpty = snapshotsSettled && predictionSnapshots.length === 0;
   const predictionCacheHit = (() => {
@@ -272,10 +257,10 @@ export function useV2RacePredict({
   const snapshotsLoading = snapshotsLoadedKey !== snapshotScopeKey;
 
   const reloadSnapshots = useCallback(() => {
-    invalidateRacePredictionCaches(raceId, { playSessionId });
+    invalidateRacePredictionCaches(raceId);
     setSnapshotsLoadedKey(null);
     setSnapshotsReloadToken((value) => value + 1);
-  }, [playSessionId, raceId]);
+  }, [raceId]);
 
   const replaceQueryParams = useCallback(
     (updates: Record<string, string | null>): void => {
@@ -352,9 +337,6 @@ export function useV2RacePredict({
   );
 
   const deleteSelectedSnapshot = useCallback(async (): Promise<void> => {
-    if (!snapshotClient) {
-      return;
-    }
     const version =
       predictionVersionFromUrl ?? predictionSnapshots[0]?.prediction_version;
     if (!version) {
@@ -389,9 +371,6 @@ export function useV2RacePredict({
   ]);
 
   const deleteAllSnapshots = useCallback(async (): Promise<void> => {
-    if (!snapshotClient) {
-      return;
-    }
     await runWithScrollPreserved(async () => {
       setSnapshotsDeleting(true);
       setSnapshotsDeleteError(null);
@@ -428,9 +407,6 @@ export function useV2RacePredict({
 
   const adoptPredictionVersion = useCallback(
     async (predictionVersion: string): Promise<void> => {
-      if (vessel !== "pro") {
-        return;
-      }
       setAdoptingPrediction(true);
       setAdoptPredictionError(null);
       try {
@@ -451,7 +427,7 @@ export function useV2RacePredict({
         setAdoptingPrediction(false);
       }
     },
-    [predictionVersionFromUrl, raceId, reloadSnapshots, vessel],
+    [predictionVersionFromUrl, raceId, reloadSnapshots],
   );
 
   const selectPredictionVersion = useCallback(
@@ -584,9 +560,6 @@ export function useV2RacePredict({
   }, [raceId]);
 
   useEffect(() => {
-    if (!snapshotClient) {
-      return;
-    }
     let canceled = false;
     const bypassCache = snapshotsReloadToken > 0;
     const applyLatestPrediction = (latest: LatestPredictionResponse): void => {
@@ -658,19 +631,9 @@ export function useV2RacePredict({
     return () => {
       canceled = true;
     };
-  }, [
-    raceId,
-    vessel,
-    playSessionId,
-    snapshotClient,
-    snapshotScopeKey,
-    snapshotsReloadToken,
-  ]);
+  }, [raceId, snapshotClient, snapshotScopeKey, snapshotsReloadToken]);
 
   useEffect(() => {
-    if (!snapshotClient) {
-      return;
-    }
     if (predictionCacheHit) {
       return;
     }
@@ -759,8 +722,6 @@ export function useV2RacePredict({
     };
   }, [
     raceId,
-    vessel,
-    playSessionId,
     predictionVersionFromUrl,
     predictionCacheHit,
     predictionQueryKey,
@@ -803,23 +764,14 @@ export function useV2RacePredict({
 
     let canceled = false;
 
-    const fetchEvaluation =
-      vessel === "play" && playSessionId
-        ? fetchStoredPlayPredictionEvaluation(
-            playSessionId,
-            raceId,
-            prediction.prediction_version,
-          )
-        : fetchStoredPredictionEvaluation(
-            raceId,
-            prediction.prediction_version,
-          );
-
     void (async () => {
       setPredictionEvaluationLoading(true);
       setPredictionEvaluationError(null);
       try {
-        const stored = await fetchEvaluation;
+        const stored = await fetchStoredPredictionEvaluation(
+          raceId,
+          prediction.prediction_version,
+        );
         if (!canceled) {
           setPredictionEvaluation(stored);
         }
@@ -842,8 +794,6 @@ export function useV2RacePredict({
     };
   }, [
     raceId,
-    vessel,
-    playSessionId,
     race?.result_confirmed,
     prediction,
     predictionVersionFromUrl,
@@ -944,69 +894,4 @@ export function useV2RacePredict({
       ? predictionEvaluationError
       : null,
   };
-}
-
-/** PLAY セッション状態（残額・レース確定状態）を取得する */
-export function usePlaySessionRecord(playSessionId: string | undefined) {
-  const [reloadToken, setReloadToken] = useState(0);
-  const [snapshot, setSnapshot] = useState<{
-    sessionId: string;
-    token: number;
-    record: PlaySessionRecord | null;
-  } | null>(null);
-
-  const reload = useCallback(() => {
-    if (playSessionId) {
-      invalidatePlaySessionCache(playSessionId);
-    }
-    setReloadToken((value) => value + 1);
-  }, [playSessionId]);
-
-  useEffect(() => {
-    if (!playSessionId) {
-      return;
-    }
-    let canceled = false;
-    void fetchPlaySession(playSessionId)
-      .then((record) => {
-        if (!canceled) {
-          setSnapshot({
-            sessionId: playSessionId,
-            token: reloadToken,
-            record,
-          });
-        }
-      })
-      .catch(() => {
-        if (!canceled) {
-          setSnapshot({
-            sessionId: playSessionId,
-            token: reloadToken,
-            record: null,
-          });
-        }
-      });
-    return () => {
-      canceled = true;
-    };
-  }, [playSessionId, reloadToken]);
-
-  const record =
-    snapshot != null && snapshot.sessionId === playSessionId
-      ? snapshot.record
-      : null;
-  const remaining = record?.remaining_budget_jpy ?? null;
-  const loading =
-    playSessionId != null &&
-    (snapshot == null ||
-      snapshot.sessionId !== playSessionId ||
-      snapshot.token !== reloadToken);
-
-  return { record, remaining, loading, reload };
-}
-
-/** PLAY セッション残額を取得する */
-export function usePlaySessionBalance(playSessionId: string | undefined) {
-  const { remaining, loading, reload } = usePlaySessionRecord(playSessionId);
-  return { remaining, loading, reload };
 }

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { redirectAppRoot } from "@/lib/v2-route-guards";
 
-/** §9.2.1: 起動時は本格ホームへ。遊びセッション中のみ PLAY へ。 */
+/** §9.2.1: 起動時は本格ホーム (/pro) へ。 */
 export default function AppRootRedirectPage() {
   const router = useRouter();
 

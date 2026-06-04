@@ -4,12 +4,12 @@ import {
 } from "@/lib/race-number-badge";
 import { cn } from "@/lib/utils";
 
-export type RaceNumberBadgeVessel = "pro" | "play";
+export type RaceNumberBadgeVessel = "pro";
 export type RaceNumberBadgeSize = "sm" | "md" | "lg";
 export type RaceNumberBadgeColorMode = "vessel" | "operational";
 
 interface RaceNumberBadgeProps {
-  /** PRO=ネイビー / PLAY=コーラル。`colorMode='operational'` 時は未使用 */
+  /** PRO モード色。`colorMode='operational'` 時は未使用 */
   vessel?: RaceNumberBadgeVessel;
   /** バッジ寸法。リスト行=md, レースヘッダ大型=lg, テーブル内小=sm */
   size?: RaceNumberBadgeSize;
@@ -20,7 +20,7 @@ interface RaceNumberBadgeProps {
   className?: string;
   /**
    * operational: 従来 UI 同型の 3 色（次走 / 結果確定 / 未確定）。
-   * vessel: PRO/PLAY モード色。
+   * vessel: PRO モード色。
    */
   colorMode?: RaceNumberBadgeColorMode;
   /** colorMode='operational' 時: 当日の次走レースか */
@@ -39,7 +39,6 @@ const SIZE_CLASS: Record<RaceNumberBadgeSize, string> = {
 
 const VESSEL_CLASS: Record<RaceNumberBadgeVessel, string> = {
   pro: "bg-vg-pro-primary text-vg-pro-on-primary border-transparent",
-  play: "bg-vg-play-primary text-vg-play-on-primary border-transparent",
 };
 
 function formatLabel(label: string | number): string {

@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
         destination: "/dev/pro/races",
         permanent: true,
       },
+      { source: "/play", destination: "/pro", permanent: true },
+      { source: "/play/:path*", destination: "/pro", permanent: true },
     ];
   },
   async headers() {

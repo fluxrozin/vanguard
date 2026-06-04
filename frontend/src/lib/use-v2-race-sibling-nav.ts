@@ -9,16 +9,13 @@ import {
   type CourseNavTarget,
 } from "@/lib/race-schedule-utils";
 import type { RaceSummary } from "@/lib/types";
-import {
-  buildV2RaceListHref,
-  vesselFromRaceBasePath,
-} from "@/lib/v2-race-list-href";
+import { buildV2RaceListHref } from "@/lib/v2-race-list-href";
 
 interface UseV2RaceSiblingNavOptions {
   raceId: string;
   backDate: string;
   backCourse: string;
-  /** 例: `/pro/race` / `/play/race` */
+  /** 例: `/pro/race` */
   raceBasePath: string;
   /** URL に date が無いときの fallback（RaceDetail.race_date） */
   raceDate?: string | null;
@@ -37,7 +34,6 @@ export function useV2RaceSiblingNav({
 }: UseV2RaceSiblingNavOptions) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const vessel = vesselFromRaceBasePath(raceBasePath);
   const [sameDayRaces, setSameDayRaces] = useState<RaceSummary[]>([]);
 
   const effectiveDate = backDate.trim() || raceDate?.trim() || "";
@@ -79,11 +75,11 @@ export function useV2RaceSiblingNav({
 
   const listHref = useMemo(
     () =>
-      buildV2RaceListHref(vessel, {
+      buildV2RaceListHref({
         date: effectiveDate || undefined,
         course: resolvedCourse || undefined,
       }),
-    [vessel, effectiveDate, resolvedCourse],
+    [effectiveDate, resolvedCourse],
   );
 
   const { prevRace, nextRace } = useMemo(() => {

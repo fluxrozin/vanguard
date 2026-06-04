@@ -5,10 +5,9 @@ import {
 } from "@/lib/v2-mode-labels";
 import { cn } from "@/lib/utils";
 
-/** 暗いヘッダー（PRO / Dev）用。明るいヘッダー（PLAY）は黒系半透明 */
+/** 暗いヘッダー（PRO / Dev）用 */
 const headerBadgeClassByMode: Record<VanguardUiMode, string> = {
   pro: "border-white/35 bg-white/15 text-inherit",
-  play: "border-black/25 bg-black/10 text-inherit",
   dev: "border-white/35 bg-white/15 text-white",
 };
 

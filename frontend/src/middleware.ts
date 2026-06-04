@@ -137,12 +137,7 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     return handleLoginRoute(request);
   }
 
-  const protectedPrefixes = [
-    "/pro",
-    "/play",
-    "/monitoring",
-    "/legacy/monitoring",
-  ];
+  const protectedPrefixes = ["/pro", "/monitoring", "/legacy/monitoring"];
   const isProtectedPage = protectedPrefixes.some((prefix) =>
     path.startsWith(prefix),
   );
@@ -162,7 +157,6 @@ export const config = {
   matcher: [
     "/dev/:path*",
     "/pro/:path*",
-    "/play/:path*",
     "/monitoring",
     "/legacy/monitoring/:path*",
     "/api/:path*",

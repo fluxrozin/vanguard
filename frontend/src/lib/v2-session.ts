@@ -1,13 +1,9 @@
-/** P17 v2 UI — セッション宣言（PRO / PLAY vessel）のクライアント保持。 */
-
-export type V2Vessel = "pro" | "play";
+/** P17 v2 UI — PRO セッション宣言のクライアント保持。 */
 
 const STORAGE_KEY = "vanguard.v2.session";
 
 export interface V2SessionState {
-  vessel: V2Vessel;
-  /** PLAY 時: POST /api/play/sessions で発行 */
-  playSessionId?: string;
+  vessel: "pro";
   declaredAt: string;
 }
 
@@ -16,10 +12,7 @@ function isV2SessionState(value: unknown): value is V2SessionState {
     return false;
   }
   const candidate = value as Partial<V2SessionState>;
-  return (
-    (candidate.vessel === "pro" || candidate.vessel === "play") &&
-    typeof candidate.declaredAt === "string"
-  );
+  return candidate.vessel === "pro" && typeof candidate.declaredAt === "string";
 }
 
 let sessionSnapshotCache: {
@@ -78,16 +71,6 @@ export function clearV2Session(): void {
 export function declareProSession(): V2SessionState {
   const state: V2SessionState = {
     vessel: "pro",
-    declaredAt: new Date().toISOString(),
-  };
-  writeV2Session(state);
-  return state;
-}
-
-export function declarePlaySession(playSessionId: string): V2SessionState {
-  const state: V2SessionState = {
-    vessel: "play",
-    playSessionId,
     declaredAt: new Date().toISOString(),
   };
   writeV2Session(state);

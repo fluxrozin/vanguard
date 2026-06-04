@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
 import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
-import { V2PlayPurchaseActions } from "@/components/v2/v2-play-purchase-panel";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
 import {
@@ -30,12 +29,6 @@ interface V2PredictionResultProps {
   race?: RaceDetail | null;
   /** Dev `/dev/pro` のみ: 券種別見送り理由アコーディオンを表示する */
   showDevDiagnostics?: boolean;
-  /** PLAY のみ: 表示中 run が購入待ちのとき購入判断 UI を結果内に出す */
-  playPurchase?: {
-    playSessionId: string;
-    remainingJpy?: number | null;
-    onResolved: () => void;
-  };
   predictionEvaluation?: PredictionEvaluationResponse | null;
   predictionEvaluationLoading?: boolean;
   predictionEvaluationError?: string | null;
@@ -45,7 +38,6 @@ export function V2PredictionResult({
   prediction,
   race = null,
   showDevDiagnostics = false,
-  playPurchase,
   predictionEvaluation = null,
   predictionEvaluationLoading = false,
   predictionEvaluationError = null,
@@ -131,18 +123,6 @@ export function V2PredictionResult({
           evaluationError={predictionEvaluationError}
           race={race}
         />
-      )}
-
-      {playPurchase && isBet && (
-        <div className="space-y-3 border-t pt-4">
-          <p className="text-muted-foreground text-xs font-medium">購入判断</p>
-          <V2PlayPurchaseActions
-            playSessionId={playPurchase.playSessionId}
-            prediction={prediction}
-            remainingJpy={playPurchase.remainingJpy}
-            onResolved={playPurchase.onResolved}
-          />
-        </div>
       )}
 
       {prediction.realtime_ml_diagnostics?.attempted &&

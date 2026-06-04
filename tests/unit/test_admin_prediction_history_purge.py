@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
 from tests.conftest import TEST_USER_ID
 from vanguard.models.prediction import LatestPredictionResponse, PredictionStrategySummary
-from vanguard.models.session import PlaySessionRecord
 from vanguard.services.admin_prediction_history_purge import (
     purge_prediction_history_all_users,
     purge_prediction_history_for_user,
 )
-from vanguard.services.play_session_service import create_play_session
 from vanguard.services.prediction_service import (
     _latest_predictions,
     _store_lock,
@@ -54,8 +53,30 @@ def _write_pro_snapshot(*, predictions_root: Path, user_id: str, race_id: str, v
     )
 
 
+def _write_play_session(
+    *,
+    play_root: Path,
+    session_id: str,
+    owner_user_id: str,
+) -> Path:
+    session_dir = play_root / session_id
+    session_dir.mkdir(parents=True)
+    payload = {
+        "session_id": session_id,
+        "owner_user_id": owner_user_id,
+        "initial_budget_jpy": 10_000,
+        "remaining_budget_jpy": 10_000,
+        "created_at": "2026-05-29T00:00:00+00:00",
+        "updated_at": "2026-05-29T00:00:00+00:00",
+        "session_mode": "play",
+        "race_decisions": {},
+    }
+    (session_dir / "session.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return session_dir
+
+
 def test_purge_for_user_removes_pro_and_play(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ユーザー単位で PRO / PLAY 予測のみ削除し PLAY セッション本体は残すこと."""
+    """ユーザー単位で PRO / 旧 PLAY 予測のみ削除し PLAY セッション本体は残すこと."""
     from vanguard.config import settings_api
 
     predictions_root = tmp_path / "predictions"
@@ -77,8 +98,12 @@ def test_purge_for_user_removes_pro_and_play(tmp_path: Path, monkeypatch: pytest
         version="v2",
     )
 
-    session = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=10_000)
-    play_pred = play_root / session.session_id / "predictions" / "202605290103"
+    session_dir = _write_play_session(
+        play_root=play_root,
+        session_id="play_test000001",
+        owner_user_id=TEST_USER_ID,
+    )
+    play_pred = session_dir / "predictions" / "202605290103"
     play_pred.mkdir(parents=True)
     (play_pred / "v3.json").write_text("{}", encoding="utf-8")
 
@@ -94,8 +119,8 @@ def test_purge_for_user_removes_pro_and_play(tmp_path: Path, monkeypatch: pytest
     assert result.play_snapshots_removed == 1
     assert not (predictions_root / TEST_USER_ID).exists()
     assert (predictions_root / other_user).is_dir()
-    assert (play_root / session.session_id / "session.json").is_file()
-    assert not (play_root / session.session_id / "predictions").exists()
+    assert (session_dir / "session.json").is_file()
+    assert not (session_dir / "predictions").exists()
     with _store_lock:
         assert f"{TEST_USER_ID}:pro:202605290101" not in _latest_predictions
 
@@ -121,14 +146,16 @@ def test_purge_all_users_includes_legacy_pro(tmp_path: Path, monkeypatch: pytest
 
     session_dir = play_root / "play_legacy0003"
     session_dir.mkdir(parents=True)
-    record = PlaySessionRecord(
-        session_id="play_legacy0003",
-        initial_budget_jpy=1000,
-        remaining_budget_jpy=1000,
-        created_at="2026-05-29T00:00:00+00:00",
-        updated_at="2026-05-29T00:00:00+00:00",
-    )
-    (session_dir / "session.json").write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    payload = {
+        "session_id": "play_legacy0003",
+        "initial_budget_jpy": 1000,
+        "remaining_budget_jpy": 1000,
+        "created_at": "2026-05-29T00:00:00+00:00",
+        "updated_at": "2026-05-29T00:00:00+00:00",
+        "session_mode": "play",
+        "race_decisions": {},
+    }
+    (session_dir / "session.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     pred_dir = session_dir / "predictions" / "202605290104"
     pred_dir.mkdir(parents=True)
     (pred_dir / "v4.json").write_text("{}", encoding="utf-8")

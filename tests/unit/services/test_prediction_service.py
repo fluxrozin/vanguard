@@ -251,8 +251,6 @@ def test_attach_session_metadata_sets_tactic_profile_version_v3(
     )
     attached = ps._attach_session_metadata(
         payload,
-        session_mode="pro",
-        play_session_id=None,
         pro_race_tactic="gamble",
     )
     assert attached.tactic_profile_version == "v3"

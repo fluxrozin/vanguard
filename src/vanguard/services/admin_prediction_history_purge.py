@@ -8,14 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import structlog
-from pydantic import ValidationError
 
 from vanguard.config import settings_api
-from vanguard.models.session import PlaySessionRecord
-from vanguard.services.play_session_service import (
-    play_predictions_dir,
-    play_session_state_path,
-)
 from vanguard.services.prediction_service import (
     clear_prediction_cache,
     evict_prediction_cache_for_user,
@@ -28,6 +22,14 @@ from vanguard.services.prediction_snapshot_store import (
 logger = structlog.get_logger(__name__)
 
 _ADOPTED_FILENAME = "adopted.json"
+
+
+def _legacy_play_session_state_path(play_root: Path, session_id: str) -> Path:
+    return play_root / session_id / "session.json"
+
+
+def _legacy_play_predictions_dir(play_root: Path, session_id: str) -> Path:
+    return play_root / session_id / "predictions"
 
 
 @dataclass(slots=True)
@@ -105,10 +107,11 @@ def _remove_tree(path: Path, *, result: AdminPredictionHistoryPurgeResult) -> bo
 
 def _purge_play_predictions_in_session(
     *,
+    play_root: Path,
     session_id: str,
     result: AdminPredictionHistoryPurgeResult,
 ) -> None:
-    pred_dir = play_predictions_dir(session_id)
+    pred_dir = _legacy_play_predictions_dir(play_root, session_id)
     if not pred_dir.is_dir():
         return
     race_dirs, snapshots = _count_play_snapshots(pred_dir)
@@ -124,15 +127,16 @@ def _purge_play_predictions_in_session(
     )
 
 
-def _load_play_session_owner(session_dir: Path) -> str | None:
-    path = session_dir / "session.json"
+def _load_play_session_owner(play_root: Path, session_id: str) -> str | None:
+    path = _legacy_play_session_state_path(play_root, session_id)
     if not path.is_file():
         return None
     try:
-        record = PlaySessionRecord.model_validate(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError, ValidationError):
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
         return None
-    return record.owner_user_id
+    owner = data.get("owner_user_id")
+    return owner if isinstance(owner, str) else None
 
 
 def _purge_play_predictions_for_owner(
@@ -146,12 +150,12 @@ def _purge_play_predictions_for_owner(
     for child in sorted(play_root.iterdir()):
         if not child.is_dir():
             continue
-        if not play_session_state_path(child.name).is_file():
+        if not _legacy_play_session_state_path(play_root, child.name).is_file():
             continue
-        owner = _load_play_session_owner(child)
+        owner = _load_play_session_owner(play_root, child.name)
         if owner != owner_user_id:
             continue
-        _purge_play_predictions_in_session(session_id=child.name, result=result)
+        _purge_play_predictions_in_session(play_root=play_root, session_id=child.name, result=result)
 
 
 def _purge_all_play_predictions(*, play_root: Path, result: AdminPredictionHistoryPurgeResult) -> None:
@@ -160,9 +164,9 @@ def _purge_all_play_predictions(*, play_root: Path, result: AdminPredictionHisto
     for child in sorted(play_root.iterdir()):
         if not child.is_dir():
             continue
-        if not play_session_state_path(child.name).is_file():
+        if not _legacy_play_session_state_path(play_root, child.name).is_file():
             continue
-        _purge_play_predictions_in_session(session_id=child.name, result=result)
+        _purge_play_predictions_in_session(play_root=play_root, session_id=child.name, result=result)
 
 
 def _purge_pro_user_tree(

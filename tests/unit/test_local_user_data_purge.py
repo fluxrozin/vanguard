@@ -2,30 +2,37 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
 from tests.conftest import TEST_USER_ID
-from vanguard.models.session import PlaySessionRecord
 from vanguard.services.local_user_data_purge import (
     execute_local_user_data_purge,
     plan_local_user_data_purge,
 )
-from vanguard.services.play_session_service import create_play_session
 
 
-def _write_legacy_play_session(*, play_root: Path, session_id: str) -> Path:
+def _write_play_session(
+    *,
+    play_root: Path,
+    session_id: str,
+    owner_user_id: str | None = None,
+) -> Path:
     session_dir = play_root / session_id
     session_dir.mkdir(parents=True)
-    record = PlaySessionRecord(
-        session_id=session_id,
-        initial_budget_jpy=1000,
-        remaining_budget_jpy=1000,
-        created_at="2026-05-29T00:00:00+00:00",
-        updated_at="2026-05-29T00:00:00+00:00",
-    )
-    (session_dir / "session.json").write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    payload = {
+        "session_id": session_id,
+        "owner_user_id": owner_user_id,
+        "initial_budget_jpy": 1000,
+        "remaining_budget_jpy": 1000,
+        "created_at": "2026-05-29T00:00:00+00:00",
+        "updated_at": "2026-05-29T00:00:00+00:00",
+        "session_mode": "play",
+        "race_decisions": {},
+    }
+    (session_dir / "session.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return session_dir
 
 
@@ -52,13 +59,17 @@ def test_plan_legacy_includes_ownerless_play_sessions(
 
     play_root = tmp_path / "play_mode"
     monkeypatch.setattr(settings_api, "play_mode_dir", play_root)
-    legacy = _write_legacy_play_session(play_root=play_root, session_id="play_legacy0001")
-    owned = create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=1000)
+    legacy = _write_play_session(play_root=play_root, session_id="play_legacy0001")
+    owned = _write_play_session(
+        play_root=play_root,
+        session_id="play_owned00001",
+        owner_user_id=TEST_USER_ID,
+    )
 
     plan = plan_local_user_data_purge(scope="legacy", predictions_dir=tmp_path / "predictions", play_mode_dir=play_root)
 
     assert plan.play_session_dirs == [legacy]
-    assert (play_root / owned.session_id).exists()
+    assert owned.exists()
 
 
 def test_execute_all_removes_everything(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,8 +81,12 @@ def test_execute_all_removes_everything(tmp_path: Path, monkeypatch: pytest.Monk
     monkeypatch.setattr(settings_api, "play_mode_dir", play_root)
     (predictions_root / "202605010811").mkdir(parents=True)
     (predictions_root / TEST_USER_ID / "202605010812").mkdir(parents=True)
-    _write_legacy_play_session(play_root=play_root, session_id="play_legacy0002")
-    create_play_session(owner_user_id=TEST_USER_ID, initial_budget_jpy=1000)
+    _write_play_session(play_root=play_root, session_id="play_legacy0002")
+    _write_play_session(
+        play_root=play_root,
+        session_id="play_owned00002",
+        owner_user_id=TEST_USER_ID,
+    )
 
     result = execute_local_user_data_purge(
         scope="all",

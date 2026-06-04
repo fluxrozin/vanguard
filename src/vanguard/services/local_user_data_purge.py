@@ -10,16 +10,29 @@ from pathlib import Path
 from typing import Literal
 
 import structlog
-from pydantic import ValidationError
 
 from vanguard.config import settings_api
-from vanguard.models.session import PlaySessionRecord
-from vanguard.services.play_session_service import play_session_state_path
 from vanguard.services.prediction_snapshot_store import is_user_scoped_prediction_dirname
 
 logger = structlog.get_logger(__name__)
 
 PurgeScope = Literal["legacy", "all"]
+
+
+def _legacy_play_session_state_path(play_root: Path, session_id: str) -> Path:
+    return play_root / session_id / "session.json"
+
+
+def _play_session_has_owner(play_root: Path, session_id: str) -> bool:
+    path = _legacy_play_session_state_path(play_root, session_id)
+    if not path.is_file():
+        return False
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    owner = data.get("owner_user_id")
+    return isinstance(owner, str) and owner != ""
 
 
 class LocalUserDataPurgeScope(StrEnum):
@@ -55,17 +68,6 @@ class LocalUserDataPurgeResult:
         return len(self.deleted_pro_prediction_dirs) + len(self.deleted_play_session_dirs)
 
 
-def _play_session_has_owner(session_dir: Path) -> bool:
-    path = session_dir / "session.json"
-    if not path.is_file():
-        return False
-    try:
-        record = PlaySessionRecord.model_validate(json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, json.JSONDecodeError, ValidationError):
-        return False
-    return record.owner_user_id is not None
-
-
 def plan_local_user_data_purge(
     *,
     scope: PurgeScope = "legacy",
@@ -88,9 +90,9 @@ def plan_local_user_data_purge(
         for child in sorted(play_root.iterdir()):
             if not child.is_dir():
                 continue
-            if not play_session_state_path(child.name).is_file():
+            if not _legacy_play_session_state_path(play_root, child.name).is_file():
                 continue
-            if scope == "all" or not _play_session_has_owner(child):
+            if scope == "all" or not _play_session_has_owner(play_root, child.name):
                 plan.play_session_dirs.append(child)
 
     return plan

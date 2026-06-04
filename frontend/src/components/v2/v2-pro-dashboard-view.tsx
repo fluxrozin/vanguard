@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
@@ -109,7 +108,6 @@ export function V2ProDashboardView({
   title = DASHBOARD_COPY.pageTitle,
   description = DASHBOARD_COPY.proPageDescription,
 }: V2ProDashboardViewProps) {
-  const router = useRouter();
   const [progress, setProgress] = useState<WeeklyProgressSummary | null>(null);
   const [latest, setLatest] = useState<Record<string, unknown> | null>(null);
   const [recentRow, setRecentRow] = useState<WeeklyRecentActionRow | null>(
@@ -122,9 +120,9 @@ export function V2ProDashboardView({
 
   useEffect(() => {
     if (!readOnly) {
-      syncProSessionForRoute(router);
+      syncProSessionForRoute();
     }
-  }, [readOnly, router]);
+  }, [readOnly]);
 
   const reload = useCallback(() => {
     setLoading(true);

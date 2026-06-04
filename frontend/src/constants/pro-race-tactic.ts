@@ -56,14 +56,7 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   gamble: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
 };
 
-export function getProRaceTacticUiChoices(options?: {
-  sessionMode?: "pro" | "play";
-}): typeof PRO_RACE_TACTIC_UI_CHOICES {
-  if (options?.sessionMode === "play") {
-    return PRO_RACE_TACTIC_UI_CHOICES.filter(
-      (choice) => choice.value !== "gamble",
-    );
-  }
+export function getProRaceTacticUiChoices(): typeof PRO_RACE_TACTIC_UI_CHOICES {
   return PRO_RACE_TACTIC_UI_CHOICES;
 }
 

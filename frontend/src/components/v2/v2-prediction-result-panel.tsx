@@ -21,13 +21,11 @@ interface V2PredictionResultPanelProps {
   timeline: PredictionTimelinePanelProps;
   prediction: LatestPredictionResponse | null;
   race?: RaceDetail | null;
-  vessel?: "pro" | "play";
   /** Dev `/dev/pro` のみ: 券種別見送り理由等の診断表示 */
   showDevDiagnostics?: boolean;
   /** Dev: 水平 padding を省略 */
   compactPadding?: boolean;
   predictionQueryLoading?: boolean;
-  playPurchase?: ComponentProps<typeof V2PredictionResult>["playPurchase"];
   predictionEvaluation?: PredictionEvaluationResponse | null;
   predictionEvaluationLoading?: boolean;
   predictionEvaluationError?: string | null;
@@ -39,11 +37,9 @@ export function V2PredictionResultPanel({
   timeline,
   prediction,
   race = null,
-  vessel = "pro",
   showDevDiagnostics = false,
   compactPadding = false,
   predictionQueryLoading = false,
-  playPurchase,
   predictionEvaluation = null,
   predictionEvaluationLoading = false,
   predictionEvaluationError = null,
@@ -90,11 +86,7 @@ export function V2PredictionResultPanel({
           )}
           aria-busy={predictionQueryLoading}
         >
-          <PredictionSourceAudit
-            prediction={prediction}
-            race={race}
-            vessel={vessel}
-          />
+          <PredictionSourceAudit prediction={prediction} race={race} />
         </div>
       )}
 
@@ -119,7 +111,6 @@ export function V2PredictionResultPanel({
             prediction={prediction}
             race={race}
             showDevDiagnostics={showDevDiagnostics}
-            playPurchase={playPurchase}
             predictionEvaluation={predictionEvaluation}
             predictionEvaluationLoading={predictionEvaluationLoading}
             predictionEvaluationError={predictionEvaluationError}

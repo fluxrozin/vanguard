@@ -17,10 +17,6 @@ import {
 } from "@/lib/race-operational-status-labels";
 import { cn } from "@/lib/utils";
 
-interface V2RaceOperationalStatusHelpModalProps {
-  sessionMode: "pro" | "play";
-}
-
 function RaceOperationalStatusHelpSymbol({
   item,
 }: {
@@ -67,10 +63,8 @@ function RaceOperationalStatusHelpRow({
   );
 }
 
-export function V2RaceOperationalStatusHelpModal({
-  sessionMode,
-}: V2RaceOperationalStatusHelpModalProps) {
-  const helpItems = getRaceOperationalStatusHelpItems(sessionMode);
+export function V2RaceOperationalStatusHelpModal() {
+  const helpItems = getRaceOperationalStatusHelpItems();
 
   return (
     <Dialog>

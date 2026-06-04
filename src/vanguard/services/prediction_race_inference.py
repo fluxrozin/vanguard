@@ -24,7 +24,6 @@ from vanguard.models.prediction import (
 )
 from vanguard.models.race import RaceDetail
 from vanguard.models.race_inference_cache import RaceInferenceCache
-from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services import prediction_service as ps
 from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.odds_observation import odds_observations_equal
@@ -286,15 +285,14 @@ def apply_execution_for_user(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
     single_race_preset: SingleRacePresetKey | None = None,
-    session_mode: SessionMode = "pro",
+    session_mode: str = "pro",
     play_session_id: str | None = None,
     pro_race_tactic: ProRaceTactic | None = None,
-    play_budget_per_race: int | None = None,
-    play_race_stance: PlayRaceStance | None = None,
     prediction_source: PredictionSource = "manual",
 ) -> PredictionResultPayload:
     """推論キャッシュと per-user 予算から執行結果を組み立てる."""
-    if session_mode == "pro" and is_pro_tactic_profile_key(pro_race_tactic):
+    del session_mode, play_session_id
+    if is_pro_tactic_profile_key(pro_race_tactic):
         strategy_mode = "single_race_opt"
         if single_race_preset is None and pro_race_tactic is not None:
             single_race_preset = pro_race_tactic
@@ -305,23 +303,14 @@ def apply_execution_for_user(
     params = overlay_user_budget_on_params(params=cache.base_params, budget=user_budget)
     if strategy_mode == "single_race_opt":
         params = ps._apply_single_race_overrides(params=params, overrides=single_race_overrides)
-    if (
-        play_race_stance == "all_in"
-        and play_budget_per_race is not None
-        and ps._uses_v2_simple_budget(session_mode=session_mode)
-    ):
-        params = ps._apply_play_all_in_gamble_preset(
-            params=params,
-            remaining_budget_jpy=play_budget_per_race,
-        )
-    elif pro_race_tactic is not None and ps._uses_v2_simple_budget(session_mode=session_mode):
+    if pro_race_tactic is not None and ps._uses_v2_simple_budget():
         params = ps._apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
     single_race_applied_options = (
         ps._single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
     )
     objective_name = ps._resolve_objective_name(strategy_mode=strategy_mode)
     grade_special_target = cache.grade_special_target
-    if ps._uses_v2_simple_budget(session_mode=session_mode):
+    if ps._uses_v2_simple_budget():
         grade_special_target = False
 
     budget_per_race, budget_per_day = ps._effective_budget_limits(
@@ -332,11 +321,7 @@ def apply_execution_for_user(
     budget_per_day = min(budget_per_day, remaining_daily) if remaining_daily >= 0 else budget_per_day
 
     pro_race_ceiling = (
-        max(params.max_bet_per_race, 0)
-        if ps._uses_v2_simple_budget(session_mode=session_mode)
-        and session_mode == "pro"
-        and pro_race_tactic is not None
-        else None
+        max(params.max_bet_per_race, 0) if ps._uses_v2_simple_budget() and pro_race_tactic is not None else None
     )
     budget_per_race = ps._resolve_live_race_budget_cap(
         params=params,
@@ -346,19 +331,13 @@ def apply_execution_for_user(
         single_race_budget_override=None,
         pro_race_ceiling=pro_race_ceiling,
     )
-    if play_budget_per_race is not None:
-        budget_per_race = play_budget_per_race
-        budget_per_day = play_budget_per_race
 
     def _finalize(payload: PredictionResultPayload) -> PredictionResultPayload:
         with_snapshot = payload.model_copy(update={"entry_snapshot": cache.entry_snapshot})
         with_source = with_snapshot.model_copy(update={"prediction_source": prediction_source})
         return ps._attach_session_metadata(
             with_source,
-            session_mode=session_mode,
-            play_session_id=play_session_id,
-            pro_race_tactic=pro_race_tactic if session_mode == "pro" else None,
-            play_race_stance=play_race_stance if session_mode == "play" else None,
+            pro_race_tactic=pro_race_tactic,
         )
 
     if cache.circuit_open:

@@ -80,21 +80,11 @@ from vanguard.models.prediction import (
 )
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.models.race_inference_cache import RaceInferenceCache
-from vanguard.models.session import PlayRaceStance, SessionMode
 from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
 from vanguard.services.odds_observation import build_odds_observations, odds_by_horse_number
-from vanguard.services.play_session_service import (
-    PlaySessionServiceError,
-    compute_play_all_in_race_budget_jpy,
-    compute_play_race_budget_jpy,
-    is_play_race_resolved,
-    register_play_prediction_outcome,
-    require_play_session_for_user,
-    write_play_prediction_snapshot,
-)
 from vanguard.services.prediction_confidence import compute_prediction_confidence
 from vanguard.services.prediction_race_inference import (
     apply_execution_for_user,
@@ -459,34 +449,6 @@ def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: P
         params=with_risk,
         pro_race_tactic=pro_race_tactic,
     )
-
-
-def _scale_gamble_preset_for_play_budget(
-    *,
-    gamble: SingleRaceOptionPreset,
-    remaining_budget_jpy: int,
-) -> SingleRaceOptionPreset:
-    """PLAY 勝負: 残額に合わせて gamble の予算・点数上限を調整する."""
-    cap = max(remaining_budget_jpy, 100)
-    max_tickets = min(gamble.max_tickets_total, max(1, cap // 100))
-    max_per_type = min(gamble.max_tickets_per_bet_type, max_tickets)
-    return gamble.model_copy(
-        update={
-            "max_bet_per_race": cap,
-            "max_tickets_total": max_tickets,
-            "max_tickets_per_bet_type": max_per_type,
-        },
-    )
-
-
-def _apply_play_all_in_gamble_preset(*, params: PortfolioParams, remaining_budget_jpy: int) -> PortfolioParams:
-    """PLAY 勝負モード: 残額 cap + gamble 系制約を適用する."""
-    presets = build_single_race_option_presets(params=params)
-    scaled = _scale_gamble_preset_for_play_budget(
-        gamble=presets.gamble,
-        remaining_budget_jpy=remaining_budget_jpy,
-    )
-    return _single_race_params_from_option_preset(params=params, preset=scaled)
 
 
 def _resolve_ev_below_threshold_reason_text(
@@ -1453,9 +1415,9 @@ def _is_grade_special_target_for_race(*, detail: RaceDetail, params: PortfolioPa
     return (grade_code in targets) or (grade_name in targets)
 
 
-def _uses_v2_simple_budget(*, session_mode: SessionMode) -> bool:
-    """v2 Web UI (pro/play) では PRO 有効予算のみを使い重賞特例を適用しない。"""
-    return session_mode in ("pro", "play")
+def _uses_v2_simple_budget() -> bool:
+    """v2 Web UI では PRO 有効予算のみを使い重賞特例を適用しない。"""
+    return True
 
 
 def _should_apply_grade_special(*, strategy_mode: StrategyMode) -> bool:
@@ -2281,21 +2243,18 @@ def refresh_race_data(*, race_id: str) -> RefreshRaceResponse:
 def _attach_session_metadata(
     payload: PredictionResultPayload,
     *,
-    session_mode: SessionMode,
-    play_session_id: str | None,
     pro_race_tactic: ProRaceTactic | None,
-    play_race_stance: PlayRaceStance | None = None,
 ) -> PredictionResultPayload:
     """PredictionResultPayload に session コンテキストを付与する."""
     tactic_profile_version = None
-    if session_mode == "pro" and is_pro_tactic_profile_key(pro_race_tactic) and is_tactic_profile_v2_enabled():
+    if is_pro_tactic_profile_key(pro_race_tactic) and is_tactic_profile_v2_enabled():
         tactic_profile_version = "v3"
     return payload.model_copy(
         update={
-            "session_mode": session_mode,
-            "play_session_id": play_session_id,
+            "session_mode": "pro",
+            "play_session_id": None,
             "pro_race_tactic": pro_race_tactic,
-            "play_race_stance": play_race_stance,
+            "play_race_stance": None,
             "tactic_profile_version": tactic_profile_version,
         }
     )
@@ -2796,19 +2755,8 @@ def _build_entry_marks_from_candidates(
     return entry_marks
 
 
-def _prediction_cache_key(
-    *,
-    user_id: str,
-    race_id: str,
-    session_mode: SessionMode = "pro",
-    play_session_id: str | None = None,
-) -> str:
-    if session_mode == "play":
-        if not play_session_id:
-            msg = "session_mode=play では play_session_id が必須である"
-            raise ValueError(msg)
-        return f"{user_id}:{session_mode}:{play_session_id}:{race_id}"
-    return f"{user_id}:{session_mode}:{race_id}"
+def _prediction_cache_key(*, user_id: str, race_id: str) -> str:
+    return f"{user_id}:pro:{race_id}"
 
 
 def execute_pro_prediction_for_user(
@@ -2849,13 +2797,11 @@ def execute_pro_prediction_for_user(
         session_mode="pro",
         play_session_id=None,
         pro_race_tactic=pro_race_tactic,
-        play_budget_per_race=None,
-        play_race_stance=None,
         prediction_source=prediction_source,
     )
     latest = _payload_to_latest_response(payload)
     if update_memory_cache:
-        cache_key = _prediction_cache_key(user_id=user_id, race_id=detail.race_id, session_mode="pro")
+        cache_key = _prediction_cache_key(user_id=user_id, race_id=detail.race_id)
         with _store_lock:
             _latest_predictions[cache_key] = latest
             race_predictions = _predictions_by_race.setdefault(cache_key, {})
@@ -2885,47 +2831,13 @@ def start_prediction_job(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
     single_race_preset: SingleRacePresetKey | None = None,
-    session_mode: SessionMode = "pro",
-    play_session_id: str | None = None,
     pro_race_tactic: ProRaceTactic | None = None,
-    play_race_stance: PlayRaceStance | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
     detail = get_race_detail(race_id)
     if detail is None:
         msg = f"レースが見つからない: {race_id}"
         raise ValueError(msg)
-
-    play_budget_per_race: int | None = None
-    resolved_play_stance: PlayRaceStance | None = None
-    if session_mode == "play":
-        if not play_session_id:
-            msg = "session_mode=play では play_session_id が必須である"
-            raise ValueError(msg)
-        try:
-            play_session = require_play_session_for_user(session_id=play_session_id, user_id=user_id)
-        except PlaySessionServiceError as exc:
-            msg = f"PLAY セッションが存在しない: {play_session_id}"
-            raise ValueError(msg) from exc
-        if play_session.remaining_budget_jpy <= 0:
-            msg = "PLAY セッション残額が 0 のため予測できない"
-            raise ValueError(msg)
-        if is_play_race_resolved(play_session, race_id):
-            msg = "PLAY セッションでこのレースはユーザー確定済みのため再予測できない"
-            raise ValueError(msg)
-        resolved_play_stance = play_race_stance or "normal"
-        if resolved_play_stance == "all_in":
-            play_budget_per_race = compute_play_all_in_race_budget_jpy(
-                remaining_budget_jpy=play_session.remaining_budget_jpy,
-            )
-            strategy_mode = "single_race_opt"
-            single_race_preset = single_race_preset or "gamble"
-        else:
-            play_budget_per_race = compute_play_race_budget_jpy(
-                remaining_budget_jpy=play_session.remaining_budget_jpy,
-            )
-            strategy_mode = "long_horizon"
-            single_race_preset = None
 
     started_at = _now_iso()
     data_version = _build_data_version(race_id=race_id, snapshot_at=started_at)
@@ -2948,38 +2860,21 @@ def start_prediction_job(
     )
 
     try:
-        if session_mode == "pro":
-            latest = execute_pro_prediction_for_user(
-                user_id=user_id,
-                detail=detail,
-                allow_fallback=allow_fallback,
-                strategy_mode=strategy_mode,
-                single_race_overrides=single_race_overrides,
-                single_race_preset=single_race_preset,
-                pro_race_tactic=pro_race_tactic,
-                prediction_source="manual",
-                snapshot_at=started_at,
-                record_manual_lock=True,
-                persist_snapshot=False,
-                update_memory_cache=False,
-            )
-            payload = PredictionResultPayload.model_validate(latest.model_dump())
-        else:
-            payload = _build_prediction_payload(
-                detail=detail,
-                data_version=data_version,
-                snapshot_at=started_at,
-                allow_fallback=allow_fallback,
-                strategy_mode=strategy_mode,
-                single_race_overrides=single_race_overrides,
-                single_race_preset=single_race_preset,
-                session_mode=session_mode,
-                play_session_id=play_session_id,
-                pro_race_tactic=pro_race_tactic,
-                play_budget_per_race=play_budget_per_race,
-                play_race_stance=resolved_play_stance,
-            )
-            latest = _payload_to_latest_response(payload)
+        latest = execute_pro_prediction_for_user(
+            user_id=user_id,
+            detail=detail,
+            allow_fallback=allow_fallback,
+            strategy_mode=strategy_mode,
+            single_race_overrides=single_race_overrides,
+            single_race_preset=single_race_preset,
+            pro_race_tactic=pro_race_tactic,
+            prediction_source="manual",
+            snapshot_at=started_at,
+            record_manual_lock=True,
+            persist_snapshot=False,
+            update_memory_cache=False,
+        )
+        payload = PredictionResultPayload.model_validate(latest.model_dump())
         with _store_lock:
             _jobs[job_id] = JobStatusResponse(
                 job_id=job_id,
@@ -2991,40 +2886,30 @@ def start_prediction_job(
                 result=payload,
                 error=None,
             )
-            cache_key = _prediction_cache_key(
-                user_id=user_id,
-                race_id=race_id,
-                session_mode=session_mode,
-                play_session_id=play_session_id,
-            )
+            cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id)
             _latest_predictions[cache_key] = latest
             race_predictions = _predictions_by_race.setdefault(cache_key, {})
             race_predictions[latest.prediction_version] = latest
         try:
-            if session_mode == "play" and play_session_id is not None:
-                write_play_prediction_snapshot(session_id=play_session_id, latest=latest)
-                register_play_prediction_outcome(session_id=play_session_id, latest=latest)
-            else:
-                write_prediction_snapshot(user_id=user_id, latest=latest)
-                if detail.race_date is not None:
-                    upsert_manual_prediction_lock(
-                        user_id=user_id,
-                        race_id=race_id,
-                        race_date=detail.race_date,
-                    )
-                if latest.decision == "BET" and detail.race_date is not None:
-                    record_user_daily_spend(
-                        user_id=user_id,
-                        race_date=detail.race_date,
-                        amount_jpy=latest.strategy_summary.total_recommended_bet,
-                    )
+            write_prediction_snapshot(user_id=user_id, latest=latest)
+            if detail.race_date is not None:
+                upsert_manual_prediction_lock(
+                    user_id=user_id,
+                    race_id=race_id,
+                    race_date=detail.race_date,
+                )
+            if latest.decision == "BET" and detail.race_date is not None:
+                record_user_daily_spend(
+                    user_id=user_id,
+                    race_date=detail.race_date,
+                    amount_jpy=latest.strategy_summary.total_recommended_bet,
+                )
         except (OSError, ValueError) as exc:
             logger.error(
                 "予測スナップショットの保存に失敗した",
                 race_id=race_id,
                 prediction_version=latest.prediction_version,
                 user_id=user_id,
-                session_mode=session_mode,
                 error=str(exc),
                 exc_type=type(exc).__name__,
             )
@@ -3117,8 +3002,6 @@ def _hydrate_prediction_in_cache(
     cache_key = _prediction_cache_key(
         user_id=user_id,
         race_id=latest.race_id,
-        session_mode=latest.session_mode,
-        play_session_id=latest.play_session_id,
     )
     with _store_lock:
         race_predictions = _predictions_by_race.setdefault(cache_key, {})
@@ -3132,7 +3015,7 @@ def _hydrate_prediction_in_cache(
 
 def get_latest_prediction(*, user_id: str, race_id: str) -> LatestPredictionResponse | None:
     """対象レースの直近予測を返す."""
-    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
         latest = _latest_predictions.get(cache_key)
     if latest is not None:
@@ -3152,7 +3035,7 @@ def list_user_prediction_snapshots(*, user_id: str, race_id: str) -> list[Predic
 
     by_version: dict[str, PredictionSnapshotListItem] = {row.prediction_version: row for row in disk_rows}
 
-    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
         memory_by_version = dict(_predictions_by_race.get(cache_key, {}))
 
@@ -3178,7 +3061,7 @@ def get_prediction_by_version(
     prediction_version: str,
 ) -> LatestPredictionResponse | None:
     """対象レースの指定バージョン予測を返す."""
-    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
         race_predictions = _predictions_by_race.get(cache_key, {})
         prediction = race_predictions.get(prediction_version)
@@ -3202,7 +3085,7 @@ def evict_prediction_from_cache(
     prediction_version: str | None = None,
 ) -> None:
     """メモリ上の予測キャッシュから指定版またはレース全体を除去する."""
-    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id, session_mode="pro")
+    cache_key = _prediction_cache_key(user_id=user_id, race_id=race_id)
     with _store_lock:
         if prediction_version is None:
             _predictions_by_race.pop(cache_key, None)
@@ -4010,11 +3893,7 @@ def _build_prediction_payload(
     strategy_mode: StrategyMode = "long_horizon",
     single_race_overrides: PredictRaceRequest.SingleRaceOverrides | None = None,
     single_race_preset: SingleRacePresetKey | None = None,
-    session_mode: SessionMode = "pro",
-    play_session_id: str | None = None,
     pro_race_tactic: ProRaceTactic | None = None,
-    play_budget_per_race: int | None = None,
-    play_race_stance: PlayRaceStance | None = None,
     ui_prediction_mode_override: str | None = None,
 ) -> PredictionResultPayload:
     single_race_preset_for_response: SingleRacePresetKey | None = (
@@ -4025,16 +3904,7 @@ def _build_prediction_payload(
     params = _load_portfolio_params()
     if strategy_mode == "single_race_opt":
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
-    if (
-        play_race_stance == "all_in"
-        and play_budget_per_race is not None
-        and _uses_v2_simple_budget(session_mode=session_mode)
-    ):
-        params = _apply_play_all_in_gamble_preset(
-            params=params,
-            remaining_budget_jpy=play_budget_per_race,
-        )
-    elif pro_race_tactic is not None and _uses_v2_simple_budget(session_mode=session_mode):
+    if pro_race_tactic is not None and _uses_v2_simple_budget():
         params = _apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
     single_race_applied_options: SingleRaceOptionPreset | None = (
         _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
@@ -4043,7 +3913,7 @@ def _build_prediction_payload(
     fallback_used = False
     show_wide_enabled = _is_show_wide_enabled_for_race(race_id=detail.race_id)
     grade_special_target = _is_grade_special_target_for_race(detail=detail, params=params)
-    if _uses_v2_simple_budget(session_mode=session_mode):
+    if _uses_v2_simple_budget():
         grade_special_target = False
     limited_release_mode = _is_limited_release_mode()
     ui_prediction_mode = ui_prediction_mode_override or _resolve_ui_prediction_mode()
@@ -4063,9 +3933,7 @@ def _build_prediction_payload(
         max_tickets_override = None
         budget_override = None
     pro_race_ceiling = (
-        max(params.max_bet_per_race, 0)
-        if _uses_v2_simple_budget(session_mode=session_mode) and session_mode == "pro" and pro_race_tactic is not None
-        else None
+        max(params.max_bet_per_race, 0) if _uses_v2_simple_budget() and pro_race_tactic is not None else None
     )
     budget_per_race = _resolve_live_race_budget_cap(
         params=params,
@@ -4075,9 +3943,6 @@ def _build_prediction_payload(
         single_race_budget_override=None,
         pro_race_ceiling=pro_race_ceiling,
     )
-    if play_budget_per_race is not None:
-        budget_per_race = play_budget_per_race
-        budget_per_day = play_budget_per_race
     logger.info(
         "予測予算上限を解決",
         race_id=detail.race_id,
@@ -4091,10 +3956,7 @@ def _build_prediction_payload(
         with_snapshot = payload.model_copy(update={"entry_snapshot": entry_snapshot})
         return _attach_session_metadata(
             with_snapshot,
-            session_mode=session_mode,
-            play_session_id=play_session_id,
-            pro_race_tactic=pro_race_tactic if session_mode == "pro" else None,
-            play_race_stance=play_race_stance if session_mode == "play" else None,
+            pro_race_tactic=pro_race_tactic,
         )
 
     candidate_tickets, source_path, bet_rating_win_probs, fallback_used, realtime_ml_diagnostics = (

@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 
 interface V2RaceStickyHeaderProps {
   race: RaceDetail;
-  vessel: "pro" | "play";
   prevRace: RaceSummary | null;
   nextRace: RaceSummary | null;
   /** PC のみ: 同日の前後競馬場 */
@@ -40,7 +39,6 @@ interface V2RaceStickyHeaderProps {
  */
 export function V2RaceStickyHeader({
   race,
-  vessel,
   prevRace,
   nextRace,
   prevCourse = null,
@@ -51,7 +49,6 @@ export function V2RaceStickyHeader({
   compactMargins = false,
   className,
 }: V2RaceStickyHeaderProps) {
-  const isPlay = vessel === "play";
   const metaBase = formatRaceStickyHeaderMetaBase(race);
   const conditionLine = formatRaceStickyHeaderConditionLine(race);
   const raceSubtitle = formatRaceStickyHeaderRaceSubtitle(race);
@@ -66,7 +63,6 @@ export function V2RaceStickyHeader({
     <div
       className={cn(
         "bg-background sticky top-[var(--v2-site-header-height)] z-30 -mt-px w-full border-t-0 border-b",
-        isPlay && "border-vg-play-primary/20",
         className,
       )}
     >

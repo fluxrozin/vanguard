@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   Suspense,
   useCallback,
@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useParams, useSearchParams } from "next/navigation";
 
 import { DevDebugReportDownloadButton } from "@/components/v2/dev-debug-report-download";
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
@@ -55,7 +54,6 @@ function V2ProRaceDetailViewContent({
 }: V2ProRaceDetailViewProps) {
   const params = useParams<{ raceId: string }>();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const raceId = params.raceId;
   const backDate = searchParams.get("date") ?? "";
   const backCourse = searchParams.get("course") ?? "";
@@ -76,9 +74,9 @@ function V2ProRaceDetailViewContent({
 
   useEffect(() => {
     if (!readOnly) {
-      syncProSessionForRoute(router);
+      syncProSessionForRoute();
     }
-  }, [readOnly, router]);
+  }, [readOnly]);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,7 +150,6 @@ function V2ProRaceDetailViewContent({
     predictionEvaluationError,
   } = useV2RacePredict({
     raceId,
-    vessel: "pro",
     predictRequest,
     resolveProRaceTactic: resolveProRaceTacticForPredict,
     preferRaceCardOnly,
@@ -246,7 +243,6 @@ function V2ProRaceDetailViewContent({
       raceHeader={
         <V2RaceStickyHeader
           race={race}
-          vessel="pro"
           prevRace={prevRace}
           nextRace={nextRace}
           prevCourse={prevCourse}
@@ -288,7 +284,6 @@ function V2ProRaceDetailViewContent({
             }}
             prediction={prediction}
             race={race}
-            vessel="pro"
             showDevDiagnostics={showInternalMetrics}
             compactPadding={showInternalMetrics}
             predictionQueryLoading={predictionQueryLoading}

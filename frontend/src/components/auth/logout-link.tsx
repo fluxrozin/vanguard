@@ -5,22 +5,14 @@ import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
 type LogoutLinkProps = {
-  /** PRO ヘッダ（白文字） / PLAY ヘッダ（ダーク文字） */
-  inPlay?: boolean;
   /** ヘッダ用テキストリンク / ページ内ボタン */
   variant?: "link" | "button";
   className?: string;
 };
 
 /** ログアウト（Auth.js セッション破棄 → /login）. Server Action を使わず CSRF 付き API 経由で行う. */
-export function LogoutLink({
-  inPlay = false,
-  variant = "link",
-  className,
-}: LogoutLinkProps) {
-  const linkClass = inPlay
-    ? "text-neutral-900/70 hover:text-neutral-900"
-    : "text-white/70 hover:text-white";
+export function LogoutLink({ variant = "link", className }: LogoutLinkProps) {
+  const linkClass = "text-white/70 hover:text-white";
 
   const handleLogout = () => {
     void signOut({ redirectTo: "/login" });

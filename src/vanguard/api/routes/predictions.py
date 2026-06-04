@@ -120,10 +120,7 @@ def predict_race(
             strategy_mode=req.strategy_mode,
             single_race_overrides=req.single_race_overrides,
             single_race_preset=req.single_race_preset,
-            session_mode=req.session_mode,
-            play_session_id=req.play_session_id,
             pro_race_tactic=req.pro_race_tactic,
-            play_race_stance=req.play_race_stance,
         )
     except ValueError as exc:
         raise HTTPException(

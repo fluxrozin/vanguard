@@ -22,13 +22,7 @@ from vanguard.repositories.payout_repository import PayoutRow, fetch_payouts_for
 from vanguard.repositories.race_repository import fetch_race_result_top_places
 from vanguard.services.evaluation_snapshot_store import (
     read_evaluation_snapshot,
-    read_play_evaluation_snapshot,
     write_evaluation_snapshot,
-    write_play_evaluation_snapshot,
-)
-from vanguard.services.play_session_service import (
-    get_play_prediction_by_version,
-    list_play_prediction_snapshots,
 )
 from vanguard.services.prediction_service import get_latest_prediction, get_prediction_by_version
 from vanguard.services.prediction_snapshot_store import (
@@ -427,76 +421,3 @@ def enrich_pro_prediction_snapshot_list(
             outcome = evaluation_outcome_from_response(stored)
         enriched.append(row.model_copy(update={"evaluation_outcome": outcome}))
     return enriched
-
-
-def enrich_play_prediction_snapshot_list(
-    *,
-    session_id: str,
-    race_id: str,
-    rows: list[PredictionSnapshotListItem],
-) -> list[PredictionSnapshotListItem]:
-    """PLAY 予測履歴一覧の各行に購入推奨 run の評価結果を付与する."""
-    if not rows:
-        return rows
-    if _safe_race_has_finalized_payouts(race_id):
-        ensure_play_prediction_evaluations(session_id=session_id, race_id=race_id)
-    enriched: list[PredictionSnapshotListItem] = []
-    for row in rows:
-        outcome: RaceEvaluationOutcome | None = None
-        if row.decision == "BET":
-            stored = read_play_evaluation_snapshot(
-                session_id=session_id,
-                race_id=race_id,
-                prediction_version=row.prediction_version,
-            )
-            outcome = evaluation_outcome_from_response(stored)
-        enriched.append(row.model_copy(update={"evaluation_outcome": outcome}))
-    return enriched
-
-
-def ensure_play_prediction_evaluations(*, session_id: str, race_id: str) -> int:
-    """レース確定後、未評価の PLAY 予測スナップショットをすべて評価して保存する."""
-    snapshots = list_play_prediction_snapshots(session_id=session_id, race_id=race_id)
-    if not snapshots:
-        return 0
-    if not _safe_race_has_finalized_payouts(race_id):
-        return 0
-
-    try:
-        payout_rows = fetch_payouts_for_race(race_id)
-    except DbConnectionError:
-        return 0
-
-    persisted = 0
-    for item in snapshots:
-        if (
-            read_play_evaluation_snapshot(
-                session_id=session_id,
-                race_id=race_id,
-                prediction_version=item.prediction_version,
-            )
-            is not None
-        ):
-            continue
-        prediction = get_play_prediction_by_version(
-            session_id=session_id,
-            race_id=race_id,
-            prediction_version=item.prediction_version,
-        )
-        if prediction is None:
-            continue
-        evaluation = _try_persist_prediction_evaluation(
-            prediction=prediction,
-            payout_rows=payout_rows,
-        )
-        if evaluation is None:
-            continue
-        write_play_evaluation_snapshot(session_id=session_id, evaluation=evaluation)
-        persisted += 1
-        logger.info(
-            "PLAY 予測を自動評価した",
-            session_id=session_id,
-            race_id=race_id,
-            prediction_version=prediction.prediction_version,
-        )
-    return persisted

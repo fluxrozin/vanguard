@@ -14,7 +14,6 @@ from vanguard.api.routes.dev import router as dev_router
 from vanguard.api.routes.internal_auth import router as internal_auth_router
 from vanguard.api.routes.me import router as me_router
 from vanguard.api.routes.monitoring import router as monitoring_router
-from vanguard.api.routes.play_sessions import router as play_sessions_router
 from vanguard.api.routes.portfolio import router as portfolio_router
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
@@ -80,7 +79,6 @@ app.include_router(monitoring_router, prefix="/api")
 app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")
 app.include_router(portfolio_router, prefix="/api")
-app.include_router(play_sessions_router, prefix="/api")
 app.include_router(dev_router, prefix="/api")
 
 

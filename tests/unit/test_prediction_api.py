@@ -1559,7 +1559,6 @@ def test_build_prediction_payload_v2_pro_skips_grade_special(monkeypatch) -> Non
         data_version="v1",
         snapshot_at="2026-03-31T12:00:00+00:00",
         allow_fallback=True,
-        session_mode="pro",
     )
     assert payload.strategy_summary.grade_special_target is False
     assert payload.strategy_summary.grade_special_applied is False
@@ -1605,7 +1604,6 @@ def test_v2_pro_race_tactic_uses_pro_max_bet_not_single_race_default(monkeypatch
         data_version="v1",
         snapshot_at="2026-03-31T12:00:00+00:00",
         allow_fallback=True,
-        session_mode="pro",
         strategy_mode="single_race_opt",
         pro_race_tactic="standard",
     )
@@ -1652,7 +1650,6 @@ def test_v2_pro_race_tactic_conservative_scales_pro_budget(monkeypatch) -> None:
         data_version="v1",
         snapshot_at="2026-03-31T12:00:00+00:00",
         allow_fallback=True,
-        session_mode="pro",
         strategy_mode="single_race_opt",
         pro_race_tactic="conservative",
     )
@@ -1702,7 +1699,6 @@ def test_v2_pro_race_tactic_diversify_respects_pro_ceiling(monkeypatch) -> None:
         data_version="v1",
         snapshot_at="2026-03-31T12:00:00+00:00",
         allow_fallback=True,
-        session_mode="pro",
         strategy_mode="single_race_opt",
         pro_race_tactic="diversify",
     )
@@ -1751,7 +1747,6 @@ def test_v2_pro_race_tactic_diversify_v2_profile_cover_off(monkeypatch) -> None:
         data_version="v1",
         snapshot_at="2026-03-31T12:00:00+00:00",
         allow_fallback=True,
-        session_mode="pro",
         strategy_mode="single_race_opt",
         pro_race_tactic="diversify",
     )

@@ -15,11 +15,11 @@ from vanguard.config import settings_api
 from vanguard.models.prediction import (
     AdoptedPredictionSource,
     LatestPredictionResponse,
+    LegacyPurchaseStatus,
     PredictionSnapshotListItem,
     ProAdoptedPredictionResponse,
     refresh_no_bet_display_labels,
 )
-from vanguard.models.session import PlayRaceDecisionStatus
 
 logger = structlog.get_logger(__name__)
 
@@ -351,7 +351,7 @@ def _parse_snapshot_file(*, path: Path, expected_race_id: str) -> LatestPredicti
 def snapshot_list_item_from_latest(
     latest: LatestPredictionResponse,
     *,
-    purchase_status: PlayRaceDecisionStatus | None = None,
+    purchase_status: LegacyPurchaseStatus | None = None,
 ) -> PredictionSnapshotListItem:
     """保存済み予測 JSON から一覧行を組み立てる."""
     if latest.decision == "BET":

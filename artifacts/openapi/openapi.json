@@ -687,7 +687,7 @@
           "races"
         ],
         "summary": "List Race Operational Status",
-        "description": "指定日のレース運用ステータス (予測・購入・評価) を返す.",
+        "description": "指定日のレース運用ステータス (予測・採用・評価) を返す.",
         "operationId": "list_race_operational_status_api_races_operational_status_get",
         "parameters": [
           {
@@ -701,40 +701,6 @@
               "title": "Date"
             },
             "description": "レース開催日 (YYYY-MM-DD)"
-          },
-          {
-            "name": "session_mode",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "pro",
-                "play"
-              ],
-              "type": "string",
-              "description": "本格 (pro) または遊び (play)",
-              "default": "pro",
-              "title": "Session Mode"
-            },
-            "description": "本格 (pro) または遊び (play)"
-          },
-          {
-            "name": "play_session_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "session_mode=play 時に必須",
-              "title": "Play Session Id"
-            },
-            "description": "session_mode=play 時に必須"
           }
         ],
         "responses": {
@@ -1750,649 +1716,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PortfolioMutationCommitResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions": {
-      "post": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Start Play Session",
-        "description": "PLAY セッションを開始する.",
-        "operationId": "start_play_session_api_play_sessions_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlaySessionStartRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlaySessionRecord"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}": {
-      "get": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Fetch Play Session",
-        "description": "PLAY セッション状態を取得する.",
-        "operationId": "fetch_play_session_api_play_sessions__session_id__get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlaySessionRecord"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots": {
-      "get": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Fetch Play Prediction Snapshots",
-        "description": "PLAY セッション内の保存済み予測スナップショット一覧を返す (新しい順).",
-        "operationId": "fetch_play_prediction_snapshots_api_play_sessions__session_id__races__race_id__prediction_snapshots_get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PredictionSnapshotListItem"
-                  },
-                  "title": "Response Fetch Play Prediction Snapshots Api Play Sessions  Session Id  Races  Race Id  Prediction Snapshots Get"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Delete All Play Prediction Snapshots Endpoint",
-        "description": "PLAY セッション内の当該レース予測履歴をすべて削除する.",
-        "operationId": "delete_all_play_prediction_snapshots_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/snapshots/delete": {
-      "post": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Delete All Play Prediction Snapshots Post Endpoint",
-        "description": "PLAY セッション内の当該レース予測履歴をすべて削除する (DELETE 非対応プロキシ向け).",
-        "operationId": "delete_all_play_prediction_snapshots_post_endpoint_api_play_sessions__session_id__races__race_id__prediction_snapshots_delete_post",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}": {
-      "delete": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Delete Play Prediction Snapshot Endpoint",
-        "description": "PLAY セッション内の指定版予測履歴を削除する.",
-        "operationId": "delete_play_prediction_snapshot_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          },
-          {
-            "name": "prediction_version",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prediction Version"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Fetch Play Prediction By Version",
-        "description": "PLAY セッション内の指定バージョン予測結果を取得する.",
-        "operationId": "fetch_play_prediction_by_version_api_play_sessions__session_id__races__race_id__prediction__prediction_version__get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          },
-          {
-            "name": "prediction_version",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prediction Version"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LatestPredictionResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/delete": {
-      "post": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Delete Play Prediction Snapshot Post Endpoint",
-        "description": "PLAY セッション内の指定版予測履歴を削除する (DELETE 非対応プロキシ向け).",
-        "operationId": "delete_play_prediction_snapshot_post_endpoint_api_play_sessions__session_id__races__race_id__prediction__prediction_version__delete_post",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          },
-          {
-            "name": "prediction_version",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prediction Version"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PredictionSnapshotDeleteResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/latest": {
-      "get": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Fetch Latest Play Prediction",
-        "description": "PLAY セッション内の直近予測結果を取得する.",
-        "operationId": "fetch_latest_play_prediction_api_play_sessions__session_id__races__race_id__prediction_latest_get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LatestPredictionResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/races/{race_id}/prediction/{prediction_version}/evaluation": {
-      "get": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Fetch Play Stored Prediction Evaluation",
-        "description": "PLAY セッション内の保存済み評価結果を返す (未保存時は 404).",
-        "operationId": "fetch_play_stored_prediction_evaluation_api_play_sessions__session_id__races__race_id__prediction__prediction_version__evaluation_get",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          },
-          {
-            "name": "race_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Race Id"
-            }
-          },
-          {
-            "name": "prediction_version",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prediction Version"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PredictionEvaluationResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/purchase": {
-      "post": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Purchase Play Race",
-        "description": "BET 予測に対する購入を確定し、推奨額分を残額から控除する.",
-        "operationId": "purchase_play_race_api_play_sessions__session_id__purchase_post",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlayRaceDecisionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlaySessionRecord"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/play/sessions/{session_id}/pass": {
-      "post": {
-        "tags": [
-          "play-sessions"
-        ],
-        "summary": "Pass Play Race",
-        "description": "BET 予測を見送り確定する. 残額は控除しない.",
-        "operationId": "pass_play_race_api_play_sessions__session_id__pass_post",
-        "parameters": [
-          {
-            "name": "session_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Session Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PlayRaceDecisionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PlaySessionRecord"
                 }
               }
             }
@@ -4109,7 +3432,7 @@
               "play"
             ],
             "title": "Session Mode",
-            "description": "本格モード (pro) または遊びモード (play)",
+            "description": "旧 PLAY スナップショット互換 (常に pro)",
             "default": "pro"
           },
           "play_session_id": {
@@ -4122,7 +3445,7 @@
               }
             ],
             "title": "Play Session Id",
-            "description": "PLAY セッション ID (play 時のみ)"
+            "description": "旧 PLAY スナップショット互換"
           },
           "pro_race_tactic": {
             "anyOf": [
@@ -4173,7 +3496,7 @@
               }
             ],
             "title": "Play Race Stance",
-            "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
+            "description": "旧 PLAY スナップショット互換"
           },
           "prediction_source": {
             "anyOf": [
@@ -4360,148 +3683,6 @@
         ],
         "title": "MeResponse",
         "description": "認証ユーザーのプロフィール."
-      },
-      "PlayRaceDecision": {
-        "properties": {
-          "race_id": {
-            "type": "string",
-            "title": "Race Id"
-          },
-          "prediction_version": {
-            "type": "string",
-            "title": "Prediction Version"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "committed",
-              "passed"
-            ],
-            "title": "Status"
-          },
-          "spent_jpy": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Spent Jpy",
-            "description": "committed 時の控除額",
-            "default": 0
-          },
-          "updated_at": {
-            "type": "string",
-            "title": "Updated At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "race_id",
-          "prediction_version",
-          "status",
-          "updated_at"
-        ],
-        "title": "PlayRaceDecision",
-        "description": "PLAY 1 レースの分析→購入確定状態."
-      },
-      "PlayRaceDecisionRequest": {
-        "properties": {
-          "race_id": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Race Id",
-            "description": "レース ID"
-          },
-          "prediction_version": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Prediction Version",
-            "description": "対象予測バージョン"
-          }
-        },
-        "type": "object",
-        "required": [
-          "race_id",
-          "prediction_version"
-        ],
-        "title": "PlayRaceDecisionRequest",
-        "description": "PLAY 1 レースの購入確定 / 見送り確定リクエスト."
-      },
-      "PlaySessionRecord": {
-        "properties": {
-          "session_id": {
-            "type": "string",
-            "title": "Session Id"
-          },
-          "owner_user_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner User Id",
-            "description": "セッション所有者 (OAuth user_id)。未設定はマルチユーザー化前のレガシー"
-          },
-          "initial_budget_jpy": {
-            "type": "integer",
-            "minimum": 100.0,
-            "title": "Initial Budget Jpy"
-          },
-          "remaining_budget_jpy": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Remaining Budget Jpy"
-          },
-          "created_at": {
-            "type": "string",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "title": "Updated At"
-          },
-          "session_mode": {
-            "type": "string",
-            "const": "play",
-            "title": "Session Mode",
-            "default": "play"
-          },
-          "race_decisions": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/PlayRaceDecision"
-            },
-            "type": "object",
-            "title": "Race Decisions",
-            "description": "race_id -> 分析・購入確定状態 (pending / committed / passed)"
-          }
-        },
-        "type": "object",
-        "required": [
-          "session_id",
-          "initial_budget_jpy",
-          "remaining_budget_jpy",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "PlaySessionRecord",
-        "description": "PLAY mode セッション状態."
-      },
-      "PlaySessionStartRequest": {
-        "properties": {
-          "initial_budget_jpy": {
-            "type": "integer",
-            "minimum": 100.0,
-            "title": "Initial Budget Jpy",
-            "description": "今日の遊び予算 (円)"
-          }
-        },
-        "type": "object",
-        "required": [
-          "initial_budget_jpy"
-        ],
-        "title": "PlaySessionStartRequest",
-        "description": "PLAY セッション開始リクエスト."
       },
       "PortfolioBudgetDevDebug": {
         "properties": {
@@ -4941,28 +4122,6 @@
             "title": "Allow Fallback",
             "default": true
           },
-          "session_mode": {
-            "type": "string",
-            "enum": [
-              "pro",
-              "play"
-            ],
-            "title": "Session Mode",
-            "description": "本格モード (pro) または遊びモード (play)",
-            "default": "pro"
-          },
-          "play_session_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Play Session Id",
-            "description": "session_mode=play 時に必須。POST /api/play/sessions で発行"
-          },
           "strategy_mode": {
             "type": "string",
             "enum": [
@@ -5019,22 +4178,6 @@
             ],
             "title": "Single Race Preset",
             "description": "単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)"
-          },
-          "play_race_stance": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "normal",
-                  "all_in"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Play Race Stance",
-            "description": "PLAY のみ: normal=残額30%分散 / all_in=残額フル+勝負買い"
           },
           "idempotency_key": {
             "anyOf": [
@@ -5792,7 +4935,7 @@
               "play"
             ],
             "title": "Session Mode",
-            "description": "本格モード (pro) または遊びモード (play)",
+            "description": "旧 PLAY スナップショット互換 (常に pro)",
             "default": "pro"
           },
           "play_session_id": {
@@ -5805,7 +4948,7 @@
               }
             ],
             "title": "Play Session Id",
-            "description": "PLAY セッション ID (play 時のみ)"
+            "description": "旧 PLAY スナップショット互換"
           },
           "pro_race_tactic": {
             "anyOf": [
@@ -5856,7 +4999,7 @@
               }
             ],
             "title": "Play Race Stance",
-            "description": "PLAY のみ: normal / all_in。未保存の旧スナップショットは null=normal"
+            "description": "旧 PLAY スナップショット互換"
           },
           "prediction_source": {
             "anyOf": [
@@ -6043,7 +5186,7 @@
               "play"
             ],
             "title": "Session Mode",
-            "description": "本格 (pro) または遊び (play)",
+            "description": "旧 PLAY スナップショット互換 (常に pro)",
             "default": "pro"
           },
           "pro_race_tactic": {
@@ -6095,7 +5238,7 @@
               }
             ],
             "title": "Play Race Stance",
-            "description": "PLAY のみ: normal / all_in"
+            "description": "旧 PLAY スナップショット互換"
           },
           "purchase_status": {
             "anyOf": [
@@ -6112,7 +5255,7 @@
               }
             ],
             "title": "Purchase Status",
-            "description": "PLAY のみ: 当該 run がセッション上の最新確定対象のときの購入状態"
+            "description": "旧 PLAY スナップショット互換"
           },
           "total_recommended_bet": {
             "type": "integer",
@@ -6942,7 +6085,7 @@
               }
             ],
             "title": "Purchase Status",
-            "description": "PLAY: race_decisions の購入状態 (確定対象 run があるとき)"
+            "description": "旧 PLAY スナップショット互換"
           },
           "purchase_prediction_version": {
             "anyOf": [
@@ -6954,7 +6097,7 @@
               }
             ],
             "title": "Purchase Prediction Version",
-            "description": "PLAY: race_decisions が指す prediction_version"
+            "description": "旧 PLAY スナップショット互換"
           },
           "evaluation_outcome": {
             "anyOf": [
@@ -6970,7 +6113,7 @@
               }
             ],
             "title": "Evaluation Outcome",
-            "description": "PRO 採用版または PLAY 購入確定版の評価結果 (的中/外れ)"
+            "description": "PRO 採用版の評価結果 (的中/外れ)"
           }
         },
         "type": "object",
