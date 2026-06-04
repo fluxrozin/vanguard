@@ -240,16 +240,11 @@ def run_ev_strategies(
         ("EV>0(全量)", 0.0),
         ("EV>0.1(厳選)", 0.1),
         ("EV>0.2(超厳選)", 0.2),
-        ("top5%確率", -999.0),  # 別処理
     ]
 
     zones = ["ALL", "A_1_5", "B_5_20", "C_20_plus"]
 
     for name, threshold in ev_thresholds:
-        if threshold == -999.0:
-            # レース内で予測確率 TOP5% の馬
-            continue
-
         for zone in zones:
             r = evaluate_ev_strategy(ev_df, threshold, bet_type, zone, name)
             results.append(r)

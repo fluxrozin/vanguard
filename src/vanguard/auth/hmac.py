@@ -8,18 +8,12 @@ import hmac
 import json
 import time
 import uuid
-from threading import Lock
+from pathlib import Path
 from typing import Any
 
 from vanguard.auth.context import AUTH_SKEW_SECONDS, UserContext, UserRole, UserStatus
-
-_JTI_CACHE: dict[str, int] = {}
-_JTI_LOCK = Lock()
-_MAX_JTI_CACHE_ENTRIES = 10_000
-
-
-class AuthTokenError(ValueError):
-    """HMAC トークンの検証エラー."""
+from vanguard.auth.errors import AuthTokenError
+from vanguard.auth.jti_store import consume_jti
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -29,25 +23,6 @@ def _b64url_encode(raw: bytes) -> str:
 def _b64url_decode(text: str) -> bytes:
     padding = "=" * (-len(text) % 4)
     return base64.urlsafe_b64decode(text + padding)
-
-
-def _prune_jti_cache(*, now: int) -> None:
-    expired = [jti for jti, exp in _JTI_CACHE.items() if exp < now]
-    for jti in expired:
-        del _JTI_CACHE[jti]
-    while len(_JTI_CACHE) > _MAX_JTI_CACHE_ENTRIES:
-        oldest = next(iter(_JTI_CACHE))
-        del _JTI_CACHE[oldest]
-
-
-def _consume_jti(jti: str, exp: int) -> None:
-    """``jti`` の一回限り使用を保証する (プロセス内キャッシュ)."""
-    with _JTI_LOCK:
-        _prune_jti_cache(now=int(time.time()))
-        if jti in _JTI_CACHE:
-            msg = "トークンリプレイ"
-            raise AuthTokenError(msg)
-        _JTI_CACHE[jti] = exp
 
 
 def build_auth_token_payload(
@@ -61,7 +36,7 @@ def build_auth_token_payload(
     """署名対象ペイロードを組み立てる.
 
     ``jti`` を付与し、``verify_auth_token`` 側で一回限り消費する (m-A4)。
-    マルチワーカー間の共有には別途 Redis 等が必要である。
+    マルチワーカー共有は ``VANGUARD_AUTH_JTI_STORE_PATH`` のファイルストアを用いる。
     """
     now = int(time.time())
     return {
@@ -85,7 +60,13 @@ def sign_auth_token(payload: dict[str, Any], *, secret: str) -> str:
     return f"{payload_b64}.{signature}"
 
 
-def verify_auth_token(token: str, *, secret: str, now: int | None = None) -> UserContext:
+def verify_auth_token(
+    token: str,
+    *,
+    secret: str,
+    now: int | None = None,
+    jti_store_path: Path | None = None,
+) -> UserContext:
     """HMAC トークンを検証し UserContext を返す."""
     if not secret:
         msg = "署名 secret が空"
@@ -124,7 +105,7 @@ def verify_auth_token(token: str, *, secret: str, now: int | None = None) -> Use
 
     jti = payload.get("jti")
     if isinstance(jti, str) and jti:
-        _consume_jti(jti, exp)
+        consume_jti(jti, exp, store_path=jti_store_path)
 
     user_id = payload.get("user_id")
     email = payload.get("email")

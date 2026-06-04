@@ -340,6 +340,8 @@ uv run task analysis:check-weekly-operation-status -- \
 
 週次で `operation_recommendation.action=shrink` 等が出た場合、運用者は **PRO 設定 UI または賭け金判断**で従う。auto-halt の halt 信号は **自動で賭けを止めない**。PRO ダッシュボードの「停止シグナル(監視)」も同様に参考表示のみである（[`webui-guide.md`](../spec/webui-guide.md) §9.12）。
 
+**M-S4（破産確率モンテカルロ）**: 週次 `mvp_weekly/<week>.json` の `ruin_probability_monitoring` と `*_auto_halt_precheck.json` の `ruin_probability_mc` は、上記と同様 **監視・合議用の参考信号**である。`ruin_risk_level: halt` や `ruin_probability_mc_high` は **自動停止機構ではない**（fac6a75 レビュー対応 · [`review_fac6a75_residual_design_notes_20260604.md`](../analysis/evidence/review_fac6a75_residual_design_notes_20260604.md)）。
+
 ### 4.3 復旧条件
 
 - 自動解除は行わないこと

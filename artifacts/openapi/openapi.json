@@ -1691,6 +1691,92 @@
         }
       }
     },
+    "/api/portfolio/weekly-kelly-sync": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Portfolio Weekly Kelly Sync",
+        "description": "直近週次 JSON の ``kelly_bankroll_recommendation`` を返す (参照のみ).",
+        "operationId": "get_portfolio_weekly_kelly_sync_api_portfolio_weekly_kelly_sync_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyKellySyncInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/auto-halt/monitoring": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Portfolio Auto Halt Monitoring",
+        "description": "auto-halt 監視スナップショット (自動停止は行わない).",
+        "operationId": "get_portfolio_auto_halt_monitoring_api_portfolio_auto_halt_monitoring_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoHaltMonitoringSnapshot"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/auto-halt/release": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Post Portfolio Auto Halt Release",
+        "description": "halt 解除の手動記録 (管理者・運用証跡).",
+        "operationId": "post_portfolio_auto_halt_release_api_portfolio_auto_halt_release_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoHaltReleaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoHaltReleaseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portfolio/mutation/commit": {
       "post": {
         "tags": [
@@ -2310,6 +2396,96 @@
         ],
         "title": "AuthErrorResponse",
         "description": "認証エラー."
+      },
+      "AutoHaltMonitoringSnapshot": {
+        "properties": {
+          "monitoring_only": {
+            "type": "boolean",
+            "title": "Monitoring Only",
+            "default": true
+          },
+          "latest_precheck": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Precheck"
+          },
+          "latest_release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutoHaltReleaseResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "AutoHaltMonitoringSnapshot",
+        "description": "監視専用 auto-halt の最新状態 (自動停止は行わない)."
+      },
+      "AutoHaltReleaseRequest": {
+        "properties": {
+          "review_note": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Review Note",
+            "description": "レビュー・合議の要約"
+          },
+          "triggered_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Triggered Names",
+            "description": "解除対象トリガ名。空なら直近 precheck の triggered を採用"
+          }
+        },
+        "type": "object",
+        "required": [
+          "review_note"
+        ],
+        "title": "AutoHaltReleaseRequest",
+        "description": "halt 解除の手動記録 (I7 合議完了後の運用証跡)."
+      },
+      "AutoHaltReleaseResponse": {
+        "properties": {
+          "released_at": {
+            "type": "string",
+            "title": "Released At"
+          },
+          "released_by": {
+            "type": "string",
+            "title": "Released By"
+          },
+          "triggered_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Triggered Names"
+          },
+          "review_note": {
+            "type": "string",
+            "title": "Review Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "released_at",
+          "released_by",
+          "triggered_names",
+          "review_note"
+        ],
+        "title": "AutoHaltReleaseResponse",
+        "description": "記録済み halt 解除."
       },
       "BetRecommendationDecomposition": {
         "properties": {

@@ -31,6 +31,7 @@ import {
 import {
   commitPortfolioMutation,
   fetchPortfolioBudget,
+  fetchWeeklyKellySync,
   previewPortfolioMutation,
 } from "@/lib/api-client";
 import { formatJstTimestamp } from "@/lib/format-utils";
@@ -44,6 +45,7 @@ import type {
   PortfolioBudgetSnapshot,
   PortfolioMutationPreviewRequest,
   PortfolioMutationPreviewResponse,
+  WeeklyKellySyncInfo,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -123,6 +125,7 @@ function detectMutationRequest(
         mutation_kind: "parameter_change",
         max_bet_per_race: maxBetPerRace,
         max_bet_per_day: maxBetPerDay,
+        apply_latest_weekly_kelly: false,
       },
     };
   }
@@ -132,6 +135,7 @@ function detectMutationRequest(
     request: {
       mutation_kind: "bankroll_adjustment",
       kelly_bankroll: kellyBankroll,
+      apply_latest_weekly_kelly: false,
     },
   };
 }
@@ -182,6 +186,19 @@ function PreviewMandatoryItems({
             {formatYenPlain(preview.kelly_bankroll_before_jpy)} →{" "}
             {formatYenPlain(preview.kelly_bankroll_after_jpy)}（
             {formatYen(kellyDelta)}）
+          </p>
+        </div>
+      )}
+
+      {preview.weekly_kelly_sync != null && (
+        <div className="rounded-md border border-dashed p-3 text-xs">
+          <p className="font-medium">
+            週次 Kelly 推奨（{preview.weekly_kelly_sync.week_label ?? "—"}）
+          </p>
+          <p className="text-muted-foreground mt-1">
+            {preview.weekly_kelly_sync.available
+              ? `推奨 ${formatYenPlain(preview.weekly_kelly_sync.recommended_kelly_bankroll_jpy)}（週次実現損益 ${formatYen(preview.weekly_kelly_sync.realized_profit_week_jpy ?? 0)}）`
+              : `利用不可: ${preview.weekly_kelly_sync.reason}`}
           </p>
         </div>
       )}
@@ -254,6 +271,9 @@ export function V2PortfolioSettings({
   const [error, setError] = useState<string | null>(null);
   const [commitOpen, setCommitOpen] = useState(false);
   const [commitSuccess, setCommitSuccess] = useState<string | null>(null);
+  const [weeklyKellySync, setWeeklyKellySync] =
+    useState<WeeklyKellySyncInfo | null>(null);
+  const [weeklyKellyLoading, setWeeklyKellyLoading] = useState(false);
 
   const clearPreview = useCallback(() => {
     setPreview(null);
@@ -289,6 +309,24 @@ export function V2PortfolioSettings({
     };
   }, [budgetRefreshToken]);
 
+  useEffect(() => {
+    let cancelled = false;
+    void fetchWeeklyKellySync()
+      .then((sync) => {
+        if (!cancelled) {
+          setWeeklyKellySync(sync);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWeeklyKellySync(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [budgetRefreshToken]);
+
   const mutationDetection = useMemo(
     () =>
       detectMutationRequest(budget, {
@@ -313,6 +351,9 @@ export function V2PortfolioSettings({
     void previewPortfolioMutation(mutationDetection.request)
       .then((response) => {
         setPreview(response);
+        if (response.mutation_kind === "bankroll_adjustment") {
+          setKellyBankroll(String(response.kelly_bankroll_after_jpy));
+        }
       })
       .catch((e) => {
         setPreview(null);
@@ -322,6 +363,31 @@ export function V2PortfolioSettings({
         setPreviewLoading(false);
       });
   }, [mutationDetection, validationHint]);
+
+  const handleWeeklyKellyPreview = useCallback(() => {
+    setPreviewLoading(true);
+    setWeeklyKellyLoading(true);
+    setError(null);
+    setCommitSuccess(null);
+    void previewPortfolioMutation({
+      mutation_kind: "bankroll_adjustment",
+      apply_latest_weekly_kelly: true,
+    })
+      .then((response) => {
+        setPreview(response);
+        setKellyBankroll(String(response.kelly_bankroll_after_jpy));
+      })
+      .catch((e) => {
+        setPreview(null);
+        setError(
+          e instanceof Error ? e.message : "週次推奨のプレビューに失敗した",
+        );
+      })
+      .finally(() => {
+        setPreviewLoading(false);
+        setWeeklyKellyLoading(false);
+      });
+  }, []);
 
   const handleCommit = useCallback(() => {
     if (!preview) {
@@ -352,16 +418,13 @@ export function V2PortfolioSettings({
               has_runtime_override: true,
             };
           }
-          const bankroll = parseOptionalInt(kellyBankroll);
-          if (bankroll == null) {
-            return prev;
-          }
           return {
             ...prev,
-            kelly_bankroll_jpy: bankroll,
+            kelly_bankroll_jpy: committedPreview.kelly_bankroll_after_jpy,
             has_runtime_override: true,
           };
         });
+        setKellyBankroll(String(committedPreview.kelly_bankroll_after_jpy));
         setCommitSuccess("設定を反映した");
         setPreview(null);
         setCommitOpen(false);
@@ -373,7 +436,7 @@ export function V2PortfolioSettings({
       .finally(() => {
         setCommitLoading(false);
       });
-  }, [preview, maxBetPerRace, maxBetPerDay, kellyBankroll]);
+  }, [preview, maxBetPerRace, maxBetPerDay]);
 
   if (readOnly) {
     return (
@@ -498,6 +561,33 @@ export function V2PortfolioSettings({
                 className={inputClassName}
               />
             </label>
+            {weeklyKellySync != null && (
+              <div className="text-muted-foreground mt-2 space-y-2 text-xs">
+                <p>
+                  週次サマリー推奨（{weeklyKellySync.week_label ?? "—"}）:{" "}
+                  {weeklyKellySync.available
+                    ? formatYenPlain(
+                        weeklyKellySync.recommended_kelly_bankroll_jpy,
+                      )
+                    : `利用不可 (${weeklyKellySync.reason})`}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    previewLoading ||
+                    weeklyKellyLoading ||
+                    !weeklyKellySync.available
+                  }
+                  onClick={handleWeeklyKellyPreview}
+                >
+                  {weeklyKellyLoading
+                    ? "週次推奨を読込中…"
+                    : "週次推奨でプレビュー"}
+                </Button>
+              </div>
+            )}
           </SettingsSection>
 
           {validationHint && (

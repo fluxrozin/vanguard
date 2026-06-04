@@ -81,6 +81,7 @@ export type PortfolioMutationCommitRequest = PortfolioMutationCommitBody;
 export type PortfolioMutationCommitResponse = PortfolioMutationCommit200;
 export type PortfolioMutationKind =
   PortfolioMutationPreviewRequest["mutation_kind"];
+export type WeeklyKellySyncInfo = Schemas["WeeklyKellySyncInfo"];
 
 export interface ProAdoptedPredictionResponse {
   race_id: string;

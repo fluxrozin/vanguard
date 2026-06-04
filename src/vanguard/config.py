@@ -199,6 +199,11 @@ class AppAuthSettings(BaseSettings):
     auth_bypass: bool = Field(default=False, alias="VANGUARD_AUTH_BYPASS")
     bootstrap_admin_email: str = Field(default="", alias="VANGUARD_BOOTSTRAP_ADMIN_EMAIL")
     vanguard_env: str = Field(default="development", alias="VANGUARD_ENV")
+    auth_jti_store_path: Path | None = Field(
+        default=None,
+        alias="VANGUARD_AUTH_JTI_STORE_PATH",
+        description="HMAC jti リプレイ防止の共有 JSON ストア。未設定時はプロセス内メモリのみ。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
@@ -265,6 +270,11 @@ class ApiSettings(BaseSettings):
         default_factory=lambda: Path("var/portfolio_mutation_previews"),
         alias="VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR",
         description="mutation preview_hash の一時保存先。Docker では var 配下を推奨。",
+    )
+    auto_halt_release_log_path: Path = Field(
+        default_factory=lambda: Path("var/monitoring/auto_halt_releases.jsonl"),
+        alias="VANGUARD_AUTO_HALT_RELEASE_LOG_PATH",
+        description="auto-halt 手動解除記録 (JSONL)。監査・運用正本。",
     )
     pipeline_predictions_path: Path | None = Field(
         default=None,

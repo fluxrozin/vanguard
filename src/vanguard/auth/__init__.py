@@ -6,7 +6,8 @@ from vanguard.auth.context import (
     DevBypassUser,
     UserContext,
 )
-from vanguard.auth.hmac import AuthTokenError, build_auth_token_payload, sign_auth_token, verify_auth_token
+from vanguard.auth.errors import AuthTokenError
+from vanguard.auth.hmac import build_auth_token_payload, sign_auth_token, verify_auth_token
 
 __all__ = [
     "AUTH_HEADER",

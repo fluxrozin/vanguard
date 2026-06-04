@@ -1,4 +1,9 @@
-"""破産確率のモンテカルロ推定 (週次監査・M-S4 フォローアップ)."""
+"""破産確率のモンテカルロ推定 (週次監査・M-S4).
+
+``RUIN_PROBABILITY_*_THRESHOLD`` と ``RuinRiskLevel`` の ``halt`` / ``warn`` は
+週次 JSON・``auto_halt_precheck`` 用の**監視ラベル**である。本番の賭け停止や
+``staking_mode`` 上書きには使わない (Doctrine I3 · ``operations-guide`` §4.2.2)。
+"""
 
 from __future__ import annotations
 
@@ -8,6 +13,7 @@ from typing import Literal, TypedDict
 
 RuinRiskLevel = Literal["ok", "warn", "halt", "unknown"]
 
+# 監視ラベル用閾値 (自動停止には接続しない)
 RUIN_PROBABILITY_WARN_THRESHOLD: float = 0.05
 RUIN_PROBABILITY_HALT_THRESHOLD: float = 0.10
 
@@ -115,7 +121,7 @@ def ruin_probability_from_bet_rows(
 
 
 def classify_ruin_risk(ruin_probability: float | None) -> RuinRiskLevel:
-    """破産確率推定値から監視レベルを返す."""
+    """破産確率推定値から監視レベルを返す (週次 JSON 用。自動停止は行わない)."""
     if ruin_probability is None:
         return "unknown"
     if ruin_probability >= RUIN_PROBABILITY_HALT_THRESHOLD:

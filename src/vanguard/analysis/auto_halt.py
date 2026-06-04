@@ -59,6 +59,7 @@ AUTO_HALT_TRIGGERS: tuple[AutoHaltTriggerSpec, ...] = (
         condition="weekly_roi < 0.7",
         action="warn",
     ),
+    # 以下 2 件は監視 JSON 用ラベル。週次本番は build_auto_halt_precheck_audit (monitoring_only) のみ。
     AutoHaltTriggerSpec(
         name="ruin_probability_mc_high",
         condition=f"ruin_probability_mc >= {RUIN_PROBABILITY_HALT_THRESHOLD}",
@@ -311,6 +312,78 @@ def build_auto_halt_precheck_audit(
         "prior_weekly_roi": history.weekly_roi,
         "ruin_probability_mc": history.ruin_probability_mc,
     }
+
+
+def append_auto_halt_release_record(*, record: AutoHaltReleaseRecord, log_path: Path) -> None:
+    """halt 解除記録を JSONL に追記する (運用正本)."""
+    if not validate_halt_release(record):
+        msg = "halt 解除記録が不完全である (released_by / review_note が必須)"
+        raise ValueError(msg)
+    log_path = log_path.resolve()
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "released_at": record.released_at,
+        "released_by": record.released_by,
+        "triggered_names": list(record.triggered_names),
+        "review_note": record.review_note,
+    }
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+
+
+def load_auto_halt_release_records(*, log_path: Path, limit: int = 50) -> list[AutoHaltReleaseRecord]:
+    """JSONL から解除記録を読み込む (新しい順)."""
+    resolved = log_path.resolve()
+    if not resolved.is_file():
+        return []
+    records: list[AutoHaltReleaseRecord] = []
+    for line in resolved.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            raw = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(raw, dict):
+            continue
+        released_at = raw.get("released_at")
+        released_by = raw.get("released_by")
+        review_note = raw.get("review_note")
+        triggered = raw.get("triggered_names")
+        if not isinstance(released_at, str) or not isinstance(released_by, str) or not isinstance(review_note, str):
+            continue
+        names: tuple[str, ...] = ()
+        if isinstance(triggered, list):
+            names = tuple(str(x) for x in triggered)
+        records.append(
+            AutoHaltReleaseRecord(
+                released_at=released_at,
+                released_by=released_by,
+                triggered_names=names,
+                review_note=review_note,
+            )
+        )
+    return list(reversed(records[-limit:]))
+
+
+def load_latest_auto_halt_precheck_audit(*, monitoring_dir: Path) -> dict[str, object] | None:
+    """直近の ``*_auto_halt_precheck.json`` を返す."""
+    if not monitoring_dir.is_dir():
+        return None
+    candidates = sorted(
+        monitoring_dir.glob("*_auto_halt_precheck.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict):
+            return data
+    return None
 
 
 def resolve_staking_mode_with_auto_halt(

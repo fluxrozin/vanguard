@@ -76,7 +76,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
             return _json_error(401, "AUTH_REQUIRED", "認証ヘッダが必要")
 
         try:
-            user = verify_auth_token(token, secret=settings_app_auth.internal_auth_secret)
+            user = verify_auth_token(
+                token,
+                secret=settings_app_auth.internal_auth_secret,
+                jti_store_path=settings_app_auth.auth_jti_store_path,
+            )
         except AuthTokenError as e:
             logger.warning("認証トークン検証失敗", error=str(e), path=path)
             return _json_error(401, "AUTH_INVALID", str(e))

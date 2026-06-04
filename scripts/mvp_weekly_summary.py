@@ -756,7 +756,10 @@ def _extract_ruin_probability_monitoring(
     initial_bankroll_jpy: float | None = None,
     n_trials: int = 10_000,
 ) -> dict[str, object]:
-    """portfolio_bets.csv から破産確率のモンテカルロ推定を行う (M-S4)."""
+    """portfolio_bets.csv から破産確率のモンテカルロ推定を行う (M-S4 監視のみ).
+
+    ``halt_threshold`` / ``ruin_risk_level`` は監査ラベルであり、本番の自動停止には使わない。
+    """
     portfolio_bets_path = output_dir / f"{week_label}_portfolio_bets.csv"
     if not portfolio_bets_path.exists():
         return {

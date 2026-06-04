@@ -10,6 +10,7 @@ import type {
   PortfolioMutationCommitResponse,
   PortfolioMutationPreviewRequest,
   PortfolioMutationPreviewResponse,
+  WeeklyKellySyncInfo,
   PredictRaceAccepted,
   PredictRaceRequestInput,
   PredictRaceRequest,
@@ -501,6 +502,10 @@ export function fetchPortfolioBudget(): Promise<PortfolioBudgetSnapshot> {
     () => fetchJson<PortfolioBudgetSnapshot>("/portfolio/budget"),
     { ttlMs: 60_000 },
   );
+}
+
+export function fetchWeeklyKellySync(): Promise<WeeklyKellySyncInfo> {
+  return fetchJson<WeeklyKellySyncInfo>("/portfolio/weekly-kelly-sync");
 }
 
 export function previewPortfolioMutation(

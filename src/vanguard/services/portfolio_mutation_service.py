@@ -207,6 +207,11 @@ def _resolve_current_budget(user_id: str | None) -> _CurrentBudget:
     )
 
 
+def get_latest_weekly_kelly_sync() -> WeeklyKellySyncInfo:
+    """直近 mvp_weekly JSON の Kelly 推奨を UI 開示用に返す."""
+    return _weekly_kelly_sync_info(_load_latest_weekly_kelly_recommendation())
+
+
 def get_portfolio_budget_snapshot(*, user_id: str | None = None) -> PortfolioBudgetSnapshot:
     """UI 向けに有効予算を返す。per-user 予算を正本とする (D10)."""
     from vanguard.services.prediction_service import _load_portfolio_params, get_pro_race_tactic_budget_caps

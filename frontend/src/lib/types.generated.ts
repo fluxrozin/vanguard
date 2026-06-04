@@ -758,6 +758,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/portfolio/weekly-kelly-sync": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Portfolio Weekly Kelly Sync
+     * @description 直近週次 JSON の ``kelly_bankroll_recommendation`` を返す (参照のみ).
+     */
+    get: operations["get_portfolio_weekly_kelly_sync_api_portfolio_weekly_kelly_sync_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/portfolio/auto-halt/monitoring": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Portfolio Auto Halt Monitoring
+     * @description auto-halt 監視スナップショット (自動停止は行わない).
+     */
+    get: operations["get_portfolio_auto_halt_monitoring_api_portfolio_auto_halt_monitoring_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/portfolio/auto-halt/release": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Portfolio Auto Halt Release
+     * @description halt 解除の手動記録 (管理者・運用証跡).
+     */
+    post: operations["post_portfolio_auto_halt_release_api_portfolio_auto_halt_release_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/portfolio/mutation/commit": {
     parameters: {
       query?: never;
@@ -1064,6 +1124,52 @@ export interface components {
       code: string;
       /** Detail */
       detail: string;
+    };
+    /**
+     * AutoHaltMonitoringSnapshot
+     * @description 監視専用 auto-halt の最新状態 (自動停止は行わない).
+     */
+    AutoHaltMonitoringSnapshot: {
+      /**
+       * Monitoring Only
+       * @default true
+       */
+      monitoring_only: boolean;
+      /** Latest Precheck */
+      latest_precheck?: {
+        [key: string]: unknown;
+      } | null;
+      latest_release?: components["schemas"]["AutoHaltReleaseResponse"] | null;
+    };
+    /**
+     * AutoHaltReleaseRequest
+     * @description halt 解除の手動記録 (I7 合議完了後の運用証跡).
+     */
+    AutoHaltReleaseRequest: {
+      /**
+       * Review Note
+       * @description レビュー・合議の要約
+       */
+      review_note: string;
+      /**
+       * Triggered Names
+       * @description 解除対象トリガ名。空なら直近 precheck の triggered を採用
+       */
+      triggered_names?: string[];
+    };
+    /**
+     * AutoHaltReleaseResponse
+     * @description 記録済み halt 解除.
+     */
+    AutoHaltReleaseResponse: {
+      /** Released At */
+      released_at: string;
+      /** Released By */
+      released_by: string;
+      /** Triggered Names */
+      triggered_names: string[];
+      /** Review Note */
+      review_note: string;
     };
     /**
      * BetRecommendationDecomposition
@@ -4320,6 +4426,79 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PortfolioMutationPreviewResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_portfolio_weekly_kelly_sync_api_portfolio_weekly_kelly_sync_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WeeklyKellySyncInfo"];
+        };
+      };
+    };
+  };
+  get_portfolio_auto_halt_monitoring_api_portfolio_auto_halt_monitoring_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutoHaltMonitoringSnapshot"];
+        };
+      };
+    };
+  };
+  post_portfolio_auto_halt_release_api_portfolio_auto_halt_release_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AutoHaltReleaseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutoHaltReleaseResponse"];
         };
       };
       /** @description Validation Error */
