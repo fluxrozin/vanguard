@@ -355,12 +355,7 @@ def evaluate_g_r5(
     std_roi = as_float(std.get("roi"))
 
     checks_ok = (
-        combined_ok
-        and monthly_ok
-        and not holdout_bankrupt_standard
-        and dsr_ok
-        and pbo_ok
-        and not capital_unavailable
+        combined_ok and monthly_ok and not holdout_bankrupt_standard and dsr_ok and pbo_ok and not capital_unavailable
     )
     verdict = "PASS" if checks_ok else "NG"
 
@@ -670,11 +665,18 @@ def run_phase_r5_q_asset_reconnect(
     json_path: Path = DEFAULT_JSON,
     md_path: Path = DEFAULT_MD,
     skip_bt_if_exists: bool = False,
+    allow_june_pending: bool = False,
 ) -> PhaseR5Artifact:
     """R5 バッチ (precheck 既定)."""
     if run_mode == "final":
         json_path = Path(str(json_path).replace("precheck", "final"))
         md_path = Path(str(md_path).replace("precheck", "final"))
+        from vanguard.analysis.phase_r5_final_readiness import preflight_r5_final
+
+        preflight = preflight_r5_final()
+        if not preflight.get("can_run_final") and not allow_june_pending:
+            msg = "R5-final は 6 月 OOF 到着まで実行できない (june_oof_pending=True)"
+            raise RuntimeError(msg)
     artifact = build_phase_r5_artifact(run_mode=run_mode, skip_bt_if_exists=skip_bt_if_exists)
     write_phase_r5_evidence(artifact, json_path=json_path, md_path=md_path)
     g_r5 = as_dict(artifact.get("g_r5"))

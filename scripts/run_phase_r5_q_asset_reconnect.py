@@ -24,6 +24,11 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--json-path", type=Path, default=None)
     parser.add_argument("--md-path", type=Path, default=None)
     parser.add_argument("--skip-bt-if-exists", action="store_true")
+    parser.add_argument(
+        "--allow-june-pending",
+        action="store_true",
+        help="R5-final の 6 月 OOF 未到着ガードを無効化 (通常は使用しない)",
+    )
     return parser.parse_args()
 
 
@@ -37,6 +42,7 @@ def main() -> None:
         json_path=json_path,
         md_path=md_path,
         skip_bt_if_exists=args.skip_bt_if_exists,
+        allow_june_pending=args.allow_june_pending,
     )
     g_r5 = as_dict(artifact.get("g_r5"))
     logger.info(

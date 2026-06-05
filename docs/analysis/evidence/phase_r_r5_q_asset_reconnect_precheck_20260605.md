@@ -71,6 +71,13 @@
 - 2026 Q1 (sealed_2026Q1) は採用判定に使用しない。
 - holdout: sealed_2026Q2 · 600 races · months=['2026-04', '2026-05']。
 - 6 月 OOF pending — 本 run は R5-precheck · 正式 R-G5 は R5-final 待ち。
-- precheck 暫定条件未達 — holdout 改善または 6 月分待ち。
+- precheck 暫定条件未達 — holdout 改善または 6 月分待ち。**合議: NG 固定 · 非適応改善禁止**
+
+## 8. 合議判断 (固定)
+
+- **R-G5 precheck**: 赤に近い暫定 **NG** — proceed_provisional **False**
+- **重い所見**: 4 月 ROI **87.3%** (月別 90% 未達) · 標準資金制約**破産あり**
+- **方針**: c8_baseline 継続 · R4 新候補棄却 · 本番反映不可 · holdout 結果に合わせた調整禁止
+- **次**: 6 月 OOF 到着後 **R5-final** のみ (判定方針は変更しない)
 
 JSON 正本: `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json`

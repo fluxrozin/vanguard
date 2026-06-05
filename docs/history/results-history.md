@@ -560,9 +560,12 @@
 | 工程     | **Phase R R5-precheck** — c8_baseline 温存 · Q2/Q4/Q5 再接続 · sealed_2026Q2                                                                                             |
 | R4 引継  | **G-R4 NG** · R4 新候補 (c9–c11) **不使用** · 正本 **c8_baseline**                                                                                                      |
 | holdout  | sealed_2026Q2 · **600 レース** (2026-04〜05) · 6 月 OOF **pending**                                                                                                      |
-| **G-R5** | **NG (provisional)** · proceed **False** · 正式判定は **R5-final** 待ち                                                                                                   |
-| holdout  | 標準 ROI **96.3%** · 4 月 **87.3%** · 5 月 **103.7%** · DSR **0.61** · PBO **0.20**                                                                                       |
+| **G-R5** | **NG 固定 (provisional)** · proceed **False** · 4 月 **87.3%** · 標準破産あり · **R5-final** 待ち                                                                                                   |
+| holdout  | 標準 ROI **96.3%** · 4 月 **87.3%** · 5 月 **103.7%** · DSR **0.61** · PBO **0.20** · 標準破産 **あり** (`202604190305`)                                                                               |
 | eval     | c8_baseline ROI **101.0%** · G-Q4 構造 **PASS** (参考のみ)                                                                                                                |
-| 次工程   | **6 月 OOF 到着後 R5-final** → 正式 R-G5                                                                                                                                    |
+| 次工程   | **6 月 OOF 到着後 R5-final** → 正式 R-G5（判定方針変更なし · 非適応改善禁止）                                                                                              |
+| 準備     | [`phase_r_r5_final_readiness_20260605.md`](../analysis/evidence/phase_r_r5_final_readiness_20260605.md) · `uv run task analysis:run-phase-r5-final-readiness`           |
 | CLI      | `uv run task analysis:run-phase-r5-q-asset-reconnect`                                                                                                                     |
 | 証跡     | [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json` |
+
+<!-- R5-final 実行後: §6.43 テンプレートは phase_r_r5_final_readiness の results_history_final_template を参照 -->

@@ -240,6 +240,8 @@ AUD-26 staging ── pause 継続
 | R4 evidence | [`phase_r_r4_l1_rebuild_20260605.md`](../../docs/analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) |
 | R5 holdout c8 OOF | `artifacts/baseline_r4_calibrated/c8_baseline/oof_predictions_sealed_2026Q2.csv` |
 | R5 precheck evidence | [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) |
+| R5-final readiness | [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) |
+| R5-final evidence (未) | `phase_r_r5_q_asset_reconnect_final_20260605.md` |
 
 ---
 

@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from typing import cast
+
+import pytest
+
 from vanguard.analysis.phase_r5_q_asset_reconnect import (
     R4_REJECTED_METHODS,
     R5_L1_METHOD,
@@ -17,7 +21,7 @@ def test_r4_handoff_rejects_new_candidates_and_preserves_c8() -> None:
     assert handoff["r4_best_method"] is None
     assert handoff["r5_uses_r4_new_calibration"] is False
     assert handoff["r4_baseline_adopted"] == R5_L1_METHOD
-    assert set(handoff["r4_rejected_methods"]) == set(R4_REJECTED_METHODS)
+    assert set(cast(list[str], handoff["r4_rejected_methods"])) == set(R4_REJECTED_METHODS)
 
 
 def test_r5_policy_excludes_q1_and_r4_new_methods() -> None:
@@ -38,10 +42,10 @@ def test_evaluate_g_r5_precheck_never_formal_proceed() -> None:
     capital = [{"key": "standard", "available": True, "constrained": {"bankrupt": False}, "bankrupt": False}]
     bias = {"deflated_sharpe_ratio": 0.85, "pbo_cscv": 0.40}
     result = evaluate_g_r5(
-        holdout_artifact=holdout,
-        monthly_roi=monthly,
-        holdout_capital=capital,
-        selection_bias=bias,
+        holdout_artifact=cast(dict[str, object], holdout),
+        monthly_roi=cast(list[dict[str, object]], monthly),
+        holdout_capital=cast(list[dict[str, object]], capital),
+        selection_bias=cast(dict[str, object], bias),
         run_mode="precheck",
         june_oof_pending=True,
     )
@@ -61,12 +65,23 @@ def test_evaluate_g_r5_final_proceed_when_all_checks_pass() -> None:
     capital = [{"key": "standard", "available": True, "constrained": {"bankrupt": False}, "bankrupt": False}]
     bias = {"deflated_sharpe_ratio": 0.85, "pbo_cscv": 0.40}
     result = evaluate_g_r5(
-        holdout_artifact=holdout,
-        monthly_roi=monthly,
-        holdout_capital=capital,
-        selection_bias=bias,
+        holdout_artifact=cast(dict[str, object], holdout),
+        monthly_roi=cast(list[dict[str, object]], monthly),
+        holdout_capital=cast(list[dict[str, object]], capital),
+        selection_bias=cast(dict[str, object], bias),
         run_mode="final",
         june_oof_pending=False,
     )
     assert result["formal_proceed"] is True
     assert result["proceed"] is True
+
+
+def test_run_phase_r5_final_blocked_while_june_pending() -> None:
+    from vanguard.analysis.phase_r5_final_readiness import preflight_r5_final
+    from vanguard.analysis.phase_r5_q_asset_reconnect import run_phase_r5_q_asset_reconnect
+
+    preflight = preflight_r5_final()
+    if not preflight.get("june_oof_pending"):
+        return
+    with pytest.raises(RuntimeError, match="6 月 OOF"):
+        run_phase_r5_q_asset_reconnect(run_mode="final")

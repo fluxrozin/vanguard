@@ -1,0 +1,134 @@
+{
+  "generated_at": "2026-06-05T01:42:50.540334+00:00",
+  "approach": "phase_r5_final_readiness",
+  "approach_version": "phase_r5_final_readiness_v1",
+  "precheck_verdict_locked": {
+    "verdict": "NG",
+    "severity": "provisional_ng_near_red",
+    "proceed_provisional": false,
+    "proceed_formal": false,
+    "adoption_expectation": "low_until_r5_final",
+    "critical_findings": [
+      "標準 holdout ROI 96.3% — 100% 閾値未達",
+      "4 月単月 ROI 87.3% — 月別 90% ゲート未達 (5 月回復だけでは不十分)",
+      "標準プリセット資金制約破産あり — R-G5 必須条件違反",
+      "DSR 0.61 — 0.80 閾値未達"
+    ],
+    "metrics_snapshot": {
+      "standard_holdout_roi_pct": 96.30643193306607,
+      "april_roi_pct": 87.2751937984496,
+      "dsr": 0.6133255014606819,
+      "pbo_cscv": 0.2,
+      "holdout_standard_no_bankruptcy": false
+    },
+    "policy": "precheck NG は固定。6 月 OOF 到着後も判定方針 (c8_baseline · 非適応) は変えない。"
+  },
+  "r5_final_output_contract": {
+    "run_command": "uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final",
+    "json_path": "artifacts/monitoring/phase_r_r5_q_asset_reconnect_final_20260605.json",
+    "md_path": "docs/analysis/evidence/phase_r_r5_q_asset_reconnect_final_20260605.md",
+    "run_mode": "final",
+    "schema_keys": [
+      "generated_at",
+      "approach",
+      "approach_version",
+      "run_mode",
+      "r4_to_r5_handoff",
+      "r5_policy",
+      "sealed_holdout",
+      "eval_bt",
+      "holdout_bt",
+      "monthly_roi_holdout",
+      "holdout_capital_constraint",
+      "selection_bias_eval",
+      "g_q4_structure_eval",
+      "g_r5",
+      "proceed",
+      "proceed_provisional",
+      "formal_proceed",
+      "notes"
+    ],
+    "precheck_reference": "artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json",
+    "holdout_window_only": "sealed_2026Q2",
+    "l1_method": "c8_baseline",
+    "l1_q2_equivalent": "c8_race_wise_popularity_band",
+    "r4_rejected_methods": [
+      "c9_favorite1_band_scale",
+      "c10_c8_isotonic_stack",
+      "c11_low_proba_then_c8"
+    ],
+    "formal_proceed_rule": "run_mode=final かつ june_oof_pending=False かつ g_r5 checks 全 PASS"
+  },
+  "bankruptcy_definition": {
+    "rules_source": "phase_q5_capital_constraint.Q5_BASELINE_RULES",
+    "simulator": "capital_constraint_simulator.simulate_capital_constrained_tickets",
+    "initial_bankroll_jpy": 100000,
+    "min_bankroll_jpy": 100,
+    "min_stake_jpy": 100,
+    "allow_top_up": false,
+    "insufficient_balance_action": "skip_race",
+    "bankrupt_definition": "レース時系列で stake を差し引いた後、残高 < min_bankroll_jpy になった時点で bankrupt=True。以降の購入は停止する。",
+    "g_r5_gate": "holdout 標準 preset で bankrupt=False が必須"
+  },
+  "production_unchanged_check": {
+    "params_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "params_toml_exists": true,
+    "production_flag_on": false,
+    "aud_26_staging": "pause",
+    "portfolio_replacement": false,
+    "phase_r_policy": "R0-R-G5 中は本番 TOML / v3 flag 変更禁止",
+    "check_method": "policy 固定 + params パス正本化 (R5-final でも変更しない)"
+  },
+  "phase_r_close_branch": {
+    "r_g5_pass": {
+      "next": "R6 合議 · staging 再検討 (別計画起票)",
+      "production": "本番 flag / TOML は R6 合議まで変更しない"
+    },
+    "r_g5_ng": {
+      "next": "Phase R NG クローズ · L1 再設計第2レーン検討",
+      "production": "本番 flag ON · AUD-26 再開は禁止 (Q7 継承)",
+      "note": "precheck 時点で採用期待は低いが、R5-final は封印窓の正式記録として必須"
+    },
+    "precheck_locked": "NG"
+  },
+  "forbidden_adaptive_actions": [
+    "4 月 87.3% に合わせた月別フィルタ追加",
+    "標準破産回避のための stake 調整",
+    "DSR 0.61 改善のためのプリセット再選抜",
+    "5 月のみ良い条件の採用案 (partial holdout GO)",
+    "c11 / c9 / c10 の R4 新候補復活",
+    "sealed_2026Q2 fit · 閾値探索 · 校正再チューニング (封印窓汚染)",
+    "2026 Q1 (sealed_2026Q1) を採用 GO/NO-GO に使用",
+    "eval 窓 ROI のみでの本番 GO"
+  ],
+  "preflight_r5_final": {
+    "can_run_final": false,
+    "june_oof_pending": true,
+    "holdout_oof_slice": "artifacts/baseline_t6_native/i5/oof_predictions_sealed_2026Q2.csv",
+    "holdout_race_count": 600,
+    "oof_date_min": "2026-04-04",
+    "oof_date_max": "2026-05-31",
+    "months_present": [
+      "2026-04",
+      "2026-05"
+    ],
+    "expected_full_window": "2026-04-01 .. 2026-06-30",
+    "final_command": "uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final"
+  },
+  "capital_constraint_reproducibility": {
+    "standard_available": true,
+    "standard_bankrupt": true,
+    "bankrupt_at_race_id": "202604190305",
+    "g_r5_holdout_standard_no_bankruptcy_check": false,
+    "reproducible": true,
+    "holdout_bt_path": "artifacts/monitoring/phase_r_r5_pro_quint_bt_holdout_sealed_2026Q2_20260605.json"
+  },
+  "results_history_final_template": "### 6.43 Phase R R5 Q 資産再接続 final (YYYY-MM-DD)\n\n| 項目     | 内容 |\n| -------- | ---- |\n| 工程     | **Phase R R5-final** — c8_baseline · sealed_2026Q2 全体 |\n| holdout  | sealed_2026Q2 · **N レース** (2026-04〜06) |\n| **G-R5** | **PASS / NG** · proceed **True/False** |\n| holdout  | 標準 ROI **X%** · 月別 **…** · DSR **…** · PBO **…** |\n| 分岐     | R-G5 PASS → R6 合議 / NG → Phase R NG クローズ |\n| CLI      | `uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final` |\n| 証跡     | `docs/analysis/evidence/phase_r_r5_q_asset_reconnect_final_20260605.md` |\n",
+  "notes": [
+    "R5-precheck は合議により NG 固定 — proceed_provisional=False",
+    "R5-final まで非適応的改善 (閾値 · stake · 校正 · R4 新候補) は禁止",
+    "6 月 OOF pending=True — can_run_final=False",
+    "R5-final 実行時も c8_baseline · sealed_2026Q2 のみ · 本番非変更",
+    "R5-final は 6 月 OOF 到着まで実行しない。"
+  ]
+}

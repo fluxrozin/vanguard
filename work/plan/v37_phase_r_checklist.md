@@ -87,7 +87,22 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 - [x] **R-G5 precheck** 判定 — **NG (provisional)** · 正式 GO/NO-GO は **R5-final** 待ち
 - [x] 本番 flag / TOML **変更なし** を evidence に明記
 
-**R5 完了条件 (precheck)**: ✅ [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · **6 月 OOF 到着後 R5-final 再実行**
+**R5 完了条件 (precheck)**: ✅ [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · **合議 NG 固定** · **6 月 OOF 到着後 R5-final**
+
+---
+
+## R5-final 実行準備（6 月 OOF 待ち · 非適応）
+
+- [x] R5-precheck **NG 固定** · proceed_provisional **False**（合議）
+- [x] R5-final 出力契約 · JSON schema 固定
+- [x] 標準破産定義 · 資金制約再現性監査
+- [x] 本番 flag / TOML 非変更チェック
+- [x] R-G5 NG 時 Phase R クローズ分岐案
+- [x] 封印窓汚染禁止一覧（4 月 87.3% / 破産に合わせた調整禁止）
+- [x] results-history final 追記テンプレート
+- [ ] **R5-final 実行** — 6 月 OOF 到着後のみ
+
+**準備完了**: [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) · CLI `uv run task analysis:run-phase-r5-final-readiness`
 
 ---
 
@@ -142,4 +157,5 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 | 常時 | **2026 Q1 を採用 GO/NO-GO に使用** |
 | 常時 | eval 窓 slicing のみでの本番 GO |
 | R4 未 PASS | EV · オッズ帯の延命チューニングを採用根拠に |
+| R5 precheck 後 | **holdout 4–5 月結果に合わせた閾値 · stake · 校正 · R4 新候補復活** |
 | Post-Q | Q7 §5 禁止事項（分散 85% 単独採用等） |
