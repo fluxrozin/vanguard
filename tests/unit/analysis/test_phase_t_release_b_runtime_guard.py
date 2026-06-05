@@ -41,9 +41,12 @@ def test_evaluate_implementation_readiness() -> None:
     assert readiness["admin_only_experimental_activation"] == "implementation_ready"
 
 
-def test_run_phase_t_release_b_runtime_guard_writes_artifact() -> None:
+def test_run_phase_t_release_b_runtime_guard_writes_artifact(tmp_path: Path) -> None:
     """evidence が生成されること."""
-    artifact = run_phase_t_release_b_runtime_guard()
+    artifact = run_phase_t_release_b_runtime_guard(
+        json_path=tmp_path / "runtime_guard.json",
+        md_path=tmp_path / "runtime_guard.md",
+    )
     readiness = as_dict(artifact.get("implementation_readiness"))
     assert readiness.get("dry_run_preflight") == "PASS"
     assert readiness.get("runtime_guard_status") == "ready"

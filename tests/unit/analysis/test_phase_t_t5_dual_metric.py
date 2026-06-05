@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 import pytest
+from pytest_mock import MockerFixture
 
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_t_t5_dual_metric import (
     DEFAULT_TOML,
     attach_residual_labels,
@@ -13,6 +17,15 @@ from vanguard.analysis.phase_t_t5_dual_metric import (
     run_t5_preflight,
 )
 from vanguard.analysis.profitability_runner import load_config
+
+
+@pytest.fixture(autouse=True)
+def _mock_race_wise_auc_metrics(mocker: MockerFixture) -> None:
+    """ローカル OOF 正本読み込みを避け、単体テストを軽量化する."""
+    mocker.patch(
+        "vanguard.analysis.phase_t_t5_dual_metric.compute_race_wise_auc_metrics",
+        return_value={"available": False},
+    )
 
 
 def _synthetic_oof(*, n_races: int = 40) -> pd.DataFrame:
@@ -59,7 +72,7 @@ def test_evaluate_candidate_oof_returns_m_and_p_rules() -> None:
     """合成 OOF で M/P ルール評価ブロックが返ること."""
     oof = _synthetic_oof()
     result = evaluate_candidate_oof(oof, c8_paths=None)
-    combined = result["combined_eval"]
+    combined = as_dict(result["combined_eval"])
     assert "m_rules" in combined
     assert "p_rules" in combined
 
@@ -73,5 +86,5 @@ def test_evaluate_t_x1_ng_when_m_fails() -> None:
             "structural_band_advantage": True,
         }
     }
-    verdict = evaluate_t_x1(eval_block=eval_block, leakage_ok=True)
+    verdict = evaluate_t_x1(eval_block=cast(dict[str, object], eval_block), leakage_ok=True)
     assert verdict["verdict"] == "NG"

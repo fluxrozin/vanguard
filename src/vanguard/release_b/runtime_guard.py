@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
-import pandas as pd
 
 from vanguard.release_b.contract import DEFAULT_CONTRACT, ReleaseBContract
 from vanguard.release_b.logging_store import append_release_b_event
@@ -73,8 +73,9 @@ class ReleaseBGuard:
         self.state = state or load_runtime_state(path=state_path)
 
     def _period_keys(self, race_date: str) -> tuple[str, str, str]:
-        dt = pd.Timestamp(race_date)
-        return dt.date().isoformat(), f"{dt.isocalendar().year}-W{dt.isocalendar().week:02d}", dt.strftime("%Y-%m")
+        parsed = date.fromisoformat(race_date)
+        iso = parsed.isocalendar()
+        return parsed.isoformat(), f"{iso.year}-W{iso.week:02d}", f"{parsed.year:04d}-{parsed.month:02d}"
 
     def _budget_remaining(self, race_date: str) -> tuple[int, int, int, int]:
         day_key, week_key, month_key = self._period_keys(race_date)

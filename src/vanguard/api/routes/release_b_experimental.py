@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from vanguard.analysis.object_coercion import as_list
 from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user
 from vanguard.models.release_b_experimental import (
@@ -44,8 +45,8 @@ def get_release_b_status(
         subtitle=str(RELEASE_B_UI_LABELS["subtitle"]),
         disclaimer=str(RELEASE_B_UI_LABELS["disclaimer"]),
         budget_note=str(RELEASE_B_UI_LABELS["budget_note"]),
-        signal_labels_allowed=list(RELEASE_B_UI_LABELS["signal_labels_allowed"]),
-        signal_labels_forbidden=list(RELEASE_B_UI_LABELS["signal_labels_forbidden"]),
+        signal_labels_allowed=[str(label) for label in as_list(RELEASE_B_UI_LABELS["signal_labels_allowed"])],
+        signal_labels_forbidden=[str(label) for label in as_list(RELEASE_B_UI_LABELS["signal_labels_forbidden"])],
     )
     activation = load_dry_run_activation()
     return ReleaseBStatusResponse(
@@ -54,9 +55,7 @@ def get_release_b_status(
         candidate_id=CANDIDATE_ID,
         policy_id=POLICY_ID,
         activation_mode="dry_run" if activation and activation.active else None,
-        admin_only_experimental_runtime=(
-            activation.admin_only_experimental_runtime if activation else "inactive"
-        ),
+        admin_only_experimental_runtime=(activation.admin_only_experimental_runtime if activation else "inactive"),
         production_activation=DEFAULT_CONTRACT.production_activation,
         rollback_active=state.rollback_active,
         halted_reason=state.halted_reason,

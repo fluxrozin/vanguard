@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -197,7 +197,7 @@ def run_v1_failure_diagnostic(
             "positive_rate": float((r_hat > 0).mean()),
             "verdict": "COLLAPSED_NEGATIVE" if rhat_collapsed else "OK",
         },
-        "sign_hit_diagnostics": sign_hits,
+        "sign_hit_diagnostics": cast(dict[str, object], sign_hits),
         "clipping": {
             "p_hat_formula": "clip(p_mkt + r_hat, 1e-6, 1-1e-6)",
             "lower_clip_rate": float((p_hat <= 1e-6 + 1e-9).mean()),

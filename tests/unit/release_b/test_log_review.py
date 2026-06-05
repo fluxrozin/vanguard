@@ -6,6 +6,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.release_b.contract import CANDIDATE_ID, DEFAULT_CONTRACT, POLICY_ID, RELEASE_SCOPE
 from vanguard.release_b.log_review import LogReviewThresholds, run_log_review
 
@@ -104,7 +105,7 @@ def test_run_log_review_fails_on_dry_run_violation(tmp_path: Path) -> None:
         thresholds=LogReviewThresholds(min_observation_hours=0, max_synthetic_race_fraction=1.0),
     )
     assert result["verdict"] == "NG"
-    checks = {c["check_id"]: c for c in result["checks"]}
+    checks = {str(as_dict(c).get("check_id")): as_dict(c) for c in as_list(result["checks"])}
     assert checks["dry_run_forced"]["pass_"] is False
 
 
@@ -123,5 +124,5 @@ def test_run_log_review_fails_on_budget_violation(tmp_path: Path) -> None:
         baseline_production_toml_sha256="a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
         thresholds=LogReviewThresholds(min_observation_hours=0, max_synthetic_race_fraction=1.0),
     )
-    checks = {c["check_id"]: c for c in result["checks"]}
+    checks = {str(as_dict(c).get("check_id")): as_dict(c) for c in as_list(result["checks"])}
     assert checks["budget_guard"]["pass_"] is False

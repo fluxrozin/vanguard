@@ -12,7 +12,8 @@ services:
 
   frontend:
     environment:
-      # ブラウザは 127.0.0.1:3000 で開く。AUTH_URL が keiba-lab.com のままだと
-      # OAuth コールバック・セッション Cookie が localhost と不一致になり /login に戻る。
-      - AUTH_URL=http://127.0.0.1:3000
+      # ブラウザ・OAuth コールバック・PKCE Cookie を localhost に統一する。
+      # Google Console に http://localhost:3000/api/auth/callback/google を登録すること。
+      # 127.0.0.1 で開いた場合は middleware が localhost へリダイレクトする。
+      - AUTH_URL=http://localhost:3000
       - NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api

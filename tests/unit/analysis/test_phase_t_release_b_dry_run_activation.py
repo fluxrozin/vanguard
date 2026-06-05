@@ -46,7 +46,7 @@ def test_run_activation_verification_passes(tmp_path: Path) -> None:
     )
     assert result["verdict"] == "PASS"
     assert result["activation_state"] is not None
-    assert result["activation_state"]["active"] is True
+    assert as_dict(result["activation_state"]).get("active") is True
 
 
 def test_evaluate_activation_verdict() -> None:

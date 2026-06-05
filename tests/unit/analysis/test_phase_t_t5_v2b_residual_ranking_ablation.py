@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 
-from vanguard.analysis.object_coercion import as_dict
+from vanguard.analysis.object_coercion import as_dict, as_float
 from vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot import (
     TARGET_COL,
     UNDERPRICED_R_THRESHOLD,
@@ -66,10 +68,13 @@ def test_evaluate_v2b_ablation_returns_comparison() -> None:
         "delta_auc_vs_implied_norm": 0.0,
         "ece": 0.05,
     }
-    result = evaluate_v2b_ablation(_synthetic_oof(n_races=60), v2a_baseline=baseline)
+    result = evaluate_v2b_ablation(
+        _synthetic_oof(n_races=60),
+        v2a_baseline=cast(dict[str, object], baseline),
+    )
     assert result["fixed_policy_id"] == FIXED_POLICY_ID
     assert "gates" in result
-    assert as_dict(result["v2b_top2_policy"])["precision"] > baseline["precision"]
+    assert as_float(as_dict(result["v2b_top2_policy"])["precision"]) > baseline["precision"]
 
 
 def test_evaluate_ablation_verdict_promotes_v2b_when_beats() -> None:
@@ -80,7 +85,7 @@ def test_evaluate_ablation_verdict_promotes_v2b_when_beats() -> None:
             "v2b_beats_v2a": True,
         }
     }
-    verdict = evaluate_ablation_verdict(ablation)
+    verdict = evaluate_ablation_verdict(cast(dict[str, object], ablation))
     assert verdict["verdict"] == "v2b_promoted"
     assert verdict["t6_b_eligible"] is False
 
@@ -93,6 +98,6 @@ def test_evaluate_ablation_verdict_retains_v2a_when_not_beats() -> None:
             "v2b_beats_v2a": False,
         }
     }
-    verdict = evaluate_ablation_verdict(ablation)
-    assert "v2a" in verdict["verdict"]
+    verdict = evaluate_ablation_verdict(cast(dict[str, object], ablation))
+    assert "v2a" in str(verdict["verdict"])
     assert verdict["promoted_candidate_id"] == "t5_ft_pure_core_positive_residual_v2a"

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
+from pytest_mock import MockerFixture
 
+from vanguard.analysis.object_coercion import as_dict, as_int, as_list
 from vanguard.analysis.phase_t_t5_dual_metric import attach_residual_labels
 from vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot import (
     DEFAULT_TOML,
@@ -15,6 +18,15 @@ from vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot import (
     run_v2a_preflight,
 )
 from vanguard.analysis.profitability_runner import load_config
+
+
+@pytest.fixture(autouse=True)
+def _mock_race_wise_auc_metrics(mocker: MockerFixture) -> None:
+    """ローカル OOF 正本読み込みを避け、単体テストを軽量化する."""
+    mocker.patch(
+        "vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot.compute_race_wise_auc_metrics",
+        return_value={"available": False},
+    )
 
 
 def _synthetic_oof(*, n_races: int = 50) -> pd.DataFrame:
@@ -56,9 +68,9 @@ def test_attach_positive_residual_flag() -> None:
 def test_build_class_balance_report() -> None:
     """帯別正例率が返ること."""
     report = build_class_balance_report(_synthetic_oof())
-    assert report["n_rows"] > 0
-    assert len(report["popularity_bands"]) > 0
-    assert len(report["odds_bands"]) > 0
+    assert as_int(report["n_rows"]) > 0
+    assert len(as_list(report["popularity_bands"])) > 0
+    assert len(as_list(report["odds_bands"])) > 0
 
 
 def test_preflight_passes_for_default_toml() -> None:
@@ -72,8 +84,8 @@ def test_preflight_passes_for_default_toml() -> None:
 def test_evaluate_v2a_pilot_oof_returns_detection_metrics() -> None:
     """合成 OOF で検出指標ブロックが返ること."""
     result = evaluate_v2a_pilot_oof(_synthetic_oof())
-    combined = result["combined_eval"]
-    horse = combined["horse_level"]
+    combined = as_dict(result["combined_eval"])
+    horse = as_dict(combined["horse_level"])
     assert "positive_residual_recall_at_0_5" in horse
     assert "topk_race_recall" in horse
 
@@ -92,4 +104,4 @@ def test_evaluate_v2a_verdict_stop_on_popularity_copy() -> None:
     oof["pred_score"] = 1.0 / oof["popularity"].astype(float)
     eval_block = evaluate_v2a_pilot_oof(oof)
     verdict = evaluate_v2a_verdict(eval_block=eval_block, leakage_ok=True, preflight_ok=True)
-    assert "popularity_copy" in verdict["stop_reasons"] or verdict["verdict"] == "v2a_stop"
+    assert "popularity_copy" in as_list(verdict["stop_reasons"]) or verdict["verdict"] == "v2a_stop"

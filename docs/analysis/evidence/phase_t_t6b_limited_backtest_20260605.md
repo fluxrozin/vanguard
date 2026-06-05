@@ -6,12 +6,12 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **T-X2** | **PASS** |
-| **T-X3** | **PASS** |
-| **Release B experimental** | **release_b_experimental_eligible** |
-| **candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
+| 項目                       | 結果                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| **T-X2**                   | **PASS**                                                     |
+| **T-X3**                   | **PASS**                                                     |
+| **Release B experimental** | **release_b_experimental_eligible**                          |
+| **candidate**              | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
 
 **要点**: 本結果は **admin-only experimental** 判定のみ。**正式採用・本番候補・一般ユーザー公開は不可**である。
 

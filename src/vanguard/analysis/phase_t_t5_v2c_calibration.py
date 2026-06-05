@@ -338,15 +338,9 @@ def evaluate_v2c_verdict(evaluation: dict[str, object]) -> dict[str, object]:
 
     ece_improved = cal_ece is not None and cal_ece < raw_ece * ECE_IMPROVE_RATIO
     ece_m4_pass = cal_ece is not None and cal_ece <= M4_ECE_MAX + 1e-9
-    brier_ok = (
-        cal_brier is not None
-        and raw_brier is not None
-        and cal_brier <= raw_brier + BRIER_DEGRADE_MAX + 1e-9
-    )
+    brier_ok = cal_brier is not None and raw_brier is not None and cal_brier <= raw_brier + BRIER_DEGRADE_MAX + 1e-9
     auc_ok = (
-        cal_delta_auc is not None
-        and raw_delta_auc is not None
-        and cal_delta_auc >= raw_delta_auc - AUC_DELTA_TOLERANCE
+        cal_delta_auc is not None and raw_delta_auc is not None and cal_delta_auc >= raw_delta_auc - AUC_DELTA_TOLERANCE
     )
     top2_ok = (
         det_prec is not None
@@ -437,8 +431,7 @@ def render_v2c_markdown(artifact: dict[str, object]) -> str:
         f"| **T-X1 再判定** | **{t_x1.get('verdict', 'PENDING')}** |",
         "| **T6-B** | **保留** |",
         "",
-        "**要点**: 候補抽出は **detection_score_raw (top2)** を維持し、"
-        "**calibrated_score** で ECE/Brier を改善する。",
+        "**要点**: 候補抽出は **detection_score_raw (top2)** を維持し、**calibrated_score** で ECE/Brier を改善する。",
         "",
         "## 1. Calibration metrics",
         "",

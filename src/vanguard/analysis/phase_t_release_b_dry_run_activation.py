@@ -7,12 +7,12 @@ import json
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import structlog
 from fastapi import HTTPException
 
-from vanguard.analysis.object_coercion import as_dict
+from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.analysis.phase_t_release_b_runtime_guard import run_dry_run_preflight
 from vanguard.auth.context import UserContext
 from vanguard.release_b.access import assert_release_b_admin_access
@@ -230,7 +230,7 @@ def run_activation_verification(
         {
             "check_id": "prerequisites_ok",
             "pass_": bool(prereq.get("ok")),
-            "detail": ",".join(prereq.get("violations", [])) or "ok",
+            "detail": ",".join(cast(list[str], prereq.get("violations", []))) or "ok",
         }
     )
 
@@ -239,15 +239,15 @@ def run_activation_verification(
     checks.extend(verify_frontend_surface())
 
     dry_run = run_dry_run_preflight(state_path=state_path, log_path=log_path)
-    for case in dry_run.get("cases", []):
-        if isinstance(case, dict):
-            checks.append(
-                {
-                    "check_id": f"runtime_{case.get('case_id', 'unknown')}",
-                    "pass_": bool(case.get("pass_")),
-                    "detail": str(case.get("detail", "")),
-                }
-            )
+    for case_obj in as_list(dry_run.get("cases", [])):
+        case = as_dict(case_obj)
+        checks.append(
+            {
+                "check_id": f"runtime_{case.get('case_id', 'unknown')}",
+                "pass_": bool(case.get("pass_")),
+                "detail": str(case.get("detail", "")),
+            }
+        )
 
     production = verify_production_unchanged()
     checks.append(
@@ -306,8 +306,8 @@ def run_activation_verification(
 def evaluate_activation_verdict(verification: dict[str, object]) -> dict[str, object]:
     """完了判定を返す."""
     all_pass = verification.get("all_pass") is True
-    state = verification.get("activation_state")
-    active = isinstance(state, dict) and state.get("active") is True
+    state = as_dict(verification.get("activation_state"))
+    active = state.get("active") is True
     return {
         "release_b_dry_run_activation": "PASS" if all_pass else "NG",
         "real_betting": False,
@@ -320,7 +320,7 @@ def evaluate_activation_verdict(verification: dict[str, object]) -> dict[str, ob
 def render_dry_run_activation_markdown(artifact: dict[str, object]) -> str:
     """evidence Markdown."""
     verdict = as_dict(artifact.get("activation_verdict"))
-    fixed = artifact.get("activation_fixed", {})
+    fixed = as_dict(artifact.get("activation_fixed", {}))
     verification = as_dict(artifact.get("verification"))
     production = as_dict(artifact.get("production_unchanged"))
 
@@ -355,7 +355,7 @@ def render_dry_run_activation_markdown(artifact: dict[str, object]) -> str:
         "## 2. 確認項目",
         "",
         f"- verification verdict: **{verification.get('verdict')}**",
-        f"- checks: {len(verification.get('checks', []))}",
+        f"- checks: {len(as_list(verification.get('checks', [])))}",
         "",
         "確認内容:",
         "",

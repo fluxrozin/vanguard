@@ -5,13 +5,13 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **runtime_guard_status** | **ready** |
-| **logging_contract_status** | **ready** |
-| **ui_label_status** | **ready** |
-| **dry_run_preflight** | **PASS** |
-| **production_activation** | **False** |
+| 項目                        | 結果                     |
+| --------------------------- | ------------------------ |
+| **runtime_guard_status**    | **ready**                |
+| **logging_contract_status** | **ready**                |
+| **ui_label_status**         | **ready**                |
+| **dry_run_preflight**       | **PASS**                 |
+| **production_activation**   | **False**                |
 | **admin_only experimental** | **implementation_ready** |
 
 **要点**: runtime guard とログ契約をコード化した。**本番 TOML/flag・実投票・一般ユーザー公開は未実施**である。

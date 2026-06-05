@@ -533,7 +533,7 @@ def build_phase_r5_artifact(*, run_mode: R5RunMode = "precheck", skip_bt_if_exis
             "raw_oof_slice": str(HOLDOUT_OOF_SLICE_OUT),
             **coverage,
         },
-        eval_bt=cast(dict[str, object], eval_bt),
+        eval_bt=eval_bt,
         holdout_bt=cast(dict[str, object], holdout_bt),
         monthly_roi_holdout=monthly_roi,
         holdout_capital_constraint=holdout_capital,

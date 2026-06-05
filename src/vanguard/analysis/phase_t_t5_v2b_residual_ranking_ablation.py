@@ -6,7 +6,7 @@ import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 import lightgbm as lgb
 import numpy as np
@@ -124,7 +124,7 @@ def _build_lgbm_residual_ranker(
     seed: int,
     params: dict[str, int | float] | None,
 ) -> lgb.LGBMRanker:
-    base: dict[str, int | float | str | list[int]] = {
+    base: dict[str, Any] = {
         "objective": "lambdarank",
         "metric": "ndcg",
         "verbosity": -1,
@@ -154,7 +154,11 @@ def run_walk_forward_residual_ranking(
     if not cfg.model.layer1_pure:
         msg = "Phase T T5 v2b は layer1_pure=true が必須"
         raise ValueError(msg)
-    ban_path = Path(cfg.model.layer1_banned_features_json)
+    ban_json = cfg.model.layer1_banned_features_json
+    if not ban_json:
+        msg = "layer1_banned_features_json が未設定"
+        raise ValueError(msg)
+    ban_path = Path(ban_json)
     work = attach_positive_residual_flag(df)
     work = work.sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
     all_feature_cols = _resolve_feature_columns(cfg=cfg, sample_df=work)
@@ -242,8 +246,13 @@ def run_v2b_preflight(
 ) -> V2bPreflightResult:
     """v2b ablation 学習前チェック."""
     violations: list[str] = []
-    ban_path = Path(cfg.model.layer1_banned_features_json)
-    if not ban_path.is_file():
+    ban_json = cfg.model.layer1_banned_features_json
+    if not ban_json:
+        violations.append("layer1_banned_features_json_missing")
+        ban_path = Path(".")
+    else:
+        ban_path = Path(ban_json)
+    if ban_json and not ban_path.is_file():
         violations.append(f"banned_json_missing:{ban_path}")
     if not cfg.model.layer1_pure:
         violations.append("layer1_pure_must_be_true")
@@ -325,9 +334,8 @@ def evaluate_v2b_ablation(
     base_delta_auc = as_float(baseline.get("delta_auc_vs_implied_norm"))
 
     precision_ok = precision is not None and base_precision is not None and precision >= base_precision - 1e-9
-    recall_lift_ok = (
-        (race_recall is not None and base_recall is not None and race_recall > base_recall + 1e-9)
-        or (lift is not None and base_lift is not None and lift > base_lift + 1e-9)
+    recall_lift_ok = (race_recall is not None and base_recall is not None and race_recall > base_recall + 1e-9) or (
+        lift is not None and base_lift is not None and lift > base_lift + 1e-9
     )
     rho_ok = rho is None or abs(rho) <= RHO_POP_COPY_REJECT
     cand_ok = avg_cand is not None and abs(avg_cand - AVG_CANDIDATES_TARGET) < 0.01

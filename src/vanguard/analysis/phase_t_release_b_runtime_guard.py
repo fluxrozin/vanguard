@@ -10,6 +10,7 @@ from typing import TypedDict
 
 import structlog
 
+from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.release_b.access import release_b_feature_enabled
 from vanguard.release_b.contract import DEFAULT_CONTRACT, RELEASE_B_UI_LABELS
 from vanguard.release_b.logging_store import REQUIRED_EVENT_TYPES, REQUIRED_LOG_FIELDS, read_recent_events
@@ -208,8 +209,8 @@ def run_dry_run_preflight(
 def verify_ui_label_contract() -> dict[str, object]:
     """UI ラベル契約 (禁止文言を含まないこと)."""
     forbidden_in_title = any(bad in str(RELEASE_B_UI_LABELS.get("title", "")) for bad in ("自信あり", "本番", "勝てる"))
-    allowed = RELEASE_B_UI_LABELS.get("signal_labels_allowed", [])
-    forbidden = RELEASE_B_UI_LABELS.get("signal_labels_forbidden", [])
+    allowed = as_list(RELEASE_B_UI_LABELS.get("signal_labels_allowed", []))
+    forbidden = as_list(RELEASE_B_UI_LABELS.get("signal_labels_forbidden", []))
     return {
         "ui_label_status": "ready" if not forbidden_in_title else "not_ready",
         "labels": RELEASE_B_UI_LABELS,
@@ -262,10 +263,10 @@ def evaluate_implementation_readiness(
 
 def render_runtime_guard_markdown(artifact: dict[str, object]) -> str:
     """evidence Markdown."""
-    readiness = artifact.get("implementation_readiness", {})
-    dry_run = artifact.get("dry_run_preflight", {})
-    ui = artifact.get("ui_label_contract", {})
-    guard = artifact.get("runtime_guard_contract", {})
+    readiness = as_dict(artifact.get("implementation_readiness", {}))
+    dry_run = as_dict(artifact.get("dry_run_preflight", {}))
+    ui = as_dict(artifact.get("ui_label_contract", {}))
+    guard = as_dict(artifact.get("runtime_guard_contract", {}))
 
     lines = [
         "# Phase T Release B — Runtime Guard Implementation",
@@ -298,12 +299,12 @@ def render_runtime_guard_markdown(artifact: dict[str, object]) -> str:
         "## 2. Dry-run preflight",
         "",
         f"- verdict: **{dry_run.get('verdict')}**",
-        f"- cases: {len(dry_run.get('cases', []))}",
+        f"- cases: {len(as_list(dry_run.get('cases', [])))}",
         "",
         "## 3. UI labels",
         "",
         f"- status: **{ui.get('ui_label_status')}**",
-        f"- title: **{ui.get('labels', {}).get('title') if isinstance(ui.get('labels'), dict) else ''}**",
+        f"- title: **{as_dict(ui.get('labels', {})).get('title')}**",
         "",
         "## 4. API surface",
         "",

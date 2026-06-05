@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 
-from vanguard.analysis.object_coercion import as_dict
+from vanguard.analysis.object_coercion import as_dict, as_float
 from vanguard.analysis.phase_t_t5_ext_a_feature_ablation import (
     CANDIDATE_ID,
     CORE_CANDIDATE_ID,
@@ -84,10 +86,13 @@ def test_evaluate_ext_a_ablation_returns_comparison() -> None:
         "delta_auc_vs_implied_norm": 0.0,
         "ece": 0.05,
     }
-    result = evaluate_ext_a_ablation(_synthetic_calibrated_oof(n_races=60), core_baseline=baseline)
+    result = evaluate_ext_a_ablation(
+        _synthetic_calibrated_oof(n_races=60),
+        core_baseline=cast(dict[str, object], baseline),
+    )
     assert result["fixed_policy_id"] == FIXED_POLICY_ID
     assert "gates" in result
-    assert as_dict(result["ext_a_top2_policy"])["precision"] > baseline["precision"]
+    assert as_float(as_dict(result["ext_a_top2_policy"])["precision"]) > baseline["precision"]
 
 
 def test_evaluate_ext_a_verdict_promotes_ext_a_when_beats() -> None:
@@ -98,7 +103,7 @@ def test_evaluate_ext_a_verdict_promotes_ext_a_when_beats() -> None:
             "ext_a_beats_core": True,
         }
     }
-    verdict = evaluate_ext_a_verdict(ablation)
+    verdict = evaluate_ext_a_verdict(cast(dict[str, object], ablation))
     assert verdict["verdict"] == "ext_a_promoted"
     assert verdict["promoted_candidate_id"] == CANDIDATE_ID
     assert verdict["promoted_policy_id"] == FIXED_POLICY_ID
@@ -112,7 +117,7 @@ def test_evaluate_ext_a_verdict_retains_core_when_weak() -> None:
             "ext_a_beats_core": False,
         }
     }
-    verdict = evaluate_ext_a_verdict(ablation)
+    verdict = evaluate_ext_a_verdict(cast(dict[str, object], ablation))
     assert verdict["verdict"] == "core_v2c_retained_weak_ext_a"
     assert verdict["promoted_candidate_id"] == CORE_CANDIDATE_ID
 

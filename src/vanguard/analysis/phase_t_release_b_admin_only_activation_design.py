@@ -10,7 +10,7 @@ from typing import TypedDict
 
 import structlog
 
-from vanguard.analysis.object_coercion import as_dict, as_float
+from vanguard.analysis.object_coercion import as_dict, as_float, as_list
 
 logger = structlog.get_logger()
 
@@ -439,12 +439,12 @@ def render_activation_markdown(artifact: dict[str, object]) -> str:
         "## 5. Race skip conditions",
         "",
         f"- rationale: {skip.get('rationale')}",
-        f"- rules: {len(skip.get('rules', []))} 件 (calibrated floor · odds · lift · budget)",
+        f"- rules: {len(as_list(skip.get('rules', [])))} 件 (calibrated floor · odds · lift · budget)",
         "",
         "## 6. Logging contract",
         "",
         f"- events: {logging.get('required_events')}",
-        f"- fields: {len(logging.get('required_fields', []))} 必須項目",
+        f"- fields: {len(as_list(logging.get('required_fields', [])))} 必須項目",
         "",
         "## 7. Operational guardrails",
         "",

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 import lightgbm as lgb
 import numpy as np
@@ -31,7 +31,7 @@ from vanguard.analysis.layer1_t6_i3_calibration import (
     _safe_roc_auc,
 )
 from vanguard.analysis.model import MIN_TRAIN_DAYS
-from vanguard.analysis.object_coercion import as_dict, as_float, as_list
+from vanguard.analysis.object_coercion import as_dict, as_float, as_list, as_str
 from vanguard.analysis.phase_r3_market_baseline import attach_implied_prob, load_oof
 from vanguard.analysis.profitability_runner import (
     ProfitabilityConfig,
@@ -155,7 +155,7 @@ def _build_lgbm_huber_regressor(
     seed: int,
     params: dict[str, int | float] | None,
 ) -> lgb.LGBMRegressor:
-    base = {
+    base: dict[str, Any] = {
         "objective": "huber",
         "alpha": huber_delta,
         "verbosity": -1,
@@ -185,7 +185,11 @@ def run_walk_forward_huber_residual(
     if not cfg.model.layer1_pure:
         msg = "Phase T T5 は layer1_pure=true が必須"
         raise ValueError(msg)
-    ban_path = Path(cfg.model.layer1_banned_features_json)
+    ban_json = cfg.model.layer1_banned_features_json
+    if not ban_json:
+        msg = "layer1_banned_features_json が未設定"
+        raise ValueError(msg)
+    ban_path = Path(ban_json)
     work = attach_residual_labels(df)
     work = work.sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
     all_feature_cols = _resolve_feature_columns(cfg=cfg, sample_df=work)
@@ -265,8 +269,13 @@ def run_walk_forward_huber_residual(
 def run_t5_preflight(*, cfg: ProfitabilityConfig, candidate: T5CandidateSpec = DEFAULT_CANDIDATE) -> T5PreflightResult:
     """T5 学習前チェック - DB 不要部分と特徴列契約."""
     violations: list[str] = []
-    ban_path = Path(cfg.model.layer1_banned_features_json)
-    if not ban_path.is_file():
+    ban_json = cfg.model.layer1_banned_features_json
+    if not ban_json:
+        violations.append("layer1_banned_features_json_missing")
+        ban_path = Path(".")
+    else:
+        ban_path = Path(ban_json)
+    if ban_json and not ban_path.is_file():
         violations.append(f"banned_json_missing:{ban_path}")
     if not cfg.model.layer1_pure:
         violations.append("layer1_pure_must_be_true")
@@ -544,7 +553,7 @@ def render_t5_markdown(artifact: dict[str, object]) -> str:
     lines = [
         "# Phase T T5 — Dual Metric Eval (Model Gate)",
         "",
-        f"- generated_at: **{artifact.get('generated_at', '')[:10]}**",
+        f"- generated_at: **{as_str(artifact.get('generated_at', ''))[:10]}**",
         "- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)",
         "- T4: [`phase_t_t4_feature_redesign_20260605.md`](./phase_t_t4_feature_redesign_20260605.md)",
         "",

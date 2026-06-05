@@ -85,11 +85,11 @@ class PolicyMetrics(TypedDict, total=False):
     precision: float
     recall: float
     race_recall: float
-    lift_vs_base_rate: float
+    lift_vs_base_rate: float | None
     base_positive_rate: float
     race_coverage: float
     avg_candidates_per_race: float
-    spearman_score_popularity: float
+    spearman_score_popularity: float | None
     popularity_band_lift: list[dict[str, object]]
     odds_band_lift: list[dict[str, object]]
     release_b_budget_ok: bool
@@ -318,11 +318,7 @@ def evaluate_policy_sweep(
     ]
 
     ranking = _rank_policies(metrics_list)
-    passing = [
-        str(row.get("policy_id"))
-        for row in per_policy
-        if as_dict(row.get("gates")).get("policy_pass")
-    ]
+    passing = [str(row.get("policy_id")) for row in per_policy if as_dict(row.get("gates")).get("policy_pass")]
     recommended = passing[0] if passing else ranking[0]
 
     any_precision_improved = any(as_dict(r.get("gates")).get("precision_improved_vs_raw_top3") for r in per_policy)

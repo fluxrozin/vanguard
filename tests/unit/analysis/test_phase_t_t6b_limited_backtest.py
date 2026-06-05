@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pandas as pd
 
 from vanguard.analysis.phase_t_t5_v2c_calibration import DETECTION_SCORE_COL
@@ -43,7 +45,7 @@ def test_build_top2_win_tickets_selects_two_per_race() -> None:
     tickets = build_top2_win_tickets(_synthetic_oof(n_races=10))
     assert len(tickets) == 20
     assert tickets["bet_type"].eq("win").all()
-    assert float(tickets.groupby("race_id").size().mean()) == 2.0
+    assert tickets.groupby("race_id").size().to_numpy().mean() == 2.0
 
 
 def test_evaluate_t_x3_gate_passes_static_checks() -> None:
@@ -71,7 +73,7 @@ def test_evaluate_t_x2_gate_structure() -> None:
         },
         "monthly_collapse_months": [],
     }
-    result = evaluate_t_x2_gate(evaluation, preflight_ok=True)
+    result = evaluate_t_x2_gate(cast(dict[str, object], evaluation), preflight_ok=True)
     assert "gates" in result
     assert result["verdict"] in {"PASS", "NG"}
 
@@ -80,7 +82,10 @@ def test_evaluate_release_b_decision_requires_both_gates() -> None:
     """T-X2/T-X3 両方 PASS で Release B eligible になること."""
     t_x2 = {"t_x2_pass": True, "verdict": "PASS"}
     t_x3 = {"t_x3_pass": True, "verdict": "PASS"}
-    result = evaluate_release_b_decision(t_x2=t_x2, t_x3=t_x3)
+    result = evaluate_release_b_decision(
+        t_x2=cast(dict[str, object], t_x2),
+        t_x3=cast(dict[str, object], t_x3),
+    )
     assert result["release_b_experimental_eligible"] is True
     assert result["verdict"] == "release_b_experimental_eligible"
 

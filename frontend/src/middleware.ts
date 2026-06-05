@@ -4,6 +4,42 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { isDevUiEnabled, isMobileUserAgent } from "@/lib/dev-ui-config";
 
+function getRequestHostname(request: NextRequest): string {
+  const hostHeader = request.headers.get("host");
+  if (hostHeader) {
+    return hostHeader.split(":")[0]?.toLowerCase() ?? request.nextUrl.hostname;
+  }
+  return request.nextUrl.hostname.toLowerCase();
+}
+
+/** OAuth Cookie（PKCE）と Google redirect_uri はホスト名単位。AUTH_URL の host へ揃える。 */
+function maybeRedirectToAuthUrlHost(request: NextRequest): NextResponse | null {
+  const authUrlRaw = process.env.AUTH_URL?.trim();
+  if (!authUrlRaw) {
+    return null;
+  }
+
+  let authUrl: URL;
+  try {
+    authUrl = new URL(authUrlRaw);
+  } catch {
+    return null;
+  }
+
+  const requestHostname = getRequestHostname(request);
+  const authHostname = authUrl.hostname.toLowerCase();
+  if (requestHostname === authHostname) {
+    return null;
+  }
+
+  const redirectUrl = new URL(
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    authUrl.origin,
+  );
+
+  return NextResponse.redirect(redirectUrl);
+}
+
 function redirectToLogin(request: NextRequest): NextResponse {
   const loginUrl = new URL("/login", request.url);
   loginUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
@@ -124,6 +160,11 @@ async function handleLoginRoute(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
+  const authHostRedirect = maybeRedirectToAuthUrlHost(request);
+  if (authHostRedirect) {
+    return authHostRedirect;
+  }
+
   const path = request.nextUrl.pathname;
 
   if (path.startsWith("/dev")) {

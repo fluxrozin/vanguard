@@ -1,4 +1,4 @@
-import { signIn } from "@/auth";
+import { GoogleLoginButton } from "@/components/auth/google-login-button";
 
 type LoginPageProps = {
   searchParams: Promise<{ callbackUrl?: string }>;
@@ -23,19 +23,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           競馬予測・投票判断支援システム
         </p>
       </div>
-      <form
-        action={async () => {
-          "use server";
-          await signIn("google", { redirectTo });
-        }}
-      >
-        <button
-          type="submit"
-          className="bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-md px-4 py-2 text-sm font-medium"
-        >
-          Googleアカウントでログイン
-        </button>
-      </form>
+      <GoogleLoginButton redirectTo={redirectTo} />
       <p className="text-muted-foreground text-center text-xs">
         初回ログイン後は管理者の承認が必要な場合がある
       </p>

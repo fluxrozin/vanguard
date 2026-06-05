@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_list
 from vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot import (
     TARGET_COL,
     UNDERPRICED_R_THRESHOLD,
@@ -67,7 +68,7 @@ def test_evaluate_policy_returns_precision_recall() -> None:
 def test_evaluate_policy_sweep_runs_all_policies() -> None:
     """sweep が全 policy を評価すること."""
     sweep = evaluate_policy_sweep(_synthetic_oof(n_races=60))
-    assert len(sweep["policies"]) == len(POLICY_SPECS)
+    assert len(as_list(sweep["policies"])) == len(POLICY_SPECS)
     assert sweep.get("recommended_policy_id")
 
 

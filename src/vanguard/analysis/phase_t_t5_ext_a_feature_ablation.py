@@ -115,8 +115,13 @@ def run_ext_a_preflight(
 ) -> ExtAPreflightResult:
     """EXT-A ablation 学習前チェック."""
     violations: list[str] = []
-    ban_path = Path(cfg.model.layer1_banned_features_json)
-    if not ban_path.is_file():
+    ban_json = cfg.model.layer1_banned_features_json
+    if not ban_json:
+        violations.append("layer1_banned_features_json_missing")
+        ban_path = Path(".")
+    else:
+        ban_path = Path(ban_json)
+    if ban_json and not ban_path.is_file():
         violations.append(f"banned_json_missing:{ban_path}")
     if not cfg.model.layer1_pure:
         violations.append("layer1_pure_must_be_true")

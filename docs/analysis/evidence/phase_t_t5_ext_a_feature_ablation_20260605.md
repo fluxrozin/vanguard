@@ -6,25 +6,25 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **ablation verdict** | **ext_a_promoted** |
+| 項目                   | 結果                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| **ablation verdict**   | **ext_a_promoted**                                           |
 | **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
-| **feature set** | `FT-T-PURE-EXT-A` |
-| **fixed policy** | `top2_per_race` |
-| **T6-B 送客** | **保留** (ablation 完了後 preflight 経由) |
+| **feature set**        | `FT-T-PURE-EXT-A`                                            |
+| **fixed policy**       | `top2_per_race`                                              |
+| **T6-B 送客**          | **保留** (ablation 完了後 preflight 経由)                    |
 
 **要点**: v2a 分類 + v2c 校正 + top2 を固定し、**FT-T-PURE-CORE → FT-T-PURE-EXT-A** の特徴量差のみを比較する。
 
 ## 1. Comparison (top2_per_race · eval 結合)
 
-| 指標 | EXT-A | CORE v2c | delta |
-| --- | ---: | ---: | ---: |
-| precision | **25.13%** | 25.00% | +0.13pp |
-| race recall | **50.3%** | 50.0% | +0.26pp |
-| lift | **3.42x** | 3.40x | +0.02 |
-| avg cand/race | 2.00 | 2.00 | — |
-| spearman(score,人気) | -0.666 | -0.668 | — |
+| 指標                 |      EXT-A | CORE v2c |   delta |
+| -------------------- | ---------: | -------: | ------: |
+| precision            | **25.13%** |   25.00% | +0.13pp |
+| race recall          |  **50.3%** |    50.0% | +0.26pp |
+| lift                 |  **3.42x** |    3.40x |   +0.02 |
+| avg cand/race        |       2.00 |     2.00 |       — |
+| spearman(score,人気) |     -0.666 |   -0.668 |       — |
 
 ## 2. Calibration (EXT-A v2c)
 

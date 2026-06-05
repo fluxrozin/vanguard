@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-05T04:42:41.856001+00:00",
+  "generated_at": "2026-06-05T06:18:16.584491+00:00",
   "approach": "phase_t_release_b_runtime_guard",
   "input_references": {
     "activation_design": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json",

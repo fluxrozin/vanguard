@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_t_release_b_admin_only_activation_design import (
     CANDIDATE_ID,
@@ -53,9 +55,12 @@ def test_operational_guardrails_forbid_production_changes() -> None:
     assert guardrails["production_flag_change"] is False
 
 
-def test_run_phase_t_release_b_activation_design_writes_artifact() -> None:
+def test_run_phase_t_release_b_activation_design_writes_artifact(tmp_path: Path) -> None:
     """設計 evidence が生成されること."""
-    artifact = run_phase_t_release_b_activation_design()
+    artifact = run_phase_t_release_b_activation_design(
+        json_path=tmp_path / "activation_design.json",
+        md_path=tmp_path / "activation_design.md",
+    )
     decision = as_dict(artifact.get("final_decision"))
     assert decision.get("activation_design_status") == "ready"
     assert "logging_contract" in artifact
