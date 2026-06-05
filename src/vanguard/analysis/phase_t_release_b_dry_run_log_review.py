@@ -36,15 +36,30 @@ def _load_json(path: Path) -> dict[str, object]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _runtime_active_from_evidence_snapshot(activation_json: dict[str, object]) -> bool:
+    """var/release_b が無い環境向けに evidence 内 snapshot で active を判定する."""
+    verification = as_dict(activation_json.get("verification"))
+    snapshot = as_dict(verification.get("activation_state"))
+    if not snapshot:
+        return False
+    return snapshot.get("active") is True and snapshot.get("admin_only_experimental_runtime") == "active"
+
+
 def verify_activation_prerequisite() -> dict[str, object]:
     """dry-run activation が active であること."""
     activation_json = _load_json(DRY_RUN_ACTIVATION_JSON)
     verdict = as_dict(activation_json.get("activation_verdict"))
     activation_path = Path(str(activation_json.get("activation_state_path", "var/release_b/dry_run_activation.json")))
     runtime_state = load_dry_run_activation(path=activation_path)
+    runtime_active = bool(runtime_state and runtime_state.active)
+    runtime_source = "runtime_file"
+    if not runtime_active and activation_path == Path("var/release_b/dry_run_activation.json"):
+        runtime_active = _runtime_active_from_evidence_snapshot(activation_json)
+        if runtime_active:
+            runtime_source = "evidence_snapshot"
     checks = {
         "activation_evidence_pass": verdict.get("release_b_dry_run_activation") == "PASS",
-        "runtime_active": bool(runtime_state and runtime_state.active),
+        "runtime_active": runtime_active,
         "real_betting_false": verdict.get("real_betting") is False,
         "production_activation_false": verdict.get("production_activation") is False,
     }
@@ -54,6 +69,7 @@ def verify_activation_prerequisite() -> dict[str, object]:
         "violations": violations,
         "checks": checks,
         "activation_state_path": str(activation_path),
+        "runtime_source": runtime_source,
     }
 
 

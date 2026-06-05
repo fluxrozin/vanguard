@@ -922,6 +922,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/release-b/experimental/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Release B Status
+     * @description Release B ガード状態と UI ラベル.
+     */
+    get: operations["get_release_b_status_api_release_b_experimental_status_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/release-b/experimental/evaluate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Release B Evaluate
+     * @description レース候補のガード評価 (dry-run 固定 · 実投票なし).
+     */
+    post: operations["post_release_b_evaluate_api_release_b_experimental_evaluate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/release-b/experimental/rollback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Release B Rollback
+     * @description 即時 rollback スイッチ.
+     */
+    post: operations["post_release_b_rollback_api_release_b_experimental_rollback_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/release-b/experimental/logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Release B Logs
+     * @description 直近 experimental ログ.
+     */
+    get: operations["get_release_b_logs_api_release_b_experimental_logs_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/health": {
     parameters: {
       query?: never;
@@ -3025,6 +3105,151 @@ export interface components {
       /** Warnings */
       warnings?: string[];
     };
+    /** ReleaseBEvaluateRequest */
+    ReleaseBEvaluateRequest: {
+      /** Race Id */
+      race_id: string;
+      /** Race Date */
+      race_date: string;
+      /** Horses */
+      horses: components["schemas"]["ReleaseBHorseCandidateRequest"][];
+      /**
+       * Dry Run
+       * @default true
+       */
+      dry_run: boolean;
+    };
+    /** ReleaseBEvaluateResponse */
+    ReleaseBEvaluateResponse: {
+      /** Race Id */
+      race_id: string;
+      /** Race Date */
+      race_date: string;
+      /** Policy Id */
+      policy_id: string;
+      /** Rollback Active */
+      rollback_active: boolean;
+      /** Halted */
+      halted: boolean;
+      /** Halt Reason */
+      halt_reason: string | null;
+      /** Race Action */
+      race_action: string;
+      /** Horses */
+      horses: components["schemas"]["ReleaseBHorseDecisionResponse"][];
+      /** Total Bet Jpy */
+      total_bet_jpy: number;
+      /** Daily Stake After Jpy */
+      daily_stake_after_jpy: number;
+      /** Equity Jpy */
+      equity_jpy: number;
+      /** Drawdown Ratio */
+      drawdown_ratio: number;
+      /**
+       * Dry Run
+       * @default true
+       */
+      dry_run: boolean;
+    };
+    /** ReleaseBHorseCandidateRequest */
+    ReleaseBHorseCandidateRequest: {
+      /** Horse Number */
+      horse_number: number;
+      /** Detection Score Raw */
+      detection_score_raw: number;
+      /** Calibrated Score */
+      calibrated_score: number;
+      /** Pre Race Odds T6 */
+      pre_race_odds_t6: number;
+      /** Pre Race Popularity T6 */
+      pre_race_popularity_t6?: number | null;
+      /** Residual Lift */
+      residual_lift?: number | null;
+    };
+    /** ReleaseBHorseDecisionResponse */
+    ReleaseBHorseDecisionResponse: {
+      /** Horse Number */
+      horse_number: number;
+      /** Action */
+      action: string;
+      /** Skip Rule Id */
+      skip_rule_id: string | null;
+      /** Skip Reason */
+      skip_reason: string | null;
+      /** Bet Amount Jpy */
+      bet_amount_jpy: number;
+      /** Detection Score Raw */
+      detection_score_raw: number;
+      /** Calibrated Score */
+      calibrated_score: number;
+      /** Pre Race Odds T6 */
+      pre_race_odds_t6: number;
+    };
+    /** ReleaseBLogEventResponse */
+    ReleaseBLogEventResponse: {
+      /** Events */
+      events: {
+        [key: string]: unknown;
+      }[];
+    };
+    /** ReleaseBRollbackRequest */
+    ReleaseBRollbackRequest: {
+      /** Active */
+      active: boolean;
+    };
+    /** ReleaseBRollbackResponse */
+    ReleaseBRollbackResponse: {
+      /** Rollback Active */
+      rollback_active: boolean;
+      /** Halted Reason */
+      halted_reason: string | null;
+    };
+    /** ReleaseBStatusResponse */
+    ReleaseBStatusResponse: {
+      /** Enabled */
+      enabled: boolean;
+      /** Release Scope */
+      release_scope: string;
+      /** Candidate Id */
+      candidate_id: string;
+      /** Policy Id */
+      policy_id: string;
+      /** Activation Mode */
+      activation_mode?: string | null;
+      /**
+       * Admin Only Experimental Runtime
+       * @default inactive
+       */
+      admin_only_experimental_runtime: string;
+      /** Production Activation */
+      production_activation: boolean;
+      /** Rollback Active */
+      rollback_active: boolean;
+      /** Halted Reason */
+      halted_reason: string | null;
+      /** Equity Jpy */
+      equity_jpy: number;
+      /** Drawdown Ratio */
+      drawdown_ratio: number;
+      /** Consecutive Loss Races */
+      consecutive_loss_races: number;
+      ui_labels: components["schemas"]["ReleaseBUiLabelsResponse"];
+    };
+    /** ReleaseBUiLabelsResponse */
+    ReleaseBUiLabelsResponse: {
+      /** Title */
+      title: string;
+      /** Subtitle */
+      subtitle: string;
+      /** Disclaimer */
+      disclaimer: string;
+      /** Budget Note */
+      budget_note: string;
+      /** Signal Labels Allowed */
+      signal_labels_allowed: string[];
+      /** Signal Labels Forbidden */
+      signal_labels_forbidden: string[];
+    };
     /**
      * SingleRaceOptionPreset
      * @description 単体レース最適化モードのオプション値.
@@ -4721,6 +4946,112 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_release_b_status_api_release_b_experimental_status_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBStatusResponse"];
+        };
+      };
+    };
+  };
+  post_release_b_evaluate_api_release_b_experimental_evaluate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReleaseBEvaluateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBEvaluateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_release_b_rollback_api_release_b_experimental_rollback_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReleaseBRollbackRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBRollbackResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_release_b_logs_api_release_b_experimental_logs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBLogEventResponse"];
         };
       };
     };

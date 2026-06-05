@@ -2064,6 +2064,134 @@
         }
       }
     },
+    "/api/release-b/experimental/status": {
+      "get": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Get Release B Status",
+        "description": "Release B ガード状態と UI ラベル.",
+        "operationId": "get_release_b_status_api_release_b_experimental_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/release-b/experimental/evaluate": {
+      "post": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Post Release B Evaluate",
+        "description": "レース候補のガード評価 (dry-run 固定 · 実投票なし).",
+        "operationId": "post_release_b_evaluate_api_release_b_experimental_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseBEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBEvaluateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/release-b/experimental/rollback": {
+      "post": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Post Release B Rollback",
+        "description": "即時 rollback スイッチ.",
+        "operationId": "post_release_b_rollback_api_release_b_experimental_rollback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseBRollbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBRollbackResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/release-b/experimental/logs": {
+      "get": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Get Release B Logs",
+        "description": "直近 experimental ログ.",
+        "operationId": "get_release_b_logs_api_release_b_experimental_logs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBLogEventResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -6605,6 +6733,417 @@
         ],
         "title": "RefreshRaceResponse",
         "description": "最新データ再同期レスポンス."
+      },
+      "ReleaseBEvaluateRequest": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "horses": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseBHorseCandidateRequest"
+            },
+            "type": "array",
+            "title": "Horses"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "race_date",
+          "horses"
+        ],
+        "title": "ReleaseBEvaluateRequest"
+      },
+      "ReleaseBEvaluateResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "policy_id": {
+            "type": "string",
+            "title": "Policy Id"
+          },
+          "rollback_active": {
+            "type": "boolean",
+            "title": "Rollback Active"
+          },
+          "halted": {
+            "type": "boolean",
+            "title": "Halted"
+          },
+          "halt_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halt Reason"
+          },
+          "race_action": {
+            "type": "string",
+            "title": "Race Action"
+          },
+          "horses": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseBHorseDecisionResponse"
+            },
+            "type": "array",
+            "title": "Horses"
+          },
+          "total_bet_jpy": {
+            "type": "integer",
+            "title": "Total Bet Jpy"
+          },
+          "daily_stake_after_jpy": {
+            "type": "integer",
+            "title": "Daily Stake After Jpy"
+          },
+          "equity_jpy": {
+            "type": "integer",
+            "title": "Equity Jpy"
+          },
+          "drawdown_ratio": {
+            "type": "number",
+            "title": "Drawdown Ratio"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "race_date",
+          "policy_id",
+          "rollback_active",
+          "halted",
+          "halt_reason",
+          "race_action",
+          "horses",
+          "total_bet_jpy",
+          "daily_stake_after_jpy",
+          "equity_jpy",
+          "drawdown_ratio"
+        ],
+        "title": "ReleaseBEvaluateResponse"
+      },
+      "ReleaseBHorseCandidateRequest": {
+        "properties": {
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "detection_score_raw": {
+            "type": "number",
+            "title": "Detection Score Raw"
+          },
+          "calibrated_score": {
+            "type": "number",
+            "title": "Calibrated Score"
+          },
+          "pre_race_odds_t6": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Pre Race Odds T6"
+          },
+          "pre_race_popularity_t6": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pre Race Popularity T6"
+          },
+          "residual_lift": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Lift"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horse_number",
+          "detection_score_raw",
+          "calibrated_score",
+          "pre_race_odds_t6"
+        ],
+        "title": "ReleaseBHorseCandidateRequest"
+      },
+      "ReleaseBHorseDecisionResponse": {
+        "properties": {
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "skip_rule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Rule Id"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          },
+          "bet_amount_jpy": {
+            "type": "integer",
+            "title": "Bet Amount Jpy"
+          },
+          "detection_score_raw": {
+            "type": "number",
+            "title": "Detection Score Raw"
+          },
+          "calibrated_score": {
+            "type": "number",
+            "title": "Calibrated Score"
+          },
+          "pre_race_odds_t6": {
+            "type": "number",
+            "title": "Pre Race Odds T6"
+          }
+        },
+        "type": "object",
+        "required": [
+          "horse_number",
+          "action",
+          "skip_rule_id",
+          "skip_reason",
+          "bet_amount_jpy",
+          "detection_score_raw",
+          "calibrated_score",
+          "pre_race_odds_t6"
+        ],
+        "title": "ReleaseBHorseDecisionResponse"
+      },
+      "ReleaseBLogEventResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "title": "ReleaseBLogEventResponse"
+      },
+      "ReleaseBRollbackRequest": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active"
+        ],
+        "title": "ReleaseBRollbackRequest"
+      },
+      "ReleaseBRollbackResponse": {
+        "properties": {
+          "rollback_active": {
+            "type": "boolean",
+            "title": "Rollback Active"
+          },
+          "halted_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halted Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rollback_active",
+          "halted_reason"
+        ],
+        "title": "ReleaseBRollbackResponse"
+      },
+      "ReleaseBStatusResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "release_scope": {
+            "type": "string",
+            "title": "Release Scope"
+          },
+          "candidate_id": {
+            "type": "string",
+            "title": "Candidate Id"
+          },
+          "policy_id": {
+            "type": "string",
+            "title": "Policy Id"
+          },
+          "activation_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activation Mode"
+          },
+          "admin_only_experimental_runtime": {
+            "type": "string",
+            "title": "Admin Only Experimental Runtime",
+            "default": "inactive"
+          },
+          "production_activation": {
+            "type": "boolean",
+            "title": "Production Activation"
+          },
+          "rollback_active": {
+            "type": "boolean",
+            "title": "Rollback Active"
+          },
+          "halted_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halted Reason"
+          },
+          "equity_jpy": {
+            "type": "integer",
+            "title": "Equity Jpy"
+          },
+          "drawdown_ratio": {
+            "type": "number",
+            "title": "Drawdown Ratio"
+          },
+          "consecutive_loss_races": {
+            "type": "integer",
+            "title": "Consecutive Loss Races"
+          },
+          "ui_labels": {
+            "$ref": "#/components/schemas/ReleaseBUiLabelsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "release_scope",
+          "candidate_id",
+          "policy_id",
+          "production_activation",
+          "rollback_active",
+          "halted_reason",
+          "equity_jpy",
+          "drawdown_ratio",
+          "consecutive_loss_races",
+          "ui_labels"
+        ],
+        "title": "ReleaseBStatusResponse"
+      },
+      "ReleaseBUiLabelsResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subtitle": {
+            "type": "string",
+            "title": "Subtitle"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "budget_note": {
+            "type": "string",
+            "title": "Budget Note"
+          },
+          "signal_labels_allowed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signal Labels Allowed"
+          },
+          "signal_labels_forbidden": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signal Labels Forbidden"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "subtitle",
+          "disclaimer",
+          "budget_note",
+          "signal_labels_allowed",
+          "signal_labels_forbidden"
+        ],
+        "title": "ReleaseBUiLabelsResponse"
       },
       "SingleRaceOptionPreset": {
         "properties": {

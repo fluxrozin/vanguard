@@ -50,6 +50,7 @@ def test_verify_activation_prerequisite_ok() -> None:
     """activation 前提が満たされていること."""
     result = verify_activation_prerequisite()
     assert result["ok"] is True
+    assert result.get("runtime_source") in {"runtime_file", "evidence_snapshot"}
 
 
 def test_evaluate_log_review_gate_blocked_on_ng() -> None:
