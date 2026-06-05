@@ -1,0 +1,183 @@
+{
+  "generated_at": "2026-06-05T03:08:33.711786+00:00",
+  "approach": "phase_t_t5_v1_failure_diagnostic",
+  "candidate_id": "t5_ft_pure_core_huber_residual_v1",
+  "t5_reference": "artifacts/monitoring/phase_t_t5_dual_metric_eval_20260605.json",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_core_huber_residual_v1/oof_predictions_full.csv",
+  "residual_contract": {
+    "r_definition": "target_win - implied_prob_norm",
+    "clip": [
+      -1.0,
+      1.0
+    ],
+    "max_abs_recompute_vs_stored": 0.0,
+    "sign_flip_rate": 0.0,
+    "race_implied_sum_near_1_rate": 1.0,
+    "verdict": "PASS"
+  },
+  "target_distribution": {
+    "win_rate": 0.07360221796818271,
+    "positive_residual_rate": 0.07360221796818271,
+    "underpriced_rate_gt_threshold": 0.07360221796818271,
+    "n_underpriced_gt_threshold": 5575,
+    "threshold": 0.05
+  },
+  "rhat_distribution": {
+    "mean": -0.059637567298377436,
+    "std": 0.04074716118090137,
+    "min": -0.2034592730050212,
+    "max": 0.0088971397763943,
+    "positive_rate": 0.003353356657205096,
+    "verdict": "COLLAPSED_NEGATIVE"
+  },
+  "sign_hit_diagnostics": {
+    "all_samples_rhat_positive": 0.003353356657205096,
+    "true_positive_residual_r_gt_0": 0.00017937219730941703,
+    "underpriced_r_gt_threshold": 0.00017937219730941703,
+    "sign_agreement_all_samples": 0.9230708297577398,
+    "note_all_sample_agreement_misleading": "非勝利馬は r<0 かつ r_hat<0 が多数のため agreement が高く見える"
+  },
+  "clipping": {
+    "p_hat_formula": "clip(p_mkt + r_hat, 1e-6, 1-1e-6)",
+    "lower_clip_rate": 0.6203973859660704,
+    "upper_clip_rate": 0.0,
+    "mean_abs_clip_adjustment": 3.313779609290837e-17,
+    "verdict": "MINOR"
+  },
+  "topk_positive_residual_recall": {
+    "top1": {
+      "k": 1,
+      "race_recall": 0.007006827164929932,
+      "n_races_with_positive_residual": 5566
+    },
+    "top3": {
+      "k": 3,
+      "race_recall": 0.045454545454545456,
+      "n_races_with_positive_residual": 5566
+    },
+    "top5": {
+      "k": 5,
+      "race_recall": 0.11300754581386993,
+      "n_races_with_positive_residual": 5566
+    }
+  },
+  "popularity_bands": [
+    {
+      "band": "1",
+      "n": 5545,
+      "positive_residual_rate": 0.3404869251577998,
+      "underpriced_rate_gt_threshold": 0.3404869251577998,
+      "rhat_mean": -0.11720659661469124,
+      "rhat_positive_rate": 0.0003606853020739405,
+      "sign_hit_underpriced": 0.0005296610169491525
+    },
+    {
+      "band": "10+",
+      "n": 26422,
+      "positive_residual_rate": 0.00862917265914768,
+      "underpriced_rate_gt_threshold": 0.00862917265914768,
+      "rhat_mean": -0.030002255693784317,
+      "rhat_positive_rate": 0.009159034138218152,
+      "sign_hit_underpriced": 0.0
+    },
+    {
+      "band": "2-3",
+      "n": 11085,
+      "positive_residual_rate": 0.16689219666215607,
+      "underpriced_rate_gt_threshold": 0.16689219666215607,
+      "rhat_mean": -0.09685464395532926,
+      "rhat_positive_rate": 0.0,
+      "sign_hit_underpriced": 0.0
+    },
+    {
+      "band": "4-6",
+      "n": 16606,
+      "positive_residual_rate": 0.07117909189449596,
+      "underpriced_rate_gt_threshold": 0.07117909189449596,
+      "rhat_mean": -0.07177517262076416,
+      "rhat_positive_rate": 0.0,
+      "sign_hit_underpriced": 0.0
+    },
+    {
+      "band": "7-9",
+      "n": 16087,
+      "positive_residual_rate": 0.026543171504941877,
+      "underpriced_rate_gt_threshold": 0.026543171504941877,
+      "rhat_mean": -0.05029434400825089,
+      "rhat_positive_rate": 0.0006216199415677255,
+      "sign_hit_underpriced": 0.0
+    }
+  ],
+  "eval_window_summary": [
+    {
+      "window_key": "eval_2023_2024",
+      "n_rows": 29340,
+      "rhat_positive_rate": 0.0023858214042263124,
+      "rhat_max": 0.0049222745429548,
+      "sign_hit_underpriced": 0.0,
+      "top3_recall": 0.04675925925925926
+    },
+    {
+      "window_key": "eval_2024_2025",
+      "n_rows": 27846,
+      "rhat_positive_rate": 0.002872944049414638,
+      "rhat_max": 0.0067372390540175,
+      "sign_hit_underpriced": 0.0004897159647404506,
+      "top3_recall": 0.042688910696761534
+    }
+  ],
+  "root_cause": [
+    "implementation_sign_join_ok",
+    "huber_mean_regression_negative_collapse",
+    "positive_residual_detection_failed"
+  ],
+  "recommended_next": [
+    "v2a_positive_residual_detection",
+    "v2b_residual_ranking"
+  ],
+  "v2_design_sketch": {
+    "v2a_positive_residual_detection": {
+      "target": "positive_market_residual_flag (y - p_mkt > threshold)",
+      "loss": "weighted_bce_or_focal",
+      "metrics": [
+        "positive_residual_recall",
+        "topk_precision",
+        "band_lift"
+      ]
+    },
+    "v2b_residual_ranking": {
+      "target": "in-race residual order",
+      "loss": "lambdarank_listnet_pairwise",
+      "metrics": [
+        "topk_positive_residual_recall",
+        "ndcg@k"
+      ]
+    },
+    "v2c_calibration": {
+      "when": "after v2a/v2b improves sign/recall",
+      "scope": "ece_brier_only"
+    }
+  },
+  "branching_table": [
+    {
+      "if": "implementation anomaly",
+      "then": "fix_v1_pipeline_re_run"
+    },
+    {
+      "if": "impl ok but positive residual not detected",
+      "then": "v2a_positive_residual_detection"
+    },
+    {
+      "if": "partial residual ranking signal",
+      "then": "v2b_residual_ranking"
+    },
+    {
+      "if": "auc ok ece only bad",
+      "then": "calibration_v2_after_detection"
+    },
+    {
+      "if": "v2 improves sign/recall",
+      "then": "FT-T-PURE-EXT-A"
+    }
+  ]
+}

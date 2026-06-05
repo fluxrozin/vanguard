@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-06-05T04:42:41.856001+00:00",
+  "approach": "phase_t_release_b_runtime_guard",
+  "input_references": {
+    "activation_design": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json",
+    "t6b_limited_bt": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json"
+  },
+  "runtime_guard_contract": {
+    "runtime_guard_status": "ready",
+    "stake_per_ticket_jpy": 100,
+    "max_stake_per_race_jpy": 1000,
+    "max_stake_per_day_jpy": 3400,
+    "max_stake_per_week_jpy": 17000,
+    "max_stake_per_month_jpy": 60000,
+    "runtime_max_drawdown_halt": -0.1,
+    "consecutive_loss_races_halt": 5,
+    "production_activation": false,
+    "independent_of_production_flag": true,
+    "production_toml_unchanged": true
+  },
+  "ui_label_contract": {
+    "ui_label_status": "ready",
+    "labels": {
+      "title": "Release B Experimental",
+      "subtitle": "管理者限定・研究運用中",
+      "disclaimer": "正式本番モデルではありません",
+      "budget_note": "予算上限内でのみ表示・記録されます",
+      "signal_labels_allowed": [
+        "experimental candidate",
+        "research signal",
+        "admin-only signal"
+      ],
+      "signal_labels_forbidden": [
+        "自信あり",
+        "本番推奨",
+        "正式採用モデル",
+        "production candidate",
+        "勝てる"
+      ]
+    },
+    "forbidden_present_in_title": false,
+    "allowed_count": 3,
+    "forbidden_count": 5
+  },
+  "dry_run_preflight": {
+    "verdict": "PASS",
+    "all_pass": true,
+    "cases": [
+      {
+        "case_id": "top2_purchase_allowed",
+        "pass_": true,
+        "detail": "actions=['purchase_allowed', 'display_only']"
+      },
+      {
+        "case_id": "calibrated_floor_display_only",
+        "pass_": true,
+        "detail": "race_action=display_only"
+      },
+      {
+        "case_id": "min_odds_no_bet",
+        "pass_": true,
+        "detail": "actions=['no_bet', 'display_only']"
+      },
+      {
+        "case_id": "rollback_no_bet",
+        "pass_": true,
+        "detail": "halt_reason=rollback_switch"
+      },
+      {
+        "case_id": "daily_budget_no_bet",
+        "pass_": true,
+        "detail": "daily cap reached"
+      },
+      {
+        "case_id": "drawdown_halt",
+        "pass_": true,
+        "detail": "dd=-0.15"
+      },
+      {
+        "case_id": "consecutive_loss_halt",
+        "pass_": true,
+        "detail": "losses=5"
+      },
+      {
+        "case_id": "logging_required_fields",
+        "pass_": true,
+        "detail": "missing=[]"
+      }
+    ],
+    "required_event_types": [
+      "recommendation_generated",
+      "no_bet_decision",
+      "purchase_submitted",
+      "purchase_result",
+      "daily_review_snapshot",
+      "rollback_triggered"
+    ],
+    "required_log_fields": [
+      "timestamp_utc",
+      "event_type",
+      "race_id",
+      "race_date",
+      "candidate_id",
+      "policy_id",
+      "horse_number",
+      "detection_score_raw",
+      "calibrated_score",
+      "pre_race_odds_t6",
+      "pre_race_popularity_t6",
+      "skip_rule_id",
+      "skip_reason",
+      "bet_type",
+      "bet_amount_jpy",
+      "is_purchase",
+      "is_hit",
+      "payout_jpy",
+      "profit_jpy",
+      "daily_stake_cumulative_jpy",
+      "equity_jpy",
+      "release_scope_label"
+    ]
+  },
+  "implementation_readiness": {
+    "runtime_guard_status": "ready",
+    "logging_contract_status": "ready",
+    "ui_label_status": "ready",
+    "dry_run_preflight": "PASS",
+    "production_activation": false,
+    "admin_only_experimental_activation": "implementation_ready",
+    "implementation_ready": true
+  },
+  "api_env_flag": "VANGUARD_RELEASE_B_EXPERIMENTAL_ENABLED",
+  "api_env_current": false,
+  "json_path": "artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json",
+  "forbidden": [
+    "production_toml_change",
+    "production_flag_change",
+    "live_vote_execution",
+    "general_user_release"
+  ]
+}

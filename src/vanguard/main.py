@@ -19,6 +19,7 @@ from vanguard.api.routes.monitoring import router as monitoring_router
 from vanguard.api.routes.portfolio import router as portfolio_router
 from vanguard.api.routes.predictions import router as predictions_router
 from vanguard.api.routes.races import router as races_router
+from vanguard.api.routes.release_b_experimental import router as release_b_experimental_router
 from vanguard.app_db import run_app_db_migrations, seed_bootstrap_admin
 from vanguard.auth.context import AUTH_HEADER
 from vanguard.config import settings_api, settings_app_auth, settings_app_db
@@ -102,6 +103,7 @@ app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")
 app.include_router(portfolio_router, prefix="/api")
 app.include_router(dev_router, prefix="/api")
+app.include_router(release_b_experimental_router, prefix="/api")
 
 
 @app.get("/health")

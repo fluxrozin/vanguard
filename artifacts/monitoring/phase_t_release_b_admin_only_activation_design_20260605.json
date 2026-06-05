@@ -1,0 +1,256 @@
+{
+  "generated_at": "2026-06-05T04:26:11.758540+00:00",
+  "approach": "phase_t_release_b_admin_only_activation_design",
+  "release_scope": "Release_B_admin_only_experimental",
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "t_x2_pass": true,
+      "t_x3_pass": true,
+      "release_b_eligible": true,
+      "promoted_candidate_fixed": true,
+      "production_toml_flag_unchanged": true,
+      "no_production_vote_logic_change": true,
+      "sealed_2026Q2_not_used": true,
+      "t_g6_not_implied": true
+    }
+  },
+  "input_references": {
+    "t_x1_v2c": {
+      "path": "artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json",
+      "exists": true
+    },
+    "ext_a_ablation": {
+      "path": "artifacts/monitoring/phase_t_t5_ext_a_feature_ablation_20260605.json",
+      "exists": true
+    },
+    "t6b_limited_bt": {
+      "path": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json",
+      "exists": true
+    },
+    "t6b_preflight": {
+      "path": "artifacts/monitoring/phase_t_t6b_preflight_skeleton_20260605.json",
+      "exists": true
+    },
+    "v2c_calibration": {
+      "path": "artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json",
+      "exists": true
+    }
+  },
+  "candidate_contract": {
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "feature_set_id": "FT-T-PURE-EXT-A",
+    "selection_policy_id": "top2_per_race",
+    "classifier_base": "v2a_positive_residual_detection",
+    "calibration": "v2c_fold_wise_platt",
+    "detection_score_col": "detection_score_raw",
+    "probability_score_col": "calibrated_score",
+    "detection_score_usage": "top2_per_race extraction only",
+    "probability_score_usage": "ECE/gate/display/skip rules",
+    "oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "production_status": "not_production_candidate"
+  },
+  "user_ui_scope": {
+    "user_scope": "single_admin_only",
+    "visibility": "admin_panel_only",
+    "public_release": false,
+    "labels_required": [
+      "experimental",
+      "research"
+    ],
+    "labels_forbidden": [
+      "production",
+      "formal_adoption",
+      "confidence_high",
+      "winning_model"
+    ],
+    "confidence_wording_forbidden": true,
+    "wording_examples_allowed": [
+      "Release B experimental",
+      "admin-only research lane",
+      "not for general users"
+    ],
+    "wording_examples_forbidden": [
+      "自信あり",
+      "本番モデル",
+      "勝てるモデル",
+      "production candidate"
+    ]
+  },
+  "budget_and_risk": {
+    "budget": {
+      "initial_bankroll_jpy": 100000,
+      "stake_per_ticket_jpy": 100,
+      "max_stake_per_race_jpy": 1000,
+      "max_stake_per_day_jpy": 3400,
+      "max_stake_per_week_jpy": 17000,
+      "max_stake_per_month_jpy": 60000,
+      "allow_auto_top_up": false,
+      "allow_budget_expansion": false
+    },
+    "stop_rules": {
+      "consecutive_loss_races_halt": 5,
+      "daily_stop_loss_rate_halt": -0.3,
+      "runtime_max_drawdown_halt": -0.1,
+      "bankroll_floor_jpy": 100,
+      "immediate_rollback_supported": true
+    },
+    "t6b_reference_metrics": {
+      "note": "T6-B eval 結合窓の参考値。運用停止閾値はこれより厳格に設定する。",
+      "combined_roi_pct": 123.75416865173892,
+      "max_drawdown_ratio": -0.0321076550787936,
+      "bankrupt": false
+    }
+  },
+  "race_skip_conditions": {
+    "rationale": "T6-B では購入率 100%・平均 2 頭/レースのため、運用時はスキップ条件で暴走を防ぐ。",
+    "rules": [
+      {
+        "rule_id": "calibrated_score_floor",
+        "description": "レース内最大 calibrated_score が閾値未満なら表示のみ・購入しない",
+        "threshold": 0.12,
+        "action": "display_only"
+      },
+      {
+        "rule_id": "min_odds",
+        "description": "候補馬の pre_race_odds が下限未満ならその馬は購入しない",
+        "threshold": 2.0,
+        "action": "skip_horse"
+      },
+      {
+        "rule_id": "residual_lift_floor",
+        "description": "detection_score に対する residual lift が低い候補は見送り",
+        "threshold": "race_relative_p25",
+        "action": "skip_horse"
+      },
+      {
+        "rule_id": "daily_budget_exhausted",
+        "description": "当日予算上限到達後は以後 no-bet",
+        "threshold": "max_stake_per_day_jpy",
+        "action": "no_bet_rest_of_day"
+      },
+      {
+        "rule_id": "weekly_budget_exhausted",
+        "description": "週次予算上限到達後は以後 no-bet",
+        "threshold": "max_stake_per_week_jpy",
+        "action": "no_bet_rest_of_week"
+      }
+    ],
+    "default_post_top2_behavior_without_skip": "purchase_all_top2",
+    "recommended_post_skip_behavior": "partial_or_full_no_bet"
+  },
+  "logging_contract": {
+    "retention": "full",
+    "required_events": [
+      "recommendation_generated",
+      "no_bet_decision",
+      "purchase_submitted",
+      "purchase_result",
+      "daily_review_snapshot",
+      "rollback_triggered"
+    ],
+    "required_fields": [
+      "timestamp_utc",
+      "race_id",
+      "race_date",
+      "candidate_id",
+      "policy_id",
+      "horse_number",
+      "detection_score_raw",
+      "calibrated_score",
+      "pre_race_odds_t6",
+      "pre_race_popularity_t6",
+      "skip_rule_id",
+      "skip_reason",
+      "bet_type",
+      "bet_amount_jpy",
+      "is_purchase",
+      "is_hit",
+      "payout_jpy",
+      "profit_jpy",
+      "daily_stake_cumulative_jpy",
+      "equity_jpy",
+      "release_scope_label"
+    ],
+    "snapshots": {
+      "model_score_snapshot": true,
+      "odds_snapshot": true,
+      "budget_state_snapshot": true
+    },
+    "forbidden_log_labels": [
+      "production_adopted",
+      "confidence_high"
+    ]
+  },
+  "operational_guardrails": {
+    "production_toml_change": false,
+    "production_flag_change": false,
+    "c8_c9_c10_c11_revival": false,
+    "sealed_2026Q2_usage": false,
+    "release_c_implication": false,
+    "t_g6_execution": false,
+    "validation_roi_only_go": false,
+    "general_user_exposure": false,
+    "auto_budget_expansion": false,
+    "evidence_requirement": "本番 flag / TOML 変更なしを evidence に明記すること"
+  },
+  "activation_checklist": {
+    "pre_activation": [
+      "T-X2 PASS evidence 確認",
+      "T-X3 PASS evidence 確認",
+      "admin ユーザー 1 名のみに権限付与",
+      "experimental / research ラベル表示確認",
+      "予算上限・停止閾値の設定値確認",
+      "ログ保存先・保持期間の確認",
+      "本番 TOML / flag 未変更の確認"
+    ],
+    "runtime": [
+      "top2 抽出は detection_score_raw のみ",
+      "スキップ条件を購入前に評価",
+      "日次・週次予算カウンタ更新",
+      "連敗・DD 停止ルール監視",
+      "管理者以外への非表示維持"
+    ],
+    "post_day_review": [
+      "当日 ROI / 購入率 / スキップ率",
+      "予算消化率",
+      "停止ルール発火有無",
+      "ログ完全性チェック",
+      "異常時は翌日も experimental 継続可否を判断"
+    ],
+    "rollback_criteria": [
+      "runtime_max_drawdown_halt 到達",
+      "bankroll_floor 到達",
+      "ログ欠損・整合性エラー",
+      "本番 TOML / flag への誤反映検知",
+      "管理者以外へ露出"
+    ],
+    "rollback_action": "即時 experimental 停止・購入不可・incident 記録"
+  },
+  "final_decision": {
+    "activation_design_status": "ready",
+    "production_activation": false,
+    "admin_only_experimental_activation": "allowed",
+    "release_b_eligible": true,
+    "production_adoption": "forbidden",
+    "next_phase": "ui_wiring_and_runtime_guard_implementation",
+    "explicitly_not_next": [
+      "production_toml_change",
+      "production_flag_change",
+      "general_user_release",
+      "t_g6_execution",
+      "live_vote_without_guards"
+    ]
+  },
+  "json_path": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json",
+  "forbidden": [
+    "production_toml_change",
+    "production_flag_change",
+    "general_user_release",
+    "formal_adoption",
+    "winning_model_claim",
+    "t_g6_from_release_b",
+    "sealed_2026Q2_usage"
+  ]
+}

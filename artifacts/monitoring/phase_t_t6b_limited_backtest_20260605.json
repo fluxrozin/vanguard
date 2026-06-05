@@ -1,0 +1,1665 @@
+{
+  "generated_at": "2026-06-05T04:23:08.882879+00:00",
+  "approach": "phase_t_t6b_limited_backtest",
+  "candidate": {
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "feature_set_id": "FT-T-PURE-EXT-A",
+    "policy_id": "top2_per_race",
+    "detection_score_col": "detection_score_raw",
+    "probability_score_col": "calibrated_score",
+    "release_scope": "Release_B_admin_only_experimental"
+  },
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "promoted_candidate_fixed": true,
+      "policy_top2_per_race": true,
+      "sealed_2026Q2_not_used": true,
+      "production_toml_flag_unchanged": true,
+      "c8_research_baseline_only": true,
+      "t_g6_not_executed": true,
+      "leakage_audit_deferred_to_t5": true,
+      "banned_violations_zero_from_t5": true
+    }
+  },
+  "oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+  "output_root": "artifacts/baseline_phase_t/t6b_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+  "json_path": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json",
+  "forbidden": [
+    "sealed_2026Q2_fit_tuning",
+    "production_toml_change",
+    "production_flag_change",
+    "formal_adoption",
+    "general_user_production",
+    "winning_model_claim"
+  ],
+  "evaluation": {
+    "policy_id": "top2_per_race",
+    "stake_per_bet_jpy": 100,
+    "capital_rules": "CapitalConstraintRules(initial_bankroll_jpy=100000, min_stake_jpy=100, min_bankroll_jpy=100, allow_top_up=False, insufficient_balance_action='skip_race', daily_stop_loss_rate=None, daily_consecutive_loss_races=None)",
+    "windows": [
+      {
+        "window_key": "eval_2023_2024",
+        "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv",
+        "n_oof_rows": 29340,
+        "n_oof_races": 2160,
+        "promoted": {
+          "n_bets": 4320,
+          "n_races": 2160,
+          "total_bet": 432000,
+          "total_return": 555840,
+          "total_profit": 123840,
+          "roi": 1.2866666666666666,
+          "roi_pct": 128.66666666666666,
+          "hit_rate_win": 0.25,
+          "hit_rate_place": 0.5472222222222223,
+          "purchase_rate": 1.0,
+          "avg_candidates_per_race": 2.0,
+          "max_drawdown": -0.0321076550787936
+        },
+        "monthly_roi": [
+          {
+            "month": "2023-07",
+            "n_bets": 384,
+            "n_races": 192,
+            "total_bet": 38400,
+            "total_return": 51930,
+            "total_profit": 13530,
+            "roi": 1.35234375,
+            "roi_pct": 135.234375
+          },
+          {
+            "month": "2023-08",
+            "n_bets": 528,
+            "n_races": 264,
+            "total_bet": 52800,
+            "total_return": 72620,
+            "total_profit": 19820,
+            "roi": 1.375378787878788,
+            "roi_pct": 137.5378787878788
+          },
+          {
+            "month": "2023-09",
+            "n_bets": 528,
+            "n_races": 264,
+            "total_bet": 52800,
+            "total_return": 82300,
+            "total_profit": 29500,
+            "roi": 1.558712121212121,
+            "roi_pct": 155.87121212121212
+          },
+          {
+            "month": "2023-10",
+            "n_bets": 624,
+            "n_races": 312,
+            "total_bet": 62400,
+            "total_return": 77330,
+            "total_profit": 14930,
+            "roi": 1.2392628205128204,
+            "roi_pct": 123.92628205128204
+          },
+          {
+            "month": "2023-11",
+            "n_bets": 528,
+            "n_races": 264,
+            "total_bet": 52800,
+            "total_return": 75550,
+            "total_profit": 22750,
+            "roi": 1.4308712121212122,
+            "roi_pct": 143.08712121212122
+          },
+          {
+            "month": "2023-12",
+            "n_bets": 576,
+            "n_races": 288,
+            "total_bet": 57600,
+            "total_return": 66030,
+            "total_profit": 8430,
+            "roi": 1.1463541666666666,
+            "roi_pct": 114.63541666666666
+          },
+          {
+            "month": "2024-01",
+            "n_bets": 576,
+            "n_races": 288,
+            "total_bet": 57600,
+            "total_return": 63680,
+            "total_profit": 6080,
+            "roi": 1.1055555555555556,
+            "roi_pct": 110.55555555555556
+          },
+          {
+            "month": "2024-02",
+            "n_bets": 576,
+            "n_races": 288,
+            "total_bet": 57600,
+            "total_return": 66400,
+            "total_profit": 8800,
+            "roi": 1.1527777777777777,
+            "roi_pct": 115.27777777777777
+          }
+        ],
+        "popularity_band_roi": [
+          {
+            "band": "1",
+            "n_bets": 1309,
+            "total_bet": 130900,
+            "total_return": 120700,
+            "roi": 0.922077922077922,
+            "roi_pct": 92.20779220779221,
+            "hit_rate_win": 0.4110007639419404
+          },
+          {
+            "band": "10+",
+            "n_bets": 161,
+            "total_bet": 16100,
+            "total_return": 62690,
+            "roi": 3.8937888198757764,
+            "roi_pct": 389.37888198757764,
+            "hit_rate_win": 0.055900621118012424
+          },
+          {
+            "band": "2-3",
+            "n_bets": 1535,
+            "total_bet": 153500,
+            "total_return": 162240,
+            "roi": 1.0569381107491858,
+            "roi_pct": 105.69381107491857,
+            "hit_rate_win": 0.23452768729641693
+          },
+          {
+            "band": "4-6",
+            "n_bets": 945,
+            "total_bet": 94500,
+            "total_return": 145070,
+            "roi": 1.5351322751322751,
+            "roi_pct": 153.51322751322752,
+            "hit_rate_win": 0.15555555555555556
+          },
+          {
+            "band": "7-9",
+            "n_bets": 370,
+            "total_bet": 37000,
+            "total_return": 65140,
+            "roi": 1.7605405405405405,
+            "roi_pct": 176.05405405405406,
+            "hit_rate_win": 0.07027027027027027
+          }
+        ],
+        "odds_band_roi": [
+          {
+            "band": "10〜20",
+            "n_bets": 568,
+            "total_bet": 56800,
+            "total_return": 91300,
+            "roi": 1.607394366197183,
+            "roi_pct": 160.7394366197183,
+            "hit_rate_win": 0.11971830985915492
+          },
+          {
+            "band": "20+",
+            "n_bets": 435,
+            "total_bet": 43500,
+            "total_return": 118410,
+            "roi": 2.7220689655172414,
+            "roi_pct": 272.2068965517241,
+            "hit_rate_win": 0.06206896551724138
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 1145,
+            "total_bet": 114500,
+            "total_return": 117700,
+            "roi": 1.027947598253275,
+            "roi_pct": 102.7947598253275,
+            "hit_rate_win": 0.2698689956331878
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 1101,
+            "total_bet": 110100,
+            "total_return": 129380,
+            "roi": 1.1751135331516802,
+            "roi_pct": 117.51135331516802,
+            "hit_rate_win": 0.17438692098092642
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1071,
+            "total_bet": 107100,
+            "total_return": 99050,
+            "roi": 0.9248366013071896,
+            "roi_pct": 92.48366013071896,
+            "hit_rate_win": 0.4519140989729225
+          }
+        ],
+        "market_baselines_r3_stake": {
+          "fav1_win": {
+            "n_bets": 2160,
+            "n_races": 2160,
+            "total_bet": 6480000.0,
+            "total_return": 5213400.0,
+            "total_profit": -1266600.0,
+            "roi": 0.804537037037037,
+            "roi_pct": 80.45370370370371,
+            "hit_rate": 0.3388888888888889
+          },
+          "implied_top1_win": {
+            "n_bets": 2160,
+            "n_races": 2160,
+            "total_bet": 6480000.0,
+            "total_return": 5190900.0,
+            "total_profit": -1289100.0,
+            "roi": 0.8010648148148148,
+            "roi_pct": 80.10648148148148,
+            "hit_rate": 0.33796296296296297
+          },
+          "implied_top3_win": {
+            "n_bets": 6480,
+            "n_races": 2160,
+            "total_bet": 6480000.0,
+            "total_return": 5057500.0,
+            "total_profit": -1422500.0,
+            "roi": 0.7804783950617284,
+            "roi_pct": 78.04783950617285,
+            "hit_rate": 0.21944444444444444
+          }
+        },
+        "market_baselines_same_stake": {
+          "fav1_win_same_stake": {
+            "n_bets": 2160,
+            "n_races": 2160,
+            "total_bet": 216000,
+            "total_return": 173780,
+            "total_profit": -42220,
+            "roi": 0.804537037037037,
+            "roi_pct": 80.45370370370371,
+            "hit_rate_win": 0.3388888888888889,
+            "hit_rate_place": 0.6462962962962963,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 1.0,
+            "max_drawdown": -0.41603984549705225
+          },
+          "implied_top1_win_same_stake": {
+            "n_bets": 2160,
+            "n_races": 2160,
+            "total_bet": 216000,
+            "total_return": 173030,
+            "total_profit": -42970,
+            "roi": 0.8010648148148148,
+            "roi_pct": 80.10648148148148,
+            "hit_rate_win": 0.33796296296296297,
+            "hit_rate_place": 0.6467592592592593,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 1.0,
+            "max_drawdown": -0.423663346208579
+          },
+          "implied_top2_win_same_stake": {
+            "n_bets": 4320,
+            "n_races": 2160,
+            "total_bet": 432000,
+            "total_return": 345010,
+            "total_profit": -86990,
+            "roi": 0.7986342592592592,
+            "roi_pct": 79.86342592592592,
+            "hit_rate_win": 0.2671296296296296,
+            "hit_rate_place": 0.5729166666666666,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 2.0,
+            "max_drawdown": -0.8673125956144824
+          },
+          "implied_top3_win_same_stake": {
+            "n_bets": 6480,
+            "n_races": 2160,
+            "total_bet": 648000,
+            "total_return": 505750,
+            "total_profit": -142250,
+            "roi": 0.7804783950617284,
+            "roi_pct": 78.04783950617285,
+            "hit_rate_win": 0.21944444444444444,
+            "hit_rate_place": 0.5165123456790124,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 3.0,
+            "max_drawdown": -1.4312544656527508
+          }
+        }
+      },
+      {
+        "window_key": "eval_2024_2025",
+        "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv",
+        "n_oof_rows": 27846,
+        "n_oof_races": 2038,
+        "promoted": {
+          "n_bets": 4076,
+          "n_races": 2038,
+          "total_bet": 407600,
+          "total_return": 483200,
+          "total_profit": 75600,
+          "roi": 1.185475956820412,
+          "roi_pct": 118.5475956820412,
+          "hit_rate_win": 0.25269872423945045,
+          "hit_rate_place": 0.5620706575073602,
+          "purchase_rate": 1.0,
+          "avg_candidates_per_race": 2.0,
+          "max_drawdown": -0.04894610270193804
+        },
+        "monthly_roi": [
+          {
+            "month": "2024-07",
+            "n_bets": 240,
+            "n_races": 120,
+            "total_bet": 24000,
+            "total_return": 30550,
+            "total_profit": 6550,
+            "roi": 1.2729166666666667,
+            "roi_pct": 127.29166666666667
+          },
+          {
+            "month": "2024-08",
+            "n_bets": 598,
+            "n_races": 299,
+            "total_bet": 59800,
+            "total_return": 70310,
+            "total_profit": 10510,
+            "roi": 1.175752508361204,
+            "roi_pct": 117.57525083612039
+          },
+          {
+            "month": "2024-09",
+            "n_bets": 504,
+            "n_races": 252,
+            "total_bet": 50400,
+            "total_return": 59250,
+            "total_profit": 8850,
+            "roi": 1.1755952380952381,
+            "roi_pct": 117.55952380952381
+          },
+          {
+            "month": "2024-10",
+            "n_bets": 576,
+            "n_races": 288,
+            "total_bet": 57600,
+            "total_return": 71510,
+            "total_profit": 13910,
+            "roi": 1.2414930555555554,
+            "roi_pct": 124.14930555555554
+          },
+          {
+            "month": "2024-11",
+            "n_bets": 598,
+            "n_races": 299,
+            "total_bet": 59800,
+            "total_return": 55530,
+            "total_profit": -4270,
+            "roi": 0.9285953177257525,
+            "roi_pct": 92.85953177257525
+          },
+          {
+            "month": "2024-12",
+            "n_bets": 504,
+            "n_races": 252,
+            "total_bet": 50400,
+            "total_return": 51890,
+            "total_profit": 1490,
+            "roi": 1.029563492063492,
+            "roi_pct": 102.9563492063492
+          },
+          {
+            "month": "2025-01",
+            "n_bets": 480,
+            "n_races": 240,
+            "total_bet": 48000,
+            "total_return": 61030,
+            "total_profit": 13030,
+            "roi": 1.2714583333333334,
+            "roi_pct": 127.14583333333334
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 576,
+            "n_races": 288,
+            "total_bet": 57600,
+            "total_return": 83130,
+            "total_profit": 25530,
+            "roi": 1.4432291666666666,
+            "roi_pct": 144.32291666666666
+          }
+        ],
+        "popularity_band_roi": [
+          {
+            "band": "1",
+            "n_bets": 1285,
+            "total_bet": 128500,
+            "total_return": 117860,
+            "roi": 0.9171984435797665,
+            "roi_pct": 91.71984435797665,
+            "hit_rate_win": 0.4046692607003891
+          },
+          {
+            "band": "10+",
+            "n_bets": 108,
+            "total_bet": 10800,
+            "total_return": 44690,
+            "roi": 4.137962962962963,
+            "roi_pct": 413.79629629629625,
+            "hit_rate_win": 0.07407407407407407
+          },
+          {
+            "band": "2-3",
+            "n_bets": 1512,
+            "total_bet": 151200,
+            "total_return": 157410,
+            "roi": 1.0410714285714286,
+            "roi_pct": 104.10714285714286,
+            "hit_rate_win": 0.23544973544973544
+          },
+          {
+            "band": "4-6",
+            "n_bets": 889,
+            "total_bet": 88900,
+            "total_return": 122740,
+            "roi": 1.380652418447694,
+            "roi_pct": 138.06524184476942,
+            "hit_rate_win": 0.1439820022497188
+          },
+          {
+            "band": "7-9",
+            "n_bets": 282,
+            "total_bet": 28200,
+            "total_return": 40500,
+            "roi": 1.4361702127659575,
+            "roi_pct": 143.61702127659575,
+            "hit_rate_win": 0.06382978723404255
+          }
+        ],
+        "odds_band_roi": [
+          {
+            "band": "10〜20",
+            "n_bets": 480,
+            "total_bet": 48000,
+            "total_return": 66070,
+            "roi": 1.3764583333333333,
+            "roi_pct": 137.64583333333334,
+            "hit_rate_win": 0.10625
+          },
+          {
+            "band": "20+",
+            "n_bets": 308,
+            "total_bet": 30800,
+            "total_return": 82820,
+            "roi": 2.6889610389610388,
+            "roi_pct": 268.89610389610385,
+            "hit_rate_win": 0.07467532467532467
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 1127,
+            "total_bet": 112700,
+            "total_return": 114970,
+            "roi": 1.020141969831411,
+            "roi_pct": 102.01419698314109,
+            "hit_rate_win": 0.26974267968056787
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 1081,
+            "total_bet": 108100,
+            "total_return": 125440,
+            "roi": 1.1604070305272896,
+            "roi_pct": 116.04070305272896,
+            "hit_rate_win": 0.17761332099907493
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1080,
+            "total_bet": 108000,
+            "total_return": 93900,
+            "roi": 0.8694444444444445,
+            "roi_pct": 86.94444444444444,
+            "hit_rate_win": 0.42592592592592593
+          }
+        ],
+        "market_baselines_r3_stake": {
+          "fav1_win": {
+            "n_bets": 2038,
+            "n_races": 2038,
+            "total_bet": 6114000.0,
+            "total_return": 5070300.0,
+            "total_profit": -1043700.0,
+            "roi": 0.8292934249263985,
+            "roi_pct": 82.92934249263985,
+            "hit_rate": 0.34592737978410204
+          },
+          "implied_top1_win": {
+            "n_bets": 2038,
+            "n_races": 2038,
+            "total_bet": 6114000.0,
+            "total_return": 5096400.0,
+            "total_profit": -1017600.0,
+            "roi": 0.8335623159960746,
+            "roi_pct": 83.35623159960745,
+            "hit_rate": 0.3469087340529931
+          },
+          "implied_top3_win": {
+            "n_bets": 6114,
+            "n_races": 2038,
+            "total_bet": 6114000.0,
+            "total_return": 4960800.0,
+            "total_profit": -1153200.0,
+            "roi": 0.8113837095191364,
+            "roi_pct": 81.13837095191364,
+            "hit_rate": 0.22800130847235853
+          }
+        },
+        "market_baselines_same_stake": {
+          "fav1_win_same_stake": {
+            "n_bets": 2038,
+            "n_races": 2038,
+            "total_bet": 203800,
+            "total_return": 169010,
+            "total_profit": -34790,
+            "roi": 0.8292934249263985,
+            "roi_pct": 82.92934249263985,
+            "hit_rate_win": 0.34592737978410204,
+            "hit_rate_place": 0.6560353287536801,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 1.0,
+            "max_drawdown": -0.34800922675759705
+          },
+          "implied_top1_win_same_stake": {
+            "n_bets": 2038,
+            "n_races": 2038,
+            "total_bet": 203800,
+            "total_return": 169880,
+            "total_profit": -33920,
+            "roi": 0.8335623159960746,
+            "roi_pct": 83.35623159960745,
+            "hit_rate_win": 0.3469087340529931,
+            "hit_rate_place": 0.6579980372914622,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 1.0,
+            "max_drawdown": -0.34155844155844156
+          },
+          "implied_top2_win_same_stake": {
+            "n_bets": 4076,
+            "n_races": 2038,
+            "total_bet": 407600,
+            "total_return": 333940,
+            "total_profit": -73660,
+            "roi": 0.8192836113837095,
+            "roi_pct": 81.92836113837096,
+            "hit_rate_win": 0.2733071638861629,
+            "hit_rate_place": 0.5836604514229637,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 2.0,
+            "max_drawdown": -0.7438305525027475
+          },
+          "implied_top3_win_same_stake": {
+            "n_bets": 6114,
+            "n_races": 2038,
+            "total_bet": 611400,
+            "total_return": 496080,
+            "total_profit": -115320,
+            "roi": 0.8113837095191364,
+            "roi_pct": 81.13837095191364,
+            "hit_rate_win": 0.22800130847235853,
+            "hit_rate_place": 0.5279685966633955,
+            "purchase_rate": 1.0,
+            "avg_candidates_per_race": 3.0,
+            "max_drawdown": -1.1597164303586323
+          }
+        }
+      }
+    ],
+    "combined": {
+      "n_bets": 8396,
+      "n_races": 4198,
+      "total_bet": 839600,
+      "total_return": 1039040,
+      "total_profit": 199440,
+      "roi": 1.2375416865173892,
+      "roi_pct": 123.75416865173892,
+      "hit_rate_win": 0.2513101476893759,
+      "hit_rate_place": 0.5544306812767985,
+      "purchase_rate": 1.0,
+      "avg_candidates_per_race": 2.0,
+      "max_drawdown": -0.0321076550787936
+    },
+    "monthly_roi_combined": [
+      {
+        "month": "2023-07",
+        "n_bets": 384,
+        "n_races": 192,
+        "total_bet": 38400,
+        "total_return": 51930,
+        "total_profit": 13530,
+        "roi": 1.35234375,
+        "roi_pct": 135.234375
+      },
+      {
+        "month": "2023-08",
+        "n_bets": 528,
+        "n_races": 264,
+        "total_bet": 52800,
+        "total_return": 72620,
+        "total_profit": 19820,
+        "roi": 1.375378787878788,
+        "roi_pct": 137.5378787878788
+      },
+      {
+        "month": "2023-09",
+        "n_bets": 528,
+        "n_races": 264,
+        "total_bet": 52800,
+        "total_return": 82300,
+        "total_profit": 29500,
+        "roi": 1.558712121212121,
+        "roi_pct": 155.87121212121212
+      },
+      {
+        "month": "2023-10",
+        "n_bets": 624,
+        "n_races": 312,
+        "total_bet": 62400,
+        "total_return": 77330,
+        "total_profit": 14930,
+        "roi": 1.2392628205128204,
+        "roi_pct": 123.92628205128204
+      },
+      {
+        "month": "2023-11",
+        "n_bets": 528,
+        "n_races": 264,
+        "total_bet": 52800,
+        "total_return": 75550,
+        "total_profit": 22750,
+        "roi": 1.4308712121212122,
+        "roi_pct": 143.08712121212122
+      },
+      {
+        "month": "2023-12",
+        "n_bets": 576,
+        "n_races": 288,
+        "total_bet": 57600,
+        "total_return": 66030,
+        "total_profit": 8430,
+        "roi": 1.1463541666666666,
+        "roi_pct": 114.63541666666666
+      },
+      {
+        "month": "2024-01",
+        "n_bets": 576,
+        "n_races": 288,
+        "total_bet": 57600,
+        "total_return": 63680,
+        "total_profit": 6080,
+        "roi": 1.1055555555555556,
+        "roi_pct": 110.55555555555556
+      },
+      {
+        "month": "2024-02",
+        "n_bets": 576,
+        "n_races": 288,
+        "total_bet": 57600,
+        "total_return": 66400,
+        "total_profit": 8800,
+        "roi": 1.1527777777777777,
+        "roi_pct": 115.27777777777777
+      },
+      {
+        "month": "2024-07",
+        "n_bets": 240,
+        "n_races": 120,
+        "total_bet": 24000,
+        "total_return": 30550,
+        "total_profit": 6550,
+        "roi": 1.2729166666666667,
+        "roi_pct": 127.29166666666667
+      },
+      {
+        "month": "2024-08",
+        "n_bets": 598,
+        "n_races": 299,
+        "total_bet": 59800,
+        "total_return": 70310,
+        "total_profit": 10510,
+        "roi": 1.175752508361204,
+        "roi_pct": 117.57525083612039
+      },
+      {
+        "month": "2024-09",
+        "n_bets": 504,
+        "n_races": 252,
+        "total_bet": 50400,
+        "total_return": 59250,
+        "total_profit": 8850,
+        "roi": 1.1755952380952381,
+        "roi_pct": 117.55952380952381
+      },
+      {
+        "month": "2024-10",
+        "n_bets": 576,
+        "n_races": 288,
+        "total_bet": 57600,
+        "total_return": 71510,
+        "total_profit": 13910,
+        "roi": 1.2414930555555554,
+        "roi_pct": 124.14930555555554
+      },
+      {
+        "month": "2024-11",
+        "n_bets": 598,
+        "n_races": 299,
+        "total_bet": 59800,
+        "total_return": 55530,
+        "total_profit": -4270,
+        "roi": 0.9285953177257525,
+        "roi_pct": 92.85953177257525
+      },
+      {
+        "month": "2024-12",
+        "n_bets": 504,
+        "n_races": 252,
+        "total_bet": 50400,
+        "total_return": 51890,
+        "total_profit": 1490,
+        "roi": 1.029563492063492,
+        "roi_pct": 102.9563492063492
+      },
+      {
+        "month": "2025-01",
+        "n_bets": 480,
+        "n_races": 240,
+        "total_bet": 48000,
+        "total_return": 61030,
+        "total_profit": 13030,
+        "roi": 1.2714583333333334,
+        "roi_pct": 127.14583333333334
+      },
+      {
+        "month": "2025-02",
+        "n_bets": 576,
+        "n_races": 288,
+        "total_bet": 57600,
+        "total_return": 83130,
+        "total_profit": 25530,
+        "roi": 1.4432291666666666,
+        "roi_pct": 144.32291666666666
+      }
+    ],
+    "monthly_collapse_months": [],
+    "capital_constraint": {
+      "available": true,
+      "rules": {
+        "initial_bankroll_jpy": 100000,
+        "min_stake_jpy": 100,
+        "min_bankroll_jpy": 100,
+        "allow_top_up": false,
+        "insufficient_balance_action": "skip_race",
+        "daily_stop_loss_rate": null,
+        "daily_consecutive_loss_races": null
+      },
+      "initial_bankroll_jpy": 100000,
+      "final_bankroll_jpy": 299440,
+      "min_equity_jpy": 98640,
+      "max_drawdown_ratio": -0.0321076550787936,
+      "sharpe_ratio": 8.129497101406077,
+      "total_profit_jpy": 199440,
+      "n_bets_executed": 8396,
+      "n_bets_skipped": 0,
+      "n_races_executed": 4198,
+      "n_races_skipped_insufficient": 0,
+      "n_races_skipped_daily_stop": 0,
+      "bankrupt": false,
+      "bankrupt_at_race_id": null,
+      "equity_curve_daily": [
+        {
+          "date": "2023-07-15",
+          "equity_jpy": 101650,
+          "daily_profit_jpy": 1650
+        },
+        {
+          "date": "2023-07-16",
+          "equity_jpy": 101140,
+          "daily_profit_jpy": -510
+        },
+        {
+          "date": "2023-07-22",
+          "equity_jpy": 99840,
+          "daily_profit_jpy": -1300
+        },
+        {
+          "date": "2023-07-23",
+          "equity_jpy": 107990,
+          "daily_profit_jpy": 8150
+        },
+        {
+          "date": "2023-07-29",
+          "equity_jpy": 110060,
+          "daily_profit_jpy": 2070
+        },
+        {
+          "date": "2023-07-30",
+          "equity_jpy": 113530,
+          "daily_profit_jpy": 3470
+        },
+        {
+          "date": "2023-08-05",
+          "equity_jpy": 113080,
+          "daily_profit_jpy": -450
+        },
+        {
+          "date": "2023-08-06",
+          "equity_jpy": 112190,
+          "daily_profit_jpy": -890
+        },
+        {
+          "date": "2023-08-12",
+          "equity_jpy": 131800,
+          "daily_profit_jpy": 19610
+        },
+        {
+          "date": "2023-08-13",
+          "equity_jpy": 134110,
+          "daily_profit_jpy": 2310
+        },
+        {
+          "date": "2023-08-19",
+          "equity_jpy": 135070,
+          "daily_profit_jpy": 960
+        },
+        {
+          "date": "2023-08-20",
+          "equity_jpy": 135930,
+          "daily_profit_jpy": 860
+        },
+        {
+          "date": "2023-08-26",
+          "equity_jpy": 135710,
+          "daily_profit_jpy": -220
+        },
+        {
+          "date": "2023-08-27",
+          "equity_jpy": 133350,
+          "daily_profit_jpy": -2360
+        },
+        {
+          "date": "2023-09-02",
+          "equity_jpy": 140210,
+          "daily_profit_jpy": 6860
+        },
+        {
+          "date": "2023-09-03",
+          "equity_jpy": 142140,
+          "daily_profit_jpy": 1930
+        },
+        {
+          "date": "2023-09-09",
+          "equity_jpy": 142550,
+          "daily_profit_jpy": 410
+        },
+        {
+          "date": "2023-09-10",
+          "equity_jpy": 147890,
+          "daily_profit_jpy": 5340
+        },
+        {
+          "date": "2023-09-16",
+          "equity_jpy": 147400,
+          "daily_profit_jpy": -490
+        },
+        {
+          "date": "2023-09-17",
+          "equity_jpy": 151750,
+          "daily_profit_jpy": 4350
+        },
+        {
+          "date": "2023-09-18",
+          "equity_jpy": 156370,
+          "daily_profit_jpy": 4620
+        },
+        {
+          "date": "2023-09-23",
+          "equity_jpy": 160630,
+          "daily_profit_jpy": 4260
+        },
+        {
+          "date": "2023-09-24",
+          "equity_jpy": 160510,
+          "daily_profit_jpy": -120
+        },
+        {
+          "date": "2023-09-30",
+          "equity_jpy": 162850,
+          "daily_profit_jpy": 2340
+        },
+        {
+          "date": "2023-10-01",
+          "equity_jpy": 162350,
+          "daily_profit_jpy": -500
+        },
+        {
+          "date": "2023-10-07",
+          "equity_jpy": 163690,
+          "daily_profit_jpy": 1340
+        },
+        {
+          "date": "2023-10-08",
+          "equity_jpy": 166830,
+          "daily_profit_jpy": 3140
+        },
+        {
+          "date": "2023-10-09",
+          "equity_jpy": 169430,
+          "daily_profit_jpy": 2600
+        },
+        {
+          "date": "2023-10-14",
+          "equity_jpy": 163990,
+          "daily_profit_jpy": -5440
+        },
+        {
+          "date": "2023-10-15",
+          "equity_jpy": 165510,
+          "daily_profit_jpy": 1520
+        },
+        {
+          "date": "2023-10-21",
+          "equity_jpy": 167010,
+          "daily_profit_jpy": 1500
+        },
+        {
+          "date": "2023-10-22",
+          "equity_jpy": 169190,
+          "daily_profit_jpy": 2180
+        },
+        {
+          "date": "2023-10-28",
+          "equity_jpy": 172140,
+          "daily_profit_jpy": 2950
+        },
+        {
+          "date": "2023-10-29",
+          "equity_jpy": 177780,
+          "daily_profit_jpy": 5640
+        },
+        {
+          "date": "2023-11-04",
+          "equity_jpy": 178480,
+          "daily_profit_jpy": 700
+        },
+        {
+          "date": "2023-11-05",
+          "equity_jpy": 177540,
+          "daily_profit_jpy": -940
+        },
+        {
+          "date": "2023-11-11",
+          "equity_jpy": 177820,
+          "daily_profit_jpy": 280
+        },
+        {
+          "date": "2023-11-12",
+          "equity_jpy": 182760,
+          "daily_profit_jpy": 4940
+        },
+        {
+          "date": "2023-11-18",
+          "equity_jpy": 183000,
+          "daily_profit_jpy": 240
+        },
+        {
+          "date": "2023-11-19",
+          "equity_jpy": 186290,
+          "daily_profit_jpy": 3290
+        },
+        {
+          "date": "2023-11-25",
+          "equity_jpy": 197450,
+          "daily_profit_jpy": 11160
+        },
+        {
+          "date": "2023-11-26",
+          "equity_jpy": 200530,
+          "daily_profit_jpy": 3080
+        },
+        {
+          "date": "2023-12-02",
+          "equity_jpy": 197110,
+          "daily_profit_jpy": -3420
+        },
+        {
+          "date": "2023-12-03",
+          "equity_jpy": 197090,
+          "daily_profit_jpy": -20
+        },
+        {
+          "date": "2023-12-09",
+          "equity_jpy": 197870,
+          "daily_profit_jpy": 780
+        },
+        {
+          "date": "2023-12-10",
+          "equity_jpy": 194800,
+          "daily_profit_jpy": -3070
+        },
+        {
+          "date": "2023-12-16",
+          "equity_jpy": 207900,
+          "daily_profit_jpy": 13100
+        },
+        {
+          "date": "2023-12-17",
+          "equity_jpy": 208170,
+          "daily_profit_jpy": 270
+        },
+        {
+          "date": "2023-12-23",
+          "equity_jpy": 207380,
+          "daily_profit_jpy": -790
+        },
+        {
+          "date": "2023-12-24",
+          "equity_jpy": 208400,
+          "daily_profit_jpy": 1020
+        },
+        {
+          "date": "2023-12-28",
+          "equity_jpy": 208960,
+          "daily_profit_jpy": 560
+        },
+        {
+          "date": "2024-01-06",
+          "equity_jpy": 208700,
+          "daily_profit_jpy": -260
+        },
+        {
+          "date": "2024-01-07",
+          "equity_jpy": 208190,
+          "daily_profit_jpy": -510
+        },
+        {
+          "date": "2024-01-08",
+          "equity_jpy": 211280,
+          "daily_profit_jpy": 3090
+        },
+        {
+          "date": "2024-01-13",
+          "equity_jpy": 209220,
+          "daily_profit_jpy": -2060
+        },
+        {
+          "date": "2024-01-14",
+          "equity_jpy": 209470,
+          "daily_profit_jpy": 250
+        },
+        {
+          "date": "2024-01-20",
+          "equity_jpy": 209210,
+          "daily_profit_jpy": -260
+        },
+        {
+          "date": "2024-01-21",
+          "equity_jpy": 212840,
+          "daily_profit_jpy": 3630
+        },
+        {
+          "date": "2024-01-27",
+          "equity_jpy": 214710,
+          "daily_profit_jpy": 1870
+        },
+        {
+          "date": "2024-01-28",
+          "equity_jpy": 215040,
+          "daily_profit_jpy": 330
+        },
+        {
+          "date": "2024-02-03",
+          "equity_jpy": 216520,
+          "daily_profit_jpy": 1480
+        },
+        {
+          "date": "2024-02-04",
+          "equity_jpy": 220980,
+          "daily_profit_jpy": 4460
+        },
+        {
+          "date": "2024-02-10",
+          "equity_jpy": 221970,
+          "daily_profit_jpy": 990
+        },
+        {
+          "date": "2024-02-11",
+          "equity_jpy": 222460,
+          "daily_profit_jpy": 490
+        },
+        {
+          "date": "2024-02-17",
+          "equity_jpy": 222380,
+          "daily_profit_jpy": -80
+        },
+        {
+          "date": "2024-02-18",
+          "equity_jpy": 218930,
+          "daily_profit_jpy": -3450
+        },
+        {
+          "date": "2024-02-24",
+          "equity_jpy": 222360,
+          "daily_profit_jpy": 3430
+        },
+        {
+          "date": "2024-02-25",
+          "equity_jpy": 223840,
+          "daily_profit_jpy": 1480
+        },
+        {
+          "date": "2024-07-20",
+          "equity_jpy": 225520,
+          "daily_profit_jpy": 1680
+        },
+        {
+          "date": "2024-07-21",
+          "equity_jpy": 226720,
+          "daily_profit_jpy": 1200
+        },
+        {
+          "date": "2024-07-27",
+          "equity_jpy": 228820,
+          "daily_profit_jpy": 2100
+        },
+        {
+          "date": "2024-07-28",
+          "equity_jpy": 230390,
+          "daily_profit_jpy": 1570
+        },
+        {
+          "date": "2024-08-03",
+          "equity_jpy": 229310,
+          "daily_profit_jpy": -1080
+        },
+        {
+          "date": "2024-08-04",
+          "equity_jpy": 232910,
+          "daily_profit_jpy": 3600
+        },
+        {
+          "date": "2024-08-10",
+          "equity_jpy": 233490,
+          "daily_profit_jpy": 580
+        },
+        {
+          "date": "2024-08-11",
+          "equity_jpy": 232920,
+          "daily_profit_jpy": -570
+        },
+        {
+          "date": "2024-08-17",
+          "equity_jpy": 231150,
+          "daily_profit_jpy": -1770
+        },
+        {
+          "date": "2024-08-18",
+          "equity_jpy": 229990,
+          "daily_profit_jpy": -1160
+        },
+        {
+          "date": "2024-08-24",
+          "equity_jpy": 237500,
+          "daily_profit_jpy": 7510
+        },
+        {
+          "date": "2024-08-25",
+          "equity_jpy": 239150,
+          "daily_profit_jpy": 1650
+        },
+        {
+          "date": "2024-08-31",
+          "equity_jpy": 240900,
+          "daily_profit_jpy": 1750
+        },
+        {
+          "date": "2024-09-01",
+          "equity_jpy": 237790,
+          "daily_profit_jpy": -3110
+        },
+        {
+          "date": "2024-09-07",
+          "equity_jpy": 237970,
+          "daily_profit_jpy": 180
+        },
+        {
+          "date": "2024-09-08",
+          "equity_jpy": 236510,
+          "daily_profit_jpy": -1460
+        },
+        {
+          "date": "2024-09-14",
+          "equity_jpy": 238190,
+          "daily_profit_jpy": 1680
+        },
+        {
+          "date": "2024-09-15",
+          "equity_jpy": 238410,
+          "daily_profit_jpy": 220
+        },
+        {
+          "date": "2024-09-16",
+          "equity_jpy": 238710,
+          "daily_profit_jpy": 300
+        },
+        {
+          "date": "2024-09-21",
+          "equity_jpy": 240330,
+          "daily_profit_jpy": 1620
+        },
+        {
+          "date": "2024-09-22",
+          "equity_jpy": 247360,
+          "daily_profit_jpy": 7030
+        },
+        {
+          "date": "2024-09-28",
+          "equity_jpy": 244690,
+          "daily_profit_jpy": -2670
+        },
+        {
+          "date": "2024-09-29",
+          "equity_jpy": 249750,
+          "daily_profit_jpy": 5060
+        },
+        {
+          "date": "2024-10-05",
+          "equity_jpy": 247560,
+          "daily_profit_jpy": -2190
+        },
+        {
+          "date": "2024-10-06",
+          "equity_jpy": 244420,
+          "daily_profit_jpy": -3140
+        },
+        {
+          "date": "2024-10-12",
+          "equity_jpy": 247320,
+          "daily_profit_jpy": 2900
+        },
+        {
+          "date": "2024-10-13",
+          "equity_jpy": 245740,
+          "daily_profit_jpy": -1580
+        },
+        {
+          "date": "2024-10-14",
+          "equity_jpy": 245770,
+          "daily_profit_jpy": 30
+        },
+        {
+          "date": "2024-10-19",
+          "equity_jpy": 258590,
+          "daily_profit_jpy": 12820
+        },
+        {
+          "date": "2024-10-20",
+          "equity_jpy": 260150,
+          "daily_profit_jpy": 1560
+        },
+        {
+          "date": "2024-10-26",
+          "equity_jpy": 261580,
+          "daily_profit_jpy": 1430
+        },
+        {
+          "date": "2024-10-27",
+          "equity_jpy": 263660,
+          "daily_profit_jpy": 2080
+        },
+        {
+          "date": "2024-11-02",
+          "equity_jpy": 264950,
+          "daily_profit_jpy": 1290
+        },
+        {
+          "date": "2024-11-03",
+          "equity_jpy": 265220,
+          "daily_profit_jpy": 270
+        },
+        {
+          "date": "2024-11-09",
+          "equity_jpy": 265020,
+          "daily_profit_jpy": -200
+        },
+        {
+          "date": "2024-11-10",
+          "equity_jpy": 264240,
+          "daily_profit_jpy": -780
+        },
+        {
+          "date": "2024-11-16",
+          "equity_jpy": 262620,
+          "daily_profit_jpy": -1620
+        },
+        {
+          "date": "2024-11-17",
+          "equity_jpy": 260830,
+          "daily_profit_jpy": -1790
+        },
+        {
+          "date": "2024-11-23",
+          "equity_jpy": 259230,
+          "daily_profit_jpy": -1600
+        },
+        {
+          "date": "2024-11-24",
+          "equity_jpy": 258300,
+          "daily_profit_jpy": -930
+        },
+        {
+          "date": "2024-11-30",
+          "equity_jpy": 259390,
+          "daily_profit_jpy": 1090
+        },
+        {
+          "date": "2024-12-01",
+          "equity_jpy": 263640,
+          "daily_profit_jpy": 4250
+        },
+        {
+          "date": "2024-12-07",
+          "equity_jpy": 262060,
+          "daily_profit_jpy": -1580
+        },
+        {
+          "date": "2024-12-08",
+          "equity_jpy": 261500,
+          "daily_profit_jpy": -560
+        },
+        {
+          "date": "2024-12-14",
+          "equity_jpy": 261070,
+          "daily_profit_jpy": -430
+        },
+        {
+          "date": "2024-12-15",
+          "equity_jpy": 258850,
+          "daily_profit_jpy": -2220
+        },
+        {
+          "date": "2024-12-21",
+          "equity_jpy": 259870,
+          "daily_profit_jpy": 1020
+        },
+        {
+          "date": "2024-12-22",
+          "equity_jpy": 260020,
+          "daily_profit_jpy": 150
+        },
+        {
+          "date": "2024-12-28",
+          "equity_jpy": 260880,
+          "daily_profit_jpy": 860
+        },
+        {
+          "date": "2025-01-05",
+          "equity_jpy": 264710,
+          "daily_profit_jpy": 3830
+        },
+        {
+          "date": "2025-01-06",
+          "equity_jpy": 265840,
+          "daily_profit_jpy": 1130
+        },
+        {
+          "date": "2025-01-11",
+          "equity_jpy": 265820,
+          "daily_profit_jpy": -20
+        },
+        {
+          "date": "2025-01-12",
+          "equity_jpy": 268360,
+          "daily_profit_jpy": 2540
+        },
+        {
+          "date": "2025-01-13",
+          "equity_jpy": 272880,
+          "daily_profit_jpy": 4520
+        },
+        {
+          "date": "2025-01-18",
+          "equity_jpy": 275300,
+          "daily_profit_jpy": 2420
+        },
+        {
+          "date": "2025-01-19",
+          "equity_jpy": 276650,
+          "daily_profit_jpy": 1350
+        },
+        {
+          "date": "2025-01-25",
+          "equity_jpy": 273900,
+          "daily_profit_jpy": -2750
+        },
+        {
+          "date": "2025-01-26",
+          "equity_jpy": 273910,
+          "daily_profit_jpy": 10
+        },
+        {
+          "date": "2025-02-01",
+          "equity_jpy": 282130,
+          "daily_profit_jpy": 8220
+        },
+        {
+          "date": "2025-02-02",
+          "equity_jpy": 294710,
+          "daily_profit_jpy": 12580
+        },
+        {
+          "date": "2025-02-08",
+          "equity_jpy": 293700,
+          "daily_profit_jpy": -1010
+        },
+        {
+          "date": "2025-02-09",
+          "equity_jpy": 292660,
+          "daily_profit_jpy": -1040
+        },
+        {
+          "date": "2025-02-10",
+          "equity_jpy": 292910,
+          "daily_profit_jpy": 250
+        },
+        {
+          "date": "2025-02-15",
+          "equity_jpy": 297690,
+          "daily_profit_jpy": 4780
+        },
+        {
+          "date": "2025-02-16",
+          "equity_jpy": 299290,
+          "daily_profit_jpy": 1600
+        },
+        {
+          "date": "2025-02-22",
+          "equity_jpy": 300990,
+          "daily_profit_jpy": 1700
+        },
+        {
+          "date": "2025-02-23",
+          "equity_jpy": 299440,
+          "daily_profit_jpy": -1550
+        }
+      ]
+    },
+    "fixed_reference_max_drawdown": -0.0321076550787936,
+    "selection_bias": {
+      "available": true,
+      "n_trials": 1,
+      "n_observations": 135,
+      "sharpe_by_preset": {
+        "t6b_promoted": 8.129497101406077
+      },
+      "best_preset_key": "t6b_promoted",
+      "best_sharpe": 8.129497101406077,
+      "deflated_sharpe_ratio": 1.0,
+      "pbo_cscv": 0.0,
+      "pbo_warning": false,
+      "notes": [
+        "DSR: eval 窓日次損益 · 最良 Sharpe プリセットに対する Bailey 近似",
+        "PBO: CSCV 簡易版 · 50% 以上は過学習警告 (指南書 §6.4 B02)"
+      ]
+    },
+    "c8_research_baseline": {
+      "available": true,
+      "label": "c8_race_wise_popularity_band_pro_quint_standard",
+      "combined_roi": 1.0099208150501842,
+      "combined_roi_pct": 100.99208150501842,
+      "reference_json": "artifacts/monitoring/phase_r_r5_pro_quint_bt_eval_c8_baseline_20260605.json",
+      "note": "research baseline · 券種/予算構造は promoted と異なる"
+    },
+    "market_baselines_same_stake_combined": {
+      "fav1_win_same_stake": {
+        "n_bets": 4198,
+        "n_races": 4198,
+        "total_bet": 419800,
+        "total_return": 342790,
+        "total_profit": -77010,
+        "roi": 0.8165555026202954,
+        "roi_pct": 81.65555026202954,
+        "hit_rate_win": 0.3423058599333016,
+        "hit_rate_place": 0.6510242972844211,
+        "purchase_rate": 1.0,
+        "avg_candidates_per_race": 1.0,
+        "max_drawdown": -0.768347225045741
+      },
+      "implied_top1_win_same_stake": {
+        "n_bets": 4198,
+        "n_races": 4198,
+        "total_bet": 419800,
+        "total_return": 342910,
+        "total_profit": -76890,
+        "roi": 0.8168413530252501,
+        "roi_pct": 81.68413530252501,
+        "hit_rate_win": 0.3423058599333016,
+        "hit_rate_place": 0.6522153406383993,
+        "purchase_rate": 1.0,
+        "avg_candidates_per_race": 1.0,
+        "max_drawdown": -0.7668225249034356
+      },
+      "implied_top2_win_same_stake": {
+        "n_bets": 8396,
+        "n_races": 4198,
+        "total_bet": 839600,
+        "total_return": 678950,
+        "total_profit": -160650,
+        "roi": 0.8086588851834207,
+        "roi_pct": 80.86588851834206,
+        "hit_rate_win": 0.27012863268222964,
+        "hit_rate_place": 0.5781324440209623,
+        "purchase_rate": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "max_drawdown": -1.6257011728709843
+      },
+      "implied_top3_win_same_stake": {
+        "n_bets": 12594,
+        "n_races": 4198,
+        "total_bet": 1259400,
+        "total_return": 1001830,
+        "total_profit": -257570,
+        "roi": 0.7954819755439098,
+        "roi_pct": 79.54819755439098,
+        "hit_rate_win": 0.2235985389868191,
+        "hit_rate_place": 0.5220740034937271,
+        "purchase_rate": 1.0,
+        "avg_candidates_per_race": 3.0,
+        "max_drawdown": -2.6083494947432886
+      }
+    },
+    "no_bet_comparison": {
+      "virtual_profit_jpy": 0,
+      "virtual_roi": 0.0,
+      "promoted_profit_jpy": 199440,
+      "promoted_roi": 1.2375416865173892,
+      "delta_profit_vs_no_bet": 199440
+    },
+    "baseline_comparison": {
+      "promoted_roi": 1.2375416865173892,
+      "min_baseline_roi": 0.7954819755439098,
+      "roi_delta_vs_min_baseline": 0.4420597109734794
+    }
+  },
+  "t_x2": {
+    "verdict": "PASS",
+    "t_x2_pass": true,
+    "gates": {
+      "preflight_ok": true,
+      "sealed_2026Q2_not_used": true,
+      "production_toml_flag_unchanged": true,
+      "promoted_oof_only": true,
+      "bankrupt_zero": true,
+      "roi_not_clearly_worse_than_baselines": true,
+      "monthly_no_extreme_collapse": true,
+      "max_dd_within_tolerance": true,
+      "purchase_rate_and_avg_candidates_ok": true,
+      "dsr_release_b_min": true
+    },
+    "metrics": {
+      "roi": 1.2375416865173892,
+      "roi_pct": 123.75416865173892,
+      "min_baseline_roi": 0.7954819755439098,
+      "roi_delta_vs_min_baseline": 0.4420597109734794,
+      "max_drawdown_ratio": -0.0321076550787936,
+      "deflated_sharpe_ratio": 1.0,
+      "bankrupt": false,
+      "avg_candidates_per_race": 2.0,
+      "purchase_rate": 1.0,
+      "monthly_collapse_count": 0
+    },
+    "forbidden_labels": [
+      "production_candidate",
+      "formal_adoption",
+      "general_user_production",
+      "winning_model_claim"
+    ]
+  },
+  "t_x3": {
+    "verdict": "PASS",
+    "t_x3_pass": true,
+    "checks": {
+      "admin_only_display": true,
+      "experimental_research_label": true,
+      "no_confidence_display": true,
+      "no_budget_auto_scale": true,
+      "no_general_user_release": true,
+      "full_decision_log_required": true
+    },
+    "allowed_labels": [
+      "Release_B_candidate",
+      "admin_only_experimental_candidate"
+    ],
+    "forbidden_labels": [
+      "production_candidate",
+      "formal_adoption",
+      "general_user_production",
+      "winning_model_claim"
+    ]
+  },
+  "release_b_decision": {
+    "verdict": "release_b_experimental_eligible",
+    "release_b_experimental_eligible": true,
+    "t_x2_pass": true,
+    "t_x3_pass": true,
+    "next_actions": [
+      "design_admin_only_activation",
+      "wire_experimental_ui_labels",
+      "defer_t_g6"
+    ],
+    "forbidden": [
+      "production_candidate",
+      "formal_adoption",
+      "general_user_production",
+      "winning_model_claim"
+    ]
+  },
+  "bt_status": "COMPLETE"
+}

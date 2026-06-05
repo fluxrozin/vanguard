@@ -1,6 +1,6 @@
 # Phase R R5-final 実行準備
 
-- generated_at: `2026-06-05T01:42:50.540334+00:00`
+- generated_at: `2026-06-05T02:01:53.315522+00:00`
 - precheck 正本: `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json`
 
 ## 1. 合議判断 — R5-precheck 固定
@@ -9,13 +9,13 @@
 - proceed_provisional: **False**
 - 採用期待 (現時点): **low_until_r5_final**
 
-| 指標 | precheck | 評価 |
-| --- | ---: | --- |
-| 標準 holdout ROI | 96.30643193306607% | NG |
-| 4 月 ROI | 87.2751937984496% | NG |
-| DSR | 0.6133255014606819 | NG |
-| PBO | 0.2 | PASS |
-| 標準破産なし | False | NG |
+| 指標             |           precheck | 評価 |
+| ---------------- | -----------------: | ---- |
+| 標準 holdout ROI | 96.30643193306607% | NG   |
+| 4 月 ROI         |  87.2751937984496% | NG   |
+| DSR              | 0.6133255014606819 | NG   |
+| PBO              |                0.2 | PASS |
+| 標準破産なし     |              False | NG   |
 
 ### 特に重い所見
 
@@ -74,15 +74,14 @@
 
 ### 6.43 Phase R R5 Q 資産再接続 final (YYYY-MM-DD)
 
-| 項目     | 内容 |
-| -------- | ---- |
-| 工程     | **Phase R R5-final** — c8_baseline · sealed_2026Q2 全体 |
-| holdout  | sealed_2026Q2 · **N レース** (2026-04〜06) |
-| **G-R5** | **PASS / NG** · proceed **True/False** |
-| holdout  | 標準 ROI **X%** · 月別 **…** · DSR **…** · PBO **…** |
-| 分岐     | R-G5 PASS → R6 合議 / NG → Phase R NG クローズ |
+| 項目     | 内容                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| 工程     | **Phase R R5-final** — c8_baseline · sealed_2026Q2 全体                   |
+| holdout  | sealed_2026Q2 · **N レース** (2026-04〜06)                                |
+| **G-R5** | **PASS / NG** · proceed **True/False**                                    |
+| holdout  | 標準 ROI **X%** · 月別 **…** · DSR **…** · PBO **…**                      |
+| 分岐     | R-G5 PASS → R6 合議 / NG → Phase R NG クローズ                            |
 | CLI      | `uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final` |
-| 証跡     | `docs/analysis/evidence/phase_r_r5_q_asset_reconnect_final_20260605.md` |
-
+| 証跡     | `docs/analysis/evidence/phase_r_r5_q_asset_reconnect_final_20260605.md`   |
 
 JSON 正本: `artifacts/monitoring/phase_r_r5_final_readiness_20260605.json`

@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-06-05T04:55:21.880499+00:00",
+  "approach": "phase_t_release_b_dry_run_log_review",
+  "log_path": "var/release_b/experimental_events.jsonl",
+  "activation_prerequisite": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "activation_evidence_pass": true,
+      "runtime_active": true,
+      "real_betting_false": true,
+      "production_activation_false": true
+    },
+    "activation_state_path": "var/release_b/dry_run_activation.json"
+  },
+  "log_review": {
+    "verdict": "NG",
+    "all_pass": false,
+    "checks": [
+      {
+        "check_id": "observation_period",
+        "pass_": false,
+        "detail": "events=19 span_hours=0.11 race_dates=2 synthetic_fraction=1.00",
+        "count": 19
+      },
+      {
+        "check_id": "admin_only_scope",
+        "pass_": true,
+        "detail": "scope_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "dry_run_forced",
+        "pass_": true,
+        "detail": "real_betting_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "policy_consistency",
+        "pass_": true,
+        "detail": "policy_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "top2_per_race",
+        "pass_": true,
+        "detail": "over_topk_batches=0",
+        "count": 0
+      },
+      {
+        "check_id": "no_bet_recording",
+        "pass_": true,
+        "detail": "invalid_no_bet_types=0",
+        "count": 0
+      },
+      {
+        "check_id": "logging_field_completeness",
+        "pass_": true,
+        "detail": "missing_rows=0",
+        "count": 0
+      },
+      {
+        "check_id": "exact_duplicate_events",
+        "pass_": true,
+        "detail": "exact_duplicates=0",
+        "count": 0
+      },
+      {
+        "check_id": "budget_guard",
+        "pass_": true,
+        "detail": "budget_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "rollback_behavior",
+        "pass_": true,
+        "detail": "rollback_logged_no_post_evaluate",
+        "count": 1
+      },
+      {
+        "check_id": "production_toml_unchanged",
+        "pass_": true,
+        "detail": "baseline=a6acc300e80a6a51 current=a6acc300e80a6a51",
+        "count": 0
+      },
+      {
+        "check_id": "ui_labels",
+        "pass_": true,
+        "detail": "experimental_research_admin_only",
+        "count": 0
+      }
+    ],
+    "summary": {
+      "event_count": 19,
+      "first_timestamp_utc": "2026-06-05T04:48:32.746409+00:00",
+      "last_timestamp_utc": "2026-06-05T04:54:51.015901+00:00",
+      "observation_span_hours": 0.10507485888888889,
+      "distinct_race_dates": 2,
+      "distinct_race_ids": 2,
+      "purchase_events": 4,
+      "no_bet_events": 15,
+      "event_types": {
+        "no_bet_decision": 14,
+        "recommendation_generated": 4,
+        "rollback_triggered": 1
+      }
+    },
+    "thresholds": {
+      "min_events": 4,
+      "min_observation_hours": 24.0,
+      "min_distinct_race_dates": 1,
+      "max_synthetic_race_fraction": 0.2
+    },
+    "log_path": "var/release_b/experimental_events.jsonl",
+    "event_count": 19
+  },
+  "gate_verdict": {
+    "dry_run_log_review": "NG",
+    "real_betting": false,
+    "live_micro_experiment_readiness": "blocked"
+  },
+  "input_references": {
+    "dry_run_activation": "artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json"
+  },
+  "json_path": "artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json",
+  "forbidden": [
+    "real_betting",
+    "auto_purchase",
+    "general_user_release",
+    "production_model_display",
+    "production_toml_change",
+    "production_flag_change",
+    "release_c_t_g6",
+    "live_micro_without_log_review_pass"
+  ]
+}

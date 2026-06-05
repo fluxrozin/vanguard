@@ -1,0 +1,154 @@
+{
+  "generated_at": "2026-06-05T12:00:00+00:00",
+  "approach": "phase_t_t0_eval_design",
+  "phase_t_status": "conditional_active",
+  "t0_status": "COMPLETE",
+  "t_g1_verdict": "PASS",
+  "t_x0_inherited": true,
+  "t1_ready": true,
+  "phase_r": {
+    "closure_type": "administrative_ng_close",
+    "verdict": "phase_r_closed_ng",
+    "r5_final_status": "deferred_post_close_audit"
+  },
+  "c8_role": "research_baseline",
+  "c8_production_candidate": false,
+  "production_toml_flag_change_at_t0": false,
+  "window_ledger": [
+    {
+      "role": "train",
+      "window_key": "wf_train_t6_native",
+      "period": "per I5/t6-native WF",
+      "fit_allowed": true,
+      "adoption_gate_eligible": false,
+      "phase_t_use": "T2-T4 new L1 training"
+    },
+    {
+      "role": "eval_validation",
+      "window_key": "eval_2023_2024",
+      "period": "2023-07-15/2024-02-25",
+      "race_count_ref": 2160,
+      "oof_path": "artifacts/baseline/oof_predictions_2023_2024.csv",
+      "fit_allowed": true,
+      "adoption_gate_eligible": false,
+      "validation_only_go_forbidden": true,
+      "phase_t_use": "model metrics, calibration fit"
+    },
+    {
+      "role": "eval_validation",
+      "window_key": "eval_2024_2025",
+      "period": "2024-07-20/2025-02-23",
+      "race_count_ref": 2038,
+      "oof_path": "artifacts/baseline/oof_predictions_2024_2025.csv",
+      "fit_allowed": true,
+      "adoption_gate_eligible": false,
+      "validation_only_go_forbidden": true,
+      "phase_t_use": "model metrics, calibration fit"
+    },
+    {
+      "role": "diagnostic",
+      "window_key": "sealed_2026Q1",
+      "period": "2026-01-01/2026-03-31",
+      "race_count_ref": 858,
+      "fit_allowed": false,
+      "adoption_gate_eligible": false,
+      "phase_t_use": "diagnostic only"
+    },
+    {
+      "role": "phase_r_audit",
+      "window_key": "sealed_2026Q2",
+      "period": "2026-04-01/2026-06-30",
+      "race_count_ref": 600,
+      "months_present": ["2026-04", "2026-05"],
+      "june_oof_pending": true,
+      "oof_path": "artifacts/baseline_t6_native/i5/oof_predictions_sealed_2026Q2.csv",
+      "fit_allowed": false,
+      "phase_t_fit_tuning_forbidden": true,
+      "adoption_gate_eligible": false,
+      "allowed_use": "r5_final_post_close_audit_only"
+    },
+    {
+      "role": "release_b_forward",
+      "window_key": "release_b_forward_2026H2",
+      "period": "2026-06-08/2026-07-31",
+      "status": "candidate_pending_oof",
+      "sealed_2026Q2_use_forbidden": true,
+      "gates": ["T-X1", "T-X2", "T-X3"],
+      "release_target": "admin_only_experimental"
+    },
+    {
+      "role": "release_c_holdout",
+      "window_key": "sealed_2026Q3",
+      "period": "2026-07-01/2026-09-30",
+      "status": "candidate_not_sealed",
+      "gates": ["T-G6"],
+      "release_target": "formal_production_release_c",
+      "earliest_target": "2026-10+"
+    }
+  ],
+  "release_tracks": {
+    "release_a": {
+      "name": "admin_shadow_research",
+      "target_period": "2026-06 mid-late",
+      "adoption_gate": "none"
+    },
+    "release_b": {
+      "name": "admin_only_experimental",
+      "target_period": "2026-07 mid",
+      "evaluation_window_key": "release_b_forward_2026H2",
+      "gates": ["T-X1", "T-X2", "T-X3"],
+      "not_production": true
+    },
+    "release_c": {
+      "name": "formal_production",
+      "target_period": "2026-10+",
+      "evaluation_window_key": "sealed_2026Q3",
+      "gates": ["T-G6"],
+      "holdout_adaptation_forbidden": true
+    }
+  },
+  "two_stage_evaluation": {
+    "stage1_model_metrics": [
+      "auc",
+      "race_wise_auc",
+      "logloss",
+      "brier",
+      "ece",
+      "calibration_gap_by_popularity",
+      "score_decile_monotonicity",
+      "market_baseline_delta",
+      "market_residual_capture"
+    ],
+    "stage2_betting_metrics": [
+      "roi",
+      "monthly_roi",
+      "eri_band_roi",
+      "odds_band_roi",
+      "purchase_rate",
+      "virtual_recovery_skipped",
+      "capital_bankrupt",
+      "max_drawdown",
+      "dsr",
+      "pbo"
+    ]
+  },
+  "forbidden": [
+    "sealed_2026Q2 for phase_t fit tuning",
+    "sealed_2026Q2 for release_b or release_c gates",
+    "sealed_2026Q1 for adoption go",
+    "validation_only_go",
+    "holdout_adaptation",
+    "r5_precheck driven threshold stake calibration retune",
+    "c9_c10_c11 revival adoption"
+  ],
+  "evidence_paths": {
+    "t0_md": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
+    "phase_t_plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+    "phase_r_closure": "docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md"
+  },
+  "next_actions": [
+    "T1 market baseline core evidence",
+    "phase_t_t0_forward_window_race_count when release_b OOF arrives",
+    "phase_t_t0_sealed_2026q3_seal before Release C gate"
+  ]
+}

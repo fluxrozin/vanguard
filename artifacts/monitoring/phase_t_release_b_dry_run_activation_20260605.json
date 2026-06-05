@@ -1,0 +1,253 @@
+{
+  "generated_at": "2026-06-05T04:48:58.506442+00:00",
+  "approach": "phase_t_release_b_dry_run_activation",
+  "release_scope": "Release_B_admin_only_experimental",
+  "activation_fixed": {
+    "activation_mode": "dry_run",
+    "real_betting": false,
+    "user_scope": "admin_only",
+    "candidate": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "policy": "top2_per_race",
+    "budget_guard": true,
+    "stop_loss_guard": true,
+    "rollback": true,
+    "logging": "jsonl_full",
+    "ui_label": "experimental_research",
+    "public_exposure": false,
+    "production_flag": false
+  },
+  "input_references": {
+    "runtime_guard": "artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json",
+    "t6b": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json",
+    "activation_design": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json"
+  },
+  "verification": {
+    "verdict": "PASS",
+    "all_pass": true,
+    "checks": [
+      {
+        "check_id": "prerequisites_ok",
+        "pass_": true,
+        "detail": "ok"
+      },
+      {
+        "check_id": "admin_access_allowed",
+        "pass_": true,
+        "detail": "admin allowed"
+      },
+      {
+        "check_id": "non_admin_forbidden",
+        "pass_": true,
+        "detail": "member status=403"
+      },
+      {
+        "check_id": "pending_admin_forbidden",
+        "pass_": true,
+        "detail": "pending status=403"
+      },
+      {
+        "check_id": "feature_disabled_404",
+        "pass_": true,
+        "detail": "disabled status=404"
+      },
+      {
+        "check_id": "frontend_dev_page_exists",
+        "pass_": true,
+        "detail": "frontend/src/app/(dev)/dev/release-b-experimental/page.tsx"
+      },
+      {
+        "check_id": "frontend_labels_exists",
+        "pass_": true,
+        "detail": "frontend/src/constants/release-b-experimental-labels.ts"
+      },
+      {
+        "check_id": "runtime_top2_purchase_allowed",
+        "pass_": true,
+        "detail": "actions=['purchase_allowed', 'display_only']"
+      },
+      {
+        "check_id": "runtime_calibrated_floor_display_only",
+        "pass_": true,
+        "detail": "race_action=display_only"
+      },
+      {
+        "check_id": "runtime_min_odds_no_bet",
+        "pass_": true,
+        "detail": "actions=['no_bet', 'display_only']"
+      },
+      {
+        "check_id": "runtime_rollback_no_bet",
+        "pass_": true,
+        "detail": "halt_reason=rollback_switch"
+      },
+      {
+        "check_id": "runtime_daily_budget_no_bet",
+        "pass_": true,
+        "detail": "daily cap reached"
+      },
+      {
+        "check_id": "runtime_drawdown_halt",
+        "pass_": true,
+        "detail": "dd=-0.15"
+      },
+      {
+        "check_id": "runtime_consecutive_loss_halt",
+        "pass_": true,
+        "detail": "losses=5"
+      },
+      {
+        "check_id": "runtime_logging_required_fields",
+        "pass_": true,
+        "detail": "missing=[]"
+      },
+      {
+        "check_id": "production_toml_recorded",
+        "pass_": true,
+        "detail": "a6acc300e80a6a51"
+      },
+      {
+        "check_id": "production_activation_false",
+        "pass_": true,
+        "detail": "production_activation=False"
+      }
+    ],
+    "dry_run_preflight": {
+      "verdict": "PASS",
+      "all_pass": true,
+      "cases": [
+        {
+          "case_id": "top2_purchase_allowed",
+          "pass_": true,
+          "detail": "actions=['purchase_allowed', 'display_only']"
+        },
+        {
+          "case_id": "calibrated_floor_display_only",
+          "pass_": true,
+          "detail": "race_action=display_only"
+        },
+        {
+          "case_id": "min_odds_no_bet",
+          "pass_": true,
+          "detail": "actions=['no_bet', 'display_only']"
+        },
+        {
+          "case_id": "rollback_no_bet",
+          "pass_": true,
+          "detail": "halt_reason=rollback_switch"
+        },
+        {
+          "case_id": "daily_budget_no_bet",
+          "pass_": true,
+          "detail": "daily cap reached"
+        },
+        {
+          "case_id": "drawdown_halt",
+          "pass_": true,
+          "detail": "dd=-0.15"
+        },
+        {
+          "case_id": "consecutive_loss_halt",
+          "pass_": true,
+          "detail": "losses=5"
+        },
+        {
+          "case_id": "logging_required_fields",
+          "pass_": true,
+          "detail": "missing=[]"
+        }
+      ],
+      "required_event_types": [
+        "recommendation_generated",
+        "no_bet_decision",
+        "purchase_submitted",
+        "purchase_result",
+        "daily_review_snapshot",
+        "rollback_triggered"
+      ],
+      "required_log_fields": [
+        "timestamp_utc",
+        "event_type",
+        "race_id",
+        "race_date",
+        "candidate_id",
+        "policy_id",
+        "horse_number",
+        "detection_score_raw",
+        "calibrated_score",
+        "pre_race_odds_t6",
+        "pre_race_popularity_t6",
+        "skip_rule_id",
+        "skip_reason",
+        "bet_type",
+        "bet_amount_jpy",
+        "is_purchase",
+        "is_hit",
+        "payout_jpy",
+        "profit_jpy",
+        "daily_stake_cumulative_jpy",
+        "equity_jpy",
+        "release_scope_label"
+      ]
+    },
+    "prerequisites": {
+      "ok": true,
+      "violations": [],
+      "checks": {
+        "runtime_guard_json_exists": true,
+        "runtime_guard_dry_run_preflight_pass": true,
+        "runtime_guard_implementation_ready": true,
+        "runtime_guard_production_activation_false": true,
+        "t6b_tx2_pass": true,
+        "t6b_tx3_pass": true,
+        "activation_design_ready": true
+      },
+      "references": {
+        "runtime_guard": "artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json",
+        "t6b": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json",
+        "activation_design": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json"
+      }
+    },
+    "production_unchanged": {
+      "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+      "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+      "production_toml_exists": true,
+      "production_activation": false,
+      "production_flag_unchanged": true,
+      "release_b_independent_env_flag": "VANGUARD_RELEASE_B_EXPERIMENTAL_ENABLED"
+    },
+    "activation_state": {
+      "active": true,
+      "activation_mode": "dry_run",
+      "real_betting": false,
+      "production_activation": false,
+      "admin_only_experimental_runtime": "active",
+      "activated_at": "2026-06-05T04:48:58.506146+00:00"
+    }
+  },
+  "activation_verdict": {
+    "release_b_dry_run_activation": "PASS",
+    "real_betting": false,
+    "production_activation": false,
+    "admin_only_experimental_runtime": "active",
+    "dry_run_activation": "PASS"
+  },
+  "production_unchanged": {
+    "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+    "production_toml_exists": true,
+    "production_activation": false,
+    "production_flag_unchanged": true,
+    "release_b_independent_env_flag": "VANGUARD_RELEASE_B_EXPERIMENTAL_ENABLED"
+  },
+  "activation_state_path": "var/release_b/dry_run_activation.json",
+  "json_path": "artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json",
+  "forbidden": [
+    "real_betting",
+    "auto_purchase",
+    "general_user_release",
+    "production_model_display",
+    "production_toml_change",
+    "production_flag_change",
+    "release_c_t_g6"
+  ]
+}

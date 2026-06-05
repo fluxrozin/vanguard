@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef } from "react";
 
+import { ReleaseBExperimentalBanner } from "@/components/release-b/ReleaseBExperimentalBanner";
 import { DevNav } from "@/components/v2/dev-nav";
+import { isReleaseBExperimentalEnabled } from "@/constants/release-b-experimental-labels";
 import { V2HeaderModeBadge } from "@/components/v2/v2-header-mode-badge";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -86,6 +88,12 @@ export function DevLayoutShell({
               : "max-w-screen-xl px-2 pt-4 pb-12 md:px-4 md:pt-6 md:pb-16",
           )}
         >
+          {isReleaseBExperimentalEnabled() &&
+          !pathname.startsWith("/dev/release-b-experimental") ? (
+            <div className="mb-4">
+              <ReleaseBExperimentalBanner />
+            </div>
+          ) : null}
           {children}
         </main>
         <footer className="mt-auto w-full border-t border-transparent bg-neutral-900 text-white">

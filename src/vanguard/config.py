@@ -322,6 +322,26 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL",
         description="1 のとき BetTypeSpec 適用後にレース合計を OFF 水準へ再スケールする (案 C · SPEC=1 必須)。",
     )
+    release_b_experimental_enabled: bool = Field(
+        default=False,
+        alias="VANGUARD_RELEASE_B_EXPERIMENTAL_ENABLED",
+        description="1 のとき Release B admin-only experimental API/UI を有効化する (本番 TOML/flag とは独立)。",
+    )
+    release_b_runtime_state_path: Path = Field(
+        default_factory=lambda: Path("var/release_b/runtime_state.json"),
+        alias="VANGUARD_RELEASE_B_RUNTIME_STATE_PATH",
+        description="Release B 予算・停止・rollback 状態 JSON。",
+    )
+    release_b_event_log_path: Path = Field(
+        default_factory=lambda: Path("var/release_b/experimental_events.jsonl"),
+        alias="VANGUARD_RELEASE_B_EVENT_LOG_PATH",
+        description="Release B experimental イベント JSONL。",
+    )
+    release_b_dry_run_activation_path: Path = Field(
+        default_factory=lambda: Path("var/release_b/dry_run_activation.json"),
+        alias="VANGUARD_RELEASE_B_DRY_RUN_ACTIVATION_PATH",
+        description="Release B dry-run activation 状態 JSON。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

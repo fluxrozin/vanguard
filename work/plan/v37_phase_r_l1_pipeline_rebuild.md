@@ -1,6 +1,6 @@
 # v37 Phase R: L1 · t6-native データ管線再設計
 
-Status: **R0–R3 完走 · R4 着手可**  
+Status: **closed / NG · administrative_ng_close（2026-06-05）** · R5-final **deferred** · 次レーン **Phase T conditional_active**  
 Related: [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`pro_preset_quint_backtest_review_20260604.md`](../review/pro_preset_quint_backtest_review_20260604.md)
 
 **2026-06-05**: Phase Q **G-Q6 NO-GO** · Q7 合議で **`phase_q_closed_no_go`**。Q2/Q4 は eval 窓 PASS だが **封印窓突破不可** を確認した **棄却実験** として Phase Q をクローズする。本 Phase は **モデル改善より前に診断固定** から入り、L1 · t6-native データ管線の再設計を行う。
@@ -212,7 +212,8 @@ Phase Q (NO-GO クローズ) ──→ Phase R (R0 起票)
               R-G5 PASS                           R-G5 NG
                     │                                   │
          R6 合議 · staging 再検討              Phase R NG クローズ
-         （別計画で起票）                      L1 再設計第2レーン検討
+         （別計画で起票）                      → **Phase T** active（[`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)）
+                                              minutes: [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md)（DRAFT → R5-final 後 FINAL）
 
 P0 / Doctrine W1 ── 並行（AUD-1〜4）
 Phase M shadow ── 並行継続（AUD-16）
@@ -250,7 +251,8 @@ AUD-26 staging ── pause 継続
 | ID | 内容 | 状態 |
 | --- | --- | --- |
 | AUD-27 | Phase Q 執行スタック再校正 | **クローズ**（Q7 NO-GO） |
-| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **R0–R5 precheck 完走 · R5-final 待ち** |
+| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **closed / NG · R5-final deferred** |
+| AUD-29 | **Phase T** strong L1 model rebuild | **conditional_active** |
 | AUD-26 | v3 staging 観察 | **pause 継続** |
 
 ---

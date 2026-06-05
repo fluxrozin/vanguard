@@ -1,0 +1,182 @@
+{
+  "generated_at": "2026-06-05T03:15:00+00:00",
+  "approach": "phase_t_t5_v2_objective_target_design",
+  "diagnostic_evidence": "docs/analysis/evidence/phase_t_t5_v1_failure_diagnostic_20260605.md",
+  "diagnostic_json": "artifacts/monitoring/phase_t_t5_v1_failure_diagnostic_20260605.json",
+  "t5_v1_eval": "artifacts/monitoring/phase_t_t5_dual_metric_eval_20260605.json",
+  "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
+  "t3_evidence": "docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md",
+  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "v1_failure_summary": {
+    "implementation": "PASS",
+    "rhat_verdict": "COLLAPSED_NEGATIVE",
+    "sign_hit_underpriced": 0.00017937219730941703,
+    "top3_race_recall": 0.045454545454545456,
+    "root_cause": [
+      "implementation_sign_join_ok",
+      "huber_mean_regression_negative_collapse",
+      "positive_residual_detection_failed"
+    ]
+  },
+  "design_verdict": {
+    "status": "COMPLETE",
+    "primary_pilot": "v2a_positive_residual_detection",
+    "secondary_pilot": "v2b_residual_ranking",
+    "deferred": ["v2c_calibration", "FT-T-PURE-EXT-A"],
+    "v1_huber_primary": "deprecated_for_promotion"
+  },
+  "objective_map_v2": [
+    {
+      "variant": "v2a",
+      "candidate_id": "t5_ft_pure_core_positive_residual_v2a",
+      "target_key": "positive_market_residual_win",
+      "target_definition": "1 if (y_win - p_mkt) > threshold else 0",
+      "threshold_default": 0.05,
+      "loss_primary": "weighted_binary_cross_entropy",
+      "loss_alternatives": ["focal_loss_gamma_2"],
+      "role": "primary_pilot",
+      "feature_set": "FT-T-PURE-CORE",
+      "output_reconstruct": "p_hat = clip(p_mkt + alpha * (sigmoid(score) - base_rate), epsilon, 1-epsilon)",
+      "alpha_default": 0.15
+    },
+    {
+      "variant": "v2a_aux",
+      "candidate_id": "t5_ft_pure_core_positive_residual_top3_v2a",
+      "target_key": "positive_market_residual_top3",
+      "target_definition": "1 if (y_top3 - p_mkt) > threshold else 0",
+      "threshold_default": 0.05,
+      "loss_primary": "weighted_binary_cross_entropy",
+      "role": "auxiliary_pilot",
+      "feature_set": "FT-T-PURE-CORE"
+    },
+    {
+      "variant": "v2b",
+      "candidate_id": "t5_ft_pure_core_residual_ranking_v2b",
+      "target_key": "market_residual_win",
+      "label_for_ranking": "continuous r = y - p_mkt clipped [-1, 1]",
+      "loss_primary": "lambdarank",
+      "loss_alternatives": ["listnet", "pairwise_logistic"],
+      "role": "secondary_pilot",
+      "group_key": "race_id",
+      "metric": "ndcg@3",
+      "feature_set": "FT-T-PURE-CORE",
+      "code_reference": "vanguard.analysis.model._build_lgbm_ranker"
+    },
+    {
+      "variant": "v2c",
+      "candidate_id": null,
+      "scope": "calibration_layer_after_detection",
+      "loss_primary": "temperature_scaling_or_isotonic",
+      "role": "deferred",
+      "when": "v2a_or_v2b_passes_detection_gates"
+    },
+    {
+      "variant": "v1_legacy",
+      "candidate_id": "t5_ft_pure_core_huber_residual_v1",
+      "target_key": "market_residual_win",
+      "loss_primary": "huber",
+      "role": "baseline_comparison_only",
+      "promotion_allowed": false
+    }
+  ],
+  "loss_weighting_v2a": {
+    "positive_class_weight": "inverse_positive_rate_clipped",
+    "band_weights": ["1", "2-3", "4-6", "7-9", "10+"],
+    "band_weighting": "inverse_band_frequency_normalized",
+    "min_positive_fraction_per_fold": 0.1,
+    "inherits": ["T3_L1", "T3_L2"]
+  },
+  "evaluation_metrics_v2_pilot": {
+    "detection_primary": [
+      "positive_residual_recall",
+      "topk_positive_residual_precision",
+      "topk_race_recall",
+      "band_positive_residual_lift"
+    ],
+    "market_delta": [
+      "race_wise_auc",
+      "delta_auc_vs_implied_norm"
+    ],
+    "popularity_control": [
+      "spearman_rhat_popularity",
+      "spearman_score_popularity"
+    ],
+    "calibration_secondary": ["brier", "ece", "delta_brier_vs_implied_norm"],
+    "diagnostic": ["huber_mae_on_residual", "sign_hit_underpriced_legacy"]
+  },
+  "promotion_gates_v2_pilot": {
+    "replaces_p4_sign_hit": {
+      "positive_residual_recall_min": 0.15,
+      "top3_race_recall_min": 0.2,
+      "topk_precision_at_k3_min": 0.1
+    },
+    "inherits_t3": {
+      "rho_rhat_popularity_max": 0.75,
+      "P6_not_win_raw_primary": true
+    },
+    "m1_m4_soft_until_calibration": {
+      "note": "v2a/v2b は検出優先。ECE は v2c 後に厳格化"
+    },
+    "to_ext_a_requires": [
+      "v2_pilot_detection_gates_pass",
+      "leakage_audit_zero"
+    ],
+    "to_t6_b_requires": [
+      "v2_pilot_pass",
+      "M1_M5_after_optional_v2c",
+      "P3_pass"
+    ]
+  },
+  "execution_order": [
+    "t5_v1_failure_diagnostic",
+    "v2_objective_target_design",
+    "v2a_core_lightweight_wf",
+    "v2b_core_ablation_if_v2a_partial",
+    "ext_a_feature_expansion_if_v2_pass",
+    "v2c_calibration_if_ece_only_gap"
+  ],
+  "branching_table": [
+    {
+      "if": "v2a recall >= gate",
+      "then": "ext_a_pilot"
+    },
+    {
+      "if": "v2a partial recall ranking better",
+      "then": "v2b_primary_ablation"
+    },
+    {
+      "if": "detection ok auc ok ece ng",
+      "then": "v2c_calibration"
+    },
+    {
+      "if": "both v2a v2b fail",
+      "then": "revisit_target_threshold_or_features_not_ext_a_first"
+    }
+  ],
+  "forbidden": [
+    "ext_a_before_v2_pilot",
+    "calibration_only_as_primary_fix",
+    "sealed_2026Q2_for_fit_tuning",
+    "huber_residual_v1_as_primary_promotion",
+    "validation_roi_only_go"
+  ],
+  "handoff_t5_pilot": {
+    "feature_set": "FT-T-PURE-CORE",
+    "toml_pattern": "configs/backtest/phase_t_t5_ft_pure_core_positive_residual_v2a.toml",
+    "oof_root_pattern": "artifacts/baseline_phase_t/t5_ft_pure_core_positive_residual_v2a/",
+    "eval_windows": ["eval_2023_2024", "eval_2024_2025"],
+    "implementation_next": "phase_t_t5_v2_pilot_runner"
+  },
+  "g_t5_v2_design": {
+    "verdict": "PASS",
+    "reason": [
+      "v1_failure_root_cause_addressed",
+      "v2a_primary_detection_objective_fixed",
+      "v2b_ranking_fallback_defined",
+      "v2c_deferred_after_detection",
+      "ext_a_deferred_after_v2_pilot",
+      "promotion_gates_updated_for_detection"
+    ]
+  },
+  "t5_v2_pilot_ready": true
+}

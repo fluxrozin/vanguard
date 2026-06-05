@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-06-05T03:03:20.285978+00:00",
+  "approach": "phase_t_t5_dual_metric",
+  "candidate": {
+    "candidate_id": "t5_ft_pure_core_huber_residual_v1",
+    "feature_set_id": "FT-T-PURE-CORE",
+    "target_set": [
+      "market_residual_win",
+      "market_residual_top3"
+    ],
+    "objective": "huber_delta_0_1",
+    "huber_delta": 0.1,
+    "lane": "layer1_pure_to_residual_second_stage",
+    "release_scope": "model_metric_only"
+  },
+  "toml_path": "configs/backtest/phase_t_t5_ft_pure_core_huber_residual_v1.toml",
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "n_feature_columns": 59,
+    "checks": {
+      "feature_set_ft_t_pure_core": true,
+      "target_residual_win_top3": true,
+      "objective_huber_delta_0_1": true,
+      "layer1_pure": true,
+      "banned_violations_zero": true,
+      "sealed_2026Q2_not_in_fit": true,
+      "c8_research_only": true,
+      "two_stage_p_hat": true
+    }
+  },
+  "json_path": "artifacts/monitoring/phase_t_t5_dual_metric_eval_20260605.json",
+  "oof_root": "artifacts/baseline_phase_t/t5_ft_pure_core_huber_residual_v1",
+  "forbidden": [
+    "sealed_2026Q2_fit_tuning",
+    "validation_roi_only_go",
+    "c8_production_candidate"
+  ],
+  "evaluation": {
+    "per_window": [
+      {
+        "window_key": "eval_2023_2024",
+        "horse_level": {
+          "auc": 0.7945811332954248,
+          "auc_implied_norm": 0.8403639752155744,
+          "delta_auc_vs_implied_norm": -0.045782841920149586,
+          "logloss": 0.36560719478177894,
+          "brier": 0.06173565702707047,
+          "brier_implied_norm": 0.05810848775167806,
+          "delta_brier_vs_implied_norm": 0.00362716927539241,
+          "ece": 0.059628484417436324,
+          "spearman_rhat_popularity": 0.713913185949088,
+          "sign_hit_rate_underpriced": 0.0,
+          "huber_loss": 0.007713790938063911,
+          "residual_mae": 0.10313397934211481,
+          "n_rows": 29340
+        },
+        "popularity_bands": [
+          {
+            "popularity_band": "1",
+            "auc": 0.6466532630444821,
+            "auc_implied_norm": 0.645765353239957,
+            "delta_auc": 0.0008879098045251332
+          },
+          {
+            "popularity_band": "10+",
+            "auc": 0.48588638435800013,
+            "auc_implied_norm": 0.7731444319872266,
+            "delta_auc": -0.28725804762922647
+          },
+          {
+            "popularity_band": "2-3",
+            "auc": 0.6217353307864069,
+            "auc_implied_norm": 0.6337631438639251,
+            "delta_auc": -0.012027813077518212
+          },
+          {
+            "popularity_band": "4-6",
+            "auc": 0.5853606764637067,
+            "auc_implied_norm": 0.6437587029506556,
+            "delta_auc": -0.05839802648694892
+          },
+          {
+            "popularity_band": "7-9",
+            "auc": 0.5715363132138341,
+            "auc_implied_norm": 0.6857698638336077,
+            "delta_auc": -0.11423355061977358
+          }
+        ],
+        "decile": {
+          "win_rate_monotone_non_decreasing": true,
+          "decile_win_rates": [
+            0.025903203817314247,
+            0.0841854124062713,
+            0.15303340149965916,
+            0.3183367416496251
+          ]
+        },
+        "m_rules": {
+          "M1": false,
+          "M2": true,
+          "M3": true,
+          "M4": false,
+          "M5_reference_only": true,
+          "all_pass": false
+        },
+        "p_rules": {
+          "P1": true,
+          "P2": true,
+          "P3": true,
+          "P4": false,
+          "P5": true,
+          "P6": true,
+          "all_pass": false
+        },
+        "c8_comparison": {
+          "c8_auc": 0.8164095864662806,
+          "candidate_auc": 0.7945811332954248,
+          "beats_c8": false
+        },
+        "structural_band_advantage": true
+      },
+      {
+        "window_key": "eval_2024_2025",
+        "horse_level": {
+          "auc": 0.8050514076506221,
+          "auc_implied_norm": 0.8426795529047346,
+          "delta_auc_vs_implied_norm": -0.03762814525411251,
+          "logloss": 0.3483332758204681,
+          "brier": 0.06085427604381472,
+          "brier_implied_norm": 0.05764914568040657,
+          "delta_brier_vs_implied_norm": 0.0032051303634081513,
+          "ece": 0.0588265226124585,
+          "spearman_rhat_popularity": 0.7102533035543008,
+          "sign_hit_rate_underpriced": 0.0004897159647404506,
+          "huber_loss": 0.007627260571240629,
+          "residual_mae": 0.10169147778932093,
+          "n_rows": 27846
+        },
+        "popularity_bands": [
+          {
+            "popularity_band": "1",
+            "auc": 0.6477576974564927,
+            "auc_implied_norm": 0.6325826811519583,
+            "delta_auc": 0.015175016304534439
+          },
+          {
+            "popularity_band": "10+",
+            "auc": 0.5113466638582247,
+            "auc_implied_norm": 0.7551419619519948,
+            "delta_auc": -0.2437952980937701
+          },
+          {
+            "popularity_band": "2-3",
+            "auc": 0.6149029274220906,
+            "auc_implied_norm": 0.6114468774021222,
+            "delta_auc": 0.003456050019968404
+          },
+          {
+            "popularity_band": "4-6",
+            "auc": 0.6086358236536431,
+            "auc_implied_norm": 0.6351339757127772,
+            "delta_auc": -0.026498152059134084
+          },
+          {
+            "popularity_band": "7-9",
+            "auc": 0.5358532422474538,
+            "auc_implied_norm": 0.6636144083645383,
+            "delta_auc": -0.12776116611708455
+          }
+        ],
+        "decile": {
+          "win_rate_monotone_non_decreasing": true,
+          "decile_win_rates": [
+            0.023240303714344348,
+            0.08904847396768402,
+            0.15768678160919541,
+            0.3238779174147217
+          ]
+        },
+        "m_rules": {
+          "M1": false,
+          "M2": true,
+          "M3": true,
+          "M4": false,
+          "M5_reference_only": true,
+          "all_pass": false
+        },
+        "p_rules": {
+          "P1": true,
+          "P2": true,
+          "P3": true,
+          "P4": false,
+          "P5": true,
+          "P6": true,
+          "all_pass": false
+        },
+        "c8_comparison": {
+          "c8_auc": 0.8151369583954746,
+          "candidate_auc": 0.8050514076506221,
+          "beats_c8": false
+        },
+        "structural_band_advantage": true
+      }
+    ],
+    "combined_eval": {
+      "horse_level": {
+        "auc": 0.7996507466891525,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": -0.04184753597985158,
+        "logloss": 0.3571958782463216,
+        "brier": 0.061306479695910056,
+        "brier_implied_norm": 0.057884816935103625,
+        "delta_brier_vs_implied_norm": 0.0034216627608064307,
+        "ece": 0.05922771941963633,
+        "spearman_rhat_popularity": 0.7120443221301297,
+        "sign_hit_rate_underpriced": 0.0002378686964795433,
+        "huber_loss": 0.007671656069484869,
+        "residual_mae": 0.10243157144089601,
+        "n_rows": 57186
+      },
+      "popularity_bands": [
+        {
+          "popularity_band": "1",
+          "auc": 0.6471436212972588,
+          "auc_implied_norm": 0.6393090449200989,
+          "delta_auc": 0.007834576377159896
+        },
+        {
+          "popularity_band": "10+",
+          "auc": 0.4981239923452493,
+          "auc_implied_norm": 0.7643315338275124,
+          "delta_auc": -0.2662075414822631
+        },
+        {
+          "popularity_band": "2-3",
+          "auc": 0.6185677291745281,
+          "auc_implied_norm": 0.6228683669280434,
+          "delta_auc": -0.004300637753515302
+        },
+        {
+          "popularity_band": "4-6",
+          "auc": 0.5958488284469027,
+          "auc_implied_norm": 0.6398180845662036,
+          "delta_auc": -0.043969256119300915
+        },
+        {
+          "popularity_band": "7-9",
+          "auc": 0.5537514582038666,
+          "auc_implied_norm": 0.6744841190112404,
+          "delta_auc": -0.12073266080737377
+        }
+      ],
+      "m_rules": {
+        "M1": false,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": false,
+        "P5": true,
+        "P6": true,
+        "all_pass": false
+      },
+      "structural_band_advantage": true
+    },
+    "race_wise_auc": {
+      "available": true,
+      "race_wise_auc_mean": 0.7866136346696505,
+      "n_races_scored": 4198,
+      "by_window": [
+        {
+          "window": "eval_2023_2024",
+          "race_wise_auc_mean": 0.7807646934847711,
+          "n_races_scored": 2160
+        },
+        {
+          "window": "eval_2024_2025",
+          "race_wise_auc_mean": 0.7928127087419465,
+          "n_races_scored": 2038
+        }
+      ],
+      "note": "選抜戦略 (標準/v3) 共通の OOF 単勝モデル。購入戦略差は反映しない。"
+    }
+  },
+  "t_x1": {
+    "verdict": "NG",
+    "leakage_ok": true,
+    "m_rules_pass": false,
+    "p_rules_pass": false,
+    "structural_band_advantage": true,
+    "t6_b_eligible": false
+  },
+  "t5_status": "MODEL_NG",
+  "t6_b_candidate_ids": []
+}

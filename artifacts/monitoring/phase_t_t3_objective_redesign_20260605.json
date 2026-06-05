@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-06-05T03:00:00+00:00",
+  "approach": "phase_t_t3_objective_redesign",
+  "t0_evidence": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
+  "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
+  "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
+  "t2_json": "artifacts/monitoring/phase_t_t2_target_expansion_20260605.json",
+  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "core_problem": {
+    "residual_popularity_correlation_eval": 0.65,
+    "interpretation": "naive residual regression mirrors market popularity structure",
+    "mitigation": "huber + band weights + sign balance + p_mkt + r_hat reconstruction + band eval"
+  },
+  "objective_map": [
+    {
+      "target_key": "market_residual_win",
+      "loss_primary": "huber",
+      "loss_alternatives": ["mae"],
+      "role": "primary",
+      "huber_delta": 0.1,
+      "label_clip": [-1.0, 1.0],
+      "output_reconstruct": "p_mkt + r_hat clipped to [epsilon, 1-epsilon]"
+    },
+    {
+      "target_key": "market_residual_top3",
+      "loss_primary": "huber",
+      "loss_alternatives": ["mae"],
+      "role": "primary",
+      "huber_delta": 0.1,
+      "label_clip": [-1.0, 1.0],
+      "output_reconstruct": "p_mkt + r_hat clipped"
+    },
+    {
+      "target_key": "racewise_rank",
+      "loss_primary": "lambdarank",
+      "loss_alternatives": ["listnet"],
+      "role": "secondary",
+      "group_key": "race_id",
+      "metric": "ndcg@3",
+      "code_reference": "vanguard.analysis.model._build_lgbm_ranker"
+    },
+    {
+      "target_key": "pairwise_ranking",
+      "loss_primary": "pairwise_logistic",
+      "loss_alternatives": ["hinge"],
+      "role": "secondary",
+      "group_key": "race_id",
+      "pair_cap_per_race": 64
+    },
+    {
+      "target_key": "win_raw",
+      "loss_primary": "binary_logloss",
+      "role": "diagnostic_only",
+      "promotion_allowed": false
+    },
+    {
+      "target_key": "top3_raw",
+      "loss_primary": "binary_logloss",
+      "role": "diagnostic_only",
+      "promotion_allowed": false
+    }
+  ],
+  "race_wise_design": {
+    "score_normalization": "per_race_zscore_or_softmax",
+    "wf_split": "date_based_walk_forward",
+    "group_train": "race_id",
+    "top_k_residual_default": 3,
+    "forbidden": "global_threshold_on_raw_score_across_races"
+  },
+  "popularity_leakage_control": [
+    {
+      "id": "L1",
+      "name": "band_weighted_huber",
+      "bands": ["1", "2-3", "4-6", "7-9", "10+"],
+      "weighting": "inverse_band_frequency_normalized"
+    },
+    {
+      "id": "L2",
+      "name": "positive_residual_sample_floor",
+      "min_fraction_r_gt_0": 0.15
+    },
+    {
+      "id": "L3",
+      "name": "layer1_pure_no_market_features",
+      "forbidden_input_features": ["implied_prob_norm", "implied_prob_raw", "popularity", "odds_as_feature"]
+    },
+    {
+      "id": "L4",
+      "name": "two_stage_inference",
+      "formula": "p_hat = clip(p_mkt + r_hat)"
+    },
+    {
+      "id": "L5",
+      "name": "band_promotion_gate",
+      "inherits": "T1_M3"
+    }
+  ],
+  "residual_sign_checks": {
+    "underpriced_threshold_r": 0.05,
+    "sign_hit_rate_min_t5": 0.55,
+    "topk_residual_rank_lift_vs_market_top1_min_pp": 2.0,
+    "rho_rhat_popularity_max_t5": 0.75,
+    "rho_pred_popularity_reject": 0.85
+  },
+  "evaluation_metrics_t5": {
+    "residual": ["huber_loss", "mae", "spearman_rhat_popularity", "sign_hit_rate"],
+    "ranking": ["ndcg@3", "map@3", "spearman_score_finish"],
+    "calibration": ["brier", "ece", "delta_brier_vs_implied_norm"],
+    "market_delta": ["race_wise_auc", "delta_auc_vs_implied_norm"],
+    "band_delta": ["auc_by_popularity_band", "auc_by_odds_band_t4"],
+    "diagnostic": ["logloss_win_raw", "logloss_top3_raw", "auc_diagnostic_only"]
+  },
+  "candidate_promotion": {
+    "to_t5_t_x1": {
+      "requires_all": ["P1_objective_map_compliant", "P2_M1_M5", "P3_rho_rhat_pop_le_0.75", "P4_sign_hit_ge_0.55", "P5_band_auc_m3", "P6_not_win_raw_primary"]
+    },
+    "to_t6_b_blocked_if": [
+      "P2_not_met",
+      "P3_exceeded",
+      "diagnostic_only_training",
+      "sealed_2026Q2_tuned_objective",
+      "c8_proxy_pass"
+    ]
+  },
+  "t1_adoption_inherit": ["M1", "M2", "M3", "M4", "M5"],
+  "c8_research_reference": {
+    "role": "comparison_only",
+    "eval_2023_2024_spearman_pred_vs_popularity": -0.875261,
+    "note": "strong popularity coupling but fails M1 vs implied_norm"
+  },
+  "handoff_t4": {
+    "required_categories": [
+      "market_asof",
+      "odds_popularity_movement",
+      "form",
+      "course_distance_surface",
+      "pace_running_style",
+      "race_composition",
+      "market_divergence"
+    ],
+    "timing_contract": ["as_of_timestamp", "available_at_prediction_time"],
+    "leak_risk": "high_for_odds_movement",
+    "final_contract_after_t3": true
+  },
+  "forbidden_uses": [
+    "sealed_2026Q2 for fit/tuning or Release B/C",
+    "validation_roi_only_objective_go",
+    "c8_c9_c10_c11_revival_objective_rollback",
+    "post_hoc_target_loss_change_from_holdout",
+    "full_new_l1_training_in_t3",
+    "win_raw_top3_raw_as_primary_objective"
+  ],
+  "g_t4": {
+    "verdict": "PASS",
+    "reason": [
+      "t2_target_loss_map_fixed",
+      "huber_mae_residual_objective_defined",
+      "lambdarank_listwise_ranking_defined",
+      "win_top3_diagnostic_only",
+      "popularity_copy_detection_rules",
+      "t5_promotion_rules_fixed",
+      "sealed_2026Q2_forbidden_reconfirmed"
+    ]
+  },
+  "t4_feature_contract_ready": true,
+  "t5_model_metric_ready": true
+}

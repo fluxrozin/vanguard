@@ -1,0 +1,244 @@
+{
+  "generated_at": "2026-06-05T02:32:47.496488+00:00",
+  "approach": "phase_t_t2_target_expansion",
+  "t0_evidence": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
+  "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
+  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "market_reference": {
+    "implied_prob_raw": "1/odds per horse (unnormalized)",
+    "implied_prob_norm": "race-wise normalized 1/odds — T1 adoption score baseline",
+    "source": "phase_t_t1_market_baseline_core_20260605.json"
+  },
+  "target_candidates": [
+    {
+      "key": "win",
+      "definition": "post_final_position == 1",
+      "role": "diagnostic",
+      "status": "retained_for_comparison"
+    },
+    {
+      "key": "top2",
+      "definition": "post_final_position <= 2",
+      "role": "auxiliary",
+      "status": "candidate"
+    },
+    {
+      "key": "top3",
+      "definition": "post_final_position <= 3",
+      "role": "diagnostic",
+      "status": "retained_for_comparison"
+    },
+    {
+      "key": "place",
+      "definition": "target_show or position <= 3",
+      "role": "auxiliary",
+      "status": "candidate"
+    },
+    {
+      "key": "rank",
+      "definition": "in-race finish position",
+      "role": "secondary",
+      "status": "adopted"
+    },
+    {
+      "key": "pairwise_ranking",
+      "definition": "pair (i,j) label 1 iff horse i finishes ahead of j",
+      "role": "secondary",
+      "status": "adopted"
+    },
+    {
+      "key": "market_residual_win",
+      "definition": "y_win - implied_prob_norm",
+      "role": "primary",
+      "status": "adopted"
+    },
+    {
+      "key": "market_residual_top3",
+      "definition": "y_top3 - implied_prob_norm",
+      "role": "primary",
+      "status": "adopted"
+    },
+    {
+      "key": "exact_order",
+      "definition": "multiclass finish order",
+      "role": "non_primary",
+      "status": "rejected"
+    },
+    {
+      "key": "ticket_outcome",
+      "definition": "compound bet hit",
+      "role": "non_primary",
+      "status": "rejected"
+    }
+  ],
+  "role_separation": {
+    "primary": [
+      "market_residual_win",
+      "market_residual_top3"
+    ],
+    "secondary": [
+      "rank",
+      "pairwise_ranking"
+    ],
+    "diagnostic": [
+      "win",
+      "top3"
+    ],
+    "auxiliary": [
+      "top2",
+      "place"
+    ],
+    "non_primary": [
+      "exact_order",
+      "ticket_outcome"
+    ]
+  },
+  "market_residual_contract": {
+    "p_mkt": "implied_prob_norm",
+    "r_win": "target_win - implied_prob_norm",
+    "r_top3": "target_top3 - implied_prob_norm",
+    "interpretation_positive": "outcome better than market implied — undervalued by market",
+    "clip_recommended": [
+      -1.0,
+      1.0
+    ],
+    "bucket_axes": [
+      "market_residual_bucket",
+      "popularity_band",
+      "odds_band"
+    ]
+  },
+  "rejection_criteria": [
+    {
+      "id": "R1",
+      "text": "popularity rank as direct teacher"
+    },
+    {
+      "id": "R2",
+      "text": "win-only as adoption gate"
+    },
+    {
+      "id": "R3",
+      "text": "spearman(pred, popularity) > 0.85 on eval"
+    },
+    {
+      "id": "R4",
+      "text": "band-1 AUC collapse >10pt vs market (M3)"
+    },
+    {
+      "id": "R5",
+      "text": "validation ROI only target selection"
+    },
+    {
+      "id": "R6",
+      "text": "exact_order or ticket outcome as Layer1 primary"
+    }
+  ],
+  "handoff_t3": {
+    "market_residual_win": {
+      "loss_candidates": [
+        "huber",
+        "mae",
+        "binary_sign_residual"
+      ]
+    },
+    "market_residual_top3": {
+      "loss_candidates": [
+        "huber",
+        "mae"
+      ]
+    },
+    "rank": {
+      "loss_candidates": [
+        "lambdarank",
+        "listnet"
+      ]
+    },
+    "pairwise_ranking": {
+      "loss_candidates": [
+        "pairwise_logistic",
+        "ranknet"
+      ]
+    },
+    "win_top3_diagnostic": {
+      "loss_candidates": [
+        "binary_logloss"
+      ],
+      "note": "comparison only"
+    },
+    "calibration": {
+      "requirement": "ece_m4_from_t1",
+      "reconstruct": "p_mkt + r_hat"
+    },
+    "group_key": "race_id"
+  },
+  "handoff_t4": {
+    "required_feature_categories": [
+      "market_odds_asof",
+      "form_fitness",
+      "condition_aptitude",
+      "race_context"
+    ],
+    "layer1_pure": true,
+    "forbidden_in_layer1": [
+      "post_race_odds",
+      "payouts_as_features"
+    ],
+    "parallel_allowed": [
+      "inventory",
+      "leak_audit_prep"
+    ],
+    "adoption_after_t2": true
+  },
+  "forbidden_uses": [
+    "sealed_2026Q2 for phase_t fit/tuning or Release B/C",
+    "validation_roi_only_go",
+    "c8_c9_c10_c11_revival_target_rollback",
+    "full_new_l1_training_in_t2",
+    "sealed_2026Q1 for target GO"
+  ],
+  "eval_window_diagnostic": {
+    "eval_2023_2024": {
+      "n_rows": 29340,
+      "n_races": 2160,
+      "spearman_target_win_vs_popularity": -0.2936480177907853,
+      "spearman_target_win_vs_implied_norm": 0.30804253805478304,
+      "spearman_residual_win_vs_popularity": 0.6535866267153454,
+      "favorite_win_rate": 0.33890436397400187,
+      "favorite_top3_rate": 0.648560817084494,
+      "residual_win_std": 0.24106112024428858,
+      "pct_positive_residual_win_gt_0_05": 0.07368779822767553
+    },
+    "eval_2024_2025": {
+      "n_rows": 27846,
+      "n_races": 2038,
+      "spearman_target_win_vs_popularity": -0.29741790753496317,
+      "spearman_target_win_vs_implied_norm": 0.30944778728567246,
+      "spearman_residual_win_vs_popularity": 0.6513247414947065,
+      "favorite_win_rate": 0.3458128078817734,
+      "favorite_top3_rate": 0.6600985221674877,
+      "residual_win_std": 0.24010663340299976,
+      "pct_positive_residual_win_gt_0_05": 0.07333189686130863
+    }
+  },
+  "t1_adoption_inherit": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5"
+  ],
+  "g_t3": {
+    "verdict": "PASS",
+    "reason": [
+      "target_candidates_enumerated",
+      "primary_secondary_diagnostic_separated",
+      "market_residual_definition_fixed",
+      "popularity_mirroring_rejection_rules",
+      "t3_loss_handoff_fixed",
+      "t4_feature_requirements_fixed",
+      "sealed_2026Q2_forbidden_reconfirmed"
+    ]
+  },
+  "t3_t4_ready": true
+}

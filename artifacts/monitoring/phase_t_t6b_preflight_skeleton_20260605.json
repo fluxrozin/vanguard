@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-06-05T04:15:00+00:00",
+  "approach": "phase_t_t6b_preflight_skeleton",
+  "status": "SKELETON_ONLY",
+  "execution": "not_started",
+  "release_scope": {
+    "track": "Release_B",
+    "mode": "admin_only_experimental",
+    "formal_adoption": false,
+    "target_window": "short_forward_validation",
+    "sealed_2026Q2_forbidden": true
+  },
+  "candidate_slots": {
+    "interim_promoted": "t5_ft_pure_core_positive_residual_v2a_top2_calibrated_v2c",
+    "after_ext_a_ablation": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "promoted_candidate": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c"
+  },
+  "model_contract": {
+    "classifier_base": "v2a_positive_residual_detection",
+    "policy_id": "top2_per_race",
+    "calibration": "v2c_fold_wise_platt",
+    "detection_score_col": "detection_score_raw",
+    "probability_score_col": "calibrated_score",
+    "feature_set_candidates": ["FT-T-PURE-CORE", "FT-T-PURE-EXT-A"]
+  },
+  "t5_prerequisites": {
+    "t_x1_pass": true,
+    "t_x1_reference": "artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json",
+    "ext_a_ablation_pending": false,
+    "ext_a_ablation_verdict": "ext_a_promoted",
+    "ext_a_reference": "artifacts/monitoring/phase_t_t5_ext_a_feature_ablation_20260605.json"
+  },
+  "betting_evaluation": {
+    "scope": "T6-B_only",
+    "not_in_t5": true,
+    "metrics": ["roi", "monthly_roi", "purchase_rate", "max_drawdown", "bankruptcy_presets"],
+    "budget_constraints": {
+      "fixed_bankroll": 100000,
+      "fixed_bet_amount": 5,
+      "max_bet_per_race": 1000,
+      "max_bet_per_day": 3400,
+      "avg_candidates_per_race_target": 2.0
+    }
+  },
+  "comparison_baselines": {
+    "market_implied_norm": true,
+    "c8_research_baseline": "comparison_only"
+  },
+  "forbidden": [
+    "production_toml_change",
+    "production_flag_change",
+    "sealed_2026Q2_fit_tuning",
+    "validation_roi_only_go",
+    "general_user_release",
+    "skip_ext_a_before_t6b_without_decision"
+  ],
+  "gates_t6b": {
+    "T-X2": "experimental_betting_pass",
+    "T-X3": "admin_only_release_pass"
+  },
+  "entry_conditions": [
+    "ext_a_ablation_complete",
+    "promoted_candidate_fixed",
+    "t6b_preflight_checklist_signed"
+  ],
+  "next_actions": [
+    "run_t6b_limited_bt",
+    "evaluate_t_x2_t_x3"
+  ]
+}

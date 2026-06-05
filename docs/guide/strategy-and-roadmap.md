@@ -37,7 +37,9 @@
 | ----------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Web UI（P17）** | v3.0 Stable — **`/` のみ** 正本。legacy UI **ソース削除済**（AUD-11 · `/legacy/*` は 301）。Stage 5 **4b w23 待ち** | [`webui-guide.md`](../spec/webui-guide.md) · [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) · PLAY 廃止 [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) |
 | **戦術 v3**       | O3 条件付き staging GO · **O2 フォロー M6 完走** · staging **Phase Q Q6 まで pause** · 本番 flag / TP-O5 凍結       | [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md) · [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md)                                                                                     |
-| **Phase Q**       | **Q1/Q2/Q3 完走** — 8 券種候補 · **Q4 着手可** · 封印窓 **2026-01〜03**（858 レース）                               | [`v36_phase_q_execution_remediation.md`](../../work/plan/v36_phase_q_execution_remediation.md) · Q3 [`phase_q_q3_execution_layer_20260604.md`](../analysis/evidence/phase_q_q3_execution_layer_20260604.md) · backlog **AUD-27**                                                       |
+| **Phase Q**       | **Q1–Q7 完走 · NO-GO クローズ** · 封印窓 **2026-01〜03**（858 レース · 診断専用）                                   | [`v36_phase_q_execution_remediation.md`](../../work/plan/v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · backlog **AUD-27**                                                              |
+| **Phase R**       | **administrative_ng_close** · R5-final **deferred**                                                                 | [`phase_r_r6_closure_minutes_20260605.md`](../analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**                                                                                                                                                            |
+| **Phase T**       | **conditional_active** · **Release B 最短**（07）/ **Release C**（10+）· **c8 = research baseline**                 | [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · **AUD-29**                                                                                                                                                                                    |
 | **認証**          | Google OAuth + per-user 予算。CF Access **廃止済**（2026-05-29）                                                    | [`operations-guide.md`](operations-guide.md) §5.9                                                                                                                                                                                                                                      |
 | **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type         | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../../work/review/plan_implementation_audit_20260603.md)                                                                                                                   |
 | **Doctrine 層 A** | P0 **w22 完走** · W1=w23 **`w1_ready=false`** · Gate 1–4 **未正式**                                                 | [`execution-backlog.md`](execution-backlog.md) §未完了キュー                                                                                                                                                                                                                           |
@@ -62,28 +64,35 @@
 11. **P17 legacy UI 削除**（2026-06-04）— AUD-11 · §6.33
 12. **戦術 v3 O2 フォロー M6**（2026-06-04）— H2 historical PASS · §6.34
 13. **pro_preset_quint 長期 BT**（2026-06-04）— 4198 レース · 全系 ROI<100% · **Phase Q 起票**
-14. **Phase Q Q1/Q2 完走**（2026-06-04〜05）— 見送り指標分離 · L1 校正 c8 · **G-Q2 PASS** · Q3 着手可
+14. **Phase Q Q1–Q7 完走 · NO-GO クローズ**（2026-06-05）— 執行層だけでは封印窓突破不可
+15. **Phase R administrative NG close**（2026-06-05）— R5-final **deferred**
+16. **Phase T conditional_active** — Release A/B/C · 最短 **Release B**
 
 ### 残タスク（戦略レベル）
 
-| 優先   | 内容                                                                  | 種別         | トリガ                                  |
-| ------ | --------------------------------------------------------------------- | ------------ | --------------------------------------- |
-| **P0** | **Phase Q** — 執行スタック再校正（Q3–Q7）                             | 研究・実装   | **Q3 着手可**（Q1/Q2 完走 · G-Q2 PASS） |
-| P0     | **層 A W1 本実行** — Gate 1–4 正式の前提                              | 運用         | `w1_ready=true`                         |
-| P0     | **P0-A / L1 w23 全鎖**                                                | 運用         | 同上                                    |
-| P0     | **P17 Stage 5** — 4b 本番 410 ログ · 新 PRO 統計 1 週                 | 運用         | w23 週次完走後                          |
-| P0     | **C25-GO-2** — BetTypeSpec forward 目視                               | 運用         | w23 P0-A 後                             |
-| P1     | **本番 TOML 5 件** — ¼ Kelly · zone · Firm · Decision thr · race_type | 本番未反映   | Gate 1–4 正式後（個別条件は §0.2）      |
-| P1     | **自動予測** — 初回 `success` / t6 retry                              | 運用         | **開催日**                              |
-| P1     | **v31 Phase N** — 戦略層 remediation                                  | 研究         | ✅ **NG クローズ** (N4) · E5 不可       |
-| P1     | **v31 Phase N4** — D6 gate 再判定 · Phase N クローズ                  | 研究         | ✅ 完走                                 |
-| P1     | **v31 Phase N2** — basket overlay オフライン BT                       | 研究         | ✅ 完走 · **次: N3**                    |
-| P1     | **v31 Phase N1** — funnel counterfactual 診断                         | 研究         | ✅ 完走                                 |
-| P1     | **v31 I5** — 4 preset 再 BT · D6 ゲート再判定                         | 研究         | ✅ 完走 · ゲート NG → Phase N へ        |
-| P2     | **TP-O5** — 戦術 v2 フラグ削除                                        | コード整理   | Gate2 + 2 週無障害                      |
-| P2     | **C#19** — 最大連敗 UI                                                | 新機能       | 2026-09 合議                            |
-| —      | **Decision `threshold>0`**                                            | 本番禁止継続 | Gate 4 PASS まで Shadow のみ            |
-| —      | **v31 本番採用 / freeze**                                             | 禁止継続     | **Phase Q G-Q6 PASS** + 合議まで        |
+| 優先   | 内容                                                                  | 種別         | トリガ                                    |
+| ------ | --------------------------------------------------------------------- | ------------ | ----------------------------------------- |
+| **P0** | **Phase T T0–T4** — 評価設計・市場 baseline・L1 再設計                | 研究         | **即時**（conditional_active）            |
+| **P0** | **Release B** — admin-only experimental                               | 研究・運用   | T-X1〜X3 · **2026-07 中旬想定**           |
+| P1     | **R5-final post-close audit**                                         | 研究         | **6 月 OOF 到着**（採用判断は変更しない） |
+| P1     | **Release C** — 正式本番                                              | 本番         | **T-G6** · 新 sealed holdout · **10月+**  |
+| P0     | **層 A W1 本実行** — Gate 1–4 正式の前提                              | 運用         | `w1_ready=true`                           |
+| P0     | **P0-A / L1 w23 全鎖**                                                | 運用         | 同上                                      |
+| P0     | **P17 Stage 5** — 4b 本番 410 ログ · 新 PRO 統計 1 週                 | 運用         | w23 週次完走後                            |
+| P0     | **C25-GO-2** — BetTypeSpec forward 目視                               | 運用         | w23 P0-A 後                               |
+| P1     | **本番 TOML 5 件** — ¼ Kelly · zone · Firm · Decision thr · race_type | 本番未反映   | Gate 1–4 正式後（個別条件は §0.2）        |
+| P1     | **自動予測** — 初回 `success` / t6 retry                              | 運用         | **開催日**                                |
+| P1     | **v31 Phase N** — 戦略層 remediation                                  | 研究         | ✅ **NG クローズ** (N4) · E5 不可         |
+| P1     | **v31 Phase N4** — D6 gate 再判定 · Phase N クローズ                  | 研究         | ✅ 完走                                   |
+| P1     | **v31 Phase N2** — basket overlay オフライン BT                       | 研究         | ✅ 完走 · **次: N3**                      |
+| P1     | **v31 Phase N1** — funnel counterfactual 診断                         | 研究         | ✅ 完走                                   |
+| P1     | **v31 I5** — 4 preset 再 BT · D6 ゲート再判定                         | 研究         | ✅ 完走 · ゲート NG → Phase N へ          |
+| P2     | **TP-O5** — 戦術 v2 フラグ削除                                        | コード整理   | Gate2 + 2 週無障害                        |
+| P2     | **C#19** — 最大連敗 UI                                                | 新機能       | 2026-09 合議                              |
+| —      | **Decision `threshold>0`**                                            | 本番禁止継続 | Gate 4 PASS まで Shadow のみ              |
+| —      | **v31 本番採用 / freeze**                                             | 禁止継続     | **Phase T T-G6 PASS** + 合議まで          |
+| —      | **c8 本番候補扱い**                                                   | 禁止継続     | **research baseline**（管理者限定実験可） |
+| —      | **Phase S 緊急載せ替え**                                              | 起票不要     | Phase T で本格再設計                      |
 
 詳細 ID 一覧: [`execution-backlog.md`](execution-backlog.md) §未完了キュー · checklist §0.2。
 
@@ -110,7 +119,7 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 4. **w23 到達後**: [`operations-guide.md`](operations-guide.md) §3.1.1 → [`execution-backlog.md`](execution-backlog.md) P0-B.1 → `run_doctrine_layer_a_weekly.sh 2026w23`
 5. 実行後: `mvp_weekly/` · checklist · `execution-backlog.md` を更新
 
-**Layer1 研究**: A2 前走 ON（H1–H72）は **2026-04-29 打ち切り**（再開は合議のみ）。主系は **新週 P0** と **Doctrine 層 A**。
+**Layer1 研究**: A2 前走 ON は **打ち切り**。**次レーン = Phase T conditional_active** · 最短 **Release B** · **c8 = research baseline**。並行: P0 / Doctrine · Phase M shadow。
 
 ---
 

@@ -22,21 +22,21 @@
 
 ## 4. 校正第3候補
 
-| method | 定義 |
-| --- | --- |
-| `c8_baseline` | Q2 採用 c8 再現 (LOO eval · 第3ラウンド baseline) |
+| method                    | 定義                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `c8_baseline`             | Q2 採用 c8 再現 (LOO eval · 第3ラウンド baseline)     |
 | `c9_favorite1_band_scale` | race-wise + 1番人気帯スケール (R2/R3 1番人気弱点対応) |
-| `c10_c8_isotonic_stack` | c8 後 isotonic スタック (LOO holdout) |
-| `c11_low_proba_then_c8` | 低確率ビン帯別 + c8 人気帯 (LOO holdout) |
+| `c10_c8_isotonic_stack`   | c8 後 isotonic スタック (LOO holdout)                 |
+| `c11_low_proba_then_c8`   | 低確率ビン帯別 + c8 人気帯 (LOO holdout)              |
 
 ## 5. 指標 (eval 窓 LOO)
 
-| method | ECE | low-bin gap pt | ERI 1.25+ % | eval ROI | G-R4 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| c8_baseline | 0.0116 | 0.64 | 97.1 | 101.0% | baseline |
-| c9_favorite1_band_scale | 0.0115 | 1.50 | 88.8 | 89.9% | NG |
-| c10_c8_isotonic_stack | 0.0008 | 0.10 | 70.6 | 83.2% | NG |
-| c11_low_proba_then_c8 | 0.0098 | 0.24 | 92.1 | 109.5% | NG |
+| method                  |    ECE | low-bin gap pt | ERI 1.25+ % | eval ROI | G-R4     |
+| ----------------------- | -----: | -------------: | ----------: | -------: | -------- |
+| c8_baseline             | 0.0116 |           0.64 |        97.1 |   101.0% | baseline |
+| c9_favorite1_band_scale | 0.0115 |           1.50 |        88.8 |    89.9% | NG       |
+| c10_c8_isotonic_stack   | 0.0008 |           0.10 |        70.6 |    83.2% | NG       |
+| c11_low_proba_then_c8   | 0.0098 |           0.24 |        92.1 |   109.5% | NG       |
 
 ## 6. 注意
 

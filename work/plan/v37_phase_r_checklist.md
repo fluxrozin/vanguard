@@ -1,7 +1,9 @@
 # v37 Phase R — チェックリスト
 
-Status: **§0 確認済 · R0–R5 precheck 完走 · R5-final 待ち（6 月 OOF）**  
+Status: **§0 確認済 · R0–R5 precheck 完走 · administrative NG クローズ · R5-final deferred**  
 計画正本: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)  
+次レーン: **Phase T proposed** — [`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md) · [`phase_t_strong_l1_rebuild_checklist.md`](../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)  
+R6 クローズ minutes（**DRAFT**）: [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md)  
 Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
 ---
@@ -100,9 +102,17 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 - [x] R-G5 NG 時 Phase R クローズ分岐案
 - [x] 封印窓汚染禁止一覧（4 月 87.3% / 破産に合わせた調整禁止）
 - [x] results-history final 追記テンプレート
-- [ ] **R5-final 実行** — 6 月 OOF 到着後のみ
+- [ ] **R5-final 実行** — 6 月 OOF 到着後 · **post-close audit**（administrative close 後）
 
 **準備完了**: [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) · CLI `uv run task analysis:run-phase-r5-final-readiness`
+
+## R6 — administrative NG クローズ（2026-06-05）
+
+- [x] 合議 minutes **FINAL** — [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md)
+- [x] `closure_type = administrative_ng_close` · `phase_r_closed_ng`
+- [x] `r5_final_status = deferred_due_to_june_oof_pending`
+- [x] Phase T **conditional_active** へ移行（AUD-29）
+- [x] AUD-28 **closed / NG / final deferred**
 
 ---
 

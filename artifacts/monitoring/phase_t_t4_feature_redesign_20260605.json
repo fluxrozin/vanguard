@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-06-05T03:15:00+00:00",
+  "approach": "phase_t_t4_feature_redesign",
+  "t0_evidence": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
+  "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
+  "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
+  "t3_evidence": "docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md",
+  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "feature_lane_contract": {
+    "lane_l1_pure": {
+      "purpose": "new L1 training input only",
+      "market_columns_allowed": false,
+      "guard": "assert_layer1_training_columns_pure + configs/layer1_pure/banned_feature_columns.json"
+    },
+    "lane_market_baseline": {
+      "purpose": "T1 comparison, implied_prob_norm, market_rank, gates",
+      "market_columns_allowed": true,
+      "as_of_only": true
+    },
+    "lane_residual_label": {
+      "purpose": "r = y - p_mkt teacher construction",
+      "market_columns_allowed": true,
+      "label_only": true
+    },
+    "lane_second_stage": {
+      "purpose": "p_hat = clip(p_mkt + r_hat)",
+      "market_columns_allowed": true,
+      "inference_only": true
+    }
+  },
+  "allowed_feature_groups_l1_pure": [
+    {
+      "category": "horse_form",
+      "examples": ["prev_position", "prev_last_3f", "prev_speed_nishida"],
+      "sets": ["FT-T-PURE-CORE", "FT-T-PURE-EXT-A", "FT-T-PURE-EXT-B"]
+    },
+    {
+      "category": "course_distance_surface",
+      "examples": ["distance", "track_type", "track_condition_ord"],
+      "sets": ["FT-T-PURE-CORE", "FT-T-PURE-EXT-A", "FT-T-PURE-EXT-B"]
+    },
+    {
+      "category": "pace_running_style",
+      "examples": ["pace_proxy_non_market"],
+      "sets": ["FT-T-PURE-EXT-A", "FT-T-PURE-EXT-B"],
+      "note": "no market-derived pace_scenario_prob in L1 pure"
+    },
+    {
+      "category": "race_composition",
+      "examples": ["starter_count", "grade_cd", "field_size_cat"],
+      "sets": ["FT-T-PURE-CORE", "FT-T-PURE-EXT-B"]
+    },
+    {
+      "category": "jockey_trainer",
+      "examples": ["jockey_te", "trainer_te"],
+      "sets": ["FT-T-PURE-CORE"]
+    },
+    {
+      "category": "weight_draw_class",
+      "examples": ["weight_carried", "horse_age", "sex_encoded"],
+      "sets": ["FT-T-PURE-CORE"]
+    },
+    {
+      "category": "rest_rotation",
+      "examples": ["interval_days"],
+      "sets": ["FT-T-PURE-CORE"],
+      "reference": "layer1_pure_wf_l1_1_i2_20260602"
+    },
+    {
+      "category": "historical_aggregates",
+      "examples": ["rolling_finish_mean_pre_race"],
+      "sets": ["FT-T-PURE-EXT-A", "FT-T-PURE-EXT-B"],
+      "temporal_rule": "strictly_before_race_date"
+    }
+  ],
+  "market_feature_handling": {
+    "implied_prob_norm": {
+      "lanes": ["lane_market_baseline", "lane_residual_label", "lane_second_stage"],
+      "as_of": "pre_race_t6",
+      "forbidden_lane": "lane_l1_pure"
+    },
+    "implied_prob_raw": {
+      "lanes": ["lane_market_baseline"],
+      "as_of": "pre_race_t6"
+    },
+    "market_rank_popularity": {
+      "lanes": ["lane_market_baseline"],
+      "column": "pre_race_popularity_t6",
+      "forbidden_lane": "lane_l1_pure"
+    },
+    "odds_movement": {
+      "lanes": ["lane_market_baseline"],
+      "layer1_pure": false,
+      "leak_risk": "high",
+      "t5_ablation": "optional_decision_only"
+    },
+    "t6_native_12_forbidden_in_l1_pure": [
+      "log_odds_t6",
+      "implied_prob_t6",
+      "popularity_t6",
+      "odds_rank_ratio_t6",
+      "field_relative_implied_prob_t6",
+      "t6_market_entropy",
+      "t6_favorite_gap",
+      "t6_top3_prob_share",
+      "t6_odds_rank_vs_model_rank",
+      "ability_vs_market_t6",
+      "extra_eval_vs_market_t6",
+      "extra_eval_x_odds_rank_t6"
+    ],
+    "settlement_odds": {
+      "lanes": [],
+      "use": "roi_settlement_only",
+      "forbidden_as_feature": true
+    }
+  },
+  "as_of_contract": {
+    "race_start_time": "DB race_start",
+    "odds_snapshot_time": "race_start - minutes_before_start (t6 band default)",
+    "available_at_prediction_time": "<= odds_snapshot_time",
+    "feature_generated_at": "pipeline audit timestamp",
+    "pre_race_odds_column": "pre_race_odds_t6",
+    "settlement_odds_column": "settlement_odds",
+    "forbidden_after_race": [
+      "post_race_odds_updates",
+      "confirmed_payouts_as_features",
+      "post_result_popularity_recompute"
+    ],
+    "references": [
+      "docs/spec/odds-time-pipeline-design.md",
+      "vanguard.analysis.oof_odds_contract"
+    ]
+  },
+  "leakage_audit": {
+    "categories": [
+      "target_leakage",
+      "temporal_leakage",
+      "odds_leakage",
+      "aggregation_leakage",
+      "race_level_leakage",
+      "duplicate_post_result_fields"
+    ],
+    "t4_contract_status": "PASS",
+    "t5_implementation_gate": "collect_layer1_pure_violations count must be 0",
+    "forbidden_feature_examples": [
+      "win_payout",
+      "place_payout",
+      "post_final_position",
+      "settlement_odds",
+      "implied_prob_normalized"
+    ]
+  },
+  "feature_registry_schema": {
+    "fields": [
+      "feature_name",
+      "category",
+      "source_table",
+      "as_of_time",
+      "allowed_lane",
+      "null_policy",
+      "transform_policy",
+      "audit_status"
+    ],
+    "as_of_time_enum": ["pre_race_t6", "race_entry_close", "forbidden_post_race"],
+    "allowed_lane_enum": [
+      "lane_l1_pure",
+      "lane_market_baseline",
+      "lane_residual_label",
+      "lane_second_stage"
+    ]
+  },
+  "feature_registry_samples": [
+    {
+      "feature_name": "prev_position",
+      "category": "horse_form",
+      "source_table": "derived_features",
+      "as_of_time": "pre_race_t6",
+      "allowed_lane": ["lane_l1_pure"],
+      "null_policy": "median_train",
+      "transform_policy": "none",
+      "audit_status": "contract_ok"
+    },
+    {
+      "feature_name": "implied_prob_norm",
+      "category": "market_baseline",
+      "source_table": "derived_pre_race",
+      "as_of_time": "pre_race_t6",
+      "allowed_lane": ["lane_market_baseline", "lane_residual_label", "lane_second_stage"],
+      "null_policy": "drop_row",
+      "transform_policy": "race_normalize",
+      "audit_status": "contract_ok"
+    },
+    {
+      "feature_name": "implied_prob_t6",
+      "category": "market_t6_native",
+      "source_table": "layer1_t6_market_features",
+      "as_of_time": "pre_race_t6",
+      "allowed_lane": ["lane_market_baseline"],
+      "null_policy": "drop_row",
+      "transform_policy": "none",
+      "audit_status": "forbidden_in_lane_l1_pure"
+    },
+    {
+      "feature_name": "settlement_odds",
+      "category": "forbidden",
+      "source_table": "race_results",
+      "as_of_time": "forbidden_post_race",
+      "allowed_lane": [],
+      "null_policy": "n/a",
+      "transform_policy": "n/a",
+      "audit_status": "forbidden"
+    },
+    {
+      "feature_name": "win_payout",
+      "category": "forbidden",
+      "source_table": "payouts",
+      "as_of_time": "forbidden_post_race",
+      "allowed_lane": [],
+      "null_policy": "n/a",
+      "transform_policy": "n/a",
+      "audit_status": "forbidden"
+    }
+  ],
+  "candidate_feature_set_ids": {
+    "FT-T-PURE-CORE": {
+      "description": "layer1_pure_wf_l1_1_i2 equivalent ~59 cols, no market",
+      "reference_run": "layer1_pure_wf_l1_1_i2_20260602/20260602-121724",
+      "n_features_reference": 59,
+      "primary_for_t5": true
+    },
+    "FT-T-PURE-EXT-A": {
+      "description": "CORE + distance/surface aptitude, last_3f, rest — v38 direction",
+      "primary_for_t5": false,
+      "ablation_order": 1
+    },
+    "FT-T-PURE-EXT-B": {
+      "description": "EXT-A + race composition / field context",
+      "primary_for_t5": false,
+      "ablation_order": 2
+    },
+    "FT-T-MARKET-GATE-ONLY": {
+      "description": "implied_norm, popularity, bands — never training input",
+      "lanes": ["lane_market_baseline", "lane_second_stage"],
+      "training_allowed": false
+    }
+  },
+  "handoff_t5": {
+    "required_diagnostics": [
+      "leakage_pass_zero_violations",
+      "band_auc_m3",
+      "residual_sign_p4",
+      "ablation_core_ext",
+      "market_delta_m1_m2"
+    ],
+    "first_training_set": "FT-T-PURE-CORE",
+    "objective_inherit": "phase_t_t3_objective_redesign_20260605.json",
+    "promotion_inherit": "P1-P6"
+  },
+  "banned_json_path": "configs/layer1_pure/banned_feature_columns.json",
+  "forbidden_uses": [
+    "market_columns_in_lane_l1_pure",
+    "post_race_or_settlement_odds_as_features",
+    "payout_or_finish_derived_features",
+    "global_aggregates_with_future_races",
+    "sealed_2026Q2 for feature_selection or thresholds",
+    "retroactive_as_of_change_after_t5",
+    "validation_roi_only_feature_go"
+  ],
+  "g_t5": {
+    "verdict": "PASS",
+    "reason": [
+      "four_lanes_separated",
+      "allowed_forbidden_categories_fixed",
+      "as_of_timestamps_defined",
+      "post_result_forbidden",
+      "feature_registry_schema_defined",
+      "candidate_feature_set_ids_fixed",
+      "sealed_2026Q2_forbidden_reconfirmed"
+    ]
+  },
+  "t5_model_metric_ready": true
+}

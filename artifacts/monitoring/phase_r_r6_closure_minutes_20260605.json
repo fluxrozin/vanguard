@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-06-05T11:30:00+00:00",
+  "approach": "phase_r_r6_closure_minutes",
+  "document_status": "FINAL",
+  "council_at": "2026-06-05",
+  "closure_type": "administrative_ng_close",
+  "verdict": "phase_r_closed_ng",
+  "r5_final_status": "deferred_due_to_june_oof_pending",
+  "g_r5_proceed": false,
+  "g_r5_basis": "r5_precheck",
+  "decisions": {
+    "phase_r_closed": true,
+    "administrative_ng_close": true,
+    "r5_final_executed": false,
+    "r5_final_deferred_post_close_audit": true,
+    "c8_research_baseline": true,
+    "c8_production_candidate": false,
+    "phase_s_kickoff": false,
+    "phase_t_status": "conditional_active",
+    "aud_28_closed": true,
+    "aud_29_conditional_active": true,
+    "production_toml_flag_change": false,
+    "aud_26_staging_resume": false
+  },
+  "r5_precheck_summary": {
+    "standard_holdout_roi_pct": 96.30643193306607,
+    "april_roi_pct": 87.2751937984496,
+    "dsr": 0.6133255014606819,
+    "pbo_cscv": 0.2,
+    "standard_capital_bankrupt": true,
+    "proceed_provisional": false
+  },
+  "june_oof": {
+    "june_oof_pending": true,
+    "months_present": ["2026-04", "2026-05"],
+    "holdout_race_count_precheck": 600
+  },
+  "release_track": {
+    "release_a": "admin_shadow_research_2026_06_mid_late",
+    "release_b": "admin_only_experimental_2026_07_mid",
+    "release_c": "formal_production_2026_10_plus"
+  },
+  "evidence_paths": {
+    "minutes_md": "docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md",
+    "r5_precheck": "docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md",
+    "phase_t_plan": "work/plan/v38_phase_t_strong_l1_rebuild.md"
+  }
+}
