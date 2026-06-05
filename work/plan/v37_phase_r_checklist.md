@@ -1,6 +1,6 @@
 # v37 Phase R — チェックリスト
 
-Status: **§0 確認済 · R0/R1/R2 完走 · R3/R4 着手可**  
+Status: **§0 確認済 · R0–R4 完走 · R5 着手可（c8 温存）**  
 計画正本: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)  
 Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
@@ -57,24 +57,24 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## R3 — 市場オッズ baseline
 
-- [ ] implied prob · favorite · top-3 等の baseline 定義を固定
-- [ ] eval 窓 · 2026 Q1（診断）でモデル vs baseline ROI 比較
-- [ ] モデルが market を上回れない帯の特定
-- [ ] **G-R3** 判定
+- [x] implied prob · favorite · top-3 等の baseline 定義を固定
+- [x] eval 窓 · 2026 Q1（診断）でモデル vs baseline ROI 比較
+- [x] モデルが market を上回れない帯の特定
+- [x] **G-R3** 判定 — **PASS**
 
-**R3 完了条件**: **G-R3 PASS** — baseline 定義 · 差分表が evidence 正本にあること
+**R3 完了条件**: ✅ [`phase_r_r3_market_baseline_20260605.md`](../../docs/analysis/evidence/phase_r_r3_market_baseline_20260605.md) · **R4 着手可**
 
 ---
 
 ## R4 — L1 再 WF · 特徴量監査 · 校正第3ラウンド
 
-- [ ] I2/I3/Q2 c8 lineage 整理
-- [ ] 特徴量重要度 · 帯別 calibration gap 再計測
-- [ ] 校正第3候補を **eval 窓のみ** で評価
-- [ ] 新 OOF artifact パスを計画書 §7 に追記
-- [ ] **G-R4** 判定 — **eval ROI 100% 超は採用根拠にしない**
+- [x] I2/I3/Q2 c8 lineage 整理
+- [x] 特徴量重要度 · 帯別 calibration gap 再計測
+- [x] 校正第3候補を **eval 窓のみ** で評価
+- [x] 新 OOF artifact パスを計画書 §7 に追記
+- [x] **G-R4** 判定 — **NG**（c8 温存 · validation ROI は採用根拠にしない）
 
-**R4 完了条件**: **G-R4 PASS** → **R5 着手 OK**
+**R4 完了条件**: ✅ evidence 固定 — [`phase_r_r4_l1_rebuild_20260605.md`](../../docs/analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) · **G-R4 NG** → **R5 は c8_baseline で再接続 BT**
 
 ---
 
@@ -107,15 +107,15 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## R-G3 — 市場 baseline ゲート
 
-- [ ] R3 baseline 定義固定
-- [ ] モデル vs market 差分表
+- [x] R3 baseline 定義固定
+- [x] モデル vs market 差分表
 
 ---
 
 ## R-G4 — L1 中間ゲート
 
-- [ ] eval 窓 ECE 改善 · ERI 逆転非悪化
-- [ ] **validation ROI 100% 超を採用根拠にしない** — 合議確認済
+- [x] eval 窓 ECE 改善 · ERI 逆転非悪化 — **NG**（c9/c10/c11 いずれも c8 非劣化未達）
+- [x] **validation ROI 100% 超を採用根拠にしない** — 合議確認済（c11 eval 109.5% も不採用）
 - [ ] 分散復活は **見送り逆転解消 + G-Q4 同型構造ゲート** の両方必須
 
 ---

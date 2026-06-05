@@ -1,0 +1,738 @@
+{
+  "generated_at": "2026-06-05T00:17:10.223775+00:00",
+  "approach": "phase_r4_l1_rebuild",
+  "approach_version": "phase_r4_l1_rebuild_v1",
+  "lineage": {
+    "phase_i": {
+      "i2_stage": "i2_0",
+      "i3_calibration": "I3/I3b LOO race-wise + band",
+      "i5_oof_source": "i2_0",
+      "i5_manifest": ""
+    },
+    "phase_q": {
+      "q2_round": 2,
+      "q2_adopted_method": "c8_race_wise_popularity_band",
+      "q2_eval_windows": [
+        "2023_2024",
+        "2024_2025"
+      ]
+    },
+    "phase_r": {
+      "r4_round": 3,
+      "r4_baseline_method": "c8_baseline",
+      "fit_windows": [
+        "2023_2024",
+        "2024_2025"
+      ],
+      "holdout_fit_excluded": [
+        "sealed_2026Q2",
+        "sealed_2026Q1"
+      ]
+    }
+  },
+  "feature_audit": {
+    "market_stage": "i2_0",
+    "t6_native_feature_count": 12,
+    "t6_native_features": [
+      "log_odds_t6",
+      "implied_prob_t6",
+      "popularity_t6",
+      "odds_rank_ratio_t6",
+      "field_relative_implied_prob_t6",
+      "t6_market_entropy",
+      "t6_favorite_gap",
+      "t6_top3_prob_share",
+      "t6_odds_rank_vs_model_rank",
+      "ability_vs_market_t6",
+      "extra_eval_vs_market_t6",
+      "extra_eval_x_odds_rank_t6"
+    ],
+    "feature_specs": [
+      {
+        "name": "log_odds_t6",
+        "phase": "I2",
+        "legacy_equivalent": "log_odds",
+        "description": "log1p(pre_race_odds_t6)"
+      },
+      {
+        "name": "implied_prob_t6",
+        "phase": "I2",
+        "legacy_equivalent": "implied_prob",
+        "description": "1 / pre_race_odds_t6"
+      },
+      {
+        "name": "popularity_t6",
+        "phase": "I2",
+        "legacy_equivalent": "popularity",
+        "description": "pre_race_popularity_t6 (DB snapshot t6)"
+      },
+      {
+        "name": "odds_rank_ratio_t6",
+        "phase": "I2",
+        "legacy_equivalent": "odds_rank_ratio",
+        "description": "レース内 pre_race_odds_t6 percentile rank"
+      },
+      {
+        "name": "field_relative_implied_prob_t6",
+        "phase": "I2",
+        "legacy_equivalent": null,
+        "description": "implied_prob_t6 / race_sum(implied_prob_t6)"
+      },
+      {
+        "name": "t6_market_entropy",
+        "phase": "I2",
+        "legacy_equivalent": null,
+        "description": "レース内 implied_prob_t6 分布のエントロピー"
+      },
+      {
+        "name": "t6_favorite_gap",
+        "phase": "I2",
+        "legacy_equivalent": null,
+        "description": "2番人気 implied_prob / 1番人気 implied_prob"
+      },
+      {
+        "name": "t6_top3_prob_share",
+        "phase": "I2",
+        "legacy_equivalent": null,
+        "description": "上位3頭 implied_prob 合計 / 全頭合計"
+      },
+      {
+        "name": "t6_odds_rank_vs_model_rank",
+        "phase": "I2",
+        "legacy_equivalent": null,
+        "description": "odds_rank_ratio_t6 - pred_proba rank pct (学習時のみ)"
+      },
+      {
+        "name": "ability_vs_market_t6",
+        "phase": "I2",
+        "legacy_equivalent": "ability_vs_market",
+        "description": "horse_show_rate - implied_prob_t6"
+      },
+      {
+        "name": "extra_eval_vs_market_t6",
+        "phase": "I2",
+        "legacy_equivalent": "extra_eval_vs_market",
+        "description": "extra_eval_composite * ability_vs_market_t6"
+      },
+      {
+        "name": "extra_eval_x_odds_rank_t6",
+        "phase": "I2",
+        "legacy_equivalent": "extra_eval_x_odds_rank",
+        "description": "extra_eval_composite * odds_rank_ratio_t6"
+      }
+    ],
+    "note": "WF 再学習は本 R4 スコープ外。I5 凍結 OOF 上で校正第3ラウンドのみ評価する。"
+  },
+  "r1_remediation": {
+    "waiver_id": "eval_2026H1_sealed_2026Q2_overlap",
+    "action": "Q2/R4 calibrator fit は eval 2023_2024 + 2024_2025 のみ使用",
+    "eval_2026H1_in_fit_pool": false,
+    "sealed_2026Q1_in_fit_pool": false,
+    "sealed_2026Q2_in_fit_pool": false,
+    "r_g5_holdout_only": "sealed_2026Q2",
+    "r1_waivers": [
+      {
+        "finding_id": "eval_2026H1_sealed_2026Q2_overlap",
+        "category": "leak",
+        "severity": "waiver",
+        "passed": false,
+        "summary": "eval_2026H1 に sealed_2026Q2 期間のレース 600/600 が含まれる。校正 fit · WF eval に holdout 候補が混在。",
+        "remediation": "R4 で eval fit 窓から sealed_2026Q2 期間を除外した新 WF · 校正第3ラウンドを実施する。R-G5 判定は sealed スライスのみを使用する。",
+        "evidence": {
+          "race_overlap": 600
+        }
+      }
+    ]
+  },
+  "calibration_round3": {
+    "baseline": "c8_race_wise_popularity_band",
+    "methods": {
+      "c8_baseline": "Q2 採用 c8 再現 (LOO eval · 第3ラウンド baseline)",
+      "c9_favorite1_band_scale": "race-wise + 1番人気帯スケール (R2/R3 1番人気弱点対応)",
+      "c10_c8_isotonic_stack": "c8 後 isotonic スタック (LOO holdout)",
+      "c11_low_proba_then_c8": "低確率ビン帯別 + c8 人気帯 (LOO holdout)"
+    },
+    "eval_windows": [
+      "2023_2024",
+      "2024_2025"
+    ]
+  },
+  "metrics": {
+    "c8_baseline": {
+      "win_auc": 0.8158180959147358,
+      "pr_auc": 0.27289026661054394,
+      "log_loss": 0.220364841980757,
+      "brier_score": 0.06176015751863164,
+      "ece": 0.011612748529059953,
+      "ranking": {
+        "available": true,
+        "n_rows": 57186,
+        "n_races_scored": 4198,
+        "pr_auc_win": 0.27289026661054394,
+        "top1_win_rate": 0.3001429252024774,
+        "top2_in_win_rate": 0.5004764173415912,
+        "top3_in_win_rate": 0.6493568365888518,
+        "ndcg_at_3_mean": 0.500749116421036,
+        "ndcg_at_5_mean": 0.5732774814964243,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 22968,
+            "mean_eri": 0.556927146563601,
+            "mean_ev": -0.44307285343639896,
+            "realized_roi": 0.7922892720306514,
+            "win_rate": 0.11032741205154999
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 7026,
+            "mean_eri": 0.8934244174453517,
+            "mean_ev": -0.10657558255464819,
+            "realized_roi": 0.7932963279248506,
+            "win_rate": 0.089666951323655
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 2605,
+            "mean_eri": 1.0473671728848142,
+            "mean_ev": 0.047367172884814415,
+            "realized_roi": 0.7804990403071017,
+            "win_rate": 0.09366602687140115
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 3015,
+            "mean_eri": 1.1710942307546177,
+            "mean_ev": 0.17109423075461774,
+            "realized_roi": 0.849452736318408,
+            "win_rate": 0.08623548922056384
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 21572,
+            "mean_eri": 3.3115247925090365,
+            "mean_ev": 2.3115247925090365,
+            "realized_roi": 0.5689412201001298,
+            "win_rate": 0.024847023919896162
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 2,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    },
+    "c9_favorite1_band_scale": {
+      "win_auc": 0.7833655810290632,
+      "pr_auc": 0.2687434794741772,
+      "log_loss": 0.2285186467729829,
+      "brier_score": 0.06193895064258202,
+      "ece": 0.011504437723594229,
+      "ranking": {
+        "available": true,
+        "n_rows": 57186,
+        "n_races_scored": 4198,
+        "pr_auc_win": 0.2687434794741772,
+        "top1_win_rate": 0.3180085755121486,
+        "top2_in_win_rate": 0.49904716531681753,
+        "top3_in_win_rate": 0.6274416388756551,
+        "ndcg_at_3_mean": 0.49616687730887316,
+        "ndcg_at_5_mean": 0.5665660436286839,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 19542,
+            "mean_eri": 0.5059461236137187,
+            "mean_ev": -0.49405387638628123,
+            "realized_roi": 0.7921809436086378,
+            "win_rate": 0.13780575171425646
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 4722,
+            "mean_eri": 0.894826759789672,
+            "mean_ev": -0.10517324021032798,
+            "realized_roi": 0.7916137229987293,
+            "win_rate": 0.11520542143159677
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 1938,
+            "mean_eri": 1.049249834793836,
+            "mean_ev": 0.049249834793835906,
+            "realized_roi": 0.7284829721362229,
+            "win_rate": 0.1001031991744066
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 2395,
+            "mean_eri": 1.1725253921143644,
+            "mean_ev": 0.1725253921143644,
+            "realized_roi": 0.7253027139874739,
+            "win_rate": 0.08684759916492693
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 28589,
+            "mean_eri": 5.1756370995432635,
+            "mean_ev": 4.1756370995432635,
+            "realized_roi": 0.63908496274791,
+            "win_rate": 0.019762845849802372
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 4,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    },
+    "c10_c8_isotonic_stack": {
+      "win_auc": 0.8149874994796538,
+      "pr_auc": 0.26418693894744727,
+      "log_loss": 0.2147642300608229,
+      "brier_score": 0.060043797947606316,
+      "ece": 0.000819452462403348,
+      "ranking": {
+        "available": true,
+        "n_rows": 57186,
+        "n_races_scored": 4198,
+        "pr_auc_win": 0.26418693894744727,
+        "top1_win_rate": 0.30443068127679845,
+        "top2_in_win_rate": 0.5028585040495474,
+        "top3_in_win_rate": 0.6491186279180562,
+        "ndcg_at_3_mean": 0.5016028745870135,
+        "ndcg_at_5_mean": 0.5738690094103637,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 26171,
+            "mean_eri": 0.5309434968396929,
+            "mean_ev": -0.46905650316030706,
+            "realized_roi": 0.7889954529823087,
+            "win_rate": 0.1033968896870582
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 7809,
+            "mean_eri": 0.8951711116618575,
+            "mean_ev": -0.10482888833814254,
+            "realized_roi": 0.768741196055833,
+            "win_rate": 0.09232936355487258
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 2951,
+            "mean_eri": 1.0472471867725712,
+            "mean_ev": 0.047247186772571295,
+            "realized_roi": 0.699356150457472,
+            "win_rate": 0.07861741782446628
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 3587,
+            "mean_eri": 1.1702058908188269,
+            "mean_ev": 0.1702058908188266,
+            "realized_roi": 0.8573180931140229,
+            "win_rate": 0.060496236409255645
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 16668,
+            "mean_eri": 2.640720797173162,
+            "mean_ev": 1.640720797173162,
+            "realized_roi": 0.5308135349172066,
+            "win_rate": 0.019678425725941924
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 3,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    },
+    "c11_low_proba_then_c8": {
+      "win_auc": 0.8133267061850817,
+      "pr_auc": 0.2713123853132586,
+      "log_loss": 0.21929635949347612,
+      "brier_score": 0.061553708079487596,
+      "ece": 0.009779927285893508,
+      "ranking": {
+        "available": true,
+        "n_rows": 57186,
+        "n_races_scored": 4198,
+        "pr_auc_win": 0.2713123853132586,
+        "top1_win_rate": 0.29847546450690804,
+        "top2_in_win_rate": 0.4985707479752263,
+        "top3_in_win_rate": 0.6391138637446403,
+        "ndcg_at_3_mean": 0.4947627110485798,
+        "ndcg_at_5_mean": 0.5691422868484644,
+        "note": "OOF 単勝モデル。購入戦略差は反映しない。"
+      },
+      "ev_band": {
+        "available": true,
+        "by_ev_band": [
+          {
+            "ev_band": "0.80未満",
+            "n_rows": 25544,
+            "mean_eri": 0.530000233482113,
+            "mean_ev": -0.469999766517887,
+            "realized_roi": 0.7887566551832133,
+            "win_rate": 0.09986689633573442
+          },
+          {
+            "ev_band": "0.80-1.00",
+            "n_rows": 7135,
+            "mean_eri": 0.8943366203507982,
+            "mean_ev": -0.10566337964920174,
+            "realized_roi": 0.7376734407848633,
+            "win_rate": 0.08857743517869657
+          },
+          {
+            "ev_band": "1.00-1.10",
+            "n_rows": 2730,
+            "mean_eri": 1.0489387232912415,
+            "mean_ev": 0.048938723291241625,
+            "realized_roi": 0.8879120879120879,
+            "win_rate": 0.09194139194139195
+          },
+          {
+            "ev_band": "1.10-1.25",
+            "n_rows": 3302,
+            "mean_eri": 1.171080512101933,
+            "mean_ev": 0.1710805121019329,
+            "realized_roi": 0.8927316777710479,
+            "win_rate": 0.08873410054512416
+          },
+          {
+            "ev_band": "1.25以上",
+            "n_rows": 18475,
+            "mean_eri": 2.8297126678037565,
+            "mean_ev": 1.8297126678037567,
+            "realized_roi": 0.5334451962110961,
+            "win_rate": 0.025818673883626523
+          }
+        ],
+        "realized_roi_monotonic": false,
+        "realized_roi_inversions": 2,
+        "realized_roi_pairs": 4,
+        "predicted_ev_monotonic": true,
+        "predicted_ev_inversions": 0
+      }
+    }
+  },
+  "calibration_bins": {
+    "c8_baseline": {
+      "available": true,
+      "bins": [
+        {
+          "bin": 1,
+          "mean_pred_pct": 1.6716951335637145,
+          "actual_rate_pct": 0.9267354432593111,
+          "gap_pct": -0.7449596903044033,
+          "abs_gap_pct": 0.7449596903044033
+        },
+        {
+          "bin": 2,
+          "mean_pred_pct": 2.305158128102615,
+          "actual_rate_pct": 1.4864037772143044,
+          "gap_pct": -0.8187543508883104,
+          "abs_gap_pct": 0.8187543508883104
+        },
+        {
+          "bin": 3,
+          "mean_pred_pct": 3.2938892203538304,
+          "actual_rate_pct": 2.929089796275247,
+          "gap_pct": -0.364799424078583,
+          "abs_gap_pct": 0.364799424078583
+        },
+        {
+          "bin": 4,
+          "mean_pred_pct": 6.911769109768834,
+          "actual_rate_pct": 8.743551630672378,
+          "gap_pct": 1.8317825209035452,
+          "abs_gap_pct": 1.8317825209035452
+        },
+        {
+          "bin": 5,
+          "mean_pred_pct": 24.718107656688616,
+          "actual_rate_pct": 22.67202937833348,
+          "gap_pct": -2.0460782783551346,
+          "abs_gap_pct": 2.0460782783551346
+        }
+      ],
+      "ece": 0.011612748529059953,
+      "low_bins_mean_abs_gap_pct": 0.6428378217570989
+    },
+    "c9_favorite1_band_scale": {
+      "available": true,
+      "bins": [
+        {
+          "bin": 1,
+          "mean_pred_pct": 3.1679798056530135,
+          "actual_rate_pct": 1.7310718657107884,
+          "gap_pct": -1.436907939942225,
+          "abs_gap_pct": 1.436907939942225
+        },
+        {
+          "bin": 2,
+          "mean_pred_pct": 4.1960600096490195,
+          "actual_rate_pct": 2.518142869633645,
+          "gap_pct": -1.6779171400153745,
+          "abs_gap_pct": 1.6779171400153745
+        },
+        {
+          "bin": 3,
+          "mean_pred_pct": 5.059776597395505,
+          "actual_rate_pct": 3.672291684882399,
+          "gap_pct": -1.3874849125131052,
+          "abs_gap_pct": 1.3874849125131052
+        },
+        {
+          "bin": 4,
+          "mean_pred_pct": 6.464619157312384,
+          "actual_rate_pct": 6.933636443123197,
+          "gap_pct": 0.46901728581081187,
+          "abs_gap_pct": 0.46901728581081187
+        },
+        {
+          "bin": 5,
+          "mean_pred_pct": 21.121705251318712,
+          "actual_rate_pct": 21.90259683483431,
+          "gap_pct": 0.7808915835155972,
+          "abs_gap_pct": 0.7808915835155972
+        }
+      ],
+      "ece": 0.011504437723594229,
+      "low_bins_mean_abs_gap_pct": 1.500769997490235
+    },
+    "c10_c8_isotonic_stack": {
+      "available": true,
+      "bins": [
+        {
+          "bin": 1,
+          "mean_pred_pct": 0.9200891016935967,
+          "actual_rate_pct": 1.060794498500256,
+          "gap_pct": 0.14070539680665922,
+          "abs_gap_pct": 0.14070539680665922
+        },
+        {
+          "bin": 2,
+          "mean_pred_pct": 1.6030137319784175,
+          "actual_rate_pct": 1.45234813951023,
+          "gap_pct": -0.15066559246818736,
+          "abs_gap_pct": 0.15066559246818736
+        },
+        {
+          "bin": 3,
+          "mean_pred_pct": 2.9465314042700825,
+          "actual_rate_pct": 2.946381171474075,
+          "gap_pct": -0.00015023279600727413,
+          "abs_gap_pct": 0.00015023279600727413
+        },
+        {
+          "bin": 4,
+          "mean_pred_pct": 9.183723855893703,
+          "actual_rate_pct": 9.105103130906402,
+          "gap_pct": -0.07862072498730222,
+          "abs_gap_pct": 0.07862072498730222
+        },
+        {
+          "bin": 5,
+          "mean_pred_pct": 23.337406199225935,
+          "actual_rate_pct": 23.376990483369454,
+          "gap_pct": 0.03958428414351789,
+          "abs_gap_pct": 0.03958428414351789
+        }
+      ],
+      "ece": 0.0008194524624033483,
+      "low_bins_mean_abs_gap_pct": 0.09717374069028462
+    },
+    "c11_low_proba_then_c8": {
+      "available": true,
+      "bins": [
+        {
+          "bin": 1,
+          "mean_pred_pct": 1.1168403823903668,
+          "actual_rate_pct": 0.8917642944570728,
+          "gap_pct": -0.2250760879332939,
+          "abs_gap_pct": 0.2250760879332939
+        },
+        {
+          "bin": 2,
+          "mean_pred_pct": 1.861717100347449,
+          "actual_rate_pct": 1.5650957418903557,
+          "gap_pct": -0.2966213584570932,
+          "abs_gap_pct": 0.2966213584570932
+        },
+        {
+          "bin": 3,
+          "mean_pred_pct": 3.0715324910098745,
+          "actual_rate_pct": 3.2613447582407975,
+          "gap_pct": 0.18981226723092276,
+          "abs_gap_pct": 0.18981226723092276
+        },
+        {
+          "bin": 4,
+          "mean_pred_pct": 6.656463927986618,
+          "actual_rate_pct": 8.594911252950949,
+          "gap_pct": 1.9384473249643306,
+          "abs_gap_pct": 1.9384473249643306
+        },
+        {
+          "bin": 5,
+          "mean_pred_pct": 24.684703640297112,
+          "actual_rate_pct": 22.444697035936,
+          "gap_pct": -2.2400066043611138,
+          "abs_gap_pct": 2.2400066043611138
+        }
+      ],
+      "ece": 0.009779927285893508,
+      "low_bins_mean_abs_gap_pct": 0.23716990454043663
+    }
+  },
+  "pro_quint_bt": {
+    "c8_baseline": {
+      "output_path": "artifacts/monitoring/phase_r_r4_pro_quint_bt_c8_baseline_20260605.json",
+      "standard_combined_roi": 1.0099208150501842,
+      "standard_eri_125_recovery_pct": 97.07625012426682,
+      "model_ece": null
+    },
+    "c9_favorite1_band_scale": {
+      "output_path": "artifacts/monitoring/phase_r_r4_pro_quint_bt_c9_favorite1_band_scale_20260605.json",
+      "standard_combined_roi": 0.898504837291117,
+      "standard_eri_125_recovery_pct": 88.79924717691343,
+      "model_ece": null
+    },
+    "c10_c8_isotonic_stack": {
+      "output_path": "artifacts/monitoring/phase_r_r4_pro_quint_bt_c10_c8_isotonic_stack_20260605.json",
+      "standard_combined_roi": 0.8316365166175852,
+      "standard_eri_125_recovery_pct": 70.61405222374162,
+      "model_ece": null
+    },
+    "c11_low_proba_then_c8": {
+      "output_path": "artifacts/monitoring/phase_r_r4_pro_quint_bt_c11_low_proba_then_c8_20260605.json",
+      "standard_combined_roi": 1.0949453106818712,
+      "standard_eri_125_recovery_pct": 92.14929714008726,
+      "model_ece": null
+    }
+  },
+  "artifact_paths": {
+    "oof_root": "artifacts/baseline_r4_calibrated",
+    "c8_baseline": {
+      "2023_2024": "artifacts/baseline_r4_calibrated/c8_baseline/oof_predictions_2023_2024.csv",
+      "2024_2025": "artifacts/baseline_r4_calibrated/c8_baseline/oof_predictions_2024_2025.csv"
+    },
+    "c9_favorite1_band_scale": {
+      "2023_2024": "artifacts/baseline_r4_calibrated/c9_favorite1_band_scale/oof_predictions_2023_2024.csv",
+      "2024_2025": "artifacts/baseline_r4_calibrated/c9_favorite1_band_scale/oof_predictions_2024_2025.csv"
+    },
+    "c10_c8_isotonic_stack": {
+      "2023_2024": "artifacts/baseline_r4_calibrated/c10_c8_isotonic_stack/oof_predictions_2023_2024.csv",
+      "2024_2025": "artifacts/baseline_r4_calibrated/c10_c8_isotonic_stack/oof_predictions_2024_2025.csv"
+    },
+    "c11_low_proba_then_c8": {
+      "2023_2024": "artifacts/baseline_r4_calibrated/c11_low_proba_then_c8/oof_predictions_2023_2024.csv",
+      "2024_2025": "artifacts/baseline_r4_calibrated/c11_low_proba_then_c8/oof_predictions_2024_2025.csv"
+    }
+  },
+  "g_r4": {
+    "by_method": {
+      "c9_favorite1_band_scale": {
+        "verdict": "NG",
+        "adopt_for_r5": false,
+        "checks": {
+          "ece_improved_vs_c8": true,
+          "low_bins_gap_improved_vs_c8": false,
+          "eri_125_non_worse_vs_c8": false,
+          "ev_band_monotonic_preserved": true,
+          "validation_roi_not_adoption_basis": true
+        },
+        "baseline_c8": {
+          "ece": 0.011612748529059953,
+          "low_bins_mean_abs_gap_pct": 0.6428378217570989,
+          "eri_125_recovery_pct": 97.07625012426682,
+          "ev_band_monotonic": false
+        },
+        "candidate": {
+          "ece": 0.011504437723594229,
+          "low_bins_mean_abs_gap_pct": 1.500769997490235,
+          "eri_125_recovery_pct": 88.79924717691343,
+          "ev_band_monotonic": false
+        },
+        "note": "validation ROI 100% 超は採用根拠にならない。採用判断は sealed_2026Q2 holdout (R-G5) のみ。c8 (Q2 採用) を baseline とし ECE · 低ビン gap 改善と ERI 1.25+ 非悪化を要求する。"
+      },
+      "c10_c8_isotonic_stack": {
+        "verdict": "NG",
+        "adopt_for_r5": false,
+        "checks": {
+          "ece_improved_vs_c8": true,
+          "low_bins_gap_improved_vs_c8": true,
+          "eri_125_non_worse_vs_c8": false,
+          "ev_band_monotonic_preserved": true,
+          "validation_roi_not_adoption_basis": true
+        },
+        "baseline_c8": {
+          "ece": 0.011612748529059953,
+          "low_bins_mean_abs_gap_pct": 0.6428378217570989,
+          "eri_125_recovery_pct": 97.07625012426682,
+          "ev_band_monotonic": false
+        },
+        "candidate": {
+          "ece": 0.0008194524624033483,
+          "low_bins_mean_abs_gap_pct": 0.09717374069028462,
+          "eri_125_recovery_pct": 70.61405222374162,
+          "ev_band_monotonic": false
+        },
+        "note": "validation ROI 100% 超は採用根拠にならない。採用判断は sealed_2026Q2 holdout (R-G5) のみ。c8 (Q2 採用) を baseline とし ECE · 低ビン gap 改善と ERI 1.25+ 非悪化を要求する。"
+      },
+      "c11_low_proba_then_c8": {
+        "verdict": "NG",
+        "adopt_for_r5": false,
+        "checks": {
+          "ece_improved_vs_c8": true,
+          "low_bins_gap_improved_vs_c8": true,
+          "eri_125_non_worse_vs_c8": false,
+          "ev_band_monotonic_preserved": true,
+          "validation_roi_not_adoption_basis": true
+        },
+        "baseline_c8": {
+          "ece": 0.011612748529059953,
+          "low_bins_mean_abs_gap_pct": 0.6428378217570989,
+          "eri_125_recovery_pct": 97.07625012426682,
+          "ev_band_monotonic": false
+        },
+        "candidate": {
+          "ece": 0.009779927285893508,
+          "low_bins_mean_abs_gap_pct": 0.23716990454043663,
+          "eri_125_recovery_pct": 92.14929714008726,
+          "ev_band_monotonic": false
+        },
+        "note": "validation ROI 100% 超は採用根拠にならない。採用判断は sealed_2026Q2 holdout (R-G5) のみ。c8 (Q2 採用) を baseline とし ECE · 低ビン gap 改善と ERI 1.25+ 非悪化を要求する。"
+      }
+    },
+    "overall_verdict": "NG",
+    "best_method": null,
+    "baseline_method": "c8_baseline"
+  },
+  "notes": [
+    "校正 fit は eval 2023_2024 + 2024_2025 のみ (R1 waiver remediation)。",
+    "sealed_2026Q1/Q2 は fit に含めない。",
+    "validation ROI 100% 超は採用根拠にならない (R-G4 明文化)。",
+    "G-R4 NG — R5 は c8_baseline 温存で再接続 BT"
+  ]
+}

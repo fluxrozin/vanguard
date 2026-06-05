@@ -1,6 +1,6 @@
 # v37 Phase R: L1 · t6-native データ管線再設計
 
-Status: **R0/R1/R2 完走 · R3/R4 着手可**  
+Status: **R0–R3 完走 · R4 着手可**  
 Related: [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`pro_preset_quint_backtest_review_20260604.md`](../review/pro_preset_quint_backtest_review_20260604.md)
 
 **2026-06-05**: Phase Q **G-Q6 NO-GO** · Q7 合議で **`phase_q_closed_no_go`**。Q2/Q4 は eval 窓 PASS だが **封印窓突破不可** を確認した **棄却実験** として Phase Q をクローズする。本 Phase は **モデル改善より前に診断固定** から入り、L1 · t6-native データ管線の再設計を行う。
@@ -234,6 +234,10 @@ AUD-26 staging ── pause 継続
 | R0 evidence | [`phase_r_r0_new_holdout_seal_20260605.md`](../../docs/analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md) |
 | R1 pipeline audit JSON | `artifacts/monitoring/phase_r_r1_pipeline_audit_20260605.json` |
 | R1 evidence | [`phase_r_r1_pipeline_audit_20260605.md`](../../docs/analysis/evidence/phase_r_r1_pipeline_audit_20260605.md) |
+| R2 evidence | [`phase_r_r2_holdout_failure_decomposition_20260605.md`](../../docs/analysis/evidence/phase_r_r2_holdout_failure_decomposition_20260605.md) |
+| R3 evidence | [`phase_r_r3_market_baseline_20260605.md`](../../docs/analysis/evidence/phase_r_r3_market_baseline_20260605.md) |
+| R4 calibrated OOF | `artifacts/baseline_r4_calibrated/{c8_baseline,c9_favorite1_band_scale,c10_c8_isotonic_stack,c11_low_proba_then_c8}/` |
+| R4 evidence | [`phase_r_r4_l1_rebuild_20260605.md`](../../docs/analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) |
 
 ---
 
@@ -242,7 +246,7 @@ AUD-26 staging ── pause 継続
 | ID | 内容 | 状態 |
 | --- | --- | --- |
 | AUD-27 | Phase Q 執行スタック再校正 | **クローズ**（Q7 NO-GO） |
-| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **R0/R1 完走 · R2/R3/R4 着手可** |
+| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **R0–R4 完走 · R5 着手可（c8 温存）** |
 | AUD-26 | v3 staging 観察 | **pause 継続** |
 
 ---

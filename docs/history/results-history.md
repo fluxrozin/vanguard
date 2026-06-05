@@ -528,3 +528,27 @@
 | **proceed** | **`True`** — **R4 着手前提**（R2/R3 は並行可）                                                                                                                         |
 | CLI         | `uv run task analysis:run-phase-r1-pipeline-audit`                                                                                                                     |
 | 証跡        | [`phase_r_r1_pipeline_audit_20260605.md`](../analysis/evidence/phase_r_r1_pipeline_audit_20260605.md) · `artifacts/monitoring/phase_r_r1_pipeline_audit_20260605.json` |
+
+### 6.40 Phase R R3 市場 baseline（2026-06-05）
+
+| 項目     | 内容                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程     | **Phase R R3** — implied prob · fav1 · top3 vs pro_quint 標準                                                                                                             |
+| **G-R3** | **PASS** — baseline 定義固定 · eval + 診断 Q1 差分表                                                                                                                      |
+| eval     | 2023_2024 / 2024_2025 — model **101%** vs fav1 **80–83%** (eval のみ model > market)                                                                                      |
+| 診断 Q1  | sealed_2026Q1 — model **68%** vs fav1 **74%** (model < market) · 1番人気帯 model **36%** vs market **73%**                                                                |
+| 次工程   | **R4** L1 再 WF · 校正第3                                                                                                                                                 |
+| CLI      | `uv run task analysis:run-phase-r3-market-baseline`                                                                                                                       |
+| 証跡     | [`phase_r_r3_market_baseline_20260605.md`](../analysis/evidence/phase_r_r3_market_baseline_20260605.md) · `artifacts/monitoring/phase_r_r3_market_baseline_20260605.json` |
+
+### 6.41 Phase R R4 L1 校正第3ラウンド（2026-06-05）
+
+| 項目     | 内容                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程     | **Phase R R4** — lineage 固定 · 特徴量監査 · 校正 c9–c11                                                                                                                  |
+| **G-R4** | **NG** — c8 baseline 温存 · eval ROI 100% 超（c11 **109.5%**）は不採用                                                                                                    |
+| baseline | c8 — ECE **0.0116** · low-bin gap **0.64pt** · ERI 1.25+ **97.1%** · eval ROI **101.0%**                                                                                 |
+| 候補     | c10 ECE 最良（**0.0008**）だが ERI **70.6%** で悪化 · c9 1番人気帯対応も ERI **88.8%**                                                                                    |
+| 次工程   | **R5** — c8_baseline OOF で Q 資産再接続 BT · **sealed_2026Q2** で R-G5                                                                                                     |
+| CLI      | `uv run task analysis:run-phase-r4-l1-rebuild`                                                                                                                            |
+| 証跡     | [`phase_r_r4_l1_rebuild_20260605.md`](../analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) · `artifacts/monitoring/phase_r_r4_l1_rebuild_20260605.json`                |

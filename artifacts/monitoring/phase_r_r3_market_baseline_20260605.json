@@ -1,0 +1,307 @@
+{
+  "generated_at": "2026-06-04T23:43:10.839428+00:00",
+  "approach": "phase_r3_market_baseline",
+  "baseline_definitions": {
+    "fav1_win": "1番人気単勝 · レースあたり固定 3000 円",
+    "implied_top1_win": "レース内 implied prob (1/odds 正規化) 1位の単勝 · 3000 円/レース",
+    "implied_top3_win": "implied prob 上位3頭に均等配分 (1000 円 x 3) · 単勝"
+  },
+  "stake_per_race_jpy": 3000,
+  "windows": [
+    {
+      "window_key": "2023_2024",
+      "oof_path": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_2023_2024.csv",
+      "role": "eval",
+      "oof_race_count": 2160,
+      "baselines": {
+        "fav1_win": {
+          "n_bets": 2160,
+          "n_races": 2160,
+          "total_bet": 6480000.0,
+          "total_return": 5213400.0,
+          "total_profit": -1266600.0,
+          "roi": 0.804537037037037,
+          "roi_pct": 80.45370370370371,
+          "hit_rate": 0.3388888888888889
+        },
+        "implied_top1_win": {
+          "n_bets": 2160,
+          "n_races": 2160,
+          "total_bet": 6480000.0,
+          "total_return": 5182500.0,
+          "total_profit": -1297500.0,
+          "roi": 0.7997685185185185,
+          "roi_pct": 79.97685185185185,
+          "hit_rate": 0.33796296296296297
+        },
+        "implied_top3_win": {
+          "n_bets": 6480,
+          "n_races": 2160,
+          "total_bet": 6480000.0,
+          "total_return": 5068700.0,
+          "total_profit": -1411300.0,
+          "roi": 0.7822067901234568,
+          "roi_pct": 78.22067901234568,
+          "hit_rate": 0.21959876543209877
+        }
+      },
+      "model_standard_roi": 1.009158897653929,
+      "model_standard_roi_pct": 100.91588976539289
+    },
+    {
+      "window_key": "2024_2025",
+      "oof_path": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_2024_2025.csv",
+      "role": "eval",
+      "oof_race_count": 2038,
+      "baselines": {
+        "fav1_win": {
+          "n_bets": 2038,
+          "n_races": 2038,
+          "total_bet": 6114000.0,
+          "total_return": 5070300.0,
+          "total_profit": -1043700.0,
+          "roi": 0.8292934249263985,
+          "roi_pct": 82.92934249263985,
+          "hit_rate": 0.34592737978410204
+        },
+        "implied_top1_win": {
+          "n_bets": 2038,
+          "n_races": 2038,
+          "total_bet": 6114000.0,
+          "total_return": 5072700.0,
+          "total_profit": -1041300.0,
+          "roi": 0.8296859666339549,
+          "roi_pct": 82.96859666339549,
+          "hit_rate": 0.34592737978410204
+        },
+        "implied_top3_win": {
+          "n_bets": 6114,
+          "n_races": 2038,
+          "total_bet": 6114000.0,
+          "total_return": 4975600.0,
+          "total_profit": -1138400.0,
+          "roi": 0.813804383382401,
+          "roi_pct": 81.3804383382401,
+          "hit_rate": 0.22832842656198887
+        }
+      },
+      "model_standard_roi": 1.0106596463341944,
+      "model_standard_roi_pct": 101.06596463341944
+    },
+    {
+      "window_key": "sealed_2026Q1",
+      "oof_path": "artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_sealed_2026Q1.csv",
+      "role": "diagnostic_only",
+      "oof_race_count": 858,
+      "baselines": {
+        "fav1_win": {
+          "n_bets": 858,
+          "n_races": 858,
+          "total_bet": 2574000.0,
+          "total_return": 1895400.0,
+          "total_profit": -678600.0,
+          "roi": 0.7363636363636363,
+          "roi_pct": 73.63636363636363,
+          "hit_rate": 0.3076923076923077
+        },
+        "implied_top1_win": {
+          "n_bets": 858,
+          "n_races": 858,
+          "total_bet": 2574000.0,
+          "total_return": 1895400.0,
+          "total_profit": -678600.0,
+          "roi": 0.7363636363636363,
+          "roi_pct": 73.63636363636363,
+          "hit_rate": 0.3076923076923077
+        },
+        "implied_top3_win": {
+          "n_bets": 2574,
+          "n_races": 858,
+          "total_bet": 2574000.0,
+          "total_return": 2007900.0,
+          "total_profit": -566100.0,
+          "roi": 0.7800699300699301,
+          "roi_pct": 78.00699300699301,
+          "hit_rate": 0.21134421134421136
+        }
+      },
+      "model_standard_roi": 0.6802354095144679,
+      "model_standard_roi_pct": 68.02354095144679
+    }
+  ],
+  "model_vs_baseline": [
+    {
+      "window_key": "2023_2024",
+      "role": "eval",
+      "baseline_key": "fav1_win",
+      "baseline_label": "1番人気単勝 · レースあたり固定 3000 円",
+      "baseline_roi_pct": 80.45370370370371,
+      "model_roi_pct": 100.91588976539289,
+      "delta_model_minus_baseline_pct": 20.46218606168919,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "2023_2024",
+      "role": "eval",
+      "baseline_key": "implied_top1_win",
+      "baseline_label": "レース内 implied prob (1/odds 正規化) 1位の単勝 · 3000 円/レース",
+      "baseline_roi_pct": 79.97685185185185,
+      "model_roi_pct": 100.91588976539289,
+      "delta_model_minus_baseline_pct": 20.939037913541046,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "2023_2024",
+      "role": "eval",
+      "baseline_key": "implied_top3_win",
+      "baseline_label": "implied prob 上位3頭に均等配分 (1000 円 x 3) · 単勝",
+      "baseline_roi_pct": 78.22067901234568,
+      "model_roi_pct": 100.91588976539289,
+      "delta_model_minus_baseline_pct": 22.695210753047213,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "2024_2025",
+      "role": "eval",
+      "baseline_key": "fav1_win",
+      "baseline_label": "1番人気単勝 · レースあたり固定 3000 円",
+      "baseline_roi_pct": 82.92934249263985,
+      "model_roi_pct": 101.06596463341944,
+      "delta_model_minus_baseline_pct": 18.13662214077959,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "2024_2025",
+      "role": "eval",
+      "baseline_key": "implied_top1_win",
+      "baseline_label": "レース内 implied prob (1/odds 正規化) 1位の単勝 · 3000 円/レース",
+      "baseline_roi_pct": 82.96859666339549,
+      "model_roi_pct": 101.06596463341944,
+      "delta_model_minus_baseline_pct": 18.097367970023946,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "2024_2025",
+      "role": "eval",
+      "baseline_key": "implied_top3_win",
+      "baseline_label": "implied prob 上位3頭に均等配分 (1000 円 x 3) · 単勝",
+      "baseline_roi_pct": 81.3804383382401,
+      "model_roi_pct": 101.06596463341944,
+      "delta_model_minus_baseline_pct": 19.685526295179333,
+      "model_beats_baseline": true
+    },
+    {
+      "window_key": "sealed_2026Q1",
+      "role": "diagnostic_only",
+      "baseline_key": "fav1_win",
+      "baseline_label": "1番人気単勝 · レースあたり固定 3000 円",
+      "baseline_roi_pct": 73.63636363636363,
+      "model_roi_pct": 68.02354095144679,
+      "delta_model_minus_baseline_pct": -5.612822684916841,
+      "model_beats_baseline": false
+    },
+    {
+      "window_key": "sealed_2026Q1",
+      "role": "diagnostic_only",
+      "baseline_key": "implied_top1_win",
+      "baseline_label": "レース内 implied prob (1/odds 正規化) 1位の単勝 · 3000 円/レース",
+      "baseline_roi_pct": 73.63636363636363,
+      "model_roi_pct": 68.02354095144679,
+      "delta_model_minus_baseline_pct": -5.612822684916841,
+      "model_beats_baseline": false
+    },
+    {
+      "window_key": "sealed_2026Q1",
+      "role": "diagnostic_only",
+      "baseline_key": "implied_top3_win",
+      "baseline_label": "implied prob 上位3頭に均等配分 (1000 円 x 3) · 単勝",
+      "baseline_roi_pct": 78.00699300699301,
+      "model_roi_pct": 68.02354095144679,
+      "delta_model_minus_baseline_pct": -9.983452055546216,
+      "model_beats_baseline": false
+    }
+  ],
+  "band_comparison_diagnostic_q1": [
+    {
+      "popularity_band": "1",
+      "market_win_roi_pct": 73.11059907834101,
+      "model_purchase_roi_pct": 35.81803005008347,
+      "delta_model_minus_market_pct": -37.29256902825754,
+      "model_beats_market": false
+    },
+    {
+      "popularity_band": "2-3",
+      "market_win_roi_pct": 79.69485068058788,
+      "model_purchase_roi_pct": 96.9838056680162,
+      "delta_model_minus_market_pct": 17.28895498742832,
+      "model_beats_market": true
+    },
+    {
+      "popularity_band": "4-6",
+      "market_win_roi_pct": 80.24412408383036,
+      "model_purchase_roi_pct": 49.79662986635677,
+      "delta_model_minus_market_pct": -30.44749421747359,
+      "model_beats_market": false
+    },
+    {
+      "popularity_band": "7-9",
+      "market_win_roi_pct": 72.334131752008,
+      "model_purchase_roi_pct": 0.0,
+      "delta_model_minus_market_pct": -72.334131752008,
+      "model_beats_market": false
+    },
+    {
+      "popularity_band": "10+",
+      "market_win_roi_pct": 110.59967198188605,
+      "model_purchase_roi_pct": 0.0,
+      "delta_model_minus_market_pct": -110.59967198188605,
+      "model_beats_market": false
+    }
+  ],
+  "underperforming_bands": [
+    {
+      "popularity_band": "1",
+      "model_roi_pct": 35.81803005008347,
+      "market_win_roi_pct": 73.11059907834101,
+      "delta_model_minus_market_pct": -37.29256902825754,
+      "note": "pro_quint 標準購入回収が人気別市場単勝 baseline を下回る"
+    },
+    {
+      "popularity_band": "4-6",
+      "model_roi_pct": 49.79662986635677,
+      "market_win_roi_pct": 80.24412408383036,
+      "delta_model_minus_market_pct": -30.44749421747359,
+      "note": "pro_quint 標準購入回収が人気別市場単勝 baseline を下回る"
+    },
+    {
+      "popularity_band": "7-9",
+      "model_roi_pct": 0.0,
+      "market_win_roi_pct": 72.334131752008,
+      "delta_model_minus_market_pct": -72.334131752008,
+      "note": "pro_quint 標準購入回収が人気別市場単勝 baseline を下回る"
+    },
+    {
+      "popularity_band": "10+",
+      "model_roi_pct": 0.0,
+      "market_win_roi_pct": 110.59967198188605,
+      "delta_model_minus_market_pct": -110.59967198188605,
+      "note": "pro_quint 標準購入回収が人気別市場単勝 baseline を下回る"
+    }
+  ],
+  "g_r3": {
+    "verdict": "PASS",
+    "checks": {
+      "baseline_definitions_fixed": true,
+      "model_vs_baseline_table": true,
+      "eval_windows_present": true,
+      "diagnostic_q1_present": true,
+      "band_comparison_present": true
+    }
+  },
+  "notes": [
+    "baseline は単勝固定 · レース 3000 円 (pro_quint race_budget 整合)。",
+    "sealed_2026Q1 は診断専用 · 採用 GO/NO-GO 不可。",
+    "pro_quint 標準は複合券種 · baseline は単勝のみのため直接比較は参考値。",
+    "診断 Q1 で model < market の人気帯: 1, 4-6, 7-9, 10+"
+  ]
+}
