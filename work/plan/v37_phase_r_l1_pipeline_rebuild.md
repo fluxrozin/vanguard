@@ -238,6 +238,8 @@ AUD-26 staging ── pause 継続
 | R3 evidence | [`phase_r_r3_market_baseline_20260605.md`](../../docs/analysis/evidence/phase_r_r3_market_baseline_20260605.md) |
 | R4 calibrated OOF | `artifacts/baseline_r4_calibrated/{c8_baseline,c9_favorite1_band_scale,c10_c8_isotonic_stack,c11_low_proba_then_c8}/` |
 | R4 evidence | [`phase_r_r4_l1_rebuild_20260605.md`](../../docs/analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) |
+| R5 holdout c8 OOF | `artifacts/baseline_r4_calibrated/c8_baseline/oof_predictions_sealed_2026Q2.csv` |
+| R5 precheck evidence | [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) |
 
 ---
 
@@ -246,7 +248,7 @@ AUD-26 staging ── pause 継続
 | ID | 内容 | 状態 |
 | --- | --- | --- |
 | AUD-27 | Phase Q 執行スタック再校正 | **クローズ**（Q7 NO-GO） |
-| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **R0–R4 完走 · R5 着手可（c8 温存）** |
+| AUD-28 | **Phase R** L1 · t6-native 管線再設計 | **R0–R5 precheck 完走 · R5-final 待ち** |
 | AUD-26 | v3 staging 観察 | **pause 継続** |
 
 ---

@@ -552,3 +552,17 @@
 | 次工程   | **R5** — c8_baseline OOF で Q 資産再接続 BT · **sealed_2026Q2** で R-G5                                                                                                     |
 | CLI      | `uv run task analysis:run-phase-r4-l1-rebuild`                                                                                                                            |
 | 証跡     | [`phase_r_r4_l1_rebuild_20260605.md`](../analysis/evidence/phase_r_r4_l1_rebuild_20260605.md) · `artifacts/monitoring/phase_r_r4_l1_rebuild_20260605.json`                |
+
+### 6.42 Phase R R5 Q 資産再接続 precheck（2026-06-05）
+
+| 項目     | 内容                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程     | **Phase R R5-precheck** — c8_baseline 温存 · Q2/Q4/Q5 再接続 · sealed_2026Q2                                                                                             |
+| R4 引継  | **G-R4 NG** · R4 新候補 (c9–c11) **不使用** · 正本 **c8_baseline**                                                                                                      |
+| holdout  | sealed_2026Q2 · **600 レース** (2026-04〜05) · 6 月 OOF **pending**                                                                                                      |
+| **G-R5** | **NG (provisional)** · proceed **False** · 正式判定は **R5-final** 待ち                                                                                                   |
+| holdout  | 標準 ROI **96.3%** · 4 月 **87.3%** · 5 月 **103.7%** · DSR **0.61** · PBO **0.20**                                                                                       |
+| eval     | c8_baseline ROI **101.0%** · G-Q4 構造 **PASS** (参考のみ)                                                                                                                |
+| 次工程   | **6 月 OOF 到着後 R5-final** → 正式 R-G5                                                                                                                                    |
+| CLI      | `uv run task analysis:run-phase-r5-q-asset-reconnect`                                                                                                                     |
+| 証跡     | [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json` |

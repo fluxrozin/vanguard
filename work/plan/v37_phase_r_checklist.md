@@ -1,6 +1,6 @@
 # v37 Phase R — チェックリスト
 
-Status: **§0 確認済 · R0–R4 完走 · R5 着手可（c8 温存）**  
+Status: **§0 確認済 · R0–R5 precheck 完走 · R5-final 待ち（6 月 OOF）**  
 計画正本: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)  
 Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
@@ -80,14 +80,14 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## R5 — Phase Q 資産の再接続 BT
 
-- [ ] 新 L1 OOF に Q2 c8 相当の校正パイプラインを再接続
-- [ ] Q4 プロファイル · Q5 資金制約を pro_quint に載せ替え
-- [ ] eval 窓 BT 再現 · **新 holdout BT**（R0 封印窓のみ）
-- [ ] DSR / PBO · Q5 型資金制約 precheck
-- [ ] **G-R5** 判定
-- [ ] 本番 flag / TOML **変更なし** を evidence に明記
+- [x] 新 L1 OOF に **c8_baseline**（R4 新候補は不使用）を正本として再接続
+- [x] Q4 プロファイル · Q5 資金制約を pro_quint に載せ替え
+- [x] eval 窓 BT 再現 · **sealed_2026Q2 holdout BT**（4–5 月 600 レース · precheck）
+- [x] DSR / PBO · Q5 型資金制約 precheck
+- [x] **R-G5 precheck** 判定 — **NG (provisional)** · 正式 GO/NO-GO は **R5-final** 待ち
+- [x] 本番 flag / TOML **変更なし** を evidence に明記
 
-**R5 完了条件**: **G-R5** evidence · `results-history` 追記
+**R5 完了条件 (precheck)**: ✅ [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · **6 月 OOF 到着後 R5-final 再実行**
 
 ---
 
@@ -122,12 +122,14 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## R-G5 — 新 holdout 採用 GO/NO-GO
 
-- [ ] **新 holdout（R0 封印窓）のみ** で判定 — 2026 Q1 は使用しない
-- [ ] 標準 holdout ROI ≥ **100%**
-- [ ] 月別 ROI ≥ **90%**（holdout 内）
-- [ ] DSR ≥ **0.80** · PBO ≤ **0.50**
-- [ ] 資金制約 BT · 破産プリセット **0**（標準必須）
-- [ ] `proceed: True/False` を JSON 正本化
+- [x] **新 holdout（R0 封印窓）のみ** で判定 — 2026 Q1 は使用しない
+- [ ] 標準 holdout ROI ≥ **100%** — precheck **96.3% NG**
+- [ ] 月別 ROI ≥ **90%** — precheck 4 月 **87.3% NG**
+- [ ] DSR ≥ **0.80** — precheck **0.61 NG**
+- [x] PBO ≤ **0.50** — precheck **0.20 PASS**
+- [ ] 資金制約 BT · 破産プリセット **0**（標準）— precheck **NG**
+- [x] `proceed: False` を JSON 正本化（precheck · provisional）
+- [ ] **R5-final**（6 月 OOF 到着後）で正式再判定
 
 ---
 
