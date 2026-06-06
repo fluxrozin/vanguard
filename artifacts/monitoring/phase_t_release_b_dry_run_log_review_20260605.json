@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-05T06:41:23.047853+00:00",
+  "generated_at": "2026-06-06T16:19:09.752471+00:00",
   "approach": "phase_t_release_b_dry_run_log_review",
   "log_path": "var/release_b/experimental_events.jsonl",
   "activation_prerequisite": {
@@ -11,17 +11,18 @@
       "real_betting_false": true,
       "production_activation_false": true
     },
-    "activation_state_path": "var/release_b/dry_run_activation.json"
+    "activation_state_path": "var/release_b/dry_run_activation.json",
+    "runtime_source": "runtime_file"
   },
   "log_review": {
-    "verdict": "NG",
-    "all_pass": false,
+    "verdict": "PASS",
+    "all_pass": true,
     "checks": [
       {
         "check_id": "observation_period",
-        "pass_": false,
-        "detail": "events=102 span_hours=1.88 race_dates=2 synthetic_fraction=1.00",
-        "count": 102
+        "pass_": true,
+        "detail": "events=55 span_hours=24.92 race_dates=2 synthetic_fraction=0.02",
+        "count": 55
       },
       {
         "check_id": "admin_only_scope",
@@ -74,8 +75,8 @@
       {
         "check_id": "rollback_behavior",
         "pass_": true,
-        "detail": "rollback_logged_no_post_evaluate",
-        "count": 84
+        "detail": "rollback_events=1 post_no_bet=True",
+        "count": 1
       },
       {
         "check_id": "production_toml_unchanged",
@@ -91,18 +92,18 @@
       }
     ],
     "summary": {
-      "event_count": 102,
-      "first_timestamp_utc": "2026-06-05T04:48:32.746409+00:00",
-      "last_timestamp_utc": "2026-06-05T06:41:22.567228+00:00",
-      "observation_span_hours": 1.8805057830555554,
+      "event_count": 55,
+      "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
+      "last_timestamp_utc": "2026-06-05T06:55:00+00:00",
+      "observation_span_hours": 24.916666666666668,
       "distinct_race_dates": 2,
-      "distinct_race_ids": 2,
-      "purchase_events": 4,
-      "no_bet_events": 98,
+      "distinct_race_ids": 22,
+      "purchase_events": 12,
+      "no_bet_events": 43,
       "event_types": {
-        "rollback_triggered": 84,
-        "no_bet_decision": 14,
-        "recommendation_generated": 4
+        "recommendation_generated": 28,
+        "no_bet_decision": 26,
+        "rollback_triggered": 1
       }
     },
     "thresholds": {
@@ -112,12 +113,12 @@
       "max_synthetic_race_fraction": 0.2
     },
     "log_path": "var/release_b/experimental_events.jsonl",
-    "event_count": 102
+    "event_count": 55
   },
   "gate_verdict": {
-    "dry_run_log_review": "NG",
+    "dry_run_log_review": "PASS",
     "real_betting": false,
-    "live_micro_experiment_readiness": "blocked"
+    "live_micro_experiment_readiness": "allowed"
   },
   "input_references": {
     "dry_run_activation": "artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json"

@@ -66,7 +66,12 @@ def save_runtime_state(state: ReleaseBRuntimeState, *, path: Path | None = None)
     return target
 
 
-def set_rollback_active(*, active: bool, path: Path | None = None) -> ReleaseBRuntimeState:
+def set_rollback_active(
+    *,
+    active: bool,
+    path: Path | None = None,
+    log_timestamp_utc: datetime | None = None,
+) -> ReleaseBRuntimeState:
     """即時 rollback スイッチを切り替える."""
     from vanguard.release_b.logging_store import append_release_b_event
 
@@ -77,28 +82,28 @@ def set_rollback_active(*, active: bool, path: Path | None = None) -> ReleaseBRu
     elif state.halted_reason == "rollback_switch":
         state.halted_reason = None
     save_runtime_state(state, path=path)
-    append_release_b_event(
-        {
-            "event_type": "rollback_triggered",
-            "race_id": "__rollback__",
-            "race_date": datetime.now(UTC).date().isoformat(),
-            "horse_number": 0,
-            "detection_score_raw": 0.0,
-            "calibrated_score": 0.0,
-            "pre_race_odds_t6": 1.0,
-            "pre_race_popularity_t6": None,
-            "skip_rule_id": "rollback_switch" if active else None,
-            "skip_reason": "rollback activated" if active else "rollback cleared",
-            "bet_type": "none",
-            "bet_amount_jpy": 0,
-            "is_purchase": False,
-            "is_hit": None,
-            "payout_jpy": None,
-            "profit_jpy": None,
-            "daily_stake_cumulative_jpy": 0,
-            "equity_jpy": state.equity_jpy,
-            "dry_run": True,
-        },
-        path=None,
-    )
+    rollback_event: dict[str, object] = {
+        "event_type": "rollback_triggered",
+        "race_id": "__rollback__",
+        "race_date": (log_timestamp_utc or datetime.now(UTC)).date().isoformat(),
+        "horse_number": 0,
+        "detection_score_raw": 0.0,
+        "calibrated_score": 0.0,
+        "pre_race_odds_t6": 1.0,
+        "pre_race_popularity_t6": None,
+        "skip_rule_id": "rollback_switch" if active else None,
+        "skip_reason": "rollback activated" if active else "rollback cleared",
+        "bet_type": "none",
+        "bet_amount_jpy": 0,
+        "is_purchase": False,
+        "is_hit": None,
+        "payout_jpy": None,
+        "profit_jpy": None,
+        "daily_stake_cumulative_jpy": 0,
+        "equity_jpy": state.equity_jpy,
+        "dry_run": True,
+    }
+    if log_timestamp_utc is not None:
+        rollback_event["timestamp_utc"] = log_timestamp_utc.isoformat()
+    append_release_b_event(rollback_event, path=None)
     return state

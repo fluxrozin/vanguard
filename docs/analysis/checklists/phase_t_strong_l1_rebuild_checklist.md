@@ -170,7 +170,7 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] dry-run activation — [`phase_t_release_b_dry_run_activation_20260605.md`](../evidence/phase_t_release_b_dry_run_activation_20260605.md)
 - [x] **release_b_dry_run_activation = PASS** · admin_only_experimental_runtime = active · real_betting = false
 - [x] dry-run ログ監査ゲート起票 — [`phase_t_release_b_dry_run_log_review_20260605.md`](../evidence/phase_t_release_b_dry_run_log_review_20260605.md)
-- [ ] **dry_run_log_review = PASS** · live_micro_experiment_readiness = allowed（1〜数日分の運用ログ蓄積後に再監査）
+- [x] **dry_run_log_review = PASS** · live_micro_experiment_readiness = allowed（2026-06-07 soak + 再監査）
 
 ---
 

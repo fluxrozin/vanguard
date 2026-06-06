@@ -1,17 +1,17 @@
 # Phase T Release B — Dry-run Activation
 
-- generated_at: **2026-06-05**
+- generated_at: **2026-06-06**
 - 前提: [`phase_t_release_b_runtime_guard_20260605.md`](./phase_t_release_b_runtime_guard_20260605.md)
 
 ## 0. Verdict
 
-| 項目                                | 結果       |
-| ----------------------------------- | ---------- |
-| **release_b_dry_run_activation**    | **PASS**   |
-| **dry_run_activation**              | **PASS**   |
+| 項目 | 結果 |
+| --- | --- |
+| **release_b_dry_run_activation** | **PASS** |
+| **dry_run_activation** | **PASS** |
 | **admin_only_experimental_runtime** | **active** |
-| **real_betting**                    | **False**  |
-| **production_activation**           | **False**  |
+| **real_betting** | **False** |
+| **production_activation** | **False** |
 
 **要点**: Release B を **dry-run · admin-only** で起動した。**実投票・一般公開・本番 TOML/flag 変更は未実施**である。
 

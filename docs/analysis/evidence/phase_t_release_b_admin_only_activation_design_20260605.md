@@ -1,17 +1,17 @@
 # Phase T Release B — Admin-only Experimental Activation Design
 
-- generated_at: **2026-06-05**
+- generated_at: **2026-06-06**
 - T6-B: [`phase_t_t6b_limited_backtest_20260605.md`](./phase_t_t6b_limited_backtest_20260605.md)
 
 ## 0. Verdict
 
-| 項目                         | 結果          |
-| ---------------------------- | ------------- |
-| **activation_design_status** | **ready**     |
-| **Release B eligible**       | **True**      |
-| **production_activation**    | **False**     |
-| **admin_only experimental**  | **allowed**   |
-| **production adoption**      | **forbidden** |
+| 項目 | 結果 |
+| --- | --- |
+| **activation_design_status** | **ready** |
+| **Release B eligible** | **True** |
+| **production_activation** | **False** |
+| **admin_only experimental** | **allowed** |
+| **production adoption** | **forbidden** |
 
 **要点**: 本書は **Release B 運用設計**である。**正式本番化・本番 TOML/flag 変更・一般ユーザー公開は不可**である。
 

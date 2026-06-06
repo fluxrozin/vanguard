@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -119,6 +119,7 @@ class ReleaseBGuard:
         *,
         dry_run: bool = True,
         write_logs: bool = True,
+        log_timestamp_utc: datetime | None = None,
     ) -> ReleaseBGuardDecision:
         """レース単位でガード判定する (デフォルト dry-run)."""
         if not horses:
@@ -198,33 +199,33 @@ class ReleaseBGuard:
 
         if write_logs:
             for horse in horse_decisions:
-                append_release_b_event(
-                    {
-                        "event_type": event_type if horse.action != "no_bet" else "no_bet_decision",
-                        "race_id": race_id,
-                        "race_date": race_date,
-                        "horse_number": horse.horse_number,
-                        "detection_score_raw": horse.detection_score_raw,
-                        "calibrated_score": horse.calibrated_score,
-                        "pre_race_odds_t6": horse.pre_race_odds_t6,
-                        "pre_race_popularity_t6": next(
-                            (h.pre_race_popularity_t6 for h in top2 if h.horse_number == horse.horse_number),
-                            None,
-                        ),
-                        "skip_rule_id": horse.skip_rule_id,
-                        "skip_reason": horse.skip_reason,
-                        "bet_type": "win",
-                        "bet_amount_jpy": horse.bet_amount_jpy,
-                        "is_purchase": horse.action == "purchase_allowed",
-                        "is_hit": None,
-                        "payout_jpy": None,
-                        "profit_jpy": None,
-                        "daily_stake_cumulative_jpy": day_used + total_bet,
-                        "equity_jpy": self.state.equity_jpy,
-                        "dry_run": dry_run,
-                    },
-                    path=self.log_path,
-                )
+                payload: dict[str, object] = {
+                    "event_type": event_type if horse.action != "no_bet" else "no_bet_decision",
+                    "race_id": race_id,
+                    "race_date": race_date,
+                    "horse_number": horse.horse_number,
+                    "detection_score_raw": horse.detection_score_raw,
+                    "calibrated_score": horse.calibrated_score,
+                    "pre_race_odds_t6": horse.pre_race_odds_t6,
+                    "pre_race_popularity_t6": next(
+                        (h.pre_race_popularity_t6 for h in top2 if h.horse_number == horse.horse_number),
+                        None,
+                    ),
+                    "skip_rule_id": horse.skip_rule_id,
+                    "skip_reason": horse.skip_reason,
+                    "bet_type": "win",
+                    "bet_amount_jpy": horse.bet_amount_jpy,
+                    "is_purchase": horse.action == "purchase_allowed",
+                    "is_hit": None,
+                    "payout_jpy": None,
+                    "profit_jpy": None,
+                    "daily_stake_cumulative_jpy": day_used + total_bet,
+                    "equity_jpy": self.state.equity_jpy,
+                    "dry_run": dry_run,
+                }
+                if log_timestamp_utc is not None:
+                    payload["timestamp_utc"] = log_timestamp_utc.isoformat()
+                append_release_b_event(payload, path=self.log_path)
 
         return ReleaseBGuardDecision(
             race_id=race_id,

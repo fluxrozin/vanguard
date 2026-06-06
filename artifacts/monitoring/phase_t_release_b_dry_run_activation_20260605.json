@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-05T06:41:22.568883+00:00",
+  "generated_at": "2026-06-06T16:18:41.762837+00:00",
   "approach": "phase_t_release_b_dry_run_activation",
   "release_scope": "Release_B_admin_only_experimental",
   "activation_fixed": {
@@ -221,7 +221,7 @@
       "real_betting": false,
       "production_activation": false,
       "admin_only_experimental_runtime": "active",
-      "activated_at": "2026-06-05T06:41:22.568283+00:00"
+      "activated_at": "2026-06-06T16:18:41.762594+00:00"
     }
   },
   "activation_verdict": {
