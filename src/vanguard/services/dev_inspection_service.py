@@ -34,10 +34,10 @@ from vanguard.models.prediction import LatestPredictionResponse, PredictionTicke
 from vanguard.services.feature_quality import (
     compute_race_feature_missing_rate,
     feature_missing_rate_from_frame,
+    prepare_race_inference_feature_frame,
 )
 from vanguard.services.inference_engine import _load_engine, _resolve_models_dir
 from vanguard.services.inference_engine import predict_race as ml_predict_race
-from vanguard.services.realtime_features import build_single_race_features
 
 if TYPE_CHECKING:
     pass
@@ -82,27 +82,13 @@ def compute_data_quality(race_id: str, *, missing_threshold: float = 0.30) -> Pr
     engine = _load_engine()
     feature_columns = list(engine.feature_columns) if engine is not None else []
 
-    try:
-        built = build_single_race_features(race_id)
-    except DatabaseError as exc:
-        logger.warning(
-            "特徴量品質監査をスキップ",
-            race_id=race_id,
-            error=exc.message,
-        )
+    feat_df = prepare_race_inference_feature_frame(race_id)
+    if feat_df is None:
         status, msg = _audit_status_from_missing_rate(None, threshold=missing_threshold)
         return PredictionDataQualityDebug(
             audit_status=status,
-            audit_message=msg or exc.message,
+            audit_message=msg or "特徴量フレームを生成できなかった",
         )
-    if built.frame is None or built.frame.empty:
-        status, msg = _audit_status_from_missing_rate(None, threshold=missing_threshold)
-        return PredictionDataQualityDebug(
-            audit_status=status,
-            audit_message=msg or built.empty_detail_message,
-        )
-
-    feat_df = built.frame
     imputed_defaults = [
         col
         for col in (

@@ -22,6 +22,7 @@ import structlog
 
 from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.features import get_target_encoding_keys
+from vanguard.analysis.layer1_t6_market_features import infer_layer1_t6_market_stage_from_feature_columns
 from vanguard.analysis.model import _softmax_by_race
 from vanguard.services.realtime_features import build_single_race_features
 
@@ -389,8 +390,9 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
             ),
         )
 
+    layer1_t6_market_stage = infer_layer1_t6_market_stage_from_feature_columns(engine.feature_columns)
     try:
-        built = build_single_race_features(race_id)
+        built = build_single_race_features(race_id, layer1_t6_market_stage=layer1_t6_market_stage)
     except Exception:
         logger.warning("特徴量生成に失敗", race_id=race_id, exc_info=True)
         return RealtimeMlEngineResult(

@@ -34,6 +34,23 @@ def test_extra_columns_for_stage_i2_2() -> None:
     )
 
 
+def test_infer_layer1_t6_market_stage_from_deployed_columns() -> None:
+    """デプロイ済み Stage1 列名から I2-2 を推定すること."""
+    from vanguard.analysis.layer1_t6_market_features import infer_layer1_t6_market_stage_from_feature_columns
+
+    columns = [
+        "horse_win_rate",
+        "field_relative_implied_prob_t6",
+        "t6_top3_prob_share",
+        "t6_favorite_gap",
+        "t6_market_entropy",
+        "odds_rank_ratio_t6",
+        "popularity_t6",
+        "te_jockey_cd",
+    ]
+    assert infer_layer1_t6_market_stage_from_feature_columns(columns) == "i2_2"
+
+
 def test_append_i2_2_adds_rank_columns() -> None:
     """I2-2 は odds_rank_ratio_t6 / popularity_t6 を生成すること."""
     df = pd.DataFrame(

@@ -55,6 +55,8 @@ class SingleRaceOptimizationResult:
     """単体レース最適化の選抜結果."""
 
     tickets: list[PredictionTicket]
+    # ゲート不通過時も、最適化器が選抜したチケット (参考候補エミュレーション用)
+    provisional_tickets: list[PredictionTicket]
     objective_score: float
     expected_profit_sum: float
     expected_profit_median: float
@@ -1594,9 +1596,11 @@ def _build_result(
         enforce_distinct_horse_limits=enforce_distinct_horse_limits,
     )
 
+    provisional = list(selected)
     if gate_reasons:
         return SingleRaceOptimizationResult(
             tickets=[],
+            provisional_tickets=provisional,
             objective_score=float(objective_score),
             expected_profit_sum=expected_profit_sum,
             expected_profit_median=expected_profit_median,
@@ -1610,6 +1614,7 @@ def _build_result(
 
     return SingleRaceOptimizationResult(
         tickets=selected,
+        provisional_tickets=provisional,
         objective_score=float(objective_score),
         expected_profit_sum=expected_profit_sum,
         expected_profit_median=expected_profit_median,
@@ -1697,6 +1702,7 @@ def distinct_horse_numbers(tickets: Sequence[PredictionTicket]) -> set[int]:
 def _empty_result() -> SingleRaceOptimizationResult:
     return SingleRaceOptimizationResult(
         tickets=[],
+        provisional_tickets=[],
         objective_score=0.0,
         expected_profit_sum=0.0,
         expected_profit_median=0.0,

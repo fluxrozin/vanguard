@@ -12,6 +12,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.features import build_features
+from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
 from vanguard.repositories.race_repository import (
     diagnose_race_feature_query_gap,
     fetch_discourse_eval_single,
@@ -32,11 +33,16 @@ class SingleRaceFeaturesBuildResult:
     empty_detail_message: str | None = None
 
 
-def build_single_race_features(race_id: str) -> SingleRaceFeaturesBuildResult:
+def build_single_race_features(
+    race_id: str,
+    *,
+    layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
+) -> SingleRaceFeaturesBuildResult:
     """1 レース分の特徴量 DataFrame を生成する.
 
     Args:
         race_id: 対象レース ID。
+        layer1_t6_market_stage: デプロイ済み Stage1 が要求する I2 t6 market 拡張 stage。
 
     Returns:
         成功時は frame に特徴量 DataFrame。
@@ -99,12 +105,13 @@ def build_single_race_features(race_id: str) -> SingleRaceFeaturesBuildResult:
 
     df = df.drop_duplicates(subset=["race_id", "horse_number"], keep="first")
 
-    feat_df = build_features(df)
+    feat_df = build_features(df, layer1_t6_market_stage=layer1_t6_market_stage)
     logger.info(
         "リアルタイム特徴量を生成",
         race_id=race_id,
         n_entries=len(feat_df),
         n_features=len(feat_df.columns),
+        layer1_t6_market_stage=layer1_t6_market_stage,
     )
     if feat_df.empty:
         return SingleRaceFeaturesBuildResult(

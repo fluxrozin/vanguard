@@ -74,7 +74,7 @@ def test_live_portfolio_gate_returns_no_bet(mocker: MockerFixture) -> None:
     )
     mocker.patch(
         "vanguard.services.prediction_service._select_tickets_by_strategy_mode",
-        return_value=([ticket], 1.0, []),
+        return_value=([ticket], 1.0, [], [ticket]),
     )
 
     payload = ps._build_prediction_payload_from_resolved_candidates(
@@ -138,7 +138,7 @@ def test_portfolio_gates_skip_when_only_odds_implied_probs_available(mocker: Moc
     )
     mocker.patch(
         "vanguard.services.prediction_service._select_tickets_by_strategy_mode",
-        return_value=([ticket], 1.0, []),
+        return_value=([ticket], 1.0, [], [ticket]),
     )
 
     payload = ps._build_prediction_payload_from_resolved_candidates(

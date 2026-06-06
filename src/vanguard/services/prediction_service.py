@@ -1777,7 +1777,7 @@ def _select_tickets_by_strategy_mode(
     total_budget_override: int | None = None,
     max_tickets_by_type_override: dict[BetType, int] | None = None,
     pro_race_tactic: ProRaceTactic | None = None,
-) -> tuple[list[PredictionTicket], float | None, tuple[str, ...] | None]:
+) -> tuple[list[PredictionTicket], float | None, tuple[str, ...] | None, list[PredictionTicket]]:
     if strategy_mode == "single_race_opt":
         selector_mode = _resolve_single_race_selector_mode(params=params, pro_race_tactic=pro_race_tactic)
         if is_tactic_profile_v2_enabled() and pro_race_tactic in PRO_TACTIC_KEYS:
@@ -1830,7 +1830,7 @@ def _select_tickets_by_strategy_mode(
                     "objective_ticket_count_weight": params.single_race_objective_ticket_count_weight,
                 },
             )
-            return result.tickets, result.objective_score, result.gate_reasons
+            return result.tickets, result.objective_score, result.gate_reasons, result.provisional_tickets
         if selector_mode == "milp":
             result = optimize_single_race_tickets_milp(
                 candidates=candidates,
@@ -1881,14 +1881,14 @@ def _select_tickets_by_strategy_mode(
                 "objective_or_hit_weight": params.single_race_objective_or_hit_weight,
             },
         )
-        return result.tickets, result.objective_score, result.gate_reasons
+        return result.tickets, result.objective_score, result.gate_reasons, result.provisional_tickets
     selected = select_tickets_milp_api(
         candidates,
         params=params,
         total_budget_override=total_budget_override,
         max_tickets_by_type_override=max_tickets_by_type_override,
     )
-    return selected, None, None
+    return selected, None, None, list(selected)
 
 
 def _maybe_append_single_race_cover(
@@ -1924,6 +1924,160 @@ def _maybe_append_single_race_cover(
             added=len(merged) - before,
         )
     return merged
+
+
+def _apply_adopted_ticket_postprocessing(
+    *,
+    tickets: list[PredictionTicket],
+    detail: RaceDetail,
+    candidate_tickets: list[PredictionTicket],
+    ev_thresholds: dict[BetType, float],
+    params: PortfolioParams,
+    strategy_mode: StrategyMode,
+    budget_per_race: int,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+    pro_race_tactic: ProRaceTactic | None,
+    grade_special_target: bool,
+) -> tuple[list[PredictionTicket], bool, str | None]:
+    """採用券 (または参考エミュレーション) にカバー通過・stakes・予算上限後処理を適用する."""
+    if not tickets:
+        return tickets, False, None
+    processed = _maybe_append_single_race_cover(
+        tickets=tickets,
+        strategy_mode=strategy_mode,
+        candidate_pool=candidate_tickets,
+        ev_thresholds=ev_thresholds,
+        params=params,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        race_id=detail.race_id,
+        pro_race_tactic=pro_race_tactic,
+    )
+    processed = _apply_single_race_stake_scaling(
+        processed,
+        strategy_mode=strategy_mode,
+        params=params,
+        budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+        race_id=detail.race_id,
+    )
+    grade_special_applied = False
+    grade_special_reason: str | None = None
+    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
+        pre_special_total = sum(ticket.recommended_bet_unit for ticket in processed)
+        processed = _apply_grade_special_bet_sizing(tickets=processed, params=params)
+        if processed:
+            grade_special_applied = True
+            grade_special_reason = "grade_special_bet_sizing"
+        pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in processed)
+        processed = _apply_grade_special_day_budget_limit(
+            race_date=detail.race_date,
+            tickets=processed,
+            params=params,
+        )
+        post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in processed)
+        if pre_day_limit_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_day_budget_exhausted"
+        elif 0 < post_day_limit_total < pre_day_limit_total:
+            grade_special_reason = "grade_special_day_budget_scaled"
+        elif pre_special_total > 0 and post_day_limit_total <= 0:
+            grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
+    processed = _apply_daily_budget_limit(race_date=detail.race_date, tickets=processed)
+    finalize_budget = _resolve_finalize_budget_per_race(
+        params=params,
+        strategy_mode=strategy_mode,
+        budget_per_race=budget_per_race,
+        budget_override=budget_override,
+        pro_race_tactic=pro_race_tactic,
+    )
+    finalized = _finalize_selected_tickets_budget(
+        tickets=processed,
+        budget_per_race=finalize_budget,
+        race_id=detail.race_id,
+    )
+    return finalized, grade_special_applied, grade_special_reason
+
+
+def _resolve_no_bet_reference_tickets(
+    *,
+    candidate_tickets: list[PredictionTicket],
+    provisional_tickets: list[PredictionTicket],
+    strategy_mode: StrategyMode,
+    show_wide_enabled: bool,
+    ev_thresholds: dict[BetType, float],
+    budget_per_race: int,
+    race_id: str,
+    detail: RaceDetail,
+    params: PortfolioParams,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+    pro_race_tactic: ProRaceTactic | None,
+    grade_special_target: bool,
+) -> list[PredictionTicket] | None:
+    """見送り時参考候補。採用券と同じ選抜結果 (provisional) に後処理を適用する."""
+    if provisional_tickets:
+        emulated, _, _ = _apply_adopted_ticket_postprocessing(
+            tickets=list(provisional_tickets),
+            detail=detail,
+            candidate_tickets=candidate_tickets,
+            ev_thresholds=ev_thresholds,
+            params=params,
+            strategy_mode=strategy_mode,
+            budget_per_race=budget_per_race,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            pro_race_tactic=pro_race_tactic,
+            grade_special_target=grade_special_target,
+        )
+        if emulated:
+            return emulated
+        return _build_reference_tickets(
+            candidates=provisional_tickets,
+            budget_per_race=budget_per_race,
+            race_id=race_id,
+        )
+    return _build_reference_tickets(
+        candidates=_fallback_reference_candidate_pool(
+            candidate_tickets=candidate_tickets,
+            show_wide_enabled=show_wide_enabled,
+            ev_thresholds=ev_thresholds,
+        ),
+        budget_per_race=budget_per_race,
+        race_id=race_id,
+    )
+
+
+def _fallback_reference_candidate_pool(
+    *,
+    candidate_tickets: list[PredictionTicket],
+    show_wide_enabled: bool,
+    ev_thresholds: dict[BetType, float],
+) -> list[PredictionTicket]:
+    """選抜器が空を返したときの参考候補プール (EV 達成候補を ERI 降順で統合)."""
+    filtered = candidate_tickets if show_wide_enabled else [x for x in candidate_tickets if x.bet_type == "win"]
+    executable_candidates = [x for x in filtered if x.expected_return_index >= ev_thresholds[x.bet_type]]
+    reference_candidates = [x for x in filtered if x.expected_return_index < ev_thresholds[x.bet_type]]
+    if executable_candidates:
+        seen = {(t.horse_number, t.bet_type) for t in reference_candidates}
+        merged = list(reference_candidates)
+        for ticket in executable_candidates:
+            key = (ticket.horse_number, ticket.bet_type)
+            if key not in seen:
+                merged.append(ticket)
+                seen.add(key)
+        return sorted(
+            merged,
+            key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+        )
+    if reference_candidates:
+        return reference_candidates
+    if not filtered:
+        return []
+    return sorted(
+        filtered,
+        key=lambda x: (-x.expected_return_index, -x.confidence, x.horse_number),
+    )
 
 
 def _build_ticket_candidates(
@@ -2661,15 +2815,42 @@ def _build_portfolio_gate_no_bet_payload(
     runtime_slippage_rate: float | None,
     runtime_minute_bucket: str,
     runtime_correction_profile: dict[str, float] | None,
+    budget_override: int | None,
+    max_tickets_override: dict[BetType, int] | None,
+    pro_race_tactic: ProRaceTactic | None,
 ) -> PredictionResultPayload:
     """portfolio ゲート見送り — 参考候補・印・信頼度付き."""
-    analysis = _build_no_bet_analysis_from_candidates(
+    filtered_candidates = (
+        candidate_tickets if show_wide_enabled else [x for x in candidate_tickets if x.bet_type == "win"]
+    )
+    executable_candidates = [x for x in filtered_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
+    reference_candidates = [x for x in filtered_candidates if x.expected_return_index < ev_thresholds[x.bet_type]]
+    entry_marks = _build_entry_marks_from_candidates(
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
+    )
+    _, _, _, provisional_tickets = _select_tickets_by_strategy_mode(
+        candidates=executable_candidates,
+        params=params,
+        strategy_mode=strategy_mode,
+        total_budget_override=budget_per_race,
+        max_tickets_by_type_override=max_tickets_override,
+        pro_race_tactic=pro_race_tactic,
+    )
+    reference_tickets = _resolve_no_bet_reference_tickets(
         candidate_tickets=candidate_tickets,
+        provisional_tickets=provisional_tickets,
+        strategy_mode=strategy_mode,
         show_wide_enabled=show_wide_enabled,
         ev_thresholds=ev_thresholds,
         budget_per_race=budget_per_race,
         race_id=detail.race_id,
-        include_executable_in_reference=True,
+        detail=detail,
+        params=params,
+        budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
+        pro_race_tactic=pro_race_tactic,
+        grade_special_target=grade_special_target,
     )
     gate_strategy_name = _resolve_no_bet_strategy_name(
         source_path=source_path,
@@ -2700,8 +2881,8 @@ def _build_portfolio_gate_no_bet_payload(
         probability_source=probability_source,
         params=params,
         ev_threshold_win_eri=ev_thresholds["win"],
-        executable_candidates=analysis.executable_candidates,
-        reference_candidates=analysis.reference_candidates,
+        executable_candidates=executable_candidates,
+        reference_candidates=reference_candidates,
         runtime_odds_factor=runtime_odds_factor,
         runtime_slippage_rate=runtime_slippage_rate,
         runtime_minute_bucket=runtime_minute_bucket,
@@ -2744,7 +2925,7 @@ def _build_portfolio_gate_no_bet_payload(
         if len(portfolio_gate_reasons) == 1
         else f"{_resolve_portfolio_gate_no_bet_detail(reason_code)} ({','.join(portfolio_gate_reasons)})",
         tickets=[],
-        reference_tickets=analysis.reference_tickets,
+        reference_tickets=reference_tickets,
         strategy_summary=summary,
         bet_recommendation_score=0,
         bet_recommendation_stars=0,
@@ -2752,8 +2933,8 @@ def _build_portfolio_gate_no_bet_payload(
         prediction_confidence_stars=confidence.stars,
         single_race_preset=single_race_preset_for_response,
         single_race_applied_options=single_race_applied_options,
-        entry_marks=analysis.entry_marks,
-        mark_basis=analysis.mark_basis,
+        entry_marks=entry_marks,
+        mark_basis="pre_budget_ev_win",
         entry_metrics_by_horse=entry_metrics_by_horse,
     )
 
@@ -3534,12 +3715,15 @@ def _build_prediction_payload_from_resolved_candidates(
             runtime_slippage_rate=runtime_slippage_rate,
             runtime_minute_bucket=runtime_minute_bucket,
             runtime_correction_profile=runtime_correction_profile,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            pro_race_tactic=pro_race_tactic,
         )
 
     if not show_wide_enabled:
         candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
     executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
-    tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
+    tickets, objective_score, gate_reasons, provisional_tickets = _select_tickets_by_strategy_mode(
         candidates=executable_candidates,
         params=params,
         strategy_mode=strategy_mode,
@@ -3547,55 +3731,19 @@ def _build_prediction_payload_from_resolved_candidates(
         max_tickets_by_type_override=max_tickets_override,
         pro_race_tactic=pro_race_tactic,
     )
-    tickets = _maybe_append_single_race_cover(
+    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    tickets, grade_special_applied, grade_special_reason = _apply_adopted_ticket_postprocessing(
         tickets=tickets,
-        strategy_mode=strategy_mode,
-        candidate_pool=candidate_tickets,
+        detail=detail,
+        candidate_tickets=candidate_tickets,
         ev_thresholds=ev_thresholds,
-        params=params,
-        budget_override=budget_override,
-        max_tickets_override=max_tickets_override,
-        race_id=detail.race_id,
-        pro_race_tactic=pro_race_tactic,
-    )
-    tickets = _apply_single_race_stake_scaling(
-        tickets,
-        strategy_mode=strategy_mode,
-        params=params,
-        budget_override=budget_override,
-        pro_race_tactic=pro_race_tactic,
-        race_id=detail.race_id,
-    )
-    grade_special_applied = False
-    grade_special_reason: str | None = None
-    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
-        pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
-        if tickets:
-            grade_special_applied = True
-            grade_special_reason = "grade_special_bet_sizing"
-        pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
-        post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        if pre_day_limit_total > 0 and post_day_limit_total <= 0:
-            grade_special_reason = "grade_special_day_budget_exhausted"
-        elif 0 < post_day_limit_total < pre_day_limit_total:
-            grade_special_reason = "grade_special_day_budget_scaled"
-        elif pre_special_total > 0 and post_day_limit_total <= 0:
-            grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
-    tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
-    finalize_budget = _resolve_finalize_budget_per_race(
         params=params,
         strategy_mode=strategy_mode,
         budget_per_race=budget_per_race,
         budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
         pro_race_tactic=pro_race_tactic,
-    )
-    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
-    tickets = _finalize_selected_tickets_budget(
-        tickets=tickets,
-        budget_per_race=finalize_budget,
-        race_id=detail.race_id,
+        grade_special_target=grade_special_target,
     )
     total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
     if _uses_v2_pro_race_tactic(pro_race_tactic):
@@ -3609,7 +3757,13 @@ def _build_prediction_payload_from_resolved_candidates(
             "tactic_post_finalize",
             race_id=detail.race_id,
             pro_race_tactic=pro_race_tactic,
-            finalize_budget=finalize_budget,
+            finalize_budget=_resolve_finalize_budget_per_race(
+                params=params,
+                strategy_mode=strategy_mode,
+                budget_per_race=budget_per_race,
+                budget_override=budget_override,
+                pro_race_tactic=pro_race_tactic,
+            ),
             finalize_scaled=total_after_finalize < total_before_finalize,
             total_before_finalize=total_before_finalize,
             total_after_finalize=total_after_finalize,
@@ -3654,17 +3808,21 @@ def _build_prediction_payload_from_resolved_candidates(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        no_bet_analysis = _build_no_bet_analysis_from_candidates(
+        reference_tickets = _resolve_no_bet_reference_tickets(
             candidate_tickets=candidate_tickets,
+            provisional_tickets=provisional_tickets,
+            strategy_mode=strategy_mode,
             show_wide_enabled=show_wide_enabled,
             ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             race_id=detail.race_id,
-            include_executable_in_reference=True,
+            detail=detail,
+            params=params,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            pro_race_tactic=pro_race_tactic,
+            grade_special_target=grade_special_target,
         )
-        reference_tickets = no_bet_analysis.reference_tickets
-        entry_marks = no_bet_analysis.entry_marks
-        mark_basis = no_bet_analysis.mark_basis
 
     strategy_name = "portfolio_opt_realtime" if source_path is None else "portfolio_opt_pipeline"
     summary = PredictionStrategySummary(
@@ -3859,7 +4017,7 @@ def _build_prediction_payload_odds_approximation_fallback(
     if not show_wide_enabled:
         all_candidates = [x for x in all_candidates if x.bet_type == "win"]
     executable_candidates = [x for x in all_candidates if x.expected_return_index >= ev_thresholds[x.bet_type]]
-    tickets, objective_score, gate_reasons = _select_tickets_by_strategy_mode(
+    tickets, objective_score, gate_reasons, provisional_tickets = _select_tickets_by_strategy_mode(
         candidates=executable_candidates,
         params=params,
         strategy_mode=strategy_mode,
@@ -3867,55 +4025,19 @@ def _build_prediction_payload_odds_approximation_fallback(
         max_tickets_by_type_override=max_tickets_override,
         pro_race_tactic=pro_race_tactic,
     )
-    tickets = _maybe_append_single_race_cover(
+    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    tickets, grade_special_applied, grade_special_reason = _apply_adopted_ticket_postprocessing(
         tickets=tickets,
-        strategy_mode=strategy_mode,
-        candidate_pool=all_candidates,
+        detail=detail,
+        candidate_tickets=all_candidates,
         ev_thresholds=ev_thresholds,
-        params=params,
-        budget_override=budget_override,
-        max_tickets_override=max_tickets_override,
-        race_id=detail.race_id,
-        pro_race_tactic=pro_race_tactic,
-    )
-    tickets = _apply_single_race_stake_scaling(
-        tickets,
-        strategy_mode=strategy_mode,
-        params=params,
-        budget_override=budget_override,
-        pro_race_tactic=pro_race_tactic,
-        race_id=detail.race_id,
-    )
-    grade_special_applied = False
-    grade_special_reason: str | None = None
-    if grade_special_target and _should_apply_grade_special(strategy_mode=strategy_mode):
-        pre_special_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        tickets = _apply_grade_special_bet_sizing(tickets=tickets, params=params)
-        if tickets:
-            grade_special_applied = True
-            grade_special_reason = "grade_special_bet_sizing"
-        pre_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        tickets = _apply_grade_special_day_budget_limit(race_date=detail.race_date, tickets=tickets, params=params)
-        post_day_limit_total = sum(ticket.recommended_bet_unit for ticket in tickets)
-        if pre_day_limit_total > 0 and post_day_limit_total <= 0:
-            grade_special_reason = "grade_special_day_budget_exhausted"
-        elif 0 < post_day_limit_total < pre_day_limit_total:
-            grade_special_reason = "grade_special_day_budget_scaled"
-        elif pre_special_total > 0 and post_day_limit_total <= 0:
-            grade_special_reason = "grade_special_bet_sizing_scaled_to_zero"
-    tickets = _apply_daily_budget_limit(race_date=detail.race_date, tickets=tickets)
-    finalize_budget = _resolve_finalize_budget_per_race(
         params=params,
         strategy_mode=strategy_mode,
         budget_per_race=budget_per_race,
         budget_override=budget_override,
+        max_tickets_override=max_tickets_override,
         pro_race_tactic=pro_race_tactic,
-    )
-    total_before_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
-    tickets = _finalize_selected_tickets_budget(
-        tickets=tickets,
-        budget_per_race=finalize_budget,
-        race_id=detail.race_id,
+        grade_special_target=grade_special_target,
     )
     total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
     if _uses_v2_pro_race_tactic(pro_race_tactic):
@@ -3929,7 +4051,13 @@ def _build_prediction_payload_odds_approximation_fallback(
             "tactic_post_finalize",
             race_id=detail.race_id,
             pro_race_tactic=pro_race_tactic,
-            finalize_budget=finalize_budget,
+            finalize_budget=_resolve_finalize_budget_per_race(
+                params=params,
+                strategy_mode=strategy_mode,
+                budget_per_race=budget_per_race,
+                budget_override=budget_override,
+                pro_race_tactic=pro_race_tactic,
+            ),
             finalize_scaled=total_after_finalize < total_before_finalize,
             total_before_finalize=total_before_finalize,
             total_after_finalize=total_after_finalize,
@@ -3984,17 +4112,21 @@ def _build_prediction_payload_odds_approximation_fallback(
             params=params,
             gate_reasons=gate_reasons or (),
         )
-        no_bet_analysis = _build_no_bet_analysis_from_candidates(
+        reference_tickets = _resolve_no_bet_reference_tickets(
             candidate_tickets=all_candidates,
+            provisional_tickets=provisional_tickets,
+            strategy_mode=strategy_mode,
             show_wide_enabled=show_wide_enabled,
             ev_thresholds=ev_thresholds,
             budget_per_race=budget_per_race,
             race_id=detail.race_id,
-            include_executable_in_reference=True,
+            detail=detail,
+            params=params,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            pro_race_tactic=pro_race_tactic,
+            grade_special_target=grade_special_target,
         )
-        reference_tickets = no_bet_analysis.reference_tickets
-        entry_marks = no_bet_analysis.entry_marks
-        mark_basis = no_bet_analysis.mark_basis
     strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
     summary = PredictionStrategySummary(
         strategy_name=strategy_name,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Literal, TypedDict
 
 import numpy as np
@@ -164,6 +165,23 @@ def extra_columns_for_stage(stage: Layer1T6MarketStage) -> tuple[str, ...]:
     if stage == "i2_4":
         cols.extend(I2_INTERACTION_COLUMNS)
     return tuple(cols)
+
+
+def infer_layer1_t6_market_stage_from_feature_columns(
+    feature_columns: Sequence[str],
+) -> Layer1T6MarketStage:
+    """学習済みモデルの特徴量列名から I2 market stage を推定する.
+
+    リアルタイム推論はデプロイ済み ``stage1_feature_columns.json`` と同一 stage で
+    t6 拡張列を生成する必要がある。
+    """
+    cols = set(feature_columns)
+    resolved: Layer1T6MarketStage = DEFAULT_LAYER1_T6_MARKET_STAGE
+    for stage in LAYER1_T6_MARKET_STAGES:
+        extra = extra_columns_for_stage(stage)
+        if extra and all(col in cols for col in extra):
+            resolved = stage
+    return resolved
 
 
 def _race_entropy_from_implied_prob(group: pd.Series) -> float:

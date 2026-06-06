@@ -239,6 +239,7 @@ def test_simulate_preset_milp_on_dataframe_settles_tickets(tmp_path: Path, mocke
     )
     selected = SingleRaceOptimizationResult(
         tickets=[ticket],
+        provisional_tickets=[ticket],
         ticket_count=1,
         objective_score=100.0,
         expected_profit_sum=100.0,

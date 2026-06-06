@@ -1202,7 +1202,7 @@ def test_single_race_selector_mode_can_switch_to_milp(monkeypatch) -> None:
             recommended_bet_unit=100,
         ),
     ]
-    selected, objective_score, gate_reasons = prediction_service._select_tickets_by_strategy_mode(
+    selected, objective_score, gate_reasons, _provisional = prediction_service._select_tickets_by_strategy_mode(
         candidates=candidates,
         params=params,
         strategy_mode="single_race_opt",
