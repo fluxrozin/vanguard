@@ -5,13 +5,13 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **activation_design_status** | **ready** |
-| **Release B eligible** | **True** |
-| **production_activation** | **False** |
-| **admin_only experimental** | **allowed** |
-| **production adoption** | **forbidden** |
+| 項目                         | 結果          |
+| ---------------------------- | ------------- |
+| **activation_design_status** | **ready**     |
+| **Release B eligible**       | **True**      |
+| **production_activation**    | **False**     |
+| **admin_only experimental**  | **allowed**   |
+| **production adoption**      | **forbidden** |
 
 **要点**: 本書は **Release B 運用設計**である。**正式本番化・本番 TOML/flag 変更・一般ユーザー公開は不可**である。
 

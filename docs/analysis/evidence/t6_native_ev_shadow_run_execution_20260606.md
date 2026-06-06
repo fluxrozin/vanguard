@@ -33,27 +33,27 @@ Phase M observation run completed. L2/L1/L3/L0 were executed in non-purchase sha
 
 ## 3. post-race comparison
 
-| scenario | role | ticket ROI | Δ L0 | n_tickets | n_races |
-| --- | --- | ---: | ---: | ---: | ---: |
-| L0_baseline_shadow | baseline | 80.9% | +0.0% | 37643 | 3183 |
-| L1_wide_core_top3_shadow | comparator | 82.2% | +1.3% | 6787 | 2468 |
-| L2_combined_conservative_shadow | primary | 82.1% | +1.2% | 10660 | 3175 |
-| L3_wide_core_top1_sensitivity | sensitivity | 87.7% | +6.7% | 2468 | 2468 |
+| scenario                        | role        | ticket ROI |  Δ L0 | n_tickets | n_races |
+| ------------------------------- | ----------- | ---------: | ----: | --------: | ------: |
+| L0_baseline_shadow              | baseline    |      80.9% | +0.0% |     37643 |    3183 |
+| L1_wide_core_top3_shadow        | comparator  |      82.2% | +1.3% |      6787 |    2468 |
+| L2_combined_conservative_shadow | primary     |      82.1% | +1.2% |     10660 |    3175 |
+| L3_wide_core_top1_sensitivity   | sensitivity |      87.7% | +6.7% |      2468 |    2468 |
 
 ## 4. M0.4 audit flags
 
-| flag | value |
-| --- | --- |
-| pre_race_generated_before_settlement | True |
-| pre_race_artifact_exists | True |
-| settlement_reads_pre_race_artifact | True |
-| all_purchase_executed_false | True |
-| scenario_hash_consistent | True |
-| input_hash_present | True |
-| scenario_count_expected | True |
-| ticket_id_deterministic | True |
-| settlement_join_coverage_pct | 100.0 |
-| settlement_join_coverage_ok | True |
+| flag                                 | value |
+| ------------------------------------ | ----- |
+| pre_race_generated_before_settlement | True  |
+| pre_race_artifact_exists             | True  |
+| settlement_reads_pre_race_artifact   | True  |
+| all_purchase_executed_false          | True  |
+| scenario_hash_consistent             | True  |
+| input_hash_present                   | True  |
+| scenario_count_expected              | True  |
+| ticket_id_deterministic              | True  |
+| settlement_join_coverage_pct         | 100.0 |
+| settlement_join_coverage_ok          | True  |
 
 - settlement_join_coverage: 100.0%
 - m04_operationally_valid: True
@@ -62,15 +62,15 @@ Phase M observation run completed. L2/L1/L3/L0 were executed in non-purchase sha
 
 - passed: 7/7 · all_passed=True
 
-| check_id | passed | detail |
-| --- | --- | --- |
-| non_purchase_guaranteed | True | {"n_tickets": 57558} |
-| pre_race_audit_fields | True | {"phase": "M_pre_race"} |
-| reproducibility | True | {"available": true, "passed": true, "n_original": 57558, "n_regenerated": 575... |
-| l2_stability_vs_l0 | True | {"l2_roi_delta_vs_baseline": 0.012269142126641541, "floor": -0.05} |
-| l2_coverage | True | {"n_races": 3175, "n_tickets": 10660, "min_races": 10} |
-| outlier_explainability | True | {"top1_hit_profit_share": 0.0, "max_abs_share": 0.85} |
-| operability_report_ready | True | {"settled_rows": 57558} |
+| check_id                 | passed | detail                                                                           |
+| ------------------------ | ------ | -------------------------------------------------------------------------------- |
+| non_purchase_guaranteed  | True   | {"n_tickets": 57558}                                                             |
+| pre_race_audit_fields    | True   | {"phase": "M_pre_race"}                                                          |
+| reproducibility          | True   | {"available": true, "passed": true, "n_original": 57558, "n_regenerated": 575... |
+| l2_stability_vs_l0       | True   | {"l2_roi_delta_vs_baseline": 0.012269142126641541, "floor": -0.05}               |
+| l2_coverage              | True   | {"n_races": 3175, "n_tickets": 10660, "min_races": 10}                           |
+| outlier_explainability   | True   | {"top1_hit_profit_share": 0.0, "max_abs_share": 0.85}                            |
+| operability_report_ready | True   | {"settled_rows": 57558}                                                          |
 
 ## 6. 禁止 (継続)
 

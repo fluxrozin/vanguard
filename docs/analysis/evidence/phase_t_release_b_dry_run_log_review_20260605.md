@@ -5,10 +5,10 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **dry_run_log_review** | **PASS** |
-| **real_betting** | **False** |
+| 項目                                | 結果        |
+| ----------------------------------- | ----------- |
+| **dry_run_log_review**              | **PASS**    |
+| **real_betting**                    | **False**   |
 | **live_micro_experiment_readiness** | **allowed** |
 
 **要点**: dry-run ログを監査し、live 小額実験へ進める運用品質があるかを判定する。
@@ -23,18 +23,18 @@
 
 ## 2. 監査観点
 
-| 観点 | 確認内容 |
-| --- | --- |
-| admin-only | 管理者以外の評価・表示が混入していない |
-| dry-run強制 | real_betting=false が常に守られている |
-| 候補生成 | top2_per_race が正しく出ている |
-| no-bet | 閾値・オッズ・予算・rollback による no-bet が記録される |
-| ログ完全性 | 21 必須項目が欠損なく保存される |
-| 重複 | race/horse/timestamp の完全一致重複がない |
-| 予算計算 | 日次・レース上限の消化計算が正しい |
-| UI表示 | experimental / research / admin-only ラベル |
-| 本番隔離 | 本番 TOML/flag が変化していない |
-| rollback | rollback 後に evaluate が停止する |
+| 観点        | 確認内容                                                |
+| ----------- | ------------------------------------------------------- |
+| admin-only  | 管理者以外の評価・表示が混入していない                  |
+| dry-run強制 | real_betting=false が常に守られている                   |
+| 候補生成    | top2_per_race が正しく出ている                          |
+| no-bet      | 閾値・オッズ・予算・rollback による no-bet が記録される |
+| ログ完全性  | 21 必須項目が欠損なく保存される                         |
+| 重複        | race/horse/timestamp の完全一致重複がない               |
+| 予算計算    | 日次・レース上限の消化計算が正しい                      |
+| UI表示      | experimental / research / admin-only ラベル             |
+| 本番隔離    | 本番 TOML/flag が変化していない                         |
+| rollback    | rollback 後に evaluate が停止する                       |
 
 - review verdict: **PASS**
 - activation prerequisite: **ok**
