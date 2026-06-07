@@ -11,9 +11,10 @@ import numpy as np
 
 from vanguard.release_b.contract import DEFAULT_CONTRACT, ReleaseBContract
 from vanguard.release_b.logging_store import append_release_b_event
-from vanguard.release_b.runtime_state import ReleaseBRuntimeState, load_runtime_state
+from vanguard.release_b.runtime_state import ReleaseBRuntimeState, load_runtime_state, save_runtime_state
 
 GuardAction = Literal["display_only", "no_bet", "purchase_allowed"]
+ManualPurchasePhase = Literal["submitted", "result"]
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,22 @@ class ReleaseBGuardDecision:
     daily_stake_after_jpy: int
     equity_jpy: int
     drawdown_ratio: float
+
+
+@dataclass(frozen=True)
+class ManualPurchaseRecordResult:
+    """手動購入ログ記録結果."""
+
+    race_id: str
+    race_date: str
+    horse_number: int
+    phase: ManualPurchasePhase
+    bet_amount_jpy: int
+    daily_stake_after_jpy: int
+    equity_jpy: int
+    drawdown_ratio: float
+    halted: bool
+    halt_reason: str | None
 
 
 class ReleaseBGuard:
@@ -240,4 +257,112 @@ class ReleaseBGuard:
             daily_stake_after_jpy=day_used + total_bet,
             equity_jpy=self.state.equity_jpy,
             drawdown_ratio=self.state.current_drawdown_ratio(),
+        )
+
+    def _persist_state(self) -> None:
+        if self.state_path is not None:
+            save_runtime_state(self.state, path=self.state_path)
+
+    def _apply_stake(self, race_date: str, bet_amount_jpy: int) -> int:
+        day_key, week_key, month_key = self._period_keys(race_date)
+        self.state.daily_stake_jpy[day_key] = self.state.daily_stake_jpy.get(day_key, 0) + bet_amount_jpy
+        self.state.weekly_stake_jpy[week_key] = self.state.weekly_stake_jpy.get(week_key, 0) + bet_amount_jpy
+        self.state.monthly_stake_jpy[month_key] = self.state.monthly_stake_jpy.get(month_key, 0) + bet_amount_jpy
+        self._persist_state()
+        return self.state.daily_stake_jpy[day_key]
+
+    def record_manual_purchase(
+        self,
+        *,
+        race_id: str,
+        race_date: str,
+        horse_number: int,
+        bet_amount_jpy: int,
+        bet_type: str,
+        detection_score_raw: float,
+        calibrated_score: float,
+        pre_race_odds_t6: float,
+        phase: ManualPurchasePhase,
+        pre_race_popularity_t6: int | None = None,
+        payout_jpy: int | None = None,
+        is_hit: bool | None = None,
+    ) -> ManualPurchaseRecordResult:
+        """管理者の手動購入をログし、予算・資産状態を更新する (自動投票は行わない)."""
+        halt_reason = self._global_halt_reason()
+        day_rem, week_rem, month_rem, day_used = self._budget_remaining(race_date)
+        profit_jpy: int | None = None
+
+        if phase == "submitted":
+            if bet_amount_jpy != self.contract.stake_per_ticket_jpy:
+                msg = f"bet_amount_jpy must be {self.contract.stake_per_ticket_jpy}"
+                raise ValueError(msg)
+            if halt_reason:
+                msg = f"halted: {halt_reason}"
+                raise ValueError(msg)
+            if bet_amount_jpy > min(day_rem, week_rem, month_rem):
+                msg = "period budget exceeded"
+                raise ValueError(msg)
+            day_used = self._apply_stake(race_date, bet_amount_jpy)
+            event_type = "purchase_submitted"
+            is_purchase = True
+        else:
+            if payout_jpy is None or is_hit is None:
+                msg = "result phase requires payout_jpy and is_hit"
+                raise ValueError(msg)
+            profit_jpy = payout_jpy - bet_amount_jpy
+            self.state.equity_jpy += profit_jpy
+            if self.state.equity_jpy > self.state.peak_equity_jpy:
+                self.state.peak_equity_jpy = self.state.equity_jpy
+            if is_hit:
+                self.state.consecutive_loss_races = 0
+            else:
+                self.state.consecutive_loss_races += 1
+            if self.state.equity_jpy < self.contract.bankroll_floor_jpy:
+                self.state.halted_reason = "bankroll_floor"
+            dd = self.state.current_drawdown_ratio()
+            if dd <= self.contract.runtime_max_drawdown_halt:
+                self.state.halted_reason = "runtime_max_drawdown_halt"
+            if self.state.consecutive_loss_races >= self.contract.consecutive_loss_races_halt:
+                self.state.halted_reason = "consecutive_loss_races_halt"
+            self._persist_state()
+            event_type = "purchase_result"
+            is_purchase = False
+
+        append_release_b_event(
+            {
+                "event_type": event_type,
+                "race_id": race_id,
+                "race_date": race_date,
+                "horse_number": horse_number,
+                "detection_score_raw": detection_score_raw,
+                "calibrated_score": calibrated_score,
+                "pre_race_odds_t6": pre_race_odds_t6,
+                "pre_race_popularity_t6": pre_race_popularity_t6,
+                "skip_rule_id": None,
+                "skip_reason": None,
+                "bet_type": bet_type,
+                "bet_amount_jpy": bet_amount_jpy,
+                "is_purchase": is_purchase,
+                "is_hit": is_hit,
+                "payout_jpy": payout_jpy,
+                "profit_jpy": profit_jpy,
+                "daily_stake_cumulative_jpy": day_used,
+                "equity_jpy": self.state.equity_jpy,
+                "dry_run": False,
+            },
+            path=self.log_path,
+        )
+
+        halt_reason = self._global_halt_reason()
+        return ManualPurchaseRecordResult(
+            race_id=race_id,
+            race_date=race_date,
+            horse_number=horse_number,
+            phase=phase,
+            bet_amount_jpy=bet_amount_jpy,
+            daily_stake_after_jpy=day_used,
+            equity_jpy=self.state.equity_jpy,
+            drawdown_ratio=self.state.current_drawdown_ratio(),
+            halted=halt_reason is not None,
+            halt_reason=halt_reason,
         )

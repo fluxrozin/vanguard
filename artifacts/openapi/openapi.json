@@ -2173,6 +2173,70 @@
         }
       }
     },
+    "/api/release-b/experimental/activate-live-micro": {
+      "post": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Post Release B Activate Live Micro",
+        "description": "live micro 実験を有効化する (手動購入ログ · 自動投票なし).",
+        "operationId": "post_release_b_activate_live_micro_api_release_b_experimental_activate_live_micro_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBLiveMicroActivationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/release-b/experimental/manual-purchase": {
+      "post": {
+        "tags": [
+          "release-b-experimental"
+        ],
+        "summary": "Post Release B Manual Purchase",
+        "description": "管理者の手動購入を JSONL に記録する (JRA 投票は人手 · API はログのみ).",
+        "operationId": "post_release_b_manual_purchase_api_release_b_experimental_manual_purchase_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseBManualPurchaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseBManualPurchaseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/release-b/experimental/rollback": {
       "post": {
         "tags": [
@@ -7031,6 +7095,49 @@
         ],
         "title": "ReleaseBHorseDecisionResponse"
       },
+      "ReleaseBLiveMicroActivationResponse": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "activation_mode": {
+            "type": "string",
+            "title": "Activation Mode"
+          },
+          "manual_purchase_logging": {
+            "type": "boolean",
+            "title": "Manual Purchase Logging"
+          },
+          "real_betting": {
+            "type": "boolean",
+            "title": "Real Betting"
+          },
+          "production_activation": {
+            "type": "boolean",
+            "title": "Production Activation"
+          },
+          "admin_only_experimental_runtime": {
+            "type": "string",
+            "title": "Admin Only Experimental Runtime"
+          },
+          "activated_at": {
+            "type": "string",
+            "title": "Activated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active",
+          "activation_mode",
+          "manual_purchase_logging",
+          "real_betting",
+          "production_activation",
+          "admin_only_experimental_runtime",
+          "activated_at"
+        ],
+        "title": "ReleaseBLiveMicroActivationResponse"
+      },
       "ReleaseBLogEventResponse": {
         "properties": {
           "events": {
@@ -7047,6 +7154,164 @@
           "events"
         ],
         "title": "ReleaseBLogEventResponse"
+      },
+      "ReleaseBManualPurchaseRequest": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "horse_number": {
+            "type": "integer",
+            "maximum": 18.0,
+            "minimum": 1.0,
+            "title": "Horse Number"
+          },
+          "bet_amount_jpy": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 100.0,
+            "title": "Bet Amount Jpy",
+            "default": 100
+          },
+          "bet_type": {
+            "type": "string",
+            "title": "Bet Type",
+            "default": "win"
+          },
+          "detection_score_raw": {
+            "type": "number",
+            "title": "Detection Score Raw"
+          },
+          "calibrated_score": {
+            "type": "number",
+            "title": "Calibrated Score"
+          },
+          "pre_race_odds_t6": {
+            "type": "number",
+            "minimum": 1.0,
+            "title": "Pre Race Odds T6"
+          },
+          "pre_race_popularity_t6": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pre Race Popularity T6"
+          },
+          "phase": {
+            "type": "string",
+            "pattern": "^(submitted|result)$",
+            "title": "Phase",
+            "default": "submitted"
+          },
+          "payout_jpy": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payout Jpy"
+          },
+          "is_hit": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Hit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "race_date",
+          "horse_number",
+          "detection_score_raw",
+          "calibrated_score",
+          "pre_race_odds_t6"
+        ],
+        "title": "ReleaseBManualPurchaseRequest"
+      },
+      "ReleaseBManualPurchaseResponse": {
+        "properties": {
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "horse_number": {
+            "type": "integer",
+            "title": "Horse Number"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "bet_amount_jpy": {
+            "type": "integer",
+            "title": "Bet Amount Jpy"
+          },
+          "daily_stake_after_jpy": {
+            "type": "integer",
+            "title": "Daily Stake After Jpy"
+          },
+          "equity_jpy": {
+            "type": "integer",
+            "title": "Equity Jpy"
+          },
+          "drawdown_ratio": {
+            "type": "number",
+            "title": "Drawdown Ratio"
+          },
+          "halted": {
+            "type": "boolean",
+            "title": "Halted"
+          },
+          "halt_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halt Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_id",
+          "race_date",
+          "horse_number",
+          "phase",
+          "bet_amount_jpy",
+          "daily_stake_after_jpy",
+          "equity_jpy",
+          "drawdown_ratio",
+          "halted",
+          "halt_reason"
+        ],
+        "title": "ReleaseBManualPurchaseResponse"
       },
       "ReleaseBRollbackRequest": {
         "properties": {
@@ -7119,6 +7384,11 @@
             "type": "string",
             "title": "Admin Only Experimental Runtime",
             "default": "inactive"
+          },
+          "manual_purchase_logging": {
+            "type": "boolean",
+            "title": "Manual Purchase Logging",
+            "default": false
           },
           "production_activation": {
             "type": "boolean",

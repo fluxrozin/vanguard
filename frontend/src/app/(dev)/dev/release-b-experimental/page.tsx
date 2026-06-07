@@ -6,6 +6,7 @@ import { ReleaseBExperimentalBanner } from "@/components/release-b/ReleaseBExper
 import { Button } from "@/components/ui/button";
 import { isReleaseBExperimentalEnabled } from "@/constants/release-b-experimental-labels";
 import {
+  activateReleaseBLiveMicro,
   fetchReleaseBStatus,
   setReleaseBRollback,
   type ReleaseBStatus,
@@ -55,6 +56,11 @@ export default function ReleaseBExperimentalPage() {
             <span className="font-medium">policy:</span> {status.policy_id}
           </p>
           <p>
+            <span className="font-medium">mode:</span>{" "}
+            {status.activation_mode ?? "inactive"} · manual log{" "}
+            {status.manual_purchase_logging ? "ON" : "OFF"}
+          </p>
+          <p>
             <span className="font-medium">equity:</span> {status.equity_jpy} 円
           </p>
           <p>
@@ -74,6 +80,15 @@ export default function ReleaseBExperimentalPage() {
           >
             rollback を {status.rollback_active ? "解除" : "有効化"}
           </Button>
+          {status.activation_mode !== "live_micro" ? (
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => void activateReleaseBLiveMicro().then(load)}
+            >
+              live micro 実験を有効化
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </div>

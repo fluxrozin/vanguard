@@ -171,8 +171,9 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **release_b_dry_run_activation = PASS** · admin_only_experimental_runtime = active · real_betting = false
 - [x] dry-run ログ監査ゲート起票 — [`phase_t_release_b_dry_run_log_review_20260605.md`](../evidence/phase_t_release_b_dry_run_log_review_20260605.md)
 - [x] **dry_run_log_review = PASS** · live_micro_experiment_readiness = allowed（2026-06-07 soak + 再監査）
-
----
+- [x] live micro readiness ゲート — [`phase_t_release_b_live_micro_experiment_readiness_20260608.md`](../evidence/phase_t_release_b_live_micro_experiment_readiness_20260608.md)
+- [x] **release_b_live_micro_activation = PASS** · manual purchase logging API · evaluate dry-run 固定
+- [ ] 開催日での手動購入ログ運用 — 運用担当（evaluate → 人手購入 → manual-purchase API）
 
 ## T6 — 正式 Q 再接続（Release C 向け）
 

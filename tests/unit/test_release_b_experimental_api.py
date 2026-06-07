@@ -37,6 +37,7 @@ def _member_user() -> UserContext:
 @pytest.fixture
 def release_b_client(mocker: MockerFixture) -> TestClient:
     mocker.patch.object(settings_api, "release_b_experimental_enabled", True)
+    mocker.patch.object(settings_api, "release_b_live_micro_activation_path", Path("/tmp/unused-live-micro.json"))
     app = FastAPI()
     app.include_router(release_b_routes.router, prefix="/api")
     app.dependency_overrides[get_current_user] = _admin_user
@@ -145,3 +146,59 @@ def test_rollback_halts_evaluate(release_b_client: TestClient) -> None:
     assert body["halted"] is True
     assert body["race_action"] == "no_bet"
     release_b_client.post("/api/release-b/experimental/rollback", json={"active": False})
+
+
+def test_activate_live_micro(release_b_client: TestClient, tmp_path: Path, mocker: MockerFixture) -> None:
+    """live micro activation が成功すること."""
+    activation_path = tmp_path / "live_micro.json"
+    mocker.patch.object(settings_api, "release_b_live_micro_activation_path", activation_path)
+    res = release_b_client.post("/api/release-b/experimental/activate-live-micro")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["active"] is True
+    assert body["activation_mode"] == "live_micro"
+    assert body["manual_purchase_logging"] is True
+    assert body["real_betting"] is False
+
+
+def test_manual_purchase_requires_live_micro(
+    release_b_client: TestClient,
+    tmp_path: Path,
+    mocker: MockerFixture,
+) -> None:
+    """live micro 未有効化では manual-purchase が 403 になること."""
+    activation_path = tmp_path / "live_micro.json"
+    mocker.patch.object(settings_api, "release_b_live_micro_activation_path", activation_path)
+    payload = {
+        "race_id": "202606081101",
+        "race_date": "2026-06-08",
+        "horse_number": 1,
+        "bet_amount_jpy": 100,
+        "detection_score_raw": 0.9,
+        "calibrated_score": 0.2,
+        "pre_race_odds_t6": 5.0,
+        "phase": "submitted",
+    }
+    res = release_b_client.post("/api/release-b/experimental/manual-purchase", json=payload)
+    assert res.status_code == 403
+
+
+def test_manual_purchase_submitted(release_b_client: TestClient, tmp_path: Path, mocker: MockerFixture) -> None:
+    """live micro 有効化後に manual-purchase が記録されること."""
+    activation_path = tmp_path / "live_micro.json"
+    mocker.patch.object(settings_api, "release_b_live_micro_activation_path", activation_path)
+    release_b_client.post("/api/release-b/experimental/activate-live-micro")
+    payload = {
+        "race_id": "202606081101",
+        "race_date": "2026-06-08",
+        "horse_number": 1,
+        "bet_amount_jpy": 100,
+        "detection_score_raw": 0.9,
+        "calibrated_score": 0.2,
+        "pre_race_odds_t6": 5.0,
+        "phase": "submitted",
+    }
+    res = release_b_client.post("/api/release-b/experimental/manual-purchase", json=payload)
+    assert res.status_code == 200
+    assert res.json()["phase"] == "submitted"
+    assert res.json()["daily_stake_after_jpy"] == 100

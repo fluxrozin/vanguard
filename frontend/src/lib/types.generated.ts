@@ -982,6 +982,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/release-b/experimental/activate-live-micro": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Release B Activate Live Micro
+     * @description live micro 実験を有効化する (手動購入ログ · 自動投票なし).
+     */
+    post: operations["post_release_b_activate_live_micro_api_release_b_experimental_activate_live_micro_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/release-b/experimental/manual-purchase": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Release B Manual Purchase
+     * @description 管理者の手動購入を JSONL に記録する (JRA 投票は人手 · API はログのみ).
+     */
+    post: operations["post_release_b_manual_purchase_api_release_b_experimental_manual_purchase_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/release-b/experimental/rollback": {
     parameters: {
       query?: never;
@@ -3221,12 +3261,88 @@ export interface components {
       /** Pre Race Odds T6 */
       pre_race_odds_t6: number;
     };
+    /** ReleaseBLiveMicroActivationResponse */
+    ReleaseBLiveMicroActivationResponse: {
+      /** Active */
+      active: boolean;
+      /** Activation Mode */
+      activation_mode: string;
+      /** Manual Purchase Logging */
+      manual_purchase_logging: boolean;
+      /** Real Betting */
+      real_betting: boolean;
+      /** Production Activation */
+      production_activation: boolean;
+      /** Admin Only Experimental Runtime */
+      admin_only_experimental_runtime: string;
+      /** Activated At */
+      activated_at: string;
+    };
     /** ReleaseBLogEventResponse */
     ReleaseBLogEventResponse: {
       /** Events */
       events: {
         [key: string]: unknown;
       }[];
+    };
+    /** ReleaseBManualPurchaseRequest */
+    ReleaseBManualPurchaseRequest: {
+      /** Race Id */
+      race_id: string;
+      /** Race Date */
+      race_date: string;
+      /** Horse Number */
+      horse_number: number;
+      /**
+       * Bet Amount Jpy
+       * @default 100
+       */
+      bet_amount_jpy: number;
+      /**
+       * Bet Type
+       * @default win
+       */
+      bet_type: string;
+      /** Detection Score Raw */
+      detection_score_raw: number;
+      /** Calibrated Score */
+      calibrated_score: number;
+      /** Pre Race Odds T6 */
+      pre_race_odds_t6: number;
+      /** Pre Race Popularity T6 */
+      pre_race_popularity_t6?: number | null;
+      /**
+       * Phase
+       * @default submitted
+       */
+      phase: string;
+      /** Payout Jpy */
+      payout_jpy?: number | null;
+      /** Is Hit */
+      is_hit?: boolean | null;
+    };
+    /** ReleaseBManualPurchaseResponse */
+    ReleaseBManualPurchaseResponse: {
+      /** Race Id */
+      race_id: string;
+      /** Race Date */
+      race_date: string;
+      /** Horse Number */
+      horse_number: number;
+      /** Phase */
+      phase: string;
+      /** Bet Amount Jpy */
+      bet_amount_jpy: number;
+      /** Daily Stake After Jpy */
+      daily_stake_after_jpy: number;
+      /** Equity Jpy */
+      equity_jpy: number;
+      /** Drawdown Ratio */
+      drawdown_ratio: number;
+      /** Halted */
+      halted: boolean;
+      /** Halt Reason */
+      halt_reason: string | null;
     };
     /** ReleaseBRollbackRequest */
     ReleaseBRollbackRequest: {
@@ -3257,6 +3373,11 @@ export interface components {
        * @default inactive
        */
       admin_only_experimental_runtime: string;
+      /**
+       * Manual Purchase Logging
+       * @default false
+       */
+      manual_purchase_logging: boolean;
       /** Production Activation */
       production_activation: boolean;
       /** Rollback Active */
@@ -5058,6 +5179,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReleaseBEvaluateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_release_b_activate_live_micro_api_release_b_experimental_activate_live_micro_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBLiveMicroActivationResponse"];
+        };
+      };
+    };
+  };
+  post_release_b_manual_purchase_api_release_b_experimental_manual_purchase_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReleaseBManualPurchaseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReleaseBManualPurchaseResponse"];
         };
       };
       /** @description Validation Error */

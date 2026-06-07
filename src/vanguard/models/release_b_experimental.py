@@ -21,6 +21,7 @@ class ReleaseBStatusResponse(BaseModel):
     policy_id: str
     activation_mode: str | None = None
     admin_only_experimental_runtime: str = "inactive"
+    manual_purchase_logging: bool = False
     production_activation: bool
     rollback_active: bool
     halted_reason: str | None
@@ -84,3 +85,41 @@ class ReleaseBRollbackResponse(BaseModel):
 
 class ReleaseBLogEventResponse(BaseModel):
     events: list[dict[str, object]]
+
+
+class ReleaseBManualPurchaseRequest(BaseModel):
+    race_id: str
+    race_date: str
+    horse_number: int = Field(ge=1, le=18)
+    bet_amount_jpy: int = Field(default=100, ge=100, le=100)
+    bet_type: str = "win"
+    detection_score_raw: float
+    calibrated_score: float
+    pre_race_odds_t6: float = Field(ge=1.0)
+    pre_race_popularity_t6: int | None = None
+    phase: str = Field(default="submitted", pattern="^(submitted|result)$")
+    payout_jpy: int | None = Field(default=None, ge=0)
+    is_hit: bool | None = None
+
+
+class ReleaseBManualPurchaseResponse(BaseModel):
+    race_id: str
+    race_date: str
+    horse_number: int
+    phase: str
+    bet_amount_jpy: int
+    daily_stake_after_jpy: int
+    equity_jpy: int
+    drawdown_ratio: float
+    halted: bool
+    halt_reason: str | None
+
+
+class ReleaseBLiveMicroActivationResponse(BaseModel):
+    active: bool
+    activation_mode: str
+    manual_purchase_logging: bool
+    real_betting: bool
+    production_activation: bool
+    admin_only_experimental_runtime: str
+    activated_at: str

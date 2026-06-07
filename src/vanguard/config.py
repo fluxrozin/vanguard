@@ -342,6 +342,11 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_RELEASE_B_DRY_RUN_ACTIVATION_PATH",
         description="Release B dry-run activation 状態 JSON。",
     )
+    release_b_live_micro_activation_path: Path = Field(
+        default_factory=lambda: Path("var/release_b/live_micro_activation.json"),
+        alias="VANGUARD_RELEASE_B_LIVE_MICRO_ACTIVATION_PATH",
+        description="Release B live micro 実験 activation 状態 JSON。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
