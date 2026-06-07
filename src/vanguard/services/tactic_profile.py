@@ -6,7 +6,6 @@ v3 O1-a: 標準正本 + ``TacticDelta`` 解決 (design v3 §5).
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
@@ -50,16 +49,6 @@ _FORBIDDEN_DELTA_PORTFOLIO_FIELDS: frozenset[str] = frozenset(
 )
 
 StandardRuntimeProfile = PortfolioParams
-
-
-def is_tactic_profile_v2_enabled() -> bool:
-    """``VANGUARD_TACTIC_PROFILE_V2=1`` のとき v2/v3 写像を有効化する."""
-    raw = os.getenv("VANGUARD_TACTIC_PROFILE_V2")
-    if raw is not None and raw.strip() != "":
-        return raw.strip().lower() in {"1", "true", "yes", "on"}
-    from vanguard.config import settings_api
-
-    return settings_api.tactic_profile_v2
 
 
 @dataclass(frozen=True)
@@ -562,7 +551,7 @@ def resolve_tactic_portfolio_params(
     pro_race_tactic: ProRaceTactic | None,
 ) -> PortfolioParams:
     """標準 / 戦術 Delta 解決の統一入口 (design v3 §5.1)."""
-    if not is_tactic_profile_v2_enabled() or pro_race_tactic is None:
+    if pro_race_tactic is None:
         return params
     delta = get_tactic_delta(pro_race_tactic)
     if delta is None:
@@ -591,8 +580,6 @@ def apply_tactic_profile_to_portfolio_params(
     pro_race_tactic: ProRaceTactic,
 ) -> PortfolioParams:
     """TacticProfile / TacticDelta を PortfolioParams に写す (design §2.4 · v3 §5)."""
-    if not is_tactic_profile_v2_enabled():
-        return params
     return resolve_tactic_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
 
 

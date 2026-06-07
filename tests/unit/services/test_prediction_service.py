@@ -13,18 +13,8 @@ from vanguard.services import prediction_service as ps
 from vanguard.services.tactic_profile import ProTacticKey, apply_tactic_profile_to_portfolio_params
 
 
-def test_apply_pro_race_tactic_preset_legacy_diversify_cover_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    """flag OFF 時は legacy: 分散でカバー通過 ON であること."""
-    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "0")
-    base = PortfolioParams(max_bet_per_race=5000, single_race_max_bet_per_race=3000)
-    merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="diversify")
-    assert merged.single_race_cover_pass_enabled is True
-    assert merged.single_race_cover_pass_extra_budget_jpy >= 1000
-
-
-def test_apply_pro_race_tactic_preset_v2_diversify_cover_off(monkeypatch: pytest.MonkeyPatch) -> None:
-    """flag ON 時は v2: 分散でカバー通過 OFF であること."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_apply_pro_race_tactic_preset_diversify_cover_off() -> None:
+    """分散戦術はカバー通過 OFF であること."""
     base = PortfolioParams(max_bet_per_race=5000, single_race_max_bet_per_race=3000)
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="diversify")
     assert merged.single_race_cover_pass_enabled is False
@@ -33,26 +23,21 @@ def test_apply_pro_race_tactic_preset_v2_diversify_cover_off(monkeypatch: pytest
     assert merged.single_race_stake_scaling_mode == "none"
 
 
-def test_apply_pro_race_tactic_preset_v2_conservative_budget(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_apply_pro_race_tactic_preset_conservative_budget() -> None:
     base = PortfolioParams(max_bet_per_race=1000, single_race_max_bet_per_race=3000)
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="conservative")
     assert merged.single_race_max_bet_per_race == 380
     assert merged.single_race_max_tickets_total == 1
 
 
-def test_apply_pro_race_tactic_preset_v2_conservative_max_tickets_at_5000(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_apply_pro_race_tactic_preset_conservative_max_tickets_at_5000() -> None:
     base = PortfolioParams(max_bet_per_race=5000)
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="conservative")
     assert merged.single_race_max_bet_per_race == 1900
     assert merged.single_race_max_tickets_total == 3
 
 
-def test_get_pro_race_tactic_budget_caps_v2(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_get_pro_race_tactic_budget_caps() -> None:
     caps = ps.get_pro_race_tactic_budget_caps(
         params=PortfolioParams(max_bet_per_race=5000),
     )
@@ -67,7 +52,6 @@ def test_get_pro_race_tactic_budget_caps_v2(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_resolve_selector_mode_profile_over_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-12: env=milp でも分散は profile の greedy を使う."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
     monkeypatch.setenv("VANGUARD_SINGLE_RACE_SELECTOR_MODE", "milp")
     params = apply_tactic_profile_to_portfolio_params(
         params=PortfolioParams(max_bet_per_race=5000),
@@ -90,9 +74,8 @@ def _sample_ticket(*, bet_type: BetType = "wide") -> PredictionTicket:
     )
 
 
-def test_ac03_v2_diversify_skips_cover_append(monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-03: v2 分散ではカバー通過を呼ばない."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_ac03_diversify_skips_cover_append() -> None:
+    """AC-03: 分散ではカバー通過を呼ばない."""
     params = apply_tactic_profile_to_portfolio_params(
         params=PortfolioParams(max_bet_per_race=5000),
         pro_race_tactic="diversify",
@@ -123,9 +106,8 @@ def test_ac03_v2_diversify_skips_cover_append(monkeypatch: pytest.MonkeyPatch) -
     assert merged == tickets
 
 
-def test_ac11_profile_overrides_legacy_cover_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-11: legacy override で cover ON でも v2 profile が優先して 0 件."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_ac11_profile_overrides_cover_on() -> None:
+    """AC-11: params に cover ON があっても profile が OFF を優先する."""
     base = PortfolioParams(
         max_bet_per_race=5000,
         single_race_cover_pass_enabled=True,
@@ -159,9 +141,8 @@ def test_ac11_profile_overrides_legacy_cover_on(monkeypatch: pytest.MonkeyPatch)
     assert result == tickets
 
 
-def test_finalize_budget_uses_b_disp_without_cover_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_finalize_budget_uses_b_disp_without_cover_extra() -> None:
     """finalize 基準は B_disp のみ (カバー上乗せを含めない)."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
     params = apply_tactic_profile_to_portfolio_params(
         params=PortfolioParams(max_bet_per_race=5000),
         pro_race_tactic="diversify",
@@ -191,7 +172,6 @@ def test_select_tickets_by_strategy_mode_uses_tactic_selector_for_v3_pro_tactics
     tactic: ProTacticKey,
 ) -> None:
     """O1-c: 四戦術は select_tactic_race_tickets 経路であること."""
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
     params = apply_tactic_profile_to_portfolio_params(
         params=PortfolioParams(max_bet_per_race=5000),
         pro_race_tactic=tactic,
@@ -229,10 +209,7 @@ def test_select_tickets_by_strategy_mode_uses_tactic_selector_for_v3_pro_tactics
     assert calls == [tactic]
 
 
-def test_attach_session_metadata_sets_tactic_profile_version_v3(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(ps, "is_tactic_profile_v2_enabled", lambda: True)
+def test_attach_session_metadata_sets_tactic_profile_version_v3() -> None:
     from vanguard.models.prediction import PredictionResultPayload, PredictionStrategySummary
 
     payload = PredictionResultPayload(

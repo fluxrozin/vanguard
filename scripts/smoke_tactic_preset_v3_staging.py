@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """戦術プリセット v3 — staging 機械 smoke (O3 §6.1 補助).
 
-本番反映・TP-O5 削除は行わない。exit 0 = 機械チェック PASS。
+exit 0 = 機械チェック PASS。
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from vanguard.services.tactic_profile import (
     ProTacticKey,
     apply_tactic_profile_to_portfolio_params,
     build_tactic_profile_snapshot,
-    is_tactic_profile_v2_enabled,
     resolve_pro_race_tactic_for_execution,
 )
 
@@ -28,10 +27,6 @@ _EXPECTED: dict[ProTacticKey, tuple[str, str]] = {
 
 
 def main() -> int:
-    if not is_tactic_profile_v2_enabled():
-        print("FAIL: VANGUARD_TACTIC_PROFILE_V2 is off", file=sys.stderr)  # noqa: T201
-        return 1
-
     base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
     rows: list[dict[str, object]] = []
     for tactic, (exp_sel, exp_obj) in _EXPECTED.items():
@@ -60,7 +55,7 @@ def main() -> int:
         print("FAIL: v3 aggressive should stay aggressive", file=sys.stderr)  # noqa: T201
         return 1
 
-    print(json.dumps({"status": "pass", "flag_on": True, "tactics": rows}, ensure_ascii=False, indent=2))  # noqa: T201
+    print(json.dumps({"status": "pass", "tactics": rows}, ensure_ascii=False, indent=2))  # noqa: T201
     return 0
 
 

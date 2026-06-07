@@ -19,12 +19,8 @@ from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.models.prediction import PredictionTicket
 
 
-def test_portfolio_params_for_preset_milp_uses_per_tactic_selector(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_portfolio_params_for_preset_milp_uses_per_tactic_selector() -> None:
     """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=milp."""
-    monkeypatch.setattr(
-        "vanguard.analysis.performance_dashboard_preset_backtest_milp.is_tactic_profile_v2_enabled",
-        lambda: True,
-    )
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     assert portfolio_params_for_preset_milp(base, "conservative").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "diversified").single_race_selector_mode == "greedy"
@@ -33,13 +29,7 @@ def test_portfolio_params_for_preset_milp_uses_per_tactic_selector(monkeypatch: 
     assert portfolio_params_for_preset_milp(base, "standard").single_race_selector_mode == "milp"
 
 
-def test_portfolio_params_for_preset_milp_force_milp_overrides_profile(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        "vanguard.analysis.performance_dashboard_preset_backtest_milp.is_tactic_profile_v2_enabled",
-        lambda: True,
-    )
+def test_portfolio_params_for_preset_milp_force_milp_overrides_profile() -> None:
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     params = portfolio_params_for_preset_milp(base, "conservative", force_milp=True)
     assert params.single_race_selector_mode == "milp"

@@ -140,7 +140,7 @@
   - `strategy_mode` (`long_horizon | single_race_opt`, default `long_horizon`)
   - `single_race_overrides` (`object | null`, optional) — `single_race_opt` 時の上書き（`max_bet_per_race` 等。詳細は OpenAPI `PredictRaceRequest.SingleRaceOverrides`）
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
-  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — 1 レース戦術（v3.0）。`VANGUARD_TACTIC_PROFILE_V2=1`（既定 ON）では内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — 1 レース戦術（v3.0）。内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
   - **breaking change（v3.0）**: キー `aggressive` は **新積極**（参戦機会最大化 · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。UI と API は同一リリース必須（[`webui-guide.md`](webui-guide.md) §9.4.5.1）
   - 新規予測の snapshot / ジョブ結果には `tactic_profile_version`（`v2` | `v3` | `null`）を付与。v2 保存 snapshot の `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
@@ -694,7 +694,7 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 #### 6.3.7 ライブ予測と戦術プリセット
 
-- `pro_race_tactic` は 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5。ロールバック: `VANGUARD_TACTIC_PROFILE_V2=0`
+- `pro_race_tactic` は 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5
 - 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py` — 週次 JSONL に残る **`session_mode=play` 行を除外**（PLAY モード廃止後も歴史データ防御として維持）
 
 **PLAY モード（廃止 2026-06-04）**: `session_mode` / `play_session_id` / PLAY API は削除済。証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。

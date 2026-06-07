@@ -26,7 +26,6 @@ from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     write_preset_backtest_milp_artifact,
 )
 from vanguard.analysis.portfolio_simulator import load_params_from_toml
-from vanguard.services.tactic_profile import is_tactic_profile_v2_enabled
 
 logger = structlog.get_logger()
 
@@ -93,7 +92,6 @@ def build_v2_baseline_preset_backtest_milp_artifact(
         )
 
     supplement_meta = {key: str(path) for key, path in (settlement_supplements or {}).items()}
-    v2_enabled = is_tactic_profile_v2_enabled()
     return {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "approach": "single_race_milp",
@@ -103,7 +101,7 @@ def build_v2_baseline_preset_backtest_milp_artifact(
         "selector_mode": "per_tactic",
         "selector_per_tactic": True,
         "selector_by_preset": selector_by_preset,
-        "tactic_profile_v2": v2_enabled,
+        "tactic_profile_v2": True,
         "windows": {key: str(path) for key, path in resolved_windows.items()},
         "settlement_supplements": supplement_meta,
         "presets": presets,

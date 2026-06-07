@@ -153,8 +153,7 @@ def test_apply_execution_for_user_uses_user_budget(mocker: MockerFixture) -> Non
 
 
 def test_apply_execution_for_user_recomputes_tactic_budget_per_user(mocker: MockerFixture) -> None:
-    """同一戦術・異なる max_bet_per_race で v2 B_disp が per-user に再計算されること."""
-    mocker.patch("vanguard.services.prediction_race_inference.ps.is_tactic_profile_v2_enabled", return_value=True)
+    """同一戦術・異なる max_bet_per_race で B_disp が per-user に再計算されること."""
     cache = _sample_cache()
     captured: list[PortfolioParams] = []
 
@@ -212,7 +211,6 @@ def test_apply_execution_for_user_recomputes_tactic_budget_per_user(mocker: Mock
 
 def test_apply_execution_for_user_coerces_single_race_opt_for_pro_tactic(mocker: MockerFixture) -> None:
     """pro_race_tactic 指定時は strategy_mode=single_race_opt に矯正されること."""
-    mocker.patch("vanguard.services.prediction_race_inference.ps.is_tactic_profile_v2_enabled", return_value=True)
     cache = _sample_cache()
     captured: dict[str, str] = {}
 

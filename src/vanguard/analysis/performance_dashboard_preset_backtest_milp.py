@@ -58,7 +58,7 @@ from vanguard.services.prediction_service import (
     _build_ticket_candidates,
     _ev_threshold_eri,
 )
-from vanguard.services.tactic_profile import get_tactic_profile, is_pro_tactic_profile_key, is_tactic_profile_v2_enabled
+from vanguard.services.tactic_profile import get_tactic_profile, is_pro_tactic_profile_key
 
 logger = structlog.get_logger()
 
@@ -101,7 +101,7 @@ def portfolio_params_for_preset_milp(
     params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
     if force_milp:
         return params.model_copy(update={"single_race_selector_mode": "milp"})
-    if is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(tactic):
+    if is_pro_tactic_profile_key(tactic):
         mode = _portfolio_selector_mode_for_tactic(tactic)
         return params.model_copy(update={"single_race_selector_mode": mode})
     return params.model_copy(update={"single_race_selector_mode": "milp"})
@@ -264,7 +264,7 @@ def _apply_cover_pass_if_enabled(
     params: PortfolioParams,
     pro_race_tactic: ProRaceTactic,
 ) -> SingleRaceOptimizationResult:
-    if is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(pro_race_tactic):
+    if is_pro_tactic_profile_key(pro_race_tactic):
         return selected
     if not params.single_race_cover_pass_enabled or not selected.tickets:
         return selected
@@ -275,7 +275,7 @@ def _apply_cover_pass_if_enabled(
         params=params,
     )
     budget_cap = resolve_single_race_budget(params=params)
-    if is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(pro_race_tactic):
+    if is_pro_tactic_profile_key(pro_race_tactic):
         profile = get_tactic_profile(pro_race_tactic)
         scaled = apply_tactic_stake_policy(
             tickets=merged,
@@ -293,7 +293,7 @@ def _select_tickets_for_preset_backtest(
     params: PortfolioParams,
     pro_race_tactic: ProRaceTactic,
 ) -> SingleRaceOptimizationResult:
-    if is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(pro_race_tactic):
+    if is_pro_tactic_profile_key(pro_race_tactic):
         from vanguard.analysis.tactic_race_selector import select_tactic_race_tickets
 
         return select_tactic_race_tickets(
@@ -314,7 +314,7 @@ def _apply_stake_policy_for_preset_backtest(
 ) -> list[PredictionTicket]:
     if not tickets:
         return tickets
-    if is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(pro_race_tactic):
+    if is_pro_tactic_profile_key(pro_race_tactic):
         profile = get_tactic_profile(pro_race_tactic)
         return apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile).tickets
     budget_cap = resolve_single_race_budget(params=params)
@@ -631,7 +631,7 @@ def build_preset_backtest_milp_artifact(
         )
 
     supplement_meta = {key: str(path) for key, path in (settlement_supplements or {}).items()}
-    v2_enabled = is_tactic_profile_v2_enabled()
+    v2_enabled = True
     selector_note = (
         "OOF 固定予測 + v3 TacticProfile (selector per tactic, stake policy, cover OFF for PRO 四戦術)."
         if v2_enabled and not force_milp

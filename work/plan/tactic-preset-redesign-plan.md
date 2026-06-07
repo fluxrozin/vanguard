@@ -273,7 +273,7 @@ apply_execution_for_user(cache, user_budget, …)
 | O2 | Vol.III HTML の戦術表記更新 | 後追い（Out of scope） |
 | O3 | `max_share` と `w_*` の min 合成が分散で 0.35 に張り付く件 — 意図的か | **確定**（D14: 意図的） |
 | O4 | `GET /single-race-options` 410 時期 | **完了**（P17 legacy 410 連動） |
-| O5 | `VANGUARD_TACTIC_PROFILE_V2` 削除時期 | **未着手** — Gate 2 + 2 週無障害後 · 現行 `config.py` に env **残存** · 監査 AUD-12 |
+| O5 | `VANGUARD_TACTIC_PROFILE_V2` 削除時期 | ✅ **2026-06-08** — AUD-12 完了 · env / legacy 経路削除 |
 
 ---
 

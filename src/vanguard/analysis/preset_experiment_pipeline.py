@@ -62,7 +62,7 @@ from vanguard.analysis.single_race_optimizer import (
 from vanguard.models.prediction import PredictionTicket, ProRaceTactic
 from vanguard.repositories.payout_repository import PayoutRow
 from vanguard.services.prediction_service import _build_ticket_candidates, _ev_threshold_eri
-from vanguard.services.tactic_profile import is_pro_tactic_profile_key, is_tactic_profile_v2_enabled
+from vanguard.services.tactic_profile import is_pro_tactic_profile_key
 
 logger = structlog.get_logger()
 
@@ -289,7 +289,7 @@ def simulate_experiment_preset_on_dataframe(
             else:
                 staked = scale_single_race_selected_stakes(staked, params=params, budget_cap=budget_cap)
             selected = build_single_race_result_from_tickets(selected=staked, params=params)
-        elif is_tactic_profile_v2_enabled() and is_pro_tactic_profile_key(spec.pro_race_tactic):
+        elif is_pro_tactic_profile_key(spec.pro_race_tactic):
             staked = _apply_stake_policy_for_preset_backtest(
                 tickets=staked,
                 params=params,

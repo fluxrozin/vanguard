@@ -147,10 +147,7 @@ def test_resolve_pro_race_tactic_for_execution_v2_snapshot_maps_aggressive_to_ga
     assert resolve_pro_race_tactic_for_execution("conservative", tactic_profile_version="v2") == "conservative"
 
 
-def test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gamble(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "1")
+def test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gamble() -> None:
     base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
     via_snapshot = resolve_tactic_portfolio_params_for_snapshot(
         params=base,
@@ -212,8 +209,7 @@ def test_extract_standard_surface_skips_overlay_when_b0_zero() -> None:
     assert standard.single_race_max_bet_per_race == 3000
 
 
-def test_resolve_tactic_portfolio_params_null_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "1")
+def test_resolve_tactic_portfolio_params_null_unchanged() -> None:
     base = PortfolioParams(max_bet_per_race=5000)
     assert resolve_tactic_portfolio_params(params=base, pro_race_tactic=None) is base
 
@@ -221,9 +217,7 @@ def test_resolve_tactic_portfolio_params_null_unchanged(monkeypatch: pytest.Monk
 @pytest.mark.parametrize("tactic", ["conservative", "diversify", "aggressive", "gamble"])
 def test_apply_tactic_delta_matches_apply_tactic_profile(
     tactic: ProTacticKey,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "1")
     base = PortfolioParams(
         max_bet_per_race=5000,
         single_race_min_expected_return_index=1.03,

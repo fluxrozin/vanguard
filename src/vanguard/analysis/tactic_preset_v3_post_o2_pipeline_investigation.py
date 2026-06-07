@@ -22,7 +22,7 @@ from vanguard.analysis.tactic_preset_v3_o2_drift_analysis import (
     PresetDriftRow,
     compare_cross_preset_drift,
 )
-from vanguard.services.tactic_profile import extract_standard_surface, is_tactic_profile_v2_enabled
+from vanguard.services.tactic_profile import extract_standard_surface
 
 logger = structlog.get_logger()
 
@@ -218,7 +218,7 @@ def build_tactic_preset_v3_post_o2_pipeline_investigation_artifact(
         params_toml=str(params_toml),
         v2_baseline_artifact=str(v2_baseline_path),
         v3_backtest_artifact=str(v3_artifact_path),
-        tactic_profile_v2_enabled=is_tactic_profile_v2_enabled(),
+        tactic_profile_v2_enabled=True,
         cross_preset_drift=cross,
         standard_n_bets_rel_delta_pct=standard_rel,
         standard_params_diff=params_diff,

@@ -191,10 +191,9 @@ def apply_tactical_policy_to_portfolio_params(
     from vanguard.services.tactic_profile import (
         apply_tactic_profile_to_portfolio_params,
         get_tactic_profile,
-        is_tactic_profile_v2_enabled,
     )
 
-    if is_tactic_profile_v2_enabled() and get_tactic_profile(pro_race_tactic) is not None:
+    if get_tactic_profile(pro_race_tactic) is not None:
         return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
 
     policy = get_tactical_policy(pro_race_tactic)

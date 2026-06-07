@@ -36,9 +36,8 @@ def test_aggressive_favors_win_over_show() -> None:
     assert weights["win"] == pytest.approx(max(weights.values()))
 
 
-def test_apply_tactical_policy_writes_w_and_objective_fields(monkeypatch: pytest.MonkeyPatch) -> None:
-    """PortfolioParams に w_* と目的関数重みが書き込まれること."""
-    monkeypatch.setenv("VANGUARD_TACTIC_PROFILE_V2", "0")
+def test_apply_tactical_policy_delegates_to_tactic_profile_for_diversify() -> None:
+    """四戦術は TacticProfile 経路に委譲されること."""
     base = PortfolioParams(
         w_win=0.5,
         w_show=0.3,
@@ -48,8 +47,7 @@ def test_apply_tactical_policy_writes_w_and_objective_fields(monkeypatch: pytest
     merged = apply_tactical_policy_to_portfolio_params(params=base, pro_race_tactic="diversify")
     assert merged.w_win == 0.0
     assert merged.w_wide > merged.w_show
-    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.5)
-    assert merged.ev_threshold_win >= base.ev_threshold_win + 5.0
+    assert merged.single_race_cover_pass_enabled is False
 
 
 def test_apply_tactical_policy_noop_for_standard() -> None:

@@ -306,7 +306,7 @@ sequenceDiagram
 
 ### 7.2 予測モード別の経路選択
 
-**v3 Web UI（2026-05-27 以降）**: PRO 1 レース画面は **標準 = `long_horizon`（週次 MILP）** がデフォルト。戦術（保守 / 分散 / 積極）は `pro_race_tactic` 経由で内部 `single_race_opt` + `TacticProfile`（`VANGUARD_TACTIC_PROFILE_V2=1` 既定 ON）に写像する。legacy UI の `long_horizon` / `single_race_opt` 同列ボタンおよび REST（`410 Gone`）は廃止済。詳細: [`webui-guide.md`](webui-guide.md) §9.4.5。
+**v3 Web UI（2026-05-27 以降）**: PRO 1 レース画面は **標準 = `long_horizon`（週次 MILP）** がデフォルト。戦術（保守 / 分散 / 積極）は `pro_race_tactic` 経由で内部 `single_race_opt` + `TacticProfile` に写像する。legacy UI の `long_horizon` / `single_race_opt` 同列ボタンおよび REST（`410 Gone`）は廃止済。詳細: [`webui-guide.md`](webui-guide.md) §9.4.5。
 
 ```mermaid
 flowchart TD
