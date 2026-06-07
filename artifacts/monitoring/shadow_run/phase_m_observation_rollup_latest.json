@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-06-06T16:26:03.244224+00:00",
+  "generated_at": "2026-06-07T19:13:32.300458+00:00",
   "approach": "t6_native_ev_shadow_run_execution",
   "approach_version": "t6_native_ev_shadow_run_execution_v1",
   "plan_ref": "work/plan/v34_phase_m_shadow_run_execution_design.md",
   "phase": "M_observation_rollup",
-  "n_runs": 3,
+  "n_runs": 4,
   "summary": {
-    "operational_pass_runs": 3,
+    "operational_pass_runs": 4,
     "operational_pass_rate": 1.0,
     "min_join_coverage_pct": 100.0,
     "min_l2_n_tickets": 10660,
-    "latest_run_date": "20260606",
+    "latest_run_date": "20260607",
     "latest_m04_verdict": "initial_shadow_run_operationally_valid"
   },
   "runs": [
@@ -79,6 +79,28 @@
       "l2_top1_hit_profit_share": null,
       "pre_race_artifact_path": "artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_20260606.json",
       "settlement_artifact_path": "artifacts/shadow_run/settlement/t6_native_ev_shadow_settlement_20260606.json"
+    },
+    {
+      "run_date": "20260607",
+      "generated_at": "2026-06-07T19:10:35.338138+00:00",
+      "m04_verdict": "initial_shadow_run_operationally_valid",
+      "adoption": "not_approved",
+      "operational_all_passed": true,
+      "join_coverage_pct": 100.0,
+      "purchase_executed_false_rate": 1.0,
+      "scenario_hash_consistent": true,
+      "input_data_hash": "1afd1b2561d04aff8454509e1ba11dae906e790c159b2787504c041acf3cd759",
+      "scenario_definition_hash": "392b4819ff3ee5f77df5a45f3b1725840440c95eaaecc8cfe61022f51f1a3c48",
+      "l2_n_tickets": 10660,
+      "l2_n_races": 3175,
+      "l2_ticket_roi": 0.8214634146341463,
+      "l2_roi_delta_vs_l0": 0.012269142126641541,
+      "l2_max_drawdown": null,
+      "l1_max_drawdown": null,
+      "l2_vs_l1_skipped_opportunity_delta": 0.0,
+      "l2_top1_hit_profit_share": null,
+      "pre_race_artifact_path": "artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_20260607.json",
+      "settlement_artifact_path": "artifacts/shadow_run/settlement/t6_native_ev_shadow_settlement_20260607.json"
     }
   ],
   "note": "observation metrics only; not adoption"
