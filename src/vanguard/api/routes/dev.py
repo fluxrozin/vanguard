@@ -11,6 +11,7 @@ from vanguard.auth.deps import get_current_user
 from vanguard.config import settings_api
 from vanguard.models.dev_api_contract import DevPredictDryRunResponse
 from vanguard.models.dev_inspection import (
+    DayDevInvestigationReportResponse,
     DevPredictDryRunRequest,
     DevRaceSummaryResponse,
     RaceDevInspectionResponse,
@@ -19,6 +20,7 @@ from vanguard.models.dev_inspection import (
 from vanguard.models.prediction import LatestPredictionResponse
 from vanguard.services.dev_debug_service import DEV_DEBUG_HEADER, dev_debug_requested
 from vanguard.services.dev_inspection_service import (
+    build_day_investigation_report,
     build_dev_race_summaries,
     build_race_inspection,
     load_weekly_no_bet_drilldown,
@@ -91,6 +93,16 @@ def post_race_predict_dry_run(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"code": "RACE_NOT_FOUND", "message": str(exc)},
         ) from exc
+
+
+@router.get("/races/investigation-report", response_model=DayDevInvestigationReportResponse)
+def get_day_dev_investigation_report(
+    _dev: Annotated[None, Depends(require_dev_ui)],
+    user: Annotated[UserContext, Depends(get_current_user)],
+    date: Annotated[str, Query(description="レース開催日 YYYY-MM-DD")],
+) -> DayDevInvestigationReportResponse:
+    """指定日の全レースをコンパクト形式でまとめたデバッグレポート."""
+    return build_day_investigation_report(user_id=user.user_id, race_date=date)
 
 
 @router.get("/races/summary", response_model=DevRaceSummaryResponse)

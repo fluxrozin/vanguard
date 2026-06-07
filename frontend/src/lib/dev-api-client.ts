@@ -1,6 +1,7 @@
 "use client";
 
 import type {
+  DayDevInvestigationReportResponse,
   DevPredictDryRunRequest,
   DevPredictDryRunResponse,
   DevRaceSummaryResponse,
@@ -66,6 +67,14 @@ export function fetchDevRaceSummaries(
 ): Promise<DevRaceSummaryResponse> {
   return devFetchJson<DevRaceSummaryResponse>(
     `/dev/races/summary?date=${encodeURIComponent(date)}`,
+  );
+}
+
+export function fetchDayDevInvestigationReport(
+  date: string,
+): Promise<DayDevInvestigationReportResponse> {
+  return devFetchJson<DayDevInvestigationReportResponse>(
+    `/dev/races/investigation-report?date=${encodeURIComponent(date)}`,
   );
 }
 

@@ -110,7 +110,7 @@ def select_tactic_race_tickets(
         budget_spend_target = resolve_single_race_budget_spend_target(
             params=params,
             budget=budget,
-            budget_util_ratio=0.55,
+            budget_util_ratio=0.60,
         )
     selector_mode = str(params.single_race_selector_mode)
     milp_fallback = False

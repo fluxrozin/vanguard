@@ -97,6 +97,12 @@ export interface DevRaceSummaryResponse {
   items: DevRaceSummaryItem[];
 }
 
+export interface DayDevInvestigationReportResponse {
+  race_date: string;
+  race_count: number;
+  investigation_markdown: string;
+}
+
 export interface WeeklyNoBetRaceItem {
   race_id: string;
   race_date: string;

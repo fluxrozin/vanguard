@@ -45,8 +45,8 @@ def test_resolve_budget(b_0: int, ratio: float, expected: int) -> None:
     ("tactic", "b_disp", "expected_tickets"),
     [
         ("conservative", 1900, 3),
-        ("diversify", 5000, 25),
-        ("diversify", 2400, 12),
+        ("diversify", 5000, 40),
+        ("diversify", 2400, 24),
         ("aggressive", 5000, 14),
         ("gamble", 5000, 15),
     ],
@@ -58,12 +58,12 @@ def test_resolve_max_tickets(tactic: ProTacticKey, b_disp: int, expected_tickets
 
 def test_resolve_per_ticket_cap_diversify_5000() -> None:
     profile = TACTIC_PROFILES["diversify"]
-    assert resolve_per_ticket_cap_jpy(profile=profile, b_disp=5000) == 1250
+    assert resolve_per_ticket_cap_jpy(profile=profile, b_disp=5000) == 500
 
 
 def test_resolve_per_ticket_cap_diversify_2400() -> None:
     profile = TACTIC_PROFILES["diversify"]
-    assert resolve_per_ticket_cap_jpy(profile=profile, b_disp=2400) == 600
+    assert resolve_per_ticket_cap_jpy(profile=profile, b_disp=2400) == 240
 
 
 def test_diversify_profile_cover_pass_disabled() -> None:
@@ -84,9 +84,9 @@ def test_apply_diversify_writes_v2_objective_weights() -> None:
     assert merged.single_race_cover_pass_enabled is False
     assert merged.single_race_cover_pass_extra_budget_jpy == 0
     assert merged.single_race_max_bet_per_race == 5000
-    assert merged.single_race_max_tickets_total == 25
+    assert merged.single_race_max_tickets_total == 40
     assert merged.single_race_objective_or_hit_weight == pytest.approx(0.55)
-    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.35)
+    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.45)
     assert merged.w_wide == pytest.approx(0.39)
     assert merged.single_race_min_distinct_horses == 3
     assert merged.single_race_stake_scaling_mode == "none"
@@ -179,7 +179,7 @@ def test_build_tactic_profile_snapshot() -> None:
     snap = build_tactic_profile_snapshot(profile=profile, b_0=5000)
     assert snap["tactic_profile_version"] == "v3"
     assert snap["b_disp"] == 5000
-    assert snap["max_tickets"] == 25
+    assert snap["max_tickets"] == 40
     assert snap["cover_pass_enabled"] is False
 
 

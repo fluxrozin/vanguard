@@ -35,13 +35,13 @@ def test_none_mode_caps_per_ticket_without_expansion() -> None:
     b_disp = params.single_race_max_bet_per_race
     per_ticket_cap = resolve_per_ticket_cap_jpy(profile=profile, b_disp=b_disp)
     assert b_disp == 2400
-    assert per_ticket_cap == 600
-    assert resolve_max_tickets(profile=profile, b_disp=b_disp) == 12
+    assert per_ticket_cap == 240
+    assert resolve_max_tickets(profile=profile, b_disp=b_disp) == 24
 
     tickets = [_ticket(horse_number=1, bet=2000), _ticket(horse_number=3, bet=2000)]
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
     assert result.stake_scaling_applied is False
-    assert all(ticket.recommended_bet_unit <= 600 for ticket in result.tickets)
+    assert all(ticket.recommended_bet_unit <= 240 for ticket in result.tickets)
     assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= b_disp
 
 
@@ -54,7 +54,7 @@ def test_diversify_does_not_thicken_per_ticket_when_underutilized() -> None:
     tickets = [_ticket(horse_number=1, bet=200), _ticket(horse_number=3, bet=200)]
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
     assert result.stake_scaling_applied is False
-    assert [ticket.recommended_bet_unit for ticket in result.tickets] == [200, 200]
+    assert [ticket.recommended_bet_unit for ticket in result.tickets] == [100, 100]
 
 
 def test_none_mode_scales_down_when_over_budget() -> None:

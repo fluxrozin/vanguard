@@ -140,6 +140,41 @@ def _or_hit_probability(tickets: Sequence[PredictionTicket]) -> float:
     return 1.0 - math.exp(min(log_survival, 0.0))
 
 
+def _horse_spread_selection_enabled(params: PortfolioParams) -> bool:
+    """min_distinct>=3 の戦術 (分散) では軸馬 spread を目的関数・cap に含める."""
+    return max(int(params.single_race_min_distinct_horses), 1) >= 3
+
+
+def _exceeds_horse_ticket_count_cap(
+    *,
+    selected: list[PredictionTicket],
+    horse_numbers: tuple[int, ...],
+    max_tickets_per_horse: int,
+) -> bool:
+    if max_tickets_per_horse <= 0:
+        return True
+    for horse_number in horse_numbers:
+        count = sum(1 for ticket in selected if horse_number in _ticket_horse_numbers(ticket))
+        if count >= max_tickets_per_horse:
+            return True
+    return False
+
+
+def _resolve_max_tickets_per_horse(
+    *,
+    params: PortfolioParams,
+    max_tickets_total: int,
+) -> int | None:
+    """分散戦術: 1 頭が買い目に登場できる最大点数."""
+    if not _horse_spread_selection_enabled(params):
+        return None
+    min_distinct = max(1, int(params.single_race_min_distinct_horses))
+    max_distinct = max(min_distinct, int(params.single_race_max_distinct_horses))
+    max_horse_share = min(max(float(params.single_race_max_share_per_horse), 0.0), 1.0)
+    derived = round(max_tickets_total * max_horse_share / max_distinct)
+    return max(2, derived)
+
+
 def _can_add_single_race_ticket(
     *,
     ticket: PredictionTicket,
@@ -156,6 +191,7 @@ def _can_add_single_race_ticket(
     max_tickets_by_type_override: dict[BetType, int] | None,
     per_type_budget_caps: dict[BetType, int] | None = None,
     max_distinct_horses: int | None = None,
+    params: PortfolioParams | None = None,
 ) -> bool:
     if len(selected) >= max_tickets_total:
         return False
@@ -183,10 +219,23 @@ def _can_add_single_race_ticket(
         trial_horses = current_horses | set(horse_numbers)
         if len(trial_horses) > max_distinct_horses:
             return False
-    return not any(
+    if any(
         spending_by_horse.get(horse_number, 0) + ticket.recommended_bet_unit > per_horse_budget_cap
         for horse_number in horse_numbers
-    )
+    ):
+        return False
+    if params is not None and _horse_spread_selection_enabled(params):
+        max_tickets_per_horse = _resolve_max_tickets_per_horse(
+            params=params,
+            max_tickets_total=max_tickets_total,
+        )
+        if max_tickets_per_horse is not None and _exceeds_horse_ticket_count_cap(
+            selected=selected,
+            horse_numbers=horse_numbers,
+            max_tickets_per_horse=max_tickets_per_horse,
+        ):
+            return False
+    return True
 
 
 def _apply_selected_ticket(
@@ -324,6 +373,7 @@ def optimize_single_race_tickets(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 max_distinct_horses=max_distinct_horses,
+                params=params,
             ):
                 continue
             selected.append(ticket)
@@ -362,11 +412,17 @@ def _tactic_gate_marginal_bonus(
     min_tickets = max(1, int(params.single_race_gate_min_ticket_count))
     current_horses = distinct_horse_numbers(selected)
     trial_horses = current_horses | set(_ticket_horse_numbers(ticket))
+    new_horses = len(trial_horses) - len(current_horses)
     bonus = 0.0
     if len(current_horses) < min_distinct:
-        new_horses = len(trial_horses) - len(current_horses)
         if new_horses > 0:
             bonus += 1_000.0 * float(new_horses)
+    elif _horse_spread_selection_enabled(params):
+        ticket_horses = set(_ticket_horse_numbers(ticket))
+        if new_horses > 0:
+            bonus += 700.0 * float(new_horses)
+        elif ticket_horses and ticket_horses.issubset(current_horses):
+            bonus -= 400.0
     if len(selected) < min_tickets:
         bonus += 500.0
     selected_types = {ticket.bet_type for ticket in selected}
@@ -437,6 +493,7 @@ def _extend_selection_for_tactic_gates(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 max_distinct_horses=max_distinct_horses,
+                params=params,
             ):
                 continue
             gate_bonus = _tactic_gate_marginal_bonus(ticket=ticket, selected=working, params=params)
@@ -522,6 +579,7 @@ def _greedy_select_marginal_or_hit(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 max_distinct_horses=max_distinct_horses,
+                params=params,
             ):
                 continue
             profit_c = _ticket_expected_profit(ticket)
@@ -538,6 +596,10 @@ def _greedy_select_marginal_or_hit(
                 conc_before = _concentration_share(selected)
                 conc_after = _concentration_share([*selected, ticket])
                 marginal_conc = (conc_after - conc_before) * 1000.0 * w_conc
+                if _horse_spread_selection_enabled(params):
+                    horse_before = _horse_concentration_share(selected)
+                    horse_after = _horse_concentration_share([*selected, ticket])
+                    marginal_conc += (horse_after - horse_before) * 1000.0 * w_conc
             marginal = w_sum * profit_c + w_or * marginal_or + w_n + gate_bonus - marginal_conc
             rank = (
                 marginal,
@@ -689,6 +751,7 @@ def _reselect_gate_feasible_greedy(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 max_distinct_horses=max_distinct_horses,
+                params=params,
             ):
                 continue
             selected.append(ticket)
@@ -1461,7 +1524,7 @@ def _greedy_fill_selection_preferring_diversity(
             break
         dominant = _dominant_bet_type_by_spend(working)
         best_ticket: PredictionTicket | None = None
-        best_rank: tuple[float, float, float, float, int] | None = None
+        best_rank: tuple[float, float, float, float, float, int] | None = None
         for ticket in feasible:
             key = _ticket_dedup_key(ticket)
             if key in selected_keys or key in blocked_keys:
@@ -1490,14 +1553,27 @@ def _greedy_fill_selection_preferring_diversity(
                 max_tickets_by_type_override=max_tickets_by_type_override,
                 per_type_budget_caps=per_type_budget_caps,
                 max_distinct_horses=max_distinct_horses,
+                params=params,
             ):
                 continue
             diversity_bonus = 800.0 if dominant is not None and ticket.bet_type != dominant else 0.0
             trial = [*working, ticket]
             conc_after = _concentration_share(trial)
+            horse_diversity_bonus = 0.0
+            horse_conc_after = 0.0
+            if _horse_spread_selection_enabled(params):
+                current_horses = distinct_horse_numbers(working)
+                trial_horses = current_horses | set(_ticket_horse_numbers(ticket))
+                ticket_horses = set(_ticket_horse_numbers(ticket))
+                if len(trial_horses) > len(current_horses):
+                    horse_diversity_bonus = 900.0
+                elif ticket_horses and ticket_horses.issubset(current_horses):
+                    horse_diversity_bonus = -500.0
+                horse_conc_after = _horse_concentration_share(trial)
             rank = (
-                diversity_bonus,
+                diversity_bonus + horse_diversity_bonus,
                 -conc_after,
+                -horse_conc_after,
                 _ticket_expected_profit(ticket),
                 float(ticket.expected_return_index),
                 -int(ticket.horse_number),
@@ -1680,6 +1756,21 @@ def _concentration_share(selected: list[PredictionTicket]) -> float:
     for ticket in selected:
         by_type[ticket.bet_type] += float(ticket.recommended_bet_unit)
     return float(max(by_type.values()) / total)
+
+
+def _horse_concentration_share(selected: list[PredictionTicket]) -> float:
+    """1 頭あたりの最大支出シェア (券種集中と同型の馬版)."""
+    if not selected:
+        return 0.0
+    total = float(sum(ticket.recommended_bet_unit for ticket in selected))
+    if total <= 0:
+        return 0.0
+    by_horse: dict[int, float] = {}
+    for ticket in selected:
+        unit = float(ticket.recommended_bet_unit)
+        for horse_number in _ticket_horse_numbers(ticket):
+            by_horse[horse_number] = by_horse.get(horse_number, 0.0) + unit
+    return float(max(by_horse.values()) / total)
 
 
 def _ticket_horse_numbers(ticket: PredictionTicket) -> tuple[int, ...]:

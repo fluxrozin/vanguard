@@ -17,6 +17,7 @@ from vanguard.exceptions import DatabaseError
 from vanguard.models.dev_api_contract import DevPredictDryRunResponse
 from vanguard.models.dev_inspection import (
     BetRecommendationDecomposition,
+    DayDevInvestigationReportResponse,
     DevRaceSummaryItem,
     DevRaceSummaryResponse,
     GateWaterfallItem,
@@ -31,6 +32,7 @@ from vanguard.models.dev_inspection import (
     WeeklyNoBetRaceItem,
 )
 from vanguard.models.prediction import LatestPredictionResponse, PredictionTicket
+from vanguard.models.race import RaceEntry
 from vanguard.services.feature_quality import (
     compute_race_feature_missing_rate,
     feature_missing_rate_from_frame,
@@ -716,16 +718,22 @@ def compute_source_divergence(race_id: str, *, params: PortfolioParams) -> Sourc
     )
 
 
-def build_race_inspection(
+def _dev_inspection_env() -> dict[str, object]:
+    return {
+        "VANGUARD_UI_PREDICTION_MODE": os.getenv("VANGUARD_UI_PREDICTION_MODE"),
+        "VANGUARD_DEV_UI_ENABLED": settings_api.dev_ui_enabled,
+        "VANGUARD_MODELS_DIR": os.getenv("VANGUARD_MODELS_DIR"),
+    }
+
+
+def _assemble_race_inspection(
     *,
     race_id: str,
-    latest: LatestPredictionResponse | None = None,
-    include_source_divergence: bool = True,
-) -> RaceDevInspectionResponse:
-    """レース単位の Dev 監査レスポンスを組み立てる."""
-    from vanguard.services.prediction_service import _load_portfolio_params
-
-    params = _load_portfolio_params()
+    latest: LatestPredictionResponse | None,
+    params: PortfolioParams,
+    include_source_divergence: bool,
+) -> tuple[RaceDevInspectionResponse, LatestPredictionResponse | None]:
+    """レース監査のコア (Markdown / JSON バンドルは付与しない)."""
     data_quality = compute_data_quality(race_id, missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt)
     model_health = compute_model_health(race_id)
 
@@ -759,12 +767,6 @@ def build_race_inspection(
 
         latest_enriched = attach_prediction_dev_debug(latest)
 
-    env: dict[str, object] = {
-        "VANGUARD_UI_PREDICTION_MODE": os.getenv("VANGUARD_UI_PREDICTION_MODE"),
-        "VANGUARD_DEV_UI_ENABLED": settings_api.dev_ui_enabled,
-        "VANGUARD_MODELS_DIR": os.getenv("VANGUARD_MODELS_DIR"),
-    }
-
     inspection = RaceDevInspectionResponse(
         race_id=race_id,
         data_quality=data_quality,
@@ -775,14 +777,105 @@ def build_race_inspection(
         bet_rating_decomposition=bet_decomp,
         source_divergence=source_div,
     )
+    return inspection, latest_enriched
 
+
+def build_race_inspection(
+    *,
+    race_id: str,
+    latest: LatestPredictionResponse | None = None,
+    include_source_divergence: bool = True,
+) -> RaceDevInspectionResponse:
+    """レース単位の Dev 監査レスポンスを組み立てる."""
     from vanguard.services.dev_investigation_report import attach_investigation_artifacts
+    from vanguard.services.prediction_service import _load_portfolio_params
 
+    params = _load_portfolio_params()
+    inspection, latest_enriched = _assemble_race_inspection(
+        race_id=race_id,
+        latest=latest,
+        params=params,
+        include_source_divergence=include_source_divergence,
+    )
     return attach_investigation_artifacts(
         inspection=inspection,
         latest=latest_enriched,
         params=params,
+        env=_dev_inspection_env(),
+    )
+
+
+def _resolve_day_report_entries(
+    *,
+    race_id: str,
+    latest: LatestPredictionResponse | None,
+) -> list[RaceEntry]:
+    """日次レポート用の出馬表 (予測スナップショット優先、なければ DB)."""
+    if latest is not None and latest.entry_snapshot:
+        return list(latest.entry_snapshot)
+    from vanguard.services.race_service import get_race_detail
+
+    detail = get_race_detail(race_id)
+    if detail is None:
+        return []
+    return list(detail.entries)
+
+
+def build_day_investigation_report(*, user_id: str, race_date: str) -> DayDevInvestigationReportResponse:
+    """指定日の全レースをコンパクト Markdown にまとめる."""
+    import datetime as dt
+
+    from vanguard.services.dev_investigation_report import render_day_investigation_markdown
+    from vanguard.services.prediction_service import _load_portfolio_params, get_latest_prediction
+    from vanguard.services.race_service import get_races_by_date
+
+    parsed = dt.date.fromisoformat(race_date)
+    races = get_races_by_date(parsed)
+    params = _load_portfolio_params()
+    env = _dev_inspection_env()
+
+    from vanguard.models.prediction import PredictionEvaluationResponse
+    from vanguard.services.dev_investigation_report import DayInvestigationRow
+    from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
+    from vanguard.services.prediction_evaluation_service import ensure_pro_prediction_evaluations
+
+    rows: list[DayInvestigationRow] = []
+    model_health: PredictionModelHealthDebug | None = None
+
+    for race in races:
+        latest = get_latest_prediction(user_id=user_id, race_id=race.race_id)
+        inspection, latest_enriched = _assemble_race_inspection(
+            race_id=race.race_id,
+            latest=latest,
+            params=params,
+            include_source_divergence=False,
+        )
+        if model_health is None:
+            model_health = inspection.model_health
+
+        evaluation: PredictionEvaluationResponse | None = None
+        if latest_enriched is not None and latest_enriched.decision == "BET":
+            ensure_pro_prediction_evaluations(user_id=user_id, race_id=race.race_id)
+            evaluation = read_evaluation_snapshot(
+                user_id=user_id,
+                race_id=race.race_id,
+                prediction_version=latest_enriched.prediction_version,
+            )
+
+        entries = _resolve_day_report_entries(race_id=race.race_id, latest=latest_enriched)
+        rows.append((race.race_id, race, entries, latest_enriched, inspection, evaluation))
+
+    markdown = render_day_investigation_markdown(
+        race_date=race_date,
+        rows=rows,
+        params=params,
         env=env,
+        model_health=model_health,
+    )
+    return DayDevInvestigationReportResponse(
+        race_date=race_date,
+        race_count=len(rows),
+        investigation_markdown=markdown,
     )
 
 

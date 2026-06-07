@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { V2Nav } from "@/components/v2/v2-nav";
-import { readRaceListContext } from "@/lib/race-list-context";
+import { useRaceListContext } from "@/lib/race-list-context";
 import {
   buildV2RaceListHref,
   getV2RaceListPath,
@@ -17,6 +17,7 @@ import {
 export function V2NavWithRaceContext() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const persistedContext = useRaceListContext();
 
   const racesHref = useMemo(() => {
     const listPath = getV2RaceListPath();
@@ -33,13 +34,12 @@ export function V2NavWithRaceContext() {
       });
     }
 
-    const persisted = readRaceListContext();
-    if (persisted) {
-      return buildV2RaceListHref(persisted);
+    if (persistedContext) {
+      return buildV2RaceListHref(persistedContext);
     }
 
     return listPath;
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, persistedContext]);
 
   return <V2Nav racesHref={racesHref} />;
 }

@@ -1974,6 +1974,51 @@
         }
       }
     },
+    "/api/dev/races/investigation-report": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "summary": "Get Day Dev Investigation Report",
+        "description": "指定日の全レースをコンパクト形式でまとめたデバッグレポート.",
+        "operationId": "get_day_dev_investigation_report_api_dev_races_investigation_report_get",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "レース開催日 YYYY-MM-DD",
+              "title": "Date"
+            },
+            "description": "レース開催日 YYYY-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayDevInvestigationReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/dev/races/summary": {
       "get": {
         "tags": [
@@ -2773,6 +2818,31 @@
         "type": "object",
         "title": "ClearProAdoptedPredictionResponse",
         "description": "PRO 採用予測の手動解除レスポンス."
+      },
+      "DayDevInvestigationReportResponse": {
+        "properties": {
+          "race_date": {
+            "type": "string",
+            "title": "Race Date"
+          },
+          "race_count": {
+            "type": "integer",
+            "title": "Race Count"
+          },
+          "investigation_markdown": {
+            "type": "string",
+            "title": "Investigation Markdown",
+            "description": "指定日の全レースをコンパクト形式でまとめたデバッグ Markdown",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "race_date",
+          "race_count"
+        ],
+        "title": "DayDevInvestigationReportResponse",
+        "description": "GET /api/dev/races/investigation-report の日次まとめレポート."
       },
       "DevPredictDryRunRequest": {
         "properties": {

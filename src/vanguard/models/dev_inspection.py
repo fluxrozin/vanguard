@@ -128,6 +128,17 @@ class DevRaceSummaryResponse(BaseModel):
     items: list[DevRaceSummaryItem] = Field(default_factory=list)
 
 
+class DayDevInvestigationReportResponse(BaseModel):
+    """GET /api/dev/races/investigation-report の日次まとめレポート."""
+
+    race_date: str
+    race_count: int
+    investigation_markdown: str = Field(
+        default="",
+        description="指定日の全レースをコンパクト形式でまとめたデバッグ Markdown",
+    )
+
+
 class WeeklyNoBetRaceItem(BaseModel):
     """週次 NO_BET ドリルダウン 1 行."""
 

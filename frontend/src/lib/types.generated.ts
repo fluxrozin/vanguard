@@ -882,6 +882,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/dev/races/investigation-report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Day Dev Investigation Report
+     * @description 指定日の全レースをコンパクト形式でまとめたデバッグレポート.
+     */
+    get: operations["get_day_dev_investigation_report_api_dev_races_investigation_report_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/dev/races/summary": {
     parameters: {
       query?: never;
@@ -1298,6 +1318,22 @@ export interface components {
        * @default true
        */
       cleared: boolean;
+    };
+    /**
+     * DayDevInvestigationReportResponse
+     * @description GET /api/dev/races/investigation-report の日次まとめレポート.
+     */
+    DayDevInvestigationReportResponse: {
+      /** Race Date */
+      race_date: string;
+      /** Race Count */
+      race_count: number;
+      /**
+       * Investigation Markdown
+       * @description 指定日の全レースをコンパクト形式でまとめたデバッグ Markdown
+       * @default
+       */
+      investigation_markdown: string;
     };
     /**
      * DevPredictDryRunRequest
@@ -4873,6 +4909,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DevPredictDryRunResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_day_dev_investigation_report_api_dev_races_investigation_report_get: {
+    parameters: {
+      query: {
+        /** @description レース開催日 YYYY-MM-DD */
+        date: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DayDevInvestigationReportResponse"];
         };
       };
       /** @description Validation Error */

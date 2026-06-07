@@ -114,7 +114,7 @@ def test_clamp_high_kelly_units_before_selection() -> None:
     )
     assert result.gate_passed is True
     assert result.ticket_count >= 2
-    assert all(t.recommended_bet_unit <= 1250 for t in result.tickets)
+    assert all(t.recommended_bet_unit <= 500 for t in result.tickets)
 
 
 def test_diversify_gate_aware_greedy_meets_min_distinct_and_tickets() -> None:
@@ -230,6 +230,59 @@ def test_excluded_bet_type_win_not_selected_for_diversify() -> None:
     assert all(t.bet_type != "win" for t in result.tickets)
 
 
+def test_diversify_prefers_new_axis_horses_over_same_axis_bet_types() -> None:
+    """同一軸に EV が集中していても、券種だけ変えず別軸馬の候補を優先する."""
+    params = _diversify_params()
+    candidates = [
+        _ticket(
+            horse_number=11,
+            horse_number_2=5,
+            eri=2.0,
+            bet=300,
+            bet_type="wide",
+            confidence=0.99,
+        ),
+        PredictionTicket(
+            race_id="202601010101",
+            horse_number=11,
+            horse_name="H11",
+            bet_type="quinella",
+            horse_number_2=5,
+            confidence=0.75,
+            expected_return_index=1.9,
+            recommended_bet_unit=300,
+        ),
+        PredictionTicket(
+            race_id="202601010101",
+            horse_number=11,
+            horse_name="H11",
+            bet_type="trio",
+            horse_number_2=5,
+            horse_number_3=13,
+            confidence=0.7,
+            expected_return_index=1.8,
+            recommended_bet_unit=300,
+        ),
+        _ticket(horse_number=3, horse_number_2=4, eri=1.15, bet=300, bet_type="wide", confidence=0.5),
+        _ticket(horse_number=7, horse_number_2=8, eri=1.12, bet=300, bet_type="wide", confidence=0.45),
+        _ticket(horse_number=9, eri=1.10, bet=300, bet_type="show", confidence=0.4),
+    ]
+    result = select_tactic_race_tickets(
+        candidates=candidates,
+        params=params,
+        pro_race_tactic="diversify",
+    )
+    assert result.gate_passed is True
+    horses = distinct_horse_numbers(result.tickets)
+    assert len(horses) >= 4
+    tickets_with_11 = sum(
+        1
+        for ticket in result.tickets
+        if ticket.horse_number == 11 or ticket.horse_number_2 == 11 or ticket.horse_number_3 == 11
+    )
+    assert tickets_with_11 <= max(2, len(result.tickets) // 2)
+
+
 def test_diversify_repairs_concentration_gate_instead_of_no_bet() -> None:
     """同一軸に EV 候補が集中しても券種組み替え再最適化で BET できること."""
     params = _diversify_params()
@@ -271,6 +324,7 @@ def test_diversify_repairs_concentration_gate_instead_of_no_bet() -> None:
     assert result.gate_passed is True
     assert len(result.tickets) >= 2
     assert result.concentration_share <= 0.50 + 1e-9
+    assert len(distinct_horse_numbers(result.tickets)) >= 3
     bet_types = {ticket.bet_type for ticket in result.tickets}
     assert len(bet_types) >= 2
 
@@ -319,7 +373,9 @@ def test_diversify_budget_1500_three_candidates_passes_gates_instead_of_no_bet()
     assert result.gate_passed is True
     assert result.ticket_count >= 2
     assert len(distinct_horse_numbers(result.tickets)) >= 3
-    assert sum(t.recommended_bet_unit for t in result.tickets) >= 400
+    # slot=100・1点cap=150 の少額多買い: 最低 2 点 x 100 円
+    assert sum(t.recommended_bet_unit for t in result.tickets) >= 200
+    assert all(t.recommended_bet_unit == 100 for t in result.tickets)
 
 
 def test_diversify_fills_three_wide_tickets_within_budget() -> None:

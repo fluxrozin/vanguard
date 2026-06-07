@@ -11,13 +11,19 @@ from vanguard.models.dev_inspection import (
     RaceDevInspectionResponse,
 )
 from vanguard.models.prediction import (
+    EvaluatedTicketResult,
+    EvaluationResultPlace,
     LatestPredictionResponse,
+    PredictionEvaluationResponse,
     PredictionStrategySummary,
     PredictionTicket,
     RealtimeMlDiagnostics,
 )
+from vanguard.models.race import RaceEntry, RaceSummary
 from vanguard.services.dev_investigation_report import (
+    DayInvestigationRow,
     attach_investigation_artifacts,
+    render_day_investigation_markdown,
     render_investigation_markdown,
 )
 
@@ -214,6 +220,158 @@ def test_render_investigation_markdown_includes_recommended_tickets() -> None:
     )
     assert "### 参考候補 (分析・画面表示用)" in md_no_bet
     assert "見送りのため採用券はない" in md_no_bet
+
+
+def _sample_race_summary() -> RaceSummary:
+    return RaceSummary(
+        race_id="202601010101",
+        race_name="テストステークス",
+        race_number=1,
+        course_cd="05",
+        course_name="東京",
+        start_time="15:40",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        grade="G3",
+        starter_count=16,
+        result_confirmed=True,
+    )
+
+
+def _sample_entries() -> list[RaceEntry]:
+    return [
+        RaceEntry(
+            bracket_number=7,
+            horse_number=10,
+            horse_name="テスト10",
+            sex="牡",
+            age=4,
+            jockey_name="騎手A",
+            trainer_name="調教師A",
+            impost_weight=57.0,
+            odds=3.2,
+            popularity=2,
+            finish_position=1,
+        ),
+        RaceEntry(
+            bracket_number=3,
+            horse_number=5,
+            horse_name="テスト5",
+            sex="牝",
+            age=3,
+            jockey_name="騎手B",
+            trainer_name="調教師B",
+            impost_weight=55.0,
+            odds=8.5,
+            popularity=5,
+            finish_position=3,
+        ),
+    ]
+
+
+def test_render_day_investigation_markdown_is_compact() -> None:
+    """日次レポートはサマリー表を含み、レースごとの JSON ダンプを省略すること."""
+    inspection = _minimal_inspection()
+    latest = _minimal_prediction()
+    params = PortfolioParams()
+    env: dict[str, object] = {"VANGUARD_UI_PREDICTION_MODE": "realtime_first"}
+    rows: list[DayInvestigationRow] = [
+        (inspection.race_id, _sample_race_summary(), _sample_entries(), latest, inspection, None),
+    ]
+    md = render_day_investigation_markdown(
+        race_date="2026-01-01",
+        rows=rows,
+        params=params,
+        env=env,
+        model_health=inspection.model_health,
+    )
+    assert "# Vanguard 日次デバッグレポート" in md
+    assert "## レースサマリー一覧" in md
+    assert "## レース詳細" in md
+    assert "`202601010101`" in md
+    assert "## 予測レスポンス (JSON)" not in md
+    assert "## 調査用 JSON バンドル (完全)" not in md
+    assert "原因究明チェックリスト" in md
+    assert "## レースサマリー" in md
+    assert "## 出馬表" in md
+    assert "2人気" in md
+
+
+def test_render_day_investigation_markdown_includes_evaluation() -> None:
+    """BET レースの評価結果がサマリー表と詳細節に含まれること."""
+    inspection = _minimal_inspection()
+    latest = _minimal_prediction().model_copy(
+        update={
+            "decision": "BET",
+            "tickets": [
+                PredictionTicket(
+                    race_id="202601010101",
+                    horse_number=10,
+                    horse_name="テスト10",
+                    bet_type="win",
+                    confidence=0.6,
+                    expected_return_index=1.25,
+                    recommended_bet_unit=500,
+                    reason="win EV",
+                ),
+            ],
+        }
+    )
+    evaluation = PredictionEvaluationResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        total_stake_jpy=500,
+        total_return_jpy=1200,
+        total_profit_jpy=700,
+        recovery_rate=2.4,
+        result_places=[
+            EvaluationResultPlace(
+                finish_position=1,
+                horse_number=10,
+                horse_name="テスト10",
+            ),
+        ],
+        tickets=[
+            EvaluatedTicketResult(
+                ticket_index=0,
+                bet_type="win",
+                horse_number=10,
+                recommended_bet_unit=500,
+                is_hit=True,
+                payout_amount_per_100=240,
+                payout_popularity=2,
+                return_jpy=1200,
+                profit_jpy=700,
+            ),
+        ],
+    )
+    rows: list[DayInvestigationRow] = [
+        (
+            inspection.race_id,
+            _sample_race_summary(),
+            _sample_entries(),
+            latest,
+            inspection,
+            evaluation,
+        ),
+    ]
+    md = render_day_investigation_markdown(
+        race_date="2026-01-01",
+        rows=rows,
+        params=PortfolioParams(),
+        env={},
+        model_health=inspection.model_health,
+    )
+    assert "| 評価 |" in md
+    assert "的中 (+700)" in md
+    assert "## 評価結果" in md
+    assert "**判定**: 的中" in md
+    assert "回収率**: 240.0%" in md
+    assert "| 人気 |" in md
+    assert "2人気" in md
+    assert "1着 10番 テスト10 (2人気)" in md
 
 
 def test_attach_investigation_artifacts_sets_markdown() -> None:

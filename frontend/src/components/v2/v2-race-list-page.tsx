@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { DevDayDebugReportDownloadButton } from "@/components/v2/dev-day-debug-report-download";
 import {
   DevRaceListFilters,
   matchesDevRaceFilter,
@@ -166,7 +167,13 @@ function V2RaceListPageContent({
             <p className="text-muted-foreground text-sm">{description}</p>
           )}
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          {showDevFilters && dateReady ? (
+            <DevDayDebugReportDownloadButton
+              raceDate={dateStr}
+              disabled={loading}
+            />
+          ) : null}
           <DateSelector
             date={date}
             onDateChange={setDate}

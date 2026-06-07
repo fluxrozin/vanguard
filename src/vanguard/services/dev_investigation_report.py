@@ -15,7 +15,30 @@ from vanguard.models.dev_inspection import (
     RaceDevInspectionResponse,
     SourceDivergenceDebug,
 )
-from vanguard.models.prediction import BetType, LatestPredictionResponse, PredictionTicket
+from vanguard.models.prediction import (
+    BetType,
+    EntryMarkKind,
+    EvaluatedTicketResult,
+    LatestPredictionResponse,
+    PredictionEvaluationResponse,
+    PredictionTicket,
+)
+from vanguard.models.race import RaceEntry, RaceSummary
+
+type DayInvestigationRow = tuple[
+    str,
+    RaceSummary | None,
+    list[RaceEntry],
+    LatestPredictionResponse | None,
+    RaceDevInspectionResponse,
+    PredictionEvaluationResponse | None,
+]
+
+_ENTRY_MARK_LABELS: dict[EntryMarkKind, str] = {
+    "honmei": "◎",
+    "aite": "○",
+    "sankou": "△",
+}
 
 _BET_TYPE_LABELS: dict[BetType, str] = {
     "win": "単勝",
@@ -412,6 +435,305 @@ def render_investigation_markdown(
         _json_block(bundle),
         "",
     ]
+    return "\n".join(parts)
+
+
+def _format_popularity(popularity: int | None) -> str:
+    if popularity is None or popularity <= 0:
+        return "—"
+    return f"{popularity}人気"
+
+
+def _format_odds(odds: float | None) -> str:
+    if odds is None or odds <= 0:
+        return "—"
+    return f"{odds:.1f}"
+
+
+def _entries_by_horse(entries: list[RaceEntry]) -> dict[int, RaceEntry]:
+    return {entry.horse_number: entry for entry in entries}
+
+
+def _race_list_label(race: RaceSummary | None, race_id: str) -> str:
+    if race is None:
+        return "—"
+    name = race.race_name.replace("|", "\\|")
+    return f"{race.race_number}R {name}"
+
+
+def _race_summary_section(race: RaceSummary | None, race_id: str) -> str:
+    if race is None:
+        return "## レースサマリー\n\n(取得不可)\n\n"
+    grade = f" · **{race.grade}**" if race.grade.strip() else ""
+    return "\n".join(
+        [
+            "## レースサマリー",
+            "",
+            f"- **レース**: {race.race_number}R {race.race_name}{grade}",
+            f"- **競馬場**: {race.course_name} (`{race.course_cd}`)",
+            f"- **発走**: {race.start_time} · **コース**: {race.track_type} {race.distance}m",
+            f"- **馬場 / 天気**: {race.track_condition} / {race.weather}",
+            f"- **頭数**: {race.starter_count} · **結果確定**: {'はい' if race.result_confirmed else 'いいえ'}",
+            "",
+        ]
+    )
+
+
+def _entries_summary_table(
+    entries: list[RaceEntry],
+    *,
+    entry_marks: dict[int, EntryMarkKind] | None = None,
+) -> str:
+    if not entries:
+        return "## 出馬表\n\n(なし)\n\n"
+    lines = [
+        "## 出馬表",
+        "",
+        "| 馬番 | 枠 | 馬名 | 人気 | 単勝 | 着順 | 印 |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for entry in sorted(entries, key=lambda row: row.horse_number):
+        horse_name = entry.horse_name.replace("|", "\\|")
+        finish = str(entry.finish_position) if entry.finish_position is not None else "—"
+        mark = "—"
+        if entry_marks and entry.horse_number in entry_marks:
+            mark = _ENTRY_MARK_LABELS.get(entry_marks[entry.horse_number], "—")
+        lines.append(
+            f"| {entry.horse_number} | {entry.bracket_number} | {horse_name} | "
+            f"{_format_popularity(entry.popularity)} | {_format_odds(entry.odds)} | {finish} | {mark} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _evaluation_outcome_label(evaluation: PredictionEvaluationResponse | None) -> str:
+    if evaluation is None or not evaluation.tickets:
+        return "—"
+    return "的中" if any(ticket.is_hit for ticket in evaluation.tickets) else "外れ"
+
+
+def _evaluation_summary_cell(
+    latest: LatestPredictionResponse | None,
+    evaluation: PredictionEvaluationResponse | None,
+) -> str:
+    if latest is None:
+        return "—"
+    if latest.decision != "BET":
+        return "—"
+    if evaluation is None:
+        return "未評価"
+    outcome = _evaluation_outcome_label(evaluation)
+    profit = f"{evaluation.total_profit_jpy:+,}"
+    return f"{outcome} ({profit})"
+
+
+def _evaluation_tickets_table(
+    tickets: list[EvaluatedTicketResult],
+    *,
+    by_horse: dict[int, RaceEntry] | None = None,
+) -> str:
+    if not tickets:
+        return "(なし)\n\n"
+    lines = [
+        "| # | 券種 | 馬番 | 人気 | 的中 | 損益(円) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for ticket in tickets:
+        bet_label = _BET_TYPE_LABELS.get(ticket.bet_type, ticket.bet_type)
+        horses = str(ticket.horse_number)
+        if ticket.horse_number_2 is not None:
+            horses += f"-{ticket.horse_number_2}"
+        if ticket.horse_number_3 is not None:
+            horses += f"-{ticket.horse_number_3}"
+        entry = by_horse.get(ticket.horse_number) if by_horse else None
+        popularity = _format_popularity(entry.popularity if entry else ticket.payout_popularity)
+        hit = "的中" if ticket.is_hit else "外れ"
+        lines.append(
+            f"| {ticket.ticket_index + 1} | {bet_label} | {horses} | {popularity} | {hit} | {ticket.profit_jpy:+,} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _compact_evaluation_section(
+    evaluation: PredictionEvaluationResponse | None,
+    latest: LatestPredictionResponse | None,
+    entries: list[RaceEntry] | None = None,
+) -> str:
+    if latest is None or latest.decision != "BET":
+        return ""
+    if evaluation is None:
+        return "## 評価結果\n\n(払戻未確定または未保存)\n\n"
+    by_horse = _entries_by_horse(entries or [])
+    outcome = _evaluation_outcome_label(evaluation)
+    lines = [
+        "## 評価結果",
+        "",
+        f"- **判定**: {outcome}",
+        f"- **投資 / 払戻 / 損益**: {evaluation.total_stake_jpy:,} / {evaluation.total_return_jpy:,} / "
+        f"{evaluation.total_profit_jpy:+,} 円",
+        f"- **回収率**: {evaluation.recovery_rate * 100:.1f}%",
+    ]
+    if evaluation.result_places:
+        place_parts: list[str] = []
+        for place in evaluation.result_places:
+            entry = by_horse.get(place.horse_number)
+            pop = _format_popularity(entry.popularity if entry else None)
+            place_parts.append(f"{place.finish_position}着 {place.horse_number}番 {place.horse_name} ({pop})".strip())
+        lines.append(f"- **確定着順**: {', '.join(place_parts)}")
+    lines.extend(["", _evaluation_tickets_table(evaluation.tickets, by_horse=by_horse)])
+    return "\n".join(lines)
+
+
+def _compact_prediction_line(latest: LatestPredictionResponse | None) -> str:
+    if latest is None:
+        return "**予測なし**"
+    diag = latest.realtime_ml_diagnostics
+    ml = f"ML {diag.attempted}/{diag.success}"
+    if diag.failure_code:
+        ml += f" (`{diag.failure_code}`)"
+    return (
+        f"`{latest.decision}` · {latest.no_bet_reason_code or '—'} · "
+        f"{latest.no_bet_reason_label or '—'} · {ml} · "
+        f"fallback={latest.fallback_used} · source=`{latest.prediction_source}` · "
+        f"v=`{latest.prediction_version}`"
+    )
+
+
+def _compact_source_divergence_section(sd: SourceDivergenceDebug | None) -> str:
+    if sd is None:
+        return "- **ソース乖離**: 未評価\n"
+    return (
+        f"- **ソース乖離**: pipeline={sd.pipeline_available}, "
+        f"realtime={sd.realtime_attempted}/{sd.realtime_success}, "
+        f"1位一致={sd.top_horse_match}, "
+        f"pipeline/realtime 1位={sd.pipeline_top_horse}/{sd.realtime_top_horse}, "
+        f"L1={sd.l1_win_prob}\n"
+    )
+
+
+def _compact_bet_rating_line(bd: BetRecommendationDecomposition | None) -> str:
+    if bd is None:
+        return "- **購入推奨スコア**: (なし)\n"
+    return (
+        f"- **購入推奨スコア**: {bd.score} 星({bd.stars}) · "
+        f"ev={bd.ev_total_jpy} · stake={bd.total_stake_jpy} · "
+        f"p_hit={bd.p_any_hit}\n"
+    )
+
+
+def _day_summary_table(rows: list[DayInvestigationRow]) -> str:
+    lines = [
+        "## レースサマリー一覧",
+        "",
+        "| race_id | レース | decision | no_bet_reason | 欠損率 | ML | fallback | 採用券 | 評価 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for race_id, race, _entries, latest, inspection, evaluation in rows:
+        dq = inspection.data_quality
+        missing = _pct(dq.feature_missing_rate)
+        eval_cell = _evaluation_summary_cell(latest, evaluation)
+        race_label = _race_list_label(race, race_id)
+        if latest is None:
+            lines.append(f"| `{race_id}` | {race_label} | — | — | {missing} | — | — | — | {eval_cell} |")
+            continue
+        diag = latest.realtime_ml_diagnostics
+        ml = "OK" if diag.success else (diag.failure_code or "NG")
+        n_tickets = len(latest.tickets)
+        lines.append(
+            f"| `{race_id}` | {race_label} | `{latest.decision}` | `{latest.no_bet_reason_code or '—'}` | "
+            f"{missing} | {ml} | {latest.fallback_used} | {n_tickets} | {eval_cell} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_compact_race_section(
+    *,
+    race_id: str,
+    race: RaceSummary | None = None,
+    entries: list[RaceEntry] | None = None,
+    inspection: RaceDevInspectionResponse,
+    latest: LatestPredictionResponse | None,
+    evaluation: PredictionEvaluationResponse | None = None,
+) -> str:
+    """日次レポート用のコンパクトなレース節 (JSON ダンプ・共通メタは省略)."""
+    entry_rows = list(entries or [])
+    parts: list[str] = [
+        f"### `{race_id}`",
+        "",
+        _race_summary_section(race, race_id),
+        _entries_summary_table(entry_rows, entry_marks=latest.entry_marks if latest else None),
+        _compact_prediction_line(latest),
+        "",
+        _compact_evaluation_section(evaluation, latest, entry_rows),
+        _inference_path_section(inspection.inference_path),
+        _gate_table(inspection.gate_waterfall, title="ライブゲート"),
+        _gate_table(inspection.batch_sim_gates, title="バッチ sim プレビュー"),
+        _data_quality_section(inspection.data_quality),
+        _compact_source_divergence_section(inspection.source_divergence),
+        _compact_bet_rating_line(inspection.bet_rating_decomposition),
+        _recommended_tickets_section(latest),
+    ]
+    return "\n".join(parts)
+
+
+def render_day_investigation_markdown(
+    *,
+    race_date: str,
+    rows: list[DayInvestigationRow],
+    params: PortfolioParams,
+    env: dict[str, object],
+    model_health: PredictionModelHealthDebug | None,
+) -> str:
+    """指定日の全レースを1つのコンパクト Markdown にまとめる."""
+    generated = datetime.now(tz=UTC).isoformat()
+    parts: list[str] = [
+        "# Vanguard 日次デバッグレポート",
+        "",
+        f"開催日 **{race_date}** の全レース ({len(rows)} 件) を1ファイルにまとめたものである。"
+        "共通設定は先頭に1回だけ記載し、レースごとの JSON ダンプは省略している。",
+        "",
+        "## 共通メタ情報",
+        "",
+        f"- **race_date**: `{race_date}`",
+        f"- **レース数**: {len(rows)}",
+        f"- **レポート生成時刻 (UTC)**: {generated}",
+        "- **env**:",
+        "",
+        _json_block(env),
+        "",
+    ]
+    if model_health is not None:
+        parts.append(_model_health_section(model_health))
+    parts.extend(
+        [
+            _portfolio_params_section(params),
+            "## 原因究明チェックリスト",
+            "",
+            "1. **推論経路**: ML 成功か、pipeline / fallback か",
+            "2. **ライブゲート先頭行**: 保存された `no_bet_reason_code` (再判定ではない)",
+            "3. **特徴量欠損率ゲート**: 欠損率と `skip_if_feature_missing_rate_gt` の比較",
+            "4. **バッチ sim のレース最大 EV**: 参考券が渡っているか (空だと常に不通過表示になりうる)",
+            "5. **推論キャッシュ**: 古い `feature_missing_rate` が残っていないか (再予測で更新される)",
+            "",
+            _day_summary_table(rows),
+            "## レース詳細",
+            "",
+        ]
+    )
+    for race_id, race, entries, latest, inspection, evaluation in rows:
+        parts.append(
+            render_compact_race_section(
+                race_id=race_id,
+                race=race,
+                entries=entries,
+                inspection=inspection,
+                latest=latest,
+                evaluation=evaluation,
+            )
+        )
+        parts.append("")
     return "\n".join(parts)
 
 

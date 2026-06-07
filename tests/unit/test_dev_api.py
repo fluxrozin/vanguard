@@ -10,6 +10,7 @@ from pytest_mock import MockerFixture
 from vanguard.api.routes import dev as dev_routes
 from vanguard.auth.deps import get_current_user
 from vanguard.models.dev_inspection import (
+    DayDevInvestigationReportResponse,
     PredictionDataQualityDebug,
     PredictionModelHealthDebug,
     RaceDevInspectionResponse,
@@ -127,3 +128,24 @@ def test_dev_inspection_with_prediction_version(dev_client: TestClient, mocker: 
     latest_mock.assert_not_called()
     build_mock.assert_called_once()
     assert build_mock.call_args.kwargs["latest"].prediction_version == "pred_hist01"
+
+
+def test_day_investigation_report_with_header(dev_client: TestClient, mocker: MockerFixture) -> None:
+    mocker.patch(
+        "vanguard.api.routes.dev.build_day_investigation_report",
+        return_value=DayDevInvestigationReportResponse(
+            race_date="2026-01-01",
+            race_count=2,
+            investigation_markdown="# Vanguard 日次デバッグレポート\n",
+        ),
+    )
+
+    res = dev_client.get(
+        "/api/dev/races/investigation-report?date=2026-01-01",
+        headers={DEV_DEBUG_HEADER: "1"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["race_date"] == "2026-01-01"
+    assert body["race_count"] == 2
+    assert body["investigation_markdown"].startswith("# Vanguard")

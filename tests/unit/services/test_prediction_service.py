@@ -29,7 +29,7 @@ def test_apply_pro_race_tactic_preset_v2_diversify_cover_off(monkeypatch: pytest
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="diversify")
     assert merged.single_race_cover_pass_enabled is False
     assert merged.single_race_cover_pass_extra_budget_jpy == 0
-    assert merged.single_race_max_tickets_total == 25
+    assert merged.single_race_max_tickets_total == 40
     assert merged.single_race_stake_scaling_mode == "none"
 
 

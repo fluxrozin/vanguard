@@ -4,7 +4,7 @@ import { format, parseISO } from "date-fns";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchDefaultRaceDate, fetchRaceDates } from "@/lib/api-client";
 import {
-  readRaceListContext,
+  useRaceListContext,
   writeRaceListContext,
 } from "@/lib/race-list-context";
 import {
@@ -17,21 +17,22 @@ interface SearchParamsLike {
 }
 
 export function useRaceListDate(searchParams: SearchParamsLike) {
+  const persistedContext = useRaceListContext();
   const explicitDate = useMemo(
     () => parseRaceDateQueryParam(searchParams),
     [searchParams],
   );
-  const persistedDate =
-    explicitDate === null
-      ? (() => {
-          const dateStr = readRaceListContext()?.date;
-          if (!dateStr) {
-            return null;
-          }
-          const parsed = parseISO(dateStr);
-          return Number.isNaN(parsed.getTime()) ? null : parsed;
-        })()
-      : null;
+  const persistedDate = useMemo(() => {
+    if (explicitDate !== null) {
+      return null;
+    }
+    const dateStr = persistedContext?.date;
+    if (!dateStr) {
+      return null;
+    }
+    const parsed = parseISO(dateStr);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }, [explicitDate, persistedContext]);
 
   const resolvedExplicitDate = explicitDate ?? persistedDate;
   const referenceDateStr = format(new Date(), "yyyy-MM-dd");
