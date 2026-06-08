@@ -1,0 +1,490 @@
+{
+  "generated_at": "2026-06-08T16:00:34.470291+00:00",
+  "approach": "phase_t_t5_proxy_ng_month_l1_diagnostic",
+  "approach_version": "proxy_ng_l1_v1",
+  "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+  "policy_id": "top2_per_race",
+  "proxy_window": {
+    "window_key": "proxy_gap_2024H1",
+    "start": "2024-03-01",
+    "end": "2024-07-19",
+    "n_rows": 18559,
+    "n_races": 1368
+  },
+  "oof_sources": {
+    "raw_ext_a": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a/oof_predictions_full.csv",
+    "calibrated_v2c": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_full.csv",
+    "proxy_bt_json": "artifacts/monitoring/phase_t_t6_pro_quint_bt_holdout_proxy_gap_2024H1_20260608.json",
+    "t6_proxy_json": "artifacts/monitoring/phase_t_t6_proxy_q_asset_reconnect_20260608.json"
+  },
+  "monthly_l1": [
+    {
+      "month": "2024-03",
+      "n_rows": 4568,
+      "n_races": 336,
+      "doctrine_bt_roi_pct": 127.23214285714286,
+      "doctrine_bt_pass_90pct": true,
+      "horse_metrics": {
+        "auc": 0.8601413756174401,
+        "auc_implied_norm": 0.8530803094581676,
+        "delta_auc_vs_implied_norm": 0.007061066159272489,
+        "logloss": 0.21699200224935242,
+        "brier": 0.06045821180803469,
+        "brier_implied_norm": 0.05717372680862371,
+        "delta_brier_vs_implied_norm": 0.0032844849994109818,
+        "ece": 0.05295705601356265,
+        "spearman_rhat_popularity": -0.7112419447542256,
+        "sign_hit_rate_underpriced": 1.0,
+        "huber_loss": 0.011688716370446908,
+        "residual_mae": 0.15404501153946104,
+        "n_rows": 4568
+      },
+      "m_rules": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "all_pass": true
+      },
+      "top2_per_race": {
+        "winner_in_top2_rate": 0.5522388059701493,
+        "show_in_top2_rate": 0.8746268656716418,
+        "n_races_top2_evaluated": 335
+      },
+      "popularity_bands": [
+        {
+          "band": "1",
+          "n": 335,
+          "win_rate": 0.3522388059701492,
+          "underpriced_rate": 0.3522388059701492,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "10+",
+          "n": 1592,
+          "win_rate": 0.006909547738693468,
+          "underpriced_rate": 0.006909547738693468,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "2-3",
+          "n": 668,
+          "win_rate": 0.1601796407185629,
+          "underpriced_rate": 0.1601796407185629,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "4-6",
+          "n": 1005,
+          "win_rate": 0.07761194029850746,
+          "underpriced_rate": 0.07761194029850746,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "7-9",
+          "n": 968,
+          "win_rate": 0.023760330578512397,
+          "underpriced_rate": 0.023760330578512397,
+          "sign_hit_underpriced": 1.0
+        }
+      ],
+      "sign_hit_underpriced_all": 1.0
+    },
+    {
+      "month": "2024-04",
+      "n_rows": 3992,
+      "n_races": 288,
+      "doctrine_bt_roi_pct": 0.0,
+      "doctrine_bt_pass_90pct": false,
+      "horse_metrics": {
+        "auc": 0.8551431692436788,
+        "auc_implied_norm": 0.8455694298179629,
+        "delta_auc_vs_implied_norm": 0.009573739425715933,
+        "logloss": 0.2163405088494078,
+        "brier": 0.06029878106499512,
+        "brier_implied_norm": 0.057273711021939185,
+        "delta_brier_vs_implied_norm": 0.0030250700430559385,
+        "ece": 0.051655682114278526,
+        "spearman_rhat_popularity": -0.6874931142223305,
+        "sign_hit_rate_underpriced": 1.0,
+        "huber_loss": 0.011573332417670496,
+        "residual_mae": 0.15289580048200216,
+        "n_rows": 3992
+      },
+      "m_rules": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "all_pass": true
+      },
+      "top2_per_race": {
+        "winner_in_top2_rate": 0.5400696864111498,
+        "show_in_top2_rate": 0.8885017421602788,
+        "n_races_top2_evaluated": 287
+      },
+      "popularity_bands": [
+        {
+          "band": "1",
+          "n": 287,
+          "win_rate": 0.3344947735191638,
+          "underpriced_rate": 0.3344947735191638,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "10+",
+          "n": 1426,
+          "win_rate": 0.007713884992987377,
+          "underpriced_rate": 0.007713884992987377,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "2-3",
+          "n": 573,
+          "win_rate": 0.16579406631762653,
+          "underpriced_rate": 0.16579406631762653,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "4-6",
+          "n": 858,
+          "win_rate": 0.08158508158508158,
+          "underpriced_rate": 0.08158508158508158,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "7-9",
+          "n": 848,
+          "win_rate": 0.020047169811320754,
+          "underpriced_rate": 0.020047169811320754,
+          "sign_hit_underpriced": 1.0
+        }
+      ],
+      "sign_hit_underpriced_all": 1.0
+    },
+    {
+      "month": "2024-05",
+      "n_rows": 3672,
+      "n_races": 264,
+      "doctrine_bt_roi_pct": 0.0,
+      "doctrine_bt_pass_90pct": false,
+      "horse_metrics": {
+        "auc": 0.8385872368046664,
+        "auc_implied_norm": 0.8311020637715179,
+        "delta_auc_vs_implied_norm": 0.007485173033148551,
+        "logloss": 0.2242072590912008,
+        "brier": 0.06226526309631289,
+        "brier_implied_norm": 0.05840555768675987,
+        "delta_brier_vs_implied_norm": 0.0038597054095530214,
+        "ece": 0.05616429387676956,
+        "spearman_rhat_popularity": -0.6816414624425885,
+        "sign_hit_rate_underpriced": 1.0,
+        "huber_loss": 0.012026046897507569,
+        "residual_mae": 0.15879562248600707,
+        "n_rows": 3672
+      },
+      "m_rules": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "all_pass": true
+      },
+      "top2_per_race": {
+        "winner_in_top2_rate": 0.4659090909090909,
+        "show_in_top2_rate": 0.8295454545454546,
+        "n_races_top2_evaluated": 264
+      },
+      "popularity_bands": [
+        {
+          "band": "1",
+          "n": 262,
+          "win_rate": 0.2786259541984733,
+          "underpriced_rate": 0.2786259541984733,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "10+",
+          "n": 1322,
+          "win_rate": 0.009077155824508321,
+          "underpriced_rate": 0.009077155824508321,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "2-3",
+          "n": 527,
+          "win_rate": 0.18026565464895636,
+          "underpriced_rate": 0.18026565464895636,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "4-6",
+          "n": 786,
+          "win_rate": 0.07760814249363868,
+          "underpriced_rate": 0.07760814249363868,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "7-9",
+          "n": 775,
+          "win_rate": 0.02967741935483871,
+          "underpriced_rate": 0.02967741935483871,
+          "sign_hit_underpriced": 1.0
+        }
+      ],
+      "sign_hit_underpriced_all": 1.0
+    },
+    {
+      "month": "2024-06",
+      "n_rows": 4513,
+      "n_races": 336,
+      "doctrine_bt_roi_pct": 54.285714285714285,
+      "doctrine_bt_pass_90pct": false,
+      "horse_metrics": {
+        "auc": 0.8594313130279568,
+        "auc_implied_norm": 0.8489226269654491,
+        "delta_auc_vs_implied_norm": 0.010508686062507766,
+        "logloss": 0.21982775319616116,
+        "brier": 0.06063035490783844,
+        "brier_implied_norm": 0.05692108242232023,
+        "delta_brier_vs_implied_norm": 0.0037092724855182085,
+        "ece": 0.05575492738951885,
+        "spearman_rhat_popularity": -0.6991105155298458,
+        "sign_hit_rate_underpriced": 0.9970326409495549,
+        "huber_loss": 0.011816883180398577,
+        "residual_mae": 0.15623571187764204,
+        "n_rows": 4513
+      },
+      "m_rules": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "all_pass": true
+      },
+      "top2_per_race": {
+        "winner_in_top2_rate": 0.6268656716417911,
+        "show_in_top2_rate": 0.9044776119402985,
+        "n_races_top2_evaluated": 335
+      },
+      "popularity_bands": [
+        {
+          "band": "1",
+          "n": 335,
+          "win_rate": 0.34328358208955223,
+          "underpriced_rate": 0.34328358208955223,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "10+",
+          "n": 1556,
+          "win_rate": 0.008997429305912597,
+          "underpriced_rate": 0.008997429305912597,
+          "sign_hit_underpriced": 0.9285714285714286
+        },
+        {
+          "band": "2-3",
+          "n": 668,
+          "win_rate": 0.19161676646706588,
+          "underpriced_rate": 0.19161676646706588,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "4-6",
+          "n": 1000,
+          "win_rate": 0.055,
+          "underpriced_rate": 0.055,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "7-9",
+          "n": 954,
+          "win_rate": 0.02620545073375262,
+          "underpriced_rate": 0.02620545073375262,
+          "sign_hit_underpriced": 1.0
+        }
+      ],
+      "sign_hit_underpriced_all": 0.9970326409495549
+    },
+    {
+      "month": "2024-07",
+      "n_rows": 1814,
+      "n_races": 144,
+      "doctrine_bt_roi_pct": 307.05882352941177,
+      "doctrine_bt_pass_90pct": true,
+      "horse_metrics": {
+        "auc": 0.8581794743845642,
+        "auc_implied_norm": 0.8307863439787092,
+        "delta_auc_vs_implied_norm": 0.027393130405855004,
+        "logloss": 0.2291679829299248,
+        "brier": 0.06458778797371309,
+        "brier_implied_norm": 0.06197745522724806,
+        "delta_brier_vs_implied_norm": 0.0026103327464650286,
+        "ece": 0.05603951458522797,
+        "spearman_rhat_popularity": -0.6987605660280096,
+        "sign_hit_rate_underpriced": 1.0,
+        "huber_loss": 0.012543189853874703,
+        "residual_mae": 0.16414038392870176,
+        "n_rows": 1814
+      },
+      "m_rules": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": false,
+        "M5_reference_only": true,
+        "all_pass": false
+      },
+      "p_rules": {
+        "P1": true,
+        "P2": true,
+        "P3": true,
+        "P4": true,
+        "P5": true,
+        "P6": true,
+        "all_pass": true
+      },
+      "top2_per_race": {
+        "winner_in_top2_rate": 0.5694444444444444,
+        "show_in_top2_rate": 0.8819444444444444,
+        "n_races_top2_evaluated": 144
+      },
+      "popularity_bands": [
+        {
+          "band": "1",
+          "n": 142,
+          "win_rate": 0.38028169014084506,
+          "underpriced_rate": 0.38028169014084506,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "10+",
+          "n": 557,
+          "win_rate": 0.005385996409335727,
+          "underpriced_rate": 0.005385996409335727,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "2-3",
+          "n": 287,
+          "win_rate": 0.14982578397212543,
+          "underpriced_rate": 0.14982578397212543,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "4-6",
+          "n": 429,
+          "win_rate": 0.07226107226107226,
+          "underpriced_rate": 0.07226107226107226,
+          "sign_hit_underpriced": 1.0
+        },
+        {
+          "band": "7-9",
+          "n": 399,
+          "win_rate": 0.03258145363408521,
+          "underpriced_rate": 0.03258145363408521,
+          "sign_hit_underpriced": 1.0
+        }
+      ],
+      "sign_hit_underpriced_all": 1.0
+    }
+  ],
+  "ng_vs_pass_summary": {
+    "ng_months": [
+      "2024-04",
+      "2024-05",
+      "2024-06"
+    ],
+    "pass_months": [
+      "2024-03",
+      "2024-07"
+    ],
+    "ng_avg_delta_auc": 0.009189199507124083,
+    "pass_avg_delta_auc": 0.017227098282563746,
+    "ng_avg_winner_in_top2": 0.5442814829873439,
+    "pass_avg_winner_in_top2": 0.5608416252072969,
+    "ng_avg_sign_hit_underpriced": 0.9990108803165182,
+    "pass_avg_sign_hit_underpriced": 1.0,
+    "ng_m_rules_all_pass_count": 0,
+    "pass_m_rules_all_pass_count": 0
+  },
+  "root_cause": [
+    "NG 月は市場比 ΔAUC が PASS 月より低い (L1 優位の月次ブレ)",
+    "2024-04: M4 (ECE) 未達 — 校正ドリフト疑い",
+    "2024-05: M4 (ECE) 未達 — 校正ドリフト疑い",
+    "2024-06: M4 (ECE) 未達 — 校正ドリフト疑い",
+    "2024-04/2024-05: doctrine BT ROI 0% — 実行層全滅または L1 選抜が全外れ (下振れ)"
+  ],
+  "recommended_next": [
+    "v2d_band_conditional_residual を eval 窓 WF ablation で試験 (holdout 禁止)",
+    "NG 月の popularity band 別 sign_hit を T5 ゲート P4 と併記",
+    "proxy 窓 preset チューニングは行わない (過適合リスク)",
+    "sealed_2026Q3 到着後に正式 T-G6 のみ採用判断"
+  ],
+  "v2d_design_sketch": {
+    "scope": "eval/proxy 窓のみ · holdout 適応禁止",
+    "candidates": [
+      {
+        "id": "v2d_band_conditional_residual",
+        "hypothesis": "人気帯別 residual ヘッド (4-6 / 7-9 / 10+) で NG 月の中穴帯 sign_hit を改善",
+        "eval_only": true
+      },
+      {
+        "id": "v2d_show_top3_joint_target",
+        "hypothesis": "Core (複勝/ワイド) 整合のため show/top3 多タスクで top2 捕捉率を上げる",
+        "eval_only": true
+      },
+      {
+        "id": "v2d_calibration_drift_guard",
+        "hypothesis": "proxy 月別 ECE 監視 + 月次再校正は holdout 禁止 · eval 窓 Platt 再 fit の ablation のみ",
+        "eval_only": true
+      }
+    ],
+    "ng_months": [
+      "2024-04",
+      "2024-05",
+      "2024-06"
+    ],
+    "gate": "T5 二階 PASS 後に T6-proxy doctrine BT 再確認 (採用判断は sealed_2026Q3)"
+  }
+}

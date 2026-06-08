@@ -164,6 +164,14 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **verdict**: `ext_a_retained_weak_focal`（focal はゲート不通過 · EXT-A を上回らず）
 - [x] T6-B 送客 — **CLOSED**（EXT-A 維持 · Release B 運用は現行候補のまま）
 
+### T5-v2d proxy NG 月 L1 診断 → eval 窓 ablation（能動）
+
+- [x] proxy NG 月 L1 指標分解 · v2d 設計スケッチ — [`phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.md`](../evidence/phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.md)
+- [x] **v2d_band_conditional_residual** — eval 窓 WF ablation · **verdict: ext_a_retained_v2d_fail** — [`phase_t_t5_v2d_band_conditional_residual_ablation_20260609.md`](../evidence/phase_t_t5_v2d_band_conditional_residual_ablation_20260609.md)
+- [x] **v2d_show_top3_joint_target** — eval 窓 WF ablation · **verdict: show_top3_promoted** — [`phase_t_t5_v2d_show_top3_joint_target_ablation_20260609.md`](../evidence/phase_t_t5_v2d_show_top3_joint_target_ablation_20260609.md)
+- [x] **T6-proxy doctrine BT 再確認** — **show_top3 improved vs EXT-A (+40.2pp)** · [`phase_t_t6_proxy_show_top3_recheck_20260609.md`](../evidence/phase_t_t6_proxy_show_top3_recheck_20260609.md)
+- [ ] **v2d_calibration_drift_guard** — eval 窓 Platt 再 fit ablation（次の能動 · proxy 月次再校正は禁止）
+
 ### T0 Release C holdout design
 
 - [x] `sealed_2026Q3` 母数プローブ · 設計 — [`phase_t_t0_release_c_holdout_design_20260608.md`](../evidence/phase_t_t0_release_c_holdout_design_20260608.md)
@@ -228,6 +236,8 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 4. **目的関数** — min_drawdown（集中度ペナルティ）
 
 本番 API の standard は変更しない。proxy NG 月（4月/5月/6月）は L1 再設計の継続理由として記録する。
+
+- [x] proxy NG 月 L1 診断 evidence — [`phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.md`](../evidence/phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.md)（T5-v2d 詳細は T5 節）
 
 ---
 
