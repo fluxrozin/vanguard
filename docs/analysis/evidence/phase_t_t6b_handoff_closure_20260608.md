@@ -6,24 +6,24 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **verdict** | **t6_b_handoff_closed** |
-| **handoff_status** | **CLOSED** |
-| **release scope** | `Release_B_admin_only_experimental` |
+| 項目                   | 結果                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| **verdict**            | **t6_b_handoff_closed**                                      |
+| **handoff_status**     | **CLOSED**                                                   |
+| **release scope**      | `Release_B_admin_only_experimental`                          |
 | **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
-| **feature set** | `FT-T-PURE-EXT-A` |
-| **policy** | `top2_per_race` |
+| **feature set**        | `FT-T-PURE-EXT-A`                                            |
+| **policy**             | `top2_per_race`                                              |
 
 **要点**: T5 ablation 完了後、**EXT-A v2c + top2** を T6-B 正式送客候補として確定する。
 正式本番採用 (T-G6) とは別レーンである。
 
 ## 1. Ablation 確定
 
-| ablation | verdict | promoted |
-| --- | --- | --- |
-| EXT-A | `ext_a_promoted` | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
-| EXT-B | `ext_a_retained` | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
+| ablation        | verdict                     | promoted                                                     |
+| --------------- | --------------------------- | ------------------------------------------------------------ |
+| EXT-A           | `ext_a_promoted`            | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
+| EXT-B           | `ext_a_retained`            | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
 | focal (gamma=2) | `ext_a_retained_weak_focal` | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
 
 - research-only: ['FT-T-PURE-EXT-B', 'focal_loss_gamma_2']
@@ -43,18 +43,18 @@
 
 ## 4. Prerequisite chain
 
-| step | artifact |
-| --- | --- |
-| T-X1 v2c | `artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json` |
-| T5 EXT-A ablation | `artifacts/monitoring/phase_t_t5_ext_a_feature_ablation_20260605.json` |
-| T5 EXT-B ablation | `artifacts/monitoring/phase_t_t5_ext_b_feature_ablation_20260608.json` |
-| T5 focal ablation | `artifacts/monitoring/phase_t_t5_v2a_focal_loss_ablation_20260608.json` |
-| T6-B preflight | `artifacts/monitoring/phase_t_t6b_preflight_skeleton_20260605.json` |
-| T6-B limited BT | `artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json` |
-| Release B activation design | `artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json` |
-| Release B runtime guard | `artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json` |
-| Release B dry-run activation | `artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json` |
-| Release B dry-run log review | `artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json` |
+| step                           | artifact                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| T-X1 v2c                       | `artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json`                        |
+| T5 EXT-A ablation              | `artifacts/monitoring/phase_t_t5_ext_a_feature_ablation_20260605.json`                 |
+| T5 EXT-B ablation              | `artifacts/monitoring/phase_t_t5_ext_b_feature_ablation_20260608.json`                 |
+| T5 focal ablation              | `artifacts/monitoring/phase_t_t5_v2a_focal_loss_ablation_20260608.json`                |
+| T6-B preflight                 | `artifacts/monitoring/phase_t_t6b_preflight_skeleton_20260605.json`                    |
+| T6-B limited BT                | `artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json`                      |
+| Release B activation design    | `artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json`    |
+| Release B runtime guard        | `artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json`                   |
+| Release B dry-run activation   | `artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json`              |
+| Release B dry-run log review   | `artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json`              |
 | Release B live micro readiness | `artifacts/monitoring/phase_t_release_b_live_micro_experiment_readiness_20260608.json` |
 
 ## 5. Checks

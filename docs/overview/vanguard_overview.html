@@ -1,2044 +1,3724 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vanguard 入門カタログ — 技術概要</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<style>
-/* ======================================================
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 入門カタログ — 技術概要</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ======================================================
    RESET & BASE
 ====================================================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-:root {
-  --bg:        #f8f7f4;
-  --bg-alt:    #f0efe9;
-  --bg-card:   #ffffff;
-  --border:    #e0ddd6;
-  --border-lt: #eceae4;
-  --navy:      #1d3461;
-  --navy-lt:   #2a4a8a;
-  --amber:     #a67c00;
-  --amber-lt:  #c8980a;
-  --green:     #2c7a4b;
-  --green-lt:  #e8f5ee;
-  --red:       #b91c1c;
-  --red-lt:    #fef2f2;
-  --orange:    #c2600a;
-  --orange-lt: #fff7ed;
-  --blue:      #1d4ed8;
-  --blue-lt:   #eff6ff;
-  --gray:      #6b7280;
-  --gray-lt:   #f9f8f6;
-  --text:      #1a1915;
-  --text-sec:  #4b4843;
-  --text-ter:  #79756e;
-  --code-bg:   #f3f2ee;
-  --nav-w:     260px;
-  --progress-h: 3px;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
-  --shadow:    0 4px 12px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
-  --shadow-lg: 0 10px 30px rgba(0,0,0,.10), 0 4px 10px rgba(0,0,0,.06);
-  --radius:    8px;
-  --radius-sm: 5px;
-  --font-serif: 'Libre Baskerville', 'Noto Serif JP', serif;
-  --font-sans:  'Noto Sans JP', 'Helvetica Neue', sans-serif;
-  --font-mono:  'JetBrains Mono', 'Consolas', monospace;
-}
+      :root {
+        --bg: #f8f7f4;
+        --bg-alt: #f0efe9;
+        --bg-card: #ffffff;
+        --border: #e0ddd6;
+        --border-lt: #eceae4;
+        --navy: #1d3461;
+        --navy-lt: #2a4a8a;
+        --amber: #a67c00;
+        --amber-lt: #c8980a;
+        --green: #2c7a4b;
+        --green-lt: #e8f5ee;
+        --red: #b91c1c;
+        --red-lt: #fef2f2;
+        --orange: #c2600a;
+        --orange-lt: #fff7ed;
+        --blue: #1d4ed8;
+        --blue-lt: #eff6ff;
+        --gray: #6b7280;
+        --gray-lt: #f9f8f6;
+        --text: #1a1915;
+        --text-sec: #4b4843;
+        --text-ter: #79756e;
+        --code-bg: #f3f2ee;
+        --nav-w: 260px;
+        --progress-h: 3px;
+        --shadow-sm:
+          0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05);
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+        --shadow-lg:
+          0 10px 30px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.06);
+        --radius: 8px;
+        --radius-sm: 5px;
+        --font-serif: "Libre Baskerville", "Noto Serif JP", serif;
+        --font-sans: "Noto Sans JP", "Helvetica Neue", sans-serif;
+        --font-mono: "JetBrains Mono", "Consolas", monospace;
+      }
 
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 14.5px;
-  line-height: 1.75;
-  font-weight: 400;
-}
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14.5px;
+        line-height: 1.75;
+        font-weight: 400;
+      }
 
-/* ======================================================
+      /* ======================================================
    PROGRESS BAR
 ====================================================== */
-#progress-bar {
-  position: fixed; top: 0; left: 0; right: 0;
-  height: var(--progress-h); z-index: 1000;
-  background: var(--border-lt);
-}
-#progress-bar::after {
-  content: ''; display: block; height: 100%;
-  width: 0; background: linear-gradient(90deg, var(--navy), var(--amber));
-  transition: width .1s linear;
-}
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: var(--progress-h);
+        z-index: 1000;
+        background: var(--border-lt);
+      }
+      #progress-bar::after {
+        content: "";
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--navy), var(--amber));
+        transition: width 0.1s linear;
+      }
 
-/* ======================================================
+      /* ======================================================
    LAYOUT
 ====================================================== */
-.layout { display: flex; min-height: 100vh; }
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
 
-/* ======================================================
+      /* ======================================================
    SIDEBAR NAV
 ====================================================== */
-#sidebar {
-  width: var(--nav-w);
-  position: fixed; top: 0; left: 0; bottom: 0;
-  background: var(--bg-alt);
-  border-right: 1px solid var(--border);
-  overflow-y: auto; overflow-x: hidden;
-  z-index: 100;
-  display: flex; flex-direction: column;
-}
-#sidebar::-webkit-scrollbar { width: 4px; }
-#sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+      #sidebar {
+        width: var(--nav-w);
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        background: var(--bg-alt);
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        overflow-x: hidden;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+      }
+      #sidebar::-webkit-scrollbar {
+        width: 4px;
+      }
+      #sidebar::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+      }
 
-.nav-header {
-  padding: 24px 20px 18px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.nav-logo {
-  font-family: var(--font-serif);
-  font-size: 17px; font-weight: 700;
-  color: var(--navy); letter-spacing: .02em;
-  margin-bottom: 3px;
-}
-.nav-subtitle {
-  font-size: 11px; color: var(--text-ter);
-  letter-spacing: .05em; text-transform: uppercase;
-}
-.nav-version {
-  display: inline-block; margin-top: 8px;
-  background: var(--navy); color: #fff;
-  font-size: 10px; padding: 2px 8px; border-radius: 20px;
-  font-family: var(--font-mono); letter-spacing: .05em;
-}
+      .nav-header {
+        padding: 24px 20px 18px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .nav-logo {
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--navy);
+        letter-spacing: 0.02em;
+        margin-bottom: 3px;
+      }
+      .nav-subtitle {
+        font-size: 11px;
+        color: var(--text-ter);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .nav-version {
+        display: inline-block;
+        margin-top: 8px;
+        background: var(--navy);
+        color: #fff;
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-family: var(--font-mono);
+        letter-spacing: 0.05em;
+      }
 
-.nav-toc { padding: 12px 0; flex: 1; }
-.nav-section {
-  padding: 8px 20px 4px;
-  font-size: 10px; font-weight: 600; color: var(--text-ter);
-  text-transform: uppercase; letter-spacing: .08em;
-}
-.nav-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 7px 20px; font-size: 12.5px; color: var(--text-sec);
-  text-decoration: none; border-left: 2px solid transparent;
-  transition: background .15s, color .15s, border-color .15s;
-  position: relative;
-}
-.nav-item:hover { background: var(--border-lt); color: var(--navy); }
-.nav-item.active {
-  background: rgba(29,52,97,.06);
-  color: var(--navy); font-weight: 500;
-  border-left-color: var(--navy);
-}
-.nav-item .nav-num {
-  font-family: var(--font-mono);
-  font-size: 10px; color: var(--text-ter);
-  min-width: 16px; text-align: right; flex-shrink: 0;
-}
-.nav-footer {
-  padding: 14px 20px;
-  border-top: 1px solid var(--border);
-  font-size: 11px; color: var(--text-ter); flex-shrink: 0;
-}
-.nav-footer span { display: block; }
+      .nav-toc {
+        padding: 12px 0;
+        flex: 1;
+      }
+      .nav-section {
+        padding: 8px 20px 4px;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-ter);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 20px;
+        font-size: 12.5px;
+        color: var(--text-sec);
+        text-decoration: none;
+        border-left: 2px solid transparent;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+        position: relative;
+      }
+      .nav-item:hover {
+        background: var(--border-lt);
+        color: var(--navy);
+      }
+      .nav-item.active {
+        background: rgba(29, 52, 97, 0.06);
+        color: var(--navy);
+        font-weight: 500;
+        border-left-color: var(--navy);
+      }
+      .nav-item .nav-num {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-ter);
+        min-width: 16px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .nav-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--text-ter);
+        flex-shrink: 0;
+      }
+      .nav-footer span {
+        display: block;
+      }
 
-/* ======================================================
+      /* ======================================================
    MAIN CONTENT
 ====================================================== */
-#main {
-  margin-left: var(--nav-w);
-  min-height: 100vh; flex: 1;
-  max-width: 900px;
-}
+      #main {
+        margin-left: var(--nav-w);
+        min-height: 100vh;
+        flex: 1;
+        max-width: 900px;
+      }
 
-/* ======================================================
+      /* ======================================================
    SECTION STRUCTURE
 ====================================================== */
-.section {
-  padding: 52px 56px 44px;
-  border-bottom: 1px solid var(--border-lt);
-}
-.section:last-child { border-bottom: none; }
+      .section {
+        padding: 52px 56px 44px;
+        border-bottom: 1px solid var(--border-lt);
+      }
+      .section:last-child {
+        border-bottom: none;
+      }
 
-/* Chapter header */
-.chapter-meta {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 14px;
-}
-.chapter-num {
-  font-family: var(--font-mono); font-size: 11px;
-  color: var(--amber); letter-spacing: .08em; text-transform: uppercase;
-}
-.chapter-tag {
-  height: 1px; flex: 1; max-width: 40px;
-  background: linear-gradient(90deg, var(--amber), transparent);
-}
-.chapter-title {
-  font-family: var(--font-serif);
-  font-size: 26px; font-weight: 700; color: var(--navy);
-  line-height: 1.3; margin-bottom: 16px;
-  letter-spacing: -.01em;
-}
-.chapter-lead {
-  font-size: 15px; color: var(--text-sec); line-height: 1.8;
-  max-width: 680px; margin-bottom: 32px;
-  border-left: 3px solid var(--amber);
-  padding-left: 16px;
-}
+      /* Chapter header */
+      .chapter-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .chapter-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--amber);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .chapter-tag {
+        height: 1px;
+        flex: 1;
+        max-width: 40px;
+        background: linear-gradient(90deg, var(--amber), transparent);
+      }
+      .chapter-title {
+        font-family: var(--font-serif);
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--navy);
+        line-height: 1.3;
+        margin-bottom: 16px;
+        letter-spacing: -0.01em;
+      }
+      .chapter-lead {
+        font-size: 15px;
+        color: var(--text-sec);
+        line-height: 1.8;
+        max-width: 680px;
+        margin-bottom: 32px;
+        border-left: 3px solid var(--amber);
+        padding-left: 16px;
+      }
 
-/* Section headings within chapter */
-h3 {
-  font-family: var(--font-serif);
-  font-size: 17px; font-weight: 700; color: var(--navy);
-  margin: 36px 0 12px; padding-bottom: 7px;
-  border-bottom: 1.5px solid var(--border);
-  letter-spacing: -.005em;
-}
-h4 {
-  font-size: 13.5px; font-weight: 600; color: var(--text);
-  margin: 24px 0 8px; text-transform: uppercase;
-  letter-spacing: .06em; color: var(--text-sec);
-}
+      /* Section headings within chapter */
+      h3 {
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--navy);
+        margin: 36px 0 12px;
+        padding-bottom: 7px;
+        border-bottom: 1.5px solid var(--border);
+        letter-spacing: -0.005em;
+      }
+      h4 {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        margin: 24px 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-sec);
+      }
 
-p { margin-bottom: 14px; line-height: 1.8; }
+      p {
+        margin-bottom: 14px;
+        line-height: 1.8;
+      }
 
-/* ======================================================
+      /* ======================================================
    HERO / NORTH STAR
 ====================================================== */
-.hero-box {
-  background: linear-gradient(135deg, var(--navy) 0%, #2a4a8a 60%, #1a3a6e 100%);
-  border-radius: var(--radius);
-  padding: 36px 40px; margin-bottom: 32px;
-  color: #fff; position: relative; overflow: hidden;
-}
-.hero-box::before {
-  content: ''; position: absolute;
-  top: -40px; right: -40px; width: 200px; height: 200px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.04);
-}
-.hero-box::after {
-  content: ''; position: absolute;
-  bottom: -60px; left: 40%; width: 300px; height: 300px;
-  border-radius: 50%;
-  background: rgba(200,152,10,.08);
-}
-.hero-title {
-  font-family: var(--font-serif);
-  font-size: 13px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .12em;
-  color: rgba(255,255,255,.6); margin-bottom: 8px;
-}
-.hero-body {
-  font-size: 22px; font-weight: 600; line-height: 1.5;
-  color: #fff; max-width: 560px; position: relative; z-index: 1;
-}
-.hero-sub {
-  margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.7);
-  position: relative; z-index: 1;
-}
-.hero-kpi {
-  display: flex; gap: 28px; margin-top: 24px; position: relative; z-index: 1;
-}
-.hero-kpi-item { text-align: center; }
-.hero-kpi-item .val {
-  font-family: var(--font-mono); font-size: 22px; font-weight: 500;
-  color: var(--amber-lt); display: block;
-}
-.hero-kpi-item .lbl {
-  font-size: 10px; color: rgba(255,255,255,.6);
-  text-transform: uppercase; letter-spacing: .08em;
-}
+      .hero-box {
+        background: linear-gradient(
+          135deg,
+          var(--navy) 0%,
+          #2a4a8a 60%,
+          #1a3a6e 100%
+        );
+        border-radius: var(--radius);
+        padding: 36px 40px;
+        margin-bottom: 32px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-box::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .hero-box::after {
+        content: "";
+        position: absolute;
+        bottom: -60px;
+        left: 40%;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(200, 152, 10, 0.08);
+      }
+      .hero-title {
+        font-family: var(--font-serif);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 8px;
+      }
+      .hero-body {
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #fff;
+        max-width: 560px;
+        position: relative;
+        z-index: 1;
+      }
+      .hero-sub {
+        margin-top: 14px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.7);
+        position: relative;
+        z-index: 1;
+      }
+      .hero-kpi {
+        display: flex;
+        gap: 28px;
+        margin-top: 24px;
+        position: relative;
+        z-index: 1;
+      }
+      .hero-kpi-item {
+        text-align: center;
+      }
+      .hero-kpi-item .val {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--amber-lt);
+        display: block;
+      }
+      .hero-kpi-item .lbl {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
 
-/* ======================================================
+      /* ======================================================
    TABLES
 ====================================================== */
-.table-wrap { overflow-x: auto; margin: 20px 0; border-radius: var(--radius); box-shadow: var(--shadow-sm); }
-table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 13px; }
-thead th {
-  background: var(--navy); color: #fff;
-  padding: 10px 14px; text-align: left;
-  font-weight: 600; font-size: 12px;
-  letter-spacing: .04em; text-transform: uppercase;
-}
-thead th:first-child { border-radius: var(--radius) 0 0 0; }
-thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
-tbody tr { border-bottom: 1px solid var(--border-lt); }
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: var(--gray-lt); }
-tbody td { padding: 9px 14px; vertical-align: top; }
-tbody tr:nth-child(even) td { background: rgba(0,0,0,.015); }
+      .table-wrap {
+        overflow-x: auto;
+        margin: 20px 0;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--bg-card);
+        font-size: 13px;
+      }
+      thead th {
+        background: var(--navy);
+        color: #fff;
+        padding: 10px 14px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      thead th:first-child {
+        border-radius: var(--radius) 0 0 0;
+      }
+      thead th:last-child {
+        border-radius: 0 var(--radius) 0 0;
+      }
+      tbody tr {
+        border-bottom: 1px solid var(--border-lt);
+      }
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+      tbody tr:hover {
+        background: var(--gray-lt);
+      }
+      tbody td {
+        padding: 9px 14px;
+        vertical-align: top;
+      }
+      tbody tr:nth-child(even) td {
+        background: rgba(0, 0, 0, 0.015);
+      }
 
-/* ======================================================
+      /* ======================================================
    BADGES / PILLS
 ====================================================== */
-.badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 9px; border-radius: 20px;
-  font-size: 11px; font-weight: 600; letter-spacing: .03em;
-  white-space: nowrap; font-family: var(--font-sans);
-}
-.badge-active { background: var(--green-lt); color: var(--green); }
-.badge-partial { background: var(--orange-lt); color: var(--orange); }
-.badge-off     { background: var(--red-lt); color: var(--red); }
-.badge-research{ background: var(--blue-lt); color: var(--blue); }
-.badge-navy    { background: rgba(29,52,97,.1); color: var(--navy); }
-.badge-amber   { background: rgba(166,124,0,.12); color: var(--amber); }
-.badge-halt    { background: #fee2e2; color: #991b1b; }
-.badge-warn    { background: #fff3cd; color: #856404; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        font-family: var(--font-sans);
+      }
+      .badge-active {
+        background: var(--green-lt);
+        color: var(--green);
+      }
+      .badge-partial {
+        background: var(--orange-lt);
+        color: var(--orange);
+      }
+      .badge-off {
+        background: var(--red-lt);
+        color: var(--red);
+      }
+      .badge-research {
+        background: var(--blue-lt);
+        color: var(--blue);
+      }
+      .badge-navy {
+        background: rgba(29, 52, 97, 0.1);
+        color: var(--navy);
+      }
+      .badge-amber {
+        background: rgba(166, 124, 0, 0.12);
+        color: var(--amber);
+      }
+      .badge-halt {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-warn {
+        background: #fff3cd;
+        color: #856404;
+      }
 
-/* ======================================================
+      /* ======================================================
    CALLOUT BOXES
 ====================================================== */
-.callout {
-  border-radius: var(--radius-sm); padding: 14px 18px;
-  margin: 18px 0; font-size: 13.5px; line-height: 1.7;
-  border-left: 4px solid;
-}
-.callout-info  { border-color: var(--navy); background: var(--blue-lt); }
-.callout-warn  { border-color: var(--orange); background: var(--orange-lt); }
-.callout-tip   { border-color: var(--green); background: var(--green-lt); }
-.callout-alert { border-color: var(--red); background: var(--red-lt); }
-.callout-title { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
-.callout-info .callout-title  { color: var(--navy); }
-.callout-warn .callout-title  { color: var(--orange); }
-.callout-tip .callout-title   { color: var(--green); }
-.callout-alert .callout-title { color: var(--red); }
+      .callout {
+        border-radius: var(--radius-sm);
+        padding: 14px 18px;
+        margin: 18px 0;
+        font-size: 13.5px;
+        line-height: 1.7;
+        border-left: 4px solid;
+      }
+      .callout-info {
+        border-color: var(--navy);
+        background: var(--blue-lt);
+      }
+      .callout-warn {
+        border-color: var(--orange);
+        background: var(--orange-lt);
+      }
+      .callout-tip {
+        border-color: var(--green);
+        background: var(--green-lt);
+      }
+      .callout-alert {
+        border-color: var(--red);
+        background: var(--red-lt);
+      }
+      .callout-title {
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+      }
+      .callout-info .callout-title {
+        color: var(--navy);
+      }
+      .callout-warn .callout-title {
+        color: var(--orange);
+      }
+      .callout-tip .callout-title {
+        color: var(--green);
+      }
+      .callout-alert .callout-title {
+        color: var(--red);
+      }
 
-/* ======================================================
+      /* ======================================================
    PIPELINE FLOW
 ====================================================== */
-.pipeline {
-  display: flex; align-items: stretch;
-  gap: 0; margin: 28px 0; overflow-x: auto;
-  padding: 4px 0;
-}
-.pipe-step {
-  flex: 1; min-width: 110px;
-  display: flex; flex-direction: column;
-  position: relative;
-}
-.pipe-step:not(:last-child)::after {
-  content: '▶';
-  position: absolute; right: -12px; top: 50%;
-  transform: translateY(-60%);
-  font-size: 16px; color: var(--border);
-  z-index: 2;
-}
-.pipe-box {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  text-align: center;
-  flex: 1;
-  box-shadow: var(--shadow-sm);
-  transition: transform .15s, box-shadow .15s;
-}
-.pipe-box:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.pipe-num {
-  font-family: var(--font-mono); font-size: 10px;
-  color: var(--amber); font-weight: 600;
-  margin-bottom: 4px;
-}
-.pipe-label {
-  font-size: 12px; font-weight: 600; color: var(--navy);
-  line-height: 1.3; margin-bottom: 4px;
-}
-.pipe-sub {
-  font-size: 10.5px; color: var(--text-ter); line-height: 1.4;
-}
-.pipe-accent { border-top: 3px solid var(--navy); }
-.pipe-accent2 { border-top: 3px solid var(--amber); }
-.pipe-accent3 { border-top: 3px solid var(--green); }
+      .pipeline {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        margin: 28px 0;
+        overflow-x: auto;
+        padding: 4px 0;
+      }
+      .pipe-step {
+        flex: 1;
+        min-width: 110px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .pipe-step:not(:last-child)::after {
+        content: "▶";
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        transform: translateY(-60%);
+        font-size: 16px;
+        color: var(--border);
+        z-index: 2;
+      }
+      .pipe-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        text-align: center;
+        flex: 1;
+        box-shadow: var(--shadow-sm);
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .pipe-box:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+      .pipe-num {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--amber);
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .pipe-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy);
+        line-height: 1.3;
+        margin-bottom: 4px;
+      }
+      .pipe-sub {
+        font-size: 10.5px;
+        color: var(--text-ter);
+        line-height: 1.4;
+      }
+      .pipe-accent {
+        border-top: 3px solid var(--navy);
+      }
+      .pipe-accent2 {
+        border-top: 3px solid var(--amber);
+      }
+      .pipe-accent3 {
+        border-top: 3px solid var(--green);
+      }
 
-/* pipeline with gap (for arrow) */
-.pipeline-gap { gap: 22px; }
+      /* pipeline with gap (for arrow) */
+      .pipeline-gap {
+        gap: 22px;
+      }
 
-/* ======================================================
+      /* ======================================================
    LAYER CARDS
 ====================================================== */
-.layers {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 14px; margin: 20px 0;
-}
-.layer-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
-}
-.layer-card-header {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 10px;
-}
-.layer-icon {
-  width: 32px; height: 32px; border-radius: var(--radius-sm);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 700; flex-shrink: 0;
-}
-.layer-icon-1 { background: rgba(29,52,97,.1); color: var(--navy); }
-.layer-icon-2 { background: rgba(166,124,0,.12); color: var(--amber); }
-.layer-icon-3 { background: rgba(29,78,216,.1); color: var(--blue); }
-.layer-icon-4 { background: rgba(44,122,75,.1); color: var(--green); }
-.layer-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
-.layer-subtitle { font-size: 11px; color: var(--text-ter); }
-.layer-body { font-size: 13px; color: var(--text-sec); line-height: 1.65; }
-.layer-footer {
-  margin-top: 10px; padding-top: 10px;
-  border-top: 1px solid var(--border-lt);
-  font-size: 11px; color: var(--text-ter);
-}
+      .layers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 20px 0;
+      }
+      .layer-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        box-shadow: var(--shadow-sm);
+      }
+      .layer-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .layer-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .layer-icon-1 {
+        background: rgba(29, 52, 97, 0.1);
+        color: var(--navy);
+      }
+      .layer-icon-2 {
+        background: rgba(166, 124, 0, 0.12);
+        color: var(--amber);
+      }
+      .layer-icon-3 {
+        background: rgba(29, 78, 216, 0.1);
+        color: var(--blue);
+      }
+      .layer-icon-4 {
+        background: rgba(44, 122, 75, 0.1);
+        color: var(--green);
+      }
+      .layer-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+      .layer-subtitle {
+        font-size: 11px;
+        color: var(--text-ter);
+      }
+      .layer-body {
+        font-size: 13px;
+        color: var(--text-sec);
+        line-height: 1.65;
+      }
+      .layer-footer {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-lt);
+        font-size: 11px;
+        color: var(--text-ter);
+      }
 
-/* ======================================================
+      /* ======================================================
    CODE / INLINE CODE
 ====================================================== */
-code {
-  font-family: var(--font-mono);
-  font-size: 12px; color: var(--navy);
-  background: var(--code-bg);
-  padding: 1px 6px; border-radius: 3px;
-  white-space: nowrap;
-}
-pre {
-  background: var(--navy);
-  color: #e8e6df; border-radius: var(--radius);
-  padding: 18px 22px; margin: 18px 0;
-  font-family: var(--font-mono); font-size: 12.5px;
-  line-height: 1.7; overflow-x: auto;
-  box-shadow: var(--shadow);
-}
-pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
-.comment { color: #6b8fa8; }
-.string  { color: #a8c97f; }
-.key     { color: #e8c56a; }
-.val     { color: #79b8ff; }
+      code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--navy);
+        background: var(--code-bg);
+        padding: 1px 6px;
+        border-radius: 3px;
+        white-space: nowrap;
+      }
+      pre {
+        background: var(--navy);
+        color: #e8e6df;
+        border-radius: var(--radius);
+        padding: 18px 22px;
+        margin: 18px 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.7;
+        overflow-x: auto;
+        box-shadow: var(--shadow);
+      }
+      pre code {
+        background: none;
+        color: inherit;
+        padding: 0;
+        font-size: inherit;
+      }
+      .comment {
+        color: #6b8fa8;
+      }
+      .string {
+        color: #a8c97f;
+      }
+      .key {
+        color: #e8c56a;
+      }
+      .val {
+        color: #79b8ff;
+      }
 
-/* ======================================================
+      /* ======================================================
    ARCHITECTURE DIAGRAM
 ====================================================== */
-.arch-diagram {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px 24px;
-  margin: 24px 0;
-  box-shadow: var(--shadow-sm);
-}
-.arch-row {
-  display: flex; justify-content: center;
-  align-items: center; gap: 12px;
-  margin: 8px 0;
-}
-.arch-box {
-  border: 1.5px solid;
-  border-radius: var(--radius-sm);
-  padding: 8px 16px; text-align: center;
-  min-width: 120px; font-size: 12px; font-weight: 600;
-}
-.arch-box-navy    { border-color: var(--navy); background: rgba(29,52,97,.06); color: var(--navy); }
-.arch-box-amber   { border-color: var(--amber); background: rgba(166,124,0,.06); color: var(--amber); }
-.arch-box-green   { border-color: var(--green); background: rgba(44,122,75,.06); color: var(--green); }
-.arch-box-gray    { border-color: var(--border); background: var(--bg-alt); color: var(--text-sec); }
-.arch-arrow { font-size: 18px; color: var(--border); flex-shrink: 0; }
-.arch-arrow-v { text-align: center; font-size: 18px; color: var(--border); margin: 2px 0; }
-.arch-group {
-  display: flex; flex-direction: column; align-items: center; gap: 0;
-}
-.arch-label {
-  font-size: 10px; color: var(--text-ter);
-  text-align: center; margin-top: 3px;
-  font-family: var(--font-mono);
-}
+      .arch-diagram {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px 24px;
+        margin: 24px 0;
+        box-shadow: var(--shadow-sm);
+      }
+      .arch-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0;
+      }
+      .arch-box {
+        border: 1.5px solid;
+        border-radius: var(--radius-sm);
+        padding: 8px 16px;
+        text-align: center;
+        min-width: 120px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .arch-box-navy {
+        border-color: var(--navy);
+        background: rgba(29, 52, 97, 0.06);
+        color: var(--navy);
+      }
+      .arch-box-amber {
+        border-color: var(--amber);
+        background: rgba(166, 124, 0, 0.06);
+        color: var(--amber);
+      }
+      .arch-box-green {
+        border-color: var(--green);
+        background: rgba(44, 122, 75, 0.06);
+        color: var(--green);
+      }
+      .arch-box-gray {
+        border-color: var(--border);
+        background: var(--bg-alt);
+        color: var(--text-sec);
+      }
+      .arch-arrow {
+        font-size: 18px;
+        color: var(--border);
+        flex-shrink: 0;
+      }
+      .arch-arrow-v {
+        text-align: center;
+        font-size: 18px;
+        color: var(--border);
+        margin: 2px 0;
+      }
+      .arch-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .arch-label {
+        font-size: 10px;
+        color: var(--text-ter);
+        text-align: center;
+        margin-top: 3px;
+        font-family: var(--font-mono);
+      }
 
-/* ======================================================
+      /* ======================================================
    TECH STACK GRID
 ====================================================== */
-.tech-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px; margin: 20px 0;
-}
-.tech-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  display: flex; gap: 12px; align-items: flex-start;
-  box-shadow: var(--shadow-sm);
-}
-.tech-icon {
-  width: 36px; height: 36px;
-  border-radius: var(--radius-sm);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-  flex-shrink: 0;
-}
-.tech-name { font-size: 13px; font-weight: 600; color: var(--text); }
-.tech-role { font-size: 11px; color: var(--text-ter); margin-top: 2px; line-height: 1.4; }
-.tech-ver  { font-size: 10px; font-family: var(--font-mono); color: var(--text-ter); margin-top: 3px; }
+      .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        margin: 20px 0;
+      }
+      .tech-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        box-shadow: var(--shadow-sm);
+      }
+      .tech-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .tech-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .tech-role {
+        font-size: 11px;
+        color: var(--text-ter);
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+      .tech-ver {
+        font-size: 10px;
+        font-family: var(--font-mono);
+        color: var(--text-ter);
+        margin-top: 3px;
+      }
 
-/* ======================================================
+      /* ======================================================
    STATUS BOARD (現状マトリクス)
 ====================================================== */
-.status-board {
-  display: grid; grid-template-columns: 1fr 1fr;
-  gap: 10px; margin: 20px 0;
-}
-.status-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 15px;
-  display: flex; align-items: flex-start; gap: 10px;
-}
-.status-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  margin-top: 5px; flex-shrink: 0;
-}
-.dot-green  { background: var(--green); box-shadow: 0 0 0 3px rgba(44,122,75,.15); }
-.dot-orange { background: var(--orange); box-shadow: 0 0 0 3px rgba(194,96,10,.15); }
-.dot-red    { background: var(--red); box-shadow: 0 0 0 3px rgba(185,28,28,.15); }
-.dot-blue   { background: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,.15); }
-.dot-gray   { background: var(--gray); box-shadow: 0 0 0 3px rgba(107,114,128,.15); }
-.status-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
-.status-desc { font-size: 11.5px; color: var(--text-ter); margin-top: 2px; line-height: 1.5; }
+      .status-board {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      .status-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 15px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+      .dot-green {
+        background: var(--green);
+        box-shadow: 0 0 0 3px rgba(44, 122, 75, 0.15);
+      }
+      .dot-orange {
+        background: var(--orange);
+        box-shadow: 0 0 0 3px rgba(194, 96, 10, 0.15);
+      }
+      .dot-red {
+        background: var(--red);
+        box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+      }
+      .dot-blue {
+        background: var(--blue);
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+      }
+      .dot-gray {
+        background: var(--gray);
+        box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.15);
+      }
+      .status-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .status-desc {
+        font-size: 11.5px;
+        color: var(--text-ter);
+        margin-top: 2px;
+        line-height: 1.5;
+      }
 
-/* ======================================================
+      /* ======================================================
    TRIGGER TABLE (auto-halt)
 ====================================================== */
-.trigger-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-lt); }
-.trigger-row:last-child { border-bottom: none; }
-.trigger-cond { font-family: var(--font-mono); font-size: 12px; color: var(--navy); min-width: 180px; }
-.trigger-desc { font-size: 12.5px; color: var(--text-sec); flex: 1; }
+      .trigger-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-lt);
+      }
+      .trigger-row:last-child {
+        border-bottom: none;
+      }
+      .trigger-cond {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--navy);
+        min-width: 180px;
+      }
+      .trigger-desc {
+        font-size: 12.5px;
+        color: var(--text-sec);
+        flex: 1;
+      }
 
-/* ======================================================
+      /* ======================================================
    TIMELINE
 ====================================================== */
-.timeline { margin: 20px 0; }
-.tl-item {
-  display: flex; gap: 14px; padding: 10px 0;
-  border-bottom: 1px solid var(--border-lt);
-}
-.tl-item:last-child { border-bottom: none; }
-.tl-dot-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.tl-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  flex-shrink: 0; margin-top: 4px;
-}
-.tl-line { width: 1px; background: var(--border); flex: 1; min-height: 16px; }
-.tl-date { font-size: 11px; font-family: var(--font-mono); color: var(--text-ter); min-width: 70px; padding-top: 2px; }
-.tl-content { flex: 1; }
-.tl-title { font-size: 13px; font-weight: 600; color: var(--text); }
-.tl-body  { font-size: 12px; color: var(--text-sec); line-height: 1.6; margin-top: 2px; }
+      .timeline {
+        margin: 20px 0;
+      }
+      .tl-item {
+        display: flex;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-lt);
+      }
+      .tl-item:last-child {
+        border-bottom: none;
+      }
+      .tl-dot-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .tl-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 4px;
+      }
+      .tl-line {
+        width: 1px;
+        background: var(--border);
+        flex: 1;
+        min-height: 16px;
+      }
+      .tl-date {
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: var(--text-ter);
+        min-width: 70px;
+        padding-top: 2px;
+      }
+      .tl-content {
+        flex: 1;
+      }
+      .tl-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .tl-body {
+        font-size: 12px;
+        color: var(--text-sec);
+        line-height: 1.6;
+        margin-top: 2px;
+      }
 
-/* ======================================================
+      /* ======================================================
    MISC
 ====================================================== */
-ul, ol { padding-left: 20px; margin-bottom: 14px; }
-li { margin-bottom: 4px; line-height: 1.7; }
-strong { font-weight: 600; color: var(--text); }
-em { font-style: italic; color: var(--text-sec); }
-hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+      ul,
+      ol {
+        padding-left: 20px;
+        margin-bottom: 14px;
+      }
+      li {
+        margin-bottom: 4px;
+        line-height: 1.7;
+      }
+      strong {
+        font-weight: 600;
+        color: var(--text);
+      }
+      em {
+        font-style: italic;
+        color: var(--text-sec);
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 32px 0;
+      }
 
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
-.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 20px 0; }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0;
+      }
+      .three-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin: 20px 0;
+      }
 
-.note-box {
-  background: var(--bg-alt); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); padding: 14px 18px;
-  font-size: 13px; color: var(--text-sec); margin: 14px 0;
-}
+      .note-box {
+        background: var(--bg-alt);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 14px 18px;
+        font-size: 13px;
+        color: var(--text-sec);
+        margin: 14px 0;
+      }
 
-.divider-arrow {
-  text-align: center; color: var(--border);
-  font-size: 20px; margin: 8px 0;
-}
+      .divider-arrow {
+        text-align: center;
+        color: var(--border);
+        font-size: 20px;
+        margin: 8px 0;
+      }
 
-@media (max-width: 900px) {
-  :root { --nav-w: 0px; }
-  #sidebar { display: none; }
-  #main { margin-left: 0; max-width: 100%; }
-  .section { padding: 36px 24px; }
-  .layers { grid-template-columns: 1fr; }
-  .status-board { grid-template-columns: 1fr; }
-  .two-col { grid-template-columns: 1fr; }
-  .three-col { grid-template-columns: 1fr; }
-}
-</style>
-</head>
-<body>
-<div id="progress-bar"></div>
+      @media (max-width: 900px) {
+        :root {
+          --nav-w: 0px;
+        }
+        #sidebar {
+          display: none;
+        }
+        #main {
+          margin-left: 0;
+          max-width: 100%;
+        }
+        .section {
+          padding: 36px 24px;
+        }
+        .layers {
+          grid-template-columns: 1fr;
+        }
+        .status-board {
+          grid-template-columns: 1fr;
+        }
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .three-col {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
 
+    <!-- ============================================================ SIDEBAR -->
+    <aside id="sidebar">
+      <div class="nav-header">
+        <div class="nav-logo">Vanguard</div>
+        <div class="nav-subtitle">入門カタログ</div>
+        <span class="nav-version">git 43d9c87 · 2026-06-08</span>
+      </div>
+      <nav class="nav-toc">
+        <div class="nav-section">システム概要</div>
+        <a class="nav-item active" href="#sec-overview">
+          <span class="nav-num">01</span>目的と North Star
+        </a>
+        <a class="nav-item" href="#sec-what">
+          <span class="nav-num">02</span>何をして・何をしないか
+        </a>
+        <div class="nav-section">アーキテクチャ</div>
+        <a class="nav-item" href="#sec-stack">
+          <span class="nav-num">03</span>データと技術スタック
+        </a>
+        <div class="nav-section">パイプライン</div>
+        <a class="nav-item" href="#sec-pipeline">
+          <span class="nav-num">04</span>エンドツーエンド経路
+        </a>
+        <a class="nav-item" href="#sec-prediction">
+          <span class="nav-num">05</span>予測の 4 段階
+        </a>
+        <a class="nav-item" href="#sec-paths">
+          <span class="nav-num">06</span>2 つの実行経路
+        </a>
+        <div class="nav-section">馬券・資金管理</div>
+        <a class="nav-item" href="#sec-betting">
+          <span class="nav-num">07</span>馬券・お金の 4 段階
+        </a>
+        <div class="nav-section">評価・UI</div>
+        <a class="nav-item" href="#sec-eval">
+          <span class="nav-num">08</span>信頼性の評価
+        </a>
+        <a class="nav-item" href="#sec-ui">
+          <span class="nav-num">09</span>Web UI 操作ガイド
+        </a>
+        <div class="nav-section">現状・展望</div>
+        <a class="nav-item" href="#sec-safety">
+          <span class="nav-num">10</span>安全装置・限界・ロードマップ
+        </a>
+      </nav>
+      <div class="nav-footer">
+        <span>Python 3.13 · FastAPI · Next.js 16</span>
+        <span style="margin-top: 4px">LightGBM · CatBoost · XGBoost</span>
+      </div>
+    </aside>
 
-<!-- ============================================================ SIDEBAR -->
-<aside id="sidebar">
-  <div class="nav-header">
-    <div class="nav-logo">Vanguard</div>
-    <div class="nav-subtitle">入門カタログ</div>
-    <span class="nav-version">git 43d9c87 · 2026-06-08</span>
-  </div>
-  <nav class="nav-toc">
-    <div class="nav-section">システム概要</div>
-    <a class="nav-item active" href="#sec-overview">
-      <span class="nav-num">01</span>目的と North Star
-    </a>
-    <a class="nav-item" href="#sec-what">
-      <span class="nav-num">02</span>何をして・何をしないか
-    </a>
-    <div class="nav-section">アーキテクチャ</div>
-    <a class="nav-item" href="#sec-stack">
-      <span class="nav-num">03</span>データと技術スタック
-    </a>
-    <div class="nav-section">パイプライン</div>
-    <a class="nav-item" href="#sec-pipeline">
-      <span class="nav-num">04</span>エンドツーエンド経路
-    </a>
-    <a class="nav-item" href="#sec-prediction">
-      <span class="nav-num">05</span>予測の 4 段階
-    </a>
-    <a class="nav-item" href="#sec-paths">
-      <span class="nav-num">06</span>2 つの実行経路
-    </a>
-    <div class="nav-section">馬券・資金管理</div>
-    <a class="nav-item" href="#sec-betting">
-      <span class="nav-num">07</span>馬券・お金の 4 段階
-    </a>
-    <div class="nav-section">評価・UI</div>
-    <a class="nav-item" href="#sec-eval">
-      <span class="nav-num">08</span>信頼性の評価
-    </a>
-    <a class="nav-item" href="#sec-ui">
-      <span class="nav-num">09</span>Web UI 操作ガイド
-    </a>
-    <div class="nav-section">現状・展望</div>
-    <a class="nav-item" href="#sec-safety">
-      <span class="nav-num">10</span>安全装置・限界・ロードマップ
-    </a>
-  </nav>
-  <div class="nav-footer">
-    <span>Python 3.13 · FastAPI · Next.js 16</span>
-    <span style="margin-top:4px">LightGBM · CatBoost · XGBoost</span>
-  </div>
-</aside>
+    <!-- ============================================================ MAIN -->
+    <main id="main">
+      <!-- ========================================================== SEC 01 -->
+      <section class="section" id="sec-overview">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 01</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">システムの目的と North Star</h2>
+        <p class="chapter-lead">
+          Vanguard
+          は「馬券を当てる」ではなく、<strong>長期的に資金が尽きない買い方を支援する</strong>システムである。
+          「当たる予測」と「買う価値のある馬券」は別問題であり、その両方を解くために設計が分離されている。
+        </p>
 
-<!-- ============================================================ MAIN -->
-<main id="main">
+        <div class="hero-box">
+          <div class="hero-title">North Star（設計の北極星）</div>
+          <div class="hero-body">
+            学習に使っていない期間のデータだけで検証しても、<br />
+            現実的な買い目数・予算の中で回収率 100% を超え続ける
+          </div>
+          <div class="hero-sub">
+            短期の的中率ではなく、<strong>アウトオブサンプルでの長期収益性</strong>が唯一の北極星
+          </div>
+          <div class="hero-kpi">
+            <div class="hero-kpi-item">
+              <span class="val">100%+</span>
+              <span class="lbl">回収率目標<br />（OOS）</span>
+            </div>
+            <div class="hero-kpi-item">
+              <span class="val">−20%</span>
+              <span class="lbl">最大ドローダウン<br />上限（単一条件）</span>
+            </div>
+            <div class="hero-kpi-item">
+              <span class="val">150+</span>
+              <span class="lbl">採用ゲート<br />最低賭け数</span>
+            </div>
+          </div>
+        </div>
 
-<!-- ========================================================== SEC 01 -->
-<section class="section" id="sec-overview">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 01</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">システムの目的と North Star</h2>
-  <p class="chapter-lead">
-    Vanguard は「馬券を当てる」ではなく、<strong>長期的に資金が尽きない買い方を支援する</strong>システムである。
-    「当たる予測」と「買う価値のある馬券」は別問題であり、その両方を解くために設計が分離されている。
-  </p>
+        <h3>システムゴールの 3 段階</h3>
+        <div class="pipeline pipeline-gap">
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent">
+              <div class="pipe-num">段階 A</div>
+              <div class="pipe-label">正しく予測する</div>
+              <div class="pipe-sub">
+                レース前情報だけで各馬の勝率を数値化。オッズを混ぜない
+              </div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent2">
+              <div class="pipe-num">段階 B</div>
+              <div class="pipe-label">買う価値を判断</div>
+              <div class="pipe-sub">
+                能力予測 × オッズ → 期待値がプラスか判断する
+              </div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent3">
+              <div class="pipe-num">段階 C</div>
+              <div class="pipe-label">資金を守りながら実行</div>
+              <div class="pipe-sub">
+                賭け金・券種配分・損失時の縮小・停止推奨
+              </div>
+            </div>
+          </div>
+        </div>
 
-  <div class="hero-box">
-    <div class="hero-title">North Star（設計の北極星）</div>
-    <div class="hero-body">
-      学習に使っていない期間のデータだけで検証しても、<br>
-      現実的な買い目数・予算の中で回収率 100% を超え続ける
-    </div>
-    <div class="hero-sub">
-      短期の的中率ではなく、<strong>アウトオブサンプルでの長期収益性</strong>が唯一の北極星
-    </div>
-    <div class="hero-kpi">
-      <div class="hero-kpi-item">
-        <span class="val">100%+</span>
-        <span class="lbl">回収率目標<br>（OOS）</span>
-      </div>
-      <div class="hero-kpi-item">
-        <span class="val">−20%</span>
-        <span class="lbl">最大ドローダウン<br>上限（単一条件）</span>
-      </div>
-      <div class="hero-kpi-item">
-        <span class="val">150+</span>
-        <span class="lbl">採用ゲート<br>最低賭け数</span>
-      </div>
-    </div>
-  </div>
+        <h3>なぜ段階を分けるか</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>理由</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>役割が違う</strong></td>
+                <td>
+                  「勝率が高い馬」と「買って儲かる馬券」は別の問題。同一モデルに混ぜると検証が嘘くさくなる
+                </td>
+              </tr>
+              <tr>
+                <td><strong>データリーク防止</strong></td>
+                <td>
+                  能力予測に確定オッズや結果を混ぜると、本番でしか分からない未来情報が紛れ込む
+                </td>
+              </tr>
+              <tr>
+                <td><strong>変更影響の局所化</strong></td>
+                <td>
+                  馬券ルールだけ修正したい・予測だけ直したい、という独立更新が可能になる
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>システムゴールの 3 段階</h3>
-  <div class="pipeline pipeline-gap">
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent">
-        <div class="pipe-num">段階 A</div>
-        <div class="pipe-label">正しく予測する</div>
-        <div class="pipe-sub">レース前情報だけで各馬の勝率を数値化。オッズを混ぜない</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent2">
-        <div class="pipe-num">段階 B</div>
-        <div class="pipe-label">買う価値を判断</div>
-        <div class="pipe-sub">能力予測 × オッズ → 期待値がプラスか判断する</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent3">
-        <div class="pipe-num">段階 C</div>
-        <div class="pipe-label">資金を守りながら実行</div>
-        <div class="pipe-sub">賭け金・券種配分・損失時の縮小・停止推奨</div>
-      </div>
-    </div>
-  </div>
+        <div class="callout callout-warn">
+          <div class="callout-title">よくある誤解</div>
+          「人気馬を当てても儲からない（オッズが低い）」「たまに大穴を当てても全体マイナス」「学習期間だけ良く見える過学習」——
+          Vanguard
+          は予測精度と馬券収益性を<strong>別々に測り、両方を満たすか</strong>を確認する。
+        </div>
+      </section>
 
-  <h3>なぜ段階を分けるか</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>理由</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr><td><strong>役割が違う</strong></td><td>「勝率が高い馬」と「買って儲かる馬券」は別の問題。同一モデルに混ぜると検証が嘘くさくなる</td></tr>
-        <tr><td><strong>データリーク防止</strong></td><td>能力予測に確定オッズや結果を混ぜると、本番でしか分からない未来情報が紛れ込む</td></tr>
-        <tr><td><strong>変更影響の局所化</strong></td><td>馬券ルールだけ修正したい・予測だけ直したい、という独立更新が可能になる</td></tr>
-      </tbody>
-    </table>
-  </div>
+      <!-- ========================================================== SEC 02 -->
+      <section class="section" id="sec-what">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 02</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">Vanguard とは何か — 境界線</h2>
+        <p class="chapter-lead">
+          「何をして、何をしないか」をはっきりさせることで、システムの限界と責任範囲を正確に伝える。
+        </p>
 
-  <div class="callout callout-warn">
-    <div class="callout-title">よくある誤解</div>
-    「人気馬を当てても儲からない（オッズが低い）」「たまに大穴を当てても全体マイナス」「学習期間だけ良く見える過学習」——
-    Vanguard は予測精度と馬券収益性を<strong>別々に測り、両方を満たすか</strong>を確認する。
-  </div>
-</section>
+        <h3>提供すること</h3>
+        <div class="three-col">
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-1">①</div>
+              <div>
+                <div class="layer-title">レース情報表示</div>
+                <div class="layer-subtitle">Web 画面</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              出走馬・オッズ・レース条件を画面で閲覧できる
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-2">②</div>
+              <div>
+                <div class="layer-title">買い目と金額の提案</div>
+                <div class="layer-subtitle">BET / NO_BET</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              「買う／見送り」と具体的な券種・買い方・金額を提示する
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-3">③</div>
+              <div>
+                <div class="layer-title">週次監視と更新</div>
+                <div class="layer-subtitle">Weekly batch</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              毎週モデルを再学習し、続行／縮小／停止を推奨する
+            </div>
+          </div>
+        </div>
 
-<!-- ========================================================== SEC 02 -->
-<section class="section" id="sec-what">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 02</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">Vanguard とは何か — 境界線</h2>
-  <p class="chapter-lead">
-    「何をして、何をしないか」をはっきりさせることで、システムの限界と責任範囲を正確に伝える。
-  </p>
+        <h3>提供しないこと</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>理由・補足</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>JRA-VAN データ取り込み</strong></td>
+                <td>
+                  競馬データは<em>別システム</em>が PostgreSQL
+                  に格納済み。取り込み自体は Vanguard の外
+                </td>
+              </tr>
+              <tr>
+                <td><strong>馬券の自動購入</strong></td>
+                <td>提案まで。実際の購入はユーザーが JRA 端末等で行う</td>
+              </tr>
+              <tr>
+                <td><strong>WIN5（5レース連続単勝）</strong></td>
+                <td>現行実装は非対応。コード上に該当モジュールなし</td>
+              </tr>
+              <tr>
+                <td><strong>LLM による本番予測</strong></td>
+                <td>
+                  ランタイム未実装。将来研究の余地はあるが本番経路に載っていない
+                </td>
+              </tr>
+              <tr>
+                <td><strong>「必ず儲かる」保証</strong></td>
+                <td>確率と期待値に基づく支援であり、損失リスクは常にある</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>提供すること</h3>
-  <div class="three-col">
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-1">①</div>
-        <div><div class="layer-title">レース情報表示</div><div class="layer-subtitle">Web 画面</div></div>
-      </div>
-      <div class="layer-body">出走馬・オッズ・レース条件を画面で閲覧できる</div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-2">②</div>
-        <div><div class="layer-title">買い目と金額の提案</div><div class="layer-subtitle">BET / NO_BET</div></div>
-      </div>
-      <div class="layer-body">「買う／見送り」と具体的な券種・買い方・金額を提示する</div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-3">③</div>
-        <div><div class="layer-title">週次監視と更新</div><div class="layer-subtitle">Weekly batch</div></div>
-      </div>
-      <div class="layer-body">毎週モデルを再学習し、続行／縮小／停止を推奨する</div>
-    </div>
-  </div>
+        <h3>周辺システムとの関係</h3>
+        <div class="arch-diagram">
+          <div class="arch-row">
+            <div class="arch-group">
+              <div class="arch-box arch-box-gray">JV-Data / JRA-VAN</div>
+              <div class="arch-label">公式データ配信</div>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-group">
+              <div class="arch-box arch-box-gray">別システム（取り込み）</div>
+              <div class="arch-label">ETL・COM ブリッジ</div>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-group">
+              <div class="arch-box arch-box-navy">PostgreSQL</div>
+              <div class="arch-label">同一 LAN 上の DB</div>
+            </div>
+          </div>
+          <div class="arch-arrow-v">↓</div>
+          <div class="arch-row">
+            <div class="arch-group">
+              <div class="arch-box arch-box-amber" style="min-width: 180px">
+                Vanguard<br /><small style="font-weight: 400; font-size: 11px"
+                  >学習・予測・馬券戦略・Web UI</small
+                >
+              </div>
+              <div class="arch-label">本システム</div>
+            </div>
+          </div>
+          <div class="arch-arrow-v">↓</div>
+          <div class="arch-row">
+            <div class="arch-group">
+              <div class="arch-box arch-box-green">ユーザー</div>
+              <div class="arch-label">画面で確認 → 自己判断で馬券購入</div>
+            </div>
+          </div>
+        </div>
 
-  <h3>提供しないこと</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>項目</th><th>理由・補足</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><strong>JRA-VAN データ取り込み</strong></td>
-          <td>競馬データは<em>別システム</em>が PostgreSQL に格納済み。取り込み自体は Vanguard の外</td>
-        </tr>
-        <tr>
-          <td><strong>馬券の自動購入</strong></td>
-          <td>提案まで。実際の購入はユーザーが JRA 端末等で行う</td>
-        </tr>
-        <tr>
-          <td><strong>WIN5（5レース連続単勝）</strong></td>
-          <td>現行実装は非対応。コード上に該当モジュールなし</td>
-        </tr>
-        <tr>
-          <td><strong>LLM による本番予測</strong></td>
-          <td>ランタイム未実装。将来研究の余地はあるが本番経路に載っていない</td>
-        </tr>
-        <tr>
-          <td><strong>「必ず儲かる」保証</strong></td>
-          <td>確率と期待値に基づく支援であり、損失リスクは常にある</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+        <h3>運用モードとユーザーロール</h3>
+        <div class="two-col">
+          <div>
+            <h4>本番モード（2026-06 時点）</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>項目</th>
+                    <th>内容</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>URL</td>
+                    <td><code>/</code> が唯一の本番 URL</td>
+                  </tr>
+                  <tr>
+                    <td>モード</td>
+                    <td>
+                      <span class="badge badge-active">PRO のみ</span>　PLAY
+                      は廃止
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>統計正本</td>
+                    <td>PRO の結果だけを採用ゲート・週次監視に使う</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4>ロール（2 種類のみ）</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ロール</th>
+                    <th>内部名</th>
+                    <th>権限</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>一般ユーザー</td>
+                    <td><code>member</code></td>
+                    <td>予測・馬券提案・設定</td>
+                  </tr>
+                  <tr>
+                    <td>管理者</td>
+                    <td><code>admin</code></td>
+                    <td>上記＋承認・<code>/dev</code>・週次 CLI・Release B</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
 
-  <h3>周辺システムとの関係</h3>
-  <div class="arch-diagram">
-    <div class="arch-row">
-      <div class="arch-group">
-        <div class="arch-box arch-box-gray">JV-Data / JRA-VAN</div>
-        <div class="arch-label">公式データ配信</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-group">
-        <div class="arch-box arch-box-gray">別システム（取り込み）</div>
-        <div class="arch-label">ETL・COM ブリッジ</div>
-      </div>
-      <div class="arch-arrow">→</div>
-      <div class="arch-group">
-        <div class="arch-box arch-box-navy">PostgreSQL</div>
-        <div class="arch-label">同一 LAN 上の DB</div>
-      </div>
-    </div>
-    <div class="arch-arrow-v">↓</div>
-    <div class="arch-row">
-      <div class="arch-group">
-        <div class="arch-box arch-box-amber" style="min-width:180px">Vanguard<br><small style="font-weight:400;font-size:11px">学習・予測・馬券戦略・Web UI</small></div>
-        <div class="arch-label">本システム</div>
-      </div>
-    </div>
-    <div class="arch-arrow-v">↓</div>
-    <div class="arch-row">
-      <div class="arch-group">
-        <div class="arch-box arch-box-green">ユーザー</div>
-        <div class="arch-label">画面で確認 → 自己判断で馬券購入</div>
-      </div>
-    </div>
-  </div>
+        <div class="callout callout-info">
+          <div class="callout-title">自動予測</div>
+          権限と設定が有効な場合、発走
+          <strong>30 分前〜5 分前</strong> の間でリトライ実行される （<code
+            >VANGUARD_AUTO_PREDICT_MINUTES_BEFORE=30</code
+          >
+          / <code>MINUTES_RETRY_UNTIL=5</code>）。
+          ユーザーが手動ロックしたレースはスキップ。
+        </div>
+      </section>
 
-  <h3>運用モードとユーザーロール</h3>
-  <div class="two-col">
-    <div>
-      <h4>本番モード（2026-06 時点）</h4>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>項目</th><th>内容</th></tr></thead>
-          <tbody>
-            <tr><td>URL</td><td><code>/</code> が唯一の本番 URL</td></tr>
-            <tr><td>モード</td><td><span class="badge badge-active">PRO のみ</span>　PLAY は廃止</td></tr>
-            <tr><td>統計正本</td><td>PRO の結果だけを採用ゲート・週次監視に使う</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div>
-      <h4>ロール（2 種類のみ）</h4>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ロール</th><th>内部名</th><th>権限</th></tr></thead>
-          <tbody>
-            <tr><td>一般ユーザー</td><td><code>member</code></td><td>予測・馬券提案・設定</td></tr>
-            <tr><td>管理者</td><td><code>admin</code></td><td>上記＋承認・<code>/dev</code>・週次 CLI・Release B</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+      <!-- ========================================================== SEC 03 -->
+      <section class="section" id="sec-stack">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 03</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">データと技術スタック</h2>
+        <p class="chapter-lead">
+          データの所在・ファイル配置・技術選定を一覧する。 数値・バージョンは
+          <code>pyproject.toml</code> と
+          <code>frontend/package.json</code> を正本とする。
+        </p>
 
-  <div class="callout callout-info">
-    <div class="callout-title">自動予測</div>
-    権限と設定が有効な場合、発走 <strong>30 分前〜5 分前</strong> の間でリトライ実行される
-    （<code>VANGUARD_AUTO_PREDICT_MINUTES_BEFORE=30</code> / <code>MINUTES_RETRY_UNTIL=5</code>）。
-    ユーザーが手動ロックしたレースはスキップ。
-  </div>
-</section>
+        <h3>技術スタック</h3>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #306998; color: #fff">
+              Py
+            </div>
+            <div>
+              <div class="tech-name">Python 3.13</div>
+              <div class="tech-role">予測・学習・API の本体</div>
+              <div class="tech-ver">
+                requires-python = &quot;&gt;=3.13,&lt;3.14&quot;
+              </div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #009688; color: #fff">
+              uv
+            </div>
+            <div>
+              <div class="tech-name">uv</div>
+              <div class="tech-role">パッケージ管理・コマンド実行統一</div>
+              <div class="tech-ver">uv_build ≥ 0.9.26</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #059669; color: #fff">
+              FA
+            </div>
+            <div>
+              <div class="tech-name">FastAPI + Uvicorn</div>
+              <div class="tech-role">ブラウザから呼ぶサーバー側の窓口</div>
+              <div class="tech-ver">fastapi ≥ 0.131, uvicorn ≥ 0.41</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #000; color: #fff">
+              NX
+            </div>
+            <div>
+              <div class="tech-name">Next.js 16</div>
+              <div class="tech-role">ユーザーが触る画面（frontend/）</div>
+              <div class="tech-ver">next 16.1.6 · react 19.2.3</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #764abc; color: #fff">
+              Rx
+            </div>
+            <div>
+              <div class="tech-name">Radix UI + Tailwind</div>
+              <div class="tech-role">UI コンポーネント / スタイル基盤</div>
+              <div class="tech-ver">radix-ui ^1.4.3 · tailwind-merge ^3.5</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #336791; color: #fff">
+              PG
+            </div>
+            <div>
+              <div class="tech-name">PostgreSQL</div>
+              <div class="tech-role">競馬データの保存先（LAN 上）</div>
+              <div class="tech-ver">psycopg2-binary ≥ 2.9.11</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #d4691e; color: #fff">
+              GB
+            </div>
+            <div>
+              <div class="tech-name">LightGBM（主力）</div>
+              <div class="tech-role">
+                本番推論の第1段階モデル。勾配ブースティング木
+              </div>
+              <div class="tech-ver">lightgbm ≥ 4.6.0</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #ff6600; color: #fff">
+              CB
+            </div>
+            <div>
+              <div class="tech-name">CatBoost / XGBoost</div>
+              <div class="tech-role">
+                ツリーブレンドオプション（本番 optional）
+              </div>
+              <div class="tech-ver">catboost ≥ 1.2.8 · xgboost ≥ 3.2.0</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #ee4c2c; color: #fff">
+              PT
+            </div>
+            <div>
+              <div class="tech-name">PyTorch</div>
+              <div class="tech-role">
+                MLP / TabNet /
+                FT-Transformer（多様アンサンブル研究用・本番推論外）
+              </div>
+              <div class="tech-ver">torch ≥ 2.11 · torchvision ≥ 0.26</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #2563eb; color: #fff">
+              Op
+            </div>
+            <div>
+              <div class="tech-name">Optuna</div>
+              <div class="tech-role">ハイパーパラメータ最適化</div>
+              <div class="tech-ver">optuna ≥ 4.7.0</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #e11d48; color: #fff">
+              PL
+            </div>
+            <div>
+              <div class="tech-name">PuLP (MILP)</div>
+              <div class="tech-role">馬券配分の数理最適化（CBC ソルバ）</div>
+              <div class="tech-ver">pulp ≥ 3.3.0,&lt;3.3.2</div>
+            </div>
+          </div>
+          <div class="tech-card">
+            <div class="tech-icon" style="background: #1f2937; color: #fff">
+              Do
+            </div>
+            <div>
+              <div class="tech-name">Docker + Compose</div>
+              <div class="tech-role">本番想定のまとめ起動</div>
+              <div class="tech-ver">docker-compose.yml</div>
+            </div>
+          </div>
+        </div>
 
+        <div class="callout callout-info">
+          <div class="callout-title">PyTorch の位置づけ（ソースより）</div>
+          <code>model.py</code> 内に <em>Diverse アンサンブル</em> として Ridge
+          / Extra Trees / MLP / FT-Transformer / NODE / TabNet の 6
+          モデルが実装されている。
+          ただし本番推論エンジン（<code>inference_engine.py</code>）は
+          <strong>LightGBM を主軸</strong>とし、CatBoost / XGBoost
+          の追加ブレンドのみサポートする。 PyTorch
+          系モデルはバックテスト・研究経路専用。
+        </div>
 
-<!-- ========================================================== SEC 03 -->
-<section class="section" id="sec-stack">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 03</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">データと技術スタック</h2>
-  <p class="chapter-lead">
-    データの所在・ファイル配置・技術選定を一覧する。
-    数値・バージョンは <code>pyproject.toml</code> と <code>frontend/package.json</code> を正本とする。
-  </p>
+        <h3>成果物の置き場 — 2 種類のフォルダ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>種類</th>
+                <th>代表パス</th>
+                <th>役割</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-navy">artifacts/</span></td>
+                <td>
+                  <code>artifacts/models/</code><br /><code
+                    >artifacts/monitoring/mvp_weekly/</code
+                  ><br /><code>artifacts/portfolio_opt/</code>
+                </td>
+                <td>
+                  学習済みモデル・週次監視 JSON・最適化結果。<strong
+                    >読み取りが中心の倉庫</strong
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">var/</span></td>
+                <td>
+                  <code>var/predictions/</code><br /><code
+                    >var/portfolio_runtime/active_overrides.toml</code
+                  >
+                </td>
+                <td>
+                  予測スナップショット・UI から変更した予算設定。<strong
+                    >日々更新されるノート</strong
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>技術スタック</h3>
-  <div class="tech-grid">
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#306998;color:#fff">Py</div>
-      <div>
-        <div class="tech-name">Python 3.13</div>
-        <div class="tech-role">予測・学習・API の本体</div>
-        <div class="tech-ver">requires-python = ">=3.13,<3.14"</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#009688;color:#fff">uv</div>
-      <div>
-        <div class="tech-name">uv</div>
-        <div class="tech-role">パッケージ管理・コマンド実行統一</div>
-        <div class="tech-ver">uv_build ≥ 0.9.26</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#059669;color:#fff">FA</div>
-      <div>
-        <div class="tech-name">FastAPI + Uvicorn</div>
-        <div class="tech-role">ブラウザから呼ぶサーバー側の窓口</div>
-        <div class="tech-ver">fastapi ≥ 0.131, uvicorn ≥ 0.41</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#000;color:#fff">NX</div>
-      <div>
-        <div class="tech-name">Next.js 16</div>
-        <div class="tech-role">ユーザーが触る画面（frontend/）</div>
-        <div class="tech-ver">next 16.1.6 · react 19.2.3</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#764abc;color:#fff">Rx</div>
-      <div>
-        <div class="tech-name">Radix UI + Tailwind</div>
-        <div class="tech-role">UI コンポーネント / スタイル基盤</div>
-        <div class="tech-ver">radix-ui ^1.4.3 · tailwind-merge ^3.5</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#336791;color:#fff">PG</div>
-      <div>
-        <div class="tech-name">PostgreSQL</div>
-        <div class="tech-role">競馬データの保存先（LAN 上）</div>
-        <div class="tech-ver">psycopg2-binary ≥ 2.9.11</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#d4691e;color:#fff">GB</div>
-      <div>
-        <div class="tech-name">LightGBM（主力）</div>
-        <div class="tech-role">本番推論の第1段階モデル。勾配ブースティング木</div>
-        <div class="tech-ver">lightgbm ≥ 4.6.0</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#ff6600;color:#fff">CB</div>
-      <div>
-        <div class="tech-name">CatBoost / XGBoost</div>
-        <div class="tech-role">ツリーブレンドオプション（本番 optional）</div>
-        <div class="tech-ver">catboost ≥ 1.2.8 · xgboost ≥ 3.2.0</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#ee4c2c;color:#fff">PT</div>
-      <div>
-        <div class="tech-name">PyTorch</div>
-        <div class="tech-role">MLP / TabNet / FT-Transformer（多様アンサンブル研究用・本番推論外）</div>
-        <div class="tech-ver">torch ≥ 2.11 · torchvision ≥ 0.26</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#2563eb;color:#fff">Op</div>
-      <div>
-        <div class="tech-name">Optuna</div>
-        <div class="tech-role">ハイパーパラメータ最適化</div>
-        <div class="tech-ver">optuna ≥ 4.7.0</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#e11d48;color:#fff">PL</div>
-      <div>
-        <div class="tech-name">PuLP (MILP)</div>
-        <div class="tech-role">馬券配分の数理最適化（CBC ソルバ）</div>
-        <div class="tech-ver">pulp ≥ 3.3.0,&lt;3.3.2</div>
-      </div>
-    </div>
-    <div class="tech-card">
-      <div class="tech-icon" style="background:#1f2937;color:#fff">Do</div>
-      <div>
-        <div class="tech-name">Docker + Compose</div>
-        <div class="tech-role">本番想定のまとめ起動</div>
-        <div class="tech-ver">docker-compose.yml</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="callout callout-info">
-    <div class="callout-title">PyTorch の位置づけ（ソースより）</div>
-    <code>model.py</code> 内に <em>Diverse アンサンブル</em> として Ridge / Extra Trees / MLP / FT-Transformer / NODE / TabNet の 6 モデルが実装されている。
-    ただし本番推論エンジン（<code>inference_engine.py</code>）は <strong>LightGBM を主軸</strong>とし、CatBoost / XGBoost の追加ブレンドのみサポートする。
-    PyTorch 系モデルはバックテスト・研究経路専用。
-  </div>
-
-  <h3>成果物の置き場 — 2 種類のフォルダ</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>種類</th><th>代表パス</th><th>役割</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="badge badge-navy">artifacts/</span></td>
-          <td><code>artifacts/models/</code><br><code>artifacts/monitoring/mvp_weekly/</code><br><code>artifacts/portfolio_opt/</code></td>
-          <td>学習済みモデル・週次監視 JSON・最適化結果。<strong>読み取りが中心の倉庫</strong></td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-amber">var/</span></td>
-          <td><code>var/predictions/</code><br><code>var/portfolio_runtime/active_overrides.toml</code></td>
-          <td>予測スナップショット・UI から変更した予算設定。<strong>日々更新されるノート</strong></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>設定の優先階層</h3>
-  <pre><code><span class="comment"># 下が上を上書きする（下ほど優先）</span>
+        <h3>設定の優先階層</h3>
+        <pre><code><span class="comment"># 下が上を上書きする（下ほど優先）</span>
 <span class="key">① 基本予算正本</span>  <span class="val">configs/portfolio/budget_profile_5000_180000.toml</span>
          <span class="comment">↓ 合体</span>
 <span class="key">② 最適化結果</span>    <span class="val">artifacts/portfolio_opt/best_portfolio_config.toml</span>
          <span class="comment">↓ 合体（Web UI で確定保存した場合）</span>
 <span class="key">③ 実行時上書き</span>  <span class="val">var/portfolio_runtime/active_overrides.toml</span></code></pre>
 
-  <h3>認証と接続</h3>
-  <div class="two-col">
-    <div class="note-box">
-      <strong>ログイン方式：</strong> Google OAuth（<code>GOOGLE_CLIENT_ID / SECRET</code>）<br>
-      <strong>承認フロー：</strong> 新規登録 → <code>pending</code> → 管理者が <code>active</code> に変更<br>
-      <strong>認証失敗時：</strong> <code>503 SERVICE_UNAVAILABLE</code> を返す（fail-closed）
-    </div>
-    <div class="note-box">
-      <strong>DB 接続：</strong> <code>.env</code> ファイルで管理。パスワードは Git に入れない<br>
-      <strong>テンプレート：</strong> リポジトリルートの <code>.env.example</code><br>
-      <strong>開発起動：</strong> <code>uv run task dev</code>（WSL2 想定）<br>
-      <strong>本番起動：</strong> <code>docker compose up</code>
-    </div>
-  </div>
-</section>
-
-
-<!-- ========================================================== SEC 04 -->
-<section class="section" id="sec-pipeline">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 04</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">レースから馬券までの一本道</h2>
-  <p class="chapter-lead">
-    1 レースを例に、DB の行が「BUY / NO_BET」として画面に返るまでの処理を順番に追う。
-    オッズをどのステップで・どのように使うかの境界が重要。
-  </p>
-
-  <h3>処理の担当一覧</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>担当（平易名）</th><th>役割</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Web 画面</strong></td><td>ユーザー操作と結果表示</td></tr>
-        <tr><td><strong>API サーバー</strong></td><td>画面からの要求を受け、予測サービスを呼ぶ</td></tr>
-        <tr><td><strong>予測サービス</strong></td><td>1 レース分の予測〜馬券提案までをまとめて指揮する（<code>prediction_service.py</code>）</td></tr>
-        <tr><td><strong>特徴量ビルダー</strong></td><td>DB からそのレース用の特徴量（モデルへ渡す数値の表）を組み立てる</td></tr>
-        <tr><td><strong>推論エンジン</strong></td><td>学習済みモデルで勝率などを計算する（<code>inference_engine.py</code>）</td></tr>
-        <tr><td><strong>馬券オプティマイザ</strong></td><td>券種・買い目・金額を決める（<code>milp_selector.py</code> + PuLP/CBC）</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>ライブ予測の 7 ステップ</h3>
-
-  <div style="margin:24px 0">
-    <!-- Step 1 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">1</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px">レースを選ぶ</div>
-        <div style="font-size:13px;color:var(--text-sec)">開催日 → レース一覧 → 1 レースを開く。出馬表のオッズは<em>表示用</em>。まだ予測には使わない。</div>
-      </div>
-    </div>
-    <!-- Step 2 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">2</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px">予測を実行する（戦術を選択）</div>
-        <div style="font-size:13px;color:var(--text-sec)">ユーザーが手動実行、または自動予測が走る。戦術（保守/標準/分散/積極）が内部パラメータに対応づけられる。</div>
-      </div>
-    </div>
-    <!-- Step 2.5 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;font-weight:700">2.5</div>
-      <div style="border-left:2px solid var(--amber);padding-left:16px;padding-bottom:18px;flex:1;border-left-style:dashed">
-        <div style="font-size:14px;font-weight:600;color:var(--amber);margin-bottom:4px">オッズを 1 セットに固定（OddsObservation）</div>
-        <div style="font-size:13px;color:var(--text-sec)">
-          予測サービスの最初の処理。この瞬間に使うオッズ束を確定する。<br>
-          優先: <code>odds_win_history</code>（履歴最新 1 点）→ 予備: <code>odds_anomaly</code>（発走前スナップショット）<br>
-          以降の第 2 段階・期待値・画面表示はすべてこの同じ束を参照する。
+        <h3>認証と接続</h3>
+        <div class="two-col">
+          <div class="note-box">
+            <strong>ログイン方式：</strong> Google OAuth（<code
+              >GOOGLE_CLIENT_ID / SECRET</code
+            >）<br />
+            <strong>承認フロー：</strong> 新規登録 → <code>pending</code> →
+            管理者が <code>active</code> に変更<br />
+            <strong>認証失敗時：</strong>
+            <code>503 SERVICE_UNAVAILABLE</code> を返す（fail-closed）
+          </div>
+          <div class="note-box">
+            <strong>DB 接続：</strong>
+            <code>.env</code> ファイルで管理。パスワードは Git に入れない<br />
+            <strong>テンプレート：</strong> リポジトリルートの
+            <code>.env.example</code><br />
+            <strong>開発起動：</strong> <code>uv run task dev</code>（WSL2
+            想定）<br />
+            <strong>本番起動：</strong> <code>docker compose up</code>
+          </div>
         </div>
-        <div class="table-wrap" style="margin-top:10px">
+      </section>
+
+      <!-- ========================================================== SEC 04 -->
+      <section class="section" id="sec-pipeline">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 04</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">レースから馬券までの一本道</h2>
+        <p class="chapter-lead">
+          1 レースを例に、DB の行が「BUY /
+          NO_BET」として画面に返るまでの処理を順番に追う。
+          オッズをどのステップで・どのように使うかの境界が重要。
+        </p>
+
+        <h3>処理の担当一覧</h3>
+        <div class="table-wrap">
           <table>
-            <thead><tr><th>オッズ種別</th><th>DB テーブル</th><th>ライブ予測での扱い</th></tr></thead>
+            <thead>
+              <tr>
+                <th>担当（平易名）</th>
+                <th>役割</th>
+              </tr>
+            </thead>
             <tbody>
-              <tr><td><span class="badge badge-active">優先</span> 時系列（履歴）</td><td><code>odds_win_history</code></td><td>pre-race 最新 1 点のみ採用（<code>source=history</code>）</td></tr>
-              <tr><td><span class="badge badge-partial">予備</span> 分前スナップ</td><td><code>odds_anomaly</code></td><td>履歴なし時、予測時刻に最も近い 1 点（<code>source=anomaly_snapshot</code>）</td></tr>
-              <tr><td><span class="badge badge-off">不使用</span> 全軌道</td><td><code>odds_win_history</code> 複数行</td><td>本番予測では使わない。研究用のみ</td></tr>
+              <tr>
+                <td><strong>Web 画面</strong></td>
+                <td>ユーザー操作と結果表示</td>
+              </tr>
+              <tr>
+                <td><strong>API サーバー</strong></td>
+                <td>画面からの要求を受け、予測サービスを呼ぶ</td>
+              </tr>
+              <tr>
+                <td><strong>予測サービス</strong></td>
+                <td>
+                  1
+                  レース分の予測〜馬券提案までをまとめて指揮する（<code>prediction_service.py</code>）
+                </td>
+              </tr>
+              <tr>
+                <td><strong>特徴量ビルダー</strong></td>
+                <td>
+                  DB
+                  からそのレース用の特徴量（モデルへ渡す数値の表）を組み立てる
+                </td>
+              </tr>
+              <tr>
+                <td><strong>推論エンジン</strong></td>
+                <td>
+                  学習済みモデルで勝率などを計算する（<code>inference_engine.py</code>）
+                </td>
+              </tr>
+              <tr>
+                <td><strong>馬券オプティマイザ</strong></td>
+                <td>
+                  券種・買い目・金額を決める（<code>milp_selector.py</code> +
+                  PuLP/CBC）
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
-    <!-- Step 3 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">3</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px">勝率を得る — <span style="font-weight:400;font-size:13px">オッズ未使用</span></div>
-        <div style="font-size:13px;color:var(--text-sec)">
-          第 1 段階モデル（LightGBM）が DB → 特徴量 → 校正済み勝率を計算。<br>
-          <em>モデルがない場合は週次 CSV から勝率を読む予備経路に切り替わる。</em>
+
+        <h3>ライブ予測の 7 ステップ</h3>
+
+        <div style="margin: 24px 0">
+          <!-- Step 1 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--navy);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              1
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--navy);
+                  margin-bottom: 4px;
+                "
+              >
+                レースを選ぶ
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                開催日 → レース一覧 → 1
+                レースを開く。出馬表のオッズは<em>表示用</em>。まだ予測には使わない。
+              </div>
+            </div>
+          </div>
+          <!-- Step 2 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--navy);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              2
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--navy);
+                  margin-bottom: 4px;
+                "
+              >
+                予測を実行する（戦術を選択）
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                ユーザーが手動実行、または自動予測が走る。戦術（保守/標準/分散/積極）が内部パラメータに対応づけられる。
+              </div>
+            </div>
+          </div>
+          <!-- Step 2.5 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--amber);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 11px;
+                font-weight: 700;
+              "
+            >
+              2.5
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--amber);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+                border-left-style: dashed;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--amber);
+                  margin-bottom: 4px;
+                "
+              >
+                オッズを 1 セットに固定（OddsObservation）
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                予測サービスの最初の処理。この瞬間に使うオッズ束を確定する。<br />
+                優先: <code>odds_win_history</code>（履歴最新 1 点）→ 予備:
+                <code>odds_anomaly</code>（発走前スナップショット）<br />
+                以降の第 2 段階・期待値・画面表示はすべてこの同じ束を参照する。
+              </div>
+              <div class="table-wrap" style="margin-top: 10px">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>オッズ種別</th>
+                      <th>DB テーブル</th>
+                      <th>ライブ予測での扱い</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <span class="badge badge-active">優先</span>
+                        時系列（履歴）
+                      </td>
+                      <td><code>odds_win_history</code></td>
+                      <td>
+                        pre-race 最新 1
+                        点のみ採用（<code>source=history</code>）
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="badge badge-partial">予備</span>
+                        分前スナップ
+                      </td>
+                      <td><code>odds_anomaly</code></td>
+                      <td>
+                        履歴なし時、予測時刻に最も近い 1
+                        点（<code>source=anomaly_snapshot</code>）
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <span class="badge badge-off">不使用</span> 全軌道
+                      </td>
+                      <td><code>odds_win_history</code> 複数行</td>
+                      <td>本番予測では使わない。研究用のみ</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <!-- Step 3 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--navy);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              3
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--navy);
+                  margin-bottom: 4px;
+                "
+              >
+                勝率を得る —
+                <span style="font-weight: 400; font-size: 13px"
+                  >オッズ未使用</span
+                >
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                第 1 段階モデル（LightGBM）が DB → 特徴量 →
+                校正済み勝率を計算。<br />
+                <em
+                  >モデルがない場合は週次 CSV
+                  から勝率を読む予備経路に切り替わる。</em
+                >
+              </div>
+            </div>
+          </div>
+          <!-- Step 4 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--amber);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              4
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--amber);
+                  margin-bottom: 4px;
+                "
+              >
+                第 2 段階（Meta） — ここからオッズを本番利用
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                ステップ 3 の勝率 + ステップ 2.5 で固定したオッズ束 →
+                執行スコアを計算。能力評価と市場評価が初めて結びつく。
+              </div>
+            </div>
+          </div>
+          <!-- Step 5 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--navy);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              5
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--navy);
+                  margin-bottom: 4px;
+                "
+              >
+                8 券種の候補リストを作る
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                単勝・複勝・枠連・馬連・ワイド・馬単・三連複・三連単について的中確率と期待値（予測確率
+                × オッズ − 1 に近い値）を計算する。
+              </div>
+            </div>
+          </div>
+          <!-- Step 6 -->
+          <div style="display: flex; gap: 16px; margin-bottom: 18px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--navy);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              6
+            </div>
+            <div
+              style="
+                border-left: 2px solid var(--border-lt);
+                padding-left: 16px;
+                padding-bottom: 18px;
+                flex: 1;
+              "
+            >
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--navy);
+                  margin-bottom: 4px;
+                "
+              >
+                馬券配分と見送り判定
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                期待値ゲート → 予算上限 → ⅛ Kelly 賭け金計算 → MILP 最適配分 →
+                <strong>BET</strong> または <strong>NO_BET</strong>
+              </div>
+            </div>
+          </div>
+          <!-- Step 7 -->
+          <div style="display: flex; gap: 16px">
+            <div
+              style="
+                flex-shrink: 0;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--green);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 700;
+              "
+            >
+              7
+            </div>
+            <div style="padding-left: 16px; flex: 1">
+              <div
+                style="
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: var(--green);
+                  margin-bottom: 4px;
+                "
+              >
+                画面に返す
+              </div>
+              <div style="font-size: 13px; color: var(--text-sec)">
+                買い目・金額・期待値・見送り理由。JSON スナップショットとして
+                <code>var/predictions/</code> に保存。
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-    <!-- Step 4 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">4</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--amber);margin-bottom:4px">第 2 段階（Meta） — ここからオッズを本番利用</div>
-        <div style="font-size:13px;color:var(--text-sec)">ステップ 3 の勝率 + ステップ 2.5 で固定したオッズ束 → 執行スコアを計算。能力評価と市場評価が初めて結びつく。</div>
-      </div>
-    </div>
-    <!-- Step 5 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">5</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px">8 券種の候補リストを作る</div>
-        <div style="font-size:13px;color:var(--text-sec)">単勝・複勝・枠連・馬連・ワイド・馬単・三連複・三連単について的中確率と期待値（予測確率 × オッズ − 1 に近い値）を計算する。</div>
-      </div>
-    </div>
-    <!-- Step 6 -->
-    <div style="display:flex;gap:16px;margin-bottom:18px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">6</div>
-      <div style="border-left:2px solid var(--border-lt);padding-left:16px;padding-bottom:18px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px">馬券配分と見送り判定</div>
-        <div style="font-size:13px;color:var(--text-sec)">
-          期待値ゲート → 予算上限 → ⅛ Kelly 賭け金計算 → MILP 最適配分 → <strong>BET</strong> または <strong>NO_BET</strong>
+
+        <h3>よくある誤解</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>誤解</th>
+                <th>正しい理解</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>予測＝馬券が決まる</td>
+                <td>
+                  予測は途中成果物。馬券は<strong>別ステップ</strong>で決まる
+                </td>
+              </tr>
+              <tr>
+                <td>出馬表のオッズ＝予測に使う値</td>
+                <td>
+                  予測実行時に<strong>別途 1 セットを固定</strong
+                  >する。表示と一致しないことがある
+                </td>
+              </tr>
+              <tr>
+                <td>第 1 段階もオッズを見る</td>
+                <td>
+                  使わない。オッズは<strong>第 2 段階以降</strong>（Layer1
+                  純粋契約）
+                </td>
+              </tr>
+              <tr>
+                <td>時系列なら全履歴を使う</td>
+                <td>
+                  使わない。履歴テーブルからも<strong>最新 1 点のみ</strong
+                  >（全軌道は研究用）
+                </td>
+              </tr>
+              <tr>
+                <td>NO_BET は故障</td>
+                <td>
+                  条件を満たさないから見送る<strong>正常動作</strong>であることが多い
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-    </div>
-    <!-- Step 7 -->
-    <div style="display:flex;gap:16px">
-      <div style="flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:700">7</div>
-      <div style="padding-left:16px;flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--green);margin-bottom:4px">画面に返す</div>
-        <div style="font-size:13px;color:var(--text-sec)">買い目・金額・期待値・見送り理由。JSON スナップショットとして <code>var/predictions/</code> に保存。</div>
-      </div>
-    </div>
-  </div>
+      </section>
 
-  <h3>よくある誤解</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>誤解</th><th>正しい理解</th></tr></thead>
-      <tbody>
-        <tr><td>予測＝馬券が決まる</td><td>予測は途中成果物。馬券は<strong>別ステップ</strong>で決まる</td></tr>
-        <tr><td>出馬表のオッズ＝予測に使う値</td><td>予測実行時に<strong>別途 1 セットを固定</strong>する。表示と一致しないことがある</td></tr>
-        <tr><td>第 1 段階もオッズを見る</td><td>使わない。オッズは<strong>第 2 段階以降</strong>（Layer1 純粋契約）</td></tr>
-        <tr><td>時系列なら全履歴を使う</td><td>使わない。履歴テーブルからも<strong>最新 1 点のみ</strong>（全軌道は研究用）</td></tr>
-        <tr><td>NO_BET は故障</td><td>条件を満たさないから見送る<strong>正常動作</strong>であることが多い</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-
-<!-- ========================================================== SEC 05 -->
-<section class="section" id="sec-prediction">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 05</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">予測の 4 段階</h2>
-  <p class="chapter-lead">
-    なぜ「勝率予測」と「馬券判断」を同じモデルにしないのか——
-    各段階の入力・出力・分離理由を整理する。
-  </p>
-
-  <div class="layers">
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-1" style="font-size:11px">L1</div>
-        <div>
-          <div class="layer-title">能力予測（Stage1 / Layer1）</div>
-          <div class="layer-subtitle">馬の勝ちやすさを数値化</div>
+      <!-- ========================================================== SEC 05 -->
+      <section class="section" id="sec-prediction">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 05</span>
+          <span class="chapter-tag"></span>
         </div>
-      </div>
-      <div class="layer-body">
-        レース前に分かっている事実だけ（過去着順・距離・騎手・馬場・血統等）から各馬の勝率を推定する。
-        <strong>確定オッズ・レース結果は入力しない</strong>（Layer1 純粋契約）。
-      </div>
-      <div class="layer-footer">
-        主モデル: LightGBM（Walk-Forward 学習）<br>
-        本番ファイル: <code>stage1_model.joblib</code>
-      </div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-2" style="font-size:11px">L2</div>
-        <div>
-          <div class="layer-title">市場との調整（Meta）</div>
-          <div class="layer-subtitle">オッズと能力の組み合わせ</div>
+        <h2 class="chapter-title">予測の 4 段階</h2>
+        <p class="chapter-lead">
+          なぜ「勝率予測」と「馬券判断」を同じモデルにしないのか——
+          各段階の入力・出力・分離理由を整理する。
+        </p>
+
+        <div class="layers">
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-1" style="font-size: 11px">
+                L1
+              </div>
+              <div>
+                <div class="layer-title">能力予測（Stage1 / Layer1）</div>
+                <div class="layer-subtitle">馬の勝ちやすさを数値化</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              レース前に分かっている事実だけ（過去着順・距離・騎手・馬場・血統等）から各馬の勝率を推定する。
+              <strong>確定オッズ・レース結果は入力しない</strong>（Layer1
+              純粋契約）。
+            </div>
+            <div class="layer-footer">
+              主モデル: LightGBM（Walk-Forward 学習）<br />
+              本番ファイル: <code>stage1_model.joblib</code>
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-2" style="font-size: 11px">
+                L2
+              </div>
+              <div>
+                <div class="layer-title">市場との調整（Meta）</div>
+                <div class="layer-subtitle">オッズと能力の組み合わせ</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              L1 の勝率 + 固定オッズ束 + 発走前分数 → 執行スコア。<br />
+              「その馬は強いか」(L1) と「そのオッズ対比で割安か」(L2)
+              は別の問い。
+            </div>
+            <div class="layer-footer">
+              ライブ推論で即時適用<br />
+              オッズは Step 2.5 の固定束のみ参照
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-3" style="font-size: 11px">
+                L3
+              </div>
+              <div>
+                <div class="layer-title">馬券候補への変換</div>
+                <div class="layer-subtitle">8 券種 × 期待値</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              8 券種それぞれについて的中確率と期待値（予測確率 × オッズ − 1
+              に近い値）の候補リストを作る。
+              校正（キャリブレーション）で確率の過信・過小評価を補正する。
+            </div>
+            <div class="layer-footer">
+              単勝・複勝・枠連・馬連・ワイド・馬単・三連複・三連単
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-4" style="font-size: 11px">
+                L4
+              </div>
+              <div>
+                <div class="layer-title">買い判断の補助（Decision）</div>
+                <div class="layer-subtitle">将来の追加ブレーキ</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              能力・Meta・期待値を全部見た上でなお見送るべきかを学習する追加レイヤー。
+              現状は研究・Shadow 検証のみで<strong
+                >本番閾値 = 0（素通り）</strong
+              >。
+            </div>
+            <div class="layer-footer">
+              <span class="badge badge-research">Shadow 検証中</span>
+              本番配線は採用ゲート通過後
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="layer-body">
-        L1 の勝率 + 固定オッズ束 + 発走前分数 → 執行スコア。<br>
-        「その馬は強いか」(L1) と「そのオッズ対比で割安か」(L2) は別の問い。
-      </div>
-      <div class="layer-footer">
-        ライブ推論で即時適用<br>
-        オッズは Step 2.5 の固定束のみ参照
-      </div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-3" style="font-size:11px">L3</div>
-        <div>
-          <div class="layer-title">馬券候補への変換</div>
-          <div class="layer-subtitle">8 券種 × 期待値</div>
+
+        <h3>Layer1 純粋契約 — なぜオッズを入れないか</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>入れない情報</th>
+                <th>理由</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>確定オッズ（レース後）</td>
+                <td>未来情報になり、バックテストが嘘くさくなる</td>
+              </tr>
+              <tr>
+                <td>人気順位をそのまま特徴量</td>
+                <td>市場の評価と能力が混ざり、モデルの意味が変わる</td>
+              </tr>
+              <tr>
+                <td>レース結果そのもの</td>
+                <td>当然、予測時点では未知</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div class="layer-body">
-        8 券種それぞれについて的中確率と期待値（予測確率 × オッズ − 1 に近い値）の候補リストを作る。
-        校正（キャリブレーション）で確率の過信・過小評価を補正する。
-      </div>
-      <div class="layer-footer">
-        単勝・複勝・枠連・馬連・ワイド・馬単・三連複・三連単
-      </div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-4" style="font-size:11px">L4</div>
-        <div>
-          <div class="layer-title">買い判断の補助（Decision）</div>
-          <div class="layer-subtitle">将来の追加ブレーキ</div>
+        <div class="note-box">
+          <code>layer1_pure_guard.py</code> が学習列に禁止名（<code>odds</code>
+          や
+          <code>implied_</code>
+          接頭辞等）が含まれていれば例外を投げて強制停止する。
         </div>
-      </div>
-      <div class="layer-body">
-        能力・Meta・期待値を全部見た上でなお見送るべきかを学習する追加レイヤー。
-        現状は研究・Shadow 検証のみで<strong>本番閾値 = 0（素通り）</strong>。
-      </div>
-      <div class="layer-footer">
-        <span class="badge badge-research">Shadow 検証中</span>
-        本番配線は採用ゲート通過後
-      </div>
-    </div>
-  </div>
 
-  <h3>Layer1 純粋契約 — なぜオッズを入れないか</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>入れない情報</th><th>理由</th></tr></thead>
-      <tbody>
-        <tr><td>確定オッズ（レース後）</td><td>未来情報になり、バックテストが嘘くさくなる</td></tr>
-        <tr><td>人気順位をそのまま特徴量</td><td>市場の評価と能力が混ざり、モデルの意味が変わる</td></tr>
-        <tr><td>レース結果そのもの</td><td>当然、予測時点では未知</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="note-box">
-    <code>layer1_pure_guard.py</code> が学習列に禁止名（<code>odds</code> や <code>implied_</code> 接頭辞等）が含まれていれば例外を投げて強制停止する。
-  </div>
+        <h3>連続性原理 — クラス別モデルは使わない</h3>
+        <p>
+          新馬戦から G1 まで<strong>同一の能力モデル</strong>で学習する（Tenet
+          ii）。クラス差は距離・格・前走クラス等の特徴量として入力する。新馬独立モジュール（Track
+          D）は思想・実装ともに不採用。
+        </p>
 
-  <h3>連続性原理 — クラス別モデルは使わない</h3>
-  <p>新馬戦から G1 まで<strong>同一の能力モデル</strong>で学習する（Tenet ii）。クラス差は距離・格・前走クラス等の特徴量として入力する。新馬独立モジュール（Track D）は思想・実装ともに不採用。</p>
-
-  <h3>思想の四段論法とパイプラインの対応</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>思想（Vol.III）</th><th>本番の段階</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr><td>軸・相手</td><td>第 1 段階（能力予測）</td><td>どの馬が強いか（過去データ中心）</td></tr>
-        <tr><td>相手・市場</td><td>第 2 段階（Meta）</td><td>オッズと組み合わせた執行スコア</td></tr>
-        <tr><td>券種</td><td>L3 候補 + 第 6 章の配分</td><td>何を買うか（8 券種）</td></tr>
-        <tr><td>資金</td><td>第 6 章の Kelly・上限</td><td>いくら賭けるか（券種のあと）</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<!-- ========================================================== SEC 06 -->
-<section class="section" id="sec-paths">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 06</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">2 つの実行経路</h2>
-  <p class="chapter-lead">
-    「今画面に出ている数字はその場で計算したのか、過去に保存されたのか」——
-    勝率の出どころとオッズの時点という 2 つの分岐を整理する。
-  </p>
-
-  <h3>分岐 1 — 勝率の出どころ</h3>
-  <div class="two-col">
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-1" style="font-size:10px">実</div>
-        <div><div class="layer-title">リアルタイム推論経路</div><div class="layer-subtitle">通常経路</div></div>
-      </div>
-      <div class="layer-body">
-        <code>artifacts/models/</code> に学習済みモデルがある場合。<br>
-        DB → 特徴量 → L1 モデル → 校正 → L2（Meta） をその場で計算。
-        ユーザーが操作した今のレース状態に最も近い予測。
-      </div>
-    </div>
-    <div class="layer-card">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-4" style="font-size:10px">予</div>
-        <div><div class="layer-title">保存データ参照経路</div><div class="layer-subtitle">予備経路</div></div>
-      </div>
-      <div class="layer-body">
-        モデルがない、または意図的に週次成果物を読む場合。<br>
-        週次生成の <code>predictions_meta.csv</code> から該当 <code>race_id</code> の行を読む。
-        オッズはライブ観測を使うことが多い。
-      </div>
-    </div>
-  </div>
-  <div class="callout callout-warn">
-    <div class="callout-title">重要</div>
-    2 経路の数値は<strong>完全一致しない</strong>ことがある。乖離は管理者が監査タスクで記録する。
-    保存経路の場合は画面に「通常と異なる経路」等のラベルが表示される。
-  </div>
-
-  <h3>分岐 2 — オッズの時点</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>系統</th><th>主な用途</th><th>時点のイメージ</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="badge badge-navy">週次・学習用（t6）</span></td>
-          <td>Meta 再学習・週次 P0 運用・監査</td>
-          <td>発走 <strong>30 分前</strong> 固定に近い（t6 = 内部時点ラベル）</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-amber">本番ライブ（τ）</span></td>
-          <td>Web UI の 1 回の予測実行</td>
-          <td>実行した<strong>瞬間に近い発走前</strong>のオッズ</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="note-box">
-    週次でモデルを更新しても、レース当日のライブ予測はその日の操作時オッズを使う。
-    「週次とライブでオッズの前提が違う」のは<strong>バグではなく設計</strong>（OTP 設計プロジェクト）。
-  </div>
-
-  <h3>オッズ時点パイプライン（OTP）の進捗</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>段階</th><th>意味</th><th>2026-06 状態</th></tr></thead>
-      <tbody>
-        <tr><td>C</td><td>1 回の予測で 1 セットのオッズ固定</td><td><span class="badge badge-active">本番済</span></td></tr>
-        <tr><td>D（D3 まで）</td><td>第 2 段階等が「発走前分数」を入力に使う</td><td><span class="badge badge-active">本番済</span></td></tr>
-        <tr><td>E</td><td>オッズ推移の特徴（ドリフト）を特徴量に追加</td><td><span class="badge badge-research">研究完了・本番配線見送り</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>週次バッチ（P0-A）— ライブとの関係</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>週次がやること</th><th>ライブ予測への効果</th></tr></thead>
-      <tbody>
-        <tr><td>第 1 段階モデルの再学習（Walk-Forward）</td><td>リアルタイム推論のモデルが新しくなる</td></tr>
-        <tr><td>Meta データセット更新</td><td>Meta モデル学習の材料更新</td></tr>
-        <tr><td><code>mvp_weekly/&lt;week&gt;.json</code> 出力</td><td>続行／縮小／停止の推奨（ガードレール）</td></tr>
-        <tr><td><code>predictions_meta.csv</code> 出力</td><td>保存経路（予備）の予測データ更新</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-
-<!-- ========================================================== SEC 07 -->
-<section class="section" id="sec-betting">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 07</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">馬券・お金の 4 段階</h2>
-  <p class="chapter-lead">
-    「買ってもよさそうな候補」を実際の金額・券種・安全装置に落とし込む過程。
-    設定ファイル → 賭け金計算 → 配分 → ガードレールの 4 層で構成される。
-  </p>
-
-  <h3>4 段階の一覧</h3>
-  <div class="pipeline pipeline-gap">
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent">
-        <div class="pipe-num">①</div>
-        <div class="pipe-label">パラメータ</div>
-        <div class="pipe-sub">閾値・重み・上限の設定正本（TOML）</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent2">
-        <div class="pipe-num">②</div>
-        <div class="pipe-label">賭け金計算</div>
-        <div class="pipe-sub">1 点あたりいくら賭けるか（Kelly）</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent">
-        <div class="pipe-num">③</div>
-        <div class="pipe-label">券種配分</div>
-        <div class="pipe-sub">どの券種・どの買い目を採用するか（MILP）</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent3">
-        <div class="pipe-num">④</div>
-        <div class="pipe-label">ガードレール</div>
-        <div class="pipe-sub">週次監視・損失時の縮小・停止推奨</div>
-      </div>
-    </div>
-  </div>
-
-  <h3>② 賭け金計算 — ケリー法</h3>
-  <div class="callout callout-info">
-    <div class="callout-title">現行本番の Kelly 設定（ソース確認済）</div>
-    <strong>⅛ Kelly（0.125）</strong>で運用中
-    （<code>budget_profile_5000_180000.toml: kelly_fraction = 0.125</code>）。<br>
-    思想 Vol.IV の目標は ¼ Kelly だが、安全側を優先して控えめに設定（Tenet iii: σ > α）。<br>
-    バックテスト検証は <strong>¼ Kelly（0.25）</strong> で実施（backtest configs 全般）。
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>設定</th><th>値</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr><td>本番 Kelly 分数</td><td><span class="badge badge-active">0.125（⅛）</span></td><td>思想目標より安全側（現行）</td></tr>
-        <tr><td>バックテスト Kelly</td><td><span class="badge badge-navy">0.25（¼）</span></td><td>思想目標値での検証</td></tr>
-        <tr><td>1 レース上限</td><td>5,000 円（例）</td><td><code>kelly_max_bet_per_ticket</code></td></tr>
-        <tr><td>1 日上限</td><td>180,000 円（例）</td><td><code>budget_profile_5000_180000</code></td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>券種別掛け金比（BetTypeSpec C#25）</h3>
-  <p>複勝・ワイドは厚め、三連系は薄め、という<strong>券種ごとの相対比</strong>を Kelly のあとに掛ける仕組み。環境変数 <code>VANGUARD_BET_TYPE_SPEC=1</code> で ON/OFF。<strong>予算中立化</strong>（<code>VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1</code>）とセットで本番反映済み（2026-06）。</p>
-
-  <h3>③ 最適配分 — MILP</h3>
-  <p>残った候補が複数あるとき、1 レースの予算上限・券種上限・100 円単位の整数円制約を同時に満たす最良組み合わせを PuLP + CBC ソルバで探す。失敗・非最適時は<strong>貪欲アルゴリズム</strong>にフォールバック。</p>
-
-  <h3>戦術プリセット — リスクダイアル</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>戦術名</th><th>内部名</th><th>TacticalPolicy</th><th>イメージ</th></tr></thead>
-      <tbody>
-        <tr><td><strong>保守</strong></td><td><code>conservative</code></td><td><span class="badge badge-active">制約セット変更あり</span></td><td>複勝・ワイド中心、金額控えめ</td></tr>
-        <tr><td><strong>標準</strong></td><td><code>standard</code></td><td><span class="badge badge-navy">None（基本設定そのまま）</span></td><td>週次正本に近いデフォルト</td></tr>
-        <tr><td><strong>分散</strong></td><td><code>diversify</code></td><td><span class="badge badge-active">制約セット変更あり</span></td><td>ワイド・馬連等で分散</td></tr>
-        <tr><td><strong>積極</strong></td><td><code>aggressive</code></td><td><span class="badge badge-active">制約セット変更あり</span></td><td>単勝・馬単、配当狙い</td></tr>
-        <tr><td><strong>勝負</strong></td><td><code>gamble</code></td><td><span class="badge badge-partial">None（管理者のみ）</span></td><td>特殊用途・管理者限定</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="note-box" style="font-size:12.5px">
-    <strong>「標準」と「勝負」のコード挙動：</strong>
-    <code>tactical_policy.py</code> の <code>get_tactical_policy()</code> は
-    <code>standard</code> と <code>gamble</code> に対して <code>None</code> を返す——すなわち
-    制約セットを変更せず基本設定のまま動作する。
-  </div>
-
-  <h3>BET と NO_BET の意味</h3>
-  <div class="two-col">
-    <div class="callout callout-tip">
-      <div class="callout-title">BET（買う）</div>
-      期待値ゲート・予算制約を満たす買い目が 1 点以上存在する。<br>
-      提案を確認し、<strong>自己責任</strong>で購入判断をする。
-    </div>
-    <div class="callout callout-info">
-      <div class="callout-title">NO_BET（見送り）</div>
-      条件を満たす買い目がない。<strong>賭けないことがシステムの推奨</strong>。<br>
-      「予測失敗」ではなく「見送りが正解のレース」であることが多い。
-    </div>
-  </div>
-</section>
-
-
-<!-- ========================================================== SEC 08 -->
-<section class="section" id="sec-eval">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 08</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">信頼性の評価</h2>
-  <p class="chapter-lead">
-    「予測精度が高い＝馬券が儲かる」ではない。3 種類の性能を分けて見る習慣を持つ。
-    採用ゲート・週次監視・Auto-Halt の条件をソースから正確に記載する。
-  </p>
-
-  <h3>3 種類の性能</h3>
-  <div class="three-col">
-    <div class="layer-card" style="border-top:3px solid var(--navy)">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-1" style="font-size:10px">予測</div>
-        <div><div class="layer-title">予測モデル性能</div></div>
-      </div>
-      <div class="layer-body">強い馬を上位に置けているか。的中率（1 位が勝った割合）、AUC</div>
-    </div>
-    <div class="layer-card" style="border-top:3px solid var(--amber)">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-2" style="font-size:10px">馬券</div>
-        <div><div class="layer-title">馬券運用性能</div></div>
-      </div>
-      <div class="layer-body">実際に買ったらプラスか。<strong>回収率</strong>・収支・最大ドローダウン。<em>North Star に直結</em></div>
-    </div>
-    <div class="layer-card" style="border-top:3px solid var(--green)">
-      <div class="layer-card-header">
-        <div class="layer-icon layer-icon-4" style="font-size:10px">戦術</div>
-        <div><div class="layer-title">戦術プリセット性能</div></div>
-      </div>
-      <div class="layer-body">保守／積極のどれが自分に合うか。プリセット別回収率・連敗・必要資金</div>
-    </div>
-  </div>
-
-  <h3>バックテスト評価の 7 層</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>層</th><th>名前</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr><td><code>L1</code></td><td>予測性能</td><td>着順を当てる力</td></tr>
-        <tr><td><code>L2</code></td><td>確率品質</td><td>予測確率が現実と一致しているか（キャリブレーション）</td></tr>
-        <tr><td><code>L3</code></td><td>期待値推定</td><td>期待値の高い帯ほど回収率が高いか</td></tr>
-        <tr><td><code>L4</code></td><td>買い目選別</td><td>見送りは正しいか、買った分だけ儲かるか</td></tr>
-        <tr><td><code>L5</code></td><td>資金配分</td><td>予算の使い方は妥当か</td></tr>
-        <tr><td><code>L6</code></td><td>リスク耐性</td><td>最大下落に耐えられるか</td></tr>
-        <tr><td><code>L7</code></td><td>再現性</td><td>年・月・条件を変えても安定するか</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>採用ゲート — 本番に載せる最低条件</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>条件</th><th>閾値</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr><td>補正後回収率</td><td><strong>≥ 100%</strong></td><td>長期で元本以上戻る見込み</td></tr>
-        <tr><td>最大ドローダウン</td><td><strong>≥ −20%</strong>（複合条件では −30% 等）</td><td>一度に資金の 2 割以上消えない</td></tr>
-        <tr><td>最低賭け数</td><td><strong>≥ 150</strong> ベット</td><td>サンプルが少なすぎない</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Auto-Halt トリガー（ソース: <code>auto_halt.py</code>）</h3>
-  <p>週次 JSON にこれらの条件が含まれ、<code>recommended_action</code>（続行／縮小／停止）として出力される。</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>アクション</th><th>トリガー名</th><th>条件</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="badge badge-halt">HALT</span></td>
-          <td><code>consecutive_losses_20</code></td>
-          <td>連敗 ≥ 20</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-halt">HALT</span></td>
-          <td><code>rolling_50_roi_below_0_85</code></td>
-          <td>直近 50 ベット ROI &lt; 0.85（回収率 85% 未満）</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-halt">HALT</span></td>
-          <td><code>rolling_100_drawdown_25pct</code></td>
-          <td>直近 100 ベットのドローダウン &lt; −25%</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-halt">HALT</span></td>
-          <td><code>ruin_probability_mc_high</code></td>
-          <td>モンテカルロ破産確率 ≥ 10%</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-warn">WARN</span></td>
-          <td><code>weekly_roi_below_0_7</code></td>
-          <td>週次 ROI &lt; 0.70</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-warn">WARN</span></td>
-          <td><code>ruin_probability_mc_elevated</code></td>
-          <td>モンテカルロ破産確率 ≥ 5%</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="callout callout-warn">
-    <div class="callout-title">監視ラベルと自動停止の違い</div>
-    HALT トリガーは週次 JSON・<code>auto_halt_precheck</code> 用の<strong>監視ラベル</strong>であり、
-    本番の賭け停止や <code>staking_mode</code> 自動上書きには直接接続しない（Doctrine I3）。
-    運用者がアクションを判断する。
-  </div>
-
-  <h3>ドローダウンの 4 視点</h3>
-  <div class="four-col" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0">
-    <div class="note-box" style="text-align:center;margin:0">
-      <div style="font-size:20px;margin-bottom:4px">📉</div>
-      <div style="font-size:12px;font-weight:600">深さ</div>
-      <div style="font-size:11px;color:var(--text-ter)">どれだけ下がったか</div>
-    </div>
-    <div class="note-box" style="text-align:center;margin:0">
-      <div style="font-size:20px;margin-bottom:4px">⏱</div>
-      <div style="font-size:12px;font-weight:600">長さ</div>
-      <div style="font-size:11px;color:var(--text-ter)">何週続いたか</div>
-    </div>
-    <div class="note-box" style="text-align:center;margin:0">
-      <div style="font-size:20px;margin-bottom:4px">📈</div>
-      <div style="font-size:12px;font-weight:600">回復速度</div>
-      <div style="font-size:11px;color:var(--text-ter)">戻るまで何週か</div>
-    </div>
-    <div class="note-box" style="text-align:center;margin:0">
-      <div style="font-size:20px;margin-bottom:4px">🚧</div>
-      <div style="font-size:12px;font-weight:600">閾値</div>
-      <div style="font-size:11px;color:var(--text-ter)">設計上の限界超えていないか</div>
-    </div>
-  </div>
-
-  <h3>2026 年時点の正直な現状</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>事実</th><th>意味</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Phase Q が NO-GO クローズ</td>
-          <td>執行層だけの改善では封印期間の回収率 100% 超えなかった</td>
-        </tr>
-        <tr>
-          <td>Phase T が条件付き進行中</td>
-          <td>第 1 段階（能力予測）の再設計が現在の主戦場</td>
-        </tr>
-        <tr>
-          <td>長期バックテストで全系回収率 100% 未満の報告あり</td>
-          <td>現行プリセット全体では目標未達の証跡がある</td>
-        </tr>
-        <tr>
-          <td>Web UI v3 は安定版（Stable）</td>
-          <td>使える画面はあるが、儲かる保証ではない</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-
-<!-- ========================================================== SEC 09 -->
-<section class="section" id="sec-ui">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 09</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">Web UI 操作ガイド</h2>
-  <p class="chapter-lead">
-    ログインから 1 レース予測、設定変更、結果の読み方まで、ユーザー操作の一本道を整理する。
-  </p>
-
-  <h3>本番画面の入口</h3>
-  <div class="callout callout-tip">
-    <div class="callout-title">URL と認証</div>
-    本番 URL は <strong><code>/</code>（ルート）のみ</strong>。モード切替 UI はない（PRO 単一）。<br>
-    Google アカウントでサインイン → 初回は管理者の承認待ち（<code>pending</code>）→ 承認後（<code>active</code>）に全機能が使える。
-  </div>
-
-  <h3>典型的な操作フロー</h3>
-  <div style="margin:20px 0">
-    <div style="display:flex;flex-direction:column;gap:0">
-      <div style="display:flex;gap:0;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">1</div>
-          <div style="width:2px;background:var(--border-lt);flex:1;margin:4px 0"></div>
+        <h3>思想の四段論法とパイプラインの対応</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>思想（Vol.III）</th>
+                <th>本番の段階</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>軸・相手</td>
+                <td>第 1 段階（能力予測）</td>
+                <td>どの馬が強いか（過去データ中心）</td>
+              </tr>
+              <tr>
+                <td>相手・市場</td>
+                <td>第 2 段階（Meta）</td>
+                <td>オッズと組み合わせた執行スコア</td>
+              </tr>
+              <tr>
+                <td>券種</td>
+                <td>L3 候補 + 第 6 章の配分</td>
+                <td>何を買うか（8 券種）</td>
+              </tr>
+              <tr>
+                <td>資金</td>
+                <td>第 6 章の Kelly・上限</td>
+                <td>いくら賭けるか（券種のあと）</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div style="padding:0 0 20px 14px;flex:1">
-          <div style="font-weight:600;margin-bottom:3px">開催日を選ぶ</div>
-          <div style="font-size:13px;color:var(--text-sec)">レースが開催されている日付一覧から選択する</div>
+      </section>
+
+      <!-- ========================================================== SEC 06 -->
+      <section class="section" id="sec-paths">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 06</span>
+          <span class="chapter-tag"></span>
         </div>
-      </div>
-      <div style="display:flex;gap:0;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">2</div>
-          <div style="width:2px;background:var(--border-lt);flex:1;margin:4px 0"></div>
+        <h2 class="chapter-title">2 つの実行経路</h2>
+        <p class="chapter-lead">
+          「今画面に出ている数字はその場で計算したのか、過去に保存されたのか」——
+          勝率の出どころとオッズの時点という 2 つの分岐を整理する。
+        </p>
+
+        <h3>分岐 1 — 勝率の出どころ</h3>
+        <div class="two-col">
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-1" style="font-size: 10px">
+                実
+              </div>
+              <div>
+                <div class="layer-title">リアルタイム推論経路</div>
+                <div class="layer-subtitle">通常経路</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              <code>artifacts/models/</code> に学習済みモデルがある場合。<br />
+              DB → 特徴量 → L1 モデル → 校正 → L2（Meta） をその場で計算。
+              ユーザーが操作した今のレース状態に最も近い予測。
+            </div>
+          </div>
+          <div class="layer-card">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-4" style="font-size: 10px">
+                予
+              </div>
+              <div>
+                <div class="layer-title">保存データ参照経路</div>
+                <div class="layer-subtitle">予備経路</div>
+              </div>
+            </div>
+            <div class="layer-body">
+              モデルがない、または意図的に週次成果物を読む場合。<br />
+              週次生成の <code>predictions_meta.csv</code> から該当
+              <code>race_id</code> の行を読む。
+              オッズはライブ観測を使うことが多い。
+            </div>
+          </div>
         </div>
-        <div style="padding:0 0 20px 14px;flex:1">
-          <div style="font-weight:600;margin-bottom:3px">レース一覧から 1 レースを開く</div>
-          <div style="font-size:13px;color:var(--text-sec)">出馬表・オッズ・レース条件が表示される</div>
+        <div class="callout callout-warn">
+          <div class="callout-title">重要</div>
+          2
+          経路の数値は<strong>完全一致しない</strong>ことがある。乖離は管理者が監査タスクで記録する。
+          保存経路の場合は画面に「通常と異なる経路」等のラベルが表示される。
         </div>
-      </div>
-      <div style="display:flex;gap:0;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">3</div>
-          <div style="width:2px;background:var(--border-lt);flex:1;margin:4px 0"></div>
+
+        <h3>分岐 2 — オッズの時点</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>系統</th>
+                <th>主な用途</th>
+                <th>時点のイメージ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="badge badge-navy">週次・学習用（t6）</span>
+                </td>
+                <td>Meta 再学習・週次 P0 運用・監査</td>
+                <td>
+                  発走 <strong>30 分前</strong> 固定に近い（t6 =
+                  内部時点ラベル）
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">本番ライブ（τ）</span></td>
+                <td>Web UI の 1 回の予測実行</td>
+                <td>実行した<strong>瞬間に近い発走前</strong>のオッズ</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div style="padding:0 0 20px 14px;flex:1">
-          <div style="font-weight:600;margin-bottom:3px">戦術を選ぶ（任意）</div>
-          <div style="font-size:13px;color:var(--text-sec)">未指定＝<strong>標準</strong>（週次正本設定そのまま）。リスク許容度で保守／分散／積極を選ぶ</div>
+        <div class="note-box">
+          週次でモデルを更新しても、レース当日のライブ予測はその日の操作時オッズを使う。
+          「週次とライブでオッズの前提が違う」のは<strong>バグではなく設計</strong>（OTP
+          設計プロジェクト）。
         </div>
-      </div>
-      <div style="display:flex;gap:0;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">4</div>
-          <div style="width:2px;background:var(--border-lt);flex:1;margin:4px 0"></div>
+
+        <h3>オッズ時点パイプライン（OTP）の進捗</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>段階</th>
+                <th>意味</th>
+                <th>2026-06 状態</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>C</td>
+                <td>1 回の予測で 1 セットのオッズ固定</td>
+                <td><span class="badge badge-active">本番済</span></td>
+              </tr>
+              <tr>
+                <td>D（D3 まで）</td>
+                <td>第 2 段階等が「発走前分数」を入力に使う</td>
+                <td><span class="badge badge-active">本番済</span></td>
+              </tr>
+              <tr>
+                <td>E</td>
+                <td>オッズ推移の特徴（ドリフト）を特徴量に追加</td>
+                <td>
+                  <span class="badge badge-research"
+                    >研究完了・本番配線見送り</span
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div style="padding:0 0 20px 14px;flex:1">
-          <div style="font-weight:600;margin-bottom:3px">予測を実行</div>
-          <div style="font-size:13px;color:var(--text-sec)">手動ボタンか自動予測（発走 30 分前〜5 分前）が実行済み</div>
+
+        <h3>週次バッチ（P0-A）— ライブとの関係</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>週次がやること</th>
+                <th>ライブ予測への効果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>第 1 段階モデルの再学習（Walk-Forward）</td>
+                <td>リアルタイム推論のモデルが新しくなる</td>
+              </tr>
+              <tr>
+                <td>Meta データセット更新</td>
+                <td>Meta モデル学習の材料更新</td>
+              </tr>
+              <tr>
+                <td><code>mvp_weekly/&lt;week&gt;.json</code> 出力</td>
+                <td>続行／縮小／停止の推奨（ガードレール）</td>
+              </tr>
+              <tr>
+                <td><code>predictions_meta.csv</code> 出力</td>
+                <td>保存経路（予備）の予測データ更新</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-      <div style="display:flex;gap:0;align-items:stretch">
-        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
-          <div style="width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">5</div>
+      </section>
+
+      <!-- ========================================================== SEC 07 -->
+      <section class="section" id="sec-betting">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 07</span>
+          <span class="chapter-tag"></span>
         </div>
-        <div style="padding:0 0 0 14px;flex:1">
-          <div style="font-weight:600;margin-bottom:3px">提案内容を読む</div>
-          <div style="font-size:13px;color:var(--text-sec)">推奨馬券（PAT 短い表記）、見送り理由、参考候補を確認</div>
+        <h2 class="chapter-title">馬券・お金の 4 段階</h2>
+        <p class="chapter-lead">
+          「買ってもよさそうな候補」を実際の金額・券種・安全装置に落とし込む過程。
+          設定ファイル → 賭け金計算 → 配分 → ガードレールの 4 層で構成される。
+        </p>
+
+        <h3>4 段階の一覧</h3>
+        <div class="pipeline pipeline-gap">
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent">
+              <div class="pipe-num">①</div>
+              <div class="pipe-label">パラメータ</div>
+              <div class="pipe-sub">閾値・重み・上限の設定正本（TOML）</div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent2">
+              <div class="pipe-num">②</div>
+              <div class="pipe-label">賭け金計算</div>
+              <div class="pipe-sub">1 点あたりいくら賭けるか（Kelly）</div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent">
+              <div class="pipe-num">③</div>
+              <div class="pipe-label">券種配分</div>
+              <div class="pipe-sub">
+                どの券種・どの買い目を採用するか（MILP）
+              </div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent3">
+              <div class="pipe-num">④</div>
+              <div class="pipe-label">ガードレール</div>
+              <div class="pipe-sub">週次監視・損失時の縮小・停止推奨</div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <h3>推奨馬券の読み方</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>表示</th><th>意味</th><th>ユーザーがすること</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="badge badge-active" style="font-size:13px">BET</span></td>
-          <td>条件を満たす買い目あり</td>
-          <td>内容を確認し、<strong>自己責任</strong>で購入判断</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-off" style="font-size:13px">NO_BET</span></td>
-          <td>買う価値なし（条件未満）</td>
-          <td><strong>賭けない</strong>ことが推奨</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="note-box">
-    <strong>PAT 表記の方針：</strong> 馬名・人気・枠色は主表示に出さない。端末に入力しやすい短い表記を優先し、現場での入力ミスを減らす。
-  </div>
+        <h3>② 賭け金計算 — ケリー法</h3>
+        <div class="callout callout-info">
+          <div class="callout-title">現行本番の Kelly 設定（ソース確認済）</div>
+          <strong>⅛ Kelly（0.125）</strong>で運用中 （<code
+            >budget_profile_5000_180000.toml: kelly_fraction = 0.125</code
+          >）。<br />
+          思想 Vol.IV の目標は ¼ Kelly だが、安全側を優先して控えめに設定（Tenet
+          iii: σ > α）。<br />
+          バックテスト検証は <strong>¼ Kelly（0.25）</strong> で実施（backtest
+          configs 全般）。
+        </div>
 
-  <h3>設定変更 — preview → commit の 2 段階</h3>
-  <div class="pipeline pipeline-gap">
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent2">
-        <div class="pipe-label">試算（preview）</div>
-        <div class="pipe-sub">変更の影響を確認。preview_hash が発行される</div>
-      </div>
-    </div>
-    <div class="pipe-step">
-      <div class="pipe-box pipe-accent3">
-        <div class="pipe-label">確定（commit）</div>
-        <div class="pipe-sub">問題なければ確定し var/portfolio_runtime/ に保存</div>
-      </div>
-    </div>
-  </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>設定</th>
+                <th>値</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>本番 Kelly 分数</td>
+                <td><span class="badge badge-active">0.125（⅛）</span></td>
+                <td>思想目標より安全側（現行）</td>
+              </tr>
+              <tr>
+                <td>バックテスト Kelly</td>
+                <td><span class="badge badge-navy">0.25（¼）</span></td>
+                <td>思想目標値での検証</td>
+              </tr>
+              <tr>
+                <td>1 レース上限</td>
+                <td>5,000 円（例）</td>
+                <td><code>kelly_max_bet_per_ticket</code></td>
+              </tr>
+              <tr>
+                <td>1 日上限</td>
+                <td>180,000 円（例）</td>
+                <td><code>budget_profile_5000_180000</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>ダッシュボード — 一般 vs 管理者</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>画面</th><th>URL</th><th>開示量</th><th>誰が使うか</th></tr></thead>
-      <tbody>
-        <tr><td>本番</td><td><code>/</code></td><td>週次状況サマリ・思想整合パネル</td><td>一般ユーザー</td></tr>
-        <tr><td>詳細</td><td><code>/dev</code></td><td>内部数値・週次増分・推奨アクション履歴</td><td><span class="badge badge-amber">admin のみ</span></td></tr>
-      </tbody>
-    </table>
-  </div>
+        <h3>券種別掛け金比（BetTypeSpec C#25）</h3>
+        <p>
+          複勝・ワイドは厚め、三連系は薄め、という<strong>券種ごとの相対比</strong>を
+          Kelly のあとに掛ける仕組み。環境変数
+          <code>VANGUARD_BET_TYPE_SPEC=1</code> で
+          ON/OFF。<strong>予算中立化</strong>（<code>VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1</code>）とセットで本番反映済み（2026-06）。
+        </p>
 
-  <h3>管理者向け機能（参考）</h3>
-  <div class="three-col">
-    <div class="note-box" style="margin:0">
-      <strong><code>/admin/users</code></strong><br>
-      <span style="font-size:12px">新規ユーザー承認（<code>pending → active</code>）</span>
-    </div>
-    <div class="note-box" style="margin:0">
-      <strong><code>/dev</code></strong><br>
-      <span style="font-size:12px">内部数値・週次監視詳細</span>
-    </div>
-    <div class="note-box" style="margin:0">
-      <strong>Release B 実験</strong><br>
-      <span style="font-size:12px"><code>release_b/</code> 機能。管理者 admin + フラグ有効時のみ</span>
-    </div>
-  </div>
-</section>
+        <h3>③ 最適配分 — MILP</h3>
+        <p>
+          残った候補が複数あるとき、1 レースの予算上限・券種上限・100
+          円単位の整数円制約を同時に満たす最良組み合わせを PuLP + CBC
+          ソルバで探す。失敗・非最適時は<strong>貪欲アルゴリズム</strong>にフォールバック。
+        </p>
 
+        <h3>戦術プリセット — リスクダイアル</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>戦術名</th>
+                <th>内部名</th>
+                <th>TacticalPolicy</th>
+                <th>イメージ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>保守</strong></td>
+                <td><code>conservative</code></td>
+                <td>
+                  <span class="badge badge-active">制約セット変更あり</span>
+                </td>
+                <td>複勝・ワイド中心、金額控えめ</td>
+              </tr>
+              <tr>
+                <td><strong>標準</strong></td>
+                <td><code>standard</code></td>
+                <td>
+                  <span class="badge badge-navy">None（基本設定そのまま）</span>
+                </td>
+                <td>週次正本に近いデフォルト</td>
+              </tr>
+              <tr>
+                <td><strong>分散</strong></td>
+                <td><code>diversify</code></td>
+                <td>
+                  <span class="badge badge-active">制約セット変更あり</span>
+                </td>
+                <td>ワイド・馬連等で分散</td>
+              </tr>
+              <tr>
+                <td><strong>積極</strong></td>
+                <td><code>aggressive</code></td>
+                <td>
+                  <span class="badge badge-active">制約セット変更あり</span>
+                </td>
+                <td>単勝・馬単、配当狙い</td>
+              </tr>
+              <tr>
+                <td><strong>勝負</strong></td>
+                <td><code>gamble</code></td>
+                <td>
+                  <span class="badge badge-partial">None（管理者のみ）</span>
+                </td>
+                <td>特殊用途・管理者限定</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box" style="font-size: 12.5px">
+          <strong>「標準」と「勝負」のコード挙動：</strong>
+          <code>tactical_policy.py</code> の
+          <code>get_tactical_policy()</code> は <code>standard</code> と
+          <code>gamble</code> に対して <code>None</code> を返す——すなわち
+          制約セットを変更せず基本設定のまま動作する。
+        </div>
 
-<!-- ========================================================== SEC 10 -->
-<section class="section" id="sec-safety">
-  <div class="chapter-meta">
-    <span class="chapter-num">Chapter 10</span>
-    <span class="chapter-tag"></span>
-  </div>
-  <h2 class="chapter-title">安全装置・限界・ロードマップ</h2>
-  <p class="chapter-lead">
-    なぜ「見送り」や「賭け金抑制」が厚いのか。今の Vanguard で保証できないことと、開発チームが向かっている先を正直に伝える。
-  </p>
+        <h3>BET と NO_BET の意味</h3>
+        <div class="two-col">
+          <div class="callout callout-tip">
+            <div class="callout-title">BET（買う）</div>
+            期待値ゲート・予算制約を満たす買い目が 1 点以上存在する。<br />
+            提案を確認し、<strong>自己責任</strong>で購入判断をする。
+          </div>
+          <div class="callout callout-info">
+            <div class="callout-title">NO_BET（見送り）</div>
+            条件を満たす買い目がない。<strong>賭けないことがシステムの推奨</strong>。<br />
+            「予測失敗」ではなく「見送りが正解のレース」であることが多い。
+          </div>
+        </div>
+      </section>
 
-  <h3>安全設計 — 5 本の柱</h3>
-  <div class="status-board">
-    <div class="status-item">
-      <div class="status-dot dot-green"></div>
-      <div>
-        <div class="status-name">① 能力と市場の分離</div>
-        <div class="status-desc">Layer1 純粋契約。確定オッズ・結果は能力モデルに入れない</div>
-      </div>
-    </div>
-    <div class="status-item">
-      <div class="status-dot dot-green"></div>
-      <div>
-        <div class="status-name">② 期待値ゲート + 賭け金上限</div>
-        <div class="status-desc">薄い候補を落とし、残りも⅛ Kelly で小さく賭ける</div>
-      </div>
-    </div>
-    <div class="status-item">
-      <div class="status-dot dot-green"></div>
-      <div>
-        <div class="status-name">③ 週次監視と shrink</div>
-        <div class="status-desc">悪化が続いたら賭け総量を下げる（続行/縮小/停止）</div>
-      </div>
-    </div>
-    <div class="status-item">
-      <div class="status-dot dot-green"></div>
-      <div>
-        <div class="status-name">④ 採用ゲート</div>
-        <div class="status-desc">回収率・最大下落・賭け数の下限を満たさない設定を本番に載せない</div>
-      </div>
-    </div>
-    <div class="status-item" style="grid-column:1/-1">
-      <div class="status-dot dot-green"></div>
-      <div>
-        <div class="status-name">⑤ 機能フラグ（Feature Flag）</div>
-        <div class="status-desc">新機能は最初 OFF で入れ、問題なければ本番反映（例: <code>VANGUARD_BET_TYPE_SPEC=1</code> で BetTypeSpec ON/OFF）</div>
-      </div>
-    </div>
-  </div>
+      <!-- ========================================================== SEC 08 -->
+      <section class="section" id="sec-eval">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 08</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">信頼性の評価</h2>
+        <p class="chapter-lead">
+          「予測精度が高い＝馬券が儲かる」ではない。3
+          種類の性能を分けて見る習慣を持つ。 採用ゲート・週次監視・Auto-Halt
+          の条件をソースから正確に記載する。
+        </p>
 
-  <h3>本番未配線・制限事項（2026-06 時点）</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>項目</th><th>状態</th><th>入門者への意味</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>LLM による予測</td>
-          <td><span class="badge badge-off">未実装</span></td>
-          <td>ChatGPT 等の文章分析は本番に載っていない</td>
-        </tr>
-        <tr>
-          <td>Decision 閾値</td>
-          <td><span class="badge badge-off">本番 threshold=0</span></td>
-          <td>AI 強制見送り層はまだ効いていない。Shadow 検証中</td>
-        </tr>
-        <tr>
-          <td>WIN5</td>
-          <td><span class="badge badge-off">非対応</span></td>
-          <td>5 レース連続単勝は対象外</td>
-        </tr>
-        <tr>
-          <td>OTP 段階 E（オッズ推移）</td>
-          <td><span class="badge badge-research">研究のみ</span></td>
-          <td>オッズの動き方を特徴量に足す試みは本番未配線</td>
-        </tr>
-        <tr>
-          <td>¼ Kelly（思想目標）</td>
-          <td><span class="badge badge-partial">部分</span></td>
-          <td>本番は⅛ Kelly。バックテストは¼で検証</td>
-        </tr>
-        <tr>
-          <td>Optuna penalty α</td>
-          <td><span class="badge badge-partial">コードのみ・α=0</span></td>
-          <td>実装済みだが探索には未反映</td>
-        </tr>
-        <tr>
-          <td>人気帯 Zone / race_type フィルタ</td>
-          <td><span class="badge badge-research">Shadow 中心</span></td>
-          <td>翻訳採用。本番 TOML 全面反映は進行中</td>
-        </tr>
-        <tr>
-          <td>馬券自動購入</td>
-          <td><span class="badge badge-off">なし</span></td>
-          <td>提案のみ。購入は常にユーザーが手動で行う</td>
-        </tr>
-        <tr>
-          <td>PyTorch 系モデル（MLP/TabNet 等）</td>
-          <td><span class="badge badge-research">研究用</span></td>
-          <td>本番推論エンジンは LightGBM 主軸。Diverse アンサンブルはバックテスト専用</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+        <h3>3 種類の性能</h3>
+        <div class="three-col">
+          <div class="layer-card" style="border-top: 3px solid var(--navy)">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-1" style="font-size: 10px">
+                予測
+              </div>
+              <div><div class="layer-title">予測モデル性能</div></div>
+            </div>
+            <div class="layer-body">
+              強い馬を上位に置けているか。的中率（1 位が勝った割合）、AUC
+            </div>
+          </div>
+          <div class="layer-card" style="border-top: 3px solid var(--amber)">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-2" style="font-size: 10px">
+                馬券
+              </div>
+              <div><div class="layer-title">馬券運用性能</div></div>
+            </div>
+            <div class="layer-body">
+              実際に買ったらプラスか。<strong>回収率</strong>・収支・最大ドローダウン。<em
+                >North Star に直結</em
+              >
+            </div>
+          </div>
+          <div class="layer-card" style="border-top: 3px solid var(--green)">
+            <div class="layer-card-header">
+              <div class="layer-icon layer-icon-4" style="font-size: 10px">
+                戦術
+              </div>
+              <div><div class="layer-title">戦術プリセット性能</div></div>
+            </div>
+            <div class="layer-body">
+              保守／積極のどれが自分に合うか。プリセット別回収率・連敗・必要資金
+            </div>
+          </div>
+        </div>
 
-  <h3>思想体系（Vol.I–VI）との受容地図</h3>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>区分</th><th>件数</th><th>代表例</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><span class="badge badge-active">採用</span></td>
-          <td>6 件</td>
-          <td>EV 駆動・NO_BET・採用ゲート・8 券種・連続性・機会損失の受容</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-partial">翻訳採用</span></td>
-          <td>6 件</td>
-          <td>Zone・signed KL・race_type・暗黙知特徴・敗因分類・Optuna penalty（コードあり・本番は段階的）</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-partial">部分採用</span></td>
-          <td>2 件</td>
-          <td>¼ Kelly（契約・コードはあるが本番は⅛）、Decision 分離（契約・コードあり・閾値 0）</td>
-        </tr>
-        <tr>
-          <td><span class="badge badge-off">不採用</span></td>
-          <td>2 件</td>
-          <td>Track A/B/C 命名のみ・Track D 新馬独立（名前は捨て、中身は別語彙で実装）</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+        <h3>バックテスト評価の 7 層</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>層</th>
+                <th>名前</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>L1</code></td>
+                <td>予測性能</td>
+                <td>着順を当てる力</td>
+              </tr>
+              <tr>
+                <td><code>L2</code></td>
+                <td>確率品質</td>
+                <td>予測確率が現実と一致しているか（キャリブレーション）</td>
+              </tr>
+              <tr>
+                <td><code>L3</code></td>
+                <td>期待値推定</td>
+                <td>期待値の高い帯ほど回収率が高いか</td>
+              </tr>
+              <tr>
+                <td><code>L4</code></td>
+                <td>買い目選別</td>
+                <td>見送りは正しいか、買った分だけ儲かるか</td>
+              </tr>
+              <tr>
+                <td><code>L5</code></td>
+                <td>資金配分</td>
+                <td>予算の使い方は妥当か</td>
+              </tr>
+              <tr>
+                <td><code>L6</code></td>
+                <td>リスク耐性</td>
+                <td>最大下落に耐えられるか</td>
+              </tr>
+              <tr>
+                <td><code>L7</code></td>
+                <td>再現性</td>
+                <td>年・月・条件を変えても安定するか</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>開発ロードマップ（2026-06-08 更新）</h3>
-  <div class="timeline">
-    <div class="tl-item">
-      <div class="tl-dot-wrap">
-        <div class="tl-dot" style="background:var(--amber)"></div>
-        <div class="tl-line"></div>
-      </div>
-      <div class="tl-date">進行中</div>
-      <div class="tl-content">
-        <div class="tl-title">Phase T — 能力予測の再設計 <span class="badge badge-partial" style="margin-left:6px">conditional_active</span></div>
-        <div class="tl-body">市場ベースラインの確立・特徴量と目的関数の見直し。North Star への主戦場。Release B コードはリポジトリに存在</div>
-      </div>
-    </div>
-    <div class="tl-item">
-      <div class="tl-dot-wrap">
-        <div class="tl-dot" style="background:var(--navy)"></div>
-        <div class="tl-line"></div>
-      </div>
-      <div class="tl-date">2026-07 中旬</div>
-      <div class="tl-content">
-        <div class="tl-title">Release B — 管理者限定の実験リリース <span class="badge badge-research" style="margin-left:6px">予定</span></div>
-        <div class="tl-body">admin ロール限定で Phase T 改善モデルを試験的に有効化する</div>
-      </div>
-    </div>
-    <div class="tl-item">
-      <div class="tl-dot-wrap">
-        <div class="tl-dot" style="background:var(--gray)"></div>
-        <div class="tl-line"></div>
-      </div>
-      <div class="tl-date">2026-10〜</div>
-      <div class="tl-content">
-        <div class="tl-title">Release C — 新封印検証を通した正式本番候補</div>
-        <div class="tl-body">新 holdout データで採用ゲートをパスしたモデルを正式本番に昇格させる</div>
-      </div>
-    </div>
-    <div class="tl-item">
-      <div class="tl-dot-wrap">
-        <div class="tl-dot" style="background:var(--red)"></div>
-      </div>
-      <div class="tl-date">NO-GO</div>
-      <div class="tl-content">
-        <div class="tl-title">Phase Q — クローズ <span class="badge badge-off" style="margin-left:6px">終了</span></div>
-        <div class="tl-body">執行層だけの改善では封印期間の回収率目標に届かなかった。教訓として記録</div>
-      </div>
-    </div>
-  </div>
+        <h3>採用ゲート — 本番に載せる最低条件</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>条件</th>
+                <th>閾値</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>補正後回収率</td>
+                <td><strong>≥ 100%</strong></td>
+                <td>長期で元本以上戻る見込み</td>
+              </tr>
+              <tr>
+                <td>最大ドローダウン</td>
+                <td><strong>≥ −20%</strong>（複合条件では −30% 等）</td>
+                <td>一度に資金の 2 割以上消えない</td>
+              </tr>
+              <tr>
+                <td>最低賭け数</td>
+                <td><strong>≥ 150</strong> ベット</td>
+                <td>サンプルが少なすぎない</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-  <h3>すでに完了した変更（安心材料）</h3>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
-    <span class="badge badge-active">Web UI v3 安定版（/ のみ）</span>
-    <span class="badge badge-active">PLAY モード廃止・PRO 単一化</span>
-    <span class="badge badge-active">Google OAuth・マルチユーザー</span>
-    <span class="badge badge-active">OTP 段階 C/D3 本番配線</span>
-    <span class="badge badge-active">BetTypeSpec C#25 本番 ON</span>
-    <span class="badge badge-active">性能ダッシュボード MVP</span>
-    <span class="badge badge-active">週次思想整合パネル統合</span>
-    <span class="badge badge-active">⅛ Kelly 移行（P1 Gate1）</span>
-    <span class="badge badge-active">週次検証 2026w23 完走（Doctrine W1）</span>
-    <span class="badge badge-active">マルチユーザー自動予測 GO</span>
-    <span class="badge badge-active">戦術 v3 Operator 試用 GO</span>
-    <span class="badge badge-active">Release B 実験準備完了</span>
-  </div>
+        <h3>Auto-Halt トリガー（ソース: <code>auto_halt.py</code>）</h3>
+        <p>
+          週次 JSON
+          にこれらの条件が含まれ、<code>recommended_action</code>（続行／縮小／停止）として出力される。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>アクション</th>
+                <th>トリガー名</th>
+                <th>条件</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-halt">HALT</span></td>
+                <td><code>consecutive_losses_20</code></td>
+                <td>連敗 ≥ 20</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-halt">HALT</span></td>
+                <td><code>rolling_50_roi_below_0_85</code></td>
+                <td>直近 50 ベット ROI &lt; 0.85（回収率 85% 未満）</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-halt">HALT</span></td>
+                <td><code>rolling_100_drawdown_25pct</code></td>
+                <td>直近 100 ベットのドローダウン &lt; −25%</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-halt">HALT</span></td>
+                <td><code>ruin_probability_mc_high</code></td>
+                <td>モンテカルロ破産確率 ≥ 10%</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">WARN</span></td>
+                <td><code>weekly_roi_below_0_7</code></td>
+                <td>週次 ROI &lt; 0.70</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">WARN</span></td>
+                <td><code>ruin_probability_mc_elevated</code></td>
+                <td>モンテカルロ破産確率 ≥ 5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout callout-warn">
+          <div class="callout-title">監視ラベルと自動停止の違い</div>
+          HALT トリガーは週次 JSON・<code>auto_halt_precheck</code>
+          用の<strong>監視ラベル</strong>であり、 本番の賭け停止や
+          <code>staking_mode</code> 自動上書きには直接接続しない（Doctrine
+          I3）。 運用者がアクションを判断する。
+        </div>
 
-  <h3>ユーザーが取るべきスタンス</h3>
-  <div class="callout callout-warn">
-    <div class="callout-title">4 つの心得</div>
-    <ol style="margin:8px 0 0 16px">
-      <li><strong>提案は参考情報</strong> — 最終判断と資金管理は自己責任</li>
-      <li><strong>NO_BET を尊重</strong> — 見送りが多い週はシステムがリスクを避けている</li>
-      <li><strong>ダッシュボードは 3 性能を分けて見る</strong> — 予測・馬券・戦術を混同しない</li>
-      <li><strong>過去の好成績は将来を保証しない</strong> — 採用ゲートと週次監視の存在理由</li>
-    </ol>
-  </div>
-</section>
+        <h3>ドローダウンの 4 視点</h3>
+        <div
+          class="four-col"
+          style="
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+          "
+        >
+          <div class="note-box" style="text-align: center; margin: 0">
+            <div style="font-size: 20px; margin-bottom: 4px">📉</div>
+            <div style="font-size: 12px; font-weight: 600">深さ</div>
+            <div style="font-size: 11px; color: var(--text-ter)">
+              どれだけ下がったか
+            </div>
+          </div>
+          <div class="note-box" style="text-align: center; margin: 0">
+            <div style="font-size: 20px; margin-bottom: 4px">⏱</div>
+            <div style="font-size: 12px; font-weight: 600">長さ</div>
+            <div style="font-size: 11px; color: var(--text-ter)">
+              何週続いたか
+            </div>
+          </div>
+          <div class="note-box" style="text-align: center; margin: 0">
+            <div style="font-size: 20px; margin-bottom: 4px">📈</div>
+            <div style="font-size: 12px; font-weight: 600">回復速度</div>
+            <div style="font-size: 11px; color: var(--text-ter)">
+              戻るまで何週か
+            </div>
+          </div>
+          <div class="note-box" style="text-align: center; margin: 0">
+            <div style="font-size: 20px; margin-bottom: 4px">🚧</div>
+            <div style="font-size: 12px; font-weight: 600">閾値</div>
+            <div style="font-size: 11px; color: var(--text-ter)">
+              設計上の限界超えていないか
+            </div>
+          </div>
+        </div>
 
-<!-- ============================================================ FOOTER -->
-<footer style="padding:40px 56px;background:var(--navy);color:rgba(255,255,255,.7)">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px">
-    <div>
-      <div style="font-family:var(--font-serif);font-size:18px;font-weight:700;color:#fff;margin-bottom:6px">Vanguard 入門カタログ</div>
-      <div style="font-size:12px;line-height:1.6">
-        git <code style="background:rgba(255,255,255,.1);color:#fff;font-size:11px">43d9c87</code> · 2026-06-08<br>
-        Python 3.13 · FastAPI · Next.js 16 · LightGBM / CatBoost / XGBoost<br>
-        本カタログは <code>docs/overview/</code> 配下の 10 ファイルを再編・加筆したものです
-      </div>
-    </div>
-    <div style="font-size:12px;line-height:1.8">
-      <div style="color:rgba(255,255,255,.9);font-weight:600;margin-bottom:4px">本書の外（任意）</div>
-      <div><code style="color:rgba(255,255,255,.7)">docs/guide/operations-guide.md</code> — 週次運用</div>
-      <div><code style="color:rgba(255,255,255,.7)">docs/spec/system-design.md</code> — アーキテクチャ</div>
-      <div><code style="color:rgba(255,255,255,.7)">docs/guide/strategy-and-roadmap.md</code> — 戦略詳細</div>
-    </div>
-  </div>
-</footer>
+        <h3>2026 年時点の正直な現状</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>事実</th>
+                <th>意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Phase Q が NO-GO クローズ</td>
+                <td>執行層だけの改善では封印期間の回収率 100% 超えなかった</td>
+              </tr>
+              <tr>
+                <td>Phase T が条件付き進行中</td>
+                <td>第 1 段階（能力予測）の再設計が現在の主戦場</td>
+              </tr>
+              <tr>
+                <td>長期バックテストで全系回収率 100% 未満の報告あり</td>
+                <td>現行プリセット全体では目標未達の証跡がある</td>
+              </tr>
+              <tr>
+                <td>Web UI v3 は安定版（Stable）</td>
+                <td>使える画面はあるが、儲かる保証ではない</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-</main><!-- /#main -->
-</div><!-- /.layout -->
+      <!-- ========================================================== SEC 09 -->
+      <section class="section" id="sec-ui">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 09</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">Web UI 操作ガイド</h2>
+        <p class="chapter-lead">
+          ログインから 1
+          レース予測、設定変更、結果の読み方まで、ユーザー操作の一本道を整理する。
+        </p>
 
-<!-- ============================================================ JS -->
-<script>
-// Progress bar
-const bar = document.querySelector('#progress-bar::after') || null;
-const progressBar = document.getElementById('progress-bar');
+        <h3>本番画面の入口</h3>
+        <div class="callout callout-tip">
+          <div class="callout-title">URL と認証</div>
+          本番 URL は <strong><code>/</code>（ルート）のみ</strong>。モード切替
+          UI はない（PRO 単一）。<br />
+          Google アカウントでサインイン →
+          初回は管理者の承認待ち（<code>pending</code>）→
+          承認後（<code>active</code>）に全機能が使える。
+        </div>
 
-function updateProgress() {
-  const scrollTop = window.scrollY || document.documentElement.scrollTop;
-  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-  progressBar.style.setProperty('--progress', pct + '%');
-  // Inject dynamic style
-  let style = document.getElementById('progress-style');
-  if (!style) {
-    style = document.createElement('style');
-    style.id = 'progress-style';
-    document.head.appendChild(style);
-  }
-  style.textContent = `#progress-bar::after { width: ${pct}%; }`;
-}
+        <h3>典型的な操作フロー</h3>
+        <div style="margin: 20px 0">
+          <div style="display: flex; flex-direction: column; gap: 0">
+            <div style="display: flex; gap: 0; align-items: stretch">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  width: 28px;
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: var(--navy);
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                  "
+                >
+                  1
+                </div>
+                <div
+                  style="
+                    width: 2px;
+                    background: var(--border-lt);
+                    flex: 1;
+                    margin: 4px 0;
+                  "
+                ></div>
+              </div>
+              <div style="padding: 0 0 20px 14px; flex: 1">
+                <div style="font-weight: 600; margin-bottom: 3px">
+                  開催日を選ぶ
+                </div>
+                <div style="font-size: 13px; color: var(--text-sec)">
+                  レースが開催されている日付一覧から選択する
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0; align-items: stretch">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  width: 28px;
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: var(--navy);
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                  "
+                >
+                  2
+                </div>
+                <div
+                  style="
+                    width: 2px;
+                    background: var(--border-lt);
+                    flex: 1;
+                    margin: 4px 0;
+                  "
+                ></div>
+              </div>
+              <div style="padding: 0 0 20px 14px; flex: 1">
+                <div style="font-weight: 600; margin-bottom: 3px">
+                  レース一覧から 1 レースを開く
+                </div>
+                <div style="font-size: 13px; color: var(--text-sec)">
+                  出馬表・オッズ・レース条件が表示される
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0; align-items: stretch">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  width: 28px;
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: var(--amber);
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                  "
+                >
+                  3
+                </div>
+                <div
+                  style="
+                    width: 2px;
+                    background: var(--border-lt);
+                    flex: 1;
+                    margin: 4px 0;
+                  "
+                ></div>
+              </div>
+              <div style="padding: 0 0 20px 14px; flex: 1">
+                <div style="font-weight: 600; margin-bottom: 3px">
+                  戦術を選ぶ（任意）
+                </div>
+                <div style="font-size: 13px; color: var(--text-sec)">
+                  未指定＝<strong>標準</strong>（週次正本設定そのまま）。リスク許容度で保守／分散／積極を選ぶ
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0; align-items: stretch">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  width: 28px;
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: var(--navy);
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                  "
+                >
+                  4
+                </div>
+                <div
+                  style="
+                    width: 2px;
+                    background: var(--border-lt);
+                    flex: 1;
+                    margin: 4px 0;
+                  "
+                ></div>
+              </div>
+              <div style="padding: 0 0 20px 14px; flex: 1">
+                <div style="font-weight: 600; margin-bottom: 3px">
+                  予測を実行
+                </div>
+                <div style="font-size: 13px; color: var(--text-sec)">
+                  手動ボタンか自動予測（発走 30 分前〜5 分前）が実行済み
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0; align-items: stretch">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  width: 28px;
+                  flex-shrink: 0;
+                "
+              >
+                <div
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    background: var(--green);
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 11px;
+                    font-weight: 700;
+                    flex-shrink: 0;
+                  "
+                >
+                  5
+                </div>
+              </div>
+              <div style="padding: 0 0 0 14px; flex: 1">
+                <div style="font-weight: 600; margin-bottom: 3px">
+                  提案内容を読む
+                </div>
+                <div style="font-size: 13px; color: var(--text-sec)">
+                  推奨馬券（PAT 短い表記）、見送り理由、参考候補を確認
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-// Nav active state
-function updateNav() {
-  const sections = document.querySelectorAll('section[id]');
-  const navItems = document.querySelectorAll('.nav-item');
-  let current = '';
-  sections.forEach(section => {
-    const sectionTop = section.getBoundingClientRect().top;
-    if (sectionTop <= 80) current = section.id;
-  });
-  navItems.forEach(item => {
-    const href = item.getAttribute('href')?.replace('#', '');
-    item.classList.toggle('active', href === current);
-  });
-}
+        <h3>推奨馬券の読み方</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>表示</th>
+                <th>意味</th>
+                <th>ユーザーがすること</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="badge badge-active" style="font-size: 13px"
+                    >BET</span
+                  >
+                </td>
+                <td>条件を満たす買い目あり</td>
+                <td>内容を確認し、<strong>自己責任</strong>で購入判断</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="badge badge-off" style="font-size: 13px"
+                    >NO_BET</span
+                  >
+                </td>
+                <td>買う価値なし（条件未満）</td>
+                <td><strong>賭けない</strong>ことが推奨</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          <strong>PAT 表記の方針：</strong>
+          馬名・人気・枠色は主表示に出さない。端末に入力しやすい短い表記を優先し、現場での入力ミスを減らす。
+        </div>
 
-window.addEventListener('scroll', () => { updateProgress(); updateNav(); }, { passive: true });
-updateProgress();
-updateNav();
+        <h3>設定変更 — preview → commit の 2 段階</h3>
+        <div class="pipeline pipeline-gap">
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent2">
+              <div class="pipe-label">試算（preview）</div>
+              <div class="pipe-sub">
+                変更の影響を確認。preview_hash が発行される
+              </div>
+            </div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-box pipe-accent3">
+              <div class="pipe-label">確定（commit）</div>
+              <div class="pipe-sub">
+                問題なければ確定し var/portfolio_runtime/ に保存
+              </div>
+            </div>
+          </div>
+        </div>
 
-// Smooth scroll for nav links
-document.querySelectorAll('.nav-item').forEach(link => {
-  link.addEventListener('click', e => {
-    const href = link.getAttribute('href');
-    if (href && href.startsWith('#')) {
-      e.preventDefault();
-      const target = document.querySelector(href);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-});
-</script>
-</body>
+        <h3>ダッシュボード — 一般 vs 管理者</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>画面</th>
+                <th>URL</th>
+                <th>開示量</th>
+                <th>誰が使うか</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>本番</td>
+                <td><code>/</code></td>
+                <td>週次状況サマリ・思想整合パネル</td>
+                <td>一般ユーザー</td>
+              </tr>
+              <tr>
+                <td>詳細</td>
+                <td><code>/dev</code></td>
+                <td>内部数値・週次増分・推奨アクション履歴</td>
+                <td><span class="badge badge-amber">admin のみ</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>管理者向け機能（参考）</h3>
+        <div class="three-col">
+          <div class="note-box" style="margin: 0">
+            <strong><code>/admin/users</code></strong
+            ><br />
+            <span style="font-size: 12px"
+              >新規ユーザー承認（<code>pending → active</code>）</span
+            >
+          </div>
+          <div class="note-box" style="margin: 0">
+            <strong><code>/dev</code></strong
+            ><br />
+            <span style="font-size: 12px">内部数値・週次監視詳細</span>
+          </div>
+          <div class="note-box" style="margin: 0">
+            <strong>Release B 実験</strong><br />
+            <span style="font-size: 12px"
+              ><code>release_b/</code> 機能。管理者 admin +
+              フラグ有効時のみ</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================== SEC 10 -->
+      <section class="section" id="sec-safety">
+        <div class="chapter-meta">
+          <span class="chapter-num">Chapter 10</span>
+          <span class="chapter-tag"></span>
+        </div>
+        <h2 class="chapter-title">安全装置・限界・ロードマップ</h2>
+        <p class="chapter-lead">
+          なぜ「見送り」や「賭け金抑制」が厚いのか。今の Vanguard
+          で保証できないことと、開発チームが向かっている先を正直に伝える。
+        </p>
+
+        <h3>安全設計 — 5 本の柱</h3>
+        <div class="status-board">
+          <div class="status-item">
+            <div class="status-dot dot-green"></div>
+            <div>
+              <div class="status-name">① 能力と市場の分離</div>
+              <div class="status-desc">
+                Layer1 純粋契約。確定オッズ・結果は能力モデルに入れない
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-dot dot-green"></div>
+            <div>
+              <div class="status-name">② 期待値ゲート + 賭け金上限</div>
+              <div class="status-desc">
+                薄い候補を落とし、残りも⅛ Kelly で小さく賭ける
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-dot dot-green"></div>
+            <div>
+              <div class="status-name">③ 週次監視と shrink</div>
+              <div class="status-desc">
+                悪化が続いたら賭け総量を下げる（続行/縮小/停止）
+              </div>
+            </div>
+          </div>
+          <div class="status-item">
+            <div class="status-dot dot-green"></div>
+            <div>
+              <div class="status-name">④ 採用ゲート</div>
+              <div class="status-desc">
+                回収率・最大下落・賭け数の下限を満たさない設定を本番に載せない
+              </div>
+            </div>
+          </div>
+          <div class="status-item" style="grid-column: 1/-1">
+            <div class="status-dot dot-green"></div>
+            <div>
+              <div class="status-name">⑤ 機能フラグ（Feature Flag）</div>
+              <div class="status-desc">
+                新機能は最初 OFF で入れ、問題なければ本番反映（例:
+                <code>VANGUARD_BET_TYPE_SPEC=1</code> で BetTypeSpec ON/OFF）
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>本番未配線・制限事項（2026-06 時点）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>状態</th>
+                <th>入門者への意味</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>LLM による予測</td>
+                <td><span class="badge badge-off">未実装</span></td>
+                <td>ChatGPT 等の文章分析は本番に載っていない</td>
+              </tr>
+              <tr>
+                <td>Decision 閾値</td>
+                <td><span class="badge badge-off">本番 threshold=0</span></td>
+                <td>AI 強制見送り層はまだ効いていない。Shadow 検証中</td>
+              </tr>
+              <tr>
+                <td>WIN5</td>
+                <td><span class="badge badge-off">非対応</span></td>
+                <td>5 レース連続単勝は対象外</td>
+              </tr>
+              <tr>
+                <td>OTP 段階 E（オッズ推移）</td>
+                <td><span class="badge badge-research">研究のみ</span></td>
+                <td>オッズの動き方を特徴量に足す試みは本番未配線</td>
+              </tr>
+              <tr>
+                <td>¼ Kelly（思想目標）</td>
+                <td><span class="badge badge-partial">部分</span></td>
+                <td>本番は⅛ Kelly。バックテストは¼で検証</td>
+              </tr>
+              <tr>
+                <td>Optuna penalty α</td>
+                <td>
+                  <span class="badge badge-partial">コードのみ・α=0</span>
+                </td>
+                <td>実装済みだが探索には未反映</td>
+              </tr>
+              <tr>
+                <td>人気帯 Zone / race_type フィルタ</td>
+                <td><span class="badge badge-research">Shadow 中心</span></td>
+                <td>翻訳採用。本番 TOML 全面反映は進行中</td>
+              </tr>
+              <tr>
+                <td>馬券自動購入</td>
+                <td><span class="badge badge-off">なし</span></td>
+                <td>提案のみ。購入は常にユーザーが手動で行う</td>
+              </tr>
+              <tr>
+                <td>PyTorch 系モデル（MLP/TabNet 等）</td>
+                <td><span class="badge badge-research">研究用</span></td>
+                <td>
+                  本番推論エンジンは LightGBM 主軸。Diverse
+                  アンサンブルはバックテスト専用
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>思想体系（Vol.I–VI）との受容地図</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>区分</th>
+                <th>件数</th>
+                <th>代表例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-active">採用</span></td>
+                <td>6 件</td>
+                <td>
+                  EV 駆動・NO_BET・採用ゲート・8 券種・連続性・機会損失の受容
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-partial">翻訳採用</span></td>
+                <td>6 件</td>
+                <td>
+                  Zone・signed KL・race_type・暗黙知特徴・敗因分類・Optuna
+                  penalty（コードあり・本番は段階的）
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-partial">部分採用</span></td>
+                <td>2 件</td>
+                <td>
+                  ¼ Kelly（契約・コードはあるが本番は⅛）、Decision
+                  分離（契約・コードあり・閾値 0）
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-off">不採用</span></td>
+                <td>2 件</td>
+                <td>
+                  Track A/B/C 命名のみ・Track D
+                  新馬独立（名前は捨て、中身は別語彙で実装）
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>開発ロードマップ（2026-06-08 更新）</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="background: var(--amber)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-date">進行中</div>
+            <div class="tl-content">
+              <div class="tl-title">
+                Phase T — 能力予測の再設計
+                <span class="badge badge-partial" style="margin-left: 6px"
+                  >conditional_active</span
+                >
+              </div>
+              <div class="tl-body">
+                市場ベースラインの確立・特徴量と目的関数の見直し。North Star
+                への主戦場。Release B コードはリポジトリに存在
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="background: var(--navy)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-date">2026-07 中旬</div>
+            <div class="tl-content">
+              <div class="tl-title">
+                Release B — 管理者限定の実験リリース
+                <span class="badge badge-research" style="margin-left: 6px"
+                  >予定</span
+                >
+              </div>
+              <div class="tl-body">
+                admin ロール限定で Phase T 改善モデルを試験的に有効化する
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="background: var(--gray)"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-date">2026-10〜</div>
+            <div class="tl-content">
+              <div class="tl-title">
+                Release C — 新封印検証を通した正式本番候補
+              </div>
+              <div class="tl-body">
+                新 holdout
+                データで採用ゲートをパスしたモデルを正式本番に昇格させる
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot-wrap">
+              <div class="tl-dot" style="background: var(--red)"></div>
+            </div>
+            <div class="tl-date">NO-GO</div>
+            <div class="tl-content">
+              <div class="tl-title">
+                Phase Q — クローズ
+                <span class="badge badge-off" style="margin-left: 6px"
+                  >終了</span
+                >
+              </div>
+              <div class="tl-body">
+                執行層だけの改善では封印期間の回収率目標に届かなかった。教訓として記録
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>すでに完了した変更（安心材料）</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0">
+          <span class="badge badge-active">Web UI v3 安定版（/ のみ）</span>
+          <span class="badge badge-active">PLAY モード廃止・PRO 単一化</span>
+          <span class="badge badge-active">Google OAuth・マルチユーザー</span>
+          <span class="badge badge-active">OTP 段階 C/D3 本番配線</span>
+          <span class="badge badge-active">BetTypeSpec C#25 本番 ON</span>
+          <span class="badge badge-active">性能ダッシュボード MVP</span>
+          <span class="badge badge-active">週次思想整合パネル統合</span>
+          <span class="badge badge-active">⅛ Kelly 移行（P1 Gate1）</span>
+          <span class="badge badge-active"
+            >週次検証 2026w23 完走（Doctrine W1）</span
+          >
+          <span class="badge badge-active">マルチユーザー自動予測 GO</span>
+          <span class="badge badge-active">戦術 v3 Operator 試用 GO</span>
+          <span class="badge badge-active">Release B 実験準備完了</span>
+        </div>
+
+        <h3>ユーザーが取るべきスタンス</h3>
+        <div class="callout callout-warn">
+          <div class="callout-title">4 つの心得</div>
+          <ol style="margin: 8px 0 0 16px">
+            <li>
+              <strong>提案は参考情報</strong> — 最終判断と資金管理は自己責任
+            </li>
+            <li>
+              <strong>NO_BET を尊重</strong> —
+              見送りが多い週はシステムがリスクを避けている
+            </li>
+            <li>
+              <strong>ダッシュボードは 3 性能を分けて見る</strong> —
+              予測・馬券・戦術を混同しない
+            </li>
+            <li>
+              <strong>過去の好成績は将来を保証しない</strong> —
+              採用ゲートと週次監視の存在理由
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============================================================ FOOTER -->
+      <footer
+        style="
+          padding: 40px 56px;
+          background: var(--navy);
+          color: rgba(255, 255, 255, 0.7);
+        "
+      >
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+          "
+        >
+          <div>
+            <div
+              style="
+                font-family: var(--font-serif);
+                font-size: 18px;
+                font-weight: 700;
+                color: #fff;
+                margin-bottom: 6px;
+              "
+            >
+              Vanguard 入門カタログ
+            </div>
+            <div style="font-size: 12px; line-height: 1.6">
+              git
+              <code
+                style="
+                  background: rgba(255, 255, 255, 0.1);
+                  color: #fff;
+                  font-size: 11px;
+                "
+                >43d9c87</code
+              >
+              · 2026-06-08<br />
+              Python 3.13 · FastAPI · Next.js 16 · LightGBM / CatBoost /
+              XGBoost<br />
+              本カタログは <code>docs/overview/</code> 配下の 10
+              ファイルを再編・加筆したものです
+            </div>
+          </div>
+          <div style="font-size: 12px; line-height: 1.8">
+            <div
+              style="
+                color: rgba(255, 255, 255, 0.9);
+                font-weight: 600;
+                margin-bottom: 4px;
+              "
+            >
+              本書の外（任意）
+            </div>
+            <div>
+              <code style="color: rgba(255, 255, 255, 0.7)"
+                >docs/guide/operations-guide.md</code
+              >
+              — 週次運用
+            </div>
+            <div>
+              <code style="color: rgba(255, 255, 255, 0.7)"
+                >docs/spec/system-design.md</code
+              >
+              — アーキテクチャ
+            </div>
+            <div>
+              <code style="color: rgba(255, 255, 255, 0.7)"
+                >docs/guide/strategy-and-roadmap.md</code
+              >
+              — 戦略詳細
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <!-- /#main -->
+
+    <!-- ============================================================ JS -->
+    <script>
+      // Progress bar
+      const bar = document.querySelector("#progress-bar::after") || null;
+      const progressBar = document.getElementById("progress-bar");
+
+      function updateProgress() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        progressBar.style.setProperty("--progress", pct + "%");
+        // Inject dynamic style
+        let style = document.getElementById("progress-style");
+        if (!style) {
+          style = document.createElement("style");
+          style.id = "progress-style";
+          document.head.appendChild(style);
+        }
+        style.textContent = `#progress-bar::after { width: ${pct}%; }`;
+      }
+
+      // Nav active state
+      function updateNav() {
+        const sections = document.querySelectorAll("section[id]");
+        const navItems = document.querySelectorAll(".nav-item");
+        let current = "";
+        sections.forEach((section) => {
+          const sectionTop = section.getBoundingClientRect().top;
+          if (sectionTop <= 80) current = section.id;
+        });
+        navItems.forEach((item) => {
+          const href = item.getAttribute("href")?.replace("#", "");
+          item.classList.toggle("active", href === current);
+        });
+      }
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          updateProgress();
+          updateNav();
+        },
+        { passive: true },
+      );
+      updateProgress();
+      updateNav();
+
+      // Smooth scroll for nav links
+      document.querySelectorAll(".nav-item").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          const href = link.getAttribute("href");
+          if (href && href.startsWith("#")) {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target)
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    </script>
+  </body>
 </html>

@@ -6,23 +6,23 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **ablation verdict** | **ext_a_retained_weak_focal** |
+| 項目                   | 結果                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| **ablation verdict**   | **ext_a_retained_weak_focal**                                |
 | **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
-| **objective** | focal loss (gamma=2.0) |
-| **feature set** | `FT-T-PURE-EXT-A` |
-| **fixed policy** | `top2_per_race` |
+| **objective**          | focal loss (gamma=2.0)                                       |
+| **feature set**        | `FT-T-PURE-EXT-A`                                            |
+| **fixed policy**       | `top2_per_race`                                              |
 
 **要点**: 特徴量は EXT-A 固定。loss のみ **weighted BCE → focal (γ=2)** を比較する。
 
 ## 1. Comparison (top2_per_race · eval 結合)
 
-| 指標 | focal | EXT-A BCE | delta |
-| --- | ---: | ---: | ---: |
-| precision | **24.99%** | 25.13% | -0.14pp |
-| race recall | **50.0%** | 50.3% | -0.29pp |
-| lift | **3.40x** | 3.42x | -0.02 |
+| 指標        |      focal | EXT-A BCE |   delta |
+| ----------- | ---------: | --------: | ------: |
+| precision   | **24.99%** |    25.13% | -0.14pp |
+| race recall |  **50.0%** |     50.3% | -0.29pp |
+| lift        |  **3.40x** |     3.42x |   -0.02 |
 
 ## 2. Calibration (focal v2c)
 

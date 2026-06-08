@@ -6,12 +6,12 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **release_b_manual_purchase_ops** | **PASS** |
-| **live_micro_ops_readiness** | **ready** |
-| **ops_window_kind** | `race_date_explicit` |
-| **race_date** | `2026-06-08` |
+| 項目                              | 結果                 |
+| --------------------------------- | -------------------- |
+| **release_b_manual_purchase_ops** | **PASS**             |
+| **live_micro_ops_readiness**      | **ready**            |
+| **ops_window_kind**               | `race_date_explicit` |
+| **race_date**                     | `2026-06-08`         |
 
 **要点**: 実運用後の JSONL を開催日単位で再監査した記録である。
 自動投票は行わない。

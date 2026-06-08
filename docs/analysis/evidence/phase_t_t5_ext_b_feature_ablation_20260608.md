@@ -6,25 +6,25 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **ablation verdict** | **ext_a_retained** |
-| **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
-| **feature set** | `FT-T-PURE-EXT-B` |
-| **fixed policy** | `top2_per_race` |
-| **T6-B 送客** | **CLOSED** — [`phase_t_t6b_handoff_closure_20260608.md`](./phase_t_t6b_handoff_closure_20260608.md) |
+| 項目                   | 結果                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| **ablation verdict**   | **ext_a_retained**                                                                                  |
+| **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c`                                        |
+| **feature set**        | `FT-T-PURE-EXT-B`                                                                                   |
+| **fixed policy**       | `top2_per_race`                                                                                     |
+| **T6-B 送客**          | **CLOSED** — [`phase_t_t6b_handoff_closure_20260608.md`](./phase_t_t6b_handoff_closure_20260608.md) |
 
 **要点**: v2a 分類 + v2c 校正 + top2 を固定し、**FT-T-PURE-EXT-A → FT-T-PURE-EXT-B**（頭数・展開クロス特徴）の差のみを比較する。
 
 ## 1. Comparison (top2_per_race · eval 結合)
 
-| 指標 | EXT-B | EXT-A v2c | delta |
-| --- | ---: | ---: | ---: |
-| precision | **24.95%** | 25.13% | -0.18pp |
-| race recall | **49.9%** | 50.3% | -0.36pp |
-| lift | **3.39x** | 3.42x | -0.02 |
-| avg cand/race | 2.00 | 2.00 | — |
-| spearman(score,人気) | -0.670 | -0.666 | — |
+| 指標                 |      EXT-B | EXT-A v2c |   delta |
+| -------------------- | ---------: | --------: | ------: |
+| precision            | **24.95%** |    25.13% | -0.18pp |
+| race recall          |  **49.9%** |     50.3% | -0.36pp |
+| lift                 |  **3.39x** |     3.42x |   -0.02 |
+| avg cand/race        |       2.00 |      2.00 |       — |
+| spearman(score,人気) |     -0.670 |    -0.666 |       — |
 
 ## 2. Calibration (EXT-B v2c)
 

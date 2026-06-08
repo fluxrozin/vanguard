@@ -3,11 +3,11 @@
   "private": true,
   "scripts": {
     "lint:md": "markdownlint-cli2 \"**/*.md\" \"**/*.mdc\"",
-    "lint:html": "html-validate \"work/**/*.html\" \".crossnote/**/*.html\"",
+    "lint:html": "html-validate \"work/**/*.html\" \".crossnote/**/*.html\" \"docs/overview/**/*.html\"",
     "format:text": "prettier --write \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
     "format:text:check": "prettier --check \"README.md\" \"docs/**/*.md\" \".github/**/*.{yml,yaml}\" \"*.json\" \".markdownlint-cli2.jsonc\"",
-    "format:html": "prettier --write \"work/**/*.html\" \".crossnote/**/*.html\"",
-    "format:html:check": "prettier --check \"work/**/*.html\" \".crossnote/**/*.html\"",
+    "format:html": "prettier --write \"work/**/*.html\" \".crossnote/**/*.html\" \"docs/overview/**/*.html\"",
+    "format:html:check": "prettier --check \"work/**/*.html\" \".crossnote/**/*.html\" \"docs/overview/**/*.html\"",
     "format:md": "npm run format:text",
     "format:md:check": "npm run format:text:check"
   },

@@ -6,11 +6,11 @@
 
 ## 0. Status
 
-| 項目         | 内容                                |
-| ------------ | ----------------------------------- |
+| 項目         | 内容                                       |
+| ------------ | ------------------------------------------ |
 | **status**   | **SUPERSEDED**（BT 完走 · handoff CLOSED） |
-| **release**  | Release B · admin-only experimental |
-| **正式採用** | **不可**（T-G6 / Release C は別途） |
+| **release**  | Release B · admin-only experimental        |
+| **正式採用** | **不可**（T-G6 / Release C は別途）        |
 
 **要点**: T6-B の着地点を先に固定する。馬券評価は **T6-B で初めて**実施する。
 
