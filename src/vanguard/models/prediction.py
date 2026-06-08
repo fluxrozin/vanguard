@@ -342,26 +342,6 @@ class SingleRaceOptionPreset(BaseModel):
     )
 
 
-class SingleRaceOptionPresetsResponse(BaseModel):
-    """単体レース最適化モードのプリセット一覧."""
-
-    conservative: SingleRaceOptionPreset
-    standard: SingleRaceOptionPreset
-    diversify: SingleRaceOptionPreset
-    aggressive: SingleRaceOptionPreset
-    gamble: SingleRaceOptionPreset
-
-
-class SingleRaceUiOverridesEnvelope(BaseModel):
-    """単体レース UI プリセットの永続化状態."""
-
-    persistence_enabled: bool = Field(description="JSON ファイルへの保存が有効か")
-    presets: SingleRaceOptionPresetsResponse | None = Field(
-        default=None,
-        description="保存済みプリセット。ファイルが無い・未設定のときは null",
-    )
-
-
 class PredictionTicket(BaseModel):
     """購入候補チケット."""
 

@@ -439,53 +439,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/predictions/single-race-options": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Fetch Single Race Option Presets
-     * @deprecated
-     * @description 単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone).
-     */
-    get: operations["fetch_single_race_option_presets_api_predictions_single_race_options_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/predictions/single-race-ui-overrides": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Fetch Single Race Ui Overrides
-     * @deprecated
-     * @description 単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone).
-     */
-    get: operations["fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get"];
-    /**
-     * Put Single Race Ui Overrides
-     * @deprecated
-     * @description 単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone).
-     */
-    put: operations["put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/races/{race_id}/refresh": {
     parameters: {
       query?: never;
@@ -3446,17 +3399,6 @@ export interface components {
       objective_or_hit_weight: number;
     };
     /**
-     * SingleRaceOptionPresetsResponse
-     * @description 単体レース最適化モードのプリセット一覧.
-     */
-    SingleRaceOptionPresetsResponse: {
-      conservative: components["schemas"]["SingleRaceOptionPreset"];
-      standard: components["schemas"]["SingleRaceOptionPreset"];
-      diversify: components["schemas"]["SingleRaceOptionPreset"];
-      aggressive: components["schemas"]["SingleRaceOptionPreset"];
-      gamble: components["schemas"]["SingleRaceOptionPreset"];
-    };
-    /**
      * SingleRaceOverrides
      * @description 単体レース最適化モードの上書き設定.
      */
@@ -3488,19 +3430,6 @@ export interface components {
        * @description confidence を券別的中確率の代理とした OR 的中目的の重み。正で限界貪欲(MILP 非使用)
        */
       objective_or_hit_weight?: number | null;
-    };
-    /**
-     * SingleRaceUiOverridesEnvelope
-     * @description 単体レース UI プリセットの永続化状態.
-     */
-    SingleRaceUiOverridesEnvelope: {
-      /**
-       * Persistence Enabled
-       * @description JSON ファイルへの保存が有効か
-       */
-      persistence_enabled: boolean;
-      /** @description 保存済みプリセット。ファイルが無い・未設定のときは null */
-      presets?: components["schemas"]["SingleRaceOptionPresetsResponse"] | null;
     };
     /**
      * SourceDivergenceDebug
@@ -4248,79 +4177,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RaceSnapshotOddsByMinuteResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  fetch_single_race_option_presets_api_predictions_single_race_options_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
-        };
-      };
-    };
-  };
-  fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
-        };
-      };
-    };
-  };
-  put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SingleRaceOptionPresetsResponse"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SingleRaceUiOverridesEnvelope"];
         };
       };
       /** @description Validation Error */

@@ -55,8 +55,6 @@ services:
     environment:
       # 第1段推論モデル（ranking blend 込）のパス。volumes で ./artifacts を /app/artifacts にマウント済み
       - VANGUARD_MODELS_DIR=/app/artifacts/models
-      # 単体レース最適化 UI のプリセット上書き（ホスト ./var に JSON を保存。Git 管理外）
-      - VANGUARD_SINGLE_RACE_UI_OVERRIDES_PATH=/app/var/single_race_ui_overrides.json
       # 予測履歴スナップショット（再起動後も /prediction/snapshots および latest で復元）
       - VANGUARD_PREDICTION_SNAPSHOTS_DIR=/app/var/predictions
       # PLAY mode セッション（artifacts は ro マウントのため var 配下に保存）

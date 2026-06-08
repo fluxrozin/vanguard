@@ -101,7 +101,7 @@ class TacticalPolicyView(TypedDict):
 
 @dataclass(frozen=True)
 class TacticalPolicy:
-    """戦術1件分の ③ 層 + 目的関数。② は build_single_race_option_presets が担当."""
+    """戦術1件分の ③ 層 + 目的関数。② は TacticProfile / TacticDelta が担当."""
 
     tactic: ProRaceTactic
     objective_mode: TacticalObjectiveMode

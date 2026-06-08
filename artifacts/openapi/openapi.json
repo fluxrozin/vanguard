@@ -867,93 +867,6 @@
         }
       }
     },
-    "/api/predictions/single-race-options": {
-      "get": {
-        "tags": [
-          "predictions"
-        ],
-        "summary": "Fetch Single Race Option Presets",
-        "description": "単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone).",
-        "operationId": "fetch_single_race_option_presets_api_predictions_single_race_options_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
-                }
-              }
-            }
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/predictions/single-race-ui-overrides": {
-      "get": {
-        "tags": [
-          "predictions"
-        ],
-        "summary": "Fetch Single Race Ui Overrides",
-        "description": "単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone).",
-        "operationId": "fetch_single_race_ui_overrides_api_predictions_single_race_ui_overrides_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SingleRaceUiOverridesEnvelope"
-                }
-              }
-            }
-          }
-        },
-        "deprecated": true
-      },
-      "put": {
-        "tags": [
-          "predictions"
-        ],
-        "summary": "Put Single Race Ui Overrides",
-        "description": "単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone).",
-        "operationId": "put_single_race_ui_overrides_api_predictions_single_race_ui_overrides_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SingleRaceUiOverridesEnvelope"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/races/{race_id}/refresh": {
       "post": {
         "tags": [
@@ -7556,35 +7469,6 @@
         "title": "SingleRaceOptionPreset",
         "description": "単体レース最適化モードのオプション値."
       },
-      "SingleRaceOptionPresetsResponse": {
-        "properties": {
-          "conservative": {
-            "$ref": "#/components/schemas/SingleRaceOptionPreset"
-          },
-          "standard": {
-            "$ref": "#/components/schemas/SingleRaceOptionPreset"
-          },
-          "diversify": {
-            "$ref": "#/components/schemas/SingleRaceOptionPreset"
-          },
-          "aggressive": {
-            "$ref": "#/components/schemas/SingleRaceOptionPreset"
-          },
-          "gamble": {
-            "$ref": "#/components/schemas/SingleRaceOptionPreset"
-          }
-        },
-        "type": "object",
-        "required": [
-          "conservative",
-          "standard",
-          "diversify",
-          "aggressive",
-          "gamble"
-        ],
-        "title": "SingleRaceOptionPresetsResponse",
-        "description": "単体レース最適化モードのプリセット一覧."
-      },
       "SingleRaceOverrides": {
         "properties": {
           "max_bet_per_race": {
@@ -7702,32 +7586,6 @@
         "type": "object",
         "title": "SingleRaceOverrides",
         "description": "単体レース最適化モードの上書き設定."
-      },
-      "SingleRaceUiOverridesEnvelope": {
-        "properties": {
-          "persistence_enabled": {
-            "type": "boolean",
-            "title": "Persistence Enabled",
-            "description": "JSON ファイルへの保存が有効か"
-          },
-          "presets": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SingleRaceOptionPresetsResponse"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "保存済みプリセット。ファイルが無い・未設定のときは null"
-          }
-        },
-        "type": "object",
-        "required": [
-          "persistence_enabled"
-        ],
-        "title": "SingleRaceUiOverridesEnvelope",
-        "description": "単体レース UI プリセットの永続化状態."
       },
       "SourceDivergenceDebug": {
         "properties": {

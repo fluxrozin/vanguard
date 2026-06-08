@@ -1106,62 +1106,6 @@ def test_prediction_by_version_returns_not_found(monkeypatch) -> None:
     assert detail["details"]["prediction_version"] == "pred_not_exists"
 
 
-def test_fetch_single_race_option_presets_endpoint() -> None:
-    """P17 Stage 4: 旧 single_race_opt 専用 API は 410 Gone であること."""
-    client = TestClient(app)
-    response = client.get("/api/predictions/single-race-options")
-    assert response.status_code == 410
-    detail = response.json()["detail"]
-    assert detail["code"] == "SINGLE_RACE_OPT_RETIRED"
-
-
-def test_fetch_single_race_option_presets_can_use_env_profile(monkeypatch) -> None:
-    """単体モードのプリセット係数を環境変数から上書きできること."""
-    monkeypatch.setenv(
-        "VANGUARD_SINGLE_RACE_PRESET_PROFILE",
-        """
-conservative_budget_scale = 0.5
-aggressive_budget_scale = 2.0
-conservative_min_profit_floor_jpy = 300
-        """.strip(),
-    )
-    patch_portfolio_params(
-        monkeypatch,
-        PortfolioParams(
-            max_bet_per_race=2000,
-            single_race_max_bet_per_race=2000,
-            single_race_max_tickets_total=5,
-            single_race_max_tickets_per_bet_type=3,
-            single_race_min_expected_return_index=1.04,
-            single_race_max_share_per_bet_type=0.55,
-            single_race_min_total_expected_profit_jpy=80,
-        ),
-    )
-    body = prediction_service.get_single_race_option_presets().model_dump()
-    assert body["conservative"]["max_bet_per_race"] == 1000
-    assert body["aggressive"]["max_bet_per_race"] == 4500
-    assert body["conservative"]["min_total_expected_profit_jpy"] == 300
-    assert body["gamble"]["max_bet_per_race"] == 5000
-    assert body["gamble"]["max_tickets_total"] == 20
-
-
-def test_fetch_single_race_ui_overrides_returns_gone() -> None:
-    """P17 Stage 4: 旧 single_race UI overrides GET は 410 Gone であること."""
-    client = TestClient(app)
-    response = client.get("/api/predictions/single-race-ui-overrides")
-    assert response.status_code == 410
-    assert response.json()["detail"]["code"] == "SINGLE_RACE_OPT_RETIRED"
-
-
-def test_put_single_race_ui_overrides_returns_gone() -> None:
-    """P17 Stage 4: 旧 single_race UI overrides PUT は 410 Gone であること."""
-    client = TestClient(app)
-    presets = prediction_service.get_single_race_option_presets().model_dump(mode="json")
-    response = client.put("/api/predictions/single-race-ui-overrides", json=presets)
-    assert response.status_code == 410
-    assert response.json()["detail"]["code"] == "SINGLE_RACE_OPT_RETIRED"
-
-
 def test_single_race_selector_mode_can_switch_to_milp(monkeypatch) -> None:
     """selector mode を milp に切り替えた場合に MILP 側結果を返すこと."""
     monkeypatch.setenv("VANGUARD_SINGLE_RACE_SELECTOR_MODE", "milp")

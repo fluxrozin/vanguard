@@ -24,10 +24,7 @@ from vanguard.analysis.portfolio_simulator import (
     simulate_windows,
 )
 from vanguard.models.prediction import ProRaceTactic
-from vanguard.services.prediction_service import (
-    _apply_pro_race_tactic_preset,
-    build_single_race_option_presets,
-)
+from vanguard.services.prediction_service import _apply_pro_race_tactic_preset
 
 logger = structlog.get_logger()
 
@@ -110,13 +107,12 @@ def portfolio_params_for_preset_oof_replay(
     tactic = DASHBOARD_PRESET_TO_TACTIC[dashboard_preset_key]
     params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
     pro_cap = max(base.max_bet_per_race, 0)
-    base_for_presets = base.model_copy(update={"single_race_max_bet_per_race": pro_cap})
-    presets = build_single_race_option_presets(params=base_for_presets)
-    preset = getattr(presets, tactic)
+    max_bet = min(int(params.single_race_max_bet_per_race), pro_cap) if tactic != "standard" else pro_cap
+    per_type = max(1, int(params.single_race_max_tickets_per_bet_type))
     return params.model_copy(
         update={
-            "max_bet_per_race": min(preset.max_bet_per_race, pro_cap),
-            "max_tickets_per_race_per_type": max(1, preset.max_tickets_per_bet_type),
+            "max_bet_per_race": max_bet,
+            "max_tickets_per_race_per_type": per_type,
         }
     )
 

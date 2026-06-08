@@ -25,10 +25,6 @@ type PredictionSnapshotsResponse200 =
   ApiPaths["/api/races/{race_id}/prediction/snapshots"]["get"]["responses"][200]["content"]["application/json"];
 type PredictionEvaluationResponse200 =
   ApiPaths["/api/races/{race_id}/prediction/evaluate"]["post"]["responses"][200]["content"]["application/json"];
-type SingleRaceOptionPresetsResponse200 =
-  ApiPaths["/api/predictions/single-race-options"]["get"]["responses"][200]["content"]["application/json"];
-type SingleRaceUiOverridesEnvelope200 =
-  ApiPaths["/api/predictions/single-race-ui-overrides"]["get"]["responses"][200]["content"]["application/json"];
 
 export type RaceDate = RaceDatesResponse[number];
 export type RaceSummary = RacesResponse[number];
@@ -58,10 +54,7 @@ export interface PredictionSnapshotDeleteResponse {
 export type PredictionEvaluationResponse = PredictionEvaluationResponse200;
 export type EvaluatePredictionRequest = Schemas["EvaluatePredictionRequest"];
 export type EvaluatePredictionRequestInput = Partial<EvaluatePredictionRequest>;
-export type SingleRaceOptionPresetsResponse =
-  SingleRaceOptionPresetsResponse200;
 export type SingleRaceOptionPreset = Schemas["SingleRaceOptionPreset"];
-export type SingleRaceUiOverridesEnvelope = SingleRaceUiOverridesEnvelope200;
 
 type PortfolioBudget200 =
   ApiPaths["/api/portfolio/budget"]["get"]["responses"][200]["content"]["application/json"];

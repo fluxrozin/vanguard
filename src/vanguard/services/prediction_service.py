@@ -75,7 +75,6 @@ from vanguard.models.prediction import (
     RealtimeMlDiagnostics,
     RefreshRaceResponse,
     SingleRaceOptionPreset,
-    SingleRaceOptionPresetsResponse,
     SingleRacePresetKey,
     StrategyMode,
     build_no_bet_reason_maps,
@@ -166,227 +165,6 @@ def _resolve_objective_name(*, strategy_mode: StrategyMode) -> str:
     return "long_horizon_survivability"
 
 
-def _round_to_bet_unit(amount: int) -> int:
-    if amount <= 0:
-        return 0
-    return max(_BET_UNIT_JPY, (amount // _BET_UNIT_JPY) * _BET_UNIT_JPY)
-
-
-def _single_race_preset_profile() -> dict[str, float]:
-    profile: dict[str, float] = {
-        "conservative_budget_scale": 0.6,
-        "conservative_tickets_scale": 0.7,
-        "conservative_eri_add": 0.03,
-        "conservative_share_subtract": 0.1,
-        "conservative_min_profit_floor_jpy": 100.0,
-        "aggressive_budget_scale": 1.6,
-        "aggressive_tickets_scale": 1.5,
-        "aggressive_eri_subtract": 0.02,
-        "aggressive_share_add": 0.15,
-        "aggressive_min_profit_scale": 0.5,
-    }
-    raw = os.getenv("VANGUARD_SINGLE_RACE_PRESET_PROFILE")
-    if not raw:
-        return profile
-    try:
-        parsed = tomllib.loads(raw)
-    except tomllib.TOMLDecodeError:
-        logger.warning(
-            "single_race プリセット係数の TOML 解析に失敗したため既定値を使用",
-            env_key="VANGUARD_SINGLE_RACE_PRESET_PROFILE",
-        )
-        return profile
-    for key in list(profile.keys()):
-        value = parsed.get(key)
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            profile[key] = float(value)
-    return profile
-
-
-def _build_strike_single_race_preset(
-    standard: SingleRaceOptionPreset,
-    profile: dict[str, float],
-    *,
-    objective_or_hit_weight: float,
-) -> SingleRaceOptionPreset:
-    """旧 UI「攻め」相当のスケール型プリセット. 内部用."""
-    aggressive_total = max(1, round(standard.max_tickets_total * profile["aggressive_tickets_scale"]))
-    return SingleRaceOptionPreset(
-        max_bet_per_race=_round_to_bet_unit(
-            round(standard.max_bet_per_race * profile["aggressive_budget_scale"]),
-        ),
-        max_tickets_total=aggressive_total,
-        max_tickets_per_bet_type=max(
-            1,
-            min(
-                round(standard.max_tickets_per_bet_type * profile["aggressive_tickets_scale"]),
-                aggressive_total,
-            ),
-        ),
-        min_expected_return_index=round(
-            max(0.0, standard.min_expected_return_index - profile["aggressive_eri_subtract"]),
-            3,
-        ),
-        max_share_per_bet_type=round(
-            min(1.0, standard.max_share_per_bet_type + profile["aggressive_share_add"]),
-            2,
-        ),
-        min_total_expected_profit_jpy=max(
-            0,
-            round(standard.min_total_expected_profit_jpy * profile["aggressive_min_profit_scale"]),
-        ),
-        objective_or_hit_weight=objective_or_hit_weight,
-    )
-
-
-def _blend_single_race_presets(
-    lower: SingleRaceOptionPreset,
-    upper: SingleRaceOptionPreset,
-    *,
-    ratio: float = 0.5,
-) -> SingleRaceOptionPreset:
-    """2 プリセットの数値パラメータを ratio で線形補間する. UI「積極」= 攻めと勝負の中間."""
-    blend_ratio = min(1.0, max(0.0, ratio))
-    max_tickets_total = max(
-        1,
-        round(lower.max_tickets_total + (upper.max_tickets_total - lower.max_tickets_total) * blend_ratio),
-    )
-    return SingleRaceOptionPreset(
-        max_bet_per_race=_round_to_bet_unit(
-            max(
-                100,
-                round(lower.max_bet_per_race + (upper.max_bet_per_race - lower.max_bet_per_race) * blend_ratio),
-            ),
-        ),
-        max_tickets_total=max_tickets_total,
-        max_tickets_per_bet_type=max(
-            1,
-            min(
-                max(
-                    1,
-                    round(
-                        lower.max_tickets_per_bet_type
-                        + (upper.max_tickets_per_bet_type - lower.max_tickets_per_bet_type) * blend_ratio,
-                    ),
-                ),
-                max_tickets_total,
-            ),
-        ),
-        min_expected_return_index=round(
-            max(
-                0.0,
-                lower.min_expected_return_index
-                + (upper.min_expected_return_index - lower.min_expected_return_index) * blend_ratio,
-            ),
-            3,
-        ),
-        max_share_per_bet_type=round(
-            min(
-                1.0,
-                lower.max_share_per_bet_type
-                + (upper.max_share_per_bet_type - lower.max_share_per_bet_type) * blend_ratio,
-            ),
-            2,
-        ),
-        min_total_expected_profit_jpy=max(
-            0,
-            round(
-                lower.min_total_expected_profit_jpy
-                + (upper.min_total_expected_profit_jpy - lower.min_total_expected_profit_jpy) * blend_ratio,
-            ),
-        ),
-        cover_pass_enabled=upper.cover_pass_enabled if blend_ratio >= 0.5 else lower.cover_pass_enabled,
-        cover_pass_extra_budget_jpy=max(
-            0,
-            round(
-                lower.cover_pass_extra_budget_jpy
-                + (upper.cover_pass_extra_budget_jpy - lower.cover_pass_extra_budget_jpy) * blend_ratio,
-            ),
-        ),
-        objective_or_hit_weight=round(
-            lower.objective_or_hit_weight
-            + (upper.objective_or_hit_weight - lower.objective_or_hit_weight) * blend_ratio,
-            3,
-        ),
-    )
-
-
-def build_single_race_option_presets(*, params: PortfolioParams) -> SingleRaceOptionPresetsResponse:
-    """``PortfolioParams`` を基準に戦術プリセット各種の数値を組み立てる.
-
-    PRO 執行正本は ``TacticDelta`` 解決である。
-    本関数の出力は UI 参考表示用途に限る。
-    """
-    profile = _single_race_preset_profile()
-    cover_extra_base = max(0, int(params.single_race_cover_pass_extra_budget_jpy))
-    or_hit_w = max(0.0, float(params.single_race_objective_or_hit_weight))
-    standard = SingleRaceOptionPreset(
-        max_bet_per_race=max(100, int(params.single_race_max_bet_per_race)),
-        max_tickets_total=max(1, int(params.single_race_max_tickets_total)),
-        max_tickets_per_bet_type=max(1, int(params.single_race_max_tickets_per_bet_type)),
-        min_expected_return_index=max(0.0, float(params.single_race_min_expected_return_index)),
-        max_share_per_bet_type=min(max(0.0, float(params.single_race_max_share_per_bet_type)), 1.0),
-        min_total_expected_profit_jpy=max(0, int(params.single_race_min_total_expected_profit_jpy)),
-        cover_pass_extra_budget_jpy=cover_extra_base,
-        objective_or_hit_weight=or_hit_w,
-    )
-    conservative_total = max(1, round(standard.max_tickets_total * profile["conservative_tickets_scale"]))
-    conservative_per_type = min(
-        max(1, round(standard.max_tickets_per_bet_type * profile["conservative_tickets_scale"])),
-        conservative_total,
-    )
-    conservative = SingleRaceOptionPreset(
-        max_bet_per_race=_round_to_bet_unit(round(standard.max_bet_per_race * profile["conservative_budget_scale"])),
-        max_tickets_total=conservative_total,
-        max_tickets_per_bet_type=conservative_per_type,
-        min_expected_return_index=round(standard.min_expected_return_index + profile["conservative_eri_add"], 3),
-        max_share_per_bet_type=round(
-            max(0.2, standard.max_share_per_bet_type - profile["conservative_share_subtract"]),
-            2,
-        ),
-        min_total_expected_profit_jpy=max(
-            round(profile["conservative_min_profit_floor_jpy"]),
-            standard.min_total_expected_profit_jpy,
-        ),
-        objective_or_hit_weight=or_hit_w,
-    )
-    strike = _build_strike_single_race_preset(standard, profile, objective_or_hit_weight=or_hit_w)
-    # 「勝負」: 攻めよりハイリスク。予算・総点数は固定、他は期待値ゲートを緩め集中度を上げる。
-    gamble = SingleRaceOptionPreset(
-        max_bet_per_race=5000,
-        max_tickets_total=20,
-        max_tickets_per_bet_type=20,
-        min_expected_return_index=1.0,
-        max_share_per_bet_type=0.95,
-        min_total_expected_profit_jpy=0,
-        objective_or_hit_weight=or_hit_w,
-    )
-    # UI「積極」: strike と gamble の中間
-    aggressive = _blend_single_race_presets(strike, gamble)
-    # 「分散」: 標準と同じ数値に加え、カバー通過と第2段上乗せ枠を強める
-    diversify = standard.model_copy(
-        update={
-            "cover_pass_enabled": True,
-            "cover_pass_extra_budget_jpy": max(cover_extra_base, 1000),
-        }
-    )
-    return SingleRaceOptionPresetsResponse(
-        conservative=conservative,
-        standard=standard,
-        diversify=diversify,
-        aggressive=aggressive,
-        gamble=gamble,
-    )
-
-
-def get_single_race_option_presets() -> SingleRaceOptionPresetsResponse:
-    """単体レース最適化モードの推奨プリセットを返す."""
-    params = _load_portfolio_params()
-    pro_cap = max(params.max_bet_per_race, 0)
-    base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
-    return build_single_race_option_presets(params=base_for_presets)
-
-
 def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) -> dict[str, int]:
     """v3 PRO 戦術ごとの 1 レース予算上限 (設定上限を絶対天井とする)."""
     loaded = params or _load_portfolio_params()
@@ -402,42 +180,16 @@ def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) ->
     return caps
 
 
-def _single_race_params_from_option_preset(
-    *,
-    params: PortfolioParams,
-    preset: SingleRaceOptionPreset,
-) -> PortfolioParams:
-    """``SingleRaceOptionPreset`` を ``PortfolioParams`` の単体レース制約へ写す."""
-    pro_cap = max(params.max_bet_per_race, 0)
-    max_bet = min(preset.max_bet_per_race, pro_cap)
-    return params.model_copy(
-        update={
-            "single_race_max_bet_per_race": max_bet,
-            "single_race_max_tickets_total": preset.max_tickets_total,
-            "single_race_max_tickets_per_bet_type": preset.max_tickets_per_bet_type,
-            "single_race_min_expected_return_index": preset.min_expected_return_index,
-            "single_race_max_share_per_bet_type": preset.max_share_per_bet_type,
-            "single_race_min_total_expected_profit_jpy": preset.min_total_expected_profit_jpy,
-            "single_race_cover_pass_enabled": preset.cover_pass_enabled,
-            "single_race_cover_pass_extra_budget_jpy": preset.cover_pass_extra_budget_jpy,
-            "single_race_objective_or_hit_weight": preset.objective_or_hit_weight,
-        }
-    )
-
-
 def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: ProRaceTactic) -> PortfolioParams:
-    """v3 戦術プリセット: TacticDelta または standard 参考プリセットを PortfolioParams に写す."""
+    """v3 戦術プリセット: TacticDelta を PortfolioParams に写す. standard は PRO 予算を single_race 正本へ写す."""
     if get_tactic_profile(pro_race_tactic) is not None:
         return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
-
-    pro_cap = max(params.max_bet_per_race, 0)
-    base_for_presets = params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
-    presets = build_single_race_option_presets(params=base_for_presets)
-    preset = getattr(presets, pro_race_tactic)
-    return _single_race_params_from_option_preset(
-        params=params,
-        preset=preset,
-    )
+    if pro_race_tactic == "standard":
+        pro_cap = max(params.max_bet_per_race, 0)
+        if pro_cap <= 0:
+            return params
+        return params.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    return params
 
 
 def _resolve_ev_below_threshold_reason_text(

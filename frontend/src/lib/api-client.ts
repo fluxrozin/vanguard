@@ -20,8 +20,6 @@ import type {
   RaceSnapshotOddsByMinuteResponse,
   RaceSummary,
   RefreshRaceResponse,
-  SingleRaceOptionPresetsResponse,
-  SingleRaceUiOverridesEnvelope,
   PredictionSnapshotListItem,
   PredictionSnapshotDeleteResponse,
   ProAdoptedPredictionResponse,
@@ -135,25 +133,6 @@ async function postJson<TRequest, TResponse>(
 ): Promise<TResponse> {
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    cache: "no-store",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    throw await parseApiClientError(res);
-  }
-  return res.json() as Promise<TResponse>;
-}
-
-async function putJson<TRequest, TResponse>(
-  path: string,
-  body: TRequest,
-): Promise<TResponse> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: "PUT",
     cache: "no-store",
     headers: {
       "content-type": "application/json",
@@ -393,27 +372,6 @@ export async function fetchStoredPredictionEvaluation(
   return fetchStoredEvaluationAtPath(
     `/races/${raceId}/prediction/${encodeURIComponent(predictionVersion)}/evaluation`,
   );
-}
-
-export function fetchSingleRaceOptionPresets(): Promise<SingleRaceOptionPresetsResponse> {
-  return fetchJson<SingleRaceOptionPresetsResponse>(
-    "/predictions/single-race-options",
-  );
-}
-
-export function fetchSingleRaceUiOverridesEnvelope(): Promise<SingleRaceUiOverridesEnvelope> {
-  return fetchJson<SingleRaceUiOverridesEnvelope>(
-    "/predictions/single-race-ui-overrides",
-  );
-}
-
-export function putSingleRaceUiOverrides(
-  body: SingleRaceOptionPresetsResponse,
-): Promise<SingleRaceUiOverridesEnvelope> {
-  return putJson<
-    SingleRaceOptionPresetsResponse,
-    SingleRaceUiOverridesEnvelope
-  >("/predictions/single-race-ui-overrides", body);
 }
 
 /** ローリング安定性モニタの結果 */

@@ -1,11 +1,11 @@
 """予測実行関連の API エンドポイント."""
 
-from typing import Annotated, NoReturn
+from typing import Annotated
 
 import structlog
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
 
-from vanguard.api.deprecation import attach_single_race_deprecation, raise_single_race_gone
+from vanguard.api.deprecation import attach_single_race_deprecation
 from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user
 from vanguard.models.prediction import (
@@ -21,8 +21,6 @@ from vanguard.models.prediction import (
     ProAdoptedPredictionResponse,
     PutProAdoptedPredictionRequest,
     RefreshRaceResponse,
-    SingleRaceOptionPresetsResponse,
-    SingleRaceUiOverridesEnvelope,
 )
 from vanguard.services.dev_debug_service import attach_prediction_dev_debug, dev_debug_requested
 from vanguard.services.evaluation_snapshot_store import (
@@ -50,42 +48,6 @@ from vanguard.services.prediction_service import (
 
 router = APIRouter(tags=["predictions"])
 logger = structlog.get_logger(__name__)
-
-
-@router.get(
-    "/predictions/single-race-options",
-    response_model=SingleRaceOptionPresetsResponse,
-    deprecated=True,
-)
-def fetch_single_race_option_presets(response: Response) -> NoReturn:
-    """単体レース最適化モードのプリセット一覧を取得する (Stage 4: 410 Gone)."""
-    del response
-    raise_single_race_gone()
-
-
-@router.get(
-    "/predictions/single-race-ui-overrides",
-    response_model=SingleRaceUiOverridesEnvelope,
-    deprecated=True,
-)
-def fetch_single_race_ui_overrides(response: Response) -> NoReturn:
-    """単体レース UI 用の保存済みプリセット (JSON) を取得する (Stage 4: 410 Gone)."""
-    del response
-    raise_single_race_gone()
-
-
-@router.put(
-    "/predictions/single-race-ui-overrides",
-    response_model=SingleRaceUiOverridesEnvelope,
-    deprecated=True,
-)
-def put_single_race_ui_overrides(
-    body: SingleRaceOptionPresetsResponse,
-    response: Response,
-) -> NoReturn:
-    """単体レース UI 用プリセットを JSON に保存する (Stage 4: 410 Gone)."""
-    del body, response
-    raise_single_race_gone()
 
 
 @router.post("/races/{race_id}/refresh", response_model=RefreshRaceResponse)
