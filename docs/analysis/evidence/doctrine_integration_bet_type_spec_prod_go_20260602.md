@@ -4,14 +4,14 @@
 
 **案 C**（v1.1 multiplier + レース予算中立化）の **NAS 本番（keiba-lab.com）** への投入について、三者合議により **C25-GO-1〜4 を可決**した。
 
-| 項目            | 状態                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------- |
-| 合議パック      | [council pack](./doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) |
-| 議事録          | [minutes](./doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md)   |
-| 決議票          | [ballot](./doctrine_integration_bet_type_spec_prod_go_council_ballot_20260602.md)     |
-| 技術ゲート      | **充足**（層 B · WSL 再現 · Docker smoke · 合議直前 verify PASS）                     |
-| NAS `.env` 反映 | **完了**（2026-06-02 · DS1823xs `/volume1/docker/vanguard` · verify `all_pass=true`） |
-| 実週 w23 目視   | **forward 監視**（C25-GO-2 waiver · DB 未到達）                                       |
+| 項目            | 状態                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| 合議パック      | [council pack](./doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md)                         |
+| 議事録          | [minutes](./doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md)                           |
+| 決議票          | [ballot](./doctrine_integration_bet_type_spec_prod_go_council_ballot_20260602.md)                             |
+| 技術ゲート      | **充足**（層 B · WSL 再現 · Docker smoke · 合議直前 verify PASS）                                             |
+| NAS `.env` 反映 | **完了**（2026-06-02 · DS1823xs `/volume1/docker/vanguard` · verify `all_pass=true`）                         |
+| 実週 w23 目視   | **完走**（[C25-GO-2 forward](./doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md) · 2026-06-08） |
 
 ---
 

@@ -14,9 +14,9 @@
 
 ## 今週の優先タスク
 
-**Doctrine Integration（2026-06-02 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **層 B+ 準備完走**（[w22 shadow prep](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）· **C25-GO-2 / W1 本実行**は **`2026w23` DB 到達後**。**w23 4 TOML `test_end=2026-06-07` 先行延長済**（[executable batch](../analysis/evidence/immediate_tasks_executable_20260602.md) §2 · R1/R4 は未到達のため未実行）。
+**Doctrine Integration（2026-06-08 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **C25-GO-2 forward 目視完走**（[w23 evidence](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)）· **W1 層 A 本実行完走**（[gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · 2026w23）。**w23 P0-A 全鎖**（AUD-2）**2026-06-08** 完走。
 
-**マルチユーザー + 自動予測（2026-06-04 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY モード廃止** · **P17 legacy UI 削除（AUD-11）**（2026-06-04）。**残**: 自動予測初回 `success` / t6 retry（**開催日**）· P17 Stage 5 **4b** 本番旧 API ログ（**w23 到達後**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。
+**マルチユーザー + 自動予測（2026-06-08 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 条件付き GO** · **PLAY モード廃止** · **P17 legacy UI 削除（AUD-11）**（2026-06-04）。**P17 Stage 5 4b** — 開発 monitor **PASS**（[w23 evidence](../analysis/evidence/p17_stage5_w23_monitor_20260608.md) · AUD-3）· **NAS 本番 410 ログ**は follow-up。**残**: 自動予測初回 `success` / t6 retry（**開催日**）。正本: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](operations-guide.md) §5.9–§5.10 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md) · [`doctrine_integration_P17_legacy_ui_removal_20260604.md`](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。
 
 **戦術 v3（2026-06-05 更新）**: O3 **条件付き staging GO** · **O2 フォロー M6 完走**（H2 historical PASS）· staging 観察 — **Phase Q Q7 NO-GO により pause 継続（AUD-26）** · 本番 flag / TP-O5 **凍結**。正本: [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md) · Q7 [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md)。
 
@@ -65,13 +65,13 @@
 
 ### 運用・DB / 開催日待ち
 
-| ID    | 項目                              | 状態 | トリガ          | 正本                                                                                 |
-| ----- | --------------------------------- | ---- | --------------- | ------------------------------------------------------------------------------------ |
-| AUD-1 | Gate 1–4 層 A 正式                | ⏳   | `w1_ready=true` | `run_doctrine_layer_a_weekly.sh 2026w23`                                             |
-| AUD-2 | P0-A w23 全鎖（L1 鎖）            | ⏳   | 同上            | `scripts/ops/p0a_l1_w23_when_ready.sh`                                               |
-| AUD-3 | P17 Stage 5 **4b** 本番 410 ログ  | ⏳   | w23 週次完走後  | `scripts/monitor_p17_stage5.sh`                                                      |
-| AUD-4 | C25-GO-2 BetTypeSpec forward 目視 | ⏳   | w23 P0-A 後     | checklist §4.29                                                                      |
-| AUD-5 | 自動予測初回 `success` / t6 retry | ⏳   | **開催日**      | [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) |
+| ID    | 項目                              | 状態              | トリガ         | 正本                                                                                                                                   |
+| ----- | --------------------------------- | ----------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| AUD-1 | Gate 1–4 層 A 正式                | ✅ **2026-06-08** | W1 本実行完走  | [gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · `run_doctrine_layer_a_weekly.py --skip-primary` |
+| AUD-2 | P0-A w23 全鎖（L1 鎖）            | ✅ **2026-06-08** | 同上           | `scripts/ops/p0a_l1_w23_when_ready.sh` · `mvp_weekly/2026w23.json`                                                                     |
+| AUD-3 | P17 Stage 5 **4b** 本番 410 ログ  | ✅ **2026-06-08** | w23 週次完走後 | [p17_stage5_w23_monitor](../analysis/evidence/p17_stage5_w23_monitor_20260608.md) · `scripts/monitor_p17_stage5.sh`                    |
+| AUD-4 | C25-GO-2 BetTypeSpec forward 目視 | ✅ **2026-06-08** | w23 P0-A 後    | [c25_go2_forward](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)                                 |
+| AUD-5 | 自動予測初回 `success` / t6 retry | ⏳                | **開催日**     | [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md)                                                   |
 
 ### 本番 TOML / prod 未反映（コード済）
 
@@ -250,14 +250,14 @@ uv run task analysis:check-weekly-operation-status -- \
 
 **正本**: 週次 P0 の詳細は evidence `p0a_wNN_prep` · [`results-history.md`](../history/results-history.md) §6。**本表は直近 5 週の運用索引**（[`docs-sync.md`](docs-sync.md) §3）。
 
-| week_label | action   | rollback_reason          | §6 / evidence                                                                       |
-| ---------- | -------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| 2026w18    | shrink   | rollback_roi_streak_warn | §6.18                                                                               |
-| 2026w19    | continue | rollback_status_ok       | §6.19                                                                               |
-| 2026w20    | continue | rollback_status_ok       | §6.20                                                                               |
-| 2026w21    | continue | rollback_status_ok       | §6.21 · [`p0a_w21_prep_20260525.md`](../analysis/evidence/p0a_w21_prep_20260525.md) |
-| 2026w22    | shrink   | rollback_roi_streak_warn | §6.26 · [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) |
-| 2026w23    | —        | —                        | **待機**（DB 到達後 P0-B.1）                                                        |
+| week_label | action   | rollback_reason                               | §6 / evidence                                                                                                                     |
+| ---------- | -------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 2026w18    | shrink   | rollback_roi_streak_warn                      | §6.18                                                                                                                             |
+| 2026w19    | continue | rollback_status_ok                            | §6.19                                                                                                                             |
+| 2026w20    | continue | rollback_status_ok                            | §6.20                                                                                                                             |
+| 2026w21    | continue | rollback_status_ok                            | §6.21 · [`p0a_w21_prep_20260525.md`](../analysis/evidence/p0a_w21_prep_20260525.md)                                               |
+| 2026w22    | shrink   | rollback_roi_streak_warn                      | §6.26 · [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md)                                               |
+| 2026w23    | shrink   | rollback_roi_streak_and_guardrail_streak_warn | **2026-06-08** · [gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · `mvp_weekly/2026w23.json` |
 
 **2026w17 以前**: [`results-history.md`](../history/results-history.md) §6.17 以降 · [`archived-logs.md`](../history/archived-logs.md) Part 1。
 
@@ -310,12 +310,12 @@ uv run task analysis:check-weekly-operation-status -- \
 
 ### W1–W4 タスク分解
 
-| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                                | 完了条件                          | 消化       |
-| ------ | -------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------- | ---------- |
-| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力           | Shadow ROI が prod ±5% 内（記録） | ⏳ DB 0 件 |
-| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**              | Optuna Baseline ±2% 内（層 B 済） | ⏳ DB 0 件 |
-| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | ⏳ DB 0 件 |
-| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | ⏳ DB 0 件 |
+| 週     | 日付目安                   | Phase / ゲート                | 必須作業                                                | 完了条件                          | 消化              |
+| ------ | -------------------------- | ----------------------------- | ------------------------------------------------------- | --------------------------------- | ----------------- |
+| **W1** | 2026-06-01〜 (**2026w23**) | P1 Shadow 開始 / P7 / P2 観測 | prod + shadow 週次・P13 初回・zone_share 出力           | Shadow ROI が prod ±5% 内（記録） | ✅ **2026-06-08** |
+| **W2** | 2026-06-08〜 (**2026w24**) | P4 Baseline 確認              | 週次継続・P4 forward は **α=0.0 記録のみ**              | Optuna Baseline ±2% 内（層 B 済） | ⏳ DB 0 件        |
+| **W3** | 2026-06-15〜 (**2026w25**) | P1 半移行準備                 | Shadow 4 週集計・⅛ Kelly 合議                           | 採用ゲート 4 週 PASS 判定         | ⏳ DB 0 件        |
+| **W4** | 2026-06-22〜 (**2026w26**) | **Gate 1 セッション B** / P13 | 三者合議（w23–w24 連続2週 PASS 後）・doctrine_alignment | Gate 1 checklist §3.1 PASS        | ⏳ DB 0 件        |
 
 ### 層 B follow-up キュー消化（2026-05-28 更新）
 
@@ -428,10 +428,10 @@ bash scripts/run_doctrine_layer_a_weekly.sh YYYYwWW
 
 **機械可読正本**: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`generated_at` 反映のためリポジトリにコミットすること）。
 
-| キュー      | 週      | DB 出走行                                                                 | 次アクション                                                                                                                                                            |
-| ----------- | ------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0-B.1      | 2026w22 | **705 行**（2026-05-25〜05-31） — **2026-06-01 完走**                     | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) · `mvp_weekly/2026w22.json`                                                                 |
-| Doctrine W1 | 2026w23 | **0 件**（2026-06-02 プローブ） — **W1 本実行保留** · 層 B+ 準備 **完走** | [`p0a_w23_prep`](../analysis/evidence/p0a_w23_prep_20260602.md) · [`layer B+ prep`](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md) |
+| キュー      | 週      | DB 出走行                                             | 次アクション                                                                                                                                                                                                                                                   |
+| ----------- | ------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-B.1      | 2026w22 | **705 行**（2026-05-25〜05-31） — **2026-06-01 完走** | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) · `mvp_weekly/2026w22.json`                                                                                                                                                        |
+| Doctrine W1 | 2026w23 | **687 行** · **W1 層 A 本実行完走**（2026-06-08）     | [gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · [c25 go2](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md) · [p17 monitor](../analysis/evidence/p17_stage5_w23_monitor_20260608.md) |
 
 ### 関連 evidence（W0 完了分）
 

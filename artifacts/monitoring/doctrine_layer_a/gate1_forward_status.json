@@ -8,12 +8,22 @@
   "weeks": [
     {
       "week_label": "2026w23",
-      "prod_weekly_exists": false,
-      "shadow_weekly_exists": false,
-      "shadow_diff_exists": false,
+      "prod_weekly_exists": true,
+      "shadow_weekly_exists": true,
+      "shadow_diff_exists": true,
       "adoption_gate_pass": false,
-      "p1_shadow_pass": false,
-      "doctrine_alignment_present": false
+      "p1_shadow_pass": true,
+      "doctrine_alignment_present": true,
+      "roi_proxy_corrected": 0.0,
+      "max_drawdown": 0.0,
+      "n_bets": 0,
+      "zone_share": {
+        "A": 0.13846153846153847,
+        "B": 0.8127090301003345,
+        "C": 0.04882943143812709
+      },
+      "zone_share_within_anchor": false,
+      "staking_mode_shadow_diff_present": true
     },
     {
       "week_label": "2026w24",
@@ -55,11 +65,11 @@
       "2026w25",
       "2026w26"
     ],
-    "layer_a_streak": 0,
-    "layer_a_completed_weeks": 0,
-    "accelerated_ready": false,
+    "layer_a_streak": 1,
+    "layer_a_completed_weeks": 1,
+    "accelerated_ready": true,
     "forward_only_ready": false,
-    "gate_ready": false
+    "gate_ready": true
   },
   "zone_share_forward": {
     "anchor": {
@@ -76,24 +86,36 @@
         "max": 0.2
       }
     },
-    "weeks": [],
+    "weeks": [
+      {
+        "doctrine_week": "W1",
+        "week_label": "2026w23",
+        "zone_share": {
+          "A": 0.13846153846153847,
+          "B": 0.8127090301003345,
+          "C": 0.04882943143812709
+        },
+        "within_anchor": false,
+        "prod_weekly_exists": true
+      }
+    ],
     "summary": {
-      "n_weeks": 0,
+      "n_weeks": 1,
       "within_anchor_weeks": 0,
-      "outside_anchor_weeks": 0
+      "outside_anchor_weeks": 1
     }
   },
   "summary": {
-    "prod_forward_weeks_completed": 0,
-    "p1_shadow_pass_weeks": 0,
+    "prod_forward_weeks_completed": 1,
+    "p1_shadow_pass_weeks": 1,
     "p13_alignment_streak": 0,
-    "p13_gate_ready": false,
-    "p13_accelerated_ready": false,
+    "p13_gate_ready": true,
+    "p13_accelerated_ready": true,
     "p13_layer_b_streak": 2,
-    "p13_layer_a_completed": 0,
-    "gate1_layer_a_started": false,
-    "zone_share_forward_weeks": 0,
+    "p13_layer_a_completed": 1,
+    "gate1_layer_a_started": true,
+    "zone_share_forward_weeks": 1,
     "zone_share_within_anchor_weeks": 0
   },
-  "generated_at": "2026-06-01T21:25:34.977929+00:00"
+  "generated_at": "2026-06-08T07:13:50.729217+00:00"
 }

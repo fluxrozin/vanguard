@@ -570,6 +570,55 @@ def _run_command(command: list[str]) -> None:
         logger.info("コマンド出力", stdout=result.stdout.strip())
 
 
+_ZERO_BET_CORRECTION_MSG = "BETが0件であるため補正係数を推定できない"
+
+
+def _write_zero_bet_correction_stub(*, week_label: str, variant_label: str) -> Path:
+    """週内 BET が0件のとき、`metrics_t30` ベースで週次メトリクス抽出と整合するスタブを書く."""
+    out_dir = Path("artifacts/monitoring/mvp_weekly/stubs") / "correction_summaries"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{week_label}_{variant_label}_summary.json"
+    payload = {
+        "metrics_t30": {
+            "n_bets": 0,
+            "n_hits": 0,
+            "roi": 0.0,
+            "max_drawdown": 0.0,
+        },
+        "stub_reason": "zero_bets_in_week",
+    }
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.warning(
+        "週内 BET が0件のため補正係数推定をスキップしスタブを使用",
+        week_label=week_label,
+        variant_label=variant_label,
+        path=str(out_path),
+    )
+    return out_path
+
+
+def _run_estimate_correction_or_stub(
+    *,
+    week_label: str,
+    variant_label: str,
+    correction_run_name: str,
+    cmd: list[str],
+) -> Path:
+    """`estimate-correction` を実行する。週内 BET 0 件ならスタブ summary のパスを返す."""
+    logger.info("コマンド実行", command=" ".join(cmd))
+    result = subprocess.run(cmd, check=False, text=True, capture_output=True)
+    if result.returncode == 0:
+        if result.stdout:
+            logger.info("コマンド出力", stdout=result.stdout.strip())
+        return _latest_run_dir(Path("artifacts/correction_factor") / correction_run_name) / "summary.json"
+    combined = f"{result.stdout or ''}\n{result.stderr or ''}"
+    if _ZERO_BET_CORRECTION_MSG in combined:
+        return _write_zero_bet_correction_stub(week_label=week_label, variant_label=variant_label)
+    logger.error("コマンド失敗", stdout=result.stdout, stderr=result.stderr, returncode=result.returncode)
+    msg = f"コマンド失敗: {' '.join(cmd)}"
+    raise RuntimeError(msg)
+
+
 def _assert_operation_not_stopped(*, weekly_summary_path: Path) -> None:
     """週次推奨アクションが stop の場合は例外を送出する."""
     if not weekly_summary_path.exists():
@@ -967,8 +1016,11 @@ def _run_weekly_variant(
         correction_run_name = f"correction_factor_{week_label}_week_only"
     else:
         correction_run_name = f"correction_factor_{week_label}_week_only_{variant_label}"
-    _run_command(
-        [
+    correction_summary_path = _run_estimate_correction_or_stub(
+        week_label=week_label,
+        variant_label=variant_label,
+        correction_run_name=correction_run_name,
+        cmd=[
             "uv",
             "run",
             "task",
@@ -996,10 +1048,8 @@ def _run_weekly_variant(
             str(weekly_cfg.max_odds),
             "--run-name",
             correction_run_name,
-        ]
+        ],
     )
-    correction_run_dir = _latest_run_dir(Path("artifacts/correction_factor") / correction_run_name)
-    correction_summary_path = correction_run_dir / "summary.json"
 
     correction_summary = json.loads(correction_summary_path.read_text(encoding="utf-8"))
     run_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
