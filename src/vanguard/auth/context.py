@@ -1,4 +1,13 @@
-"""認証コンテキストと定数."""
+"""認証コンテキストと定数.
+
+ログイン権限 ``UserRole`` は **admin** / **member** の 2 種類のみである。
+
+- ``member``: 一般ユーザー — 自分の予算・予測・設定のみ
+- ``admin``: 管理者 — ユーザー承認、Dev UI、実験機能、週次 CLI、コード変更を兼ねる
+
+運用者・開発者は別ロールではなく、管理者が担う作業区分である。
+正本: ``docs/spec/system-design.md`` §7.4.1 · ``docs/spec/webui-guide.md`` §7.9.1
+"""
 
 from __future__ import annotations
 

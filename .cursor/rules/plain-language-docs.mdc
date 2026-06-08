@@ -15,6 +15,7 @@ alwaysApply: false
 | 種別 | 読者 | 平易さ |
 | --- | --- | --- |
 | guide / spec | 運用者・一般利用者 | **最優先**（`dashboard-ui-copy.mdc` と整合） |
+| `docs/overview/` | 競馬・投資・ML 初心者 | **最優先** — [`overview-docs.mdc`](overview-docs.mdc) |
 | history / evidence | 関係者・将来の自分 | 正確 + 背景が分かる説明 |
 | plan / review / design | 開発関係者 | 専門用語可。ただし**目的・判断理由は平易に** |
 | prompts | LLM 実行正本 | 出力形式で平易解説を**明示的に要求**する |

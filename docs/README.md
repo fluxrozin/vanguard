@@ -1,19 +1,26 @@
 # Vanguard ドキュメントハブ
 
-本ディレクトリは Vanguard の正本ドキュメントを `guide` / `spec` / `history` / `prompts` に分離して管理する。  
+本ディレクトリは Vanguard の正本ドキュメントを `overview` / `guide` / `spec` / `history` / `prompts` に分離して管理する。  
 実験証跡は `docs/analysis/evidence/` に保持し、現行判断は正本側へ集約する。
 
 ## 1. 正本ディレクトリ
 
-| ディレクトリ              | 役割                                               |
-| ------------------------- | -------------------------------------------------- |
-| `docs/guide/`             | 実行導線、運用手順、戦略ロードマップ               |
-| `docs/prompts/`           | LLM レビュー用プロンプト正本                       |
-| `docs/spec/`              | システム設計、API/データ契約、最適化設計、手法規約 |
-| `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ                 |
-| `docs/analysis/evidence/` | 実験ログ、再現証跡、詳細レポート                   |
+| ディレクトリ              | 役割                                                                                          |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `docs/overview/`          | **入門カタログ（独立文書）** — 第 1〜10 章。目次は [`overview/README.md`](overview/README.md) |
+| `docs/guide/`             | 実行導線、運用手順、戦略ロードマップ                                                          |
+| `docs/prompts/`           | LLM レビュー用プロンプト正本                                                                  |
+| `docs/spec/`              | システム設計、API/データ契約、最適化設計、手法規約                                            |
+| `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ                                                            |
+| `docs/analysis/evidence/` | 実験ログ、再現証跡、詳細レポート                                                              |
 
 ## 2. 正本ファイル一覧（evidence除外）
+
+### 2.0 overview（入門カタログ — 独立文書）
+
+[`docs/overview/README.md`](overview/README.md) — **単独の入門書**（第 1〜10 章）。`work/materials/` 思想体系の **実装一致部分** を横断同期（2026-06 時点）。
+
+執筆規約: [`.cursor/rules/overview-docs.mdc`](../.cursor/rules/overview-docs.mdc)
 
 ### 2.1 guide（5 本）
 
@@ -49,6 +56,8 @@
 - `docs/history/archived-logs.md`（正本から分離した過去ログ統合版）
 
 ## 3. 推奨読了順
+
+**初参加・全体像:** [`docs/overview/README.md`](overview/README.md)（入門カタログ。第 1 章から順読）
 
 1. 直近作業: `docs/guide/execution-backlog.md`
 2. 運用手順: `docs/guide/operations-guide.md`

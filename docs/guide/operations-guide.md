@@ -899,6 +899,8 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 **目的**: Cloudflare Access を削除し、Google OAuth（Auth.js）に認証を一本化する。Tunnel（`cloudflared`）は維持する。
 
+**ロール**: ログイン権限は **`admin` / `member` の 2 種類のみ**（[`system-design.md`](../spec/system-design.md) §7.4.1）。週次 CLI・開発作業は管理者が担う。
+
 #### 5.9.1 切替前チェックリスト
 
 | #   | 項目                                                 | 確認方法                                                                    |

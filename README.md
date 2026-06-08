@@ -58,6 +58,7 @@ docker compose up --build
 
 正本の索引と読了順は **`docs/README.md`** に集約している。特に次を参照すること。
 
+- **入門カタログ（独立文書）:** [`docs/overview/README.md`](docs/overview/README.md)
 - 直近作業: [`docs/guide/execution-backlog.md`](docs/guide/execution-backlog.md)
 - 運用: [`docs/guide/operations-guide.md`](docs/guide/operations-guide.md)
 - 外部 LLM レビュー zip: [`docs/guide/external-review-package-guide.md`](docs/guide/external-review-package-guide.md)

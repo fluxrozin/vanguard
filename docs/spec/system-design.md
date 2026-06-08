@@ -228,13 +228,29 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 
 ### 7.4 認証・マルチユーザー・自動予測（2026-05-29 本番）
 
-| 領域          | 実装                                                                                          | 正本参照                               |
-| ------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
-| アプリ DB     | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3 |
-| 認証フロー    | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                  |
-| ユーザー状態  | `pending` / `active` / `disabled` — admin 承認 UI（`/admin/users`）                           | `operations-guide.md` §5.9             |
-| per-user 予算 | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3        |
-| 自動予測      | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10            |
+| 領域           | 実装                                                                                          | 正本参照                               |
+| -------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| アプリ DB      | `vanguard_app`（Alembic）— ユーザー台帳・日次支出・推論キャッシュ・自動予測・手動ロック       | `multi-user-auto-predict-design.md` §3 |
+| 認証フロー     | Auth.js（Google OAuth）→ `POST /api/internal/auth/upsert-on-login` → FastAPI `AuthMiddleware` | `webui-guide.md` §7.9                  |
+| ユーザー状態   | `pending` / `active` / `disabled` — admin 承認 UI（`/admin/users`）                           | `operations-guide.md` §5.9             |
+| per-user 予算  | `apply_execution_for_user` + `user_daily_spend` + 設定 UI mutation preview/commit             | `api-and-data-contract.md` §6.3        |
+| 自動予測       | `scheduler/auto_predict.py` — 発走 30 分前〜5 分前リトライ・**標準戦術固定**・手動ロック尊重  | `operations-guide.md` §5.10            |
+| ユーザーロール | **`admin` / `member` の 2 種類のみ**（運用者・開発者は別ロールにしない）                      | 本書 §7.4.1 · `webui-guide.md` §7.9.1  |
+
+#### 7.4.1 ユーザーロール（2 ロール固定）
+
+Vanguard の **ログイン権限** は次の 2 種類のみとする。週次 CLI やコード変更は **別アカウント種別にせず**、管理者ロールの作業範囲として扱う。
+
+| 日本語       | DB / API `role` | 主な権限・作業                                                                |
+| ------------ | --------------- | ----------------------------------------------------------------------------- |
+| 一般ユーザー | `member`        | 自分の予算・予測・`/settings`（`active` のみ）                                |
+| 管理者       | `admin`         | ユーザー承認、`/dev`、実験機能、週次パイプライン（CLI）、`src/vanguard/` 開発 |
+
+**設計判断（2026-06-08 確定）**: ドキュメント上の「運用者」「開発者」は **管理者が担う作業の呼び方** であり、`operator` / `developer` という追加ロールは設けない。フロントの `(operator)/` は **一般向け Web UI の配置名** であり、運用者ロールとは無関係である。
+
+**ユーザー状態**（`status`）はロールと独立: `pending`（未承認）/ `active` / `disabled`。新規 Google ログインは `pending` で作成され、管理者が `/admin/users` で `active` にする。
+
+権限マトリックス（ルート・API ゲート）の正本: [`webui-guide.md`](webui-guide.md) §7.9.1。
 
 **LLM 補助予測**: ランタイム未実装。DB コメント等に言及があるのみ（将来 R&D）。
 

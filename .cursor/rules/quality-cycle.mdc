@@ -60,6 +60,7 @@ Type check と Test は Python / Frontend のみが対象である。
 | Python のみ | `uv run task quality:backend` |
 | Frontend のみ | `uv run task quality:frontend` |
 | Docs / `.mdc` のみ | `uv run task docs:lint && uv run task docs:format:check` |
+| `docs/overview/` の本文 | 上記 + **用語監査（二重チェック第 2 パス）** — [`overview-docs.mdc`](overview-docs.mdc) |
 | HTML のみ | `uv run task html:lint && uv run task html:format:check` |
 | 複数領域・不明 | `uv run task quality` |
 
