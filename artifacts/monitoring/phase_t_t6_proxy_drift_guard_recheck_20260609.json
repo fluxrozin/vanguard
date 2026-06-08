@@ -1,0 +1,1705 @@
+{
+  "generated_at": "2026-06-08T17:58:11.620517+00:00",
+  "approach": "phase_t_t6_proxy_drift_guard_recheck",
+  "approach_version": "drift_guard_proxy_recheck_v1",
+  "run_mode": "full",
+  "bt_status": "PROXY_COMPLETE",
+  "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d",
+  "prior_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+  "baseline_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+  "drift_guard_ablation_json": "artifacts/monitoring/phase_t_t5_v2d_calibration_drift_guard_ablation_20260609.json",
+  "show_top3_recheck_json": "artifacts/monitoring/phase_t_t6_proxy_show_top3_recheck_20260609.json",
+  "ext_a_proxy_reference_json": "artifacts/monitoring/phase_t_t6_proxy_q_asset_reconnect_20260608.json",
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "drift_guard_full_oof_present": true,
+      "drift_guard_ablation_promoted": true,
+      "show_top3_recheck_present": true,
+      "holdout_adaptation_forbidden": true,
+      "production_toml_flag_unchanged": true
+    }
+  },
+  "proxy_holdout": {
+    "window_key": "proxy_gap_2024H1",
+    "promoted_oof_root": "artifacts/baseline_phase_t/t6_drift_guard_v2d_positive_residual",
+    "holdout_race_count": 1368,
+    "oof_date_min": "2024-03-02",
+    "oof_date_max": "2024-07-14",
+    "expected_window": "2024-03-01 .. 2024-07-19",
+    "holdout_oof_ready": true,
+    "holdout_oof_path": "artifacts/baseline_phase_t/t6_drift_guard_v2d_positive_residual/oof_predictions_proxy_gap_2024H1.csv"
+  },
+  "t6_proxy_policy": {
+    "l1_candidate": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d",
+    "l1_score_for_pro_quint": "calibrated_score -> pred_proba",
+    "q_assets_reconnected": [
+      "Q3 券種候補",
+      "Q4 プロファイル",
+      "Q5 資金制約",
+      "pro_quint 5 preset"
+    ],
+    "holdout_window": "proxy_gap_2024H1",
+    "holdout_period": "2024-03-01 .. 2024-07-19",
+    "sealed_2026Q2_fit_forbidden": true,
+    "eval_windows_adoption_forbidden": true,
+    "production_flag_toml_changed": false,
+    "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "run_mode": "full",
+    "release_c_gate": "T-G6-proxy",
+    "note": "T-G6-proxy は proxy holdout のみ。正式 Release C は sealed_2026Q3 + T-G6 を 2026 Q3 DB 到着後に実施。",
+    "release_scope": "T6_proxy_pipeline_validation",
+    "formal_t_g6_deferred": true,
+    "formal_holdout_window": "sealed_2026Q3",
+    "recheck": true,
+    "calibration_method": "band_foldwise_platt"
+  },
+  "t6b_to_t6_handoff": {
+    "t6b_handoff_json": "artifacts/monitoring/phase_t_t6b_handoff_closure_20260608.json",
+    "promoted_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "release_scope": "Release_C_formal_adoption",
+    "t6b_closure_available": true,
+    "t6b_handoff_status": "CLOSED",
+    "t6b_verdict": "t6_b_handoff_closed"
+  },
+  "t0_proxy_design": {
+    "verdict": "proxy_holdout_design_ok",
+    "overlap_ok": true
+  },
+  "proxy_holdout_bt": {
+    "output_path": "artifacts/monitoring/phase_t_t6_pro_quint_bt_holdout_proxy_gap_2024H1_drift_guard_20260609.json",
+    "standard_combined_roi": 1.1074766355140186,
+    "standard_combined_roi_pct": 110.74766355140187,
+    "window_keys": [
+      "proxy_gap_2024H1"
+    ]
+  },
+  "monthly_roi_proxy": [
+    {
+      "preset_key": "standard",
+      "preset_label": "標準",
+      "month": "2024-03",
+      "roi": 0.9623462630085147,
+      "roi_pct": 96.23462630085146
+    },
+    {
+      "preset_key": "standard",
+      "preset_label": "標準",
+      "month": "2024-04",
+      "roi": 0.7478005865102639,
+      "roi_pct": 74.7800586510264
+    },
+    {
+      "preset_key": "standard",
+      "preset_label": "標準",
+      "month": "2024-05",
+      "roi": 0.7945975744211687,
+      "roi_pct": 79.45975744211687
+    },
+    {
+      "preset_key": "standard",
+      "preset_label": "標準",
+      "month": "2024-06",
+      "roi": 1.3470311027332704,
+      "roi_pct": 134.70311027332704
+    },
+    {
+      "preset_key": "standard",
+      "preset_label": "標準",
+      "month": "2024-07",
+      "roi": 1.8549738219895289,
+      "roi_pct": 185.4973821989529
+    },
+    {
+      "preset_key": "conservative",
+      "preset_label": "保守",
+      "month": "2024-03",
+      "roi": 1.1009259259259259,
+      "roi_pct": 110.09259259259258
+    },
+    {
+      "preset_key": "conservative",
+      "preset_label": "保守",
+      "month": "2024-04",
+      "roi": 1.0330532212885155,
+      "roi_pct": 103.30532212885156
+    },
+    {
+      "preset_key": "conservative",
+      "preset_label": "保守",
+      "month": "2024-05",
+      "roi": 1.0430722891566264,
+      "roi_pct": 104.30722891566265
+    },
+    {
+      "preset_key": "conservative",
+      "preset_label": "保守",
+      "month": "2024-06",
+      "roi": 1.0709302325581396,
+      "roi_pct": 107.09302325581396
+    },
+    {
+      "preset_key": "conservative",
+      "preset_label": "保守",
+      "month": "2024-07",
+      "roi": 0.9570652173913043,
+      "roi_pct": 95.70652173913044
+    },
+    {
+      "preset_key": "diversified",
+      "preset_label": "分散",
+      "month": "2024-03",
+      "roi": 0.9740234375,
+      "roi_pct": 97.40234375
+    },
+    {
+      "preset_key": "diversified",
+      "preset_label": "分散",
+      "month": "2024-04",
+      "roi": 1.1819250551065392,
+      "roi_pct": 118.19250551065392
+    },
+    {
+      "preset_key": "diversified",
+      "preset_label": "分散",
+      "month": "2024-05",
+      "roi": 1.1902478017585931,
+      "roi_pct": 119.02478017585932
+    },
+    {
+      "preset_key": "diversified",
+      "preset_label": "分散",
+      "month": "2024-06",
+      "roi": 1.0355800388852885,
+      "roi_pct": 103.55800388852884
+    },
+    {
+      "preset_key": "diversified",
+      "preset_label": "分散",
+      "month": "2024-07",
+      "roi": 1.0867435158501442,
+      "roi_pct": 108.67435158501442
+    },
+    {
+      "preset_key": "aggressive",
+      "preset_label": "積極",
+      "month": "2024-03",
+      "roi": 1.3694877505567928,
+      "roi_pct": 136.94877505567928
+    },
+    {
+      "preset_key": "aggressive",
+      "preset_label": "積極",
+      "month": "2024-04",
+      "roi": 0.9957920792079208,
+      "roi_pct": 99.57920792079207
+    },
+    {
+      "preset_key": "aggressive",
+      "preset_label": "積極",
+      "month": "2024-05",
+      "roi": 1.1346320346320347,
+      "roi_pct": 113.46320346320347
+    },
+    {
+      "preset_key": "aggressive",
+      "preset_label": "積極",
+      "month": "2024-06",
+      "roi": 1.325,
+      "roi_pct": 132.5
+    },
+    {
+      "preset_key": "aggressive",
+      "preset_label": "積極",
+      "month": "2024-07",
+      "roi": 1.0714285714285714,
+      "roi_pct": 107.14285714285714
+    },
+    {
+      "preset_key": "gamble",
+      "preset_label": "勝負",
+      "month": "2024-03",
+      "roi": 1.2213133640552996,
+      "roi_pct": 122.13133640552995
+    },
+    {
+      "preset_key": "gamble",
+      "preset_label": "勝負",
+      "month": "2024-04",
+      "roi": 1.3422977846470892,
+      "roi_pct": 134.22977846470891
+    },
+    {
+      "preset_key": "gamble",
+      "preset_label": "勝負",
+      "month": "2024-05",
+      "roi": 1.1580706781279848,
+      "roi_pct": 115.80706781279848
+    },
+    {
+      "preset_key": "gamble",
+      "preset_label": "勝負",
+      "month": "2024-06",
+      "roi": 1.1358983799705449,
+      "roi_pct": 113.58983799705449
+    },
+    {
+      "preset_key": "gamble",
+      "preset_label": "勝負",
+      "month": "2024-07",
+      "roi": 1.2951394422310758,
+      "roi_pct": 129.5139442231076
+    }
+  ],
+  "proxy_capital_constraint": [
+    {
+      "key": "standard",
+      "label": "標準",
+      "available": true,
+      "constrained": {
+        "available": true,
+        "rules": {
+          "initial_bankroll_jpy": 100000,
+          "min_stake_jpy": 100,
+          "min_bankroll_jpy": 100,
+          "allow_top_up": false,
+          "insufficient_balance_action": "skip_race",
+          "daily_stop_loss_rate": null,
+          "daily_consecutive_loss_races": null
+        },
+        "initial_bankroll_jpy": 100000,
+        "final_bankroll_jpy": 146000,
+        "min_equity_jpy": 31540,
+        "max_drawdown_ratio": -0.6600513259195894,
+        "sharpe_ratio": 1.8726065326382668,
+        "total_profit_jpy": 46000,
+        "n_bets_executed": 341,
+        "n_bets_skipped": 0,
+        "n_races_executed": 315,
+        "n_races_skipped_insufficient": 0,
+        "n_races_skipped_daily_stop": 0,
+        "bankrupt": false,
+        "bankrupt_at_race_id": null,
+        "equity_curve_daily": [
+          {
+            "date": "2024-03-02",
+            "equity_jpy": 92700,
+            "daily_profit_jpy": -7300
+          },
+          {
+            "date": "2024-03-03",
+            "equity_jpy": 114480,
+            "daily_profit_jpy": 21780
+          },
+          {
+            "date": "2024-03-09",
+            "equity_jpy": 109820,
+            "daily_profit_jpy": -4660
+          },
+          {
+            "date": "2024-03-10",
+            "equity_jpy": 102720,
+            "daily_profit_jpy": -7100
+          },
+          {
+            "date": "2024-03-16",
+            "equity_jpy": 99400,
+            "daily_profit_jpy": -3320
+          },
+          {
+            "date": "2024-03-17",
+            "equity_jpy": 108120,
+            "daily_profit_jpy": 8720
+          },
+          {
+            "date": "2024-03-23",
+            "equity_jpy": 116900,
+            "daily_profit_jpy": 8780
+          },
+          {
+            "date": "2024-03-24",
+            "equity_jpy": 106400,
+            "daily_profit_jpy": -10500
+          },
+          {
+            "date": "2024-03-30",
+            "equity_jpy": 101900,
+            "daily_profit_jpy": -4500
+          },
+          {
+            "date": "2024-03-31",
+            "equity_jpy": 96020,
+            "daily_profit_jpy": -5880
+          },
+          {
+            "date": "2024-04-06",
+            "equity_jpy": 93030,
+            "daily_profit_jpy": -2990
+          },
+          {
+            "date": "2024-04-07",
+            "equity_jpy": 88530,
+            "daily_profit_jpy": -4500
+          },
+          {
+            "date": "2024-04-13",
+            "equity_jpy": 77330,
+            "daily_profit_jpy": -11200
+          },
+          {
+            "date": "2024-04-14",
+            "equity_jpy": 65330,
+            "daily_profit_jpy": -12000
+          },
+          {
+            "date": "2024-04-20",
+            "equity_jpy": 80990,
+            "daily_profit_jpy": 15660
+          },
+          {
+            "date": "2024-04-21",
+            "equity_jpy": 87600,
+            "daily_profit_jpy": 6610
+          },
+          {
+            "date": "2024-04-27",
+            "equity_jpy": 84920,
+            "daily_profit_jpy": -2680
+          },
+          {
+            "date": "2024-04-28",
+            "equity_jpy": 78820,
+            "daily_profit_jpy": -6100
+          },
+          {
+            "date": "2024-05-04",
+            "equity_jpy": 70520,
+            "daily_profit_jpy": -8300
+          },
+          {
+            "date": "2024-05-05",
+            "equity_jpy": 64340,
+            "daily_profit_jpy": -6180
+          },
+          {
+            "date": "2024-05-11",
+            "equity_jpy": 57840,
+            "daily_profit_jpy": -6500
+          },
+          {
+            "date": "2024-05-12",
+            "equity_jpy": 64420,
+            "daily_profit_jpy": 6580
+          },
+          {
+            "date": "2024-05-18",
+            "equity_jpy": 53120,
+            "daily_profit_jpy": -11300
+          },
+          {
+            "date": "2024-05-19",
+            "equity_jpy": 69620,
+            "daily_profit_jpy": 16500
+          },
+          {
+            "date": "2024-05-25",
+            "equity_jpy": 61620,
+            "daily_profit_jpy": -8000
+          },
+          {
+            "date": "2024-05-26",
+            "equity_jpy": 60190,
+            "daily_profit_jpy": -1430
+          },
+          {
+            "date": "2024-06-01",
+            "equity_jpy": 59440,
+            "daily_profit_jpy": -750
+          },
+          {
+            "date": "2024-06-02",
+            "equity_jpy": 49640,
+            "daily_profit_jpy": -9800
+          },
+          {
+            "date": "2024-06-08",
+            "equity_jpy": 39740,
+            "daily_profit_jpy": -9900
+          },
+          {
+            "date": "2024-06-09",
+            "equity_jpy": 61210,
+            "daily_profit_jpy": 21470
+          },
+          {
+            "date": "2024-06-15",
+            "equity_jpy": 72210,
+            "daily_profit_jpy": 11000
+          },
+          {
+            "date": "2024-06-16",
+            "equity_jpy": 66310,
+            "daily_profit_jpy": -5900
+          },
+          {
+            "date": "2024-06-22",
+            "equity_jpy": 89310,
+            "daily_profit_jpy": 23000
+          },
+          {
+            "date": "2024-06-23",
+            "equity_jpy": 87030,
+            "daily_profit_jpy": -2280
+          },
+          {
+            "date": "2024-06-29",
+            "equity_jpy": 105410,
+            "daily_profit_jpy": 18380
+          },
+          {
+            "date": "2024-06-30",
+            "equity_jpy": 97010,
+            "daily_profit_jpy": -8400
+          },
+          {
+            "date": "2024-07-06",
+            "equity_jpy": 110510,
+            "daily_profit_jpy": 13500
+          },
+          {
+            "date": "2024-07-07",
+            "equity_jpy": 147790,
+            "daily_profit_jpy": 37280
+          },
+          {
+            "date": "2024-07-13",
+            "equity_jpy": 144450,
+            "daily_profit_jpy": -3340
+          },
+          {
+            "date": "2024-07-14",
+            "equity_jpy": 146000,
+            "daily_profit_jpy": 1550
+          }
+        ]
+      },
+      "bankrupt": false
+    },
+    {
+      "key": "conservative",
+      "label": "保守",
+      "available": true,
+      "constrained": {
+        "available": true,
+        "rules": {
+          "initial_bankroll_jpy": 100000,
+          "min_stake_jpy": 100,
+          "min_bankroll_jpy": 100,
+          "allow_top_up": false,
+          "insufficient_balance_action": "skip_race",
+          "daily_stop_loss_rate": null,
+          "daily_consecutive_loss_races": null
+        },
+        "initial_bankroll_jpy": 100000,
+        "final_bankroll_jpy": 109230,
+        "min_equity_jpy": 99620,
+        "max_drawdown_ratio": -0.02604117702359688,
+        "sharpe_ratio": 3.5137959949629787,
+        "total_profit_jpy": 9230,
+        "n_bets_executed": 1245,
+        "n_bets_skipped": 0,
+        "n_races_executed": 1245,
+        "n_races_skipped_insufficient": 0,
+        "n_races_skipped_daily_stop": 0,
+        "bankrupt": false,
+        "bankrupt_at_race_id": null,
+        "equity_curve_daily": [
+          {
+            "date": "2024-03-02",
+            "equity_jpy": 103190,
+            "daily_profit_jpy": 3190
+          },
+          {
+            "date": "2024-03-03",
+            "equity_jpy": 103750,
+            "daily_profit_jpy": 560
+          },
+          {
+            "date": "2024-03-09",
+            "equity_jpy": 103940,
+            "daily_profit_jpy": 190
+          },
+          {
+            "date": "2024-03-10",
+            "equity_jpy": 103370,
+            "daily_profit_jpy": -570
+          },
+          {
+            "date": "2024-03-16",
+            "equity_jpy": 102170,
+            "daily_profit_jpy": -1200
+          },
+          {
+            "date": "2024-03-17",
+            "equity_jpy": 103810,
+            "daily_profit_jpy": 1640
+          },
+          {
+            "date": "2024-03-23",
+            "equity_jpy": 102980,
+            "daily_profit_jpy": -830
+          },
+          {
+            "date": "2024-03-24",
+            "equity_jpy": 102270,
+            "daily_profit_jpy": -710
+          },
+          {
+            "date": "2024-03-30",
+            "equity_jpy": 101330,
+            "daily_profit_jpy": -940
+          },
+          {
+            "date": "2024-03-31",
+            "equity_jpy": 104360,
+            "daily_profit_jpy": 3030
+          },
+          {
+            "date": "2024-04-06",
+            "equity_jpy": 103810,
+            "daily_profit_jpy": -550
+          },
+          {
+            "date": "2024-04-07",
+            "equity_jpy": 102810,
+            "daily_profit_jpy": -1000
+          },
+          {
+            "date": "2024-04-13",
+            "equity_jpy": 102870,
+            "daily_profit_jpy": 60
+          },
+          {
+            "date": "2024-04-14",
+            "equity_jpy": 105510,
+            "daily_profit_jpy": 2640
+          },
+          {
+            "date": "2024-04-20",
+            "equity_jpy": 105660,
+            "daily_profit_jpy": 150
+          },
+          {
+            "date": "2024-04-21",
+            "equity_jpy": 106230,
+            "daily_profit_jpy": 570
+          },
+          {
+            "date": "2024-04-27",
+            "equity_jpy": 106370,
+            "daily_profit_jpy": 140
+          },
+          {
+            "date": "2024-04-28",
+            "equity_jpy": 105540,
+            "daily_profit_jpy": -830
+          },
+          {
+            "date": "2024-05-04",
+            "equity_jpy": 105270,
+            "daily_profit_jpy": -270
+          },
+          {
+            "date": "2024-05-05",
+            "equity_jpy": 105130,
+            "daily_profit_jpy": -140
+          },
+          {
+            "date": "2024-05-11",
+            "equity_jpy": 104380,
+            "daily_profit_jpy": -750
+          },
+          {
+            "date": "2024-05-12",
+            "equity_jpy": 103890,
+            "daily_profit_jpy": -490
+          },
+          {
+            "date": "2024-05-18",
+            "equity_jpy": 103600,
+            "daily_profit_jpy": -290
+          },
+          {
+            "date": "2024-05-19",
+            "equity_jpy": 105960,
+            "daily_profit_jpy": 2360
+          },
+          {
+            "date": "2024-05-25",
+            "equity_jpy": 105710,
+            "daily_profit_jpy": -250
+          },
+          {
+            "date": "2024-05-26",
+            "equity_jpy": 106970,
+            "daily_profit_jpy": 1260
+          },
+          {
+            "date": "2024-06-01",
+            "equity_jpy": 107000,
+            "daily_profit_jpy": 30
+          },
+          {
+            "date": "2024-06-02",
+            "equity_jpy": 107470,
+            "daily_profit_jpy": 470
+          },
+          {
+            "date": "2024-06-08",
+            "equity_jpy": 108650,
+            "daily_profit_jpy": 1180
+          },
+          {
+            "date": "2024-06-09",
+            "equity_jpy": 108410,
+            "daily_profit_jpy": -240
+          },
+          {
+            "date": "2024-06-15",
+            "equity_jpy": 108490,
+            "daily_profit_jpy": 80
+          },
+          {
+            "date": "2024-06-16",
+            "equity_jpy": 108180,
+            "daily_profit_jpy": -310
+          },
+          {
+            "date": "2024-06-22",
+            "equity_jpy": 108650,
+            "daily_profit_jpy": 470
+          },
+          {
+            "date": "2024-06-23",
+            "equity_jpy": 106480,
+            "daily_profit_jpy": -2170
+          },
+          {
+            "date": "2024-06-29",
+            "equity_jpy": 110060,
+            "daily_profit_jpy": 3580
+          },
+          {
+            "date": "2024-06-30",
+            "equity_jpy": 110020,
+            "daily_profit_jpy": -40
+          },
+          {
+            "date": "2024-07-06",
+            "equity_jpy": 110700,
+            "daily_profit_jpy": 680
+          },
+          {
+            "date": "2024-07-07",
+            "equity_jpy": 110690,
+            "daily_profit_jpy": -10
+          },
+          {
+            "date": "2024-07-13",
+            "equity_jpy": 109590,
+            "daily_profit_jpy": -1100
+          },
+          {
+            "date": "2024-07-14",
+            "equity_jpy": 109230,
+            "daily_profit_jpy": -360
+          }
+        ]
+      },
+      "bankrupt": false
+    },
+    {
+      "key": "diversified",
+      "label": "分散",
+      "available": true,
+      "constrained": {
+        "available": true,
+        "rules": {
+          "initial_bankroll_jpy": 100000,
+          "min_stake_jpy": 100,
+          "min_bankroll_jpy": 100,
+          "allow_top_up": false,
+          "insufficient_balance_action": "skip_race",
+          "daily_stop_loss_rate": null,
+          "daily_consecutive_loss_races": null
+        },
+        "initial_bankroll_jpy": 100000,
+        "final_bankroll_jpy": 156080,
+        "min_equity_jpy": 85760,
+        "max_drawdown_ratio": -0.20180695123075504,
+        "sharpe_ratio": 4.746175699807215,
+        "total_profit_jpy": 56080,
+        "n_bets_executed": 3225,
+        "n_bets_skipped": 0,
+        "n_races_executed": 1016,
+        "n_races_skipped_insufficient": 0,
+        "n_races_skipped_daily_stop": 0,
+        "bankrupt": false,
+        "bankrupt_at_race_id": null,
+        "equity_curve_daily": [
+          {
+            "date": "2024-03-02",
+            "equity_jpy": 108470,
+            "daily_profit_jpy": 8470
+          },
+          {
+            "date": "2024-03-03",
+            "equity_jpy": 106570,
+            "daily_profit_jpy": -1900
+          },
+          {
+            "date": "2024-03-09",
+            "equity_jpy": 101540,
+            "daily_profit_jpy": -5030
+          },
+          {
+            "date": "2024-03-10",
+            "equity_jpy": 99690,
+            "daily_profit_jpy": -1850
+          },
+          {
+            "date": "2024-03-16",
+            "equity_jpy": 94020,
+            "daily_profit_jpy": -5670
+          },
+          {
+            "date": "2024-03-17",
+            "equity_jpy": 90730,
+            "daily_profit_jpy": -3290
+          },
+          {
+            "date": "2024-03-23",
+            "equity_jpy": 90280,
+            "daily_profit_jpy": -450
+          },
+          {
+            "date": "2024-03-24",
+            "equity_jpy": 89560,
+            "daily_profit_jpy": -720
+          },
+          {
+            "date": "2024-03-30",
+            "equity_jpy": 86580,
+            "daily_profit_jpy": -2980
+          },
+          {
+            "date": "2024-03-31",
+            "equity_jpy": 96010,
+            "daily_profit_jpy": 9430
+          },
+          {
+            "date": "2024-04-06",
+            "equity_jpy": 99400,
+            "daily_profit_jpy": 3390
+          },
+          {
+            "date": "2024-04-07",
+            "equity_jpy": 110220,
+            "daily_profit_jpy": 10820
+          },
+          {
+            "date": "2024-04-13",
+            "equity_jpy": 116360,
+            "daily_profit_jpy": 6140
+          },
+          {
+            "date": "2024-04-14",
+            "equity_jpy": 118950,
+            "daily_profit_jpy": 2590
+          },
+          {
+            "date": "2024-04-20",
+            "equity_jpy": 131640,
+            "daily_profit_jpy": 12690
+          },
+          {
+            "date": "2024-04-21",
+            "equity_jpy": 132110,
+            "daily_profit_jpy": 470
+          },
+          {
+            "date": "2024-04-27",
+            "equity_jpy": 127240,
+            "daily_profit_jpy": -4870
+          },
+          {
+            "date": "2024-04-28",
+            "equity_jpy": 120770,
+            "daily_profit_jpy": -6470
+          },
+          {
+            "date": "2024-05-04",
+            "equity_jpy": 123410,
+            "daily_profit_jpy": 2640
+          },
+          {
+            "date": "2024-05-05",
+            "equity_jpy": 121520,
+            "daily_profit_jpy": -1890
+          },
+          {
+            "date": "2024-05-11",
+            "equity_jpy": 121490,
+            "daily_profit_jpy": -30
+          },
+          {
+            "date": "2024-05-12",
+            "equity_jpy": 123560,
+            "daily_profit_jpy": 2070
+          },
+          {
+            "date": "2024-05-18",
+            "equity_jpy": 123090,
+            "daily_profit_jpy": -470
+          },
+          {
+            "date": "2024-05-19",
+            "equity_jpy": 139680,
+            "daily_profit_jpy": 16590
+          },
+          {
+            "date": "2024-05-25",
+            "equity_jpy": 148070,
+            "daily_profit_jpy": 8390
+          },
+          {
+            "date": "2024-05-26",
+            "equity_jpy": 144570,
+            "daily_profit_jpy": -3500
+          },
+          {
+            "date": "2024-06-01",
+            "equity_jpy": 146270,
+            "daily_profit_jpy": 1700
+          },
+          {
+            "date": "2024-06-02",
+            "equity_jpy": 148330,
+            "daily_profit_jpy": 2060
+          },
+          {
+            "date": "2024-06-08",
+            "equity_jpy": 143230,
+            "daily_profit_jpy": -5100
+          },
+          {
+            "date": "2024-06-09",
+            "equity_jpy": 147440,
+            "daily_profit_jpy": 4210
+          },
+          {
+            "date": "2024-06-15",
+            "equity_jpy": 139470,
+            "daily_profit_jpy": -7970
+          },
+          {
+            "date": "2024-06-16",
+            "equity_jpy": 145290,
+            "daily_profit_jpy": 5820
+          },
+          {
+            "date": "2024-06-22",
+            "equity_jpy": 155920,
+            "daily_profit_jpy": 10630
+          },
+          {
+            "date": "2024-06-23",
+            "equity_jpy": 152180,
+            "daily_profit_jpy": -3740
+          },
+          {
+            "date": "2024-06-29",
+            "equity_jpy": 154910,
+            "daily_profit_jpy": 2730
+          },
+          {
+            "date": "2024-06-30",
+            "equity_jpy": 150060,
+            "daily_profit_jpy": -4850
+          },
+          {
+            "date": "2024-07-06",
+            "equity_jpy": 151330,
+            "daily_profit_jpy": 1270
+          },
+          {
+            "date": "2024-07-07",
+            "equity_jpy": 156430,
+            "daily_profit_jpy": 5100
+          },
+          {
+            "date": "2024-07-13",
+            "equity_jpy": 156700,
+            "daily_profit_jpy": 270
+          },
+          {
+            "date": "2024-07-14",
+            "equity_jpy": 156080,
+            "daily_profit_jpy": -620
+          }
+        ]
+      },
+      "bankrupt": false
+    },
+    {
+      "key": "aggressive",
+      "label": "積極",
+      "available": true,
+      "constrained": {
+        "available": true,
+        "rules": {
+          "initial_bankroll_jpy": 100000,
+          "min_stake_jpy": 100,
+          "min_bankroll_jpy": 100,
+          "allow_top_up": false,
+          "insufficient_balance_action": "skip_race",
+          "daily_stop_loss_rate": null,
+          "daily_consecutive_loss_races": null
+        },
+        "initial_bankroll_jpy": 100000,
+        "final_bankroll_jpy": 142030,
+        "min_equity_jpy": 98860,
+        "max_drawdown_ratio": -0.047513321492007106,
+        "sharpe_ratio": 5.896943075092428,
+        "total_profit_jpy": 42030,
+        "n_bets_executed": 1245,
+        "n_bets_skipped": 0,
+        "n_races_executed": 569,
+        "n_races_skipped_insufficient": 0,
+        "n_races_skipped_daily_stop": 0,
+        "bankrupt": false,
+        "bankrupt_at_race_id": null,
+        "equity_curve_daily": [
+          {
+            "date": "2024-03-02",
+            "equity_jpy": 105340,
+            "daily_profit_jpy": 5340
+          },
+          {
+            "date": "2024-03-03",
+            "equity_jpy": 108020,
+            "daily_profit_jpy": 2680
+          },
+          {
+            "date": "2024-03-09",
+            "equity_jpy": 112600,
+            "daily_profit_jpy": 4580
+          },
+          {
+            "date": "2024-03-10",
+            "equity_jpy": 107250,
+            "daily_profit_jpy": -5350
+          },
+          {
+            "date": "2024-03-16",
+            "equity_jpy": 107900,
+            "daily_profit_jpy": 650
+          },
+          {
+            "date": "2024-03-17",
+            "equity_jpy": 107760,
+            "daily_profit_jpy": -140
+          },
+          {
+            "date": "2024-03-23",
+            "equity_jpy": 111430,
+            "daily_profit_jpy": 3670
+          },
+          {
+            "date": "2024-03-24",
+            "equity_jpy": 109340,
+            "daily_profit_jpy": -2090
+          },
+          {
+            "date": "2024-03-30",
+            "equity_jpy": 114900,
+            "daily_profit_jpy": 5560
+          },
+          {
+            "date": "2024-03-31",
+            "equity_jpy": 116590,
+            "daily_profit_jpy": 1690
+          },
+          {
+            "date": "2024-04-06",
+            "equity_jpy": 113850,
+            "daily_profit_jpy": -2740
+          },
+          {
+            "date": "2024-04-07",
+            "equity_jpy": 117930,
+            "daily_profit_jpy": 4080
+          },
+          {
+            "date": "2024-04-13",
+            "equity_jpy": 113040,
+            "daily_profit_jpy": -4890
+          },
+          {
+            "date": "2024-04-14",
+            "equity_jpy": 113260,
+            "daily_profit_jpy": 220
+          },
+          {
+            "date": "2024-04-20",
+            "equity_jpy": 115660,
+            "daily_profit_jpy": 2400
+          },
+          {
+            "date": "2024-04-21",
+            "equity_jpy": 116900,
+            "daily_profit_jpy": 1240
+          },
+          {
+            "date": "2024-04-27",
+            "equity_jpy": 116710,
+            "daily_profit_jpy": -190
+          },
+          {
+            "date": "2024-04-28",
+            "equity_jpy": 116420,
+            "daily_profit_jpy": -290
+          },
+          {
+            "date": "2024-05-04",
+            "equity_jpy": 117800,
+            "daily_profit_jpy": 1380
+          },
+          {
+            "date": "2024-05-05",
+            "equity_jpy": 117300,
+            "daily_profit_jpy": -500
+          },
+          {
+            "date": "2024-05-11",
+            "equity_jpy": 114300,
+            "daily_profit_jpy": -3000
+          },
+          {
+            "date": "2024-05-12",
+            "equity_jpy": 117460,
+            "daily_profit_jpy": 3160
+          },
+          {
+            "date": "2024-05-18",
+            "equity_jpy": 114280,
+            "daily_profit_jpy": -3180
+          },
+          {
+            "date": "2024-05-19",
+            "equity_jpy": 122890,
+            "daily_profit_jpy": 8610
+          },
+          {
+            "date": "2024-05-25",
+            "equity_jpy": 121460,
+            "daily_profit_jpy": -1430
+          },
+          {
+            "date": "2024-05-26",
+            "equity_jpy": 122640,
+            "daily_profit_jpy": 1180
+          },
+          {
+            "date": "2024-06-01",
+            "equity_jpy": 121390,
+            "daily_profit_jpy": -1250
+          },
+          {
+            "date": "2024-06-02",
+            "equity_jpy": 118590,
+            "daily_profit_jpy": -2800
+          },
+          {
+            "date": "2024-06-08",
+            "equity_jpy": 117470,
+            "daily_profit_jpy": -1120
+          },
+          {
+            "date": "2024-06-09",
+            "equity_jpy": 121140,
+            "daily_profit_jpy": 3670
+          },
+          {
+            "date": "2024-06-15",
+            "equity_jpy": 124100,
+            "daily_profit_jpy": 2960
+          },
+          {
+            "date": "2024-06-16",
+            "equity_jpy": 124520,
+            "daily_profit_jpy": 420
+          },
+          {
+            "date": "2024-06-22",
+            "equity_jpy": 131260,
+            "daily_profit_jpy": 6740
+          },
+          {
+            "date": "2024-06-23",
+            "equity_jpy": 139940,
+            "daily_profit_jpy": 8680
+          },
+          {
+            "date": "2024-06-29",
+            "equity_jpy": 137900,
+            "daily_profit_jpy": -2040
+          },
+          {
+            "date": "2024-06-30",
+            "equity_jpy": 139930,
+            "daily_profit_jpy": 2030
+          },
+          {
+            "date": "2024-07-06",
+            "equity_jpy": 139880,
+            "daily_profit_jpy": -50
+          },
+          {
+            "date": "2024-07-07",
+            "equity_jpy": 139840,
+            "daily_profit_jpy": -40
+          },
+          {
+            "date": "2024-07-13",
+            "equity_jpy": 145490,
+            "daily_profit_jpy": 5650
+          },
+          {
+            "date": "2024-07-14",
+            "equity_jpy": 142030,
+            "daily_profit_jpy": -3460
+          }
+        ]
+      },
+      "bankrupt": false
+    },
+    {
+      "key": "gamble",
+      "label": "勝負",
+      "available": true,
+      "constrained": {
+        "available": true,
+        "rules": {
+          "initial_bankroll_jpy": 100000,
+          "min_stake_jpy": 100,
+          "min_bankroll_jpy": 100,
+          "allow_top_up": false,
+          "insufficient_balance_action": "skip_race",
+          "daily_stop_loss_rate": null,
+          "daily_consecutive_loss_races": null
+        },
+        "initial_bankroll_jpy": 100000,
+        "final_bankroll_jpy": 331120,
+        "min_equity_jpy": 97960,
+        "max_drawdown_ratio": -0.21912623459015212,
+        "sharpe_ratio": 6.273438330482327,
+        "total_profit_jpy": 231120,
+        "n_bets_executed": 2219,
+        "n_bets_skipped": 0,
+        "n_races_executed": 1033,
+        "n_races_skipped_insufficient": 0,
+        "n_races_skipped_daily_stop": 0,
+        "bankrupt": false,
+        "bankrupt_at_race_id": null,
+        "equity_curve_daily": [
+          {
+            "date": "2024-03-02",
+            "equity_jpy": 138380,
+            "daily_profit_jpy": 38380
+          },
+          {
+            "date": "2024-03-03",
+            "equity_jpy": 151450,
+            "daily_profit_jpy": 13070
+          },
+          {
+            "date": "2024-03-09",
+            "equity_jpy": 138910,
+            "daily_profit_jpy": -12540
+          },
+          {
+            "date": "2024-03-10",
+            "equity_jpy": 125440,
+            "daily_profit_jpy": -13470
+          },
+          {
+            "date": "2024-03-16",
+            "equity_jpy": 159780,
+            "daily_profit_jpy": 34340
+          },
+          {
+            "date": "2024-03-17",
+            "equity_jpy": 145160,
+            "daily_profit_jpy": -14620
+          },
+          {
+            "date": "2024-03-23",
+            "equity_jpy": 166030,
+            "daily_profit_jpy": 20870
+          },
+          {
+            "date": "2024-03-24",
+            "equity_jpy": 148250,
+            "daily_profit_jpy": -17780
+          },
+          {
+            "date": "2024-03-30",
+            "equity_jpy": 153340,
+            "daily_profit_jpy": 5090
+          },
+          {
+            "date": "2024-03-31",
+            "equity_jpy": 157630,
+            "daily_profit_jpy": 4290
+          },
+          {
+            "date": "2024-04-06",
+            "equity_jpy": 167820,
+            "daily_profit_jpy": 10190
+          },
+          {
+            "date": "2024-04-07",
+            "equity_jpy": 173250,
+            "daily_profit_jpy": 5430
+          },
+          {
+            "date": "2024-04-13",
+            "equity_jpy": 163320,
+            "daily_profit_jpy": -9930
+          },
+          {
+            "date": "2024-04-14",
+            "equity_jpy": 149010,
+            "daily_profit_jpy": -14310
+          },
+          {
+            "date": "2024-04-20",
+            "equity_jpy": 182950,
+            "daily_profit_jpy": 33940
+          },
+          {
+            "date": "2024-04-21",
+            "equity_jpy": 205250,
+            "daily_profit_jpy": 22300
+          },
+          {
+            "date": "2024-04-27",
+            "equity_jpy": 225910,
+            "daily_profit_jpy": 20660
+          },
+          {
+            "date": "2024-04-28",
+            "equity_jpy": 224070,
+            "daily_profit_jpy": -1840
+          },
+          {
+            "date": "2024-05-04",
+            "equity_jpy": 235590,
+            "daily_profit_jpy": 11520
+          },
+          {
+            "date": "2024-05-05",
+            "equity_jpy": 259510,
+            "daily_profit_jpy": 23920
+          },
+          {
+            "date": "2024-05-11",
+            "equity_jpy": 277420,
+            "daily_profit_jpy": 17910
+          },
+          {
+            "date": "2024-05-12",
+            "equity_jpy": 273370,
+            "daily_profit_jpy": -4050
+          },
+          {
+            "date": "2024-05-18",
+            "equity_jpy": 268550,
+            "daily_profit_jpy": -4820
+          },
+          {
+            "date": "2024-05-19",
+            "equity_jpy": 265260,
+            "daily_profit_jpy": -3290
+          },
+          {
+            "date": "2024-05-25",
+            "equity_jpy": 256570,
+            "daily_profit_jpy": -8690
+          },
+          {
+            "date": "2024-05-26",
+            "equity_jpy": 257170,
+            "daily_profit_jpy": 600
+          },
+          {
+            "date": "2024-06-01",
+            "equity_jpy": 248640,
+            "daily_profit_jpy": -8530
+          },
+          {
+            "date": "2024-06-02",
+            "equity_jpy": 232540,
+            "daily_profit_jpy": -16100
+          },
+          {
+            "date": "2024-06-08",
+            "equity_jpy": 216630,
+            "daily_profit_jpy": -15910
+          },
+          {
+            "date": "2024-06-09",
+            "equity_jpy": 279890,
+            "daily_profit_jpy": 63260
+          },
+          {
+            "date": "2024-06-15",
+            "equity_jpy": 283220,
+            "daily_profit_jpy": 3330
+          },
+          {
+            "date": "2024-06-16",
+            "equity_jpy": 281560,
+            "daily_profit_jpy": -1660
+          },
+          {
+            "date": "2024-06-22",
+            "equity_jpy": 298940,
+            "daily_profit_jpy": 17380
+          },
+          {
+            "date": "2024-06-23",
+            "equity_jpy": 314570,
+            "daily_profit_jpy": 15630
+          },
+          {
+            "date": "2024-06-29",
+            "equity_jpy": 297840,
+            "daily_profit_jpy": -16730
+          },
+          {
+            "date": "2024-06-30",
+            "equity_jpy": 294080,
+            "daily_profit_jpy": -3760
+          },
+          {
+            "date": "2024-07-06",
+            "equity_jpy": 307670,
+            "daily_profit_jpy": 13590
+          },
+          {
+            "date": "2024-07-07",
+            "equity_jpy": 317750,
+            "daily_profit_jpy": 10080
+          },
+          {
+            "date": "2024-07-13",
+            "equity_jpy": 330090,
+            "daily_profit_jpy": 12340
+          },
+          {
+            "date": "2024-07-14",
+            "equity_jpy": 331120,
+            "daily_profit_jpy": 1030
+          }
+        ]
+      },
+      "bankrupt": false
+    }
+  ],
+  "t_g6_proxy": {
+    "gate_id": "T-G6-proxy",
+    "verdict": "PASS",
+    "proceed": true,
+    "formal_t_g6_deferred": true,
+    "pipeline": {
+      "verdict": "PASS",
+      "proceed": true,
+      "checks": {
+        "holdout_oof_ready": true,
+        "proxy_bt_complete": true,
+        "holdout_standard_no_bankruptcy": true,
+        "holdout_capital_data_complete": true,
+        "dsr_gte_0_80": true,
+        "pbo_lte_0_50": true
+      },
+      "note": "BT 完走 · 破産なし · DSR/PBO · 資本制約データ。ROI/月別は adoption_reference を参照。"
+    },
+    "adoption_reference": {
+      "verdict": "NG",
+      "proceed": false,
+      "holdout_oof_pending": false,
+      "checks": {
+        "standard_holdout_roi_gte_100pct": true,
+        "holdout_monthly_roi_gte_90pct": false,
+        "holdout_standard_no_bankruptcy": true,
+        "holdout_all_presets_no_bankruptcy": true,
+        "dsr_gte_0_80": true,
+        "pbo_lte_0_50": true,
+        "sealed_2026Q3_only": true,
+        "eval_windows_not_used_for_adoption": true,
+        "holdout_capital_data_complete": true
+      },
+      "metrics": {
+        "standard_holdout_roi_pct": 110.74766355140187,
+        "deflated_sharpe_ratio": 0.9999999999999427,
+        "pbo_cscv": 0.35,
+        "combined_preset_details": [
+          {
+            "key": "standard",
+            "roi": 1.1074766355140186,
+            "roi_pct": 110.74766355140187,
+            "pass_standard_required": true
+          },
+          {
+            "key": "conservative",
+            "roi": 1.0531988472622478,
+            "roi_pct": 105.31988472622477,
+            "pass_standard_required": null
+          },
+          {
+            "key": "diversified",
+            "roi": 1.0878308535630383,
+            "roi_pct": 108.78308535630383,
+            "pass_standard_required": null
+          },
+          {
+            "key": "aggressive",
+            "roi": 1.196310135450724,
+            "roi_pct": 119.63101354507239,
+            "pass_standard_required": null
+          },
+          {
+            "key": "gamble",
+            "roi": 1.217832233741753,
+            "roi_pct": 121.78322337417531,
+            "pass_standard_required": null
+          }
+        ],
+        "monthly_failures": [
+          {
+            "preset_key": "standard",
+            "preset_label": "標準",
+            "month": "2024-04",
+            "roi": 0.7478005865102639,
+            "roi_pct": 74.7800586510264
+          },
+          {
+            "preset_key": "standard",
+            "preset_label": "標準",
+            "month": "2024-05",
+            "roi": 0.7945975744211687,
+            "roi_pct": 79.45975744211687
+          }
+        ],
+        "holdout_bankrupt_any": false
+      },
+      "thresholds": {
+        "combined_roi_min": 1.0,
+        "subwindow_roi_min": 0.9,
+        "dsr_min": 0.8,
+        "pbo_max": 0.5
+      }
+    },
+    "doctrine_reference": {
+      "informational_only": true,
+      "standard_bt_doctrine_policy": "apply_standard_bt_doctrine_policy",
+      "note": "Release C 採用判定の参考列。T-G6-proxy の proceed はブロックしない。 standard は T-30 Core/Satellite/Research overlay 済み BT。",
+      "presets": [
+        {
+          "key": "standard",
+          "combined_roi_pct": 110.74766355140187,
+          "monthly": [
+            {
+              "preset_key": "standard",
+              "preset_label": "標準",
+              "month": "2024-03",
+              "roi": 0.9623462630085147,
+              "roi_pct": 96.23462630085146
+            },
+            {
+              "preset_key": "standard",
+              "preset_label": "標準",
+              "month": "2024-04",
+              "roi": 0.7478005865102639,
+              "roi_pct": 74.7800586510264
+            },
+            {
+              "preset_key": "standard",
+              "preset_label": "標準",
+              "month": "2024-05",
+              "roi": 0.7945975744211687,
+              "roi_pct": 79.45975744211687
+            },
+            {
+              "preset_key": "standard",
+              "preset_label": "標準",
+              "month": "2024-06",
+              "roi": 1.3470311027332704,
+              "roi_pct": 134.70311027332704
+            },
+            {
+              "preset_key": "standard",
+              "preset_label": "標準",
+              "month": "2024-07",
+              "roi": 1.8549738219895289,
+              "roi_pct": 185.4973821989529
+            }
+          ]
+        },
+        {
+          "key": "conservative",
+          "combined_roi_pct": 105.31988472622477,
+          "monthly": [
+            {
+              "preset_key": "conservative",
+              "preset_label": "保守",
+              "month": "2024-03",
+              "roi": 1.1009259259259259,
+              "roi_pct": 110.09259259259258
+            },
+            {
+              "preset_key": "conservative",
+              "preset_label": "保守",
+              "month": "2024-04",
+              "roi": 1.0330532212885155,
+              "roi_pct": 103.30532212885156
+            },
+            {
+              "preset_key": "conservative",
+              "preset_label": "保守",
+              "month": "2024-05",
+              "roi": 1.0430722891566264,
+              "roi_pct": 104.30722891566265
+            },
+            {
+              "preset_key": "conservative",
+              "preset_label": "保守",
+              "month": "2024-06",
+              "roi": 1.0709302325581396,
+              "roi_pct": 107.09302325581396
+            },
+            {
+              "preset_key": "conservative",
+              "preset_label": "保守",
+              "month": "2024-07",
+              "roi": 0.9570652173913043,
+              "roi_pct": 95.70652173913044
+            }
+          ]
+        }
+      ]
+    },
+    "note": "proceed は pipeline 正本。adoption_reference は正式 T-G6 型の参考 NG/PASS。"
+  },
+  "prior_comparison": {
+    "prior_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d",
+    "standard_combined_roi_pct": {
+      "drift_guard": 110.74766355140187,
+      "show_top3": 127.57857974388824,
+      "delta_pp": -16.83091619248637
+    },
+    "monthly_standard_delta": [
+      {
+        "month": "2024-03",
+        "drift_guard_roi_pct": 96.23462630085146,
+        "show_top3_roi_pct": 132.92978208232446,
+        "delta_pp": -36.695155781473005
+      },
+      {
+        "month": "2024-04",
+        "drift_guard_roi_pct": 74.7800586510264,
+        "show_top3_roi_pct": 96.86375321336762,
+        "delta_pp": -22.083694562341222
+      },
+      {
+        "month": "2024-05",
+        "drift_guard_roi_pct": 79.45975744211687,
+        "show_top3_roi_pct": 46.82080924855491,
+        "delta_pp": 32.63894819356196
+      },
+      {
+        "month": "2024-06",
+        "drift_guard_roi_pct": 134.70311027332704,
+        "show_top3_roi_pct": 156.03351955307264,
+        "delta_pp": -21.330409279745595
+      },
+      {
+        "month": "2024-07",
+        "drift_guard_roi_pct": 185.4973821989529,
+        "show_top3_roi_pct": 257.2641509433962,
+        "delta_pp": -71.76676874444331
+      }
+    ],
+    "ng_month_count_standard": {
+      "drift_guard": 2,
+      "show_top3": 1
+    },
+    "improved_month_count": 1,
+    "eval_recheck_note": "drift guard 校正後の proxy 再確認。Release C 採用判断ではない。"
+  },
+  "ext_a_comparison": {
+    "baseline_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "standard_combined_roi_pct": {
+      "drift_guard": 110.74766355140187,
+      "ext_a": 87.37926593689633,
+      "delta_pp": 23.36839761450554
+    },
+    "monthly_standard_delta": [
+      {
+        "month": "2024-03",
+        "drift_guard_roi_pct": 96.23462630085146,
+        "ext_a_roi_pct": 127.23214285714286,
+        "delta_pp": -30.9975165562914
+      },
+      {
+        "month": "2024-04",
+        "drift_guard_roi_pct": 74.7800586510264,
+        "ext_a_roi_pct": 0.0,
+        "delta_pp": 74.7800586510264
+      },
+      {
+        "month": "2024-05",
+        "drift_guard_roi_pct": 79.45975744211687,
+        "ext_a_roi_pct": 0.0,
+        "delta_pp": 79.45975744211687
+      },
+      {
+        "month": "2024-06",
+        "drift_guard_roi_pct": 134.70311027332704,
+        "ext_a_roi_pct": 54.285714285714285,
+        "delta_pp": 80.41739598761276
+      },
+      {
+        "month": "2024-07",
+        "drift_guard_roi_pct": 185.4973821989529,
+        "ext_a_roi_pct": 307.05882352941177,
+        "delta_pp": -121.56144133045888
+      }
+    ]
+  },
+  "proceed_proxy": true,
+  "recheck_verdict": "drift_guard_proxy_not_improved_vs_show_top3",
+  "notes": [
+    "L1=t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d · proxy holdout=proxy_gap_2024H1 再確認。",
+    "prior=t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c · baseline=t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c。",
+    "T-G6-proxy proceed は pipeline 正本。adoption_reference は参考。",
+    "正式 Release C は sealed_2026Q3 + T-G6 を維持。",
+    "standard doctrine ROI delta vs show/top3: -16.8pp。",
+    "standard doctrine ROI delta vs EXT-A proxy: +23.4pp。",
+    "recheck_verdict: drift_guard_proxy_not_improved_vs_show_top3。"
+  ]
+}

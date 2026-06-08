@@ -170,7 +170,8 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **v2d_band_conditional_residual** — eval 窓 WF ablation · **verdict: ext_a_retained_v2d_fail** — [`phase_t_t5_v2d_band_conditional_residual_ablation_20260609.md`](../evidence/phase_t_t5_v2d_band_conditional_residual_ablation_20260609.md)
 - [x] **v2d_show_top3_joint_target** — eval 窓 WF ablation · **verdict: show_top3_promoted** — [`phase_t_t5_v2d_show_top3_joint_target_ablation_20260609.md`](../evidence/phase_t_t5_v2d_show_top3_joint_target_ablation_20260609.md)
 - [x] **T6-proxy doctrine BT 再確認** — **show_top3 improved vs EXT-A (+40.2pp)** · [`phase_t_t6_proxy_show_top3_recheck_20260609.md`](../evidence/phase_t_t6_proxy_show_top3_recheck_20260609.md)
-- [ ] **v2d_calibration_drift_guard** — eval 窓 Platt 再 fit ablation（次の能動 · proxy 月次再校正は禁止）
+- [x] **v2d_calibration_drift_guard** — eval 窓 Platt 再 fit ablation · **verdict: drift_guard_promoted (band_foldwise_platt)** · [`phase_t_t5_v2d_calibration_drift_guard_ablation_20260609.md`](../evidence/phase_t_t5_v2d_calibration_drift_guard_ablation_20260609.md)
+- [x] **T6-proxy drift guard 再確認** — **not improved vs show/top3 (-16.8pp) · vs EXT-A +23.4pp · L1 候補は show/top3 v2c 維持** · [`phase_t_t6_proxy_drift_guard_recheck_20260609.md`](../evidence/phase_t_t6_proxy_drift_guard_recheck_20260609.md)
 
 ### T0 Release C holdout design
 
