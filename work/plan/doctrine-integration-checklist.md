@@ -627,7 +627,7 @@ Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (
   - [x] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`methodology-and-metrics.md` §3.5 拡張 + `preset_streak_reference` / MILP artifact 再生成 2026-05-28）
   - [ ] UI 開示位置の決定（プリセット選択ヒント vs ダッシュボード警報帯）— **2026-09 合議**
   - [ ] 文言テンプレート確定（「想定内の苦しさ」「想定外の苦しさ」表記）— **2026-09 合議**
-- [ ] 本実装候補: `ProRaceTacticField` 隣「想定最大連敗 N 戦」— **2026-09 GO/NO-GO のみ**
+- [ ] 本実装候補: `ProRaceTacticField` 隣「想定最大連敗 N 戦」— **✅ 2026-06-09 実装**（2026-09 合議は文言・閾値の正式化用）
 - [x] 不採用（本期）: 数値開示のみで `hit_rate_context` を置き換える案は採用しない
 - [x] 暫定テーブル起票タスク — [UI minutes §5](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) で承認済み
 

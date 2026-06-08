@@ -9,51 +9,51 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **recheck verdict** | **drift_guard_proxy_not_improved_vs_show_top3** |
-| **pipeline (proceed 正本)** | **PASS** |
-| **proceed (proxy)** | **True** |
-| **adoption_reference (参考)** | **NG** |
-| **drift guard standard ROI** | **110.7%** |
-| **vs show/top3 delta** | **-16.8pp** |
-| **vs EXT-A proxy delta** | **+23.4pp** |
+| 項目                          | 結果                                            |
+| ----------------------------- | ----------------------------------------------- |
+| **recheck verdict**           | **drift_guard_proxy_not_improved_vs_show_top3** |
+| **pipeline (proceed 正本)**   | **PASS**                                        |
+| **proceed (proxy)**           | **True**                                        |
+| **adoption_reference (参考)** | **NG**                                          |
+| **drift guard standard ROI**  | **110.7%**                                      |
+| **vs show/top3 delta**        | **-16.8pp**                                     |
+| **vs EXT-A proxy delta**      | **+23.4pp**                                     |
 
 ## 1. show/top3 との月別比較 (standard · doctrine BT)
 
-| 月 | drift guard | show/top3 | delta |
-| --- | ---: | ---: | ---: |
-| 2024-03 | 96.2% | 132.9% | -36.7pp |
-| 2024-04 | 74.8% | 96.9% | -22.1pp |
-| 2024-05 | 79.5% | 46.8% | +32.6pp |
-| 2024-06 | 134.7% | 156.0% | -21.3pp |
-| 2024-07 | 185.5% | 257.3% | -71.8pp |
+| 月      | drift guard | show/top3 |   delta |
+| ------- | ----------: | --------: | ------: |
+| 2024-03 |       96.2% |    132.9% | -36.7pp |
+| 2024-04 |       74.8% |     96.9% | -22.1pp |
+| 2024-05 |       79.5% |     46.8% | +32.6pp |
+| 2024-06 |      134.7% |    156.0% | -21.3pp |
+| 2024-07 |      185.5% |    257.3% | -71.8pp |
 
 ## 2. pipeline (proceed 正本)
 
-| チェック | 結果 |
-| --- | --- |
+| チェック      | 結果 |
+| ------------- | ---- |
 | proxy BT 完走 | True |
 | 標準 破産なし | True |
-| DSR ≥ 0.80 | True |
-| PBO ≤ 0.50 | True |
+| DSR ≥ 0.80    | True |
+| PBO ≤ 0.50    | True |
 
 ## 3. 月別 (drift guard · standard)
 
-| 月 | ROI | 判定 |
-| --- | ---: | --- |
-| 2024-03 | 96.2% | PASS |
-| 2024-04 | 74.8% | NG |
-| 2024-05 | 79.5% | NG |
+| 月      |    ROI | 判定 |
+| ------- | -----: | ---- |
+| 2024-03 |  96.2% | PASS |
+| 2024-04 |  74.8% | NG   |
+| 2024-05 |  79.5% | NG   |
 | 2024-06 | 134.7% | PASS |
 | 2024-07 | 185.5% | PASS |
 
 ## 4. doctrine_reference
 
-| preset | 合計 ROI |
-| --- | ---: |
-| standard | 110.7% | 参考 |
-| conservative | 105.3% | 参考 |
+| preset       | 合計 ROI | 備考 |
+| ------------ | -------: | ---- |
+| standard     |   110.7% | 参考 |
+| conservative |   105.3% | 参考 |
 
 ## 5. 注意
 

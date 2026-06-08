@@ -788,13 +788,14 @@ PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）は **2026-06-04 廃止**。mu
 
 v3 PRO 1 レース（`/race/[raceId]`）の**予測実行 UI** 配置:
 
-| UI 要素    | 文言・挙動                                                                                                                                                                | 実装                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| ブロック   | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）                                                                                         | 各 race page                                               |
-| 見出し     | **予測実行**                                                                                                                                                              | `<h3>`                                                     |
-| 戦術見出し | **戦術**（ボタン群の直上）                                                                                                                                                | `ProRaceTacticField`                                       |
-| 戦術ボタン | **標準** / **保守** / **分散** / **積極** / **勝負**（5 択）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS`（積極=参戦 · 勝負=期待値） | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx` |
-| 実行ボタン | **予測実行**                                                                                                                                                              | `Button variant="pro"`                                     |
+| UI 要素    | 文言・挙動                                                                                                                                                                | 実装                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| ブロック   | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）                                                                                         | 各 race page                                                 |
+| 見出し     | **予測実行**                                                                                                                                                              | `<h3>`                                                       |
+| 戦術見出し | **戦術**（ボタン群の直上）                                                                                                                                                | `ProRaceTacticField`                                         |
+| 戦術ボタン | **標準** / **保守** / **分散** / **積極** / **勝負**（5 択）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS`（積極=参戦 · 勝負=期待値） | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx`   |
+| 連敗ヒント | 選択戦術の **想定最大連敗（過去検証・参考）** を戦術ボタン下に表示。配分は自動変更しない                                                                                  | `GET /portfolio/budget` → `pro_race_tactic_streak_reference` |
+| 実行ボタン | **予測実行**                                                                                                                                                              | `Button variant="pro"`                                       |
 
 **廃止**: 戦術フィールド下の「保守は設定上限の 60% 目安…」補足文。PLAY 買い方 UI（`PlayRaceStanceField`）は 2026-06-04 廃止（§9.4.6）。
 
@@ -823,18 +824,18 @@ v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用�
 
 **製品哲学（2026-06-03 v3）**: 戦術プリセットは **`StandardRuntimeProfile` + `TacticDelta` 正本**（`tactic_profile.py`）+ **§B 選抜** + **§C 賭け金** の 4 段パイプラインである。標準（未指定）は週次 `long_horizon` MILP 正本。
 
-| Doctrine 要素                  | v3 実装                                                                                                                                                                                                          | 整合性                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| **TacticDelta（v3 正本）**     | `StandardRuntimeProfile` + `apply_tactic_delta` — [v3 O1 evidence](../analysis/evidence/tactic_preset_v3_o1_implementation_20260603.md) · [v2 OOF](../analysis/evidence/tactic_preset_redesign_oof_20260530.md)  | **整合**（2026-06-03 O1） |
-| **TacticalPolicy（legacy）**   | `tactical_policy.py` — 四戦術は `TacticProfile` に委譲。`standard` のみ noop                                                                                                                                     | **deprecated**            |
-| **リスクダイヤル（②）**        | `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）                                                                                                                                     | **整合**（2026-05-30）    |
-| 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                              | **整合**                  |
-| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の `pro_race_tactic=gamble`                                                                                                              | **obsolete**              |
-| 心理吸収 (b)                   | 最大連敗開示 UI は **本実装延期**（2026-09 GO/NO-GO）。**暫定テーブル起票済**（`preset_streak_reference` / MILP BT）— [UI minutes](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) | **暫定テーブル済**        |
-| 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                                                 | **本期非着手**            |
-| 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                           | **整合**（Plan §5.13.4）  |
-| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `TacticProfile.bet_type_weights` / `ev_threshold_add`                                                                                                                                                | **整合**（2026-05-30）    |
-| **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                       | **整合**（2026-05-28）    |
+| Doctrine 要素                  | v3 実装                                                                                                                                                                                                         | 整合性                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| **TacticDelta（v3 正本）**     | `StandardRuntimeProfile` + `apply_tactic_delta` — [v3 O1 evidence](../analysis/evidence/tactic_preset_v3_o1_implementation_20260603.md) · [v2 OOF](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) | **整合**（2026-06-03 O1）       |
+| **TacticalPolicy（legacy）**   | `tactical_policy.py` — 四戦術は `TacticProfile` に委譲。`standard` のみ noop                                                                                                                                    | **deprecated**                  |
+| **リスクダイヤル（②）**        | `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）                                                                                                                                    | **整合**（2026-05-30）          |
+| 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                             | **整合**                        |
+| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の `pro_race_tactic=gamble`                                                                                                             | **obsolete**                    |
+| 心理吸収 (b)                   | `ProRaceTacticField` に選択戦術の**想定最大連敗（過去検証・参考）**を表示。正本は `GET /portfolio/budget` の `pro_race_tactic_streak_reference`（`performance_dashboard.json` 由来）                            | **整合**（AUD-13 · 2026-06-09） |
+| 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                                                | **本期非着手**                  |
+| 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                          | **整合**（Plan §5.13.4）        |
+| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `TacticProfile.bet_type_weights` / `ev_threshold_add`                                                                                                                                               | **整合**（2026-05-30）          |
+| **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                      | **整合**（2026-05-28）          |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
 

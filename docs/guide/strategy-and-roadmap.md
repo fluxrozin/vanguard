@@ -101,8 +101,8 @@
 | **P1**   | **未反映実装 BT** — zone · Firm α · Decision Shadow 等                 | 研究     | Gate 待ち不要 · 開発用 TOML で直接検証                                     |
 | **P1**   | **R5-final post-close audit**                                          | 研究     | 6 月 OOF 到着（記録のみ）                                                  |
 | **P1**   | **Release C 候補評価** — 新 sealed holdout                             | 研究     | T-G6 · 10 月+ 想定（本番運用とは別の採用判断）                             |
-| P2       | **C#19** — 最大連敗 UI                                                 | 開発     | 実装は先行可 · 合議は任意                                                  |
-| P2       | UI / spec / overview と実装の同期                                      | 開発     | 品質サイクル付き                                                           |
+| P2       | **C#19** — 最大連敗 UI                                                 | 開発     | ✅ **2026-06-09** PRO 戦術 UI 実装済                                       |
+| P2       | UI / spec / overview と実装の同期                                      | 開発     | ✅ **2026-06-09** AUD-13 同期済                                            |
 | **保留** | P0-A / 層 A W2–W4 · Gate 1–4 正式 · Release B 実運用 · AUD-26 本番観察 | 運用     | **本番運用再開時** — [`development-posture.md`](development-posture.md) §4 |
 | —        | **v31 研究レーン**                                                     | クローズ | Phase N N4 · E5 再開不可                                                   |
 | —        | **Decision `threshold>0` 本番投入**                                    | 禁止     | 本番再開後も Gate 4 前提（Shadow 継続）                                    |

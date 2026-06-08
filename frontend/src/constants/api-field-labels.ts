@@ -142,6 +142,7 @@ export const API_FIELD_LABELS: Record<string, string> = {
   budget_profile_path: "予算プロファイルのパス",
   runtime_override_path: "上書き設定のパス",
   pro_race_tactic_budget_caps: "戦術別レース予算上限",
+  pro_race_tactic_streak_reference: "戦術別最大連敗指標（参考）",
 
   // --- 性能ダッシュボード ---
   validation_period: "検証期間",

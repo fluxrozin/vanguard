@@ -8,50 +8,50 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **recheck verdict** | **show_top3_proxy_improved_vs_ext_a** |
-| **pipeline (proceed 正本)** | **PASS** |
-| **proceed (proxy)** | **True** |
-| **adoption_reference (参考)** | **NG** |
-| **show/top3 standard ROI** | **127.6%** |
-| **vs EXT-A proxy delta** | **+40.2pp** |
+| 項目                          | 結果                                  |
+| ----------------------------- | ------------------------------------- |
+| **recheck verdict**           | **show_top3_proxy_improved_vs_ext_a** |
+| **pipeline (proceed 正本)**   | **PASS**                              |
+| **proceed (proxy)**           | **True**                              |
+| **adoption_reference (参考)** | **NG**                                |
+| **show/top3 standard ROI**    | **127.6%**                            |
+| **vs EXT-A proxy delta**      | **+40.2pp**                           |
 
 ## 1. EXT-A proxy との月別比較 (standard · doctrine BT)
 
-| 月 | show/top3 | EXT-A | delta |
-| --- | ---: | ---: | ---: |
-| 2024-03 | 132.9% | 127.2% | +5.7pp |
-| 2024-04 | 96.9% | 0.0% | +96.9pp |
-| 2024-05 | 46.8% | 0.0% | +46.8pp |
-| 2024-06 | 156.0% | 54.3% | +101.7pp |
-| 2024-07 | 257.3% | 307.1% | -49.8pp |
+| 月      | show/top3 |  EXT-A |    delta |
+| ------- | --------: | -----: | -------: |
+| 2024-03 |    132.9% | 127.2% |   +5.7pp |
+| 2024-04 |     96.9% |   0.0% |  +96.9pp |
+| 2024-05 |     46.8% |   0.0% |  +46.8pp |
+| 2024-06 |    156.0% |  54.3% | +101.7pp |
+| 2024-07 |    257.3% | 307.1% |  -49.8pp |
 
 ## 2. pipeline (proceed 正本)
 
-| チェック | 結果 |
-| --- | --- |
+| チェック      | 結果 |
+| ------------- | ---- |
 | proxy BT 完走 | True |
 | 標準 破産なし | True |
-| DSR ≥ 0.80 | True |
-| PBO ≤ 0.50 | True |
+| DSR ≥ 0.80    | True |
+| PBO ≤ 0.50    | True |
 
 ## 3. 月別 (show/top3 · standard)
 
-| 月 | ROI | 判定 |
-| --- | ---: | --- |
+| 月      |    ROI | 判定 |
+| ------- | -----: | ---- |
 | 2024-03 | 132.9% | PASS |
-| 2024-04 | 96.9% | PASS |
-| 2024-05 | 46.8% | NG |
+| 2024-04 |  96.9% | PASS |
+| 2024-05 |  46.8% | NG   |
 | 2024-06 | 156.0% | PASS |
 | 2024-07 | 257.3% | PASS |
 
 ## 4. doctrine_reference
 
-| preset | 合計 ROI |
-| --- | ---: |
-| standard | 127.6% | 参考 |
-| conservative | 93.3% | 参考 |
+| preset       | 合計 ROI | 備考 |
+| ------------ | -------: | ---- |
+| standard     |   127.6% | 参考 |
+| conservative |    93.3% | 参考 |
 
 ## 5. 注意
 

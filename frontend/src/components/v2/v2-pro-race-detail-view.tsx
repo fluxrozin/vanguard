@@ -47,6 +47,7 @@ import { useRaceEntryDisplay } from "@/lib/use-race-entry-display";
 import { useV2RacePredict } from "@/lib/use-v2-race-predict";
 import { useV2RaceSiblingNav } from "@/lib/use-v2-race-sibling-nav";
 import type { ProRaceTacticBudgetCaps } from "@/components/v2/pro-race-tactic-field";
+import { parseProRaceTacticStreakReference } from "@/constants/pro-race-tactic-streak";
 
 export interface V2ProRaceDetailViewProps {
   /** Operator または Dev のレース詳細ベースパス */
@@ -115,6 +116,14 @@ function V2ProRaceDetailViewContent({
     }
     return caps as ProRaceTacticBudgetCaps;
   }, [portfolioBudget?.pro_race_tactic_budget_caps]);
+
+  const tacticStreakReference = useMemo(
+    () =>
+      parseProRaceTacticStreakReference(
+        portfolioBudget?.pro_race_tactic_streak_reference,
+      ),
+    [portfolioBudget?.pro_race_tactic_streak_reference],
+  );
 
   const predictRequest = useMemo(
     () => ({
@@ -388,6 +397,7 @@ function V2ProRaceDetailViewContent({
                 onChange={setRaceTacticOverride}
                 disabled={predicting}
                 tacticBudgetCaps={tacticBudgetCaps}
+                tacticStreakReference={tacticStreakReference}
                 rawProRaceTactic={prediction?.pro_race_tactic ?? null}
                 tacticProfileVersion={
                   prediction?.tactic_profile_version ?? null

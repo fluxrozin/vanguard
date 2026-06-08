@@ -4214,6 +4214,17 @@
             "title": "Pro Race Tactic Budget Caps",
             "description": "v3 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive / gamble)"
           },
+          "pro_race_tactic_streak_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProRaceTacticStreakReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "UI-19: 戦術別最大連敗指標（過去検証・参考。配分は自動変更しない）"
+          },
           "dev_debug": {
             "anyOf": [
               {
@@ -6072,6 +6083,99 @@
         ],
         "title": "ProAdoptedPredictionResponse",
         "description": "PRO レースの採用予測メタデータ."
+      },
+      "ProRaceTacticStreakReference": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": false
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ProRaceTacticStreakRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "title": "ProRaceTacticStreakReference",
+        "description": "UI-19 暫定: 戦術別最大連敗・最長低迷."
+      },
+      "ProRaceTacticStreakRow": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "max_losing_streak_bets": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Losing Streak Bets"
+          },
+          "max_losing_streak_races": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Losing Streak Races"
+          },
+          "longest_slump_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Slump Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ProRaceTacticStreakRow",
+        "description": "戦術別連敗指標 1 行."
       },
       "PutProAdoptedPredictionRequest": {
         "properties": {

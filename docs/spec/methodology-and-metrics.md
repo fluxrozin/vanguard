@@ -93,7 +93,7 @@
 - `verdict = below_low`: `current < low`（想定外の苦しさの可能性）
 - `psychological_floor_breached = true`: `current < 0.15` を **2 週連続**で下回った場合
 
-**UI-19 暫定（MILP BT 連敗指標）**: 本 UI 実装は 2026-09 GO/NO-GO。ダッシュボード `preset_streak_reference` に single_race MILP フル BT から算出した暫定値を載せる。
+**UI-19 暫定（MILP BT 連敗指標）**: 本 UI 実装は 2026-09 GO/NO-GO。ダッシュボード `preset_streak_reference` に single_race MILP フル BT から算出した暫定値を載せる。**2026-06-09**: PRO 1 レース `ProRaceTacticField` に選択戦術の連敗指標を表示（`GET /portfolio/budget` → `pro_race_tactic_streak_reference`）。
 
 | `tactic_baseline_key` | `max_losing_streak_bets` | `max_losing_streak_races` | `longest_slump_days` |
 | --------------------- | ------------------------ | ------------------------- | -------------------- |

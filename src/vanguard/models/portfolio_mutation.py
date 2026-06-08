@@ -71,6 +71,25 @@ class AdoptionGateRelation(BaseModel):
     within_adoption_gate: bool | None = Field(default=None, description="直近週次が採用ゲート PASS か")
 
 
+class ProRaceTacticStreakRow(BaseModel):
+    """戦術別連敗指標 1 行."""
+
+    key: str
+    label: str
+    max_losing_streak_bets: int | None = None
+    max_losing_streak_races: int | None = None
+    longest_slump_days: int | None = None
+
+
+class ProRaceTacticStreakReference(BaseModel):
+    """UI-19 暫定: 戦術別最大連敗・最長低迷."""
+
+    available: bool = False
+    reason: str | None = None
+    note: str | None = None
+    rows: list[ProRaceTacticStreakRow] = Field(default_factory=list)
+
+
 class PortfolioBudgetSnapshot(BaseModel):
     """PRO 設定 UI 向けの有効予算スナップショット (budget_profile + runtime override)."""
 
@@ -87,6 +106,10 @@ class PortfolioBudgetSnapshot(BaseModel):
     pro_race_tactic_budget_caps: dict[str, int] = Field(
         default_factory=dict,
         description="v3 PRO 戦術ごとの 1 レース予算上限 (standard / conservative / diversify / aggressive / gamble)",
+    )
+    pro_race_tactic_streak_reference: ProRaceTacticStreakReference | None = Field(
+        default=None,
+        description="UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない)",
     )
     dev_debug: PortfolioBudgetDevDebug | None = Field(
         default=None,

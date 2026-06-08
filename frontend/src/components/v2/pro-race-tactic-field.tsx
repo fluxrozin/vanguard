@@ -18,6 +18,11 @@ import {
   type ProRaceTacticUiKey,
   type TacticProfileVersion,
 } from "@/constants/pro-race-tactic";
+import {
+  formatProRaceTacticStreakSummary,
+  resolveProRaceTacticStreakRow,
+  type ProRaceTacticStreakReference,
+} from "@/constants/pro-race-tactic-streak";
 import { cn } from "@/lib/utils";
 
 const PRO_RACE_TACTIC_SEGMENT_VALUE = {
@@ -46,6 +51,7 @@ interface ProRaceTacticFieldProps {
   onChange: (value: ProRaceTacticUiKey | null) => void;
   disabled?: boolean;
   tacticBudgetCaps?: ProRaceTacticBudgetCaps | null;
+  tacticStreakReference?: ProRaceTacticStreakReference | null;
   /** 旧 v2 snapshot の aggressive 表示用 */
   rawProRaceTactic?: ProRaceTacticKey | null;
   tacticProfileVersion?: TacticProfileVersion | null;
@@ -74,6 +80,7 @@ export function ProRaceTacticField({
   onChange,
   disabled = false,
   tacticBudgetCaps = null,
+  tacticStreakReference = null,
   rawProRaceTactic = null,
   tacticProfileVersion = null,
 }: ProRaceTacticFieldProps) {
@@ -82,6 +89,10 @@ export function ProRaceTacticField({
     rawProRaceTactic,
     value,
     { tacticProfileVersion },
+  );
+  const streakTacticKey = value ?? "standard";
+  const streakSummary = formatProRaceTacticStreakSummary(
+    resolveProRaceTacticStreakRow(tacticStreakReference, streakTacticKey),
   );
 
   return (
@@ -141,6 +152,14 @@ export function ProRaceTacticField({
           })}
         </SegmentedControl>
       </TooltipProvider>
+      {streakSummary ? (
+        <p
+          className="text-muted-foreground text-[11px] leading-snug"
+          data-testid="pro-race-tactic-streak-hint"
+        >
+          想定最大連敗（過去検証・参考）: {streakSummary}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1949,6 +1949,10 @@ export interface components {
       pro_race_tactic_budget_caps?: {
         [key: string]: number;
       };
+      /** @description UI-19: 戦術別最大連敗指標（過去検証・参考。配分は自動変更しない） */
+      pro_race_tactic_streak_reference?:
+        | components["schemas"]["ProRaceTacticStreakReference"]
+        | null;
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PortfolioBudgetDevDebug"] | null;
     };
@@ -2747,6 +2751,39 @@ export interface components {
        * @enum {string}
        */
       source: "auto" | "manual";
+    };
+    /**
+     * ProRaceTacticStreakReference
+     * @description UI-19 暫定: 戦術別最大連敗・最長低迷.
+     */
+    ProRaceTacticStreakReference: {
+      /**
+       * Available
+       * @default false
+       */
+      available: boolean;
+      /** Reason */
+      reason?: string | null;
+      /** Note */
+      note?: string | null;
+      /** Rows */
+      rows?: components["schemas"]["ProRaceTacticStreakRow"][];
+    };
+    /**
+     * ProRaceTacticStreakRow
+     * @description 戦術別連敗指標 1 行.
+     */
+    ProRaceTacticStreakRow: {
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /** Max Losing Streak Bets */
+      max_losing_streak_bets?: number | null;
+      /** Max Losing Streak Races */
+      max_losing_streak_races?: number | null;
+      /** Longest Slump Days */
+      longest_slump_days?: number | null;
     };
     /**
      * PutProAdoptedPredictionRequest
