@@ -424,6 +424,7 @@ def run_phase_t_release_b_live_micro_ops(
     activation_path: Path | None = None,
     archive_existing: bool = False,
     race_date: str | None = None,
+    review_latest_json_path: Path = REVIEW_LATEST_JSON,
 ) -> dict[str, object]:
     """live micro 運用ドリルとログ監査 evidence を生成する."""
     from vanguard.config import settings_api
@@ -538,7 +539,12 @@ def run_phase_t_release_b_live_micro_ops(
     if mode in {"full", "review"}:
         write_ops_artifact(artifact, json_path=output_json, md_path=output_md)
         if mode == "review":
-            write_review_latest_pointer(artifact, review_json_path=output_json, review_md_path=output_md)
+            write_review_latest_pointer(
+                artifact,
+                review_json_path=output_json,
+                review_md_path=output_md,
+                review_latest_json_path=review_latest_json_path,
+            )
 
     logger.info(
         "phase_t_release_b_live_micro_ops_complete",
@@ -564,6 +570,7 @@ def write_review_latest_pointer(
     *,
     review_json_path: Path,
     review_md_path: Path,
+    review_latest_json_path: Path = REVIEW_LATEST_JSON,
 ) -> None:
     """最新 review evidence へのポインタを書き出す."""
     pointer = {
@@ -573,5 +580,5 @@ def write_review_latest_pointer(
         "json_path": str(review_json_path),
         "md_path": str(review_md_path),
     }
-    REVIEW_LATEST_JSON.parent.mkdir(parents=True, exist_ok=True)
-    REVIEW_LATEST_JSON.write_text(json.dumps(pointer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    review_latest_json_path.parent.mkdir(parents=True, exist_ok=True)
+    review_latest_json_path.write_text(json.dumps(pointer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

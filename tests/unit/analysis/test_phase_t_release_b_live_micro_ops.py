@@ -106,6 +106,7 @@ def test_run_phase_t_release_b_live_micro_ops_review_writes_dated_artifact(tmp_p
         state_path=state_path,
         activation_path=activation_path,
         race_date="2026-06-08",
+        review_latest_json_path=tmp_path / "review_latest.json",
     )
     assert artifact["mode"] == "review"
     assert review_json.is_file()
