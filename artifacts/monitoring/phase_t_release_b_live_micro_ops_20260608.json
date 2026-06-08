@@ -1,0 +1,204 @@
+{
+  "generated_at": "2026-06-08T13:18:37.165143+00:00",
+  "approach": "phase_t_release_b_live_micro_ops",
+  "mode": "review",
+  "release_scope": "Release_B_admin_only_experimental",
+  "ops_contract": {
+    "activation_mode": "live_micro",
+    "manual_purchase_logging": true,
+    "real_betting_automation": false,
+    "candidate": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "policy": "top2_per_race",
+    "user_scope": "admin_only"
+  },
+  "prerequisite": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "live_micro_readiness_ready": true,
+      "live_micro_activation_pass": true,
+      "manual_purchase_logging": true,
+      "t6b_handoff_closed": true,
+      "handoff_status_closed": true
+    },
+    "live_micro_readiness_json": "artifacts/monitoring/phase_t_release_b_live_micro_experiment_readiness_20260608.json",
+    "handoff_closure_json": "artifacts/monitoring/phase_t_t6b_handoff_closure_20260608.json"
+  },
+  "runtime_activation": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "runtime_active": true,
+      "manual_purchase_logging": true,
+      "real_betting_false": true,
+      "production_activation_false": true,
+      "candidate_match": true,
+      "policy_match": true
+    },
+    "activation_path": "var/release_b/live_micro_activation.json",
+    "activation_state": {
+      "active": true,
+      "activation_mode": "live_micro",
+      "manual_purchase_logging": true,
+      "real_betting": false,
+      "activated_at": "2026-06-08T13:05:13.428983+00:00"
+    }
+  },
+  "ops_drill": {},
+  "ops_window": {
+    "race_date": "2026-06-08",
+    "kind": "race_date_explicit",
+    "event_count": 116,
+    "drill_race_ids_excluded": [
+      "202606080511",
+      "202606080512"
+    ]
+  },
+  "full_log_summary": {
+    "event_count": 280,
+    "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
+    "last_timestamp_utc": "2026-06-08T13:05:50.797527+00:00",
+    "observation_span_hours": 103.0974437575,
+    "distinct_race_dates": 5,
+    "distinct_race_ids": 24,
+    "purchase_events": 15,
+    "no_bet_events": 265,
+    "event_types": {
+      "rollback_triggered": 220,
+      "recommendation_generated": 32,
+      "no_bet_decision": 26,
+      "purchase_submitted": 1,
+      "purchase_result": 1
+    }
+  },
+  "log_review": {
+    "verdict": "PASS",
+    "all_pass": true,
+    "checks": [
+      {
+        "check_id": "live_micro_event_presence",
+        "pass_": true,
+        "detail": "evaluate_events=4 submitted=1 result=1 pairs=1",
+        "count": 4
+      },
+      {
+        "check_id": "manual_purchase_pairs",
+        "pass_": true,
+        "detail": "submitted=1 result=1 pairs=1",
+        "count": 1
+      },
+      {
+        "check_id": "evaluate_dry_run_only",
+        "pass_": true,
+        "detail": "evaluate_not_dry_run=0",
+        "count": 0
+      },
+      {
+        "check_id": "manual_purchase_not_automated",
+        "pass_": true,
+        "detail": "manual_purchase_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "admin_only_scope",
+        "pass_": true,
+        "detail": "scope_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "policy_consistency",
+        "pass_": true,
+        "detail": "policy_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "top2_per_race",
+        "pass_": true,
+        "detail": "over_topk_batches=0",
+        "count": 0
+      },
+      {
+        "check_id": "logging_field_completeness",
+        "pass_": true,
+        "detail": "missing_rows=0",
+        "count": 0
+      },
+      {
+        "check_id": "exact_duplicate_events",
+        "pass_": true,
+        "detail": "exact_duplicates=0",
+        "count": 0
+      },
+      {
+        "check_id": "budget_guard",
+        "pass_": true,
+        "detail": "budget_violations=0",
+        "count": 0
+      },
+      {
+        "check_id": "production_toml_unchanged",
+        "pass_": true,
+        "detail": "baseline=a6acc300e80a6a51 current=a6acc300e80a6a51",
+        "count": 0
+      },
+      {
+        "check_id": "ui_labels",
+        "pass_": true,
+        "detail": "experimental_research_admin_only",
+        "count": 0
+      }
+    ],
+    "summary": {
+      "event_count": 116,
+      "first_timestamp_utc": "2026-06-08T03:39:20.898708+00:00",
+      "last_timestamp_utc": "2026-06-08T13:05:50.797527+00:00",
+      "observation_span_hours": 9.441638560833335,
+      "distinct_race_dates": 1,
+      "distinct_race_ids": 3,
+      "purchase_events": 3,
+      "no_bet_events": 113,
+      "event_types": {
+        "rollback_triggered": 110,
+        "recommendation_generated": 4,
+        "purchase_submitted": 1,
+        "purchase_result": 1
+      }
+    },
+    "thresholds": {
+      "min_manual_purchase_pairs": 1,
+      "min_evaluate_events": 1
+    },
+    "log_path": "var/release_b/experimental_events.jsonl",
+    "race_date_window": "2026-06-08",
+    "event_count": 116
+  },
+  "ops_verdict": {
+    "live_micro_ops_readiness": "ready",
+    "release_b_manual_purchase_ops": "PASS",
+    "real_betting_automation": false,
+    "production_activation": false
+  },
+  "production_unchanged": {
+    "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+    "production_toml_exists": true,
+    "production_activation": false,
+    "production_flag_unchanged": true,
+    "release_b_independent_env_flag": "VANGUARD_RELEASE_B_EXPERIMENTAL_ENABLED"
+  },
+  "log_path": "var/release_b/experimental_events.jsonl",
+  "json_path": "artifacts/monitoring/phase_t_release_b_live_micro_ops_20260608.json",
+  "bootstrap_evidence_md": "docs/analysis/evidence/phase_t_release_b_live_micro_ops_20260608.md",
+  "forbidden": [
+    "real_betting_automation",
+    "auto_purchase",
+    "general_user_release",
+    "production_toml_change",
+    "production_flag_change",
+    "release_c_t_g6"
+  ],
+  "next_actions": [
+    "race_day_manual_purchase_ops",
+    "daily_jsonl_budget_rollback_review"
+  ]
+}

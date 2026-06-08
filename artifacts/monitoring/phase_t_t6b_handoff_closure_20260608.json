@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-06-08T13:02:05.455465+00:00",
+  "approach": "phase_t_t6b_handoff_closure",
+  "release_scope": "Release_B_admin_only_experimental",
+  "handoff_status": "CLOSED",
+  "verdict": "t6_b_handoff_closed",
+  "promoted_candidate": {
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "feature_set_id": "FT-T-PURE-EXT-A",
+    "policy_id": "top2_per_race",
+    "detection_score_col": "detection_score_raw",
+    "probability_score_col": "calibrated_score"
+  },
+  "prerequisite_chain": [
+    {
+      "step": "T-X1 v2c",
+      "artifact": "artifacts/monitoring/phase_t_t5_v2c_calibration_20260605.json"
+    },
+    {
+      "step": "T5 EXT-A ablation",
+      "artifact": "artifacts/monitoring/phase_t_t5_ext_a_feature_ablation_20260605.json"
+    },
+    {
+      "step": "T5 EXT-B ablation",
+      "artifact": "artifacts/monitoring/phase_t_t5_ext_b_feature_ablation_20260608.json"
+    },
+    {
+      "step": "T5 focal ablation",
+      "artifact": "artifacts/monitoring/phase_t_t5_v2a_focal_loss_ablation_20260608.json"
+    },
+    {
+      "step": "T6-B preflight",
+      "artifact": "artifacts/monitoring/phase_t_t6b_preflight_skeleton_20260605.json"
+    },
+    {
+      "step": "T6-B limited BT",
+      "artifact": "artifacts/monitoring/phase_t_t6b_limited_backtest_20260605.json"
+    },
+    {
+      "step": "Release B activation design",
+      "artifact": "artifacts/monitoring/phase_t_release_b_admin_only_activation_design_20260605.json"
+    },
+    {
+      "step": "Release B runtime guard",
+      "artifact": "artifacts/monitoring/phase_t_release_b_runtime_guard_20260605.json"
+    },
+    {
+      "step": "Release B dry-run activation",
+      "artifact": "artifacts/monitoring/phase_t_release_b_dry_run_activation_20260605.json"
+    },
+    {
+      "step": "Release B dry-run log review",
+      "artifact": "artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json"
+    },
+    {
+      "step": "Release B live micro readiness",
+      "artifact": "artifacts/monitoring/phase_t_release_b_live_micro_experiment_readiness_20260608.json"
+    }
+  ],
+  "ablation_summary": {
+    "ext_a_verdict": "ext_a_promoted",
+    "ext_b_verdict": "ext_a_retained",
+    "focal_verdict": "ext_a_retained_weak_focal",
+    "final_promoted_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "research_only_ablations": [
+      "FT-T-PURE-EXT-B",
+      "focal_loss_gamma_2"
+    ]
+  },
+  "t6b_gates": {
+    "t_x2_pass": true,
+    "t_x3_pass": true,
+    "release_b_experimental_eligible": "release_b_experimental_eligible"
+  },
+  "release_b_readiness": {
+    "activation_design": "ready",
+    "runtime_guard": "ready",
+    "dry_run_activation": "PASS",
+    "dry_run_log_review": "PASS"
+  },
+  "checks": {
+    "ext_a_promoted": true,
+    "ext_b_retained_ext_a": true,
+    "focal_retained_ext_a": true,
+    "promoted_candidate_consistent": true,
+    "t_x2_pass": true,
+    "t_x3_pass": true,
+    "release_b_activation_ready": true,
+    "live_micro_readiness_pass": true,
+    "t6_b_eligible": true,
+    "t_g6_deferred": true
+  },
+  "violations": [],
+  "notes": [
+    "T5 ablation レーンは EXT-A で確定. EXT-B / focal は research-only.",
+    "T6-B 限定 BT は T-X2/T-X3 PASS 済み.",
+    "Release B は admin-only experimental. T-G6 / Release C は別工程.",
+    "本番 TOML / production_flag は変更しない."
+  ],
+  "next_actions": [
+    "continue_release_b_live_micro_manual_purchase_ops",
+    "defer_t_g6_until_sealed_2026Q3"
+  ]
+}

@@ -8,7 +8,7 @@
 
 | 項目         | 内容                                |
 | ------------ | ----------------------------------- |
-| **status**   | **SKELETON_ONLY**（BT 未実行）      |
+| **status**   | **SUPERSEDED**（BT 完走 · handoff CLOSED） |
 | **release**  | Release B · admin-only experimental |
 | **正式採用** | **不可**（T-G6 / Release C は別途） |
 
@@ -49,7 +49,8 @@
 
 ## 5. 次アクション
 
-1. T6-B 限定 BT 実行
-2. T-X2 / T-X3 判定
+1. ~~T6-B 限定 BT 実行~~ **完了**
+2. ~~T-X2 / T-X3 判定~~ **PASS**
+3. 送客クローズ — [`phase_t_t6b_handoff_closure_20260608.md`](./phase_t_t6b_handoff_closure_20260608.md)
 
 JSON 正本: `artifacts/monitoring/phase_t_t6b_preflight_skeleton_20260605.json`

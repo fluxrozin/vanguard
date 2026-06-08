@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-06-08T12:56:13.555783+00:00",
+  "approach": "phase_t_t0_release_c_holdout_design",
+  "window_key": "sealed_2026Q3",
+  "holdout_period": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "window_key": "sealed_2026Q3"
+  },
+  "db_probe": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "db_entry_rows": 0,
+    "unique_race_count": 0,
+    "monthly_race_counts": [],
+    "db_ready": false,
+    "probe_error": null
+  },
+  "historical_q3_reference": [
+    {
+      "start": "2023-07-01",
+      "end": "2023-09-30",
+      "db_entry_rows": 11451,
+      "unique_race_count": 864,
+      "monthly_race_counts": [
+        {
+          "month": "2023-07",
+          "race_count": 336
+        },
+        {
+          "month": "2023-08",
+          "race_count": 264
+        },
+        {
+          "month": "2023-09",
+          "race_count": 264
+        }
+      ],
+      "db_ready": true,
+      "probe_error": null,
+      "label": "2023_Q3"
+    },
+    {
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "db_entry_rows": 10656,
+      "unique_race_count": 815,
+      "monthly_race_counts": [
+        {
+          "month": "2024-07",
+          "race_count": 264
+        },
+        {
+          "month": "2024-08",
+          "race_count": 299
+        },
+        {
+          "month": "2024-09",
+          "race_count": 252
+        }
+      ],
+      "db_ready": true,
+      "probe_error": null,
+      "label": "2024_Q3"
+    },
+    {
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "db_entry_rows": 11408,
+      "unique_race_count": 888,
+      "monthly_race_counts": [
+        {
+          "month": "2025-07",
+          "race_count": 288
+        },
+        {
+          "month": "2025-08",
+          "race_count": 360
+        },
+        {
+          "month": "2025-09",
+          "race_count": 240
+        }
+      ],
+      "db_ready": true,
+      "probe_error": null,
+      "label": "2025_Q3"
+    }
+  ],
+  "overlap_checks": {
+    "diagnostic_q1_overlap": 0,
+    "sealed_q2_overlap": 0,
+    "release_b_forward_overlap": 0,
+    "eval_window_overlaps": {
+      "2023_2024": 0,
+      "2024_2025": 0
+    },
+    "non_overlap_ok": true
+  },
+  "seal_readiness": {
+    "min_holdout_races": 500,
+    "historical_q3_median_races": 864.0,
+    "current_db_races": 0,
+    "seal_deferred_until_db_ready": true
+  },
+  "release_c_design": {
+    "purpose": "正式リリース (T-G6)",
+    "target_period": "2026-07-01 .. 2026-09-30",
+    "adoption_gate": "T-G6",
+    "holdout_adaptation_forbidden": true,
+    "earliest_release": "2026-10+",
+    "release_b_must_not_substitute": true
+  },
+  "verdict": "holdout_design_ok_db_pending",
+  "proceed_to_seal": false,
+  "notes": [
+    "Release C 採用判定は T-G6 のみ（新 holdout · ROI/月別/DSR/PBO/破産）。",
+    "sealed_2026Q2 は Phase T fit/tuning 禁止（R5-final post-close audit 専用）。",
+    "DB 到着前は設計固定のみ。母数 evidence 後に R0 同型で封印する。",
+    "2026 Q3 DB 未到着 — 歴史 Q3 中央値 864 レースを目安とする。"
+  ]
+}

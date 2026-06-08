@@ -72,6 +72,8 @@ C8_OOF_ROOT = Path("artifacts/baseline_q2_calibrated/c8_race_wise_popularity_ban
 V1_DIAG_JSON = Path("artifacts/monitoring/phase_t_t5_v1_failure_diagnostic_20260605.json")
 
 V2aMode = Literal["preflight", "train", "evaluate", "full"]
+LossMode = Literal["weighted_bce", "focal"]
+FOCAL_GAMMA_DEFAULT = 2.0
 
 
 class V2aPreflightResult(TypedDict):
@@ -191,6 +193,77 @@ def _v2a_sample_weights(
     return weights
 
 
+def _focal_binary_objective(gamma: float):
+    """Focal loss の LightGBM 用 grad/hess. 帯別重みは Dataset weight で付与."""
+
+    def objective(y_pred: np.ndarray, dataset: lgb.Dataset) -> tuple[np.ndarray, np.ndarray]:
+        y_true = np.asarray(dataset.get_label(), dtype=np.float64)
+        p = 1.0 / (1.0 + np.exp(-y_pred))
+        p = np.clip(p, 1e-15, 1.0 - 1e-15)
+        pt = np.where(y_true > 0.5, p, 1.0 - p)
+        mod = np.power(1.0 - pt, gamma)
+        grad = mod * (p - y_true)
+        hess = mod * p * (1.0 - p) + 1e-15
+        return grad, hess
+
+    return objective
+
+
+def _fit_positive_residual_scores(
+    x_train: pd.DataFrame,
+    y_train: pd.Series,
+    x_test: pd.DataFrame,
+    *,
+    seed: int,
+    params: dict[str, int | float] | None,
+    sample_weight: np.ndarray,
+    loss_mode: LossMode,
+    focal_gamma: float,
+) -> np.ndarray:
+    """正残差分類器を学習し、テストセットのスコア [0,1] を返す."""
+    base_params: dict[str, Any] = {
+        "verbosity": -1,
+        "n_estimators": 120,
+        "learning_rate": 0.05,
+        "max_depth": 4,
+        "num_leaves": 31,
+        "min_child_samples": 40,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "random_state": seed,
+        "n_jobs": -1,
+    }
+    if params:
+        base_params.update(params)
+
+    if loss_mode == "weighted_bce":
+        clf = _build_lgbm_positive_residual_classifier(seed=seed, params=params)
+        clf.fit(x_train, y_train, sample_weight=sample_weight)
+        return clf.predict_proba(x_test)[:, 1]
+
+    train_set = lgb.Dataset(x_train, label=y_train, weight=sample_weight)
+    lgb_params = {
+        "objective": _focal_binary_objective(focal_gamma),
+        "metric": "None",
+        "verbosity": -1,
+        "learning_rate": float(base_params["learning_rate"]),
+        "max_depth": int(base_params["max_depth"]),
+        "num_leaves": int(base_params["num_leaves"]),
+        "min_child_samples": int(base_params["min_child_samples"]),
+        "subsample": float(base_params["subsample"]),
+        "colsample_bytree": float(base_params["colsample_bytree"]),
+        "seed": seed,
+        "feature_pre_filter": False,
+    }
+    booster = lgb.train(
+        lgb_params,
+        train_set,
+        num_boost_round=int(base_params["n_estimators"]),
+    )
+    raw = np.asarray(booster.predict(x_test), dtype=np.float64)
+    return 1.0 / (1.0 + np.exp(-raw))
+
+
 def _build_lgbm_positive_residual_classifier(
     *,
     seed: int,
@@ -221,6 +294,8 @@ def run_walk_forward_positive_residual(
     cfg: ProfitabilityConfig,
     threshold: float = UNDERPRICED_R_THRESHOLD,
     alpha: float = ALPHA_DEFAULT,
+    loss_mode: LossMode = "weighted_bce",
+    focal_gamma: float = FOCAL_GAMMA_DEFAULT,
 ) -> pd.DataFrame:
     """Layer1 pure 特徴で正残差フラグを Walk-Forward 学習し OOF を返す."""
     if not cfg.model.layer1_pure:
@@ -264,10 +339,16 @@ def run_walk_forward_positive_residual(
         pop_train = pd.to_numeric(train_df["popularity"], errors="coerce")
         sample_weight = _v2a_sample_weights(y_train, pop_train)
 
-        clf = _build_lgbm_positive_residual_classifier(seed=cfg.run.seed, params=cfg.model.lgbm_params)
-        clf.fit(x_train, y_train, sample_weight=sample_weight)
-
-        pred_score = clf.predict_proba(x_test)[:, 1]
+        pred_score = _fit_positive_residual_scores(
+            x_train,
+            y_train,
+            x_test,
+            seed=cfg.run.seed,
+            params=cfg.model.lgbm_params,
+            sample_weight=sample_weight,
+            loss_mode=loss_mode,
+            focal_gamma=focal_gamma,
+        )
         base_rate = float(y_train.mean())
         p_mkt = test_df["implied_prob_norm"].to_numpy(dtype=float)
         p_hat = np.clip(p_mkt + alpha * (pred_score - base_rate), 1e-6, 1.0 - 1e-6)

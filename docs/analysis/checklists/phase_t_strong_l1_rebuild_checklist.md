@@ -116,7 +116,7 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **T-X1** 判定 — **NG** (第一候補 v1) — [`phase_t_t5_dual_metric_eval_20260605.md`](../evidence/phase_t_t5_dual_metric_eval_20260605.md)
 - [x] **T6-B 送客候補** — **なし** (v1 MODEL_NG)
 
-**T5 完了条件**: ✅ **2026-06-05** · 評価完走 · **T6-B 送客は次候補待ち**
+**T5 完了条件**: ✅ **2026-06-08** · 評価完走 · **T6-B 送客 CLOSED**
 
 ### T5-v1 failure diagnostic
 
@@ -132,7 +132,7 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] CORE + weighted BCE 軽量 WF — [`phase_t_t5_v2a_positive_residual_pilot_20260605.md`](../evidence/phase_t_t5_v2a_positive_residual_pilot_20260605.md)
 - [x] **v2a_continue** 判定（recall 87% · top-3 race recall 64%）
 - [x] threshold / top-k policy — [`phase_t_t5_v2a_threshold_topk_policy_20260605.md`](../evidence/phase_t_t5_v2a_threshold_topk_policy_20260605.md) · 推奨 **top2_per_race**
-- [ ] T6-B 送客 — **保留**（pilot のみ · M4/ECE 等は v2c 後）
+- [x] T6-B 送客 — **CLOSED**（v2c 後 · EXT-A 確定へ送客）
 
 ### T5-v2b residual ranking ablation
 
@@ -143,13 +143,31 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 
 - [x] v2a + Platt · top2 raw 維持 — [`phase_t_t5_v2c_calibration_20260605.md`](../evidence/phase_t_t5_v2c_calibration_20260605.md)
 - [x] ECE **0.014** (M4 PASS) · top2 品質維持
-- [x] **T-X1 再判定 PASS** (v2c 校正後) · T6-B **保留**
+- [x] **T-X1 再判定 PASS** (v2c 校正後) · T6-B **CLOSED**
 - [x] EXT-A feature ablation — [`phase_t_t5_ext_a_feature_ablation_20260605.md`](../evidence/phase_t_t5_ext_a_feature_ablation_20260605.md)
 
 ### T5-EXT-A feature ablation
 
 - [x] FT-T-PURE-EXT-A vs CORE v2c — 上記 evidence
 - [x] **promoted**: `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` (ext_a_promoted)
+
+### T5-EXT-B feature ablation
+
+- [x] FT-T-PURE-EXT-B vs EXT-A v2c — [`phase_t_t5_ext_b_feature_ablation_20260608.md`](../evidence/phase_t_t5_ext_b_feature_ablation_20260608.md)
+- [x] **verdict**: `ext_a_retained`（EXT-B はゲート通過だが EXT-A を上回らず）
+- [x] T6-B 送客 — **CLOSED**（EXT-A 維持 · Release B 運用は現行候補のまま）
+
+### T5-v2a focal loss ablation
+
+- [x] FT-T-PURE-EXT-A + focal (γ=2) vs weighted BCE — [`phase_t_t5_v2a_focal_loss_ablation_20260608.md`](../evidence/phase_t_t5_v2a_focal_loss_ablation_20260608.md)
+- [x] **verdict**: `ext_a_retained_weak_focal`（focal はゲート不通過 · EXT-A を上回らず）
+- [x] T6-B 送客 — **CLOSED**（EXT-A 維持 · Release B 運用は現行候補のまま）
+
+### T0 Release C holdout design
+
+- [x] `sealed_2026Q3` 母数プローブ · 設計 — [`phase_t_t0_release_c_holdout_design_20260608.md`](../evidence/phase_t_t0_release_c_holdout_design_20260608.md)
+- [x] **verdict**: `holdout_design_ok_db_pending`（歴史 Q3 中央値 864 レース · 2026Q3 DB は 0 件）
+- [ ] **封印** — DB 到着後（`proceed_to_seal=true` 時）
 
 ---
 
@@ -160,6 +178,8 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] 固定予算 · 破産なし · 購入率/DD 許容
 - [x] experimental 表示要件 (T-X3 静的チェック)
 - [x] **T-X2 PASS** · **T-X3 PASS** · Release B experimental eligible
+- [x] **T6-B 送客正式クローズ** — [`phase_t_t6b_handoff_closure_20260608.md`](../evidence/phase_t_t6b_handoff_closure_20260608.md)
+- [x] **promoted**: `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` + `top2_per_race`
 
 ## Release B — Admin-only Activation Design
 
@@ -173,7 +193,9 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **dry_run_log_review = PASS** · live_micro_experiment_readiness = allowed（2026-06-07 soak + 再監査）
 - [x] live micro readiness ゲート — [`phase_t_release_b_live_micro_experiment_readiness_20260608.md`](../evidence/phase_t_release_b_live_micro_experiment_readiness_20260608.md)
 - [x] **release_b_live_micro_activation = PASS** · manual purchase logging API · evaluate dry-run 固定
-- [ ] 開催日での手動購入ログ運用 — 運用担当（evaluate → 人手購入 → manual-purchase API）
+- [x] live micro 運用ドリル + ログ監査 — [`phase_t_release_b_live_micro_ops_20260608.md`](../evidence/phase_t_release_b_live_micro_ops_20260608.md)
+- [x] review evidence 出力 — [`phase_t_release_b_live_micro_ops_review_20260608.md`](../evidence/phase_t_release_b_live_micro_ops_review_20260608.md)（ドリル日 · 実開催日は別途）
+- [ ] 開催日での手動購入ログ運用 — 運用担当（実レース · evaluate → 人手購入 → manual-purchase API · 事後 review）
 
 ## T6 — 正式 Q 再接続（Release C 向け）
 
