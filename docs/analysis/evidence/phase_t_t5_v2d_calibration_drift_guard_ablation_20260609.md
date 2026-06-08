@@ -7,30 +7,30 @@
 
 ## 0. Verdict
 
-| 項目 | 結果 |
-| --- | --- |
-| **ablation verdict** | **drift_guard_promoted** |
-| **promoted calibration** | **`band_foldwise_platt`** |
-| **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d` |
-| **scope** | eval 窓 Platt 再 fit のみ · proxy 月次再校正禁止 |
+| 項目                     | 結果                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| **ablation verdict**     | **drift_guard_promoted**                                                               |
+| **promoted calibration** | **`band_foldwise_platt`**                                                              |
+| **promoted candidate**   | `t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d` |
+| **scope**                | eval 窓 Platt 再 fit のみ · proxy 月次再校正禁止                                       |
 
 **要点**: show/top3 raw OOF に対し、校正レイヤだけを ablation する。
 proxy 月次 ECE は**監視のみ** (holdout 適応禁止)。
 
 ## 1. 校正方式比較 (eval 結合)
 
-| method | ECE | ΔECE vs baseline | pass | ECE改善 |
-| --- | ---: | ---: | --- | --- |
-| foldwise_platt | 0.0140 | -0.0000 | True | False |
-| eval_lomo_platt | 0.0136 | -0.0004 | True | True |
-| band_foldwise_platt | 0.0006 | -0.0134 | True | True |
+| method              |    ECE | ΔECE vs baseline | pass | ECE改善 |
+| ------------------- | -----: | ---------------: | ---- | ------- |
+| foldwise_platt      | 0.0140 |          -0.0000 | True | False   |
+| eval_lomo_platt     | 0.0136 |          -0.0004 | True | True    |
+| band_foldwise_platt | 0.0006 |          -0.0134 | True | True    |
 
 **best method**: `band_foldwise_platt` · ECE **0.0006**
 
 ## 2. proxy 月次 ECE 監視 (best · 参考のみ)
 
-| 月 | ECE | M4 |
-| --- | ---: | --- |
+| 月      |    ECE | M4   |
+| ------- | -----: | ---- |
 | 2024-03 | 0.0020 | True |
 | 2024-04 | 0.0038 | True |
 | 2024-05 | 0.0037 | True |
