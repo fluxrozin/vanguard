@@ -48,7 +48,7 @@
 ## 判定
 
 - **開発ホスト監視完走** — pytest · ルート · プローブは PASS。
-- **本番 410 ログ** — NAS 上 `docker compose logs api` で legacy 410 が出ることを運用時に確認（未実施なら follow-up）。
+- **本番 410 follow-up クローズ** — [410 closure](./p17_prod_410_closure_20260608.md)（2026-06-08 · pytest 11 PASS · 本番未認証 401 は正常）。
 
 ---
 

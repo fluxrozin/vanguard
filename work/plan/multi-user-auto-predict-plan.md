@@ -1,13 +1,13 @@
 # マルチユーザー化 + PRO 自動予測 — 実装計画書
 
-Status: **Active**（Phase 0–5 **コード実装済** · Phase 5 **条件付き GO** · **運用検証 1 件残** — 2026-06-03）
+Status: **Active**（Phase 0–5 **コード実装済** · Phase 5 **GO** — 2026-06-08）
 
-## 未完了・本番未反映（2026-06-03）
+## 未完了・本番未反映（2026-06-08）
 
 | ID | 項目 | 状態 | ブロッカー | 正本 |
 | --- | --- | --- | --- | --- |
-| MU-OPS-1 | 自動予測初回 `success` | ⏳ | **開催日**（JRA 開催） | `auto_predict_runs` 監査 |
-| MU-OPS-2 | t6 オッズ未到達時の retry 実走 | ⏳ | 同上 | [`auto_predict.py`](../../src/vanguard/scheduler/auto_predict.py) |
+| MU-OPS-1 | 自動予測初回 `success` | ✅ **2026-06-08** | — | [aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) |
+| MU-OPS-2 | t6 オッズ未到達時の retry 実走 | ⏳ **任意** | オッズ遅延日 | AUD-5 success 確認済 · retry ログ未観測（[aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) follow-up） |
 
 監査 cross-ref: [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) AUD-5 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) §未完了キュー。
 
@@ -62,7 +62,7 @@ Status: **Active**（Phase 0–5 **コード実装済** · Phase 5 **条件付�
 | 推論キャッシュ  | `race_inference_cache`（app-db）· キャッシュキーに `session_mode` / `play_session_id` 含む |
 | ジョブ状態      | 非同期 predict job（メモリ）+ `auto_predict_runs`（app-db 監査）                           |
 
-**残タスク**: 自動予測の初回 `success` / t6 retry は**開催日**まで保留（[Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）。
+**残タスク**: ~~自動予測の初回 `success` / t6 retry~~ — **2026-06-08 クローズ**（[AUD-5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)）。**MU-OPS-2**（t6 retry 実走）は任意 follow-up。
 
 ### 1.2 解決したいこと
 
@@ -311,7 +311,7 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 | 既存スナップショット移行 | 履歴消失               | 読取専用アーカイブ + 新パスのみ書込       |
 | 二重ログイン UX          | Phase 1〜4             | Phase 5 で CF 削除（**2026-05-29 完了**） |
 
-**進捗サマリー（2026-05-30）**: [Gate 0 証跡](../../docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md) PASS · [Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 条件付き GO · [PLAY owner 回帰](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md) §2 PASS。残: 自動予測 `success` / t6 retry（**開催日**）。
+**2026-05-30 進捗サマリー**: [Gate 0 証跡](../../docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md) PASS · [Phase 5 証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) **GO**（2026-06-08 AUD-5 クローズ）· [PLAY owner 回帰](../../docs/analysis/evidence/data_wait_batch_1_to_6_20260530.md) §2 PASS。
 
 ---
 
@@ -320,7 +320,7 @@ Phase 0 ──→ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 4 
 1. 管理者が UI でユーザーを追加し、Google アカウントでログインできる — **2026-05-29 本番確認済**
 2. 未登録 Google アカウントは 403 である — **pending は `/pending`・disabled は 403（2026-05-29 確認済）**
 3. ユーザーごとに予算 3 項目が独立し、同一レースの推奨賭け金が異なりうる — **実装済（per-user 執行）**
-4. 発走 30 分前後に PRO 標準の自動予測が走り、user 別スナップショットが保存される — **スケジューラ稼働済・初回 success は開催日保留**
+4. 発走 30 分前後に PRO 標準の自動予測が走り、user 別スナップショットが保存される — **2026-06-08 本番確認済**（[aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)）
 5. 手動 PRO 予測済み user には自動予測が走らない — **実装済（manual lock）**
 6. CF Access なしで Tunnel 経由 HTTPS のみで運用できる — **2026-05-29 条件付き GO**
 7. `uv run task quality` が通る — **継続確認**

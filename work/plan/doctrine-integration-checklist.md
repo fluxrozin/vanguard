@@ -66,7 +66,7 @@
 
 | ID | 項目 | 正本 |
 | --- | --- | --- |
-| MU-1 | 自動予測初回 `success` / t6 retry | [`multi-user-auto-predict-plan.md`](./multi-user-auto-predict-plan.md) |
+| MU-1 | 自動予測初回 `success` / t6 retry | ✅ **2026-06-08** — [aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) |
 | TP-O5 | `VANGUARD_TACTIC_PROFILE_V2` env 削除 | ✅ **2026-06-08** — AUD-12 · [`tactic-preset-redesign-plan.md`](./tactic-preset-redesign-plan.md) §8 O5 |
 | TP-O2F | 戦術 v3 O2 フォロー（M6 · H2 historical） | [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) |
 | TP-O3S | 戦術 v3 staging 観察（1〜2 週） | [`tactic_preset_v3_staging_observation_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_staging_observation_20260604.md) |

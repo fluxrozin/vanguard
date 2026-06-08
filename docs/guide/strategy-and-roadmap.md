@@ -154,7 +154,7 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 | P0   | P17 Stage 5 観察            | **継続中** — Stage 4 リリース済 · 新 PRO 統計 1 週待ち                        |
 | P0   | P1 ⅛ Kelly · P7 auto-halt   | **本番反映済** · Gate 1 正式は層 A 2 週 PASS 後                               |
 | P1   | 戦術 v2（`TacticProfile`）  | **実装完了** · Gate 2 条件付き GO staging · O5 観察中                         |
-| P1   | マルチユーザー + 自動予測   | Phase 0–5 実装済 · 初回 `success` は**開催日**保留                            |
+| P1   | マルチユーザー + 自動予測   | Phase 0–5 実装済 · Phase 5 **GO**（AUD-5 2026-06-08）                         |
 | P1   | OTP                         | C/D3 本番配線済 · **E 本番 No-Go**（研究のみ）                                |
 | P2   | P5 Decision threshold>0     | **Phase 5.D 延期** · Shadow 層 B 完走済                                       |
 | P2   | Gate 2–4 正式               | 下書き起票済 · forward 週 PASS 後に合議                                       |

@@ -392,12 +392,12 @@ Gate 1〜2（`zone_filter_enabled=False`）の間は、`doctrine_alignment.zone_
 
 **正本**: [`optimization-design.md`](../spec/optimization-design.md) §10.8.2–§10.8.3 · Plan §5.1.6 · **案 C 採用** — [議事録](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)
 
-| 段階       | 手順                                                                                                                            | 完了条件                                                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線                                                                   | 単体テスト PASS                                                                                                                                                      |
-| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                                                                                           | ROI ±5% · DD 非悪化 — evidence 起票                                                                                                                                  |
-| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視）                                                                                                              |
-| 4. prod GO | 三者合議 + NAS 反映                                                                                                             | [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **C25-GO-1 完了**（2026-06-02 · verify PASS）· C25-GO-2 forward **w23 待ち** |
+| 段階       | 手順                                                                                                                            | 完了条件                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. 実装    | `bet_type_spec.py` + `_compute_bet_amount(bet_type=...)` 配線                                                                   | 単体テスト PASS                                                                                                                                                             |
+| 2. 層 B    | 層 B+ replay（フラグ ON vs OFF 比較）                                                                                           | ROI ±5% · DD 非悪化 — evidence 起票                                                                                                                                         |
+| 3. staging | `SPEC=1` + `BUDGET_NEUTRAL=1` — [staging evidence](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) | env 反映 **完了** · PAT 1 週 **観察中**（w23 週次目視）                                                                                                                     |
+| 4. prod GO | 三者合議 + NAS 反映                                                                                                             | [evidence](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **C25-GO-1 完了**（2026-06-02 · verify PASS）· C25-GO-2 forward **2026-06-08 完走** |
 
 **案 C（予算中立化）**: `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**SPEC=1 必須**）— レース合計を OFF 水準に再スケール。設計正本 [option C evidence](../analysis/evidence/doctrine_integration_bet_type_spec_option_c_budget_neutral_20260602.md) · §10.8.2.6。
 
@@ -942,13 +942,13 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 #### 5.9.3 Gate 5 受入（本番 GO）
 
-**2026-05-29 判定: 条件付き GO** — 認証・管理・予算は PASS。[証跡](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) 参照。
+**2026-06-08 判定: GO** — 認証・管理・予算・自動予測実走は PASS。[証跡](../analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md) · [AUD-5 クローズ](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)
 
 - [x] `https://keiba-lab.com` — Google ログインのみ（CF Access 画面なし）
 - [x] 未認証 API → 401
 - [x] active user 全員が `/` 到達
 - [x] `/admin` が admin のみ（user CRUD 含む）
-- [ ] 自動予測: 稼働日に 1 レース以上 success、または t6 未到着 retry ログ確認
+- [x] 自動予測: 稼働日に 1 レース以上 success、または t6 未到着 retry ログ確認 — **2026-06-08** [aud5 closure](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)
 - [x] `export_app_data.py --target auto-predict-runs` が CSV を出力可能（compose 内）
 
 #### 5.9.4 ロールバック（OAuth 障害時）

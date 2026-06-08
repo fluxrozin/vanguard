@@ -33,7 +33,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
 
-**直近 §6**: §6.39 Phase R R1 管線監査 · §6.37 R0 holdout 封印 · §6.36 Phase Q Q7 NO-GO（2026-06-05）。
+**直近 §6**: §6.43 **2026w23** P0-A · Doctrine W1 · stepe meta · §6.39 Phase R R1 管線監査 · §6.37 R0 holdout 封印 · §6.36 Phase Q Q7 NO-GO（2026-06-05）。
 
 ## 2. 基準線履歴
 
@@ -387,15 +387,15 @@
 
 ### 6.28 C#25 BetTypeSpec 本番 GO（2026-06-02）
 
-| 項目         | 内容                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 合議         | **C25-GO-1〜4 可決**（三者承認）· 採用経路 **案 C のみ**（`SPEC=1` + `BUDGET_NEUTRAL=1`）                                                                     |
-| 技術ゲート   | 層 B PASS · WSL 再現 · Docker smoke · 合議直前 verify PASS                                                                                                    |
-| NAS 反映     | DS1823xs `/volume1/docker/vanguard` · `verify_bet_type_spec_staging --require-enabled` **`all_pass=true`**                                                    |
-| 環境変数     | `VANGUARD_BET_TYPE_SPEC=1` · `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（`BUDGET_NEUTRAL=0` 禁止 — C25-GO-3）                                                  |
-| 変更しない   | `best_portfolio_config.toml` · `budget_profile_5000_180000.toml` · Kelly / MILP / `ev_adj` 定義                                                               |
-| forward 監視 | **2026w23** 目視（C25-GO-2 waiver · DB 未到達時は forward 監視のみ）                                                                                          |
-| 証跡         | [`doctrine_integration_bet_type_spec_prod_go_20260602.md`](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · checklist §C25 更新 |
+| 項目         | 内容                                                                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 合議         | **C25-GO-1〜4 可決**（三者承認）· 採用経路 **案 C のみ**（`SPEC=1` + `BUDGET_NEUTRAL=1`）                                                                                                 |
+| 技術ゲート   | 層 B PASS · WSL 再現 · Docker smoke · 合議直前 verify PASS                                                                                                                                |
+| NAS 反映     | DS1823xs `/volume1/docker/vanguard` · `verify_bet_type_spec_staging --require-enabled` **`all_pass=true`**                                                                                |
+| 環境変数     | `VANGUARD_BET_TYPE_SPEC=1` · `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（`BUDGET_NEUTRAL=0` 禁止 — C25-GO-3）                                                                              |
+| 変更しない   | `best_portfolio_config.toml` · `budget_profile_5000_180000.toml` · Kelly / MILP / `ev_adj` 定義                                                                                           |
+| forward 監視 | **2026w23 完走** — [C25-GO-2](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md) · [stepe meta](../analysis/evidence/stepe_meta_w23_update_20260608.md) |
+| 証跡         | [`doctrine_integration_bet_type_spec_prod_go_20260602.md`](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · checklist §C25 更新                             |
 
 ### 6.29 総合レビュー follow-up 消化（2026-06-02）
 
@@ -569,3 +569,15 @@
 | 証跡     | [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json` |
 
 <!-- R5-final 実行後: §6.43 テンプレートは phase_r_r5_final_readiness の results_history_final_template を参照 -->
+
+### 6.43 週次 P0-A **2026w23** · Doctrine W1 · stepe meta（2026-06-08）
+
+| 項目         | 内容                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| データ到達   | DB **687 行**（2026-06-01〜07）· L1 P0-A 全鎖 [`p0a_l1_w23_when_ready.sh`](../../scripts/ops/p0a_l1_w23_when_ready.sh)                                 |
+| Primary      | `mvp_weekly/2026w23.json`（`shrink`）· Meta Run `.../20260608-152750/` · 確定オッズ `full_confirmed_odds_p0a_2026w23_test_end_20260607.csv`            |
+| Doctrine W1  | 層 A 本実行 — [gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · C25-GO-2 · AUD-1〜5 完走                          |
+| stepe shadow | [stepe meta 更新](../analysis/evidence/stepe_meta_w23_update_20260608.md) — Stage1 `20260608-162926` · Meta `20260608-182911` · shadow 週次 **687 行** |
+| P17          | [410 クローズ](../analysis/evidence/p17_prod_410_closure_20260608.md) · [w23 monitor](../analysis/evidence/p17_stage5_w23_monitor_20260608.md)         |
+| 自動予測     | Phase 5 **GO** — [AUD-5](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                        |
+| shadow 比較  | `artifacts/monitoring/mvp_weekly/shadow_comparison/2026w23_shadow_comparison.csv`                                                                      |

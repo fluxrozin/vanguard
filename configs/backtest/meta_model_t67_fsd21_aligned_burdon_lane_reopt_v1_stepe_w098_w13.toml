@@ -1,5 +1,5 @@
 # 週次 shadow レーン（stepe 第1段）。`[data] input_path` は stepe `build_meta_dataset` 出力。
-# **2026-04-11**: `t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv` を再生成し `meta_model_runner` 再実行（Run: `artifacts/meta_model/.../20260411-123511/`）。主レーン c02 採用後の手順は `p44_c02_adoption_section34_20260411.md` §H。
+# **2026-06-08**: stepe `build_meta_dataset` 再生成（**68,826 行**）と `meta_model_runner` 再実行（Run: `artifacts/meta_model/.../20260608-182911/`）。w23 shadow 週次完走 — [evidence](../../docs/analysis/evidence/stepe_meta_w23_update_20260608.md)。
 
 [run]
 name = "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13"

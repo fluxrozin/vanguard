@@ -75,7 +75,7 @@
 14. 履歴参照: `docs/history/results-history.md`（§6.24 OTP-D3 · §6.28 C#25 prod GO）
 15. 詳細証跡: `docs/analysis/evidence/`
 16. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合・P17 Stage 4 リリース済・Stage 5 観察中）
-17. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済**・Phase 5 条件付き GO — 自動予測初回実走は開催日保留）
+17. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済** · Phase 5 **GO** — AUD-5 2026-06-08）
 18. 戦術プリセット v2: `work/plan/tactic-preset-redesign-design.md`（`TacticProfile` 正本 · Gate 2 条件付き GO staging）
 19. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
