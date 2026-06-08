@@ -55,6 +55,9 @@ artifacts/**/*.joblib
 # L1 切替前のローカル models スナップショット（正本は cutover evidence・手順から復元可）
 artifacts/models_backup_*/
 
+# stepe shadow meta 更新の一時ステージング（`stepe_meta_w23_update.sh` · 正本は artifacts/meta_model/ の Run）
+artifacts/models_stepe_staging/
+
 # Walk-Forward / profitability / meta / correction_factor のタイムスタンプ Run
 # （`<run.name>/<YYYYmmdd-HHMMSS>/`。再現は TOML + 手順。既存の追跡済み Run はそのまま）
 artifacts/**/20[0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]/
@@ -95,6 +98,9 @@ artifacts/monitoring/preset_backtest_milp_settlement/
 
 # Phase M shadow run 日次 artifact（pre-race/settlement JSON は日次バッチで再生成・rollup は monitoring に集約）
 artifacts/shadow_run/
+
+# 週次・全鎖実行時の一時 TOML（`sed` で input_path を差し替え · 正本は同名 `.toml` · 実行後削除）
+configs/backtest/*.toml.run
 
 # P4-4: sc 単列 ablation 用の自動生成 TOML (manifest.csv は再生成で復元可なら同梱不要)
 configs/backtest/generated_p44_sc_ablation/*.toml
