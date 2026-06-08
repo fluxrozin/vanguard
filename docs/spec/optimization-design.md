@@ -541,7 +541,7 @@ PRO 1 レースの **四戦術**（`conservative` / `diversify` / `aggressive` /
 
 **禁止**: 戦術プリセット選択を Optuna 探索の自由パラメータとみなすこと。プリセットは制約条件のセットである（Plan §3.1 #19）。
 
-**StandardRuntimeProfile + TacticDelta v3（正本）**: `tactic_profile.py` · `tactic_race_selector.py` · `tactic_stake_policy.py` · `bet_type_budget_caps.py`。新予測は `tactic_profile_version=v3` を snapshot に付与。`build_single_race_option_presets()` は UI 参考表示のみ。
+**StandardRuntimeProfile + TacticDelta v3（正本）**: `tactic_profile.py` · `tactic_race_selector.py` · `tactic_stake_policy.py` · `bet_type_budget_caps.py`。新予測は `tactic_profile_version=v3` を snapshot に付与。legacy 参考プリセット API は **2026-06-08 削除**（[`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)）。
 
 **OOF バックテスト再生成（2026-05-30）**:
 

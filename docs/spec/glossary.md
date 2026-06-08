@@ -27,15 +27,15 @@ Doctrine Vol.III §01・付録 III-A および Vol.V 用語集と整合する。
 
 API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
 
-## 3. 戦術プリセット関連（v2.6 / v2.7）
+## 3. 戦術プリセット関連（v2.6 / v2.7 / v3）
 
-| Doctrine / 英語                                          | Vanguard 正本                                                                                                                                     | 備考                                                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 戦術プリセット / Tactical Preset                         | `pro_race_tactic`（`conservative` / `standard` / `diversify` / `aggressive`）                                                                     | 正本: `TacticProfile`（`tactic_profile.py`）。`build_single_race_option_presets()` は UI 参考表示のみ |
-| TacticProfile / 戦術プロファイル                         | `src/vanguard/services/tactic_profile.py`                                                                                                         | 数値・券種・選抜器・賭け金の唯一正本（2026-05-30 · AUD-12 以降常時）                                  |
-| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly（Doctrine 目標 `0.25`・**現行本番**は ⅛ Kelly 半移行 `0.125` — `optimization-design.md` §10.1）・ガードレール・Layer1 純粋契約 | プリセット UI から変更不可（Plan §8.1）                                                               |
-| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                                                                                      | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`                             |
-| プリセット可用性マトリクス                               | PRO = 4 戦術全可（`conservative` / `standard` / `diversify` / `aggressive` / `gamble`）                                                           | PLAY モード廃止（2026-06-04）— 旧 PLAY × 積極直交は設計史                                             |
+| Doctrine / 英語                                          | Vanguard 正本                                                                                                                                     | 備考                                                                                                          |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 戦術プリセット / Tactical Preset                         | `pro_race_tactic`（`conservative` / `standard` / `diversify` / `aggressive` / `gamble`）                                                          | v3: **`StandardRuntimeProfile` + `TacticDelta`**（`tactic_profile.py`）· snapshot `tactic_profile_version=v3` |
+| TacticProfile / 戦術プロファイル                         | `src/vanguard/services/tactic_profile.py`                                                                                                         | AUD-12 以降 v3 常時 · legacy v2 env 削除済                                                                    |
+| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly（Doctrine 目標 `0.25`・**現行本番**は ⅛ Kelly 半移行 `0.125` — `optimization-design.md` §10.1）・ガードレール・Layer1 純粋契約 | プリセット UI から変更不可（Plan §8.1）                                                                       |
+| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                                                                                      | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`                                     |
+| プリセット可用性マトリクス                               | PRO = 4 戦術全可（`conservative` / `standard` / `diversify` / `aggressive` / `gamble`）                                                           | PLAY モード廃止（2026-06-04）— 旧 PLAY × 積極直交は設計史                                                     |
 
 **三プリセットの主力券種**（マトリクス CORE）: 保守＝複勝・ワイド／分散＝ワイド・馬連・三連複／積極＝単勝・馬単。
 

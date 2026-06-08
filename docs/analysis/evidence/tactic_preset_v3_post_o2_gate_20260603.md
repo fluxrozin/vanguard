@@ -1,5 +1,7 @@
 # 戦術プリセット v3 Post-O2 — Gate O2 再評価
 
+> **後追い（2026-06-08）**: Operator 本番試用 GO — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)。本書の「本番 flag 凍結」は **Phase Q 正式 GO** の文脈である。
+
 - generated_at: `2026-06-03`
 - artifact: `artifacts/monitoring/tactic_preset_v3_post_o2_gate.json`
 - CLI: `uv run task analysis:build-tactic-preset-v3-post-o2-gate`（構造再集計）/ `analysis:build-tactic-preset-v3-post-o2-gate-full`（BT 再実行込み）

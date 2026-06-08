@@ -43,13 +43,13 @@ Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.
 
 ### 次レーン（Phase N 外 → **Phase Q に統合 · 2026-06-04**）
 
-| レーン              | 位置づけ                                                                 |
-| ------------------- | ------------------------------------------------------------------------ |
+| レーン              | 位置づけ                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
 | **Phase Q**         | **執行スタック再校正** — [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md) |
-| P0 / Doctrine W1    | w23 DB 到達後 · Phase Q と並行                                           |
-| 新 selector 設計    | → **Q4**                                                                 |
-| preset 再設計       | → **Q4**（pro_preset_quint 正本 BT）                                     |
-| Phase M 日次 shadow | L2 定義を変えず運用監査として継続                                        |
+| P0 / Doctrine W1    | w23 DB 到達後 · Phase Q と並行                                                                            |
+| 新 selector 設計    | → **Q4**                                                                                                  |
+| preset 再設計       | → **Q4**（pro_preset_quint 正本 BT）                                                                      |
+| Phase M 日次 shadow | L2 定義を変えず運用監査として継続                                                                         |
 
 ---
 

@@ -30,10 +30,10 @@ BT 計画: [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satell
 
 ## 2. 対象券種
 
-| 券種 | 対応 |
-| --- | --- |
-| **馬単 (`exacta`)** | ✅ 逆順 B→A |
-| 馬連 (`quinella`) | ❌ 順序なし |
+| 券種                        | 対応               |
+| --------------------------- | ------------------ |
+| **馬単 (`exacta`)**         | ✅ 逆順 B→A        |
+| 馬連 (`quinella`)           | ❌ 順序なし        |
 | 単勝 / 複勝 / ワイド / 三連 | ❌ 本 Phase 対象外 |
 
 ---
@@ -42,11 +42,11 @@ BT 計画: [`reverse-exacta-satellite-backtest-plan.md`](./reverse-exacta-satell
 
 サテライトは **本線馬単が存在するレース** のみ評価する。
 
-| モード | 本線馬単の取り方 |
-| --- | --- |
-| **BT-R0（簡易）** | 候補プール内 **ERI 最大** の順方向馬単 1 点 |
+| モード                | 本線馬単の取り方                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **BT-R0（簡易）**     | 候補プール内 **ERI 最大** の順方向馬単 1 点                                                                  |
 | **BT-R2（本番近似）** | preset 別 `select_tactic_race_tickets` / MILP 採用点のうち **`bet_type=exacta` 1 点**（複数あれば ERI 最大） |
-| **本番 R3** | `adopted_tickets` から `exacta` を抽出。無ければサテライト **評価しない** |
+| **本番 R3**           | `adopted_tickets` から `exacta` を抽出。無ければサテライト **評価しない**                                    |
 
 本線馬単が無いレース（単勝のみ等）では **逆順は生成しない**。
 
@@ -102,25 +102,25 @@ ReverseExactaCandidate(
 ### G2 — 期待値
 
 \[
-E_{\text{reverse}} = P(B \to A) \times \text{odds}_{\text{adj}} > 1.0 + \tau_{\text{rev}}
+E*{\text{reverse}} = P(B \to A) \times \text{odds}*{\text{adj}} > 1.0 + \tau\_{\text{rev}}
 \]
 
-- 既定 \(\tau_{\text{rev}} = 0.0\)（robust EV 利用時は q20 オッズ · 既存 `use_robust_ev` パターンに合わせる）
+- 既定 \(\tau\_{\text{rev}} = 0.0\)（robust EV 利用時は q20 オッズ · 既存 `use_robust_ev` パターンに合わせる）
 
 ### G3 — 人気（軸 = 本線 1 着馬 A）
 
-| 軸人気 | 判定 |
-| --- | --- |
-| 1〜3 | **FAIL**（買わない） |
-| 4〜 | PASS（G2 と併用） |
+| 軸人気 | 判定                 |
+| ------ | -------------------- |
+| 1〜3   | **FAIL**（買わない） |
+| 4〜    | PASS（G2 と併用）    |
 
 ### G4 — 脚質（軸 = A）
 
-| `running_style_type` | 判定 |
-| --- | --- |
-| `1` 逃げ · `2` 先行 | PASS（G2/G3 と併用） |
-| `3` 差し · `4` 追込 | **FAIL** |
-| 欠損 | **FAIL**（安全側。R1 evidence に欠損率を記録） |
+| `running_style_type` | 判定                                           |
+| -------------------- | ---------------------------------------------- |
+| `1` 逃げ · `2` 先行  | PASS（G2/G3 と併用）                           |
+| `3` 差し · `4` 追込  | **FAIL**                                       |
+| 欠損                 | **FAIL**（安全側。R1 evidence に欠損率を記録） |
 
 脚質取得: `race_entries.running_style_type`（`data_loader` 既存列）。OOF BT では `race_id` + `horse_number` JOIN。
 
@@ -172,19 +172,19 @@ API レスポンス:
 
 - `adopted_tickets`: 本線のみ（**従来互換**）
 - `reference_tickets` または新フィールド `satellite_tickets`: 逆順（PAT で「参考」表示）
-- `reverse_exacta_satellite`: メタ（ゲート結果 · \(E_{\text{reverse}}\)）
+- `reverse_exacta_satellite`: メタ（ゲート結果 · \(E\_{\text{reverse}}\)）
 
 ---
 
 ## 7. 設定
 
-| キー | 既定 | 説明 |
-| --- | --- | --- |
-| `reverse_exacta_satellite_enabled` | `false` | feature flag（R3 本番は OFF 起動） |
-| `reverse_exacta_satellite_stake_jpy` | `100` | 1 点あたり |
-| `reverse_exacta_satellite_tau` | `0.0` | EV 余剰閾値 |
-| `reverse_exacta_satellite_max_axis_popularity` | `3` | これ以下の人気軸は除外 |
-| `reverse_exacta_satellite_allowed_styles` | `{1,2}` | 逃げ・先行 |
+| キー                                           | 既定    | 説明                               |
+| ---------------------------------------------- | ------- | ---------------------------------- |
+| `reverse_exacta_satellite_enabled`             | `false` | feature flag（R3 本番は OFF 起動） |
+| `reverse_exacta_satellite_stake_jpy`           | `100`   | 1 点あたり                         |
+| `reverse_exacta_satellite_tau`                 | `0.0`   | EV 余剰閾値                        |
+| `reverse_exacta_satellite_max_axis_popularity` | `3`     | これ以下の人気軸は除外             |
+| `reverse_exacta_satellite_allowed_styles`      | `{1,2}` | 逃げ・先行                         |
 
 TOML / `PortfolioParams` への載せ方は R2 BT 結果を見て R3 で確定する。
 
@@ -192,11 +192,11 @@ TOML / `PortfolioParams` への載せ方は R2 BT 結果を見て R3 で確定�
 
 ## 8. UI / PAT（R3）
 
-| 表示 | 方針 |
-| --- | --- |
-| 採用券 | 本線のみ（従来） |
-| 逆順馬単 | **「逆順参考（サテライト）」** セクション · 100 円固定表示 |
-| Dev | ゲート G1–G5 の PASS/FAIL を `DevRaceInspectionSection` 拡張で表示 |
+| 表示     | 方針                                                               |
+| -------- | ------------------------------------------------------------------ |
+| 採用券   | 本線のみ（従来）                                                   |
+| 逆順馬単 | **「逆順参考（サテライト）」** セクション · 100 円固定表示         |
+| Dev      | ゲート G1–G5 の PASS/FAIL を `DevRaceInspectionSection` 拡張で表示 |
 
 [`webui-guide.md`](../../docs/spec/webui-guide.md) §9.10 PAT グルーピング: 逆順は **独立グループ**（本線馬単流しに混ぜない）。
 
@@ -204,11 +204,11 @@ TOML / `PortfolioParams` への載せ方は R2 BT 結果を見て R3 で確定�
 
 ## 9. テスト方針
 
-| 層 | 内容 |
-| --- | --- |
-| 単体 | 各ゲート truth table · \(E_{\text{reverse}}\) 計算 · 本線 stake 不変 |
-| BT 固定 | R0 スナップショット CSV に対する ROI 回帰（golden） |
-| 結合 | `prediction_service` モックレース 1 件 · satellite メタ出力 |
+| 層      | 内容                                                                  |
+| ------- | --------------------------------------------------------------------- |
+| 単体    | 各ゲート truth table · \(E\_{\text{reverse}}\) 計算 · 本線 stake 不変 |
+| BT 固定 | R0 スナップショット CSV に対する ROI 回帰（golden）                   |
+| 結合    | `prediction_service` モックレース 1 件 · satellite メタ出力           |
 
 ---
 
@@ -223,7 +223,7 @@ TOML / `PortfolioParams` への載せ方は R2 BT 結果を見て R3 で確定�
 
 ## 11. 改訂履歴
 
-| 日付 | 内容 |
-| --- | --- |
+| 日付       | 内容                                                        |
+| ---------- | ----------------------------------------------------------- |
 | 2026-06-04 | 初版 — Phase B パイプライン · ゲート G1–G5 · モジュール構成 |
-| 2026-06-04 | Gate R 不採用 — R3 実装節は **参照のみ**（実装着手禁止） |
+| 2026-06-04 | Gate R 不採用 — R3 実装節は **参照のみ**（実装着手禁止）    |

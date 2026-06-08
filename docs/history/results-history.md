@@ -23,7 +23,8 @@
   - [6.32 URL `/pro` プレフィックス廃止（2026-06-04）](#632-url-pro-プレフィックス廃止2026-06-04)
   - [6.33 P17 legacy UI ソース削除（2026-06-04）](#633-p17-legacy-ui-ソース削除2026-06-04)
   - [6.34 戦術 v3 O2 フォロー M6（2026-06-04）](#634-戦術-v3-o2-フォロー-m62026-06-04)
-  - [6.39 Phase R R1 t6-native 管線監査（2026-06-05）](#639-phase-r-r1-t6-native-管線監査2026-06-05)
+  - [6.43 週次 P0-A **2026w23** · Doctrine W1 · stepe meta（2026-06-08）](#643-週次-p0-a-2026w23--doctrine-w1--stepe-meta2026-06-08)
+  - [6.44 戦術 v3 Operator 本番試用 GO（2026-06-08）](#644-戦術-v3-operator-本番試用-go2026-06-08)
 
 ---
 
@@ -407,7 +408,7 @@
 | Layer1 移行      | `execution-backlog` L1-0〜L1-3 計画追記（R-repo_head-001/002）                                                                                        |
 | forward プローブ | **2026-06-02** 再実行 — w23 **DB 0 行**（P0-A / C25-GO-2 **待機継続**）                                                                               |
 | NAS stage1 同期  | **完了**（2026-06-02 · NAS 手動 · [`p0a_w22_nas_models_sync_attempt_20260602.md`](../analysis/evidence/p0a_w22_nas_models_sync_attempt_20260602.md)） |
-| 残（DB 待ち）    | w23 P0-A 全鎖 · C25-GO-2 forward 目視 · Gate 1 層 A 本実行                                                                                            |
+| 残（DB 待ち）    | w23 P0-A 全鎖 · C25-GO-2 forward 目視 · Gate 1 層 A 本実行 — **2026-06-08 完走**（§6.43 参照）                                                        |
 
 ### 6.30 Layer1 純粋レーン本番切替 L1-3（2026-06-02）
 
@@ -488,7 +489,7 @@
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 工程     | **Phase Q Q7** — G-Q6 正式承認 · Phase Q NO-GO クローズ                                                                                                             |
 | verdict  | **`phase_q_closed_no_go`** · Phase Q = **棄却実験として成功**                                                                                                       |
-| 本番     | flag / 層 C / TP-O5 **据え置き** · AUD-26 **pause 継続** · AUD-7 **本番 OFF**                                                                                       |
+| 本番     | 層 C **据置** · AUD-7 **本番 OFF** · AUD-26 **pause**（→ **§6.44** Operator 試用 GO）                                                                               |
 | 2026 Q1  | **採用判定から除外** — 失敗分解 · 診断のみ可                                                                                                                        |
 | 次 Phase | **Phase R**（L1 · t6-native 管線再設計）— [`v37_phase_r_l1_pipeline_rebuild.md`](../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) · backlog **AUD-28**           |
 | 証跡     | [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · `artifacts/monitoring/phase_q_q7_no_go_closure_20260605.json` |
@@ -581,3 +582,14 @@
 | P17          | [410 クローズ](../analysis/evidence/p17_prod_410_closure_20260608.md) · [w23 monitor](../analysis/evidence/p17_stage5_w23_monitor_20260608.md)         |
 | 自動予測     | Phase 5 **GO** — [AUD-5](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                        |
 | shadow 比較  | `artifacts/monitoring/mvp_weekly/shadow_comparison/2026w23_shadow_comparison.csv`                                                                      |
+
+### 6.44 戦術 v3 Operator 本番試用 GO（2026-06-08）
+
+| 項目     | 内容                                                                                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程     | **AUD-26** — Operator UI（`/` · `/race/[id]`）で戦術 v3 を **管理者限定本番** で試用                                                                                                                 |
+| 前提     | **AUD-12** 完了（`VANGUARD_TACTIC_PROFILE_V2` 削除）· legacy 参考プリセット経路削除（`daf44f3`）                                                                                                     |
+| 位置づけ | **Phase Q 正式 GO ではない** — Q7 NO-GO（§6.36）は維持 · **試用・forward 観察**                                                                                                                      |
+| smoke    | `uv run task ops:tactic-v3-operator-prod-activation` · NAS: `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py`                                                        |
+| 禁止     | prod 週次 TOML 差替 · 層 C 解凍 · `/pro/*` 復活                                                                                                                                                      |
+| 証跡     | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · [`operations-guide.md`](../guide/operations-guide.md) §3.1.2 |

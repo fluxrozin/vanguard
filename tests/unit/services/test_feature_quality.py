@@ -33,7 +33,7 @@ def test_feature_missing_rate_counts_te_columns_after_target_encoding(mocker: Mo
 
 
 def test_prepare_race_inference_feature_frame_uses_inferred_i2_stage(mocker: MockerFixture) -> None:
-    """デプロイ済み列名から I2 stage を推定して特徴量生成すること."""
+    """デプロイ済み列名から I2 stage を推定して特徴量生成すること。layer1_pure は i2_0."""
     columns_path = Path("artifacts/models/stage1_feature_columns.json")
     feature_columns = json.loads(columns_path.read_text(encoding="utf-8"))
     engine = MagicMock()
@@ -48,12 +48,6 @@ def test_prepare_race_inference_feature_frame_uses_inferred_i2_stage(mocker: Moc
             "jockey_cd": ["J1"],
             "trainer_cd": ["T1"],
             "horse_win_rate": [0.1],
-            "field_relative_implied_prob_t6": [0.2],
-            "t6_top3_prob_share": [0.5],
-            "t6_favorite_gap": [0.8],
-            "t6_market_entropy": [1.2],
-            "odds_rank_ratio_t6": [0.3],
-            "popularity_t6": [1.0],
         }
     )
     mocker.patch("vanguard.services.feature_quality._load_engine", return_value=engine)
@@ -64,7 +58,7 @@ def test_prepare_race_inference_feature_frame_uses_inferred_i2_stage(mocker: Moc
 
     result = prepare_race_inference_feature_frame("202606060510")
 
-    build_mock.assert_called_once_with("202606060510", layer1_t6_market_stage="i2_2")
+    build_mock.assert_called_once_with("202606060510", layer1_t6_market_stage="i2_0")
     assert result is not None
     assert "te_jockey_cd" in result.columns
     assert "te_trainer_cd" in result.columns

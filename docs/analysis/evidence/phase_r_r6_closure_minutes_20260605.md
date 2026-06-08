@@ -112,11 +112,11 @@ uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final
 
 ## 10. backlog 更新（本合議で確定）
 
-| ID         | 状態                                |
-| ---------- | ----------------------------------- |
-| **AUD-28** | **closed / NG / R5-final deferred** |
-| **AUD-29** | **conditional_active** — T0 着手可  |
-| **AUD-26** | **pause 継続**                      |
+| ID         | 状態                                                                                                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AUD-28** | **closed / NG / R5-final deferred**                                                                                                                              |
+| **AUD-29** | **conditional_active** — T0 着手可                                                                                                                               |
+| **AUD-26** | **Operator 本番観察**（2026-06-08 試用 GO — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)） |
 
 ## 11. R6 決定事項
 

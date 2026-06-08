@@ -1,5 +1,7 @@
 # Phase O2: 戦術プリセット v3 OOF 検証証跡
 
+> **後追い（2026-06-08）**: TP-O5 **完了（AUD-12）** · Operator 本番試用 GO — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)。§7 凍結表は **2026-06-03 時点** の記録である。
+
 - generated_at: `2026-06-03`
 - plan: [`work/plan/tactic-preset-v3-o2-plan.md`](../../work/plan/tactic-preset-v3-o2-plan.md)
 - o1_evidence: [`tactic_preset_v3_o1_implementation_20260603.md`](./tactic_preset_v3_o1_implementation_20260603.md)

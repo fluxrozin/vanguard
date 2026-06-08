@@ -37,26 +37,26 @@ Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.
 
 ## 4. 券種別の診断観点
 
-| 券種 | 重点 |
-| --- | --- |
-| 単勝 | model vs market 乖離、bottom decile 異常 ROI（J2: 129.3%） |
+| 券種   | 重点                                                                             |
+| ------ | -------------------------------------------------------------------------------- |
+| 単勝   | model vs market 乖離、bottom decile 異常 ROI（J2: 129.3%）                       |
 | ワイド | 構造別制約、候補数支配、保険券種化（core / insurance / experimental / disabled） |
-| 馬単 | 順序非対称、formation、1着/2着分離（A→B ≠ B→A） |
-| 馬連 | joint top2、人気歪み、ワイドとの役割分離 |
+| 馬単   | 順序非対称、formation、1着/2着分離（A→B ≠ B→A）                                  |
+| 馬連   | joint top2、人気歪み、ワイドとの役割分離                                         |
 
 ---
 
 ## 5. 実装ステップ
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| J2.1 | funnel 選別ラベル修正 | ✅ |
-| **J3.0** | score 候補生成 + 診断フレームワーク | ✅ |
-| **J3.1** | 単勝専用 EV score 深掘り (D1 構造分解) | ✅ |
-| **J3.2** | ワイド構造制約つき EV score 深掘り | ✅ |
-| **J3.3** | 馬単 ordered EV score 深掘り | ✅ |
-| **J3.4** | 馬連 joint EV score 深掘り | ✅ |
-| **J3.5** | 券種別 prototype basket 横断診断 | ✅ |
+| ID       | 内容                                   | 状態 |
+| -------- | -------------------------------------- | ---- |
+| J2.1     | funnel 選別ラベル修正                  | ✅   |
+| **J3.0** | score 候補生成 + 診断フレームワーク    | ✅   |
+| **J3.1** | 単勝専用 EV score 深掘り (D1 構造分解) | ✅   |
+| **J3.2** | ワイド構造制約つき EV score 深掘り     | ✅   |
+| **J3.3** | 馬単 ordered EV score 深掘り           | ✅   |
+| **J3.4** | 馬連 joint EV score 深掘り             | ✅   |
+| **J3.5** | 券種別 prototype basket 横断診断       | ✅   |
 
 ### J3.0 完了条件
 
@@ -83,12 +83,12 @@ Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.
 
 構造 tier（診断ラベル）:
 
-| tier | 構造 |
-| --- | --- |
-| core | fav+mid, mid+mid |
-| insurance | fav+fav |
-| experimental | fav+long |
-| disabled | long+long |
+| tier         | 構造             |
+| ------------ | ---------------- |
+| core         | fav+mid, mid+mid |
+| insurance    | fav+fav          |
+| experimental | fav+long         |
+| disabled     | long+long        |
 
 ### C. 馬単
 
@@ -105,82 +105,82 @@ Related: [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.
 
 ## 7. 合格条件（J3 全体）
 
-| 判定 | 条件 |
-| --- | --- |
-| decile 単調性 | 逆転 0〜2 程度 |
-| top30 funnel | remaining ROI > excluded ROI |
+| 判定          | 条件                                          |
+| ------------- | --------------------------------------------- |
+| decile 単調性 | 逆転 0〜2 程度                                |
+| top30 funnel  | remaining ROI > excluded ROI                  |
 | bottom decile | 異常 ROI（>100% または top 超え）の有無を明示 |
-| ワイド | 候補数支配の有無を明示 |
-| 最終 | 券種別に「採用候補 / 保留 / 棄却」を出す |
+| ワイド        | 候補数支配の有無を明示                        |
+| 最終          | 券種別に「採用候補 / 保留 / 棄却」を出す      |
 
 ---
 
 ## 8. 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_bet_type_native_score_diagnostic_YYYYMMDD.json` |
+| 種別     | パス                                                                               |
+| -------- | ---------------------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_bet_type_native_score_diagnostic_YYYYMMDD.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_bet_type_native_score_diagnostic_YYYYMMDD.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_bet_type_native_score.py` |
-| バッチ | `scripts/run_phase_j3_native_score_batch.py` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_bet_type_native_score.py`                      |
+| バッチ   | `scripts/run_phase_j3_native_score_batch.py`                                       |
 
 ### J3.1 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_win_score_deepdive_20260603.json` |
+| 種別     | パス                                                                 |
+| -------- | -------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_win_score_deepdive_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_win_score_deepdive_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_win_score_deepdive.py` |
-| バッチ | `scripts/run_phase_j3_1_win_score_deepdive_batch.py` |
-| task | `uv run task analysis:run-phase-j3-1-win-score-deepdive-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_win_score_deepdive.py`           |
+| バッチ   | `scripts/run_phase_j3_1_win_score_deepdive_batch.py`                 |
+| task     | `uv run task analysis:run-phase-j3-1-win-score-deepdive-batch`       |
 
 J3.1 完了判定: D1 高 ROI の odds/人気/model×market 偏り · 外れ値除去 ROI · score 方向性 · 次工程 recommendation を説明できること（gate/購入ロジック変更は対象外）。
 
 ### J3.2 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_wide_score_deepdive_20260603.json` |
+| 種別     | パス                                                                  |
+| -------- | --------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_wide_score_deepdive_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_wide_score_deepdive_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_wide_score_deepdive.py` |
-| バッチ | `scripts/run_phase_j3_2_wide_score_deepdive_batch.py` |
-| task | `uv run task analysis:run-phase-j3-2-wide-score-deepdive-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_wide_score_deepdive.py`           |
+| バッチ   | `scripts/run_phase_j3_2_wide_score_deepdive_batch.py`                 |
+| task     | `uv run task analysis:run-phase-j3-2-wide-score-deepdive-batch`       |
 
 J3.2 完了判定: structure/tier 別 ticket+r race ROI · top-k per race · 候補数支配 · tier verdict を説明できること。
 
 ### J3.3 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_exacta_score_deepdive_20260603.json` |
+| 種別     | パス                                                                    |
+| -------- | ----------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_exacta_score_deepdive_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_exacta_score_deepdive_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_exacta_score_deepdive.py` |
-| バッチ | `scripts/run_phase_j3_3_exacta_score_deepdive_batch.py` |
-| task | `uv run task analysis:run-phase-j3-3-exacta-score-deepdive-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_exacta_score_deepdive.py`           |
+| バッチ   | `scripts/run_phase_j3_3_exacta_score_deepdive_batch.py`                 |
+| task     | `uv run task analysis:run-phase-j3-3-exacta-score-deepdive-batch`       |
 
 J3.3 完了判定: ordered EV / formation / reverse gap / top-k / payout の構造勝ち筋有無と exacta verdict を説明できること。
 
 ### J3.4 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_quinella_score_deepdive_20260603.json` |
+| 種別     | パス                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_quinella_score_deepdive_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_quinella_score_deepdive_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_quinella_score_deepdive.py` |
-| バッチ | `scripts/run_phase_j3_4_quinella_score_deepdive_batch.py` |
-| task | `uv run task analysis:run-phase-j3-4-quinella-score-deepdive-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_quinella_score_deepdive.py`           |
+| バッチ   | `scripts/run_phase_j3_4_quinella_score_deepdive_batch.py`                 |
+| task     | `uv run task analysis:run-phase-j3-4-quinella-score-deepdive-batch`       |
 
 J3.4 完了判定: joint score / pair structure / wide overlap / top-k / payout と quinella verdict を説明できること。
 
 ### J3.5 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_prototype_basket_diagnostic_20260603.json` |
+| 種別     | パス                                                                          |
+| -------- | ----------------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_prototype_basket_diagnostic_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_prototype_basket_diagnostic_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_prototype_basket_diagnostic.py` |
-| バッチ | `scripts/run_phase_j3_5_prototype_basket_diagnostic_batch.py` |
-| task | `uv run task analysis:run-phase-j3-5-prototype-basket-diagnostic-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_prototype_basket_diagnostic.py`           |
+| バッチ   | `scripts/run_phase_j3_5_prototype_basket_diagnostic_batch.py`                 |
+| task     | `uv run task analysis:run-phase-j3-5-prototype-basket-diagnostic-batch`       |
 
 J3.5 完了判定: P0〜P4 prototype の横断比較 · shadow 候補 · 棄却候補 · 券種別 verdict 整理。
 
@@ -192,12 +192,12 @@ Status: **Phase J3 完了** — 次フェーズ: [`v32_phase_k_prototype_shadow_
 
 ### 券種別 verdict
 
-| 券種 | verdict |
-| --- | --- |
-| win | `monitor_only` |
-| wide | `keep_candidate_with_topk_constraint` |
-| exacta | `hold_with_constraints` |
-| quinella | `hold_due_to_sparse_sample` |
+| 券種     | verdict                               |
+| -------- | ------------------------------------- |
+| win      | `monitor_only`                        |
+| wide     | `keep_candidate_with_topk_constraint` |
+| exacta   | `hold_with_constraints`               |
+| quinella | `hold_due_to_sparse_sample`           |
 
 ### shadow 診断候補（本番採用ではない）
 

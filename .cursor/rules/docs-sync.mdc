@@ -26,6 +26,7 @@ alwaysApply: false
 | API 契約変更 | `api-and-data-contract` · OpenAPI export · frontend types |
 | 券種/指標/停止条件変更 | T3-5 — spec 横断（`docs-sync.md` §2） |
 | 総合レビュー完走（節目） | evidence `comprehensive_review_*` · checklist · **`results-history` §6** |
+| 戦術 v3 Operator 本番試用 GO | evidence `tactic_preset_v3_operator_prod_activation_*` · **`execution-backlog` AUD-26** · **`results-history` §6** · `tactic-preset-v3-design-plan` · `operations-guide` §3.1.2 · spec 横断 |
 
 ## §6 追記ルール
 

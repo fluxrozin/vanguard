@@ -61,10 +61,11 @@ historical (20260530) との差は **pipeline_wide** が主因であることは
 | M5  | S63-03 pipeline drift                     | **monitoring 継続** (historical 分母のみ)  |
 | M2  | 券種 HHI                                  | Post-O2 **waiver 採用済** · コード変更なし |
 
-## 6. 凍結 (変更なし)
+## 6. 凍結 (変更なし → 2026-06-08 部分更新)
 
-- 本番 flag ON / TP-O5 / 層 C — O3 どおり **凍結継続**
-- staging 観察 1〜2 週 — [`tactic_preset_v3_staging_observation_20260604.md`](./tactic_preset_v3_staging_observation_20260604.md)
+- ~~本番 flag ON / TP-O5~~ → **TP-O5 完了（AUD-12 · 2026-06-08）**
+- 層 C / prod TOML 差替 — **凍結継続**
+- ~~staging 観察 1〜2 週~~ → **Operator 本番試用 GO** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md) · 初回 staging: [`tactic_preset_v3_staging_observation_20260604.md`](./tactic_preset_v3_staging_observation_20260604.md)
 
 ## 7. 注意 (Post-O2 artifact との差)
 

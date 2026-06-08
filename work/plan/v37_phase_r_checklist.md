@@ -6,6 +6,8 @@ Status: **§0 確認済 · R0–R5 precheck 完走 · administrative NG クロ�
 R6 クローズ minutes（**DRAFT**）: [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md)  
 Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md)
 
+**2026-06-08 後追い**: 戦術 v3 Operator 本番試用 GO — AUD-26 観察再開（[`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)）。
+
 ---
 
 ## 0. 着手前（全工程共通）
@@ -160,12 +162,12 @@ Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analys
 
 ## 禁止事項再確認（節目ごと）
 
-| タイミング | 禁止 |
-| --- | --- |
-| R0–R-G5 | 本番 TOML / portfolio 差替 |
-| R0–R-G5 | v3 本番 flag ON · AUD-26 再開 |
-| 常時 | **2026 Q1 を採用 GO/NO-GO に使用** |
-| 常時 | eval 窓 slicing のみでの本番 GO |
-| R4 未 PASS | EV · オッズ帯の延命チューニングを採用根拠に |
+| タイミング     | 禁止                                                                |
+| -------------- | ------------------------------------------------------------------- |
+| R0–R-G5        | 本番 TOML / portfolio 差替                                          |
+| R0–R-G5        | v3 本番 flag ON · AUD-26 再開                                       |
+| 常時           | **2026 Q1 を採用 GO/NO-GO に使用**                                  |
+| 常時           | eval 窓 slicing のみでの本番 GO                                     |
+| R4 未 PASS     | EV · オッズ帯の延命チューニングを採用根拠に                         |
 | R5 precheck 後 | **holdout 4–5 月結果に合わせた閾値 · stake · 校正 · R4 新候補復活** |
-| Post-Q | Q7 §5 禁止事項（分散 85% 単独採用等） |
+| Post-Q         | Q7 §5 禁止事項（分散 85% 単独採用等）                               |

@@ -83,8 +83,8 @@
 当週の `WEEK_LABEL`・ISO 日付レンジ・`TEST_END`（= 週末日）は **`execution-backlog.md` P0-B.1** のプレースホルダ表を正本とする。
 
 ```bash
-# 例: 2026w22（ISO 2026-05-25〜05-31）。TEST_END は 4 TOML を先に 2026-05-31 へ延長したうえで実行すること。
-WEEK_LABEL=2026w22 TEST_END=2026-05-31 WEEK_PROBE_START=2026-05-25 WEEK_PROBE_END=2026-05-31 \
+# 例: 2026w24（ISO 2026-06-08〜06-14）。TEST_END は 4 TOML を先に 2026-06-14 へ延長したうえで実行すること。
+WEEK_LABEL=2026w24 TEST_END=2026-06-14 WEEK_PROBE_START=2026-06-08 WEEK_PROBE_END=2026-06-14 \
   bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee "logs/p0a_${WEEK_LABEL}_$(date +%Y%m%d).log"
 ```
 
@@ -423,6 +423,21 @@ docker compose exec api uv run python scripts/verify_bet_type_spec_staging.py --
 uv run task app:verify-bet-type-spec-staging
 ```
 
+#### 3.1.2 戦術 v3 Operator 本番試用（2026-06-08）
+
+管理者のみが利用する Operator UI（`/` · `/race/[id]`）で **戦術プリセット v3** を試用する手順。Phase Q 正式 GO ではなく **AUD-26 観察** の位置づけ。
+
+| 段階                | 手順                                                                              | 完了条件                             |
+| ------------------- | --------------------------------------------------------------------------------- | ------------------------------------ |
+| 1. 開発ホスト smoke | `uv run task ops:tactic-v3-operator-prod-activation`                              | exit 0 · 4 戦術 v3 PASS              |
+| 2. NAS 反映         | `git pull` → `bash scripts/deploy/deploy-vanguard.sh "${PROJECT_PATH}"`           | `/health` 200                        |
+| 3. NAS smoke        | `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py` | exit 0                               |
+| 4. 目視             | 管理者ログイン → `/race/[id]` で戦術 5 択                                         | snapshot `tactic_profile_version=v3` |
+
+正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26**。
+
+**禁止**: prod 週次 TOML 差替 · Phase Q 封印窓を採用根拠にした正式 GO 宣言 · `/pro/*` 復活。
+
 未ビルド時はホストで `env VANGUARD_BET_TYPE_SPEC=1 VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1 uv run task app:verify-bet-type-spec-staging`。
 
 **ロールバック**: `VANGUARD_BET_TYPE_SPEC=0` または env 削除 — Kelly のみに即復帰。`kelly_fraction` / prod TOML は変更しない。
@@ -550,16 +565,16 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**P0 w22 は 2026-06-01 完走**（[`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md)）。Doctrine W1（`w1_ready`）が true になるまで層 A 週次は保留。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**P0 w23 は 2026-06-08 完走**（[`results-history.md`](../history/results-history.md) §6.43）。**Doctrine W1=2026w23 完走** · **W2=2026w24** は DB 到達待ち。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 
-| 手順                            | 開発ホスト                          | 別ホスト本番                                                                                                |
-| ------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                                                                                           |
-| API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                                                                                        |
-| Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨                                                                     |
-| 週次 P0                         | **2026w22 完走**（2026-06-01）      | [`p0a_w22_prep_20260601.md`](../analysis/evidence/p0a_w22_prep_20260601.md) · 次は **2026w23**（DB 到達後） |
+| 手順                            | 開発ホスト                          | 別ホスト本番                                                                                |
+| ------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                                                                           |
+| API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                                                                        |
+| Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨                                                     |
+| 週次 P0                         | **2026w23 完走**（2026-06-08）      | [`results-history.md`](../history/results-history.md) §6.43 · 次は **2026w24**（DB 到達後） |
 
 詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 

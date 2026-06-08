@@ -32,51 +32,51 @@ P1 / P4 が既存 baseline に対して、ROI · 安定性 · 外れ値耐性 ·
 
 ## 4. 比較候補
 
-| ID | 内容 | 目的 |
-| --- | --- | --- |
-| K0_baseline | 現行 J2/J3 baseline（全券種） | 比較基準 |
-| K0_non_win_baseline | win 除外 baseline | P4 比較基準 |
-| K1_wide_core_top3 | wide core + top3/race | ワイド補助券種検証（本線） |
-| K2_combined_conservative | wide top3 + quin fav+fav + exacta top1 | 保守 basket 検証 |
-| K3_sensitivity | wide top1 / top5、P4 variants | 感度分析 |
+| ID                       | 内容                                   | 目的                       |
+| ------------------------ | -------------------------------------- | -------------------------- |
+| K0_baseline              | 現行 J2/J3 baseline（全券種）          | 比較基準                   |
+| K0_non_win_baseline      | win 除外 baseline                      | P4 比較基準                |
+| K1_wide_core_top3        | wide core + top3/race                  | ワイド補助券種検証（本線） |
+| K2_combined_conservative | wide top3 + quin fav+fav + exacta top1 | 保守 basket 検証           |
+| K3_sensitivity           | wide top1 / top5、P4 variants          | 感度分析                   |
 
 ---
 
 ## 5. 合格条件
 
-| 判定 | 条件 |
-| --- | --- |
-| ROI 改善 | baseline より一貫して改善 |
-| top hit 除外 | top3 除外後も大崩れしない |
-| race-level | race_mean_recovery_rate と ticket ROI の乖離が過大でない |
-| n/race | tickets_per_race が過剰でない |
-| window 別 | 期間別に極端な偏りがない |
-| bet-type contribution | P4 内で wide だけが支配していない |
-| 最終判定 | candidate_for_shadow_run / monitor_only / reject |
+| 判定                  | 条件                                                     |
+| --------------------- | -------------------------------------------------------- |
+| ROI 改善              | baseline より一貫して改善                                |
+| top hit 除外          | top3 除外後も大崩れしない                                |
+| race-level            | race_mean_recovery_rate と ticket ROI の乖離が過大でない |
+| n/race                | tickets_per_race が過剰でない                            |
+| window 別             | 期間別に極端な偏りがない                                 |
+| bet-type contribution | P4 内で wide だけが支配していない                        |
+| 最終判定              | candidate_for_shadow_run / monitor_only / reject         |
 
 ---
 
 ## 6. 実装ステップ
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| K0.0 | 本計画書起票 | ✅ |
-| K0.1 | P1/P4 shadow diagnostic 実装 | ✅ |
-| K0.2 | window 別 · race-level · payout contribution | ✅ |
-| K0.3 | P1/P4 sensitivity 診断 | ✅ |
-| K0.4 | Phase K 結論固定 | ✅ |
+| ID   | 内容                                         | 状態 |
+| ---- | -------------------------------------------- | ---- |
+| K0.0 | 本計画書起票                                 | ✅   |
+| K0.1 | P1/P4 shadow diagnostic 実装                 | ✅   |
+| K0.2 | window 別 · race-level · payout contribution | ✅   |
+| K0.3 | P1/P4 sensitivity 診断                       | ✅   |
+| K0.4 | Phase K 結論固定                             | ✅   |
 
 ---
 
 ## 7. 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_prototype_shadow_diagnostic_20260603.json` |
+| 種別     | パス                                                                          |
+| -------- | ----------------------------------------------------------------------------- |
+| JSON     | `artifacts/monitoring/t6_native_ev_prototype_shadow_diagnostic_20260603.json` |
 | Markdown | `docs/analysis/evidence/t6_native_ev_prototype_shadow_diagnostic_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_prototype_shadow_diagnostic.py` |
-| バッチ | `scripts/run_phase_k_prototype_shadow_diagnostic_batch.py` |
-| task | `uv run task analysis:run-phase-k-prototype-shadow-diagnostic-batch` |
+| 実装     | `src/vanguard/analysis/t6_native_ev_prototype_shadow_diagnostic.py`           |
+| バッチ   | `scripts/run_phase_k_prototype_shadow_diagnostic_batch.py`                    |
+| task     | `uv run task analysis:run-phase-k-prototype-shadow-diagnostic-batch`          |
 
 ---
 
@@ -105,12 +105,12 @@ Phase K 判定は **verdict 閾値を変更せず** 以下で凍結する。`can
 
 ### verdict 閾値ポリシー
 
-| ケース | 対応 |
-| --- | --- |
-| 判定ロジックが明らかに逆 | 修正する |
-| 指標名・意味が曖昧 | 修正する |
-| K1/K2 を通したいから閾値を緩める | **やらない** |
-| ROI 100% 未満なので全部 reject | **やらない** |
+| ケース                                          | 対応                       |
+| ----------------------------------------------- | -------------------------- |
+| 判定ロジックが明らかに逆                        | 修正する                   |
+| 指標名・意味が曖昧                              | 修正する                   |
+| K1/K2 を通したいから閾値を緩める                | **やらない**               |
+| ROI 100% 未満なので全部 reject                  | **やらない**               |
 | `candidate_for_shadow_run` が adoption に見える | 文言を補強する（実施済み） |
 
 ### 次フェーズ

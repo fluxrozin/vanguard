@@ -13,10 +13,10 @@ Related: [`standard_v3_adoption_assessment_20260602.md`](../../docs/analysis/evi
 
 ## 対象プロファイル
 
-| 実験 ID | 推奨名称 | 位置づけ |
-| --- | --- | --- |
-| D6 | `standard_v31_balanced` | 次期標準候補（**Primary · parity 最初の合格ライン**） |
-| D3 | `standard_v31_strict` | 厳選候補（Secondary） |
+| 実験 ID | 推奨名称                | 位置づけ                                              |
+| ------- | ----------------------- | ----------------------------------------------------- |
+| D6      | `standard_v31_balanced` | 次期標準候補（**Primary · parity 最初の合格ライン**） |
+| D3      | `standard_v31_strict`   | 厳選候補（Secondary）                                 |
 
 実装: `src/vanguard/analysis/v31_production_preset.py`
 
@@ -34,11 +34,11 @@ Related: [`standard_v3_adoption_assessment_20260602.md`](../../docs/analysis/evi
 
 ## D6 gate 微緩和（standard_v31_balanced 中核仕様）
 
-| パラメータ | 値 |
-| --- | --- |
-| min_tickets_gate | 3 |
+| パラメータ                    | 値  |
+| ----------------------------- | --- |
+| min_tickets_gate              | 3   |
 | min_total_expected_profit_jpy | 400 |
-| objective_or_hit_weight | 450 |
+| objective_or_hit_weight       | 450 |
 
 D3 (`standard_v31_strict`) は v3_defaults gate を維持し、D6 と混ぜない。
 
@@ -46,16 +46,16 @@ D3 (`standard_v31_strict`) は v3_defaults gate を維持し、D6 と混ぜな�
 
 ## 実装タスク
 
-| Task | 内容 | 状態 |
-| --- | --- | --- |
-| 1 | 本番プリセット `standard_v31_balanced` / `standard_v31_strict` 追加 | ✅ |
-| 2 | D6/D3 フィルタを本番候補生成経路に写す | ✅ (ablation collect 経由) |
-| 3 | フィルタ後候補を MILP spec に渡す | ✅ |
-| 4 | selector_mode・候補数・見送り理由ログ | ✅ (parity artifact) |
-| 5 | experiment ↔ production parity レポート | ✅ CLI 追加 |
-| 6 | D6 parity 確認 | ✅ `parity_passed=true` |
-| 7 | D3 parity 確認 | ✅ `parity_passed=true` |
-| 8 | parity 通過後 §10.1 監査 | ✅ 実施 — **NG (確定寄り odds 依存)** |
+| Task | 内容                                                                | 状態                                  |
+| ---- | ------------------------------------------------------------------- | ------------------------------------- |
+| 1    | 本番プリセット `standard_v31_balanced` / `standard_v31_strict` 追加 | ✅                                    |
+| 2    | D6/D3 フィルタを本番候補生成経路に写す                              | ✅ (ablation collect 経由)            |
+| 3    | フィルタ後候補を MILP spec に渡す                                   | ✅                                    |
+| 4    | selector_mode・候補数・見送り理由ログ                               | ✅ (parity artifact)                  |
+| 5    | experiment ↔ production parity レポート                             | ✅ CLI 追加                           |
+| 6    | D6 parity 確認                                                      | ✅ `parity_passed=true`               |
+| 7    | D3 parity 確認                                                      | ✅ `parity_passed=true`               |
+| 8    | parity 通過後 §10.1 監査                                            | ✅ 実施 — **NG (確定寄り odds 依存)** |
 
 ---
 
@@ -80,14 +80,14 @@ uv run task analysis:build-v31-production-parity-d3
 
 実験 BT と本番近似 BT で、以下が **許容誤差内で一致** すること。
 
-| 項目 | 許容 |
-| --- | --- |
-| 購入レース数 | 完全一致 |
-| 購入率 | ±0.1pt |
-| 総購入額 | 完全一致 |
-| ROI | ±0.3pt |
-| 純利益 | ±100円 |
-| 券種別購入数 | 完全一致 |
+| 項目           | 許容     |
+| -------------- | -------- |
+| 購入レース数   | 完全一致 |
+| 購入率         | ±0.1pt   |
+| 総購入額       | 完全一致 |
+| ROI            | ±0.3pt   |
+| 純利益         | ±100円   |
+| 券種別購入数   | 完全一致 |
 | 見送り理由ログ | 完全一致 |
 
 ---

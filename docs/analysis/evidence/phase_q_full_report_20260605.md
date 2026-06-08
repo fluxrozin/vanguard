@@ -1,5 +1,7 @@
 # Phase Q 全体レポート — 何をして、結果どうなったか
 
+> **後追い（2026-06-08）**: 戦術 v3 **Operator 本番試用 GO** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)。本レポートの AUD-26 pause は **正式採用 GO** の拒否であり、管理者限定試用とは別レーンである。
+
 - 作成日: **2026-06-05**
 - 対象読者: 競馬・機械学習・プログラミングに詳しくない方も含む
 - 正本計画: [`work/plan/v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
@@ -371,13 +373,13 @@ Q2  予測確率の補正 ┘→ Q3 券種候補 → Q4 戦術再設計 → Q5 �
 
 ## 10. Phase Q で触らなかったもの
 
-| 項目                      | 状態                      |
-| ------------------------- | ------------------------- |
-| 本番 TOML / portfolio     | **変更なし**              |
-| v3 戦術本番 flag          | **OFF 維持**              |
-| AUD-26 staging            | **pause 継続**            |
-| Stage1 特徴量の全面再設計 | **未実施**（Q2 Non-goal） |
-| E5 再開                   | **禁止継続**              |
+| 項目                      | 状態                                        |
+| ------------------------- | ------------------------------------------- |
+| 本番 TOML / portfolio     | **変更なし**                                |
+| v3 戦術本番 flag          | **OFF 維持**                                |
+| AUD-26 staging            | **Operator 本番観察**（§6.44 · 2026-06-08） |
+| Stage1 特徴量の全面再設計 | **未実施**（Q2 Non-goal）                   |
+| E5 再開                   | **禁止継続**                                |
 
 ---
 

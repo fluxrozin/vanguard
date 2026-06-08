@@ -2,17 +2,18 @@
 
 本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §7 ロードマップを、依存関係・並走関係・Gate 配置を含めて視覚化したものである。日次の手順は [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)、Gate 通過判定は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) を参照する。
 
-**実績サマリー（2026-06-01）**: 以下 Gantt は **計画の参照図**である。実装は加速トラックで前倒し完了している箇所がある。
+**実績サマリー（2026-06-08）**: 以下 Gantt は **計画の参照図**である。実装は加速トラックで前倒し完了している箇所がある。
 
 | 項目                        | 計画上               | **実績**                                                                                                                     |
 | --------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | P17 Stage 0a–4              | A10 末（2026-08 頃） | **2026-05-27 リリース済** — [Stage 4 証跡](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md) |
-| P17 Stage 5 観察            | リリース後 1 週      | **2026-05-27 着手・継続中** — 本番旧 API 410 ログ・新 PRO 統計 1 週は **DB/カレンダー待ち**                                  |
+| P17 Stage 5 観察            | リリース後 1 週      | **4b 完走**（2026-06-08）— [w23 monitor](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md)                    |
 | 層 B（P3/P8/P14 等）        | W1 以降              | **2026-05-27〜28 完了** — checklist §0.1                                                                                     |
-| 戦術 v2                     | —                    | **2026-05-30 完了** — Gate 2 条件付き GO staging                                                                             |
-| マルチユーザー              | —                    | **2026-05-29 Phase 5 条件付き GO**                                                                                           |
+| 戦術 v3 Operator 試用       | —                    | **2026-06-08 本番試用 GO** — AUD-26 観察中                                                                                   |
+| マルチユーザー + 自動予測   | —                    | **Phase 5 GO** · AUD-5 クローズ（2026-06-08）                                                                                |
+| C#25 BetTypeSpec            | —                    | **Prod GO**（2026-06-02）· **C25-GO-2 forward 完走**（2026-06-08）                                                             |
 | OTP C/D3                    | —                    | **2026-06-01 本番配線（開発ホスト）** — E は No-Go                                                                           |
-| Gate 1 正式（層 A forward） | W4                   | **保留** — P0 w22 完走（2026-06-01）· W1=w23 DB 0 行（`w1_ready=false`）                                                     |
+| Gate 1 正式（層 A forward） | W4                   | **W1=2026w23 完走**（2026-06-08）· **W2=2026w24 DB 待ち** · Gate 1–3 **1/2 週**                                             |
 
 **進行中の真実の源**: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) · 直近キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
 
@@ -498,20 +499,20 @@ Optuna は本番マシン以外（オフライン）で走らせ、結果 TOML �
 
 ## 9. 進捗追跡
 
-### 9.0 現在地（コード監査 2026-05-27）
+### 9.0 現在地（2026-06-08）
 
-W0（2026-05-25 キックオフ）から **実装・層 B は計画どおり先行**、**層 A forward と Gate 正式判定は DB 未到達で待機**している。
+W0（2026-05-25 キックオフ）から **実装・層 B は計画超過で完了**。**層 A W1=2026w23 完走** · Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち**。
 
 | 領域               | 状態                                                                                          | 根拠                                                                                                                                                                                   |
 | ------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P4 Firm bounded・P9 Phase 1–2・P5 v0.2 準備完了             | checklist §0.1 / §2                                                                                                                                                                    |
-| **本番 prod**      | **P1 ⅛ Kelly + P3 kl_filter** ON。race_type / decision threshold / Firm α は OFF または未記載 | `budget_profile_5000_180000.toml` + `best_portfolio_config.toml` — [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md)                              |
-| **P17**            | Stage 4 リリース済（PR #6）。Stage 5: HTTP 410/200 PASS、新 PRO 統計 1 週は w23 待ち          | [Stage5 monitor](../../docs/analysis/evidence/doctrine_integration_P17_stage5_monitor_20260527.md)                                                                                     |
-| **Gate 正式**      | Gate 1–3 **延期**（`w1_ready: false`）。2026-05-27 部分合議 **P3 Prod GO 含む**               | [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md) / [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) |
-| **未着手**         | P8 / P11 / P14                                                                                | コードなし                                                                                                                                                                             |
-| **加速カレンダー** | A1=2026-06-01 起算。DB 到達前に層 B で消化可能な作業を継続                                    | §3A                                                                                                                                                                                    |
+| **層 B 実装**      | P2/P3/P6/P10/P12/P13 Merge GO 済。P8/P11/P14 層 B 完了                                        | checklist §0.1 / §2                                                                                                                                                                    |
+| **本番 prod**      | **P1 ⅛ Kelly + P3 kl_filter + C#25** ON。race_type / decision threshold / Firm α は OFF       | [P3 prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) · [C25 prod go](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
+| **P17**            | Stage 5 **4b 完走**（2026-06-08）                                                             | [w23 monitor](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md)                                                                                                         |
+| **Gate 正式**      | W1 完走 · **W2=w24 待ち** · セッション B は w23–w24 連続 2 週 PASS 後                         | [gate1 forward](../../docs/analysis/evidence/doctrine_integration_gate1_forward_20260608.md)                                                                                           |
+| **Phase T**        | Release B live micro **準備完了** · 手動購入ログ運用待ち                                      | [readiness](../../docs/analysis/evidence/phase_t_release_b_live_micro_experiment_readiness_20260608.md)                                                                                |
+| **加速カレンダー** | A1=2026-06-01 起算。W2 以降は w24 DB 到達後の層 A 週次                                        | §3A                                                                                                                                                                                    |
 
-**次のクリティカルパス**: (1) w23 DB 到達 → `run_doctrine_layer_a_weekly.sh` → Gate 1 セッション B (2) **P5 / P8 / P11 着手判定合議**（P3 Prod GO 充足済） (3) P17 Stage 5 統計 1 週蓄積
+**次のクリティカルパス**: (1) **w24 DB 到達** → P0-A 全鎖 + `run_doctrine_layer_a_weekly.sh 2026w24` (2) **Gate 1 セッション B**（w23–w24 連続 2 週 PASS 後） (3) **Release B live micro** 開催日の手動購入ログ運用
 
 ### 9.1 週次進捗会議
 

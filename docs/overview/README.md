@@ -89,3 +89,4 @@
 
 - 本文は **日本語・である調**。カタカナ語は初出で意味を添える（執筆正本: [`.cursor/rules/overview-docs.mdc`](../../.cursor/rules/overview-docs.mdc)）
 - 週次の数値・作業内容は [`../guide/execution-backlog.md`](../guide/execution-backlog.md) が優先。大きな構成変更があったときだけ本カタログも更新する
+- **2026-06-08**: 戦術 v3 **Operator 本番試用 GO** — 第 6・9 章 · [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)

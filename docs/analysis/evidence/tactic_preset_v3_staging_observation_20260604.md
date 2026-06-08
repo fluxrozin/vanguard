@@ -1,5 +1,7 @@
 # 戦術プリセット v3 — staging 観察（ローカル dev + NAS）
 
+> **後追い（2026-06-08）**: Operator 本番試用 GO — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md) · AUD-26 **観察再開**（NAS 本番 · `/race/[id]`）。
+
 - observed_at: `2026-06-04`
 - gate: **O3 条件付き staging GO** — [`tactic_preset_v3_o3_council_minutes_20260603.md`](./tactic_preset_v3_o3_council_minutes_20260603.md)
 - 手順正本: 同議事録 §6.1–§6.2 · [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md)
@@ -109,18 +111,18 @@ docker compose up -d --build api frontend
 
 ## 10. 次アクション
 
-1. **観察継続**（1〜2 週）— ログ・予測異常なしを確認 · 週次 evidence 追記可
+1. ~~**観察継続**（1〜2 週）~~ → **Operator 本番試用 GO（2026-06-08）** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)
 2. ~~任意: v2 baseline 再 BT（O3 M6）~~ **完走** — [`tactic_preset_v3_o2_followup_20260604.md`](./tactic_preset_v3_o2_followup_20260604.md)
-3. **本番 GO** / **TP-O5** / **層 C** — **別合議・凍結継続**
-4. w23 到達後: Doctrine 層 A / P0 は戦術本番化より優先（運用正本）
+3. **Phase Q 正式 GO** / **層 C** — **別合議・凍結継続**（Operator 試用は正式 GO ではない）
+4. w23 到達後: Doctrine 層 A / P0 は戦術正式 GO より優先（運用正本）
 
-**凍結継続**: prod TOML 週次同期 · `VANGUARD_TACTIC_PROFILE_V2` 削除 · 層 C · 本番 GO
+**2026-06-08 更新**: TP-O5 **完了（AUD-12）** · prod TOML 週次同期 · 層 C · **Phase Q 正式 GO** は凍結継続
 
 ## 11. 改訂履歴
 
-| 日付       | 内容                                                               |
-| ---------- | ------------------------------------------------------------------ |
-| 2026-06-04 | 初版 — ローカル dev 機械 smoke · compose ビルドブロッカー記録      |
-| 2026-06-04 | 追記 — 手動 `/pro` PASS · compose 再ビルド · ローカル dev **PASS** |
-| 2026-06-04 | buildx symlink 修復 · `docker compose build` / `up --build` 正常化 |
-| 2026-06-04 | **NAS 同期 + `/pro` smoke PASS** — staging 初回 smoke **完走**     |
+| 日付       | 内容                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| 2026-06-04 | 初版 — ローカル dev 機械 smoke · compose ビルドブロッカー記録                                 |
+| 2026-06-04 | 追記 — 手動 `/pro` PASS · compose 再ビルド · ローカル dev **PASS**                            |
+| 2026-06-04 | buildx symlink 修復 · `docker compose build` / `up --build` 正常化                            |
+| 2026-06-08 | 後追い — Operator 本番試用 GO · 当時の `/pro` smoke は **2026-06-04 以降 `/` 根**（301 互換） |

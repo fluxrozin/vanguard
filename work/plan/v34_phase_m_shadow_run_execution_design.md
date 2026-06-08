@@ -9,12 +9,12 @@ Related: [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md
 
 Phase L は過去データ上の production-like shadow design 診断を完了し、以下を凍結した。
 
-| 位置づけ | scenario | frozen verdict |
-| --- | --- | --- |
-| 基準 | `L0_baseline_shadow` | `monitor_only` |
-| 本線 | `L2_combined_conservative_shadow` | `primary_shadow_run_candidate` |
-| 比較 | `L1_wide_core_top3_shadow` | `keep_as_simple_shadow_baseline` |
-| 感度 | `L3_wide_core_top1_sensitivity` | `sensitivity_only_due_to_thin_coverage` |
+| 位置づけ | scenario                          | frozen verdict                          |
+| -------- | --------------------------------- | --------------------------------------- |
+| 基準     | `L0_baseline_shadow`              | `monitor_only`                          |
+| 本線     | `L2_combined_conservative_shadow` | `primary_shadow_run_candidate`          |
+| 比較     | `L1_wide_core_top3_shadow`        | `keep_as_simple_shadow_baseline`        |
+| 感度     | `L3_wide_core_top1_sensitivity`   | `sensitivity_only_due_to_thin_coverage` |
 
 Phase L が「historical ticket frame 上の shadow design 診断」であるのに対し、Phase M は **実運用に近い形で shadow ticket を生成・記録・照合する実行設計**である。
 
@@ -32,12 +32,12 @@ Phase M で L2 の中身を調整しないことが重要である。
 
 ## 3. 基本方針（scenario 固定）
 
-| 位置づけ | scenario | 扱い |
-| --- | --- | --- |
-| 本線 | `L2_combined_conservative_shadow` | primary shadow-run |
-| 比較 | `L1_wide_core_top3_shadow` | simple comparator |
-| 感度 | `L3_wide_core_top1_sensitivity` | sensitivity only |
-| 基準 | `L0_baseline_shadow` | offline reference |
+| 位置づけ | scenario                          | 扱い               |
+| -------- | --------------------------------- | ------------------ |
+| 本線     | `L2_combined_conservative_shadow` | primary shadow-run |
+| 比較     | `L1_wide_core_top3_shadow`        | simple comparator  |
+| 感度     | `L3_wide_core_top1_sensitivity`   | sensitivity only   |
+| 基準     | `L0_baseline_shadow`              | offline reference  |
 
 slice 定義は Phase L の `build_l_scenario_frames` をそのまま使用する。`scenario_definition_hash` で凍結を機械的に追跡する。
 
@@ -66,48 +66,48 @@ shadow run は **レース前生成** と **レース後評価** を必ず分離
 
 ## 5. 成果物
 
-| 種別 | パス |
-| --- | --- |
-| 計画書 | `work/plan/v34_phase_m_shadow_run_execution_design.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_shadow_run_execution.py` |
-| pre-race バッチ | `scripts/run_phase_m_shadow_run_pre_race_batch.py` |
-| settlement バッチ | `scripts/run_phase_m_shadow_run_settlement_batch.py` |
-| pre-race JSON | `artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_YYYYMMDD.json` |
-| settlement JSON | `artifacts/shadow_run/settlement/t6_native_ev_shadow_settlement_YYYYMMDD.json` |
-| evidence | `docs/analysis/evidence/t6_native_ev_shadow_run_execution_YYYYMMDD.md` |
+| 種別              | パス                                                                           |
+| ----------------- | ------------------------------------------------------------------------------ |
+| 計画書            | `work/plan/v34_phase_m_shadow_run_execution_design.md`                         |
+| 実装              | `src/vanguard/analysis/t6_native_ev_shadow_run_execution.py`                   |
+| pre-race バッチ   | `scripts/run_phase_m_shadow_run_pre_race_batch.py`                             |
+| settlement バッチ | `scripts/run_phase_m_shadow_run_settlement_batch.py`                           |
+| pre-race JSON     | `artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_YYYYMMDD.json`      |
+| settlement JSON   | `artifacts/shadow_run/settlement/t6_native_ev_shadow_settlement_YYYYMMDD.json` |
+| evidence          | `docs/analysis/evidence/t6_native_ev_shadow_run_execution_YYYYMMDD.md`         |
 
 ### pre-race ticket 最低フィールド
 
-| フィールド | 説明 |
-| --- | --- |
-| `race_id` | レース ID |
-| `race_date` | レース日 |
-| `scenario_id` | L0/L1/L2/L3 scenario ID |
-| `ticket_id` | 決定論的 ID |
-| `bet_type` | 券種 |
-| `selection` | 馬番/組み合わせ文字列 |
-| `score_snapshot` | 生成時 score 列スナップショット |
-| `odds_snapshot` | 生成時 odds スナップショット |
-| `stake_unit` | 固定 1 unit |
-| `generated_at` | 生成 UTC タイムスタンプ |
-| `input_data_hash` | 入力 pool のハッシュ |
-| `scenario_definition_hash` | 凍結 scenario 定義のハッシュ |
-| `purchase_executed` | 常に `false` |
+| フィールド                 | 説明                            |
+| -------------------------- | ------------------------------- |
+| `race_id`                  | レース ID                       |
+| `race_date`                | レース日                        |
+| `scenario_id`              | L0/L1/L2/L3 scenario ID         |
+| `ticket_id`                | 決定論的 ID                     |
+| `bet_type`                 | 券種                            |
+| `selection`                | 馬番/組み合わせ文字列           |
+| `score_snapshot`           | 生成時 score 列スナップショット |
+| `odds_snapshot`            | 生成時 odds スナップショット    |
+| `stake_unit`               | 固定 1 unit                     |
+| `generated_at`             | 生成 UTC タイムスタンプ         |
+| `input_data_hash`          | 入力 pool のハッシュ            |
+| `scenario_definition_hash` | 凍結 scenario 定義のハッシュ    |
+| `purchase_executed`        | 常に `false`                    |
 
 ---
 
 ## 6. 実装ステップ
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| M0.0 | 本計画書起票 · Phase L 背景固定 | ✅ |
-| M0.1 | pre-race / post-race artifact schema 定義 | ✅ |
-| M0.2 | scenario hash 固定 · pre-race ticket 生成 | ✅ |
-| M0.3 | settlement 診断 · operational checks | ✅ |
-| M0.4 | 初回 shadow run 診断実行 · evidence 固定 | ✅ **2026-06-03** — [`t6_native_ev_shadow_run_execution_20260603.md`](../../docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260603.md) |
-| M1.0 | 日次観測ループ（pre-race → settlement → rollup） | ✅ **2026-06-03** |
-| M1.1 | 観測メトリクス横断 rollup | ✅ **2026-06-03** — `artifacts/monitoring/shadow_run/phase_m_observation_rollup_latest.json` |
-| M1.2 | **日次 shadow 観測継続**（運用） | 🟡 **進行中** — `scripts/run_phase_m_shadow_run_daily.sh` · `analysis:run-phase-m-shadow-run-daily-batch` |
+| ID   | 内容                                             | 状態                                                                                                                                              |
+| ---- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0.0 | 本計画書起票 · Phase L 背景固定                  | ✅                                                                                                                                                |
+| M0.1 | pre-race / post-race artifact schema 定義        | ✅                                                                                                                                                |
+| M0.2 | scenario hash 固定 · pre-race ticket 生成        | ✅                                                                                                                                                |
+| M0.3 | settlement 診断 · operational checks             | ✅                                                                                                                                                |
+| M0.4 | 初回 shadow run 診断実行 · evidence 固定         | ✅ **2026-06-03** — [`t6_native_ev_shadow_run_execution_20260603.md`](../../docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260603.md) |
+| M1.0 | 日次観測ループ（pre-race → settlement → rollup） | ✅ **2026-06-03**                                                                                                                                 |
+| M1.1 | 観測メトリクス横断 rollup                        | ✅ **2026-06-03** — `artifacts/monitoring/shadow_run/phase_m_observation_rollup_latest.json`                                                      |
+| M1.2 | **日次 shadow 観測継続**（運用）                 | 🟡 **進行中** — `scripts/run_phase_m_shadow_run_daily.sh` · `analysis:run-phase-m-shadow-run-daily-batch`                                         |
 
 ### 実行コマンド
 
@@ -142,15 +142,15 @@ uv run task analysis:run-phase-m-shadow-observation-rollup
 
 ## 8. 合格条件（初回 · ROI ではなく運用破綻しないこと）
 
-| 判定 | 条件 |
-| --- | --- |
-| 再現性 | 同じ入力・同じ scenario hash で同じ ticket が出る |
-| 監査性 | pre-race ticket と post-race settlement が分離されている |
-| 非購入性 | `purchase_executed=false` が保証される |
-| 安定性 | L2 が L1/L0 比で大崩れしない |
-| coverage | L2 の対象レース数・ticket 数が極端に薄くない |
-| 外れ値耐性 | top payout 除外後も説明可能 |
-| 運用性 | 日次・週次でレポートを作れる |
+| 判定       | 条件                                                     |
+| ---------- | -------------------------------------------------------- |
+| 再現性     | 同じ入力・同じ scenario hash で同じ ticket が出る        |
+| 監査性     | pre-race ticket と post-race settlement が分離されている |
+| 非購入性   | `purchase_executed=false` が保証される                   |
+| 安定性     | L2 が L1/L0 比で大崩れしない                             |
+| coverage   | L2 の対象レース数・ticket 数が極端に薄くない             |
+| 外れ値耐性 | top payout 除外後も説明可能                              |
+| 運用性     | 日次・週次でレポートを作れる                             |
 
 ---
 
@@ -174,14 +174,14 @@ The result validates execution integrity, not adoption.
 
 **M0.4 結論（凍結）**
 
-| 項目 | 値 |
-| --- | --- |
-| m04_verdict | `initial_shadow_run_operationally_valid` |
-| adoption | `not_approved` |
-| production_activation | `not_approved` |
-| purchase_logic_change | `none` |
-| gate / stake / scenario 変更 | `none` |
-| evidence | [`t6_native_ev_shadow_run_execution_20260603.md`](../../docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260603.md) |
+| 項目                         | 値                                                                                                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| m04_verdict                  | `initial_shadow_run_operationally_valid`                                                                                      |
+| adoption                     | `not_approved`                                                                                                                |
+| production_activation        | `not_approved`                                                                                                                |
+| purchase_logic_change        | `none`                                                                                                                        |
+| gate / stake / scenario 変更 | `none`                                                                                                                        |
+| evidence                     | [`t6_native_ev_shadow_run_execution_20260603.md`](../../docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260603.md) |
 
 **工程分岐**
 
@@ -197,25 +197,25 @@ Next development focus may return to the P0 track, while Phase M continues as a 
 
 ROI を主目的とせず、以下を淡々と蓄積する。
 
-| メトリクス | 目的 |
-| --- | --- |
-| `join_coverage` | pre-race ↔ settlement 照合率 |
-| `purchase_executed_false_rate` | 非購入性の継続確認 |
-| `scenario_hash_consistency` | Phase L slice 凍結の追跡 |
-| `input_hash_consistency` | 入力データの追跡 |
-| L2 ticket coverage | shadow-run 観測可能性 |
-| L2 vs L1 skipped_delta | comparator 比較 |
-| L2 vs L1 drawdown | 安定性 |
-| top payout sensitivity | 外れ値耐性 |
-| daily artifact completeness | 運用完全性 |
+| メトリクス                     | 目的                         |
+| ------------------------------ | ---------------------------- |
+| `join_coverage`                | pre-race ↔ settlement 照合率 |
+| `purchase_executed_false_rate` | 非購入性の継続確認           |
+| `scenario_hash_consistency`    | Phase L slice 凍結の追跡     |
+| `input_hash_consistency`       | 入力データの追跡             |
+| L2 ticket coverage             | shadow-run 観測可能性        |
+| L2 vs L1 skipped_delta         | comparator 比較              |
+| L2 vs L1 drawdown              | 安定性                       |
+| top payout sensitivity         | 外れ値耐性                   |
+| daily artifact completeness    | 運用完全性                   |
 
 ### selection canonical format（固定）
 
 券種別 selection は以下の canonical format を用いる（float 馬番禁止）。
 
-| 券種 | 形式 | 例 |
-| --- | --- | --- |
-| win | `win:{n}` | `win:7` |
-| wide | `wide:{n}-{m}` | `wide:1-5` |
+| 券種     | 形式               | 例             |
+| -------- | ------------------ | -------------- |
+| win      | `win:{n}`          | `win:7`        |
+| wide     | `wide:{n}-{m}`     | `wide:1-5`     |
 | quinella | `quinella:{n}-{m}` | `quinella:1-5` |
-| exacta | `exacta:{n}>{m}` | `exacta:1>5` |
+| exacta   | `exacta:{n}>{m}`   | `exacta:1>5`   |

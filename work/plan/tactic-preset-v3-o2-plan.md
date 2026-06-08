@@ -76,12 +76,12 @@ O2-d  Gate O2 evidence · design-plan 更新 · 合議引き渡し
 
 ### Phase O2-b — H2 勝負移行検証（**完了 · 2026-06-03**）
 
-| 成果物         | パス                                                                               |
-| -------------- | ---------------------------------------------------------------------------------- |
-| drift 分解     | `tactic_preset_v3_o2_drift_analysis.py`                                            |
-| CLI            | `uv run task analysis:build-tactic-preset-v3-o2-drift`                             |
-| artifact       | `artifacts/monitoring/tactic_preset_v3_o2_drift.json`                              |
-| params 同等性  | `test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gamble` 等 |
+| 成果物        | パス                                                                               |
+| ------------- | ---------------------------------------------------------------------------------- |
+| drift 分解    | `tactic_preset_v3_o2_drift_analysis.py`                                            |
+| CLI           | `uv run task analysis:build-tactic-preset-v3-o2-drift`                             |
+| artifact      | `artifacts/monitoring/tactic_preset_v3_o2_drift.json`                              |
+| params 同等性 | `test_resolve_tactic_portfolio_params_for_snapshot_v2_aggressive_equals_gamble` 等 |
 
 **許容（historical artifact 比較 · 暫定）**
 
@@ -95,11 +95,11 @@ O2-d  Gate O2 evidence · design-plan 更新 · 合議引き渡し
 
 ### Phase O2-c — §6.3 · AC 回帰（**完了 · 2026-06-03**）
 
-| 成果物    | パス                                                                               |
-| --------- | ---------------------------------------------------------------------------------- |
-| AC · §6.3 | `tactic_preset_v3_o2_ac_gates.py`                                                  |
-| CLI       | `uv run task analysis:build-tactic-preset-v3-o2-ac-gates`                          |
-| artifact  | `artifacts/monitoring/tactic_preset_v3_o2_ac_gates.json`                           |
+| 成果物    | パス                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| AC · §6.3 | `tactic_preset_v3_o2_ac_gates.py`                                                              |
+| CLI       | `uv run task analysis:build-tactic-preset-v3-o2-ac-gates`                                      |
+| artifact  | `artifacts/monitoring/tactic_preset_v3_o2_ac_gates.json`                                       |
 | AC-08/09  | `test_ac08_conservative_profit_gate_no_bet` · `test_ac09_gamble_milp_selects_feasible_tickets` |
 
 | チェック                | コマンド                                                                                                       |
@@ -110,11 +110,11 @@ O2-d  Gate O2 evidence · design-plan 更新 · 合議引き渡し
 
 ### Phase O2-d — Gate O2 合議（**完了 · 2026-06-03**）
 
-| 成果物       | 内容                                              |
-| ------------ | ------------------------------------------------- |
-| Gate 確定    | evidence §7 — **NO_GO** · monitoring M1–M6        |
-| design-plan  | [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) Phase O2 完了 |
-| 引き渡し     | Post-O2 推奨（Delta PR · drift 調査 · 再 Gate）   |
+| 成果物      | 内容                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Gate 確定   | evidence §7 — **NO_GO** · monitoring M1–M6                                           |
+| design-plan | [`tactic-preset-v3-design-plan.md`](./tactic-preset-v3-design-plan.md) Phase O2 完了 |
+| 引き渡し    | Post-O2 推奨（Delta PR · drift 調査 · 再 Gate）                                      |
 
 evidence 正本: `docs/analysis/evidence/tactic_preset_v3_o2_oof_20260603.md`
 
@@ -158,8 +158,8 @@ evidence 正本: `docs/analysis/evidence/tactic_preset_v3_o2_oof_20260603.md`
 
 ## 改訂履歴
 
-| 日付       | 内容                                                         |
-| ---------- | ------------------------------------------------------------ |
-| 2026-06-03 | 初版 — O1 引き渡し後 O2 計画起票 · O2-a パイプライン着手     |
-| 2026-06-03 | O2-d 完了 — Gate O2 NO_GO 確定 · design-plan 同期 · 合議引き渡し |
+| 日付       | 内容                                                                                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-03 | 初版 — O1 引き渡し後 O2 計画起票 · O2-a パイプライン着手                                                                                                                               |
+| 2026-06-03 | O2-d 完了 — Gate O2 NO_GO 確定 · design-plan 同期 · 合議引き渡し                                                                                                                       |
 | 2026-06-04 | **O2 フォロー M6 完走** — v2 baseline 再 BT · H2 historical PASS — [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) |

@@ -4,10 +4,10 @@ Status: **Active**（Phase 0–5 **コード実装済** · Phase 5 **GO** — 20
 
 ## 未完了・本番未反映（2026-06-08）
 
-| ID | 項目 | 状態 | ブロッカー | 正本 |
-| --- | --- | --- | --- | --- |
-| MU-OPS-1 | 自動予測初回 `success` | ✅ **2026-06-08** | — | [aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) |
-| MU-OPS-2 | t6 オッズ未到達時の retry 実走 | ⏳ **任意** | オッズ遅延日 | AUD-5 success 確認済 · retry ログ未観測（[aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) follow-up） |
+| ID       | 項目                           | 状態              | ブロッカー   | 正本                                                                                                                                               |
+| -------- | ------------------------------ | ----------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MU-OPS-1 | 自動予測初回 `success`         | ✅ **2026-06-08** | —            | [aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                      |
+| MU-OPS-2 | t6 オッズ未到達時の retry 実走 | ⏳ **任意**       | オッズ遅延日 | AUD-5 success 確認済 · retry ログ未観測（[aud5 closure](../../docs/analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md) follow-up） |
 
 監査 cross-ref: [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md) AUD-5 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) §未完了キュー。
 

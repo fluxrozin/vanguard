@@ -1,5 +1,7 @@
 # Phase Q Q7 — NO-GO クローズ合議
 
+> **後追い（2026-06-08）**: [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md) — **Operator 本番試用 GO**（管理者限定 · AUD-26 観察再開）。本書の Q7-3（AUD-26 pause）は **Phase Q 正式採用 GO** の拒否であり、試用レーンとは別である。
+
 - council_at: **2026-06-05**
 - plan: [`v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
 - G-Q6 正本: [`phase_q_q6_holdout_gate_20260604.md`](./phase_q_q6_holdout_gate_20260604.md)

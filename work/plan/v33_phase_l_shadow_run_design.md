@@ -44,12 +44,12 @@ Phase K が「historical ticket frame 上の prototype 診断」であるのに�
 
 ## 4. shadow run 候補
 
-| ID | 内容 | 役割 |
-| --- | --- | --- |
-| L0_baseline_shadow | 現行 J2/J3 baseline（K0 相当） | 比較基準 |
-| L1_wide_core_top3_shadow | wide core + top3/race（K1 相当） | **比較 (comparator)** |
-| L2_combined_conservative_shadow | wide top3 + quin fav+fav + exacta top1（K2 相当） | **本線 (primary)** |
-| L3_sensitivity_wide_top1_top5 | wide top1（K3 top1 相当） | 感度分析のみ |
+| ID                              | 内容                                              | 役割                  |
+| ------------------------------- | ------------------------------------------------- | --------------------- |
+| L0_baseline_shadow              | 現行 J2/J3 baseline（K0 相当）                    | 比較基準              |
+| L1_wide_core_top3_shadow        | wide core + top3/race（K1 相当）                  | **比較 (comparator)** |
+| L2_combined_conservative_shadow | wide top3 + quin fav+fav + exacta top1（K2 相当） | **本線 (primary)**    |
+| L3_sensitivity_wide_top1_top5   | wide top1（K3 top1 相当）                         | 感度分析のみ          |
 
 K1/K2 は Phase K で `candidate_for_shadow_run` 判定済み。L1/L2 はその shadow run 実装版である。
 
@@ -57,19 +57,19 @@ K1/K2 は Phase K で `candidate_for_shadow_run` 判定済み。L1/L2 はその 
 
 ## 5. 評価指標（L1/L2 必須）
 
-| 指標 | 目的 |
-| --- | --- |
-| ROI | baseline 改善の再現 |
-| race_mean_recovery_rate | レース単位での安定性 |
-| hit rate | 的中率 |
-| n_races / n_tickets | coverage |
-| tickets_per_race | 厚みの制御 |
-| stake utilization | 予算消化率 |
-| max drawdown | 連敗 · 資金毀損 |
-| rolling ROI | 期間安定性（window / 週次） |
-| top payout exclusion | 外れ値依存 |
-| bet-type contribution | wide / exacta / quinella の偏り |
-| skipped opportunity | 見送った側の仮想利益 |
+| 指標                    | 目的                            |
+| ----------------------- | ------------------------------- |
+| ROI                     | baseline 改善の再現             |
+| race_mean_recovery_rate | レース単位での安定性            |
+| hit rate                | 的中率                          |
+| n_races / n_tickets     | coverage                        |
+| tickets_per_race        | 厚みの制御                      |
+| stake utilization       | 予算消化率                      |
+| max drawdown            | 連敗 · 資金毀損                 |
+| rolling ROI             | 期間安定性（window / 週次）     |
+| top payout exclusion    | 外れ値依存                      |
+| bet-type contribution   | wide / exacta / quinella の偏り |
+| skipped opportunity     | 見送った側の仮想利益            |
 
 ROI が 100% 未満のため、**ROI 単体では採用判定しない**。baseline 比改善が window 別に再現するかを重視する。
 
@@ -77,30 +77,30 @@ ROI が 100% 未満のため、**ROI 単体では採用判定しない**。basel
 
 ## 6. 合格条件（厳しめ · 採用判定ではない）
 
-| 判定 | 条件 |
-| --- | --- |
-| ROI vs baseline | L0 比で L1/L2 が一貫改善（window 別も確認） |
-| race-level 安定 | ticket ROI と race_mean_recovery_rate の乖離が過大でない |
-| coverage | n_races / tickets_per_race が過剰でない |
-| stake utilization | 予算枠に対する消化が異常でない |
-| drawdown | max drawdown が baseline より著しく悪化しない |
-| rolling ROI | 期間別に極端な偏りがない |
-| top payout exclusion | top hit 除外後も大崩れしない |
-| bet-type contribution | L2 内で wide 単独支配にならない |
-| skipped opportunity | 見送り側の仮想利益で candidate が明らかに劣る場合は monitor |
-| 最終判定 | L0.3 レビュー後に Phase L 結論凍結（adoption ではない） |
+| 判定                  | 条件                                                        |
+| --------------------- | ----------------------------------------------------------- |
+| ROI vs baseline       | L0 比で L1/L2 が一貫改善（window 別も確認）                 |
+| race-level 安定       | ticket ROI と race_mean_recovery_rate の乖離が過大でない    |
+| coverage              | n_races / tickets_per_race が過剰でない                     |
+| stake utilization     | 予算枠に対する消化が異常でない                              |
+| drawdown              | max drawdown が baseline より著しく悪化しない               |
+| rolling ROI           | 期間別に極端な偏りがない                                    |
+| top payout exclusion  | top hit 除外後も大崩れしない                                |
+| bet-type contribution | L2 内で wide 単独支配にならない                             |
+| skipped opportunity   | 見送り側の仮想利益で candidate が明らかに劣る場合は monitor |
+| 最終判定              | L0.3 レビュー後に Phase L 結論凍結（adoption ではない）     |
 
 ---
 
 ## 7. 実装ステップ
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| L0.0 | 本計画書起票 · K0.4 背景固定 | ✅ |
-| L0.1 | L1/L2 shadow run 定義 · 評価フレーム実装 | ✅ |
-| L0.2 | フル BT shadow design 診断実行 · sanity check | ✅ |
-| L0.3 | L1/L2 安定性レビュー | ✅ |
-| L0.4 | Phase L 結論凍結 | ✅ |
+| ID   | 内容                                          | 状態 |
+| ---- | --------------------------------------------- | ---- |
+| L0.0 | 本計画書起票 · K0.4 背景固定                  | ✅   |
+| L0.1 | L1/L2 shadow run 定義 · 評価フレーム実装      | ✅   |
+| L0.2 | フル BT shadow design 診断実行 · sanity check | ✅   |
+| L0.3 | L1/L2 安定性レビュー                          | ✅   |
+| L0.4 | Phase L 結論凍結                              | ✅   |
 
 ### L0.2 完了条件（凍結）
 
@@ -117,21 +117,21 @@ ROI が 100% 未満のため、**ROI 単体では採用判定しない**。basel
 
 ## 8. 成果物
 
-| 種別 | パス |
-| --- | --- |
-| JSON | `artifacts/monitoring/t6_native_ev_production_shadow_run_design_20260603.json` |
-| Markdown | `docs/analysis/evidence/t6_native_ev_production_shadow_run_design_20260603.md` |
-| L0.3 JSON | `artifacts/monitoring/t6_native_ev_shadow_run_stability_review_20260603.json` |
-| L0.3 Markdown | `docs/analysis/evidence/t6_native_ev_shadow_run_stability_review_20260603.md` |
-| 実装 | `src/vanguard/analysis/t6_native_ev_production_shadow_run_design.py` |
-| L0.3 実装 | `src/vanguard/analysis/t6_native_ev_shadow_run_stability_review.py` |
-| バッチ | `scripts/run_phase_l_shadow_run_design_batch.py` |
-| L0.3 バッチ | `scripts/run_phase_l_shadow_run_stability_review_batch.py` |
-| task | `uv run task analysis:run-phase-l-shadow-run-design-batch` |
-| L0.3 task | `uv run task analysis:run-phase-l-shadow-run-stability-review-batch` |
-| L0.4 JSON | `artifacts/monitoring/t6_native_ev_phase_l_conclusion_20260603.json` |
-| L0.4 Markdown | `docs/analysis/evidence/t6_native_ev_phase_l_conclusion_20260603.md` |
-| L0.4 task | `uv run task analysis:run-phase-l-conclusion-freeze-batch` |
+| 種別          | パス                                                                           |
+| ------------- | ------------------------------------------------------------------------------ |
+| JSON          | `artifacts/monitoring/t6_native_ev_production_shadow_run_design_20260603.json` |
+| Markdown      | `docs/analysis/evidence/t6_native_ev_production_shadow_run_design_20260603.md` |
+| L0.3 JSON     | `artifacts/monitoring/t6_native_ev_shadow_run_stability_review_20260603.json`  |
+| L0.3 Markdown | `docs/analysis/evidence/t6_native_ev_shadow_run_stability_review_20260603.md`  |
+| 実装          | `src/vanguard/analysis/t6_native_ev_production_shadow_run_design.py`           |
+| L0.3 実装     | `src/vanguard/analysis/t6_native_ev_shadow_run_stability_review.py`            |
+| バッチ        | `scripts/run_phase_l_shadow_run_design_batch.py`                               |
+| L0.3 バッチ   | `scripts/run_phase_l_shadow_run_stability_review_batch.py`                     |
+| task          | `uv run task analysis:run-phase-l-shadow-run-design-batch`                     |
+| L0.3 task     | `uv run task analysis:run-phase-l-shadow-run-stability-review-batch`           |
+| L0.4 JSON     | `artifacts/monitoring/t6_native_ev_phase_l_conclusion_20260603.json`           |
+| L0.4 Markdown | `docs/analysis/evidence/t6_native_ev_phase_l_conclusion_20260603.md`           |
+| L0.4 task     | `uv run task analysis:run-phase-l-conclusion-freeze-batch`                     |
 
 ---
 
@@ -139,12 +139,12 @@ ROI が 100% 未満のため、**ROI 単体では採用判定しない**。basel
 
 `primary_shadow_run_candidate` = 次段階 shadow-run 主候補。**adoption / 本番投入 / gate 変更 / 購入ロジック変更ではない。**
 
-| 位置づけ | scenario | frozen verdict |
-| --- | --- | --- |
-| 基準 | L0_baseline_shadow | monitor_only |
-| 本線 | L2_combined_conservative_shadow | primary_shadow_run_candidate |
-| 比較 | L1_wide_core_top3_shadow | keep_as_simple_shadow_baseline |
-| 感度 | L3_wide_core_top1_sensitivity | sensitivity_only_due_to_thin_coverage |
+| 位置づけ | scenario                        | frozen verdict                        |
+| -------- | ------------------------------- | ------------------------------------- |
+| 基準     | L0_baseline_shadow              | monitor_only                          |
+| 本線     | L2_combined_conservative_shadow | primary_shadow_run_candidate          |
+| 比較     | L1_wide_core_top3_shadow        | keep_as_simple_shadow_baseline        |
+| 感度     | L3_wide_core_top1_sensitivity   | sensitivity_only_due_to_thin_coverage |
 
 ### L2 を primary とする理由
 

@@ -1,6 +1,6 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-01 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL **`/pro` のみ** · `/play` → 301）。**PLAY モードは 2026-06-04 廃止** — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。**Stage 5 観察継続中**（本番旧 API 410 ログ・新 PRO 統計 1 週は DB/カレンダー待ち）。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-08 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）。**PLAY モードは 2026-06-04 廃止** — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。**Stage 5 4b 完走**（2026-06-08）— [`p17_stage5_w23_monitor_20260608.md`](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [`p17_prod_410_closure_20260608.md`](../../docs/analysis/evidence/p17_prod_410_closure_20260608.md)。**層 A W1=2026w23 完走** · **W2=2026w24 DB 待ち**。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。
@@ -1240,7 +1240,7 @@ Stage 0–1 で起票した `no_bet_reason_code` / `no_bet_reason_label` のラ�
 **優先度**: 高（**Frontend 専属クリティカルパス** — **Stage 0a–4 完了済 2026-05-27**）  
 **担当レイヤ**: Spec + API + Frontend + バックエンド（統計分離）
 
-Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**Stage 4 リリース済**（2026-05-27）。**現行（2026-06-04）**: 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）· PLAY 廃止 · **legacy UI ソース削除済**（AUD-11 · `/legacy/*` は 301）— [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。**Stage 5 観察継続中**（4b 本番 410 ログ · 新 PRO 統計 1 週は w23 待ち）。Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める。
+Plan v2.3（2026-05-25 改訂）で本 Phase は「Web UI 全面新設計」へスコープ拡大した。**Stage 4 リリース済**（2026-05-27）。**現行（2026-06-08）**: 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）· PLAY 廃止 · **legacy UI ソース削除済**（AUD-11）— [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)。**Stage 5 4b 完走** — [w23 monitor](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [410 closure](../../docs/analysis/evidence/p17_prod_410_closure_20260608.md)。Gate 4 通過判定の前提に P17 リリース完了 + 新統計 forward 観察体制確立を含める（新統計採用ゲート PASS/FAIL 確定は次クォーター合議）。
 
 ### 17.1 前提・依存
 

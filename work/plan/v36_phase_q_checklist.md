@@ -4,6 +4,8 @@ Status: **§0 確認済 · Q1–Q7 完走 · Phase Q NO-GO クローズ**
 計画正本: [`v36_phase_q_execution_remediation.md`](./v36_phase_q_execution_remediation.md)  
 合議: [`phase_q_q0_consensus_20260604.md`](../../docs/analysis/evidence/phase_q_q0_consensus_20260604.md)
 
+**2026-06-08 後追い**: 戦術 v3 **Operator 本番試用 GO** — AUD-26 観察再開（[`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)）。§0–§Q7 の pause 記述は **当時の合意** として維持する。
+
 ---
 
 ## 0. 着手前（全工程共通）
@@ -122,10 +124,10 @@ Status: **§0 確認済 · Q1–Q7 完走 · Phase Q NO-GO クローズ**
 
 ## 禁止事項再確認（節目ごと）
 
-| タイミング | 禁止 |
-| --- | --- |
-| Q0–Q6 | 本番 TOML / portfolio 差替 |
-| Q0–Q6 | v3 本番 flag ON |
+| タイミング | 禁止                                                       |
+| ---------- | ---------------------------------------------------------- |
+| Q0–Q6      | 本番 TOML / portfolio 差替                                 |
+| Q0–Q6      | v3 本番 flag ON                                            |
 | Q2 未 PASS | EV 閾値 · オッズ帯の「延命」チューニングを採用根拠にしない |
-| Q6 未 PASS | eval 窓 slicing の本番採用 |
-| 常時 | E5 再開 · Phase M slice 定義変更 |
+| Q6 未 PASS | eval 窓 slicing の本番採用                                 |
+| 常時       | E5 再開 · Phase M slice 定義変更                           |

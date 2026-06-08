@@ -33,12 +33,12 @@
 
 `session_mode=pro|play` のライブ予測では次を正とする（詳細: [`webui-guide.md`](webui-guide.md) §9.4.5）。
 
-| 項目         | ルール                                                                                                                                             |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 有効予算     | 正本 TOML + `active_overrides.toml` を `_load_portfolio_params()` でマージ                                                                         |
-| 1 レース cap | PRO 有効 `max_bet_per_race`（戦術時も PRO cap で上限）                                                                                             |
-| 重賞特例     | v2 では **無効**（`grade_special_target=false`）                                                                                                   |
-| 戦術         | `pro_race_tactic` 指定時のみ `single_race_opt`。v2 数値正本は `TacticProfile`（`tactic_profile.py`）。legacy は `build_single_race_option_presets` |
+| 項目         | ルール                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 有効予算     | 正本 TOML + `active_overrides.toml` を `_load_portfolio_params()` でマージ                                                        |
+| 1 レース cap | PRO 有効 `max_bet_per_race`（戦術時も PRO cap で上限）                                                                            |
+| 重賞特例     | v2 では **無効**（`grade_special_target=false`）                                                                                  |
+| 戦術         | `pro_race_tactic` 指定時のみ `single_race_opt`。v3 数値正本は **`StandardRuntimeProfile` + `TacticDelta`**（`tactic_profile.py`） |
 
 バックテスト・legacy UI は従来の重賞特例・`single_race_max_bet_per_race` 既定値を引き続き利用しうる。
 

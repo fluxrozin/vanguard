@@ -52,12 +52,12 @@ flowchart TB
 
 ### 2.1 方式
 
-| 項目 | 選定 |
-| ---- | ---- |
-| IdP | Google OAuth 2.0 |
+| 項目         | 選定                          |
+| ------------ | ----------------------------- |
+| IdP          | Google OAuth 2.0              |
 | フロント実装 | Auth.js（Next.js App Router） |
-| セッション | JWT 戦略（`AUTH_SECRET`） |
-| バックエンド | 内部署名付きヘッダ（後述） |
+| セッション   | JWT 戦略（`AUTH_SECRET`）     |
+| バックエンド | 内部署名付きヘッダ（後述）    |
 
 Cloudflare Access は **Phase 5 で削除済**（2026-05-29 — [切替証跡](../../docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md)）。Tunnel は維持。
 
@@ -117,12 +117,12 @@ callbacks: {
 
 **`upsert-on-login` の振る舞い**:
 
-| 既存 `status` | 動作 |
-| ------------- | ---- |
-| なし（初回） | `INSERT` — `status=pending`, 予算は **テンプレ既定値**（§2.3.1） |
-| `pending` | `last_login_at` 更新のみ |
-| `active` | `last_login_at` 更新、`display_name` 同期（任意） |
-| `disabled` | 403 — レコード変更なし |
+| 既存 `status` | 動作                                                             |
+| ------------- | ---------------------------------------------------------------- |
+| なし（初回）  | `INSERT` — `status=pending`, 予算は **テンプレ既定値**（§2.3.1） |
+| `pending`     | `last_login_at` 更新のみ                                         |
+| `active`      | `last_login_at` 更新、`display_name` 同期（任意）                |
+| `disabled`    | 403 — レコード変更なし                                           |
 
 **事前に admin が user 行を作る必要はない**。admin の作業は **承認キュー処理のみ**。
 
@@ -144,8 +144,8 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 **ヘッダ**:
 
-| ヘッダ | 内容 |
-| ------ | ---- |
+| ヘッダ            | 内容                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
 | `X-Vanguard-Auth` | Base64(JSON `{ user_id, email, role, status, exp }`) + `.` + HMAC-SHA256 |
 
 **検証**（FastAPI middleware）:
@@ -166,10 +166,10 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 ### 2.5 ロール
 
-| role | 権限 |
-| ---- | ---- |
-| `admin` | pending **承認 / 拒否**、active 一覧・`disabled` 化、**`/monitoring`**、Dev UI、自動予測設定 |
-| `member` | 自分の予算編集（`/pro/settings`）、自分の予測・PLAY（**active のみ**） |
+| role     | 権限                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `admin`  | pending **承認 / 拒否**、active 一覧・`disabled` 化、**`/monitoring`**、Dev UI、自動予測設定 |
+| `member` | 自分の予算編集（`/pro/settings`）、自分の予測・PLAY（**active のみ**）                       |
 
 **予算編集の境界（D10・確定）**:
 
@@ -182,11 +182,11 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 現行の二重ゲート（`VANGUARD_DEV_UI_ENABLED=1` + `/dev` middleware）に **role ゲート** を追加する。
 
-| 条件 | `/dev/*` |
-| ---- | -------- |
+| 条件                        | `/dev/*`          |
+| --------------------------- | ----------------- |
 | `VANGUARD_DEV_UI_ENABLED≠1` | 404（現行どおり） |
-| enabled かつ `role=member` | **403** |
-| enabled かつ `role=admin` | 到達可 |
+| enabled かつ `role=member`  | **403**           |
+| enabled かつ `role=admin`   | 到達可            |
 
 実装:
 
@@ -200,18 +200,18 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 週次運用状況・性能ダッシュボード用の **監視 UI / API は admin 専用** とする（一般 member・pending ユーザーは不可）。
 
-| 対象 | パス例 | 条件 |
-| ---- | ------ | ---- |
+| 対象     | パス例                                                                     | 条件                              |
+| -------- | -------------------------------------------------------------------------- | --------------------------------- |
 | フロント | `/monitoring`（→ `/legacy/monitoring` リダイレクト）、`/legacy/monitoring` | `status=active` かつ `role=admin` |
-| API | `/api/monitoring/*` | 同上 |
+| API      | `/api/monitoring/*`                                                        | 同上                              |
 
-| 条件 | 結果 |
-| ---- | ---- |
-| 未認証 | 401 / `/login` へ |
-| `pending` | 403（`/pending` と同様、業務 API 不可） |
-| `active` + `member` | **403** |
-| `active` + `admin` | 到達可 |
-| `disabled` | 403 |
+| 条件                | 結果                                    |
+| ------------------- | --------------------------------------- |
+| 未認証              | 401 / `/login` へ                       |
+| `pending`           | 403（`/pending` と同様、業務 API 不可） |
+| `active` + `member` | **403**                                 |
+| `active` + `admin`  | 到達可                                  |
+| `disabled`          | 403                                     |
 
 **実装**:
 
@@ -224,15 +224,15 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 ### 2.8 環境変数
 
-| 変数 | 所在 | 説明 |
-| ---- | ---- | ---- |
-| `GOOGLE_CLIENT_ID` | frontend | OAuth クライアント |
-| `GOOGLE_CLIENT_SECRET` | frontend | OAuth シークレット |
-| `AUTH_SECRET` | frontend | Auth.js JWT 署名 |
-| `AUTH_URL` | frontend | 本番 `https://keiba-lab.com` |
-| `VANGUARD_INTERNAL_AUTH_SECRET` | frontend + api | プロキシ↔API HMAC 共有鍵 |
-| `VANGUARD_APP_DATABASE_URL` | api | アプリ DB 接続 |
-| `VANGUARD_AUTH_BYPASS` | api | dev のみ `0/1` |
+| 変数                            | 所在           | 説明                         |
+| ------------------------------- | -------------- | ---------------------------- |
+| `GOOGLE_CLIENT_ID`              | frontend       | OAuth クライアント           |
+| `GOOGLE_CLIENT_SECRET`          | frontend       | OAuth シークレット           |
+| `AUTH_SECRET`                   | frontend       | Auth.js JWT 署名             |
+| `AUTH_URL`                      | frontend       | 本番 `https://keiba-lab.com` |
+| `VANGUARD_INTERNAL_AUTH_SECRET` | frontend + api | プロキシ↔API HMAC 共有鍵     |
+| `VANGUARD_APP_DATABASE_URL`     | api            | アプリ DB 接続               |
+| `VANGUARD_AUTH_BYPASS`          | api            | dev のみ `0/1`               |
 
 ---
 
@@ -246,12 +246,12 @@ admin **承認時**に上書き可能（§8.1 `approve`）。承認後の変更�
 
 **理由**:
 
-| 観点 | 別 compose DB | JVStable 同一 PG |
-| ---- | ------------- | ---------------- |
-| 責務分離 | ◎ 競馬データとアプリ状態が混ざらない | △ スキーマ混在 |
-| マイグレーション | ◎ Vanguard リポジトリ完結 | △ 別システム依存 |
-| バックアップ | ◎ アプリ DB 単体で snapshot 可 | △ 競馬 DB と寿命が異なる |
-| 運用 | NAS 上コンテナ 1 個増（10 人規模は数 MB） | 接続先が増えるだけ |
+| 観点             | 別 compose DB                             | JVStable 同一 PG         |
+| ---------------- | ----------------------------------------- | ------------------------ |
+| 責務分離         | ◎ 競馬データとアプリ状態が混ざらない      | △ スキーマ混在           |
+| マイグレーション | ◎ Vanguard リポジトリ完結                 | △ 別システム依存         |
+| バックアップ     | ◎ アプリ DB 単体で snapshot 可            | △ 競馬 DB と寿命が異なる |
+| 運用             | NAS 上コンテナ 1 個増（10 人規模は数 MB） | 接続先が増えるだけ       |
 
 **compose 追記案**:
 
@@ -287,9 +287,9 @@ volumes:
 
 **接続の整理**:
 
-| 用途 | 設定 | 接続先 |
-| ---- | ---- | ------ |
-| 競馬データ（既存） | `DB_*` / `DATABASE_URL` | JVStable（LAN リモート） |
+| 用途               | 設定                        | 接続先                        |
+| ------------------ | --------------------------- | ----------------------------- |
+| 競馬データ（既存） | `DB_*` / `DATABASE_URL`     | JVStable（LAN リモート）      |
 | アプリ状態（新規） | `VANGUARD_APP_DATABASE_URL` | `app-db:5432`（compose 内部） |
 
 WSL 開発で compose 外から `api` を叩く場合のみ、必要なら `127.0.0.1:15xxx:5432` を **dev 用** にオプション公開する（本番 NAS compose では公開しない）。
@@ -416,11 +416,11 @@ apply_execution_for_user(cache, user_budget, daily_spent, params) -> PredictionR
 
 ユーザー予算は `PortfolioParams` の以下を **runtime overlay** 相当で上書きする。
 
-| PortfolioParams フィールド | ソース |
-| -------------------------- | ------ |
-| `kelly_bankroll` | `users.kelly_bankroll_jpy` |
-| `max_bet_per_race` | `users.max_bet_per_race_jpy` |
-| `max_bet_per_day` | `users.max_bet_per_day_jpy` |
+| PortfolioParams フィールド | ソース                       |
+| -------------------------- | ---------------------------- |
+| `kelly_bankroll`           | `users.kelly_bankroll_jpy`   |
+| `max_bet_per_race`         | `users.max_bet_per_race_jpy` |
+| `max_bet_per_day`          | `users.max_bet_per_day_jpy`  |
 
 券種戦略（`best_portfolio_config.toml`）は **全員共有**。per-user 化しない（本期）。
 
@@ -552,13 +552,13 @@ var/inference_cache/{race_date}/{race_id}.json
 
 本プロジェクト（10 人以下・NAS Docker・自前分析あり）では **ハイブリッド配置** を正とする。
 
-| データ種別 | 正本 | user スコープ | 理由 |
-| ---------- | ---- | ------------- | ---- |
-| ユーザー・予算・日次消費 | `app-db` | あり | 整合性・同時更新・認可 |
-| 自動予測状態・手動 lock | `app-db` | あり | 冪等・監査 |
-| 推論キャッシュ | `app-db` | **なし**（レース共有） | ML 1 回の設計 |
-| 予測 JSON 本文 | `var/predictions/{user_id}/` | あり | 大容量・手元確認・diff が容易 |
-| PLAY 状態・予測 | `var/play_mode/` + `owner_user_id` | あり | 現行資産の延長 |
+| データ種別               | 正本                               | user スコープ          | 理由                          |
+| ------------------------ | ---------------------------------- | ---------------------- | ----------------------------- |
+| ユーザー・予算・日次消費 | `app-db`                           | あり                   | 整合性・同時更新・認可        |
+| 自動予測状態・手動 lock  | `app-db`                           | あり                   | 冪等・監査                    |
+| 推論キャッシュ           | `app-db`                           | **なし**（レース共有） | ML 1 回の設計                 |
+| 予測 JSON 本文           | `var/predictions/{user_id}/`       | あり                   | 大容量・手元確認・diff が容易 |
+| PLAY 状態・予測          | `var/play_mode/` + `owner_user_id` | あり                   | 現行資産の延長                |
 
 **原則**:
 
@@ -578,11 +578,11 @@ var/inference_cache/{race_date}/{race_id}.json
 
 ### 7.2 環境別アクセス
 
-| 環境 | `app-db` | 予測 JSON（`var/`） | 推奨手段 |
-| ---- | -------- | ------------------- | -------- |
-| **本番 NAS** | ポート **非公開**（compose 内部のみ） | `./var` bind mount | API、`docker compose exec`、**export タスク** |
-| **WSL 開発** | `127.0.0.1:15433→5432`（**dev profile のみ**） | リポジトリ `./var` | ファイル直接、psql、export |
-| **競馬データ** | 既存 `DB_*`（JVStable・LAN） | — | 既存分析パイプライン |
+| 環境           | `app-db`                                       | 予測 JSON（`var/`） | 推奨手段                                      |
+| -------------- | ---------------------------------------------- | ------------------- | --------------------------------------------- |
+| **本番 NAS**   | ポート **非公開**（compose 内部のみ）          | `./var` bind mount  | API、`docker compose exec`、**export タスク** |
+| **WSL 開発**   | `127.0.0.1:15433→5432`（**dev profile のみ**） | リポジトリ `./var`  | ファイル直接、psql、export                    |
+| **競馬データ** | 既存 `DB_*`（JVStable・LAN）                   | —                   | 既存分析パイプライン                          |
 
 本番で `app-db` を LAN 公開 **しない**。開発時の不便は **dev profile + export** で解消する。
 
@@ -593,10 +593,10 @@ var/inference_cache/{race_date}/{race_id}.json
 **`docker-compose.yml`（本番・共通）** — `app-db` に **ports なし**:
 
 ```yaml
-  app-db:
-    image: postgres:18-alpine
-    # ... volumes, healthcheck ...
-    # ホスト ports 公開なし
+app-db:
+  image: postgres:18-alpine
+  # ... volumes, healthcheck ...
+  # ホスト ports 公開なし
 ```
 
 **`docker-compose.dev.yml`（D18・確定・リポジトリに commit）**:
@@ -626,11 +626,11 @@ docker compose exec app-db psql -U vanguard_app -d vanguard_app
 
 ホストから本番 DB に常時接続する運用は **推奨しない**。分析・レポートの正規経路は **読み取り専用 export** とする。
 
-| タスク（案） | Phase | 出力 |
-| ------------ | ----- | ---- |
-| `uv run task app:export-users` | 2 | `work/exports/users_*.json` |
-| `uv run task app:export-auto-predict-runs` | 4 | `work/exports/auto_predict_*.csv` |
-| `uv run task app:export-predictions` | 3 | `work/exports/predictions_{user_id}_*.jsonl`（`var/` 走査） |
+| タスク（案）                               | Phase | 出力                                                        |
+| ------------------------------------------ | ----- | ----------------------------------------------------------- |
+| `uv run task app:export-users`             | 2     | `work/exports/users_*.json`                                 |
+| `uv run task app:export-auto-predict-runs` | 4     | `work/exports/auto_predict_*.csv`                           |
+| `uv run task app:export-predictions`       | 3     | `work/exports/predictions_{user_id}_*.jsonl`（`var/` 走査） |
 
 実装: `scripts/export_app_data.py` — `VANGUARD_APP_DATABASE_URL` または `var/` を読み、**書込は export 先のみ**。本番実行は NAS 上 `docker compose exec api uv run ...` でも可。
 
@@ -653,11 +653,11 @@ docker compose exec app-db psql -U vanguard_app -d vanguard_app
 
 ### 7.6 バックアップ（2 系統）
 
-| 対象 | 方法 | 頻度目安 |
-| ---- | ---- | -------- |
-| `app-db` | `pg_dump`（NAS cron / `docker compose exec app-db pg_dump ...`） | 日次 |
-| `var/predictions`, `var/play_mode` | `./var` ディレクトリの snapshot / rsync | 日次（DB と同タイミング推奨） |
-| JVStable | 既存 JVStable 運用（Vanguard 管外） | — |
+| 対象                               | 方法                                                             | 頻度目安                      |
+| ---------------------------------- | ---------------------------------------------------------------- | ----------------------------- |
+| `app-db`                           | `pg_dump`（NAS cron / `docker compose exec app-db pg_dump ...`） | 日次                          |
+| `var/predictions`, `var/play_mode` | `./var` ディレクトリの snapshot / rsync                          | 日次（DB と同タイミング推奨） |
+| JVStable                           | 既存 JVStable 運用（Vanguard 管外）                              | —                             |
 
 リストア検証は **dev profile 上の app-db** で四半期 1 回を推奨する。
 
@@ -667,43 +667,43 @@ docker compose exec app-db psql -U vanguard_app -d vanguard_app
 
 ### 8.1 新規エンドポイント
 
-| メソッド | パス |  role  | 説明 |
-| -------- | ---- | ------ | ---- |
-| `GET` | `/api/me` | pending+ | 自分の profile + status + 予算（pending も可） |
-| `GET` | `/api/admin/users` | admin | 一覧（`?status=pending` フィルタ） |
-| `POST` | `/api/admin/users/{user_id}/approve` | admin | **承認** — body: 初期予算 3 項目, `role`（任意） |
-| `POST` | `/api/admin/users/{user_id}/reject` | admin | **拒否** — `status=disabled` |
-| `PATCH` | `/api/admin/users/{user_id}` | admin | `display_name` 修正、`disabled` 化（**予算不可**） |
-| `POST` | `/api/internal/auth/upsert-on-login` | internal | 初回 pending 作成 / ログイン更新（Next のみ） |
+| メソッド | パス                                 | role     | 説明                                               |
+| -------- | ------------------------------------ | -------- | -------------------------------------------------- |
+| `GET`    | `/api/me`                            | pending+ | 自分の profile + status + 予算（pending も可）     |
+| `GET`    | `/api/admin/users`                   | admin    | 一覧（`?status=pending` フィルタ）                 |
+| `POST`   | `/api/admin/users/{user_id}/approve` | admin    | **承認** — body: 初期予算 3 項目, `role`（任意）   |
+| `POST`   | `/api/admin/users/{user_id}/reject`  | admin    | **拒否** — `status=disabled`                       |
+| `PATCH`  | `/api/admin/users/{user_id}`         | admin    | `display_name` 修正、`disabled` 化（**予算不可**） |
+| `POST`   | `/api/internal/auth/upsert-on-login` | internal | 初回 pending 作成 / ログイン更新（Next のみ）      |
 
 ### 8.2 既存エンドポイント変更
 
-| パス | 変更 |
-| ---- | ---- |
-| `GET/POST /api/races/{id}/prediction/*` | user スコープ。path 変更なし、auth でフィルタ |
-| `POST /api/races/{id}/predict` | auth 必須、manual lock |
-| `GET/POST /api/portfolio/*` | **auth user 自身** の予算のみ（admin も他人分は不可・D10） |
-| `POST /api/play/sessions` | `owner_user_id` = auth user |
-| `GET /api/play/sessions/{id}/*` | owner チェック |
+| パス                                    | 変更                                                       |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `GET/POST /api/races/{id}/prediction/*` | user スコープ。path 変更なし、auth でフィルタ              |
+| `POST /api/races/{id}/predict`          | auth 必須、manual lock                                     |
+| `GET/POST /api/portfolio/*`             | **auth user 自身** の予算のみ（admin も他人分は不可・D10） |
+| `POST /api/play/sessions`               | `owner_user_id` = auth user                                |
+| `GET /api/play/sessions/{id}/*`         | owner チェック                                             |
 
 ### 8.3 認証・認可（エンドポイント別）
 
-| パス | 条件 |
-| ---- | ---- |
+| パス                | 条件                                    |
+| ------------------- | --------------------------------------- |
 | `/api/monitoring/*` | **`active` + `role=admin` のみ**（D15） |
-| `/health` | 内部ヘルス（認証なし） |
+| `/health`           | 内部ヘルス（認証なし）                  |
 
 ### 8.4 エラーコード追加
 
-| code | HTTP | 意味 |
-| ---- | ---- | ---- |
-| `AUTH_REQUIRED` | 401 | 未認証 |
-| `AUTH_INVALID` | 401 | 署名不正 |
-| `USER_NOT_PROVISIONED` | 403 | 未使用（初回は pending 作成のため） |
-| `USER_PENDING` | 403 | 承認待ち（業務 API） |
-| `USER_DISABLED` | 403 | 無効化 |
-| `ADMIN_REQUIRED` | 403 | admin 専用リソース（monitoring 等） |
-| `FORBIDDEN_RESOURCE` | 403 | 他人の PLAY 等 |
+| code                   | HTTP | 意味                                |
+| ---------------------- | ---- | ----------------------------------- |
+| `AUTH_REQUIRED`        | 401  | 未認証                              |
+| `AUTH_INVALID`         | 401  | 署名不正                            |
+| `USER_NOT_PROVISIONED` | 403  | 未使用（初回は pending 作成のため） |
+| `USER_PENDING`         | 403  | 承認待ち（業務 API）                |
+| `USER_DISABLED`        | 403  | 無効化                              |
+| `ADMIN_REQUIRED`       | 403  | admin 専用リソース（monitoring 等） |
+| `FORBIDDEN_RESOURCE`   | 403  | 他人の PLAY 等                      |
 
 ---
 
@@ -711,22 +711,22 @@ docker compose exec app-db psql -U vanguard_app -d vanguard_app
 
 ### 9.1 新規画面
 
-| パス | 説明 |
-| ---- | ---- |
-| `/login` | Google ログインボタン |
-| `/pending` | **承認待ち**（pending ユーザー専用） |
-| `/auth/error` | OAuth / disabled エラー |
+| パス               | 説明                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `/login`           | Google ログインボタン                                  |
+| `/pending`         | **承認待ち**（pending ユーザー専用）                   |
+| `/auth/error`      | OAuth / disabled エラー                                |
 | `/pro/admin/users` | ユーザー管理（admin）— pending キュー + 承認ダイアログ |
 
 ### 9.2 変更
 
-| コンポーネント | 変更 |
-| -------------- | ---- |
-| `v2-layout-shell.tsx` | ログイン user 表示、ログアウト |
-| `v2-portfolio-settings.tsx` | `GET /api/me` + self mutation（global budget API から分離） |
-| `v2-nav.tsx` | admin リンク（role=admin）。**monitoring リンクは載せない**（D15） |
-| 予測履歴 UI | user スコープ（API が自動フィルタ） |
-| 自動予測ラベル | `source=auto` → 「自動 · 標準」 |
+| コンポーネント              | 変更                                                               |
+| --------------------------- | ------------------------------------------------------------------ |
+| `v2-layout-shell.tsx`       | ログイン user 表示、ログアウト                                     |
+| `v2-portfolio-settings.tsx` | `GET /api/me` + self mutation（global budget API から分離）        |
+| `v2-nav.tsx`                | admin リンク（role=admin）。**monitoring リンクは載せない**（D15） |
+| 予測履歴 UI                 | user スコープ（API が自動フィルタ）                                |
+| 自動予測ラベル              | `source=auto` → 「自動 · 標準」                                    |
 
 ### 9.3 middleware matcher
 
@@ -773,13 +773,13 @@ export const config = {
 
 ### 10.2 bootstrap admin（D16・確定）
 
-| 項目 | 内容 |
-| ---- | ---- |
-| 環境変数 | `VANGUARD_BOOTSTRAP_ADMIN_EMAIL`（`.env`。Git にコミットしない実値） |
-| タイミング | migration / `init.sql` 後段、または Alembic seed |
-| 条件 | `role='admin'` のユーザーが **0 名**のときのみ INSERT |
-| 属性 | `status=active`, `role=admin`, 予算は §2.3.1 テンプレ |
-| 初回ログイン | 該当 Google アカウントで OAuth → upsert は既存行を更新 |
+| 項目         | 内容                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| 環境変数     | `VANGUARD_BOOTSTRAP_ADMIN_EMAIL`（`.env`。Git にコミットしない実値） |
+| タイミング   | migration / `init.sql` 後段、または Alembic seed                     |
+| 条件         | `role='admin'` のユーザーが **0 名**のときのみ INSERT                |
+| 属性         | `status=active`, `role=admin`, 予算は §2.3.1 テンプレ                |
+| 初回ログイン | 該当 Google アカウントで OAuth → upsert は既存行を更新               |
 
 手動 SQL は不要。NAS 初回 deploy 前に `.env` に bootstrap email を設定する。
 
@@ -813,28 +813,28 @@ export const config = {
 
 ### 11.3 テスト
 
-| 種別 | 内容 |
-| ---- | ---- |
-| unit | auth middleware, HMAC, execution split, scheduler idempotency |
-| unit | manual lock skip |
-| integration | OAuth mock + predict per-user |
-| smoke | 本番 Google login → predict → settings |
-| ops | `app:verify-app-db`（Gate 0）· `app:smoke-multi-user-cutover`（Gate 5） |
+| 種別        | 内容                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
+| unit        | auth middleware, HMAC, execution split, scheduler idempotency           |
+| unit        | manual lock skip                                                        |
+| integration | OAuth mock + predict per-user                                           |
+| smoke       | 本番 Google login → predict → settings                                  |
+| ops         | `app:verify-app-db`（Gate 0）· `app:smoke-multi-user-cutover`（Gate 5） |
 
 ---
 
 ## 12. セキュリティ
 
-| 項目 | 対策 |
-| ---- | ---- |
-| API 直叩き | 127.0.0.1 bind |
-| ヘッダ偽造 | HMAC + secret ローテ手順 |
-| CSRF | SameSite cookie + OAuth state |
-| 秘密情報 | `.env` のみ。`GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `VANGUARD_INTERNAL_AUTH_SECRET` |
-| LAN 直アクセス | 非公開（compose 維持） |
-| `app-db` ポート | 本番非公開。dev は `docker-compose.dev.yml` で `127.0.0.1:15433` のみ（§7.3） |
-| 本番 DB 分析 | export タスク正本。ad hoc 書込禁止（§7.4） |
-| monitoring | **admin のみ**（§2.7） |
+| 項目            | 対策                                                                                |
+| --------------- | ----------------------------------------------------------------------------------- |
+| API 直叩き      | 127.0.0.1 bind                                                                      |
+| ヘッダ偽造      | HMAC + secret ローテ手順                                                            |
+| CSRF            | SameSite cookie + OAuth state                                                       |
+| 秘密情報        | `.env` のみ。`GOOGLE_CLIENT_SECRET`, `AUTH_SECRET`, `VANGUARD_INTERNAL_AUTH_SECRET` |
+| LAN 直アクセス  | 非公開（compose 維持）                                                              |
+| `app-db` ポート | 本番非公開。dev は `docker-compose.dev.yml` で `127.0.0.1:15433` のみ（§7.3）       |
+| 本番 DB 分析    | export タスク正本。ad hoc 書込禁止（§7.4）                                          |
+| monitoring      | **admin のみ**（§2.7）                                                              |
 
 ---
 
@@ -880,18 +880,18 @@ AUTH_URL=https://keiba-lab.com
 
 ### 14.1 一覧（2026-05-28 確定）
 
-| ID | 論点 | 決定 |
-| -- | ---- | ---- |
-| O1 | admin が他人の予算を編集できるか | **不可**。**承認時**に初期値のみ。以降は self のみ |
-| O2 | `vanguard_app` DB のホスト | **`docker-compose` の `app-db` 新設**（JVStable とは別） |
-| O3 | Dev UI アクセス | **`role=admin` のみ**（+ `VANGUARD_DEV_UI_ENABLED=1`） |
-| O4 | `/monitoring` | **`role=admin` のみ**（フロント + `/api/monitoring/*`） |
-| O5 | 初回 admin seed | **migration / seed** + `VANGUARD_BOOTSTRAP_ADMIN_EMAIL`。admin 未存在時のみ（D16） |
-| O6 | スケジューラ実装 | **`asyncio` ポーリング**（`lifespan`）。APScheduler **不採用**（D17） |
-| O7 | WSL dev の app-db ポート | **`docker-compose.dev.yml`** で `127.0.0.1:15433:5432`（D18） |
-| O8 | ストレージ配置 | **ハイブリッド**（§6.4） |
-| O9 | 分析・開発 DB アクセス | **dev override + export タスク**（§7） |
-| O10 | プロビジョニング | **パターン B**: 初回ログイン `pending` → admin 承認で `active` |
+| ID  | 論点                             | 決定                                                                               |
+| --- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| O1  | admin が他人の予算を編集できるか | **不可**。**承認時**に初期値のみ。以降は self のみ                                 |
+| O2  | `vanguard_app` DB のホスト       | **`docker-compose` の `app-db` 新設**（JVStable とは別）                           |
+| O3  | Dev UI アクセス                  | **`role=admin` のみ**（+ `VANGUARD_DEV_UI_ENABLED=1`）                             |
+| O4  | `/monitoring`                    | **`role=admin` のみ**（フロント + `/api/monitoring/*`）                            |
+| O5  | 初回 admin seed                  | **migration / seed** + `VANGUARD_BOOTSTRAP_ADMIN_EMAIL`。admin 未存在時のみ（D16） |
+| O6  | スケジューラ実装                 | **`asyncio` ポーリング**（`lifespan`）。APScheduler **不採用**（D17）              |
+| O7  | WSL dev の app-db ポート         | **`docker-compose.dev.yml`** で `127.0.0.1:15433:5432`（D18）                      |
+| O8  | ストレージ配置                   | **ハイブリッド**（§6.4）                                                           |
+| O9  | 分析・開発 DB アクセス           | **dev override + export タスク**（§7）                                             |
+| O10 | プロビジョニング                 | **パターン B**: 初回ログイン `pending` → admin 承認で `active`                     |
 
 **未決事項なし**（本期スコープ）。
 
@@ -899,11 +899,11 @@ AUTH_URL=https://keiba-lab.com
 
 ## 15. 改訂履歴
 
-| 日付 | 版 | 内容 |
-| ---- | -- | ---- |
-| 2026-05-28 | Draft | 初版起票 |
-| 2026-05-28 | Draft rev.1 | D10–D12・§3.0 app-db compose |
-| 2026-05-28 | Draft rev.2 | §6.4 データ正本・§7 分析・開発アクセス・export 方針 |
-| 2026-05-28 | Draft rev.3 | **パターン B** — pending 自動作成・admin 承認（§2.2–§2.3, §8, §10） |
-| 2026-05-28 | Draft rev.4 | **D15** — `/monitoring` admin 専用（§2.7, §8.3） |
+| 日付       | 版          | 内容                                                                                    |
+| ---------- | ----------- | --------------------------------------------------------------------------------------- |
+| 2026-05-28 | Draft       | 初版起票                                                                                |
+| 2026-05-28 | Draft rev.1 | D10–D12・§3.0 app-db compose                                                            |
+| 2026-05-28 | Draft rev.2 | §6.4 データ正本・§7 分析・開発アクセス・export 方針                                     |
+| 2026-05-28 | Draft rev.3 | **パターン B** — pending 自動作成・admin 承認（§2.2–§2.3, §8, §10）                     |
+| 2026-05-28 | Draft rev.4 | **D15** — `/monitoring` admin 専用（§2.7, §8.3）                                        |
 | 2026-05-28 | Draft rev.5 | **O5–O7 確定** — bootstrap email・asyncio scheduler・dev compose ポート（§14 未決なし） |

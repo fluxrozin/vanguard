@@ -7,12 +7,12 @@ Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_la
 
 ## 前提 (Phase H 確定)
 
-| 層 | 判定 |
-| --- | --- |
-| 主因 | Layer1 t6 モデル劣化 |
-| 副因 | odds drift、券種構成 (ワイド偏重) |
-| D6 gate/selector | いきなり触らない |
-| D6_t6 再設計 | **保留** |
+| 層               | 判定                              |
+| ---------------- | --------------------------------- |
+| 主因             | Layer1 t6 モデル劣化              |
+| 副因             | odds drift、券種構成 (ワイド偏重) |
+| D6 gate/selector | いきなり触らない                  |
+| D6_t6 再設計     | **保留**                          |
 
 正本: [`standard_v31_t6_native_failure_analysis_20260603.md`](../../docs/analysis/evidence/standard_v31_t6_native_failure_analysis_20260603.md)
 
@@ -25,23 +25,23 @@ Related: [`v35_phase_n_strategy_layer_remediation.md`](./v35_phase_n_strategy_la
 
 ## 工程
 
-| ID | 内容 | 状態 | 成果物 |
-| --- | --- | --- | --- |
-| I0 | Phase H 前提で D6_t6 保留 | ✅ | 本計画 |
-| I1 | Layer1 診断 (legacy vs t6) | ✅ **2026-06-03** | [`layer1_t6_model_diagnostic_20260603.md`](../../docs/analysis/evidence/layer1_t6_model_diagnostic_20260603.md) · `layer1_t6_model_diagnostic.py` |
-| I1b | I1 派生比較 | ✅ **2026-06-03** | [`layer1_t6_i1b_comparison_20260603.md`](../../docs/analysis/evidence/layer1_t6_i1b_comparison_20260603.md) |
-| I2 | t6 market 特徴量再設計 | ✅ **2026-06-03** | `layer1_t6_market_features.py` · [`layer1_t6_i2_multi_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_multi_20260603.md) · [`layer1_t6_i2_i2_1_vs_i2_0_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_i2_1_vs_i2_0_20260603.md) · `artifacts/baseline_t6_native/i2_*` |
-| I3 | calibration 工程 | ✅ **2026-06-03** | `layer1_t6_calibration.py` · [`layer1_t6_i3_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3_calibration_20260603.md) · [`layer1_t6_i3b_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3b_calibration_20260603.md) |
-| I4 | odds drift 補正分析 | ✅ **2026-06-03** | `layer1_t6_odds_drift.py` · [`layer1_t6_i4_odds_drift_ev_rescale_20260603.md`](../../docs/analysis/evidence/layer1_t6_i4_odds_drift_ev_rescale_20260603.md) · `artifacts/baseline_t6_native/i4_ev_rescale/` |
-| I5 | 再設計 Layer1 OOF → 4 preset 再 BT | ✅ **2026-06-03** | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) · `layer1_t6_i5_preset_backtest.py` · D6 ROI **87.9%** (G2 +19.1pt) · **ゲート NG** |
+| ID  | 内容                               | 状態              | 成果物                                                                                                                                                                                                                                                                                 |
+| --- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I0  | Phase H 前提で D6_t6 保留          | ✅                | 本計画                                                                                                                                                                                                                                                                                 |
+| I1  | Layer1 診断 (legacy vs t6)         | ✅ **2026-06-03** | [`layer1_t6_model_diagnostic_20260603.md`](../../docs/analysis/evidence/layer1_t6_model_diagnostic_20260603.md) · `layer1_t6_model_diagnostic.py`                                                                                                                                      |
+| I1b | I1 派生比較                        | ✅ **2026-06-03** | [`layer1_t6_i1b_comparison_20260603.md`](../../docs/analysis/evidence/layer1_t6_i1b_comparison_20260603.md)                                                                                                                                                                            |
+| I2  | t6 market 特徴量再設計             | ✅ **2026-06-03** | `layer1_t6_market_features.py` · [`layer1_t6_i2_multi_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_multi_20260603.md) · [`layer1_t6_i2_i2_1_vs_i2_0_20260603.md`](../../docs/analysis/evidence/layer1_t6_i2_i2_1_vs_i2_0_20260603.md) · `artifacts/baseline_t6_native/i2_*` |
+| I3  | calibration 工程                   | ✅ **2026-06-03** | `layer1_t6_calibration.py` · [`layer1_t6_i3_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3_calibration_20260603.md) · [`layer1_t6_i3b_calibration_20260603.md`](../../docs/analysis/evidence/layer1_t6_i3b_calibration_20260603.md)                               |
+| I4  | odds drift 補正分析                | ✅ **2026-06-03** | `layer1_t6_odds_drift.py` · [`layer1_t6_i4_odds_drift_ev_rescale_20260603.md`](../../docs/analysis/evidence/layer1_t6_i4_odds_drift_ev_rescale_20260603.md) · `artifacts/baseline_t6_native/i4_ev_rescale/`                                                                            |
+| I5  | 再設計 Layer1 OOF → 4 preset 再 BT | ✅ **2026-06-03** | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) · `layer1_t6_i5_preset_backtest.py` · D6 ROI **87.9%** (G2 +19.1pt) · **ゲート NG**                                                                                |
 
 ### I5 結果（2026-06-03 完走）
 
-| 項目 | 結果 |
-| --- | --- |
+| 項目     | 結果                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
 | evidence | [`layer1_t6_i5_preset_backtest_20260603.md`](../../docs/analysis/evidence/layer1_t6_i5_preset_backtest_20260603.md) |
-| D6 ROI | **87.9%**（G2 +19.1pt · **ゲート NG**） |
-| 次工程 | Phase N（N0–N4）— E5 再開不可 |
+| D6 ROI   | **87.9%**（G2 +19.1pt · **ゲート NG**）                                                                             |
+| 次工程   | Phase N（N0–N4）— E5 再開不可                                                                                       |
 
 ## I1 診断観点
 

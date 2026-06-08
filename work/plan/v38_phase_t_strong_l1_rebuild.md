@@ -22,23 +22,23 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 > **市場オッズより情報優位を持つ L1 を作る。採用判断は新 holdout のみ。モデル指標と馬券指標を分離して評価する。**
 
-### 0.3 レーン状態（2026-06-05 更新）
+### 0.3 レーン状態（2026-06-08 更新）
 
-| レーン | 状態 |
-| --- | --- |
-| **Phase R** | **closed / NG** · R5-final **deferred** |
-| **c8 baseline** | **research baseline**（本番候補ではない） |
-| **Phase S** | **起票不要** |
-| **Phase T** | **conditional_active** · T0 着手可 |
-| **Phase M / Doctrine w23** | 並行可 · L1 緊急載せ替えレーンにしない |
+| レーン                     | 状態                                      |
+| -------------------------- | ----------------------------------------- |
+| **Phase R**                | **closed / NG** · R5-final **deferred**   |
+| **c8 baseline**            | **research baseline**（本番候補ではない） |
+| **Phase S**                | **起票不要**                              |
+| **Phase T**                | **conditional_active** · T0 着手可        |
+| **Phase M / Doctrine**     | 並行可 · W1=2026w23 完走（2026-06-08）· L1 緊急載せ替えレーンにしない |
 
 ### 0.4 リリース種別（最短化の正本）
 
-| 種別 | 目標 | 目安 |
-| --- | --- | --- |
-| **Release A** | 管理者限定 shadow / **research release** | 2026-06 中旬〜下旬 |
-| **Release B** | 管理者1人 · 小額 · 固定上限 **experimental release** | 2026-07 中旬前後 |
-| **Release C** | 新 holdout 通過後の**正式リリース** | 2026-10 以降 |
+| 種別          | 目標                                                 | 目安               |
+| ------------- | ---------------------------------------------------- | ------------------ |
+| **Release A** | 管理者限定 shadow / **research release**             | 2026-06 中旬〜下旬 |
+| **Release B** | 管理者1人 · 小額 · 固定上限 **experimental release** | 2026-07 中旬前後   |
+| **Release C** | 新 holdout 通過後の**正式リリース**                  | 2026-10 以降       |
 
 > **最短リリースの狙いは Release B**。一般ユーザー向け本番を 6–7 月に狙うのは検証設計上不可。
 
@@ -51,32 +51,32 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 ### 1.1 Phase R サマリ（precheck 時点）
 
-| 工程 | 結果 | Phase T への示唆 |
-| --- | --- | --- |
-| R3 | 市場 baseline 定義済 | **採否の中核**へ昇格（T1） |
-| R4 G-R4 | **NG**（c9/c10/c11 いずれも c8 温存） | 校正微修正だけでは不十分 |
+| 工程        | 結果                                                                      | Phase T への示唆                              |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------------- |
+| R3          | 市場 baseline 定義済                                                      | **採否の中核**へ昇格（T1）                    |
+| R4 G-R4     | **NG**（c9/c10/c11 いずれも c8 温存）                                     | 校正微修正だけでは不十分                      |
 | R5-precheck | ROI 96.3% · 4月 87.3% · DSR 0.61 · 標準破産 · `proceed_provisional=False` | **c8 + Q 資産再接続は有望な本番候補ではない** |
 
 正本: [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](../../docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md) · [`phase_r_r4_l1_rebuild_20260605.md`](../../docs/analysis/evidence/phase_r_r4_l1_rebuild_20260605.md)
 
 ### 1.2 Phase Q/R の最大教訓
 
-| 教訓 | 意味 |
-| --- | --- |
-| モデル指標 ≠ 馬券指標 | AUC · ECE が改善しても ROI · 破産 · DSR が崩れることがある |
-| 市場に勝てない帯は馬券でも負ける | 人気順 · implied prob だけで説明できる部分を超えられない |
-| validation ROI 100% 超は採用根拠にならない | eval 窓だけの成功は封印窓で崩れる |
-| holdout 適応は封印汚染 | 結果を見て閾値 · stake · 校正を直すと検証が無効化される |
+| 教訓                                       | 意味                                                       |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| モデル指標 ≠ 馬券指標                      | AUC · ECE が改善しても ROI · 破産 · DSR が崩れることがある |
+| 市場に勝てない帯は馬券でも負ける           | 人気順 · implied prob だけで説明できる部分を超えられない   |
+| validation ROI 100% 超は採用根拠にならない | eval 窓だけの成功は封印窓で崩れる                          |
+| holdout 適応は封印汚染                     | 結果を見て閾値 · stake · 校正を直すと検証が無効化される    |
 
 ### 1.3 現行運用（管理者1人テスト環境）
 
-| 項目 | 扱い |
-| --- | --- |
-| 管理者1人の実験運用 | **継続可**（研究ログ · 固定予算上限内） |
-| 一般ユーザー向け本番化 | **不可** |
-| 予算拡大 · 自信あり表示 | **不可** |
-| c8 系の本番候補扱い | **不可** |
-| 次期 L1 の比較対象 | **可**（research baseline として明示） |
+| 項目                    | 扱い                                    |
+| ----------------------- | --------------------------------------- |
+| 管理者1人の実験運用     | **継続可**（研究ログ · 固定予算上限内） |
+| 一般ユーザー向け本番化  | **不可**                                |
+| 予算拡大 · 自信あり表示 | **不可**                                |
+| c8 系の本番候補扱い     | **不可**                                |
+| 次期 L1 の比較対象      | **可**（research baseline として明示）  |
 
 ---
 
@@ -84,49 +84,49 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 ### 2.1 In scope
 
-| 領域 | 内容 |
-| --- | --- |
-| **T0** | 評価窓 · sealed holdout · 二階評価設計の固定 |
-| **T1** | 市場 baseline の**中核化**（比較表ではなく採否軸） |
-| **T2** | ターゲット拡張（win · top-k · market residual 等） |
-| **T3** | race-wise / ranking / residual 系目的関数 |
-| **T4** | 特徴量監査と再設計（as-of · オッズ時点） |
-| **T5** | モデル指標 vs 馬券指標の分離評価 |
-| **T6** | Q 資産再接続 — **T-G6 正式採用**（新 holdout） |
-| **T6-B** | **Release B** 用限定 BT（短期 forward · 資金制約 · experimental） |
-| **Gates** | T-G0 〜 T-G6 · **T-X0 〜 T-X3**（Release B · §4.2） |
+| 領域      | 内容                                                              |
+| --------- | ----------------------------------------------------------------- |
+| **T0**    | 評価窓 · sealed holdout · 二階評価設計の固定                      |
+| **T1**    | 市場 baseline の**中核化**（比較表ではなく採否軸）                |
+| **T2**    | ターゲット拡張（win · top-k · market residual 等）                |
+| **T3**    | race-wise / ranking / residual 系目的関数                         |
+| **T4**    | 特徴量監査と再設計（as-of · オッズ時点）                          |
+| **T5**    | モデル指標 vs 馬券指標の分離評価                                  |
+| **T6**    | Q 資産再接続 — **T-G6 正式採用**（新 holdout）                    |
+| **T6-B**  | **Release B** 用限定 BT（短期 forward · 資金制約 · experimental） |
+| **Gates** | T-G0 〜 T-G6 · **T-X0 〜 T-X3**（Release B · §4.2）               |
 
 ### 2.2 Out of scope（本 Phase）
 
 - **緊急本番載せ替え**（Phase S 相当）
 - **Release C** 相当の一般ユーザー本番（T-G6 + 新 sealed holdout まで）
-- 本番 TOML / portfolio 差替 · v3 本番 flag ON · AUD-26 再開
+- 本番 TOML / portfolio 差替 · **Phase Q 正式 GO** · 層 C 解凍（Operator 試用は AUD-26 · [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)）
 - holdout 結果を見た**適応チューニング**
 - eval 窓 ROI のみでの採用 GO
 - **Phase R2** 名の再利用（逆順馬単サテライトと混同）
 
 ### 2.3 温存資産
 
-| 資産 | Phase T での扱い |
-| --- | --- |
-| Q1 見送り指標 · Q4 プロファイル · Q5 資金制約 · Q6 ゲート設計 | T6 で**新 L1** に載せ替えて検証 |
-| Q2 **c8** | **research baseline** · 候補の主役ではない |
-| Phase R R1–R3 evidence | T0/T1 の入力として参照 |
+| 資産                                                          | Phase T での扱い                           |
+| ------------------------------------------------------------- | ------------------------------------------ |
+| Q1 見送り指標 · Q4 プロファイル · Q5 資金制約 · Q6 ゲート設計 | T6 で**新 L1** に載せ替えて検証            |
+| Q2 **c8**                                                     | **research baseline** · 候補の主役ではない |
+| Phase R R1–R3 evidence                                        | T0/T1 の入力として参照                     |
 
 ---
 
 ## 3. 工程（T0–T6）
 
-| ID | 名称 | 目的 | 主な成果物 |
-| --- | --- | --- | --- |
-| **T0** | 評価設計固定 | 窓台帳 · 次 holdout 確保 · 二階評価 | `phase_t_t0_eval_design_YYYYMMDD.md` |
-| **T1** | 市場 baseline 中核化 | 採否軸としての市場比較 | `phase_t_t1_market_baseline_core_YYYYMMDD.md` |
-| **T2** | ターゲット拡張 | win 以外 · **market residual** | `phase_t_t2_target_expansion_YYYYMMDD.md` |
-| **T3** | 目的関数再設計 | race-wise · ranking · residual loss | `phase_t_t3_objective_redesign_YYYYMMDD.md` |
-| **T4** | 特徴量再設計 | as-of · オッズ時点 · 市場乖離 | `phase_t_t4_feature_redesign_YYYYMMDD.md` |
-| **T5** | 二階評価 | モデル指標 PASS 後に馬券指標 | `phase_t_t5_dual_metric_eval_YYYYMMDD.md` |
-| **T6** | 正式 Q 再接続 BT | pro_quint · **新 holdout** · G-T6 | `phase_t_t6_q_asset_reconnect_YYYYMMDD.md` |
-| **T6-B** | Release B 限定 BT | forward/validation · experimental gate | `phase_t_t6b_release_b_experimental_YYYYMMDD.md` |
+| ID       | 名称                 | 目的                                   | 主な成果物                                       |
+| -------- | -------------------- | -------------------------------------- | ------------------------------------------------ |
+| **T0**   | 評価設計固定         | 窓台帳 · 次 holdout 確保 · 二階評価    | `phase_t_t0_eval_design_YYYYMMDD.md`             |
+| **T1**   | 市場 baseline 中核化 | 採否軸としての市場比較                 | `phase_t_t1_market_baseline_core_YYYYMMDD.md`    |
+| **T2**   | ターゲット拡張       | win 以外 · **market residual**         | `phase_t_t2_target_expansion_YYYYMMDD.md`        |
+| **T3**   | 目的関数再設計       | race-wise · ranking · residual loss    | `phase_t_t3_objective_redesign_YYYYMMDD.md`      |
+| **T4**   | 特徴量再設計         | as-of · オッズ時点 · 市場乖離          | `phase_t_t4_feature_redesign_YYYYMMDD.md`        |
+| **T5**   | 二階評価             | モデル指標 PASS 後に馬券指標           | `phase_t_t5_dual_metric_eval_YYYYMMDD.md`        |
+| **T6**   | 正式 Q 再接続 BT     | pro_quint · **新 holdout** · G-T6      | `phase_t_t6_q_asset_reconnect_YYYYMMDD.md`       |
+| **T6-B** | Release B 限定 BT    | forward/validation · experimental gate | `phase_t_t6b_release_b_experimental_YYYYMMDD.md` |
 
 ### 3.1 着手順（最短リリーストラック）
 
@@ -160,22 +160,22 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 ### 3.1.1 カレンダー目安（最短）
 
-| 期間 | 工程 |
-| --- | --- |
-| 2026-06-05〜07 | Phase R administrative close · Phase T **T0–T4** |
-| 2026-06-17〜25 | 新 L1 候補 · WF/OOF · T5 モデル指標 |
-| 2026-06-26〜07-10 | **T6-B** Release B 限定 BT |
-| 2026-07 中旬 | **Release B**（T-X3 PASS 時） |
-| 6 月 OOF 後 | R5-final post-close audit（採用判断は変更しない） |
-| 2026-10+ | **Release C**（T-G6 · 新 sealed holdout） |
+| 期間              | 工程                                              |
+| ----------------- | ------------------------------------------------- |
+| 2026-06-05〜07    | Phase R administrative close · Phase T **T0–T4**  |
+| 2026-06-17〜25    | 新 L1 候補 · WF/OOF · T5 モデル指標               |
+| 2026-06-26〜07-10 | **T6-B** Release B 限定 BT                        |
+| 2026-07 中旬      | **Release B**（T-X3 PASS 時）                     |
+| 6 月 OOF 後       | R5-final post-close audit（採用判断は変更しない） |
+| 2026-10+          | **Release C**（T-G6 · 新 sealed holdout）         |
 
 ### 3.2 conditional_active の境界
 
-| タイミング | 可 | 不可 |
-| --- | --- | --- |
-| **conditional_active 中** | T0–T5 本格実施 · T6-B · Release A/B 準備 | sealed_2026Q2 を Phase T fit/調整に使用 · 本番 TOML 正式採用 |
-| **R5-final post-close 後** | T6 正式 · T-G6 評価 | post-close 結果での載せ替え・閾値適応 |
-| **常時** | c8 比較 · 研究ログ | 一般公開 · 予算拡大 · 「本番候補」表示 |
+| タイミング                 | 可                                       | 不可                                                         |
+| -------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| **conditional_active 中**  | T0–T5 本格実施 · T6-B · Release A/B 準備 | sealed_2026Q2 を Phase T fit/調整に使用 · 本番 TOML 正式採用 |
+| **R5-final post-close 後** | T6 正式 · T-G6 評価                      | post-close 結果での載せ替え・閾値適応                        |
+| **常時**                   | c8 比較 · 研究ログ                       | 一般公開 · 予算拡大 · 「本番候補」表示                       |
 
 ### 3.3 T0 — 評価設計の固定
 
@@ -246,49 +246,49 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 ### 3.10 T6-B — Release B 限定 BT
 
-| 項目 | 条件 |
-| --- | --- |
+| 項目 | 条件                                                      |
+| ---- | --------------------------------------------------------- |
 | 目的 | **admin-only experimental release** 判定（T-G6 ではない） |
-| 窓 | 短期 forward / validation（**sealed_2026Q2 不使用**） |
-| 比較 | market baseline · c8 research baseline |
-| 本番 | TOML / flag **変更しない** |
-| 表示 | experimental / research 明記 |
+| 窓   | 短期 forward / validation（**sealed_2026Q2 不使用**）     |
+| 比較 | market baseline · c8 research baseline                    |
+| 本番 | TOML / flag **変更しない**                                |
+| 表示 | experimental / research 明記                              |
 
 ---
 
 ## 4. 構造ゲート（T-G0 〜 T-G6 · T-X0 〜 T-X3）
 
-| Gate | 名称 | PASS 条件（概要） |
-| --- | --- | --- |
-| **T-G0** | Phase R クローズ | **administrative_ng_close** · minutes FINAL · R5-final deferred 明記 |
-| **T-X0** | conditional active | T-G0 相当 · AUD-29 conditional_active · 本番反映禁止 |
-| **T-G1** | 評価設計 | T0 evidence に窓台帳 · 次 holdout 封印 · 二階評価定義 |
-| **T-G2** | 市場 baseline | T1 で baseline 定義 · 全候補の市場差分表 |
-| **T-G3** | ターゲット | T2 でターゲット候補と market residual 方針が固定 |
-| **T-G4** | 目的関数 | T3 で採用 loss と race-wise 設計が evidence 化 |
-| **T-G5** | 特徴量 | T4 で as-of 契約 · リーク監査 · 特徴量台帳 |
-| **T-G6** | 馬券採用 | **新 holdout のみ** · Q6/R-G5 同型（ROI · 月別 · DSR · PBO · Q5 破産） |
+| Gate     | 名称               | PASS 条件（概要）                                                      |
+| -------- | ------------------ | ---------------------------------------------------------------------- |
+| **T-G0** | Phase R クローズ   | **administrative_ng_close** · minutes FINAL · R5-final deferred 明記   |
+| **T-X0** | conditional active | T-G0 相当 · AUD-29 conditional_active · 本番反映禁止                   |
+| **T-G1** | 評価設計           | T0 evidence に窓台帳 · 次 holdout 封印 · 二階評価定義                  |
+| **T-G2** | 市場 baseline      | T1 で baseline 定義 · 全候補の市場差分表                               |
+| **T-G3** | ターゲット         | T2 でターゲット候補と market residual 方針が固定                       |
+| **T-G4** | 目的関数           | T3 で採用 loss と race-wise 設計が evidence 化                         |
+| **T-G5** | 特徴量             | T4 で as-of 契約 · リーク監査 · 特徴量台帳                             |
+| **T-G6** | 馬券採用           | **新 holdout のみ** · Q6/R-G5 同型（ROI · 月別 · DSR · PBO · Q5 破産） |
 
 ### 4.1 T-G6 採用条件（Q6/R-G5 継承 · 新 holdout 適用）
 
-| 条件 | 閾値 |
-| --- | --- |
-| 標準 holdout ROI | ≥ **100%** |
-| 月別 ROI（holdout 内） | 各月 ≥ **90%** |
-| DSR | ≥ **0.80** |
-| PBO (CSCV) | ≤ **0.50** |
-| 資金制約 | Q5 同型 · 破産プリセット **0**（標準必須） |
+| 条件                   | 閾値                                       |
+| ---------------------- | ------------------------------------------ |
+| 標準 holdout ROI       | ≥ **100%**                                 |
+| 月別 ROI（holdout 内） | 各月 ≥ **90%**                             |
+| DSR                    | ≥ **0.80**                                 |
+| PBO (CSCV)             | ≤ **0.50**                                 |
+| 資金制約               | Q5 同型 · 破産プリセット **0**（標準必須） |
 
 **validation ROI 100% 超のみでは PASS しない。**
 
 ### 4.2 Release B ゲート（T-X0 〜 T-X3）
 
-| Gate | 名称 | PASS 条件（概要） |
-| --- | --- | --- |
-| **T-X0** | conditional active | Phase R administrative close · R5-final deferred · 禁止事項確認 |
-| **T-X1** | model viability | market baseline 差分 · c8 以上 · calibration/decile/residual 構造 OK |
-| **T-X2** | experimental betting | 限定 BT · 固定予算内破産なし · 過剰購入なし · DD 許容 |
-| **T-X3** | admin-only release | 管理者1人 · 予算固定 · 自動拡大禁止 · ログ完全 · experimental 表示 |
+| Gate     | 名称                 | PASS 条件（概要）                                                    |
+| -------- | -------------------- | -------------------------------------------------------------------- |
+| **T-X0** | conditional active   | Phase R administrative close · R5-final deferred · 禁止事項確認      |
+| **T-X1** | model viability      | market baseline 差分 · c8 以上 · calibration/decile/residual 構造 OK |
+| **T-X2** | experimental betting | 限定 BT · 固定予算内破産なし · 過剰購入なし · DD 許容                |
+| **T-X3** | admin-only release   | 管理者1人 · 予算固定 · 自動拡大禁止 · ログ完全 · experimental 表示   |
 
 ### 4.3 絶対にやらないこと（最短化でも不可）
 
@@ -304,28 +304,28 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 ## 5. 不変制約（Phase T 全体）
 
-| 制約 ID | 内容 |
-| --- | --- |
-| **no emergency replacement** | 緊急載せ替えを目的にしない |
-| **no holdout adaptation** | holdout 結果を見た後の適応チューニング禁止 |
-| **no validation-only GO** | validation ROI のみで採用判断しない |
-| **market baseline first** | 市場 baseline を採否軸の中核に置く |
-| **model metric ≠ betting metric** | モデル指標と馬券 ROI を分離評価する |
-| **c8 is research baseline** | c8 は研究 baseline · 候補主役ではない |
-| **T6 reconnects Q assets** | Q 資産は再利用するが新 L1 候補の検証レーン |
+| 制約 ID                           | 内容                                       |
+| --------------------------------- | ------------------------------------------ |
+| **no emergency replacement**      | 緊急載せ替えを目的にしない                 |
+| **no holdout adaptation**         | holdout 結果を見た後の適応チューニング禁止 |
+| **no validation-only GO**         | validation ROI のみで採用判断しない        |
+| **market baseline first**         | 市場 baseline を採否軸の中核に置く         |
+| **model metric ≠ betting metric** | モデル指標と馬券 ROI を分離評価する        |
+| **c8 is research baseline**       | c8 は研究 baseline · 候補主役ではない      |
+| **T6 reconnects Q assets**        | Q 資産は再利用するが新 L1 候補の検証レーン |
 
 ---
 
 ## 6. 禁止事項
 
-| タイミング | 禁止 |
-| --- | --- |
-| conditional_active 前 | T0 以外の本格実験 |
-| T0–T-G6 | 本番 TOML / portfolio 差替 · v3 flag ON · AUD-26 再開 |
-| 常時 | **2026 Q1 · sealed_2026Q2** を fit/閾値/中間採用に使用 |
-| 常時 | eval 窓 slicing のみでの本番 GO |
-| 常時 | holdout 結果に合わせた閾値 · stake · 校正 · R4 新候補復活 |
-| Post-Q/R | Phase Q §Q7 禁止事項 · Phase R §5 禁止事項の継承 |
+| タイミング            | 禁止                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| conditional_active 前 | T0 以外の本格実験                                                                              |
+| T0–T-G6               | 本番 TOML / portfolio 差替 · Phase Q 正式 GO · 層 C 解凍（Operator 試用は AUD-26 別 evidence） |
+| 常時                  | **2026 Q1 · sealed_2026Q2** を fit/閾値/中間採用に使用                                         |
+| 常時                  | eval 窓 slicing のみでの本番 GO                                                                |
+| 常時                  | holdout 結果に合わせた閾値 · stake · 校正 · R4 新候補復活                                      |
+| Post-Q/R              | Phase Q §Q7 禁止事項 · Phase R §5 禁止事項の継承                                               |
 
 ---
 
@@ -357,37 +357,37 @@ Phase R administrative NG close ──→ Phase T conditional_active
 
 ## 8. Artifact 台帳（起票時点）
 
-| 種別 | パス |
-| --- | --- |
-| c8 research baseline OOF | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/` |
-| R4 c8_baseline（R5 正本） | `artifacts/baseline_r4_calibrated/c8_baseline/` |
-| Phase R R3 baseline evidence | [`phase_r_r3_market_baseline_20260605.md`](../../docs/analysis/evidence/phase_r_r3_market_baseline_20260605.md) |
-| R5-final readiness | [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) |
-| R5-final evidence（未） | `phase_r_r5_q_asset_reconnect_final_YYYYMMDD.md` |
-| Phase T T0 eval design | [`phase_t_t0_eval_design_20260605.md`](../../docs/analysis/evidence/phase_t_t0_eval_design_20260605.md) · JSON `artifacts/monitoring/phase_t_t0_eval_design_20260605.json` |
-| Phase T T1 market baseline core | [`phase_t_t1_market_baseline_core_20260605.md`](../../docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md) · JSON `artifacts/monitoring/phase_t_t1_market_baseline_core_20260605.json` |
-| Phase T T2 target expansion | [`phase_t_t2_target_expansion_20260605.md`](../../docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md) · JSON `artifacts/monitoring/phase_t_t2_target_expansion_20260605.json` |
-| Phase T T3 objective redesign | [`phase_t_t3_objective_redesign_20260605.md`](../../docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md) · JSON `artifacts/monitoring/phase_t_t3_objective_redesign_20260605.json` |
-| Phase T T4 feature redesign | [`phase_t_t4_feature_redesign_20260605.md`](../../docs/analysis/evidence/phase_t_t4_feature_redesign_20260605.md) · JSON `artifacts/monitoring/phase_t_t4_feature_redesign_20260605.json` |
-| Phase T T5 dual metric eval | [`phase_t_t5_dual_metric_eval_20260605.md`](../../docs/analysis/evidence/phase_t_t5_dual_metric_eval_20260605.md) · 第一候補 v1 **T-X1 NG** |
-| Phase T T5-v1 failure diagnostic | [`phase_t_t5_v1_failure_diagnostic_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v1_failure_diagnostic_20260605.md) |
-| Phase T T5-v2 objective/target design | [`phase_t_t5_v2_objective_target_design_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2_objective_target_design_20260605.md) |
-| Phase T T5-v2a positive residual pilot | [`phase_t_t5_v2a_positive_residual_pilot_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2a_positive_residual_pilot_20260605.md) · **v2a_continue** |
-| Phase T T5-v2a threshold/top-k policy | [`phase_t_t5_v2a_threshold_topk_policy_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2a_threshold_topk_policy_20260605.md) · 推奨 **top2_per_race** |
-| Phase T T5-v2b residual ranking ablation | [`phase_t_t5_v2b_residual_ranking_ablation_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2b_residual_ranking_ablation_20260605.md) · v2a 維持 |
-| Phase T T5-v2c calibration | [`phase_t_t5_v2c_calibration_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2c_calibration_20260605.md) |
-| Phase T T6–T6-B evidence（未） | `phase_t_t6_*` 以降 |
-| チェックリスト | [`phase_t_strong_l1_rebuild_checklist.md`](../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md) |
+| 種別                                     | パス                                                                                                                                                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| c8 research baseline OOF                 | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/`                                                                                                                                      |
+| R4 c8_baseline（R5 正本）                | `artifacts/baseline_r4_calibrated/c8_baseline/`                                                                                                                                                       |
+| Phase R R3 baseline evidence             | [`phase_r_r3_market_baseline_20260605.md`](../../docs/analysis/evidence/phase_r_r3_market_baseline_20260605.md)                                                                                       |
+| R5-final readiness                       | [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md)                                                                                       |
+| R5-final evidence（未）                  | `phase_r_r5_q_asset_reconnect_final_YYYYMMDD.md`                                                                                                                                                      |
+| Phase T T0 eval design                   | [`phase_t_t0_eval_design_20260605.md`](../../docs/analysis/evidence/phase_t_t0_eval_design_20260605.md) · JSON `artifacts/monitoring/phase_t_t0_eval_design_20260605.json`                            |
+| Phase T T1 market baseline core          | [`phase_t_t1_market_baseline_core_20260605.md`](../../docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md) · JSON `artifacts/monitoring/phase_t_t1_market_baseline_core_20260605.json` |
+| Phase T T2 target expansion              | [`phase_t_t2_target_expansion_20260605.md`](../../docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md) · JSON `artifacts/monitoring/phase_t_t2_target_expansion_20260605.json`             |
+| Phase T T3 objective redesign            | [`phase_t_t3_objective_redesign_20260605.md`](../../docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md) · JSON `artifacts/monitoring/phase_t_t3_objective_redesign_20260605.json`       |
+| Phase T T4 feature redesign              | [`phase_t_t4_feature_redesign_20260605.md`](../../docs/analysis/evidence/phase_t_t4_feature_redesign_20260605.md) · JSON `artifacts/monitoring/phase_t_t4_feature_redesign_20260605.json`             |
+| Phase T T5 dual metric eval              | [`phase_t_t5_dual_metric_eval_20260605.md`](../../docs/analysis/evidence/phase_t_t5_dual_metric_eval_20260605.md) · 第一候補 v1 **T-X1 NG**                                                           |
+| Phase T T5-v1 failure diagnostic         | [`phase_t_t5_v1_failure_diagnostic_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v1_failure_diagnostic_20260605.md)                                                                           |
+| Phase T T5-v2 objective/target design    | [`phase_t_t5_v2_objective_target_design_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2_objective_target_design_20260605.md)                                                                 |
+| Phase T T5-v2a positive residual pilot   | [`phase_t_t5_v2a_positive_residual_pilot_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2a_positive_residual_pilot_20260605.md) · **v2a_continue**                                            |
+| Phase T T5-v2a threshold/top-k policy    | [`phase_t_t5_v2a_threshold_topk_policy_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2a_threshold_topk_policy_20260605.md) · 推奨 **top2_per_race**                                          |
+| Phase T T5-v2b residual ranking ablation | [`phase_t_t5_v2b_residual_ranking_ablation_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2b_residual_ranking_ablation_20260605.md) · v2a 維持                                                |
+| Phase T T5-v2c calibration               | [`phase_t_t5_v2c_calibration_20260605.md`](../../docs/analysis/evidence/phase_t_t5_v2c_calibration_20260605.md)                                                                                       |
+| Phase T T6–T6-B evidence（未）           | `phase_t_t6_*` 以降                                                                                                                                                                                   |
+| チェックリスト                           | [`phase_t_strong_l1_rebuild_checklist.md`](../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)                                                                                     |
 
 ---
 
 ## 9. backlog
 
-| ID | 内容 | 状態 |
-| --- | --- | --- |
-| AUD-28 | Phase R L1 · t6-native 管線再設計 | **closed / NG · R5-final deferred** |
-| AUD-29 | **Phase T** strong L1 model rebuild | **conditional_active** |
-| AUD-26 | v3 staging 観察 | **pause 継続** |
+| ID     | 内容                                | 状態                                                                                                                                                                    |
+| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AUD-28 | Phase R L1 · t6-native 管線再設計   | **closed / NG · R5-final deferred**                                                                                                                                     |
+| AUD-29 | **Phase T** strong L1 model rebuild | **conditional_active**                                                                                                                                                  |
+| AUD-26 | v3 Operator 本番観察                | **進行中**（2026-06-08）— [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) |
 
 ---
 
