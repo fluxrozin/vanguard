@@ -1,8 +1,11 @@
 # 実行バックログ（統合版）
 
+> **開発姿勢（2026-06-08）**: **本番運用なし**。運用昇格（P0-A · 層 A · Gate · Release B 実運用）は **保留**。開発キューの正本は [`development-posture.md`](development-posture.md)。本書の週次・Gate 節は **本番再開用の保管庫** として残す。
+
 ## 目次
 
-- [今週の優先タスク](#今週の優先タスク)
+- [開発優先キュー（本番運用なし）](#開発優先キュー本番運用なし)
+- [今週の優先タスク（本番運用再開時 · 保管）](#今週の優先タスク本番運用再開時--保管)
 - [未完了・本番未反映キュー（実装監査 2026-06-04 同期）](#未完了本番未反映キュー実装監査-2026-06-04-同期)
 - [Doctrine Integration 週次キュー（W1–W4）](#doctrine-integration-週次キューw1w4)
 - [実行コマンド](#実行コマンド)
@@ -12,9 +15,32 @@
 
 ---
 
-## 今週の優先タスク
+## 開発優先キュー（本番運用なし）
 
-**Doctrine Integration（2026-06-08 更新）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **C25-GO-2 forward 目視完走**（[w23 evidence](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)）· **W1 層 A 本実行完走**（[gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · 2026w23）。**w23 P0-A 全鎖**（AUD-2）**2026-06-08** 完走。
+正本: [`development-posture.md`](development-posture.md) §5。
+
+| 優先     | ID / 領域          | 内容                                                                                           | 状態                      | 正本                                                                                                                                                                                                                                        |
+| -------- | ------------------ | ---------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0**   | **AUD-29 Phase T** | T6-proxy **pipeline PASS** · adoption_reference NG（参考）· 正式 T-G6 は sealed_2026Q3 DB 待ち | conditional_active        | [`phase_t_t0_proxy_holdout_design_20260608.md`](../analysis/evidence/phase_t_t0_proxy_holdout_design_20260608.md) · [`phase_t_t6_proxy_q_asset_reconnect_20260608.md`](../analysis/evidence/phase_t_t6_proxy_q_asset_reconnect_20260608.md) |
+| **P1**   | AUD-6〜10          | 未反映実装の BT（¼ Kelly · zone · Firm · Decision · race_type）                                | ✅ **2026-06-08** BT 完走 | [phase_p1_unreflected_impl_bt](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md) · checklist §0.2 · 開発用 TOML                                                                                                                |
+| **P1**   | AUD-28 続          | R5-final post-close audit                                                                      | 6 月 OOF 待ち             | [`phase_r_r6_closure_minutes_20260605.md`](../analysis/evidence/phase_r_r6_closure_minutes_20260605.md)                                                                                                                                     |
+| **P1**   | 品質               | 変更ごとの `quality:backend` 等                                                                | 常時                      | [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)                                                                                                                                                                                |
+| P2       | AUD-13             | 最大連敗 UI                                                                                    | 未着手 · 実装先行可       | Plan §10 #19                                                                                                                                                                                                                                |
+| P2       | DOC                | overview / spec と実装の同期                                                                   | 随時                      | [`docs-sync.md`](docs-sync.md)                                                                                                                                                                                                              |
+| **保留** | P0-A · 層 A W2–W4  | 週次本番 + Doctrine forward                                                                    | **本番再開時**            | 本書 P0-B · [`operations-guide.md`](operations-guide.md) §3                                                                                                                                                                                 |
+| **保留** | Gate 1–4 正式      | 合議 · 本番 TOML 段階反映                                                                      | **本番再開時**            | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)                                                                                                                                                    |
+| **保留** | AUD-26             | 戦術 v3 本番観察 1〜2 週                                                                       | **本番再開時**            | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)                                                                                                       |
+| **保留** | Release B 実運用   | 手動購入ログ                                                                                   | **本番再開時**            | Phase T Release B 節（下記 AUD-29）                                                                                                                                                                                                         |
+
+**完了済み（履歴 · 開発ブロッカーではない）**: P17 4b · C25 prod · 層 A W1 · 自動予測 AUD-5 · TP-O5 — evidence / `results-history` §6 参照。
+
+---
+
+## 今週の優先タスク（本番運用再開時 · 保管）
+
+> **現時点では実行不要。** 本番運用を再開するときは [`development-posture.md`](development-posture.md) §4 を先に読む。
+
+**Doctrine Integration（2026-06-08 記録 · 保管）**: **C#25 案 C** — [Prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) **NAS 反映完了**（C25-GO-1）· **C25-GO-2 forward 目視完走**（[w23 evidence](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)）· **W1 層 A 本実行完走**（[gate1 forward](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · 2026w23）。**w23 P0-A 全鎖**（AUD-2）**2026-06-08** 完走。
 
 **マルチユーザー + 自動予測（2026-06-08 更新）**: **Phase 0 Gate 0 PASS** · **Phase 5 GO**（AUD-5 自動予測実走確認 **2026-06-08** — [aud5 closure](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)）· **PLAY モード廃止** · **P17 legacy UI 削除（AUD-11）**（2026-06-04）。**P17 Stage 5 4b** — [410 クローズ](../analysis/evidence/p17_prod_410_closure_20260608.md) **2026-06-08**（pytest 契約 + 本番未認証 401 確認）。**stepe shadow メタ** — [w23 更新](../analysis/evidence/stepe_meta_w23_update_20260608.md) **2026-06-08** 完走。
 
@@ -75,13 +101,13 @@
 
 ### 本番 TOML / prod 未反映（コード済）
 
-| ID     | 項目                  | 現行本番          | ブロッカー        | 設定正本                               |
-| ------ | --------------------- | ----------------- | ----------------- | -------------------------------------- |
-| AUD-6  | P1 ¼ Kelly            | ⅛ Kelly (`0.125`) | Gate 1 正式後     | `budget_profile_5000_180000.toml`      |
-| AUD-7  | P2 zone_filter        | OFF               | Gate 合議         | `PortfolioParams.zone_filter_enabled`  |
-| AUD-8  | P4 Firm bounded       | α=0.0             | 層 A forward PASS | `best_portfolio_config.toml`           |
-| AUD-9  | P5 Decision threshold | `=0`              | Gate 4 + Shadow   | `portfolio_prod_decision_overlay.toml` |
-| AUD-10 | P6 race_type_filter   | OFF / 延期        | Gate 2 + SKIP 週  | checklist §4                           |
+| ID     | 項目                  | 現行本番          | ブロッカー        | 設定正本                                                                                                                                  |
+| ------ | --------------------- | ----------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| AUD-6  | P1 ¼ Kelly            | ⅛ Kelly (`0.125`) | Gate 1 正式後     | `budget_profile_5000_180000.toml` · eval BT **99.6%** (−21.7pp) [evidence](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md) |
+| AUD-7  | P2 zone_filter        | OFF               | Gate 合議         | eval BT **145.5%** (+24.2pp) [evidence](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md)                                    |
+| AUD-8  | P4 Firm bounded       | α=0.0             | 層 A forward PASS | firm_bounded opt eval BT **165.2%** (+43.9pp) [evidence](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md)                   |
+| AUD-9  | P5 Decision threshold | `=0`              | Gate 4 + Shadow   | MILP path eval BT **107.5%** (−13.8pp) [evidence](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md)                          |
+| AUD-10 | P6 race_type_filter   | OFF / 延期        | Gate 2 + SKIP 週  | eval BT **145.5%** (+24.2pp) [evidence](../analysis/evidence/phase_p1_unreflected_impl_bt_20260608.md)                                    |
 
 ### 未実装・コード整理
 
@@ -114,7 +140,7 @@
 
 運用の二系統（週次 t6 vs 本番 τ）は [`operations-guide.md`](operations-guide.md) §5.0.0.4。API 契約は [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §4.7.2。P0 / Doctrine データ待ちプローブ正本は `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（`uv run task analysis:probe-doctrine-forward-weeks`）。
 
-本書は**直近キュー・実行順・完了条件**の正本とする。背景方針は [`strategy-and-roadmap.md`](strategy-and-roadmap.md)、手順詳細は [`operations-guide.md`](operations-guide.md)、**更新先一覧**は [`docs-sync.md`](docs-sync.md) を参照すること。節目の履歴要約は [`results-history.md`](../history/results-history.md) §6、長文ログは [`archived-logs.md`](../history/archived-logs.md) および `docs/analysis/evidence/` とする（**本書へ日次実験ログを追記しない**）。
+本書は**開発優先キュー**（冒頭）と**本番運用再開用の保管キュー**（週次・Gate 節）を持つ。背景方針は [`development-posture.md`](development-posture.md) · [`strategy-and-roadmap.md`](strategy-and-roadmap.md)。週次手順は [`operations-guide.md`](operations-guide.md)（**本番再開時に有効化**）。**更新先一覧**は [`docs-sync.md`](docs-sync.md)。節目の履歴は [`results-history.md`](../history/results-history.md) §6 · `docs/analysis/evidence/`（**遡及改訂しない**）。
 
 ### メインエンジニアリング軸（Layer1 / Decision）
 
@@ -156,7 +182,9 @@
 
 ### 運用ポリシー（新週到達とバックテスト）
 
-- **ゲートとして必須**: 対象 ISO 週のデータ到達後の **P0-A** 一巡（`operations-guide.md` §3.1.1）
+> **本番運用なし（2026-06-08）**: 以下は **本番再開時**のゲート。開発のみのときは [`development-posture.md`](development-posture.md) §2 を正本とする。
+
+- **ゲートとして必須（本番運用時）**: 対象 ISO 週のデータ到達後の **P0-A** 一巡（`operations-guide.md` §3.1.1）
 - **必須としない**: 新週未到達の空監査 · 研究のたびの週次パイプライン
 - **新週以外**: `profitability_runner` · 感度バッチ · 必要時のみ多週 shadow（§3.6）
 - 変更後: `uv run task quality`

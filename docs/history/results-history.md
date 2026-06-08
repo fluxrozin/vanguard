@@ -25,6 +25,7 @@
   - [6.34 戦術 v3 O2 フォロー M6（2026-06-04）](#634-戦術-v3-o2-フォロー-m62026-06-04)
   - [6.43 週次 P0-A **2026w23** · Doctrine W1 · stepe meta（2026-06-08）](#643-週次-p0-a-2026w23--doctrine-w1--stepe-meta2026-06-08)
   - [6.44 戦術 v3 Operator 本番試用 GO（2026-06-08）](#644-戦術-v3-operator-本番試用-go2026-06-08)
+  - [6.45 開発姿勢 — 本番運用なしモード（2026-06-08）](#645-開発姿勢--本番運用なしモード2026-06-08)
 
 ---
 
@@ -32,9 +33,9 @@
 
 本書は過去の主要結果と採否判断の履歴を集約する。現行仕様の正本は `docs/guide` と `docs/spec` を参照すること。**2026-03 以降の時系列要約は §6** を参照すること。
 
-**レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 冒頭。
+**レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 開発優先キュー · [`development-posture.md`](../guide/development-posture.md)。
 
-**直近 §6**: §6.43 **2026w23** P0-A · Doctrine W1 · stepe meta · §6.39 Phase R R1 管線監査 · §6.37 R0 holdout 封印 · §6.36 Phase Q Q7 NO-GO（2026-06-05）。
+**直近 §6**: §6.45 **本番運用なし** 開発姿勢 · §6.43 **2026w23** P0-A（履歴）· §6.36 Phase Q Q7 NO-GO（2026-06-05）。
 
 ## 2. 基準線履歴
 
@@ -593,3 +594,14 @@
 | smoke    | `uv run task ops:tactic-v3-operator-prod-activation` · NAS: `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py`                                                        |
 | 禁止     | prod 週次 TOML 差替 · 層 C 解凍 · `/pro/*` 復活                                                                                                                                                      |
 | 証跡     | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · [`operations-guide.md`](../guide/operations-guide.md) §3.1.2 |
+
+### 6.45 開発姿勢 — 本番運用なしモード（2026-06-08）
+
+| 項目       | 内容                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| 宣言       | **実資金・週次本番レーンの本番運用を行っていない**                                                    |
+| 開発フロー | 実装 → 品質サイクル → オフライン BT / holdout。運用昇格（P0-A · 層 A · Gate）は **保留**              |
+| 主軸       | **Phase T**（T6 · T-G6）· 未反映実装の BT 検証                                                        |
+| 正本       | [`development-posture.md`](../guide/development-posture.md) · guide / overview / plan / spec 横断同期 |
+| 再開       | 本番運用開始時に `development-posture.md` §4 で週次・Gate を再有効化                                  |
+| evidence   | 本節のみ（過去 P0 / Gate evidence は **遡及改訂しない**）                                             |

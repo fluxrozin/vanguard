@@ -50,6 +50,7 @@ alwaysApply: false
 
 | 変更 | 章 |
 | --- | --- |
+| **開発姿勢**（本番運用の有無） | README · 8・10 · `vanguard_overview.html` — 正本 [`development-posture.md`](../../docs/guide/development-posture.md) |
 | レイヤー・本番経路 | 4〜7 |
 | Web UI（利用者向け） | 9 |
 | 採用ゲート・Phase サマリ | 8・10 |

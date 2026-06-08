@@ -2,6 +2,8 @@
 
 本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §7 ロードマップを、依存関係・並走関係・Gate 配置を含めて視覚化したものである。日次の手順は [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)、Gate 通過判定は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) を参照する。
 
+**開発姿勢（2026-06-08）**: **本番運用なし** — 下記 Gantt / Gate は **計画の参照図**。W2 以降の層 A forward は **開発ブロッカーにしない**（[`development-posture.md`](../../docs/guide/development-posture.md)）。
+
 **実績サマリー（2026-06-08）**: 以下 Gantt は **計画の参照図**である。実装は加速トラックで前倒し完了している箇所がある。
 
 | 項目                        | 計画上               | **実績**                                                                                                                     |

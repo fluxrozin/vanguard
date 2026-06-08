@@ -1,7 +1,8 @@
 # Phase T — Strong L1 Model Rebuild チェックリスト
 
-Status: **conditional_active** · Release B 最短トラック  
+Status: **conditional_active** · 開発主軸（本番運用なし）  
 計画正本: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)  
+開発姿勢: [`development-posture.md`](../../guide/development-posture.md) — Release B 実運用は **保留**、T6/T-G6 オフライン評価を優先  
 Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/phase_r_r6_closure_minutes_20260605.md)（FINAL · administrative_ng_close）
 
 ---
@@ -167,7 +168,8 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 
 - [x] `sealed_2026Q3` 母数プローブ · 設計 — [`phase_t_t0_release_c_holdout_design_20260608.md`](../evidence/phase_t_t0_release_c_holdout_design_20260608.md)
 - [x] **verdict**: `holdout_design_ok_db_pending`（歴史 Q3 中央値 864 レース · 2026Q3 DB は 0 件）
-- [ ] **封印** — DB 到着後（`proceed_to_seal=true` 時）
+- [x] **T0-proxy 計画改定（案 A）** — [`phase_t_t0_proxy_holdout_design_20260608.md`](../evidence/phase_t_t0_proxy_holdout_design_20260608.md) · `proxy_gap_2024H1`
+- [ ] **sealed_2026Q3 封印** — DB 到着後（`proceed_to_seal=true` 時 · 正式 T-G6 用）
 
 ---
 
@@ -195,12 +197,37 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **release_b_live_micro_activation = PASS** · manual purchase logging API · evaluate dry-run 固定
 - [x] live micro 運用ドリル + ログ監査 — [`phase_t_release_b_live_micro_ops_20260608.md`](../evidence/phase_t_release_b_live_micro_ops_20260608.md)
 - [x] review evidence 出力 — [`phase_t_release_b_live_micro_ops_review_20260608.md`](../evidence/phase_t_release_b_live_micro_ops_review_20260608.md)（ドリル日 · 実開催日は別途）
-- [ ] 開催日での手動購入ログ運用 — 運用担当（実レース · evaluate → 人手購入 → manual-purchase API · 事後 review）
+- [ ] 開催日での手動購入ログ運用 — **本番運用再開時**（[`development-posture.md`](../../guide/development-posture.md) §2.2）。現状はスキップ可
 
 ## T6 — 正式 Q 再接続（Release C 向け）
 
-- [ ] **新 sealed holdout** のみ · G-T6 同型
-- [ ] **T-G6** 判定 — **Release C 前提**（2026-10+）
+- [x] preflight 起票 — [`phase_t_t6_q_asset_reconnect_20260608.md`](../evidence/phase_t_t6_q_asset_reconnect_20260608.md)
+- [x] promoted L1 + pro_quint eval 参考 BT（採用根拠外）
+- [x] **T6-proxy** — eval 非重複ギャップ holdout BT · **T-G6-proxy** — [`phase_t_t6_proxy_q_asset_reconnect_20260608.md`](../evidence/phase_t_t6_proxy_q_asset_reconnect_20260608.md)
+- [ ] **sealed_2026Q3 封印** — DB 到着後（`proceed_to_seal=true` 時 · 正式 T-G6）
+- [ ] holdout pro_quint BT — sealed_2026Q3 OOF 到着後
+- [ ] **T-G6** 判定 — **Release C 正式**（holdout 完走後 · 2026-10+）
+
+---
+
+## T-G6-proxy — 開発検証 GO/NO-GO（proxy holdout）
+
+- [x] proxy holdout BT 完走 · OOF 再接続 · 枠番付与 · standard BT ドクトリン overlay
+- [x] **二段判定** — **pipeline PASS**（proceed 正本）· **adoption_reference NG**（正式 T-G6 型 · 参考）
+- [x] standard doctrine BT ROI **87.4%** · conservative 参考 **93.1%** — [`phase_t_t6_proxy_q_asset_reconnect_20260608.md`](../evidence/phase_t_t6_proxy_q_asset_reconnect_20260608.md)
+- [x] **正式 T-G6 とは別 ID** · Release C 正式は sealed_2026Q3 到着後
+- [x] **proceed_proxy**: `True`（パイプライン検証完了 · 採用根拠外）
+
+### standard BT ドクトリン overlay（2026-06-09）
+
+`apply_standard_bt_doctrine_policy` を pro_quint / MILP BT の standard のみに適用する。
+
+1. **Research 除外** — 三連単 · 三連複（ERI +5.0）
+2. **Satellite 制限** — 馬連 · 馬単（ERI +0.20）· 枠連（ERI +0.02）
+3. **Core 優先** — 複勝 · ワイド · 単勝の券種重み
+4. **目的関数** — min_drawdown（集中度ペナルティ）
+
+本番 API の standard は変更しない。proxy NG 月（4月/5月/6月）は L1 再設計の継続理由として記録する。
 
 ---
 

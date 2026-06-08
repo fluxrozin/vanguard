@@ -6,6 +6,7 @@ Vol.III §07 採用券種マトリクスを機械可読化し、リクエスト�
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, TypedDict
 
@@ -90,6 +91,24 @@ _TACTIC_OBJECTIVE_MODE: dict[str, TacticalObjectiveMode] = {
 _EXCLUDED_EV_THRESHOLD_ADD = 5.0
 _AUXILIARY_EV_THRESHOLD_ADD = 0.02
 
+# T-30 §5A.5: 三連系は研究枠のみ — standard BT でも本番資金への混入を禁止する
+_STANDARD_BT_DOCTRINE_EXCLUDED: frozenset[BetType] = frozenset({"trifecta", "trio"})
+# Satellite: 馬連・馬単は強い優位が確認された場合のみ (Core より厳しい ERI 加算)
+_SATELLITE_BET_TYPES: frozenset[BetType] = frozenset({"quinella", "exacta"})
+_SATELLITE_EV_THRESHOLD_ADD = 0.20
+
+# T-30 §5A.5 Core / Satellite / Research — standard BT 専用 (本番 API は触らない)
+_STANDARD_BT_DOCTRINE_ADOPTION: dict[BetType, BetTypeAdoptionLevel] = {
+    "show": "primary",
+    "wide": "adopt",
+    "win": "adopt",
+    "frame_quinella": "auxiliary",
+    "quinella": "auxiliary",
+    "exacta": "auxiliary",
+    "trio": "excluded",
+    "trifecta": "excluded",
+}
+
 
 class TacticalPolicyView(TypedDict):
     """監査・テスト用の平坦化ビュー."""
@@ -167,16 +186,68 @@ def _portfolio_weight_fields(weights: dict[BetType, float]) -> dict[str, float]:
 
 def _portfolio_ev_threshold_fields(base: PortfolioParams, policy: TacticalPolicy) -> dict[str, float]:
     adds = policy.ev_threshold_add_by_bet_type()
+    return _portfolio_ev_threshold_fields_from_adds(base, adds)
+
+
+def _portfolio_ev_threshold_fields_from_adds(
+    base: PortfolioParams,
+    adds: Mapping[BetType, float],
+) -> dict[str, float]:
     return {
-        "ev_threshold_win": base.ev_threshold_win + adds["win"],
-        "ev_threshold_show": base.ev_threshold_show + adds["show"],
-        "ev_threshold_wide": base.ev_threshold_wide + adds["wide"],
-        "ev_threshold_frame_quinella": base.ev_threshold_frame_quinella + adds["frame_quinella"],
-        "ev_threshold_quinella": base.ev_threshold_quinella + adds["quinella"],
-        "ev_threshold_exacta": base.ev_threshold_exacta + adds["exacta"],
-        "ev_threshold_trio": base.ev_threshold_trio + adds["trio"],
-        "ev_threshold_trifecta": base.ev_threshold_trifecta + adds["trifecta"],
+        "ev_threshold_win": base.ev_threshold_win + adds.get("win", 0.0),
+        "ev_threshold_show": base.ev_threshold_show + adds.get("show", 0.0),
+        "ev_threshold_wide": base.ev_threshold_wide + adds.get("wide", 0.0),
+        "ev_threshold_frame_quinella": base.ev_threshold_frame_quinella + adds.get("frame_quinella", 0.0),
+        "ev_threshold_quinella": base.ev_threshold_quinella + adds.get("quinella", 0.0),
+        "ev_threshold_exacta": base.ev_threshold_exacta + adds.get("exacta", 0.0),
+        "ev_threshold_trio": base.ev_threshold_trio + adds.get("trio", 0.0),
+        "ev_threshold_trifecta": base.ev_threshold_trifecta + adds.get("trifecta", 0.0),
     }
+
+
+def _standard_bt_doctrine_ev_threshold_adds() -> dict[BetType, float]:
+    adds = {bt: 0.0 for bt in ALL_BET_TYPES}
+    for bet_type in _STANDARD_BT_DOCTRINE_EXCLUDED:
+        adds[bet_type] = _EXCLUDED_EV_THRESHOLD_ADD
+    adds["frame_quinella"] = _AUXILIARY_EV_THRESHOLD_ADD
+    for bet_type in _SATELLITE_BET_TYPES:
+        adds[bet_type] = _SATELLITE_EV_THRESHOLD_ADD
+    return adds
+
+
+def _standard_bt_doctrine_normalized_weights() -> dict[BetType, float]:
+    raw = {bt: _ADOPTION_WEIGHT[_STANDARD_BT_DOCTRINE_ADOPTION[bt]] for bt in ALL_BET_TYPES}
+    for bet_type in _STANDARD_BT_DOCTRINE_EXCLUDED:
+        raw[bet_type] = 0.0
+    total = sum(raw.values())
+    if total <= 0:
+        return {bt: (1.0 if bt == "show" else 0.0) for bt in ALL_BET_TYPES}
+    return {bt: raw[bt] / total for bt in ALL_BET_TYPES}
+
+
+def apply_standard_bt_doctrine_policy(*, params: PortfolioParams) -> PortfolioParams:
+    """standard preset の BT 用: T-30 §5A.5 Core/Satellite/Research + min_drawdown 目的関数.
+
+    - Core (複勝・ワイド・単勝): 券種重み優先
+    - Satellite (馬連・馬単・枠連): ERI 加算で強い優位のみ通過
+    - Research (三連系): excluded 相当で本番資金から除外
+    - 単レース MILP 目的: min_drawdown (分散・集中度ペナルティ)
+
+    本番 API の ``standard`` は変更しない。pro_quint / MILP BT 経路のみ適用する。
+    """
+    adds = _standard_bt_doctrine_ev_threshold_adds()
+    weights = _standard_bt_doctrine_normalized_weights()
+    update: dict[str, float | int | bool] = {
+        **_portfolio_weight_fields(weights),
+        **_portfolio_ev_threshold_fields_from_adds(params, adds),
+        **_OBJECTIVE_BY_MODE["min_drawdown"],
+    }
+    return params.model_copy(update=update)
+
+
+def apply_standard_bt_doctrine_exclusions(*, params: PortfolioParams) -> PortfolioParams:
+    """後方互換エイリアス。``apply_standard_bt_doctrine_policy`` を呼ぶ."""
+    return apply_standard_bt_doctrine_policy(params=params)
 
 
 def apply_tactical_policy_to_portfolio_params(

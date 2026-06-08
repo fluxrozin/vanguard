@@ -3464,6 +3464,15 @@
           </table>
         </div>
 
+        <div class="note-box" style="margin-bottom: 1.25rem">
+          <strong>開発姿勢（2026-06-08）</strong><br />
+          <span style="font-size: 13px"
+            >本番運用（実資金・週次本番レーン）は行っていない。週次検証や Gate
+            を経た本番反映は今は不要。変更は実装とオフライン検証（バックテスト等）で進める。正本:
+            <code>docs/guide/development-posture.md</code></span
+          >
+        </div>
+
         <h3>開発ロードマップ（2026-06-08 更新）</h3>
         <div class="timeline">
           <div class="tl-item">
@@ -3499,7 +3508,8 @@
                 >
               </div>
               <div class="tl-body">
-                admin ロール限定で Phase T 改善モデルを試験的に有効化する
+                admin ロール限定で Phase T
+                改善モデルを試験的に有効化する（本番運用なしのため実運用は保留）
               </div>
             </div>
           </div>
@@ -3515,7 +3525,7 @@
               </div>
               <div class="tl-body">
                 新 holdout
-                データで採用ゲートをパスしたモデルを正式本番に昇格させる
+                データで採用ゲートをパスしたモデルを採用候補とする（オフライン評価が主戦場）
               </div>
             </div>
           </div>
@@ -3553,7 +3563,9 @@
           >
           <span class="badge badge-active">マルチユーザー自動予測 GO</span>
           <span class="badge badge-active">戦術 v3 Operator 試用 GO</span>
-          <span class="badge badge-active">Release B 実験準備完了</span>
+          <span class="badge badge-active"
+            >Release B コード準備完了（実運用は保留）</span
+          >
         </div>
 
         <h3>ユーザーが取るべきスタンス</h3>

@@ -25,6 +25,7 @@ from vanguard.analysis.portfolio_simulator import (
 )
 from vanguard.models.prediction import ProRaceTactic
 from vanguard.services.prediction_service import _apply_pro_race_tactic_preset
+from vanguard.services.tactical_policy import apply_standard_bt_doctrine_policy
 
 logger = structlog.get_logger()
 
@@ -106,6 +107,8 @@ def portfolio_params_for_preset_oof_replay(
     """Approach A: 戦術プリセットを portfolio_simulator 向けパラメータへ近似写像する."""
     tactic = DASHBOARD_PRESET_TO_TACTIC[dashboard_preset_key]
     params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
+    if dashboard_preset_key == "standard":
+        params = apply_standard_bt_doctrine_policy(params=params)
     pro_cap = max(base.max_bet_per_race, 0)
     max_bet = min(int(params.single_race_max_bet_per_race), pro_cap) if tactic != "standard" else pro_cap
     per_type = max(1, int(params.single_race_max_tickets_per_bet_type))

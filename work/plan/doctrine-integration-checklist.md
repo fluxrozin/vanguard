@@ -4,6 +4,19 @@
 
 進行中の状態は本書を真実の源とする。日次の手順は [`doctrine-integration-runbook.md`](./doctrine-integration-runbook.md)、時間軸は [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md) を参照する。
 
+## 0.0 開発姿勢（本番運用なし · 2026-06-08）
+
+**本番運用を行っていない。** 正本は [`development-posture.md`](../../docs/guide/development-posture.md)。
+
+| 本書の区分 | 開発モードでの扱い |
+| ---------- | ------------------ |
+| §0.2 Gate 正式 · 層 A forward · 本番 TOML 未反映 | **保留** — 開発用 TOML / BT で直接検証可 |
+| §3 Gate 通過判定 | **本番再開時に再開** |
+| §4 合議事項の未消化 | 実装先行可の項目は開発で進めてよい |
+| 完了済み `[x]` と evidence リンク | **履歴** — 遡及改訂しない |
+
+**開発優先**: Phase T（[`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)）· [`execution-backlog.md`](../../docs/guide/execution-backlog.md) 開発キュー。
+
 ## 0. トラック選択（Plan §4.7.6 / §7.5）
 
 | 項目                                | 値                                                                                  |

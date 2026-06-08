@@ -1,6 +1,10 @@
 # Vanguard Doctrine Integration — 実施手順書
 
-本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-08 時点）に同期する。**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）。**PLAY モードは 2026-06-04 廃止** — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。**Stage 5 4b 完走**（2026-06-08）— [`p17_stage5_w23_monitor_20260608.md`](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [`p17_prod_410_closure_20260608.md`](../../docs/analysis/evidence/p17_prod_410_closure_20260608.md)。**層 A W1=2026w23 完走** · **W2=2026w24 DB 待ち**。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
+本書は [`doctrine-integration-plan.md`](./doctrine-integration-plan.md)（以下「Plan」）の §5（採用導入策 P1〜P17）と §7（16 週ロードマップ・Gate 1〜4）を、コードと正本仕様に落とすための実施手順書である。Plan **v2.8**（2026-06-08 時点）に同期する。
+
+**開発姿勢（2026-06-08）**: **本番運用なし** — 層 A 週次・Gate 正式手順は **本番再開まで実行不要**（[`development-posture.md`](../../docs/guide/development-posture.md)）。本書は手順の保管庫として維持する。
+
+**P17 Stage 0a–4 は 2026-05-27 完了済** — 正本 UI は `frontend/src/app/(operator)/`（URL **`/` 根**）。**PLAY モードは 2026-06-04 廃止** — [`play_mode_removal_20260604.md`](../../docs/analysis/evidence/play_mode_removal_20260604.md)。**Stage 5 4b 完走**（2026-06-08）— [`p17_stage5_w23_monitor_20260608.md`](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [`p17_prod_410_closure_20260608.md`](../../docs/analysis/evidence/p17_prod_410_closure_20260608.md)。**層 A W1=2026w23 完走** · **W2=2026w24 DB 待ち**。進行の真実の源は [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を参照する。
 
 - 各 Phase Pn には **前提条件 → 着手前確認 → 作業手順 → 完了チェック → 検証 → ロールバック** の 6 ブロックを揃える。
 - 完了チェック項目は GitHub Markdown のタスクリスト（`- [ ]`）として記述し、進行中の PR / Issue で逐次マークすること。

@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-06-08T14:39:01.731753+00:00",
+  "approach": "phase_p1_unreflected_impl_bt",
+  "approach_version": "p1_aud6_10_eval_v1",
+  "bt_status": "COMPLETE",
+  "oof_windows": {
+    "eval_2023_2024": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv",
+    "eval_2024_2025": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv"
+  },
+  "baseline": {
+    "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/baseline_pro_quint_bt.json",
+    "standard_combined_roi": 1.212862175569775,
+    "standard_combined_roi_pct": 121.2862175569775,
+    "preset_rois": {
+      "standard": 1.212862175569775,
+      "conservative": 0.9507363505747126,
+      "diversified": 1.0937452820015097,
+      "aggressive": 1.3620803522289489,
+      "gamble": 1.2495135860449513
+    },
+    "window_keys": [
+      "eval_2023_2024",
+      "eval_2024_2025"
+    ],
+    "params_snapshot": {
+      "staking_mode": "fractional_kelly",
+      "kelly_fraction": 0.125,
+      "zone_filter_enabled": false,
+      "doctrine_alpha": 0.0,
+      "decision_score_threshold": 0.0,
+      "decision_model_path": null,
+      "race_type_filter_enabled": false
+    },
+    "label": "production_equivalent"
+  },
+  "variants": [
+    {
+      "aud_id": "AUD-6",
+      "phase": "P1",
+      "feature": "quarter_kelly",
+      "prod_state": "kelly_fraction=0.125",
+      "variant_state": "kelly_fraction=0.25",
+      "params_snapshot": {
+        "staking_mode": "fractional_kelly",
+        "kelly_fraction": 0.25,
+        "zone_filter_enabled": false,
+        "doctrine_alpha": 0.0,
+        "decision_score_threshold": 0.0,
+        "decision_model_path": null,
+        "race_type_filter_enabled": false
+      },
+      "verdict": "BT_COMPLETE",
+      "bt": {
+        "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud6_variant_bt.json",
+        "standard_combined_roi": 0.9961709104938271,
+        "standard_combined_roi_pct": 99.61709104938271,
+        "preset_rois": {
+          "standard": 0.9961709104938271,
+          "conservative": 0.9507363505747126,
+          "diversified": 1.0937452820015097,
+          "aggressive": 1.356109589041096,
+          "gamble": 1.190949135638298
+        },
+        "window_keys": [
+          "eval_2023_2024",
+          "eval_2024_2025"
+        ]
+      },
+      "delta_vs_baseline_std_roi_pp": -21.669126507594793
+    },
+    {
+      "aud_id": "AUD-7",
+      "phase": "P2",
+      "feature": "zone_filter",
+      "prod_state": "zone_filter_enabled=false",
+      "variant_state": "zone_filter_enabled=true",
+      "params_snapshot": {
+        "staking_mode": "fractional_kelly",
+        "kelly_fraction": 0.125,
+        "zone_filter_enabled": true,
+        "doctrine_alpha": 0.0,
+        "decision_score_threshold": 0.0,
+        "decision_model_path": null,
+        "race_type_filter_enabled": false
+      },
+      "verdict": "BT_COMPLETE",
+      "bt": {
+        "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud7_variant_bt.json",
+        "standard_combined_roi": 1.4547085201793721,
+        "standard_combined_roi_pct": 145.4708520179372,
+        "preset_rois": {
+          "standard": 1.4547085201793721,
+          "conservative": 0.9422056074766355,
+          "diversified": 1.0365803413772807,
+          "aggressive": 1.7301967038809145,
+          "gamble": 1.7512443727172344
+        },
+        "window_keys": [
+          "eval_2023_2024",
+          "eval_2024_2025"
+        ]
+      },
+      "delta_vs_baseline_std_roi_pp": 24.184634460959707
+    },
+    {
+      "aud_id": "AUD-8",
+      "phase": "P4",
+      "feature": "firm_bounded",
+      "prod_state": "doctrine_alpha=0.0",
+      "variant_state": "doctrine_alpha=0.10 (firm_bounded opt)",
+      "params_snapshot": {
+        "staking_mode": "fractional_kelly",
+        "kelly_fraction": 0.125,
+        "zone_filter_enabled": false,
+        "doctrine_alpha": 0.1,
+        "decision_score_threshold": 0.0,
+        "decision_model_path": null,
+        "race_type_filter_enabled": false
+      },
+      "verdict": "BT_COMPLETE",
+      "bt": {
+        "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud8_variant_bt.json",
+        "standard_combined_roi": 1.6519769949676493,
+        "standard_combined_roi_pct": 165.19769949676493,
+        "preset_rois": {
+          "standard": 1.6519769949676493,
+          "conservative": 0.914275092936803,
+          "diversified": 1.033460339452719,
+          "aggressive": 1.3209,
+          "gamble": 1.1463716018872163
+        },
+        "window_keys": [
+          "eval_2023_2024",
+          "eval_2024_2025"
+        ]
+      },
+      "delta_vs_baseline_std_roi_pp": 43.91148193978742
+    },
+    {
+      "aud_id": "AUD-9",
+      "phase": "P5",
+      "feature": "decision_threshold",
+      "prod_state": "decision_score_threshold=0.0",
+      "variant_state": "decision_score_threshold=0.05",
+      "params_snapshot": {
+        "staking_mode": "fractional_kelly",
+        "kelly_fraction": 0.125,
+        "zone_filter_enabled": false,
+        "doctrine_alpha": 0.0,
+        "decision_score_threshold": 0.05,
+        "decision_model_path": "artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/fnr_layer_b/decision_lgbm_v0_1.pkl",
+        "race_type_filter_enabled": false
+      },
+      "verdict": "BT_COMPLETE",
+      "bt": {
+        "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud9_variant_bt.json",
+        "standard_combined_roi": 1.0746013363028952,
+        "standard_combined_roi_pct": 107.46013363028952,
+        "preset_rois": {
+          "standard": 1.0746013363028952
+        },
+        "window_keys": [
+          "eval_2023_2024",
+          "eval_2024_2025"
+        ],
+        "simulation_path": "milp_simulate_window"
+      },
+      "delta_vs_baseline_std_roi_pp": -13.826083926687982
+    },
+    {
+      "aud_id": "AUD-10",
+      "phase": "P6",
+      "feature": "race_type_filter",
+      "prod_state": "race_type_filter_enabled=false",
+      "variant_state": "race_type_filter_enabled=true",
+      "params_snapshot": {
+        "staking_mode": "fractional_kelly",
+        "kelly_fraction": 0.125,
+        "zone_filter_enabled": false,
+        "doctrine_alpha": 0.0,
+        "decision_score_threshold": 0.0,
+        "decision_model_path": null,
+        "race_type_filter_enabled": true
+      },
+      "verdict": "BT_COMPLETE",
+      "bt": {
+        "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud10_variant_bt.json",
+        "standard_combined_roi": 1.4547085201793721,
+        "standard_combined_roi_pct": 145.4708520179372,
+        "preset_rois": {
+          "standard": 1.4547085201793721,
+          "conservative": 0.9422056074766355,
+          "diversified": 1.0365803413772807,
+          "aggressive": 1.7301967038809145,
+          "gamble": 1.7512443727172344
+        },
+        "window_keys": [
+          "eval_2023_2024",
+          "eval_2024_2025"
+        ]
+      },
+      "delta_vs_baseline_std_roi_pp": 24.184634460959707
+    }
+  ],
+  "notes": [
+    "eval 窓 = Phase T promoted L1 (t5 ext_a v2c top2 calibrated) · T6 materialize OOF。",
+    "baseline = 本番相当 (DEFAULT_PARAMS + budget_profile ⅛ Kelly)。",
+    "本番 TOML / flag は変更しない (開発 Shadow BT のみ)。",
+    "AUD-9 は pro_quint 非対応のため MILP simulate_window (標準 preset 相当) で評価。",
+    "結果は Gate 合議前の参考 BT。採用判断は execution-backlog / checklist を参照。"
+  ]
+}

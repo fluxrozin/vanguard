@@ -35,6 +35,23 @@ def test_portfolio_params_for_preset_milp_force_milp_overrides_profile() -> None
     assert params.single_race_selector_mode == "milp"
 
 
+def test_portfolio_params_for_preset_milp_standard_applies_doctrine_exclusions() -> None:
+    """standard BT は T-30 ドクトリン (Core/Satellite/Research + min_drawdown) を適用すること."""
+    base = PortfolioParams(
+        max_bet_per_race=2400,
+        single_race_max_bet_per_race=2400,
+        ev_threshold_trifecta=1.03,
+        ev_threshold_trio=1.05,
+        ev_threshold_exacta=1.04,
+    )
+    params = portfolio_params_for_preset_milp(base, "standard")
+    assert params.ev_threshold_trifecta == pytest.approx(6.03)
+    assert params.ev_threshold_trio == pytest.approx(6.05)
+    assert params.ev_threshold_exacta == pytest.approx(1.24)
+    assert params.w_show > params.w_wide
+    assert params.single_race_objective_concentration_penalty_weight == pytest.approx(0.4)
+
+
 def test_run_and_save_preset_backtest_milp_uses_simulator(
     tmp_path: Path,
     mocker: MockerFixture,

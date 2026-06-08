@@ -255,6 +255,7 @@ def collect_unified_quad_run(
     *,
     window_to_path: dict[str, Path] | None = None,
     params_toml: Path = DEFAULT_PARAMS_TOML,
+    base_params: PortfolioParams | None = None,
     settlement_supplements: dict[str, Path] | None = None,
     config: LongtermRunConfig | None = None,
     slots: Sequence[UnifiedPresetSlot] = UNIFIED_PRESET_SLOTS,
@@ -277,11 +278,11 @@ def collect_unified_quad_run(
     if resolved is None:
         msg = "OOF 予測 CSV が見つからない"
         raise FileNotFoundError(msg)
-    if not params_toml.is_file():
-        msg = f"ポートフォリオ TOML が見つからない: {params_toml}"
-        raise FileNotFoundError(msg)
-
-    base_params = load_params_from_toml(params_toml)
+    if base_params is None:
+        if not params_toml.is_file():
+            msg = f"ポートフォリオ TOML が見つからない: {params_toml}"
+            raise FileNotFoundError(msg)
+        base_params = load_params_from_toml(params_toml)
     oof_counts = {k: count_oof_races_in_path(p) for k, p in resolved.items()}
     oof_total = sum(oof_counts.values())
 

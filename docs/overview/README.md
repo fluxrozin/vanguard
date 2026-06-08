@@ -5,6 +5,8 @@
 
 数値・週次手順・API 契約の **正本** は guide / spec 側にある。本書は **概念の地図** として、そこへ詳細を逃がす。
 
+**開発姿勢（2026-06-08）**: **本番運用なし**。週次検証や Gate を経た本番昇格は **現時点では不要**。正本は [`../guide/development-posture.md`](../guide/development-posture.md)。
+
 ---
 
 ## 思想体系（Doctrine）との関係
@@ -78,8 +80,9 @@
 
 | 必要なこと                | 参照先（カタログ外）                                                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 週次運用・OAuth 等        | [`../guide/operations-guide.md`](../guide/operations-guide.md)                                                                  |
-| 今週の作業優先            | [`../guide/execution-backlog.md`](../guide/execution-backlog.md)                                                                |
+| 開発姿勢（本番運用なし）  | [`../guide/development-posture.md`](../guide/development-posture.md)                                                            |
+| 開発優先キュー            | [`../guide/execution-backlog.md`](../guide/execution-backlog.md)                                                                |
+| 週次運用（本番再開時）    | [`../guide/operations-guide.md`](../guide/operations-guide.md)                                                                  |
 | アーキテクチャ・API       | [`../spec/system-design.md`](../spec/system-design.md) · [`../spec/api-and-data-contract.md`](../spec/api-and-data-contract.md) |
 | リポジトリ全体の doc 索引 | [`../README.md`](../README.md)                                                                                                  |
 

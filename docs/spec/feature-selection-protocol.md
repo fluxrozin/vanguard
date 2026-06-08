@@ -271,7 +271,9 @@ Plan §10 #7 / 合議議事録 [`doctrine_integration_s10_council_minutes_202605
 
 ## 10. 週次運用との関係
 
-- 特徴量を本番へ載せる前の検証は **Stage1/メタのバックテスト・感度・格子**を主とする（本書 §3〜§7）。**新週到達後**に本番レーンを更新するときは `execution-backlog.md` P0-A（primary/shadow、`recommended_action` 確認）をゲートとする。カレンダー週ごとの定例「週次監査」だけを追加の必須とはしない（同書「運用ポリシー」）。
+**開発姿勢（2026-06-08）**: **本番運用なし** — 週次 P0-A は **開発の必須ゲートにしない**（[`development-posture.md`](../guide/development-posture.md)）。
+
+- 特徴量を本番へ載せる前の検証は **Stage1/メタのバックテスト・感度・格子**を主とする（本書 §3〜§7）。**本番運用再開後**に本番レーンを更新するときは `execution-backlog.md` P0-A（primary/shadow、`recommended_action` 確認）をゲートとする。カレンダー週ごとの定例「週次監査」だけを追加の必須とはしない（同書「運用ポリシー」）。
 - 任意で、設定変更直後や合議時に多週 shadow を回す（`operations-guide.md` §3.6）。
 - `rollback_*` が `stop` に近い局面では、本トラックの大規模な列変更を**一時停止**する（`execution-backlog.md` P4 着手前条件）。
 

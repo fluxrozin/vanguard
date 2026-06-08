@@ -1,0 +1,95 @@
+{
+  "generated_at": "2026-06-08T15:18:12.825956+00:00",
+  "approach": "phase_t_t0_proxy_holdout_design",
+  "approach_version": "t0_proxy_gap_2024H1_v1",
+  "plan_amendment": {
+    "amended_at": "2026-06-08",
+    "from_window": "sealed_2026Q3 (DB pending)",
+    "proxy_window_key": "proxy_gap_2024H1",
+    "proxy_period": "2024-03-01 .. 2024-07-19",
+    "gate_id": "T-G6-proxy",
+    "formal_release_c_deferred": true
+  },
+  "proxy_holdout": {
+    "window_key": "proxy_gap_2024H1",
+    "label": "eval_gap_2024H1",
+    "period": "2024-03-01 .. 2024-07-19",
+    "oof_output_path": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_proxy_gap_2024H1.csv"
+  },
+  "db_probe": {
+    "start": "2024-03-01",
+    "end": "2024-07-19",
+    "db_entry_rows": 18559,
+    "unique_race_count": 1368,
+    "monthly_race_counts": [
+      {
+        "month": "2024-03",
+        "race_count": 336
+      },
+      {
+        "month": "2024-04",
+        "race_count": 288
+      },
+      {
+        "month": "2024-05",
+        "race_count": 264
+      },
+      {
+        "month": "2024-06",
+        "race_count": 336
+      },
+      {
+        "month": "2024-07",
+        "race_count": 144
+      }
+    ],
+    "db_ready": true,
+    "probe_error": null
+  },
+  "oof_coverage": {
+    "available": true,
+    "holdout_race_count": 1368,
+    "row_count": 18559,
+    "oof_odds_non_null_rows": 18559,
+    "oof_date_min": "2024-03-02",
+    "oof_date_max": "2024-07-14",
+    "expected_window": "2024-03-01 .. 2024-07-19",
+    "min_races_required": 500,
+    "oof_ready": true
+  },
+  "odds_data_coverage": {
+    "odds_anomaly_t6_snapshot_rows": 0,
+    "odds_anomaly_t6_snapshot_races": 0,
+    "odds_anomaly_available": false,
+    "quinella_bracket_rows": 43462,
+    "quinella_bracket_races": 1283,
+    "quinella_bracket_missing_race_count": 85,
+    "bt_uses_oof_static_odds": true,
+    "bt_uses_settlement_supplement_from_db": true,
+    "note": "proxy BT は OOF odds 列 + DB settlement supplement を正本とする。odds_anomaly 時系列が無くても pro_quint BT は eval 窓と同経路で実行可能。"
+  },
+  "overlap_checks": {
+    "diagnostic_q1_overlap": 0,
+    "sealed_q2_overlap": 0,
+    "release_b_forward_overlap": 0,
+    "eval_window_overlaps": {
+      "2023_2024": 0,
+      "2024_2025": 0
+    },
+    "non_overlap_ok": true
+  },
+  "release_c_formal": {
+    "design_json": "artifacts/monitoring/phase_t_t0_release_c_holdout_design_20260608.json",
+    "unchanged": true,
+    "formal_window_key": "sealed_2026Q3"
+  },
+  "verdict": "proxy_holdout_design_ok",
+  "proceed_to_proxy_bt": true,
+  "notes": [
+    "計画改定: T6-proxy holdout = eval 非重複ギャップ (2024-03-01 .. 2024-07-19)。",
+    "T-G6-proxy は開発・パイプライン検証用。Release C 正式 T-G6 (sealed_2026Q3) は 2026 Q3 DB 到着後も維持。",
+    "sealed_2026Q2 は Phase T fit/tuning 禁止 (変更なし)。",
+    "odds_anomaly t6 スナップショットは proxy 期間で 0 件 — BT は OOF static odds + settlement supplement。",
+    "枠連オッズ欠損レース: 85 件 (近似フォールバック)。"
+  ]
+}

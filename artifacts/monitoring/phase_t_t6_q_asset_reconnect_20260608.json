@@ -1,0 +1,169 @@
+{
+  "generated_at": "2026-06-08T14:07:23.715976+00:00",
+  "approach": "phase_t_t6_q_asset_reconnect",
+  "approach_version": "phase_t_t6_preflight_v1",
+  "run_mode": "full",
+  "bt_status": "HOLDOUT_OOF_PENDING",
+  "t6b_to_t6_handoff": {
+    "t6b_handoff_json": "artifacts/monitoring/phase_t_t6b_handoff_closure_20260608.json",
+    "promoted_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "release_scope": "Release_C_formal_adoption",
+    "t6b_closure_available": true,
+    "t6b_handoff_status": "CLOSED",
+    "t6b_verdict": "t6_b_handoff_closed"
+  },
+  "t6_policy": {
+    "l1_candidate": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "l1_score_for_pro_quint": "calibrated_score -> pred_proba",
+    "q_assets_reconnected": [
+      "Q3 券種候補",
+      "Q4 プロファイル",
+      "Q5 資金制約",
+      "pro_quint 5 preset"
+    ],
+    "holdout_window": "sealed_2026Q3",
+    "holdout_period": "2026-07-01 .. 2026-09-30",
+    "sealed_2026Q2_fit_forbidden": true,
+    "eval_windows_adoption_forbidden": true,
+    "production_flag_toml_changed": false,
+    "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "run_mode": "full",
+    "release_c_gate": "T-G6",
+    "note": "T-G6 は sealed_2026Q3 holdout のみ。eval 窓 BT は構造参考 (G-Q4) のみ。2026 Q3 DB/OOF 未到着時は holdout BT を保留する。"
+  },
+  "sealed_holdout": {
+    "window_key": "sealed_2026Q3",
+    "holdout_oof_path": null,
+    "promoted_oof_root": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "holdout_race_count": 0,
+    "oof_date_min": null,
+    "oof_date_max": null,
+    "months_present": [],
+    "expected_full_window": "2026-07-01 .. 2026-09-30",
+    "db_probe": {
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "db_entry_rows": 0,
+      "unique_race_count": 0,
+      "monthly_race_counts": [],
+      "db_ready": false,
+      "probe_error": null
+    },
+    "holdout_oof_pending": true
+  },
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "t6b_handoff_closed": true,
+      "promoted_candidate_fixed": true,
+      "sealed_2026Q2_not_used_for_t6": true,
+      "production_toml_flag_unchanged": true,
+      "release_c_design_present": true,
+      "eval_oof_available": true,
+      "holdout_oof_ready": false
+    },
+    "holdout_coverage": {
+      "holdout_race_count": 0,
+      "oof_date_min": null,
+      "oof_date_max": null,
+      "months_present": [],
+      "expected_full_window": "2026-07-01 .. 2026-09-30",
+      "db_probe": {
+        "start": "2026-07-01",
+        "end": "2026-09-30",
+        "db_entry_rows": 0,
+        "unique_race_count": 0,
+        "monthly_race_counts": [],
+        "db_ready": false,
+        "probe_error": null
+      },
+      "holdout_oof_pending": true
+    },
+    "holdout_oof_ready": false
+  },
+  "eval_bt": {
+    "output_path": "artifacts/monitoring/phase_t_t6_pro_quint_bt_eval_promoted_20260608.json",
+    "standard_combined_roi": 1.212862175569775,
+    "window_keys": [
+      "eval_2023_2024",
+      "eval_2024_2025"
+    ]
+  },
+  "holdout_bt": {
+    "skipped": true
+  },
+  "monthly_roi_holdout": [],
+  "holdout_capital_constraint": [],
+  "selection_bias_eval": {
+    "available": true,
+    "n_trials": 5,
+    "n_observations": 132,
+    "sharpe_by_preset": {
+      "standard": 1.7691272840684915,
+      "conservative": -1.563545842361649,
+      "diversified": 2.4942623861396136,
+      "aggressive": 3.908182759402968,
+      "gamble": 3.4109352655831415
+    },
+    "best_preset_key": "aggressive",
+    "best_sharpe": 3.908182759402968,
+    "deflated_sharpe_ratio": 1.0,
+    "pbo_cscv": 0.35,
+    "pbo_warning": false,
+    "notes": [
+      "DSR: eval 窓日次損益 · 最良 Sharpe プリセットに対する Bailey 近似",
+      "PBO: CSCV 簡易版 · 50% 以上は過学習警告 (指南書 §6.4 B02)"
+    ]
+  },
+  "g_q4_structure_eval": {
+    "verdict": "PASS",
+    "checks": {
+      "conservative_max_dd_lte_standard": true,
+      "diversify_skip_recovery_lt_purchase": true,
+      "aggressive_vs_conservative_overlap_lt_50pct": true
+    },
+    "metrics": {
+      "standard_max_drawdown": -0.506684103458297,
+      "conservative_max_drawdown": -0.3359073359073359,
+      "conservative_purchase_rate": 0.631252977608385,
+      "diversified_purchase_roi_pct": 109.37452820015096,
+      "diversified_skip_executable_recovery_pct": 101.27422604497991,
+      "aggressive_vs_conservative_overlap_pct_of_a": 0.0,
+      "overlap_target_pct": 50.0
+    },
+    "sub_verdicts": {
+      "conservative_dd": "PASS",
+      "diversify": "SEALED_WAIVER",
+      "aggressive_conservative_overlap": "PASS"
+    },
+    "sealed_tactics": [
+      "diversify"
+    ]
+  },
+  "t_g6": {
+    "verdict": "PENDING",
+    "proceed": false,
+    "holdout_oof_pending": true,
+    "checks": {
+      "holdout_oof_ready": false
+    },
+    "metrics": {},
+    "thresholds": {
+      "combined_roi_min": 1.0,
+      "subwindow_roi_min": 0.9,
+      "dsr_min": 0.8,
+      "pbo_max": 0.5
+    },
+    "note": "sealed_2026Q3 OOF/DB 未到着 — T-G6 判定保留"
+  },
+  "proceed": false,
+  "notes": [
+    "L1=t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c · calibrated_score を pro_quint pred_proba に使用。",
+    "Q3/Q4/Q5 + pro_quint 5 preset を再接続 (本番 TOML/flag 変更なし)。",
+    "holdout=sealed_2026Q3 のみ T-G6 判定対象。eval 窓は採用根拠にしない。",
+    "sealed_2026Q2 は Phase T fit/tuning 禁止。",
+    "2026 Q3 holdout OOF 未到着 (races=0) — T-G6 判定保留。DB 到着後に sealed 封印 → holdout BT を再実行。",
+    "eval 参考 (標準 preset 合算 ROI): 121.3% — T-G6 には使用しない。"
+  ]
+}

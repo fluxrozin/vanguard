@@ -1,6 +1,6 @@
 # 思想体系統合計画書 v2.8.1 — Vanguard Doctrine Integration Plan
 
-**進行ステータス（2026-06-08）**: 加速 10 週トラック実行中。**層 B 実装は計画超過で完了**。**層 A W1=2026w23 完走** · Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち**。正本: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) · 直近キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
+**進行ステータス（2026-06-08）**: 加速 10 週トラック。**層 B 実装は計画超過で完了**。**本番運用なし** — 層 A forward · Gate 1–4 は **保留**（[`development-posture.md`](../../docs/guide/development-posture.md)）。開発主軸は **Phase T**。正本: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.0 · 開発キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
 
 | マイルストーン | 計画              | 実績                                                                                                                   |
 | -------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |

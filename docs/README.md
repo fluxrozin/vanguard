@@ -22,8 +22,9 @@
 
 執筆規約: [`.cursor/rules/overview-docs.mdc`](../.cursor/rules/overview-docs.mdc)
 
-### 2.1 guide（5 本）
+### 2.1 guide（6 本）
 
+- `docs/guide/development-posture.md`（**開発姿勢 — 本番運用なしモードの正本** · 2026-06-08）
 - `docs/guide/execution-backlog.md`
 - `docs/guide/operations-guide.md`
 - `docs/guide/strategy-and-roadmap.md`
@@ -59,24 +60,24 @@
 
 **初参加・全体像:** [`docs/overview/README.md`](overview/README.md)（入門カタログ。第 1 章から順読）
 
-1. 直近作業: `docs/guide/execution-backlog.md`
-2. 運用手順: `docs/guide/operations-guide.md`
-3. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-02**）
-4. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
-5. 設計仕様: `docs/spec/system-design.md`
-6. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
-7. 契約仕様: `docs/spec/api-and-data-contract.md`
-8. 戦略設計: `docs/spec/optimization-design.md`
-9. 手法規約: `docs/spec/methodology-and-metrics.md`
-10. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
-11. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
-12. UI 仕様: `docs/spec/webui-guide.md`
-13. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
-14. 履歴参照: `docs/history/results-history.md`（§6.24 OTP-D3 · §6.28 C#25 prod GO）
-15. 詳細証跡: `docs/analysis/evidence/`
-16. 当面の作業計画: `work/plan/doctrine-integration-plan.md`（思想体系統合・P17 Stage 4 リリース済・Stage 5 観察中）
-17. マルチユーザー + 自動予測: `work/plan/multi-user-auto-predict-plan.md`（Phase 0–5 **実装済** · Phase 5 **GO** — AUD-5 2026-06-08）
-18. 戦術プリセット v2: `work/plan/tactic-preset-redesign-design.md`（`TacticProfile` 正本 · Gate 2 条件付き GO staging）
+1. **開発姿勢**: `docs/guide/development-posture.md`（**本番運用なし** · 読み替えの正本）
+2. 直近作業: `docs/guide/execution-backlog.md`（開発優先キュー）
+3. 運用手順: `docs/guide/operations-guide.md`（**本番再開時に有効化**）
+4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-08**）
+5. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
+6. 設計仕様: `docs/spec/system-design.md`
+7. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
+8. 契約仕様: `docs/spec/api-and-data-contract.md`
+9. 戦略設計: `docs/spec/optimization-design.md`
+10. 手法規約: `docs/spec/methodology-and-metrics.md`
+11. 特徴選択: `docs/spec/feature-selection-protocol.md`（§11: リーク境界・前走データ）
+12. 中長期タスク: `docs/spec/future-work-track.md`（§8.6: 異種スタック診断）
+13. UI 仕様: `docs/spec/webui-guide.md`
+14. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
+15. 履歴参照: `docs/history/results-history.md`（§6 — **過去運用の節目要約**）
+16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
+17. Phase T: `work/plan/v38_phase_t_strong_l1_rebuild.md`（**開発主軸**）
+18. 思想統合計画: `work/plan/doctrine-integration-plan.md`（Gate / 層 A は **本番再開時に再開**）
 19. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い

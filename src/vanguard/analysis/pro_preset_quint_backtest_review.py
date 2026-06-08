@@ -12,6 +12,7 @@ from vanguard.analysis.guide_backtest_metrics import compute_oof_ranking_metrics
 from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.analysis.performance_dashboard_perf4 import compute_model_metrics_from_oof
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
+from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.analysis.standard_v3_backtest_review import (
     BacktestReviewArtifact,
     _compute_ece_from_calibration_bins,
@@ -45,6 +46,7 @@ def build_pro_quint_backtest_review_artifact(
     *,
     window_to_path: dict[str, Path] | None = None,
     params_toml: Path = DEFAULT_PARAMS_TOML,
+    base_params: PortfolioParams | None = None,
     settlement_supplements: dict[str, Path] | None = None,
     config: LongtermRunConfig | None = None,
 ) -> BacktestReviewArtifact:
@@ -54,6 +56,7 @@ def build_pro_quint_backtest_review_artifact(
     run = collect_unified_quad_run(
         window_to_path=window_to_path,
         params_toml=params_toml,
+        base_params=base_params,
         settlement_supplements=settlement_supplements,
         config=cfg,
         slots=slots,

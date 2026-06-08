@@ -105,6 +105,7 @@ Q2_HOLDOUT_METHODS: frozenset[Q2CalibrationMethodId] = frozenset(
 Q2_OOF_EXPORT_COLUMNS: tuple[str, ...] = (
     "race_id",
     "horse_number",
+    "bracket_number",
     "race_date",
     "pred_proba",
     "target_win",
@@ -115,6 +116,25 @@ Q2_OOF_EXPORT_COLUMNS: tuple[str, ...] = (
     "win_payout",
     "place_payout",
 )
+
+
+def export_oof_predictions_csv(
+    path: Path,
+    frame: pd.DataFrame,
+    *,
+    merge_bracket: bool = True,
+    statement_timeout_ms: int = 300_000,
+) -> Path:
+    """pro_quint / Q2 互換 OOF CSV を書き出す (DB から ``bracket_number`` を付帯可能)."""
+    from vanguard.analysis.data_loader import merge_bracket_numbers_into_predictions_dataframe
+
+    work = frame.copy()
+    if merge_bracket and {"race_id", "horse_number"}.issubset(work.columns):
+        work = merge_bracket_numbers_into_predictions_dataframe(work, statement_timeout_ms=statement_timeout_ms)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    export_cols = [c for c in Q2_OOF_EXPORT_COLUMNS if c in work.columns]
+    work.loc[:, export_cols].to_csv(path, index=False)
+    return path
 
 
 class Q2CalibrationArtifact(TypedDict, total=False):
@@ -384,8 +404,7 @@ def write_q2_calibrated_oof_windows(
         if grp.empty:
             continue
         path = out_dir / f"oof_predictions_{window_label}.csv"
-        export_cols = [c for c in Q2_OOF_EXPORT_COLUMNS if c in grp.columns]
-        grp.loc[:, export_cols].to_csv(path, index=False)
+        export_oof_predictions_csv(path, grp)
         paths[window_label] = path
     return paths
 

@@ -1,6 +1,6 @@
 # 戦術プリセット v3 — 設計計画（Phase O0）
 
-Status: **Phase O0–O3 完了 · AUD-12 完了 · Operator 本番試用 GO（2026-06-08）· AUD-26 観察再開**  
+Status: **Phase O0–O3 完了 · AUD-12 完了 · Operator 試用 GO（2026-06-08）· AUD-26 本番観察は本番運用再開時**（[`development-posture.md`](../../docs/guide/development-posture.md)）  
 Doctrine 正本: [`work/materials/vanguard_doctrine_vol3_means.html`](../materials/vanguard_doctrine_vol3_means.html) §07（**四プリセット + 標準** · 積極/勝負 分離）  
 **Operator 試用**: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)  
 詳細設計: [`tactic-preset-v3-design.md`](./tactic-preset-v3-design.md)  

@@ -20,18 +20,19 @@
 
 ## 2. トリガー × 更新先
 
-| トリガー                                | 必須更新                                                                                                                                                                                           | 任意・条件付き                                                                                                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **P0-A 週次完走**                       | `execution-backlog` P0-B · evidence `p0a_wNN_prep` · **`results-history` §6** · 4 TOML `test_end`                                                                                                  | `strategy-and-roadmap` 現在地（1 行）· `results-history` §6 以外は書かない                                                         |
-| **本番 TOML / portfolio / `.env` 採用** | 該当 `spec` · `operations-guide` § · **`results-history` §6** · checklist（Doctrine 時）                                                                                                           | `system-design` · OpenAPI export（API 契約変更時）                                                                                 |
-| **Doctrine Phase / Gate / 合議 GO**     | `doctrine-integration-checklist` · evidence · **`results-history` §6**                                                                                                                             | `doctrine-integration-plan` / runbook · `execution-backlog` 冒頭                                                                   |
-| **API / データ契約変更**                | `api-and-data-contract.md` · `uv run task api:export-openapi` · frontend types                                                                                                                     | `webui-guide` · `system-design`                                                                                                    |
-| **Web UI リリース・URL 変更**           | `webui-guide.md` · evidence · **`results-history` §6**（節目時）                                                                                                                                   | `operations-guide` §5.8 等                                                                                                         |
-| **戦術 v3 Operator 本番試用 GO**        | [`tactic_preset_v3_operator_prod_activation_*`](../analysis/evidence/) · **`execution-backlog` AUD-26** · **`results-history` §6** · `tactic-preset-v3-design-plan.md` · `operations-guide` §3.1.2 | `strategy-and-roadmap` · `doctrine-integration-checklist` TP-O3S · spec（`glossary` / `optimization-design` / `portfolio-budget`） |
-| **大規模研究バッチ完了**                | evidence 1 枚 · **`results-history` §6**（採否確定時）                                                                                                                                             | `feature-selection-protocol` §11                                                                                                   |
-| **層 B+ / DB 待ちルーチン**             | evidence（`layer_b_plus_*`）· `execution-backlog`                                                                                                                                                  | **`results-history` §6 不要**（Gate 非カウント）                                                                                   |
-| **strategy 現在地整理**                 | `strategy-and-roadmap.md`                                                                                                                                                                          | §6 不要（採否変更がなければ）                                                                                                      |
-| **総合レビュー完走（節目・Gate 同列）** | `docs/analysis/evidence/comprehensive_review_*` · 必要なら checklist · **`results-history` §6**                                                                                                    | [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §8 · 層 B+ のみのレビューは §6 不要        |
+| トリガー                                  | 必須更新                                                                                                                                                                                              | 任意・条件付き                                                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **開発姿勢の変更**（本番運用の開始/停止） | [`development-posture.md`](development-posture.md) · `strategy-and-roadmap` · `execution-backlog` 冒頭 · `operations-guide` §1 · `docs/README` · `overview/10` · `work/plan/README` · `docs-sync.mdc` | `vanguard_overview.html` · checklist §0.0                                                                                          |
+| **P0-A 週次完走**                         | `execution-backlog` P0-B · evidence `p0a_wNN_prep` · **`results-history` §6** · 4 TOML `test_end`                                                                                                     | `strategy-and-roadmap` 現在地（1 行）· **本番運用なし時は §6 不要**（[`development-posture.md`](development-posture.md) §2.2）     |
+| **本番 TOML / portfolio / `.env` 採用**   | 該当 `spec` · `operations-guide` § · **`results-history` §6** · checklist（Doctrine 時）                                                                                                              | `system-design` · OpenAPI export（API 契約変更時）                                                                                 |
+| **Doctrine Phase / Gate / 合議 GO**       | `doctrine-integration-checklist` · evidence · **`results-history` §6**                                                                                                                                | `doctrine-integration-plan` / runbook · `execution-backlog` 冒頭                                                                   |
+| **API / データ契約変更**                  | `api-and-data-contract.md` · `uv run task api:export-openapi` · frontend types                                                                                                                        | `webui-guide` · `system-design`                                                                                                    |
+| **Web UI リリース・URL 変更**             | `webui-guide.md` · evidence · **`results-history` §6**（節目時）                                                                                                                                      | `operations-guide` §5.8 等                                                                                                         |
+| **戦術 v3 Operator 本番試用 GO**          | [`tactic_preset_v3_operator_prod_activation_*`](../analysis/evidence/) · **`execution-backlog` AUD-26** · **`results-history` §6** · `tactic-preset-v3-design-plan.md` · `operations-guide` §3.1.2    | `strategy-and-roadmap` · `doctrine-integration-checklist` TP-O3S · spec（`glossary` / `optimization-design` / `portfolio-budget`） |
+| **大規模研究バッチ完了**                  | evidence 1 枚 · **`results-history` §6**（採否確定時）                                                                                                                                                | `feature-selection-protocol` §11                                                                                                   |
+| **層 B+ / DB 待ちルーチン**               | evidence（`layer_b_plus_*`）· `execution-backlog`                                                                                                                                                     | **`results-history` §6 不要**（Gate 非カウント）                                                                                   |
+| **strategy 現在地整理**                   | `strategy-and-roadmap.md`                                                                                                                                                                             | §6 不要（採否変更がなければ）                                                                                                      |
+| **総合レビュー完走（節目・Gate 同列）**   | `docs/analysis/evidence/comprehensive_review_*` · 必要なら checklist · **`results-history` §6**                                                                                                       | [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §8 · 層 B+ のみのレビューは §6 不要        |
 
 ### T3-5（継続義務）
 
@@ -62,11 +63,12 @@ Layer1 A2 仮説（H1–H72）の正本: [`a2_prev_research`](../analysis/eviden
 
 ## 4. 禁止・注意
 
-1. **`archived-logs.md` に新規追記しない**（参照専用スナップショット）
-2. **過去週を Gate 正式 evidence に載せない**（層 B+ は観測のみ — Plan §4.7.1a）
-3. **`work/plan` だけ更新して `docs/spec` を放置しない**
-4. **OpenAPI 変更後に frontend 型生成を忘れない**（CI `api-schema-sync`）
-5. evidence ファイル名: プロジェクト命名規約（[`docs/README.md`](../README.md) §5）
+1. **本番運用なし時** — P0-A · 層 A · Gate 完走を開発ブロッカーにしない。正本は [`development-posture.md`](development-posture.md)。`docs/analysis/evidence/` の過去運用記録は **遡及改訂しない**
+2. **`archived-logs.md` に新規追記しない**（参照専用スナップショット）
+3. **過去週を Gate 正式 evidence に載せない**（層 B+ は観測のみ — Plan §4.7.1a）
+4. **`work/plan` だけ更新して `docs/spec` を放置しない**
+5. **OpenAPI 変更後に frontend 型生成を忘れない**（CI `api-schema-sync`）
+6. evidence ファイル名: プロジェクト命名規約（[`docs/README.md`](../README.md) §5）
 
 ---
 

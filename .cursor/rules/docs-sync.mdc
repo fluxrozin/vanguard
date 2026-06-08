@@ -14,13 +14,19 @@ alwaysApply: false
 ## レイヤ（1 行）
 
 - **guide** = 現在地/キュー · **spec** = 契約 · **history §6** = 節目要約 · **evidence** = 詳細
+- **開発姿勢** = [`development-posture.md`](../../docs/guide/development-posture.md) — **本番運用なし（2026-06-08）** の正本
 - **`archived-logs.md` へ新規追記禁止**
+
+## 開発姿勢（本番運用なし）
+
+**2026-06-08 時点で本番運用なし。** P0-A · 層 A · Gate · Release B 実運用は **開発ブロッカーにしない**。evidence の過去運用記録は **遡及改訂しない**。本番再開時は `development-posture.md` §4。
 
 ## 必須トリガー
 
 | トリガー | 必ず更新 |
 | -------- | -------- |
-| P0-A 週次完走 | `execution-backlog` · evidence `p0a_wNN_prep` · **`results-history` §6** |
+| 開発姿勢の変更 | `development-posture` · `strategy-and-roadmap` · `execution-backlog` 冒頭 · `operations-guide` §1 · `docs/README` · `overview/10` · `work/plan/README` · 本 mdc |
+| P0-A 週次完走 | `execution-backlog` · evidence `p0a_wNN_prep` · **`results-history` §6**（**本番運用時のみ必須**） |
 | 本番 TOML/portfolio/`.env` 採用 | 該当 spec · `operations-guide` · **`results-history` §6** |
 | Doctrine GO/Gate | checklist · evidence · **`results-history` §6** |
 | API 契約変更 | `api-and-data-contract` · OpenAPI export · frontend types |
@@ -36,9 +42,11 @@ alwaysApply: false
 
 ## 禁止・注意
 
+- **本番運用なし時** — 週次 P0 · Gate を完了条件にしない（`development-posture.md`）
 - **`archived-logs.md` へ新規追記禁止**
-- **層 B+ / dry-run → §6 不要** · **P0 完走 / GO → §6 + evidence 必須**
+- **層 B+ / dry-run → §6 不要** · **P0 完走 / GO → §6 + evidence 必須**（本番運用時）
 - **guide に長文実験ログを書かない**（evidence / archived-logs へ）
+- **evidence 遡及改訂禁止**（開発姿勢変更時も過去記録はそのまま）
 
 ## 完了
 

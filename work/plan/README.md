@@ -2,6 +2,8 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
+**開発姿勢（2026-06-08）**: **本番運用なし**。本書群の **層 A forward · Gate 1–4 · 週次 P0-A** は **本番再開まで保留**する。開発の正本は [`development-posture.md`](../../docs/guide/development-posture.md) · **主軸 = Phase T**（[`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)）。checklist / runbook / roadmap の Gate 節は **参照用の保管庫**として残す。
+
 **直近改訂（2026-06-08 戦術 v3 Operator 本番試用）**: **AUD-12** · **AUD-26 観察再開** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · `results-history` §6.44 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) AUD-26。
 
 **直近改訂（2026-06-05 最短リリース方針）**: **Phase R administrative NG close** · R5-final **deferred** — [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**。**v38 Phase T conditional_active** — Release A/B/C · 最短 **Release B** — [`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md) · **AUD-29**。

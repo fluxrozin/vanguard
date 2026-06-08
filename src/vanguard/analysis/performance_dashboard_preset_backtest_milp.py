@@ -59,6 +59,7 @@ from vanguard.services.prediction_service import (
     _ev_threshold_eri,
 )
 from vanguard.services.tactic_profile import get_tactic_profile, is_pro_tactic_profile_key
+from vanguard.services.tactical_policy import apply_standard_bt_doctrine_policy
 
 logger = structlog.get_logger()
 
@@ -99,6 +100,8 @@ def portfolio_params_for_preset_milp(
     """Approach B: 戦術プリセットを single_race 向けに写像する (v2: profile selector_mode)."""
     tactic = DASHBOARD_PRESET_TO_TACTIC[dashboard_preset_key]
     params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
+    if dashboard_preset_key == "standard":
+        params = apply_standard_bt_doctrine_policy(params=params)
     if force_milp:
         return params.model_copy(update={"single_race_selector_mode": "milp"})
     if is_pro_tactic_profile_key(tactic):

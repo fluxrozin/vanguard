@@ -13,8 +13,8 @@ import structlog
 from vanguard.analysis.capital_constraint_simulator import simulate_capital_constrained_tickets
 from vanguard.analysis.guide_backtest_metrics import INITIAL_CAPITAL_JPY
 from vanguard.analysis.layer1_t6_q2_calibration import (
-    Q2_OOF_EXPORT_COLUMNS,
     apply_q2_c8_calibration_external,
+    export_oof_predictions_csv,
     load_q2_calibration_pool,
 )
 from vanguard.analysis.object_coercion import as_dict, as_float, as_list
@@ -186,9 +186,7 @@ def build_r5_holdout_c8_oof(
     calibrated = apply_q2_c8_calibration_external(raw, fit_pool=fit_pool)
     out = raw.copy()
     out["pred_proba"] = calibrated
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    export_cols = [c for c in Q2_OOF_EXPORT_COLUMNS if c in out.columns]
-    out.loc[:, export_cols].to_csv(output_path, index=False)
+    export_oof_predictions_csv(output_path, out)
     return output_path, coverage
 
 

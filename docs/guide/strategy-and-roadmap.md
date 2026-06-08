@@ -3,6 +3,7 @@
 ## 目次
 
 - [本書の位置づけ](#本書の位置づけ)
+- [開発姿勢（本番運用なし）](#開発姿勢本番運用なし)
 - [現在地（2026-06-08 更新）](#現在地2026-06-08-更新)
 - [次担当への最短導線](#次担当への最短導線)
 - [戦略方針](#戦略方針)
@@ -18,14 +19,30 @@
 
 ## 本書の位置づけ
 
-| 役割             | 正本                                                                           |
-| ---------------- | ------------------------------------------------------------------------------ |
-| 中長期方針       | **本書** — North Star・採用ゲート・マイルストーン                              |
-| ドキュメント同期 | [`docs-sync.md`](docs-sync.md) — トリガー × 更新先の正本                       |
-| 直近キュー       | [`execution-backlog.md`](execution-backlog.md) — 当週タスク・コマンド          |
-| 運用手順         | [`operations-guide.md`](operations-guide.md) — P0-A 全鎖・停止・復旧           |
-| Layer1/Decision  | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)       |
-| Doctrine 計画    | [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) |
+| 役割             | 正本                                                                              |
+| ---------------- | --------------------------------------------------------------------------------- |
+| 中長期方針       | **本書** — North Star・採用ゲート・マイルストーン                                 |
+| ドキュメント同期 | [`docs-sync.md`](docs-sync.md) — トリガー × 更新先の正本                          |
+| 直近キュー       | [`execution-backlog.md`](execution-backlog.md) — 当週タスク・コマンド             |
+| 運用手順         | [`operations-guide.md`](operations-guide.md) — P0-A 全鎖・停止・復旧              |
+| Layer1/Decision  | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)          |
+| Doctrine 計画    | [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)    |
+| **開発姿勢**     | [`development-posture.md`](development-posture.md) — **本番運用なしモードの正本** |
+
+---
+
+## 開発姿勢（本番運用なし）
+
+**2026-06-08 時点: 本番運用（実資金・週次本番レーン）は行っていない。** 正本は [`development-posture.md`](development-posture.md)。
+
+| 項目                            | 開発モードでの扱い                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める |
+| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化           |
+| **開発主軸**                    | **Phase T**（T6 · sealed holdout · T-G6）· 未反映実装の BT 検証                                       |
+| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                             |
+
+本書・[`execution-backlog.md`](execution-backlog.md) 内の「DB 待ち」「層 A」「Gate」「Release B 実運用」は、**本番運用再開まで開発ブロッカーにしない**（[`development-posture.md`](development-posture.md) §2.2・§3.1）。
 
 ---
 
@@ -74,58 +91,49 @@
 21. **自動予測 AUD-5 クローズ**（2026-06-08）— 初回 `success` / t6 retry 確認
 22. **Phase T Release B live micro readiness**（2026-06-08）— T-X2/T-X3 PASS · 手動購入ログ運用待ち
 
-### 残タスク（戦略レベル）
+### 残タスク（戦略レベル · 開発モード）
 
-| 優先   | 内容                                                                  | 種別         | トリガ                                        |
-| ------ | --------------------------------------------------------------------- | ------------ | --------------------------------------------- |
-| **P0** | **P0-A / 層 A W2** — **2026w24** 全鎖 + Doctrine 週次継続             | 運用         | `w1_ready=true`（w24 DB 到達）                |
-| **P0** | **Gate 1–3 正式** — 層 A **連続 2 週** PASS                           | 運用         | w23–w24 完走後 · **W4 合議**（2026-06-22 週） |
-| **P0** | **Release B live micro** — 開催日の手動購入ログ運用                   | 研究・運用   | **即時**（admin-only · 自動投票なし）         |
-| P1     | **R5-final post-close audit**                                         | 研究         | **6 月 OOF 到着**（採用判断は変更しない）     |
-| P1     | **Release C** — 正式本番                                              | 本番         | **T-G6** · 新 sealed holdout · **10月+**      |
-| P1     | **本番 TOML 5 件** — ¼ Kelly · zone · Firm · Decision thr · race_type | 本番未反映   | Gate 1–4 正式後（個別条件は §0.2）            |
-| P1     | **Gate 4 正式** — 層 A **連続 4 週** PASS                             | 運用         | W1–W4 完走後 · P5 threshold>0 前提            |
-| P1     | **AUD-26** — 戦術 v3 Operator 本番観察（1〜2 週）                     | 運用         | 試用 GO 後の継続監視                          |
-| P2     | **C#19** — 最大連敗 UI                                                | 新機能       | 2026-09 合議                                  |
-| —      | **層 A W1 / w23 P0-A / C25-GO-2 / P17 4b / 自動予測 / TP-O5**         | ✅ 完走      | 2026-06-08                                    |
-| —      | **v31 研究レーン**                                                    | NG クローズ  | Phase N N4 · E5 再開不可                      |
-| —      | **Decision `threshold>0`**                                            | 本番禁止継続 | Gate 4 PASS まで Shadow のみ                  |
-| —      | **v31 本番採用 / freeze**                                             | 禁止継続     | **Phase T T-G6 PASS** + 合議まで              |
-| —      | **c8 本番候補扱い**                                                   | 禁止継続     | **research baseline**（管理者限定実験可）     |
-| —      | **Phase S 緊急載せ替え**                                              | 起票不要     | Phase T で本格再設計                          |
+**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。運用昇格系は **保留**（§下表「保留」）。
 
-詳細 ID 一覧: [`execution-backlog.md`](execution-backlog.md) §未完了キュー · checklist §0.2。
+| 優先     | 内容                                                                   | 種別     | トリガ / 備考                                                              |
+| -------- | ---------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------- |
+| **P0**   | **Phase T** — T6 holdout BT · sealed_2026Q3 封印 · T-G6 設計           | 研究     | オフライン検証が主戦場                                                     |
+| **P1**   | **未反映実装 BT** — zone · Firm α · Decision Shadow 等                 | 研究     | Gate 待ち不要 · 開発用 TOML で直接検証                                     |
+| **P1**   | **R5-final post-close audit**                                          | 研究     | 6 月 OOF 到着（記録のみ）                                                  |
+| **P1**   | **Release C 候補評価** — 新 sealed holdout                             | 研究     | T-G6 · 10 月+ 想定（本番運用とは別の採用判断）                             |
+| P2       | **C#19** — 最大連敗 UI                                                 | 開発     | 実装は先行可 · 合議は任意                                                  |
+| P2       | UI / spec / overview と実装の同期                                      | 開発     | 品質サイクル付き                                                           |
+| **保留** | P0-A / 層 A W2–W4 · Gate 1–4 正式 · Release B 実運用 · AUD-26 本番観察 | 運用     | **本番運用再開時** — [`development-posture.md`](development-posture.md) §4 |
+| —        | **v31 研究レーン**                                                     | クローズ | Phase N N4 · E5 再開不可                                                   |
+| —        | **Decision `threshold>0` 本番投入**                                    | 禁止     | 本番再開後も Gate 4 前提（Shadow 継続）                                    |
+| —        | **c8 本番候補扱い**                                                    | 禁止     | research baseline のみ                                                     |
 
-**DB 待ち以外で消化済み**: 層 B+ プローブ · preflight · w23 dry-run · w22 Shadow 差分 · zone_share 集計 · PLAY 分離 pytest（[証跡](../analysis/evidence/doctrine_integration_layer_b_plus_w22_shadow_prep_20260602.md)）。
+詳細 ID: [`execution-backlog.md`](execution-backlog.md)。Doctrine Gate / 層 A の未消化は checklist §0.2（**参照用 · 開発ブロッカーにしない**）。
 
-### 日次オペ（DB 未到達期）
+### 運用系手順（本番再開時のみ）
 
-```bash
-env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
-  uv run task analysis:probe-doctrine-forward-weeks
-env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
-  uv run task analysis:probe-p6-skip-races
-```
-
-正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
+週次プローブ · P0-A 全鎖 · 層 A forward は [`operations-guide.md`](operations-guide.md) · [`execution-backlog.md`](execution-backlog.md) P0-B に保管。**現時点では日次実行を必須としない。**
 
 ---
 
 ## 次担当への最短導線
 
-1. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「今週の優先タスク」**
-2. `forward_week_probe_latest.json` — `p0_ready` / `w1_ready`
-3. 本書 **「現在地」** — 層 A / P17 / 自動予測の待ち状態
-4. **w24 到達後**: [`operations-guide.md`](operations-guide.md) §3.1.1 → [`execution-backlog.md`](execution-backlog.md) P0-B.1 → `run_doctrine_layer_a_weekly.sh 2026w24`
-5. 実行後: `mvp_weekly/` · checklist · `execution-backlog.md` を更新（[`docs-sync.md`](docs-sync.md) トリガー表に従う）
+**開発モード（本番運用なし）:**
 
-**Layer1 研究**: A2 前走 ON は **打ち切り**。**次レーン = Phase T conditional_active** · 最短 **Release B** · **c8 = research baseline**。並行: P0 / Doctrine · Phase M shadow。
+1. [`development-posture.md`](development-posture.md) — 読み替えと禁止事項
+2. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「開発優先キュー」**
+3. Phase T: [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · [`phase_t_strong_l1_rebuild_checklist.md`](../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)
+4. 変更後: `uv run task quality:backend`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
+
+**本番運用再開時**は [`development-posture.md`](development-posture.md) §4 に従い、週次導線（P0-A · 層 A · Gate）を再有効化する。
+
+**Layer1 研究**: A2 前走 ON は **打ち切り**。**次レーン = Phase T** · **c8 = research baseline**。
 
 ---
 
 ## 戦略方針
 
-**開発主軸**: **Layer1（能力）と Decision（買い判断）の分離** — 禁止リスト保守・Decision 設計。週次 P0 は運用品質ゲート。**確定後オッズを Layer1 学習行列に混ぜる変更**は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) §3–§4 と合議を先に満たすこと。
+**開発主軸**: **Layer1（能力）と Decision（買い判断）の分離** — 禁止リスト保守・Decision 設計。**本番運用なしのため週次 P0 は必須ゲートにしない**（[`development-posture.md`](development-posture.md)）。**確定後オッズを Layer1 学習行列に混ぜる変更**は [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md) §3–§4 と合議を先に満たすこと。
 
 ### North Star
 
@@ -147,18 +155,20 @@ env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD \
 
 **正本**: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) · [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) · 直近 [`execution-backlog.md`](execution-backlog.md)
 
-| 優先 | Phase / トラック            | 状態（2026-06-08）                                                 |
-| ---- | --------------------------- | ------------------------------------------------------------------ |
-| P0   | 層 A forward（Gate 1 正式） | **W1=2026w23 完走** · Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち** |
-| P0   | C#25 BetTypeSpec 案 C       | **NAS prod 反映完了** · **C25-GO-2 forward 完走**（2026-06-08）    |
-| P0   | P17 Stage 5 観察            | **4b 完走**（2026-06-08）· 継続監視は Stage 5 運用ルーチン         |
-| P0   | P1 ⅛ Kelly · P7 auto-halt   | **本番反映済** · Gate 1 正式は層 A **連続 2 週** PASS 後           |
-| P0   | Phase T Release B           | T6-B/T-X **PASS** · **live micro 手動購入ログ運用待ち**            |
-| P1   | 戦術 v3 Operator 試用       | **本番試用 GO**（2026-06-08）· **AUD-26 観察中**                   |
-| P1   | マルチユーザー + 自動予測   | Phase 5 **GO** · AUD-5 **クローズ**（2026-06-08）                  |
-| P1   | OTP                         | C/D3 本番配線済 · **E 本番 No-Go**（研究のみ）                     |
-| P2   | P5 Decision threshold>0     | **Phase 5.D 延期** · Shadow 層 B 完走済 · **本番 0 維持**          |
-| P2   | Gate 2–4 正式               | 下書き起票済 · 層 A forward 週 PASS 後に合議                       |
+**開発姿勢**: **本番運用なし** — 下表の層 A / Gate / 本番観察は **保留**（[`development-posture.md`](development-posture.md)）。コード統合は完了済みの項目が多い。
+
+| 優先 | Phase / トラック            | 状態（2026-06-08）                                              |
+| ---- | --------------------------- | --------------------------------------------------------------- |
+| —    | 層 A forward（Gate 1 正式） | **保留** — W1 完走は履歴。W2 以降は本番再開時                   |
+| P0   | C#25 BetTypeSpec 案 C       | **NAS prod 反映完了** · **C25-GO-2 forward 完走**（2026-06-08） |
+| P0   | P17 Stage 5 観察            | **4b 完走**（2026-06-08）· 継続監視は Stage 5 運用ルーチン      |
+| P0   | P1 ⅛ Kelly · P7 auto-halt   | **本番反映済** · Gate 1 正式は層 A **連続 2 週** PASS 後        |
+| P0   | Phase T Release B           | T6-B/T-X **PASS** · **live micro 手動購入ログ運用待ち**         |
+| P1   | 戦術 v3 Operator 試用       | **本番試用 GO**（2026-06-08）· **AUD-26 観察中**                |
+| P1   | マルチユーザー + 自動予測   | Phase 5 **GO** · AUD-5 **クローズ**（2026-06-08）               |
+| P1   | OTP                         | C/D3 本番配線済 · **E 本番 No-Go**（研究のみ）                  |
+| P2   | P5 Decision threshold>0     | **Phase 5.D 延期** · Shadow 層 B 完走済 · **本番 0 維持**       |
+| P2   | Gate 2–4 正式               | 下書き起票済 · 層 A forward 週 PASS 後に合議                    |
 
 **検証層の規律**（Plan §4.7）: 層 B / B+ の PASS は **Gate 正式の代替にならない**。過去週の forward 前倒し（w19/w20 事例）は **観測 replay のみ** — [revert 証跡](../analysis/evidence/doctrine_integration_forward_week_revert_20260525.md)。
 
