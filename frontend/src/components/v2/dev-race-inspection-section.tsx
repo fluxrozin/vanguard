@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { DevDataQualityPanel } from "@/components/v2/dev-data-quality-panel";
 import { DevDryRunPanel } from "@/components/v2/dev-dry-run-panel";
@@ -11,8 +11,12 @@ import {
   DevModelHealthPanel,
   DevSourceDivergencePanel,
 } from "@/components/v2/dev-inspection-subpanels";
+import type { DevPredictionPreviewSource } from "@/components/v2/dev-prediction-preview-toggle";
 import { DevDebugReportDownloadButton } from "@/components/v2/dev-debug-report-download";
 import { DevSnapshotDiffPanel } from "@/components/v2/dev-snapshot-diff-panel";
+import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
+import { getProRaceTacticHeadingSegment } from "@/constants/pro-race-tactic";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -25,63 +29,101 @@ import {
   copyInvestigationBundle,
   fetchRaceDevInspection,
 } from "@/lib/dev-api-client";
-import type { RaceDevInspectionResponse } from "@/lib/dev-inspection-types";
+import type {
+  DevPredictDryRunResponse,
+  RaceDevInspectionResponse,
+} from "@/lib/dev-inspection-types";
 import type {
   LatestPredictionResponse,
   PredictionSnapshotListItem,
+  RaceDetail,
 } from "@/lib/types";
 
 interface DevRaceInspectionSectionProps {
   raceId: string;
-  prediction: LatestPredictionResponse | null;
+  race: RaceDetail;
+  savedPrediction: LatestPredictionResponse | null;
+  dryRunPreview: LatestPredictionResponse | null;
+  previewSource: DevPredictionPreviewSource;
   snapshots: PredictionSnapshotListItem[];
   getPredictionByVersion: (
     version: string,
   ) => Promise<LatestPredictionResponse | null>;
-  onDryRunResult?: (prediction: LatestPredictionResponse) => void;
+  dryRunInspection?: RaceDevInspectionResponse | null;
+  onDryRunResult?: (result: DevPredictDryRunResponse) => void;
 }
 
 export function DevRaceInspectionSection({
   raceId,
-  prediction,
+  race,
+  savedPrediction,
+  dryRunPreview,
+  previewSource,
   snapshots,
   getPredictionByVersion,
+  dryRunInspection = null,
   onDryRunResult,
 }: DevRaceInspectionSectionProps) {
-  const [inspection, setInspection] =
+  const [fetchedInspection, setFetchedInspection] =
     useState<RaceDevInspectionResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const predictionVersion = prediction?.prediction_version ?? null;
+  const activePrediction = useMemo((): LatestPredictionResponse | null => {
+    if (previewSource === "dry_run" && dryRunPreview != null) {
+      return dryRunPreview;
+    }
+    return savedPrediction;
+  }, [dryRunPreview, previewSource, savedPrediction]);
+
+  const useDryRunInspection =
+    previewSource === "dry_run" &&
+    dryRunPreview != null &&
+    dryRunInspection != null;
+  const inspection = useDryRunInspection ? dryRunInspection : fetchedInspection;
+  const effectiveLoading = useDryRunInspection ? false : loading;
+
+  const savedPredictionVersion = savedPrediction?.prediction_version ?? null;
 
   const reload = useCallback(async () => {
+    if (useDryRunInspection) {
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchRaceDevInspection(raceId, { predictionVersion });
-      setInspection(data);
+      const data = await fetchRaceDevInspection(raceId, {
+        predictionVersion: savedPredictionVersion,
+      });
+      setFetchedInspection(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "監査の取得に失敗した");
-      setInspection(null);
+      setFetchedInspection(null);
     } finally {
       setLoading(false);
     }
-  }, [raceId, predictionVersion]);
+  }, [raceId, savedPredictionVersion, useDryRunInspection]);
 
   useEffect(() => {
+    if (useDryRunInspection) {
+      return;
+    }
+
     let cancelled = false;
-    void fetchRaceDevInspection(raceId, { predictionVersion })
+    void fetchRaceDevInspection(raceId, {
+      predictionVersion: savedPredictionVersion,
+    })
       .then((data) => {
         if (!cancelled) {
-          setInspection(data);
+          setFetchedInspection(data);
           setError(null);
         }
       })
       .catch((e) => {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : "監査の取得に失敗した");
-          setInspection(null);
+          setFetchedInspection(null);
         }
       })
       .finally(() => {
@@ -92,9 +134,9 @@ export function DevRaceInspectionSection({
     return () => {
       cancelled = true;
     };
-  }, [raceId, predictionVersion]);
+  }, [raceId, savedPredictionVersion, useDryRunInspection]);
 
-  const devDebug = prediction?.dev_debug;
+  const devDebug = activePrediction?.dev_debug;
   const dataQuality = inspection?.data_quality ?? devDebug?.data_quality;
   const modelHealth = inspection?.model_health ?? devDebug?.model_health;
   const gateWaterfall =
@@ -105,6 +147,16 @@ export function DevRaceInspectionSection({
     inspection?.inference_path ?? devDebug?.inference_path ?? [];
   const betDecomp =
     inspection?.bet_rating_decomposition ?? devDebug?.bet_rating_decomposition;
+
+  const previewSourceLabel =
+    previewSource === "dry_run" ? "dry-run（未保存）" : "本番（保存済み）";
+
+  const predictionResultHeading = activePrediction
+    ? `${getProRaceTacticHeadingSegment(
+        activePrediction.pro_race_tactic,
+        activePrediction.tactic_profile_version,
+      )}・予測結果・推奨馬券`
+    : "予測結果・推奨馬券";
 
   return (
     <Card variant="edge" className="border-neutral-300">
@@ -120,16 +172,16 @@ export function DevRaceInspectionSection({
             type="button"
             size="sm"
             variant="outline"
-            disabled={loading}
+            disabled={effectiveLoading}
             onClick={() => void reload()}
           >
-            {loading ? "更新中…" : "監査を再取得"}
+            {effectiveLoading ? "更新中…" : "監査を再取得"}
           </Button>
           <DevDebugReportDownloadButton
             raceId={raceId}
-            predictionVersion={predictionVersion}
+            predictionVersion={activePrediction?.prediction_version}
             inspection={inspection}
-            disabled={loading}
+            disabled={effectiveLoading}
           />
           {inspection?.investigation_bundle ? (
             <Button
@@ -152,11 +204,29 @@ export function DevRaceInspectionSection({
 
         <DevDryRunPanel
           raceId={raceId}
-          onResult={(p) => {
-            onDryRunResult?.(p);
-            void reload();
+          onResult={(result) => {
+            onDryRunResult?.(result);
           }}
         />
+
+        {activePrediction ? (
+          <section
+            aria-label="予測結果プレビュー"
+            className="space-y-3 rounded-md border border-dashed border-neutral-400 p-3"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-sm font-semibold">
+                {predictionResultHeading}
+              </h4>
+              <Badge variant="secondary">{previewSourceLabel}</Badge>
+            </div>
+            <V2PredictionResult
+              prediction={activePrediction}
+              race={race}
+              showDevDiagnostics
+            />
+          </section>
+        ) : null}
 
         {dataQuality ? <DevDataQualityPanel data={dataQuality} /> : null}
         {modelHealth ? <DevModelHealthPanel data={modelHealth} /> : null}

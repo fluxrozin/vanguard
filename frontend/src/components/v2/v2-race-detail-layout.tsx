@@ -24,6 +24,8 @@ interface V2RaceDetailLayoutProps {
   singleColumn?: boolean;
   /** Dev: 左右マージン最小 + md から 2 カラム */
   denseTwoColumn?: boolean;
+  /** 出馬表・予測の上に横断表示するツールバー（Dev dry-run 切替等） */
+  topToolbar?: ReactNode;
 }
 
 export function V2RaceDetailLayout({
@@ -34,6 +36,7 @@ export function V2RaceDetailLayout({
   entryTableFallbackNotice = "none",
   singleColumn = false,
   denseTwoColumn = false,
+  topToolbar,
 }: V2RaceDetailLayoutProps) {
   const bodyGridClass = denseTwoColumn
     ? "flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start md:gap-3"
@@ -52,6 +55,8 @@ export function V2RaceDetailLayout({
   return (
     <div className={denseTwoColumn ? "space-y-3" : "space-y-6"}>
       {raceHeader}
+
+      {topToolbar}
 
       <div className={bodyGridClass}>
         <section

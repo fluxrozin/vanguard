@@ -114,6 +114,19 @@ export function normalizeProRaceTacticForUi(
   return null;
 }
 
+export function getProRaceTacticHeadingSegment(
+  proRaceTactic: ProRaceTacticKey | null | undefined,
+  tacticProfileVersion?: TacticProfileVersion | null,
+): string {
+  const uiKey = normalizeProRaceTacticForUi(proRaceTactic, {
+    tacticProfileVersion,
+  });
+  if (uiKey == null) {
+    return PRO_RACE_TACTIC_LABELS.standard;
+  }
+  return PRO_RACE_TACTIC_LABELS[uiKey];
+}
+
 export function resolveProRaceTacticDisplayLabel(
   rawValue: ProRaceTacticKey | null | undefined,
   uiValue: ProRaceTacticUiKey | null,

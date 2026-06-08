@@ -149,3 +149,61 @@ def test_day_investigation_report_with_header(dev_client: TestClient, mocker: Mo
     assert body["race_date"] == "2026-01-01"
     assert body["race_count"] == 2
     assert body["investigation_markdown"].startswith("# Vanguard")
+
+
+def test_dev_predict_dry_run_returns_inspection(dev_client: TestClient, mocker: MockerFixture) -> None:
+    """dry-run 予測が監査結果を同梱すること (DB 未保存版)."""
+    from vanguard.models.dev_api_contract import DevPredictDryRunResponse
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_dry01",
+        generated_at="2026-06-02T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-06-02T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=False, success=False),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    inspection = RaceDevInspectionResponse(
+        race_id="202601010101",
+        data_quality=PredictionDataQualityDebug(),
+        model_health=PredictionModelHealthDebug(
+            models_dir="artifacts/models",
+            ui_prediction_mode="realtime_first",
+            stage1_model_available=True,
+            meta_model_live_available=False,
+            pipeline_predictions_available=False,
+            pipeline_race_row_available=False,
+            ranking_aux_enabled=False,
+        ),
+    )
+    mocker.patch(
+        "vanguard.api.routes.dev.run_dev_dry_run_prediction",
+        return_value=DevPredictDryRunResponse(prediction=latest, inspection=inspection),
+    )
+
+    res = dev_client.post(
+        "/api/dev/races/202601010101/predict-dry-run",
+        headers={DEV_DEBUG_HEADER: "1"},
+        json={"ui_prediction_mode": "realtime_first", "allow_fallback": True},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["dry_run"] is True
+    assert body["prediction"]["prediction_version"] == "pred_dry01"
+    assert body["inspection"]["race_id"] == "202601010101"

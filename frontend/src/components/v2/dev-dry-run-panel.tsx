@@ -5,14 +5,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PRO_RACE_TACTIC_UI_CHOICES } from "@/constants/pro-race-tactic";
 import { postRacePredictDryRun } from "@/lib/dev-api-client";
-import type { LatestPredictionResponse } from "@/lib/types";
+import type { DevPredictDryRunResponse } from "@/lib/dev-inspection-types";
 
 const selectClassName =
   "border-input bg-background h-9 rounded-md border px-3 text-sm";
 
 interface DevDryRunPanelProps {
   raceId: string;
-  onResult: (prediction: LatestPredictionResponse) => void;
+  onResult: (result: DevPredictDryRunResponse) => void;
 }
 
 export function DevDryRunPanel({ raceId, onResult }: DevDryRunPanelProps) {
@@ -32,7 +32,7 @@ export function DevDryRunPanel({ raceId, onResult }: DevDryRunPanelProps) {
         pro_race_tactic: tactic || null,
         allow_fallback: true,
       });
-      onResult(res.prediction);
+      onResult(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : "dry-run に失敗した");
     } finally {

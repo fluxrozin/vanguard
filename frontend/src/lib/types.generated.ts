@@ -1402,6 +1402,8 @@ export interface components {
       dry_run: boolean;
       /** @description dry-run 予測 (dev_debug 付き) */
       prediction: components["schemas"]["LatestPredictionResponse"];
+      /** @description dry-run 予測に基づく Dev 監査 (DB 未保存版) */
+      inspection: components["schemas"]["RaceDevInspectionResponse"];
     };
     /**
      * DevRaceSummaryItem

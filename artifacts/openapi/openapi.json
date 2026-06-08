@@ -2956,11 +2956,16 @@
           "prediction": {
             "$ref": "#/components/schemas/LatestPredictionResponse",
             "description": "dry-run 予測 (dev_debug 付き)"
+          },
+          "inspection": {
+            "$ref": "#/components/schemas/RaceDevInspectionResponse",
+            "description": "dry-run 予測に基づく Dev 監査 (DB 未保存版)"
           }
         },
         "type": "object",
         "required": [
-          "prediction"
+          "prediction",
+          "inspection"
         ],
         "title": "DevPredictDryRunResponse",
         "description": "dry-run 予測結果 (スナップショット未保存)."

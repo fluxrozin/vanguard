@@ -921,7 +921,12 @@ def run_dev_dry_run_prediction(
         ui_prediction_mode_override=ui_prediction_mode,
     )
     latest = attach_prediction_dev_debug(_payload_to_latest_response(payload))
-    return DevPredictDryRunResponse(prediction=latest)
+    inspection = build_race_inspection(
+        race_id=race_id,
+        latest=latest,
+        include_source_divergence=True,
+    )
+    return DevPredictDryRunResponse(prediction=latest, inspection=inspection)
 
 
 def build_dev_race_summaries(*, user_id: str, race_date: str) -> DevRaceSummaryResponse:

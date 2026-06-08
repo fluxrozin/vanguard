@@ -14,6 +14,14 @@ import {
 import { DevDebugReportDownloadButton } from "@/components/v2/dev-debug-report-download";
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { DevRaceInspectionSection } from "@/components/v2/dev-race-inspection-section";
+import {
+  DevPredictionPreviewToggle,
+  type DevPredictionPreviewSource,
+} from "@/components/v2/dev-prediction-preview-toggle";
+import type {
+  DevPredictDryRunResponse,
+  RaceDevInspectionResponse,
+} from "@/lib/dev-inspection-types";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
 import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
 import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
@@ -71,6 +79,10 @@ function V2ProRaceDetailViewContent({
     useState<PortfolioBudgetSnapshot | null>(null);
   const [dryRunPreview, setDryRunPreview] =
     useState<LatestPredictionResponse | null>(null);
+  const [dryRunInspection, setDryRunInspection] =
+    useState<RaceDevInspectionResponse | null>(null);
+  const [devPreviewSource, setDevPreviewSource] =
+    useState<DevPredictionPreviewSource>("production");
 
   useEffect(() => {
     if (!readOnly) {
@@ -156,7 +168,22 @@ function V2ProRaceDetailViewContent({
     preferRaceCardOnly,
   });
 
-  const entryDisplay = useRaceEntryDisplay(race, dryRunPreview ?? prediction);
+  const effectiveDryRunPreview =
+    dryRunPreview?.race_id === raceId ? dryRunPreview : null;
+  const effectiveDryRunInspection =
+    effectiveDryRunPreview != null ? dryRunInspection : null;
+
+  const resolvedPreviewSource: DevPredictionPreviewSource =
+    devPreviewSource === "dry_run" && effectiveDryRunPreview != null
+      ? "dry_run"
+      : "production";
+
+  const activeDevPrediction =
+    resolvedPreviewSource === "dry_run" && effectiveDryRunPreview != null
+      ? effectiveDryRunPreview
+      : prediction;
+
+  const entryDisplay = useRaceEntryDisplay(race, activeDevPrediction);
 
   useLayoutEffect(() => {
     resolveProRaceTacticLiveRef.current = (): ProRaceTacticUiKey | null => {
@@ -206,10 +233,19 @@ function V2ProRaceDetailViewContent({
     (predictionVersion: string | null) => {
       setRaceTacticOverride(undefined);
       setRaceCardOnlyRaceId(predictionVersion === null ? raceId : null);
+      setDryRunPreview(null);
+      setDryRunInspection(null);
+      setDevPreviewSource("production");
       selectPredictionVersion(predictionVersion);
     },
     [raceId, selectPredictionVersion],
   );
+
+  const handleDryRunResult = useCallback((result: DevPredictDryRunResponse) => {
+    setDryRunPreview(result.prediction);
+    setDryRunInspection(result.inspection);
+    setDevPreviewSource("dry_run");
+  }, []);
 
   const handlePredict = useCallback(() => {
     void onPredict();
@@ -241,6 +277,16 @@ function V2ProRaceDetailViewContent({
       entryTableFallbackNotice={entryDisplay.fallbackNotice}
       singleColumn={false}
       denseTwoColumn={showInternalMetrics}
+      topToolbar={
+        showInternalMetrics && effectiveDryRunPreview ? (
+          <DevPredictionPreviewToggle
+            source={resolvedPreviewSource}
+            onSourceChange={setDevPreviewSource}
+            savedVersion={prediction?.prediction_version}
+            dryRunVersion={effectiveDryRunPreview.prediction_version}
+          />
+        ) : undefined
+      }
       raceHeader={
         <V2RaceStickyHeader
           race={race}
@@ -257,7 +303,7 @@ function V2ProRaceDetailViewContent({
       entryTable={
         <RaceCardTable
           entries={entryDisplay.entries}
-          prediction={prediction ?? null}
+          prediction={activeDevPrediction ?? null}
           showDevColumns={showInternalMetrics}
           resultConfirmed={race.result_confirmed}
         />
@@ -303,22 +349,29 @@ function V2ProRaceDetailViewContent({
                 </p>
                 <DevDebugReportDownloadButton
                   raceId={raceId}
-                  predictionVersion={
-                    (dryRunPreview ?? prediction)?.prediction_version
+                  predictionVersion={activeDevPrediction?.prediction_version}
+                  inspection={
+                    resolvedPreviewSource === "dry_run"
+                      ? effectiveDryRunInspection
+                      : null
                   }
                 />
               </div>
               <DevRaceInspectionSection
                 raceId={raceId}
-                prediction={dryRunPreview ?? prediction}
+                race={race}
+                savedPrediction={prediction}
+                dryRunPreview={effectiveDryRunPreview}
+                previewSource={resolvedPreviewSource}
                 snapshots={predictionSnapshots}
                 getPredictionByVersion={(version) =>
                   fetchPredictionByVersion(raceId, version)
                 }
-                onDryRunResult={setDryRunPreview}
+                dryRunInspection={effectiveDryRunInspection}
+                onDryRunResult={handleDryRunResult}
               />
               <DevInternalMetricsPanel
-                prediction={dryRunPreview ?? prediction}
+                prediction={activeDevPrediction}
                 portfolioBudget={portfolioBudget}
               />
             </div>

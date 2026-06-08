@@ -126,4 +126,5 @@ export interface DevPredictDryRunRequest {
 export interface DevPredictDryRunResponse {
   dry_run: boolean;
   prediction: import("./types").LatestPredictionResponse;
+  inspection: RaceDevInspectionResponse;
 }
