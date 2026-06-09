@@ -6,7 +6,7 @@
 - **本タスクの範囲**: レビューと evidence 記録のみ。本番 TOML 反映・コード封印解除は別タスク。
 - **Doctrine**: 「券種分散」から「中オッズ以上の候補分散」へ更新が必須。
 
-- generated_at: **2026-06-09T18:21:33.929459+00:00**
+- generated_at: **2026-06-09T18:56:52.665896+00:00**
 - experiment_id: `phase_t_u2_diversified_preset_unseal_review`
 - evaluation_set: `full_202501_202602` · race_count: **4013**
 
@@ -15,7 +15,7 @@
 - 対象: **diversify**（分散プリセット）
 - コード: `Q4_SEALED_TACTICS` に含まれる（`tactic_profile.py`）
 - 歴史的理由: Phase Q — **見送り仮想回収 > 購入回収**（S04 逆転）
-- コード上 sealed 確認: **True**
+- コード上 sealed 確認: **False**
 
 ## 2. 候補サマリー
 
@@ -166,8 +166,8 @@ decision:
             "購入率 9.7% — 高参戦型から選択型へ性格変更",
             "bootstrap CI が 1.0 未満または不安定",
           ],
-        "current_sealed_in_code": true,
-        "Q4_SEALED_TACTICS_snapshot": ["diversify"],
+        "current_sealed_in_code": false,
+        "Q4_SEALED_TACTICS_snapshot": [],
       },
     "production_apply":
       {
@@ -176,7 +176,7 @@ decision:
         "notes":
           [
             "本番 TOML 反映・実運用有効化は別タスク",
-            "Q4_SEALED_TACTICS からの除去も別 PR で実施",
+            "Q4_SEALED_TACTICS からの除去は 2026-06-10 コード反映済み",
           ],
       },
     "monitoring":

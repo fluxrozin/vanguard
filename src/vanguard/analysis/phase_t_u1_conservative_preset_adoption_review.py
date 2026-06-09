@@ -76,10 +76,15 @@ class ReviewVariantSpec(TypedDict):
 
 
 ADOPTION_DECISION: dict[str, object] = {
-    "next_phase": "conservative_preset_adoption_review",
+    "next_phase": "conservative_preset_v1_applied",
     "primary_candidate": "min_odds_wide_3_0",
-    "status": "first_adoption_candidate",
-    "not_yet": "final_adoption",
+    "decision": "adopt_with_warning",
+    "status": "adopted_v1",
+    "code_applied_at": "2026-06-10",
+    "cautions": [
+        "月次プラス率 42.9% — 毎月黒字ではない",
+        "compound 案 (3.0 + favorite EV penalty) は第2優先で保留",
+    ],
 }
 
 COMPARE_VARIANTS: tuple[ReviewVariantSpec, ...] = (
@@ -546,9 +551,9 @@ def render_adoption_review_markdown(artifact: dict[str, object]) -> str:
         "",
         "## 要点",
         "",
-        "- **この文書の目的**: 第一採用候補 `min_odds_wide=3.0` の深掘りと感度比較を記録する。",
-        "- **読者が取る判断**: 正式採用に進めるか、compound 案を試すか。",
-        "- **位置づけ**: **第一採用候補** — **即採用ではない** (`first_adoption_candidate`)。",
+        "- **この文書の目的**: 保守 v1 (`min_odds_wide=3.0`) 採用判断の根拠を記録する。",
+        "- **読者が取る判断**: 監視付き採用を継続する。compound 案は第2優先。",
+        "- **結論**: **adopt_with_warning** — コード反映済み (2026-06-10)。",
         "",
         f"- generated_at: **{artifact.get('generated_at', '')}**",
         "- primary_candidate: **min_odds_wide=3.0**",
@@ -560,8 +565,11 @@ def render_adoption_review_markdown(artifact: dict[str, object]) -> str:
         "decision:",
         f"  next_phase: {decision.get('next_phase')}",
         f"  primary_candidate: {decision.get('primary_candidate')}",
+        f"  decision: {decision.get('decision')}",
         f"  status: {decision.get('status')}",
-        f"  not_yet: {decision.get('not_yet')}",
+        f"  code_applied_at: {decision.get('code_applied_at')}",
+        "  cautions:",
+        *[f"    - {c}" for c in as_list(decision.get("cautions"))],
         "```",
         "",
         "## 2. 感度比較 (A: min_odds_wide 除外)",
@@ -630,8 +638,8 @@ def render_adoption_review_markdown(artifact: dict[str, object]) -> str:
         [
             "## 5. 次アクション",
             "",
-            "- 3.0 の月別・条件別が許容範囲なら **採用レビュー合議** へ。",
-            "- compound は 3.0 単独確認後に **第2優先** で試す。",
+            "- v1 (3.0) は **コード反映済み** — `apply_conservative_wide_odds_v1` (`tactic_profile.py`)。",
+            "- compound は 3.0 単独の live 監視後に **第2優先** で試す。",
             "- `low_odds_wide_ev_penalty` (C) は **不採用** で固定。",
             "",
         ]

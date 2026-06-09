@@ -3,7 +3,7 @@
 ## 要点
 
 - **この文書の目的**: 過去の五プリセット長期BTレビューを保管する
-- **読者が取る判断**: 数値の正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](../pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md) を参照する
+- **読者が取る判断**: 数値の正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](../pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)（2026-06-10 再生成版）を参照する
 - **いま関係あること**: ここにあるファイルは調整途中のスナップショットである
 
 ---
@@ -20,11 +20,17 @@
 
 ## 2. アーカイブ一覧（2026-06-09 時点）
 
-| スナップショット                                                  | 内容                                       |
-| ----------------------------------------------------------------- | ------------------------------------------ |
-| `pro_preset_quint_backtest_review_20260604`                       | Phase Q 系・調整前                         |
-| `pro_preset_quint_backtest_review_20260609`                       | 初回 Phase T 再計測                        |
-| `pro_preset_quint_backtest_review_phase_t_20260609`               | Phase T 5プリセット比較                    |
-| `pro_preset_quint_backtest_review_phase_t_tuned_20260609`         | 保守・積極 Optuna 反映後                   |
-| `pro_preset_quint_backtest_review_phase_t_participation_20260609` | 積極参戦率最大化試行                       |
-| `pro_preset_quint_backtest_review_phase_t_adjusted_20260609`      | 調整正本・再BT直前スナップショット（旧版） |
+| スナップショット                                                  | 内容                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------- |
+| `pro_preset_quint_backtest_review_20260604`                       | Phase Q 系・調整前                                 |
+| `pro_preset_quint_backtest_review_20260609`                       | 初回 Phase T 再計測                                |
+| `pro_preset_quint_backtest_review_phase_t_20260609`               | Phase T 5プリセット比較                            |
+| `pro_preset_quint_backtest_review_phase_t_tuned_20260609`         | 保守・積極 Optuna 反映後                           |
+| `pro_preset_quint_backtest_review_phase_t_participation_20260609` | 積極参戦率最大化試行                               |
+| `pro_preset_quint_backtest_review_phase_t_adjusted_20260609`      | 調整正本・2026-06-09 版（2026-06-10 再BT前に退避） |
+
+## 3. アーカイブ一覧（2026-06-10 追加分）
+
+| スナップショット                                                        | 内容                                                    |
+| ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| `pro_preset_quint_backtest_review_phase_t_u0_three_model_202501_202602` | Phase T U0 三モデル × 五プリセット比較（付録 SVG 含む） |

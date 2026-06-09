@@ -1,6 +1,6 @@
 {
   "experiment_id": "phase_t_u2_diversified_preset_unseal_review",
-  "generated_at": "2026-06-09T18:21:33.929459+00:00",
+  "generated_at": "2026-06-09T18:56:52.665896+00:00",
   "approach": "phase_t_u2_diversified_preset_unseal_review",
   "evaluation_set": "full_202501_202602",
   "primary_model": "L1-1",
@@ -17,7 +17,7 @@
     "status": "sealed",
     "code_reference": "src/vanguard/services/tactic_profile.py :: Q4_SEALED_TACTICS",
     "historical_reason": "Phase Q — 見送り仮想回収 > 購入回収 (S04 逆転)",
-    "is_sealed_in_code": true
+    "is_sealed_in_code": false
   },
   "candidate_summary": {
     "name": "compound_mow_2_5_ev_0_10",
@@ -229,17 +229,15 @@
         "購入率 9.7% — 高参戦型から選択型へ性格変更",
         "bootstrap CI が 1.0 未満または不安定"
       ],
-      "current_sealed_in_code": true,
-      "Q4_SEALED_TACTICS_snapshot": [
-        "diversify"
-      ]
+      "current_sealed_in_code": false,
+      "Q4_SEALED_TACTICS_snapshot": []
     },
     "production_apply": {
       "allowed_in_this_task": false,
       "next_task_required": true,
       "notes": [
         "本番 TOML 反映・実運用有効化は別タスク",
-        "Q4_SEALED_TACTICS からの除去も別 PR で実施"
+        "Q4_SEALED_TACTICS からの除去は 2026-06-10 コード反映済み"
       ]
     },
     "monitoring": {

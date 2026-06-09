@@ -801,13 +801,13 @@ v3 PRO 1 レース（`/race/[raceId]`）の**予測実行 UI** 配置:
 
 **API 写し**（`pro_race_tactic` 未指定 = 標準）:
 
-| UI ボタン | リクエスト             | 内部 `strategy_mode` | 備考                                        |
-| --------- | ---------------------- | -------------------- | ------------------------------------------- |
-| 標準      | `pro_race_tactic=null` | `long_horizon`       | 正本どおり MILP                             |
-| 保守      | `conservative`         | `single_race_opt`    | —                                           |
-| 分散      | `diversify`            | `single_race_opt`    | v3: 多点数・小額・券種 cap (カバー通過 OFF) |
-| 積極      | `aggressive`           | `single_race_opt`    | v3: **参戦機会最大化** (greedy)             |
-| 勝負      | `gamble`               | `single_race_opt`    | v3: **期待値最大化** (MILP)                 |
+| UI ボタン | リクエスト             | 内部 `strategy_mode` | 備考                                            |
+| --------- | ---------------------- | -------------------- | ----------------------------------------------- |
+| 標準      | `pro_race_tactic=null` | `long_horizon`       | 正本どおり MILP                                 |
+| 保守      | `conservative`         | `single_race_opt`    | v1: 3.0 倍未満ワイド除外（`min_odds_wide=3.0`） |
+| 分散      | `diversify`            | `single_race_opt`    | v1: 2.5 倍未満除外 + wide EV +0.10（選択型）    |
+| 積極      | `aggressive`           | `single_race_opt`    | v3: **参戦機会最大化** (greedy)                 |
+| 勝負      | `gamble`               | `single_race_opt`    | v3: **期待値最大化** (MILP)                     |
 
 v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用）。旧 snapshot の `aggressive` は UI 表示 **「勝負（旧:積極）」**（`tactic_profile_version` が v2 または null）。
 

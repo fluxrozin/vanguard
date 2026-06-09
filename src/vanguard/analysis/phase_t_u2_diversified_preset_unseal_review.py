@@ -270,7 +270,7 @@ def build_unseal_review_artifact(
             "next_task_required": True,
             "notes": [
                 "本番 TOML 反映・実運用有効化は別タスク",
-                "Q4_SEALED_TACTICS からの除去も別 PR で実施",
+                "Q4_SEALED_TACTICS からの除去は 2026-06-10 コード反映済み",
             ],
         },
         "monitoring": monitoring_plan,

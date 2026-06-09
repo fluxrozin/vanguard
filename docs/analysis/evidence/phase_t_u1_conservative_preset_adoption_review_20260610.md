@@ -2,29 +2,33 @@
 
 ## 要点
 
-- **この文書の目的**: 第一採用候補 `min_odds_wide=3.0` の深掘りと感度比較を記録する。
-- **読者が取る判断**: 正式採用に進めるか、compound 案を試すか。
-- **位置づけ**: **第一採用候補** — **即採用ではない** (`first_adoption_candidate`)。
+- **この文書の目的**: 保守 v1（`min_odds_wide=3.0`）採用判断の根拠を記録する。
+- **読者が取る判断**: 監視付き採用を継続する。compound 案は第2優先。
+- **結論**: **adopt_with_warning** — コード反映済み（2026-06-10）。
 
-- generated_at: **2026-06-09T16:29:33.565866+00:00**
+- generated_at: **2026-06-09T18:51:14.271500+00:00**
 - primary_candidate: **min_odds_wide=3.0**
-- status: **first_adoption_candidate**
+- status: **adopted_v1**
 
 ## 1. 判断
 
 ```yaml
 decision:
-  next_phase: conservative_preset_adoption_review
+  next_phase: conservative_preset_v1_applied
   primary_candidate: min_odds_wide_3_0
-  status: first_adoption_candidate
-  not_yet: final_adoption
+  decision: adopt_with_warning
+  status: adopted_v1
+  code_applied_at: 2026-06-10
+  cautions:
+    - 月次プラス率 42.9% — 毎月黒字ではない
+    - compound 案（3.0 + favorite EV penalty）は第2優先で保留
 ```
 
 ## 2. 感度比較 (A: min_odds_wide 除外)
 
 | variant                      |     ROI | 購入率 | 購入レース |  最大DD | 役割              |
 | ---------------------------- | ------: | -----: | ---------: | ------: | ----------------- |
-| 現行保守                     |  92.12% | 61.48% |       2467 | -0.4768 | baseline          |
+| 現行保守 (U1前・除外なし)    |  90.13% | 78.99% |       3170 | -0.4962 | baseline          |
 | min_odds_wide=2.5            |  99.82% | 26.16% |       1050 | -0.2187 | sensitivity       |
 | min_odds_wide=3.0 (第一候補) | 109.99% | 15.33% |        615 | -0.1773 | primary_candidate |
 | min_odds_wide=3.5            | 132.39% | 10.44% |        419 | -0.1156 | sensitivity       |
@@ -66,6 +70,6 @@ decision:
 
 ## 5. 次アクション
 
-- 3.0 の月別・条件別が許容範囲なら **採用レビュー合議** へ。
-- compound は 3.0 単独確認後に **第2優先** で試す。
+- v1（3.0）は **コード反映済み** — `apply_conservative_wide_odds_v1`（`tactic_profile.py`）。
+- compound は 3.0 単独の live 監視後に **第2優先** で試す。
 - `low_odds_wide_ev_penalty` (C) は **不採用** で固定。

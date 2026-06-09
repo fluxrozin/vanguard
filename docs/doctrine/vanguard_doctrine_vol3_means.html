@@ -2035,8 +2035,9 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <p class="prose">
           「標準」はシステム推奨のままであり戦術選択ではない。実質的な選択肢は<strong>保守・分散・積極・勝負の四プリセット</strong>である。四者は目的関数で差別化される
           ─
-          保守はドローダウン最小化、分散は的中頻度最大化、積極は参戦機会最大化、勝負は期待値最大化。いずれも
-          EV
+          保守はドローダウン最小化、<strong>分散は中オッズ以上の候補選択型</strong>（2026-06-10
+          改定 · Phase T
+          U2）、積極は参戦機会最大化、勝負は期待値最大化。いずれも EV
           ゲートという共通の根拠を持ち、そこから先の「何を優先するか」だけが異なる。
         </p>
 
@@ -2061,17 +2062,18 @@ def hard_filter_negative_selection(horse_features) -> bool:
           <div class="card">
             <div class="card-label">PRESET 02 ／ SPREAD</div>
             <div class="card-title">分散</div>
-            <div class="card-subtitle">目的：的中頻度最大化</div>
+            <div class="card-subtitle">
+              目的：中オッズ以上の候補選択（Phase T U2 v1）
+            </div>
             <div class="card-body">
-              <strong>軸馬</strong>: EV 上位 3–4 頭をカバー。<br />
-              <strong>馬の性質</strong>: 問わない（EV で選ぶ）。<br />
-              <strong>主力券種</strong>: ワイド・馬連・三連複。<br />
+              <strong>軸馬</strong>: EV 上位候補から厳選（参戦率は選択型）。<br />
+              <strong>馬の性質</strong>: 低オッズワイド（2.5 倍未満）を除外。<br />
+              <strong>主力券種</strong>: ワイド中心（EV +0.10 厳格化）。<br />
               <strong>レース予算</strong>: 標準と同じ。<br />
               <strong>1 点あたり</strong>: 小（点数多）。<br />
-              <strong>的中率</strong>: 高、当たり回収は中低。<br /><br />
+              <strong>的中率</strong>: 選択型 — 旧「券種分散」から再定義。<br /><br />
               <strong>適合</strong>:
-              「よく当てたい」「当たり続ける体験を重視」「レースを楽しみたい」。Zone
-              B 中位 × ワイド・馬連・三連複の組合せで頻度を稼ぐ束。
+              「低オッズの無駄買いを減らしつつ、中オッズ帯の良質候補に絞って分散したい」。券種数より<strong>オッズ帯・候補の質</strong>を優先する束。
             </div>
           </div>
           <div class="card">
@@ -2443,7 +2445,10 @@ def hard_filter_negative_selection(horse_features) -> bool:
         <div class="callout gap">
           <div class="callout-label">CORE — 四プリセットの券種差別化</div>
           <p class="callout-body">
-            保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする。分散は<strong>ワイド・馬連・三連複</strong>で面的カバーを広げる。積極は<strong>単勝・馬連・ワイド</strong>のバランス型で
+            保守は<strong>複勝・ワイド</strong>中心で的中条件を緩くする（2026-06-10:
+            ワイドは 3.0
+            倍未満を除外）。分散は<strong>中オッズ以上のワイド候補</strong>を厳選する選択型（旧:
+            ワイド・馬連・三連複の面的分散）。積極は<strong>単勝・馬連・ワイド</strong>のバランス型で
             Zone A–B
             全体を対象に積極参戦する。勝負は<strong>単勝・馬単</strong>で 1
             頭集中 × 高オッズを狙う。4

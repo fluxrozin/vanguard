@@ -4,7 +4,7 @@
 
 - **この文書の目的**: 確定前のレビュー・BT 比較レポートの置き場を示す
 - **読者が取る判断**: 採否が決まったら [`docs/analysis/evidence/`](../analysis/evidence/) へ移す。guide からリンクするのは evidence のみ
-- **いま関係あること**: 五プリセット長期BTの現行正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)
+- **いま関係あること**: 五プリセット長期BTの現行正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)（2026-06-10 再生成）
 
 ---
 
@@ -40,3 +40,9 @@
 ## 4. 移行（2026-06-09）
 
 2026-06-09 に `work/review/` から本ディレクトリへ移した。同日、調整前・中間BTレビューを `archives/` へ移した。同日夕方、再BT前の `phase_t_adjusted` スナップショットを `archives/` へ退避し、現行正本を再生成した。
+
+## 5. 再現・更新
+
+2026-06-10 に U0 三モデル比較レビューを `archives/` へ退避し、現行正本（`phase_t_adjusted` · c8 4198 レース窓）を再生成した。
+
+**窓の読み分け**: 本レビュー（4198 レース · c8 OOF）は **参考 BT**。Phase T U0–U2 プリセット採用の数値正本は **4013 レース · full_202501_202602**（[U0 evidence](../analysis/evidence/phase_t_u0_three_model_full_comparison_202501_202602.md)）。

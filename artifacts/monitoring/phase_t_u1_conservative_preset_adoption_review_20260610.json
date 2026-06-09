@@ -1,14 +1,19 @@
 {
   "experiment_id": "phase_t_u1_conservative_preset_adoption_review",
-  "generated_at": "2026-06-09T16:29:33.565866+00:00",
+  "generated_at": "2026-06-09T18:51:14.271500+00:00",
   "approach": "phase_t_u1_conservative_preset_adoption_review",
   "evaluation_set": "full_202501_202602",
   "model": "v2c_baseline",
   "decision": {
-    "next_phase": "conservative_preset_adoption_review",
+    "next_phase": "conservative_preset_v1_applied",
     "primary_candidate": "min_odds_wide_3_0",
-    "status": "first_adoption_candidate",
-    "not_yet": "final_adoption"
+    "decision": "adopt_with_warning",
+    "status": "adopted_v1",
+    "code_applied_at": "2026-06-10",
+    "cautions": [
+      "月次プラス率 42.9% — 毎月黒字ではない",
+      "compound 案（3.0 + favorite EV penalty）は第2優先で保留"
+    ]
   },
   "rejected": [
     "low_odds_wide_ev_penalty"
@@ -17,15 +22,17 @@
   "sensitivity_comparison": [
     {
       "variant_id": "baseline",
-      "label": "現行保守",
+      "label": "現行保守 (U1前・除外なし)",
       "role": "baseline",
-      "param_overrides": {},
-      "roi": 0.921219715956558,
-      "roi_pct": 92.12197159565581,
-      "purchase_rate": 0.6147520558185896,
-      "n_bet_races": 2467,
-      "max_drawdown": -0.4768362700455355,
-      "monthly_positive_rate": 0.35714285714285715,
+      "param_overrides": {
+        "wide_min_odds_exclude_enabled": false
+      },
+      "roi": 0.9012841418671015,
+      "roi_pct": 90.12841418671015,
+      "purchase_rate": 0.7899327186643409,
+      "n_bet_races": 3170,
+      "max_drawdown": -0.49618991793669404,
+      "monthly_positive_rate": 0.21428571428571427,
       "mean_tickets_per_bet_race": 1.0
     },
     {
@@ -1862,12 +1869,12 @@
       "available": true,
       "n_bootstrap": 2000,
       "n_blocks": 14,
-      "mean_roi_diff": 0.183895433542209,
-      "ci_95_low": -0.14287852565706496,
-      "ci_95_high": 0.5541295246087242,
+      "mean_roi_diff": 0.20642633785059736,
+      "ci_95_low": -0.12633658975844064,
+      "ci_95_high": 0.605851341423039,
       "excludes_zero": false
     },
-    "roi_delta": 0.17866201083232425
+    "roi_delta": 0.1985975849217808
   },
   "priority_order": [
     "min_odds_wide_3_0_stability",

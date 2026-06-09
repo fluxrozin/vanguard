@@ -13,11 +13,12 @@ from vanguard.analysis.phase_t_u1_conservative_preset_adoption_review import (
 )
 
 
-def test_adoption_decision_is_first_candidate_not_final() -> None:
-    """第一採用候補であり、正式採用ではないこと."""
+def test_adoption_decision_reflects_v1_adoption() -> None:
+    """保守 v1 (min_odds_wide=3.0) が監視付き採用済みであること."""
     assert ADOPTION_DECISION["primary_candidate"] == "min_odds_wide_3_0"
-    assert ADOPTION_DECISION["status"] == "first_adoption_candidate"
-    assert ADOPTION_DECISION["not_yet"] == "final_adoption"
+    assert ADOPTION_DECISION["decision"] == "adopt_with_warning"
+    assert ADOPTION_DECISION["status"] == "adopted_v1"
+    assert ADOPTION_DECISION["code_applied_at"] == "2026-06-10"
 
 
 def test_primary_variant_id_matches_3_0() -> None:
