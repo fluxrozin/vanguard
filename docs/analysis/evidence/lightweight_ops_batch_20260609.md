@@ -25,15 +25,21 @@ JSON 正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.js
 
 ## 3. doc 同期
 
-| 対象                               | 内容                                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 心理吸収 #19–#21                   | [quarterly psych minutes](./doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md) 反映済 |
-| `development-posture.md` §5        | 合議 · 軽量バッチ追記                                                                                          |
-| `operations-guide.md` §5           | プローブ日付更新                                                                                               |
-| `doctrine-integration-plan.md` §10 | #19–#21 可決済みへ移行                                                                                         |
+| 対象                               | 内容                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 心理吸収 #19–#21                   | [quarterly psych minutes](./doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md) 反映済      |
+| `development-posture.md` §5        | 合議 · 軽量バッチ追記                                                                                               |
+| `operations-guide.md` §5           | プローブ日付更新                                                                                                    |
+| `doctrine-integration-plan.md` §10 | #19–#21 可決済みへ移行                                                                                              |
+| 計画キュー完走後の横断同期         | [doc_cross_sync_post_closure_20260609.md](./doc_cross_sync_post_closure_20260609.md) · guide / overview / work/plan |
 
-## 4. 次アクション（変更なし）
+## 4. 次アクション（2026-06-09 横断同期後）
 
-- **sealed_2026Q3** DB 到着 → Phase T T-G6
-- **6月 OOF** 到着 → R5-final post-close audit（記録のみ）
-- **w24** DB 到着 → 本番再開時の P0-A / 層 A W2 用（現時点では保留）
+正本: [`doc_cross_sync_post_closure_20260609.md`](./doc_cross_sync_post_closure_20260609.md) · [`development-posture.md`](../../guide/development-posture.md) §5.1 · [`execution-backlog.md`](../../guide/execution-backlog.md) 次アクション節
+
+| 区分           | 内容                                                             |
+| -------------- | ---------------------------------------------------------------- |
+| **合議**       | 次四半期計画 `work/plan/<next>.md`（目安 2026-09+）              |
+| **任意**       | COMBO-87106 追加 BT · T2-8 L2a periodic smoke                    |
+| **データ待ち** | sealed_2026Q3 → 正式 T-G6 · 6月 OOF → R5-final audit（記録のみ） |
+| **保留**       | w24 層 A W2 · Gate 1–4 · Release B 実運用（本番再開時）          |

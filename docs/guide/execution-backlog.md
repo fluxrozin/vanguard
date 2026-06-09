@@ -5,6 +5,7 @@
 ## 目次
 
 - [開発優先キュー（本番運用なし）](#開発優先キュー本番運用なし)
+- [次アクション（計画キュー完走後）](#次アクション計画キュー完走後--2026-06-09)
 - [今週の優先タスク（本番運用再開時 · 保管）](#今週の優先タスク本番運用再開時--保管)
 - [未完了・本番未反映キュー（実装監査 2026-06-04 同期）](#未完了本番未反映キュー実装監査-2026-06-04-同期)
 - [Doctrine Integration 週次キュー（W1–W4）](#doctrine-integration-週次キューw1w4)
@@ -35,6 +36,23 @@
 | **保留** | Release B 実運用    | 手動購入ログ                                                                                 | **本番再開時**                                       | Phase T Release B 節（下記 AUD-29）                                                                                                                                                                                                                                                           |
 
 **完了済み（履歴 · 開発ブロッカーではない）**: P17 4b · C25 prod · 層 A W1 · 自動予測 AUD-5 · TP-O5 — evidence / `results-history` §6 参照。
+
+---
+
+## 次アクション（計画キュー完走後 · 2026-06-09）
+
+正本: [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) · [`development-posture.md`](development-posture.md) §5.1
+
+| 区分     | 内容                                       | 計画書                                                                                                      |
+| -------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **U1**   | **COMBO-87106** 追加 BT（即時）            | [`v39_combo87106_shadow_deepening_plan.md`](../../work/plan/v39_combo87106_shadow_deepening_plan.md)        |
+| **U2-A** | 6月 OOF → R5-final audit（記録のみ）       | [`v39_data_triggered_optional_lanes_plan.md`](../../work/plan/v39_data_triggered_optional_lanes_plan.md) §2 |
+| **U2-B** | sealed_2026Q3 → 正式 T-G6（任意）          | 同上 §3                                                                                                     |
+| **U3**   | 四半期レビュー · 2026 Q4 計画              | [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) §4   |
+| **常時** | 品質サイクル                               | —                                                                                                           |
+| **保留** | 層 A W2 · Gate · Release B 実運用 · AUD-26 | **本番運用再開時**                                                                                          |
+
+プローブ: `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`（**2026-06-09**: w23 ready · w24–w26 0 行）。
 
 ---
 

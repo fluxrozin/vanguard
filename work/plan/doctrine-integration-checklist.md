@@ -15,7 +15,7 @@
 | §4 合議事項の未消化 | 実装先行可の項目は開発で進めてよい |
 | 完了済み `[x]` と evidence リンク | **履歴** — 遡及改訂しない |
 
-**開発優先**: Phase T（[`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)）· [`execution-backlog.md`](../../docs/guide/execution-backlog.md) 開発キュー。
+**開発優先**: **計画キュー完走**（2026-06-09）— [`development-posture.md`](../../docs/guide/development-posture.md) §5.1 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) 次アクション節 · 横断同期 [`doc_cross_sync_post_closure_20260609.md`](../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md)。
 
 ## 0. トラック選択（Plan §4.7.6 / §7.5）
 
@@ -74,6 +74,29 @@
 - [x] P17 **legacy UI コード削除**（`frontend/src/app/legacy/`）— **2026-06-04** — [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)
 - [x] C#25 **C25-GO-2**: BetTypeSpec forward 週次目視（w23 P0-A 後）— [evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md) **2026-06-08**
 - [x] §10 **#19**: 最大連敗事前開示 UI — **2026-06-09 正式 GO** — [minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)
+- [x] §10 **#20**: 裁量枠 vessel — **2026-06-09 正式 GO** — 同上 · [dev_lane_impl_batch](../../docs/analysis/evidence/dev_lane_impl_batch_20260609.md)
+- [x] §10 **#21**: 戦術切替 **整合案 C** — **2026-06-09 再確認** — 同上
+
+#### P2 開発レーン（2026-06-09 完走 · 本番 TOML 未反映）
+
+[`phase_p1_unreflected_impl_closure_20260609.md`](../../docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md) · [`dev_lane_followup_verification_20260609.md`](../../docs/analysis/evidence/dev_lane_followup_verification_20260609.md)
+
+| ID     | 項目                         | 開発 Shadow 採否 | 本番 prod                         |
+| ------ | ---------------------------- | ---------------- | --------------------------------- |
+| AUD-6  | P1 ¼ Kelly                   | **DEV_ADOPT**    | ⅛ Kelly 維持                      |
+| AUD-7  | P2 zone_filter               | **DEV_ADOPT**    | OFF                               |
+| AUD-8  | P4 Firm bounded              | **DEV_ADOPT**    | α=0.0                             |
+| AUD-9  | P5 Decision threshold        | **REJECT**       | `=0` 維持                         |
+| AUD-10 | P6 race_type_filter          | **DEV_ADOPT**    | OFF                               |
+| —      | **COMBO-87106** 推奨スタック | 開発 BT 正本     | 本番自動反映 **なし**             |
+| DEV-1  | rank_ratio                   | ✅ 開発実装      | zone_filter 本番 ON は Gate 待ち   |
+| DEV-2  | P7 shrink 乗数               | ✅ 開発実装      | 本番 TOML 自動反映なし            |
+| DEV-3  | P4-OPT pipeline              | ✅ CLI           | 同上                              |
+| DEV-4  | 裁量予算 vessel              | ✅ 正式 GO       | §10 #20 · OVERRIDE_LOSS 並行      |
+| AUD-13 | #19 最大連敗 UI              | ✅ 正式 GO       | PRO 戦術 UI                       |
+| AUD-16 | Phase M 日次 shadow          | ✅ 観測クローズ  | [`phase_p1_research_record_closure_20260609.md`](../../docs/analysis/evidence/phase_p1_research_record_closure_20260609.md) |
+
+**2026-06-09 横断 doc 同期**: [`doc_cross_sync_post_closure_20260609.md`](../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md)
 
 #### 参照（Plan 外トラック · 同一監査）
 
@@ -84,7 +107,7 @@
 | TP-O2F | 戦術 v3 O2 フォロー（M6 · H2 historical）     | [`tactic_preset_v3_o2_followup_20260604.md`](../../docs/analysis/evidence/tactic_preset_v3_o2_followup_20260604.md)                                                             |
 | TP-O3S | 戦術 v3 Operator 本番観察（AUD-26 · 1〜2 週） | **進行中**（2026-06-08 試用 GO）— [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) |
 | V31-I5 | Phase I5 · 4 preset 再 BT                     | [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md)                                                                                                      |
-| V31-M1 | Phase M 日次 shadow 観測                      | [`v34_phase_m_shadow_run_execution_design.md`](./v34_phase_m_shadow_run_execution_design.md)                                                                                    |
+| V31-M1 | Phase M 日次 shadow 観測                      | ✅ **2026-06-09 開発観測クローズ** — [`phase_p1_research_record_closure_20260609.md`](../../docs/analysis/evidence/phase_p1_research_record_closure_20260609.md) |
 
 **2026-05-27 部分合議（Gate 正式は延期）**: P6 SKIP waiver（案 D）· P4 Firm bounds（案 A+B）· P9 Brier（案 A）· P9 READ 閾値（案 A）· **P10 SHAP #8（案 B）** · **P3 Prod GO（G2-P3-1 可決）** — [P3 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p3_council_minutes_20260527.md) / [P10 minutes](../../docs/analysis/evidence/doctrine_integration_gate2_p10_council_minutes_20260527.md) / [Gate2 prep](../../docs/analysis/evidence/doctrine_integration_gate2_formal_prep_20260527.md)
 
@@ -1059,7 +1082,7 @@ Plan §11.3 のアーカイブ手順を順次実行する。
 - [ ] `work/materials/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は `work/materials/` に残す（Plan §11.3 Step 4）
 - [ ] `work/plan/` ディレクトリ自体は他の実行中計画書がなければ削除（Plan §11.3 Step 5）
 - [ ] `docs/history/results-history.md` §6 に完走レポート 1 段落を追記
-- [ ] 四半期合議で次クォーター計画を策定し、新規 `work/plan/<next>.md` を起票
+- [x] 四半期合議で次クォーター計画を策定し、新規 `work/plan/<next>.md` を起票 — [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md) **2026-06-09**
 
 ## 7. ロールバック発火記録
 

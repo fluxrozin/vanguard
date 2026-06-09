@@ -5,9 +5,11 @@ Related: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuil
 
 **2026-06-05**: Phase R は **administrative_ng_close**（R5-precheck · R4 NG 根拠）· **R5-final は deferred**（6 月 OOF 到着後 post-close audit）。本 Phase は **conditional_active** として **T0 即時着手可**。正式本番（Release C）は新 sealed holdout 通過後まで不可。**最短リリース = Release B（admin-only experimental）**。
 
-**2026-06-08 開発姿勢**: **本番運用なし** — Release B の **実開催・手動購入ログ運用は保留**。開発主軸は **T6 / T-G6 のオフライン評価**（[`development-posture.md`](../../docs/guide/development-posture.md)）。
+**2026-06-08 開発姿勢**: **本番運用なし** — Release B の **実開催・手動購入ログ運用は保留**。
 
-**2026-06-09 能動レーン計画改定**: **今回の一連（P0 · show/top3 v2c · T6-proxy）に限り**、**sealed_2026Q3 封印 · 正式 T-G6 · Release C** を **能動レーンの完了条件に含めない**。代理検証（T-G6-proxy）と P0 確定をもって **能動レーン完走**とする。正式 T-G6 は **オプションバックログ**（DB 到着時 · 一般本番採用再検討時のみ）。証跡: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)。
+**2026-06-09 能動レーン完走**: 開発主軸は **計画キュー完走** — 次テーマは合議で起票（[`development-posture.md`](../../docs/guide/development-posture.md) §5.1）。
+
+**2026-06-09 計画改定**: **今回の一連（P0 · show/top3 v2c · T6-proxy）に限り**、**sealed_2026Q3 封印 · 正式 T-G6 · Release C** を **能動レーンの完了条件に含めない**。代理検証（T-G6-proxy）と P0 確定をもって **能動レーン完走**とする。正式 T-G6 は **オプションバックログ**（DB 到着時 · 一般本番採用再検討時のみ）。証跡: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)。
 
 ---
 

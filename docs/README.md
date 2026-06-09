@@ -76,9 +76,11 @@
 14. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
 15. 履歴参照: `docs/history/results-history.md`（§6 — **過去運用の節目要約**）
 16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
-17. Phase T: `work/plan/v38_phase_t_strong_l1_rebuild.md`（**開発主軸**）
-18. 思想統合計画: `work/plan/doctrine-integration-plan.md`（Gate / 層 A は **本番再開時に再開**）
-19. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
+17. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) — U1 COMBO · U2 データ待ち · U3 合議
+18. Phase T 履歴: `work/plan/v38_phase_t_strong_l1_rebuild.md`（**能動レーン 2026-06-09 完走**）
+19. 横断同期: [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+20. 思想統合計画: `work/plan/doctrine-integration-plan.md`（Gate / 層 A は **本番再開時に再開**）
+21. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 

@@ -6,30 +6,30 @@
 
 ## 0. 要点
 
-| 項目 | 値 |
-| --- | --- |
-| **baseline (本番相当) 標準 ROI** | **121.2%** |
-| **優先順** | AUD-8 → AUD-7 → AUD-10 → AUD-6 → AUD-9 |
-| **推奨開発 Shadow スタック** | **combination** · `COMBO-87106` · Δ +101.3pp |
-| **本番 TOML 変更** | **なし** |
+| 項目                             | 値                                           |
+| -------------------------------- | -------------------------------------------- |
+| **baseline (本番相当) 標準 ROI** | **121.2%**                                   |
+| **優先順**                       | AUD-8 → AUD-7 → AUD-10 → AUD-6 → AUD-9       |
+| **推奨開発 Shadow スタック**     | **combination** · `COMBO-87106` · Δ +101.3pp |
+| **本番 TOML 変更**               | **なし**                                     |
 
 ## 1. 単体 BT (優先順)
 
-| 順 | ID | 機能 | BT | 標準 ROI | Δ baseline | 開発採否 |
-| ---: | --- | --- | --- | ---: | ---: | --- |
-| 1 | **AUD-8** | firm_bounded | BT_COMPLETE | 162.2% | +41.0pp | **DEV_ADOPT_SHADOW** |
-| 2 | **AUD-7** | zone_filter | BT_COMPLETE | 152.1% | +30.9pp | **DEV_ADOPT_SHADOW** |
-| 3 | **AUD-10** | race_type_filter | BT_COMPLETE | 152.1% | +30.9pp | **DEV_ADOPT_SHADOW** |
-| 4 | **AUD-6** | quarter_kelly | BT_COMPLETE | 134.5% | +13.3pp | **DEV_ADOPT_SHADOW** |
-| 5 | **AUD-9** | decision_threshold | BT_COMPLETE | 107.5% | -13.8pp | **REJECT** |
+|  順 | ID         | 機能               | BT          | 標準 ROI | Δ baseline | 開発採否             |
+| --: | ---------- | ------------------ | ----------- | -------: | ---------: | -------------------- |
+|   1 | **AUD-8**  | firm_bounded       | BT_COMPLETE |   162.2% |    +41.0pp | **DEV_ADOPT_SHADOW** |
+|   2 | **AUD-7**  | zone_filter        | BT_COMPLETE |   152.1% |    +30.9pp | **DEV_ADOPT_SHADOW** |
+|   3 | **AUD-10** | race_type_filter   | BT_COMPLETE |   152.1% |    +30.9pp | **DEV_ADOPT_SHADOW** |
+|   4 | **AUD-6**  | quarter_kelly      | BT_COMPLETE |   134.5% |    +13.3pp | **DEV_ADOPT_SHADOW** |
+|   5 | **AUD-9**  | decision_threshold | BT_COMPLETE |   107.5% |    -13.8pp | **REJECT**           |
 
 ## 2. 組み合わせ BT
 
-| combo | 内容 | 含む AUD | 標準 ROI | Δ baseline | 開発採否 |
-| --- | --- | --- | ---: | ---: | --- |
-| **COMBO-87** | firm_bounded + zone_filter | AUD-8, AUD-7 | 162.2% | +41.0pp | **DEV_ADOPT_SHADOW** |
-| **COMBO-8710** | firm_bounded + zone_filter + race_type_filter | AUD-8, AUD-7, AUD-10 | 162.2% | +41.0pp | **DEV_ADOPT_SHADOW** |
-| **COMBO-87106** | firm_bounded + zone_filter + race_type_filter + quarter_kelly | AUD-8, AUD-7, AUD-10, AUD-6 | 222.6% | +101.3pp | **DEV_ADOPT_SHADOW** |
+| combo           | 内容                                                          | 含む AUD                    | 標準 ROI | Δ baseline | 開発採否             |
+| --------------- | ------------------------------------------------------------- | --------------------------- | -------: | ---------: | -------------------- |
+| **COMBO-87**    | firm_bounded + zone_filter                                    | AUD-8, AUD-7                |   162.2% |    +41.0pp | **DEV_ADOPT_SHADOW** |
+| **COMBO-8710**  | firm_bounded + zone_filter + race_type_filter                 | AUD-8, AUD-7, AUD-10        |   162.2% |    +41.0pp | **DEV_ADOPT_SHADOW** |
+| **COMBO-87106** | firm_bounded + zone_filter + race_type_filter + quarter_kelly | AUD-8, AUD-7, AUD-10, AUD-6 |   222.6% |   +101.3pp | **DEV_ADOPT_SHADOW** |
 
 ## 3. 推奨開発 Shadow スタック
 

@@ -10,11 +10,11 @@
 
 ## 1. 現状の宣言
 
-| 項目           | 状態（2026-06-08）                                                 |
-| -------------- | ------------------------------------------------------------------ |
-| **本番運用**   | **なし** — 実資金での週次本番レーン・NAS 本番同期を必須としない    |
-| **開発主軸**   | **Phase T**（能力予測の再設計）· オフライン BT / WF / holdout 評価 |
-| **変更の昇格** | **運用を経て本番へ** の手順は **現時点では不要**                   |
+| 項目           | 状態（2026-06-09）                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| **本番運用**   | **なし** — 実資金での週次本番レーン・NAS 本番同期を必須としない                                                |
+| **開発主軸**   | **計画キュー完走** — Phase T 能動 · P1 研究 · P2 開発は **2026-06-09 クローズ**。次テーマは **合議で計画起票** |
+| **変更の昇格** | **運用を経て本番へ** の手順は **現時点では不要**                                                               |
 
 `docs/analysis/evidence/` の過去記録（P0-A 完走 · Gate forward · prod GO 等）は **当時の判断の履歴** である。現行の開発優先度の正本は **本書** · [`strategy-and-roadmap.md`](strategy-and-roadmap.md) · [`execution-backlog.md`](execution-backlog.md) とする。**evidence を遡及改訂しない**。
 
@@ -38,7 +38,7 @@
 
 1. **コード・テスト・型**の変更（`uv run task quality:backend` 等）
 2. **開発用 TOML / フラグ**での BT · shadow 比較（Gate 合議・層 A 週次を待たない）
-3. **Phase T**（T6 · sealed holdout · T-G6）のオフライン評価
+3. **Phase T オプション**（sealed_2026Q3 · 正式 T-G6 · Release C）— 能動レーン完走後は **任意**
 4. **未反映実装**（zone_filter · Firm α · Decision Shadow 等）の研究レーン検証
 5. **Web UI / API** の開発環境での検証（Operator 試用観察 · forward 目視は不要）
 6. **ドキュメント**（spec / guide / overview）の実装同期
@@ -84,15 +84,15 @@
 
 ### 3.1 用語の読み替え（一覧）
 
-| ドキュメント上の表現               | 開発モードでの意味                   |
-| ---------------------------------- | ------------------------------------ |
-| 「今週の優先タスク」               | 開発キュー（運用週次ではない）       |
-| 「DB 待ち」                        | その検証に週データが要るときだけ待つ |
-| 「層 A forward PASS」              | スキップ（将来本番開始時に再開）     |
-| 「本番 TOML 未反映」               | 開発用設定で BT 検証可能             |
-| 「Release B 手動購入ログ運用待ち」 | スキップ                             |
-| 「Gate 1 セッション B」            | スキップ                             |
-| 「conditional_active」             | Phase T 設計・BT は継続              |
+| ドキュメント上の表現               | 開発モードでの意味                                               |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| 「今週の優先タスク」               | 開発キュー（運用週次ではない）                                   |
+| 「DB 待ち」                        | その検証に週データが要るときだけ待つ                             |
+| 「層 A forward PASS」              | スキップ（将来本番開始時に再開）                                 |
+| 「本番 TOML 未反映」               | 開発用設定で BT 検証可能                                         |
+| 「Release B 手動購入ログ運用待ち」 | スキップ                                                         |
+| 「Gate 1 セッション B」            | スキップ                                                         |
+| 「conditional_active」             | **履歴用語** — 能動レーンは **active_lane_closed**（2026-06-09） |
 
 ---
 
@@ -119,7 +119,21 @@
 | **任意** | sealed_2026Q3 · **正式 T-G6** · Release C · R5-final audit                  | **オプション** — DB/OOF 到着時のみ                                                                                                              |
 | **—**    | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                             | **保留**（§2.2）                                                                                                                                |
 
-詳細 ID: [`execution-backlog.md`](execution-backlog.md) · Phase T: [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md)。
+詳細 ID: [`execution-backlog.md`](execution-backlog.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · 横断同期: [`doc_cross_sync_post_closure_20260609.md`](../analysis/evidence/doc_cross_sync_post_closure_20260609.md)。
+
+---
+
+## 5.1 次四半期開発計画（2026-06-09 起票）
+
+正本: [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) · チェックリスト: [`v39_quarterly_checklist.md`](../../work/plan/v39_quarterly_checklist.md)
+
+| 子計画 | 内容                                                                                                                   | 状態             |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../../work/plan/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | **即時着手可**   |
+| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../../work/plan/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **データ待ち**   |
+| **U3** | 四半期レビュー（本計画 §4）                                                                                            | **2026-09 以降** |
+
+**本番 TOML 自動反映なし** — 開発 Shadow · evidence のみ。
 
 ---
 

@@ -1,6 +1,6 @@
 # 思想体系統合計画書 v2.8.1 — Vanguard Doctrine Integration Plan
 
-**進行ステータス（2026-06-08）**: 加速 10 週トラック。**層 B 実装は計画超過で完了**。**本番運用なし** — 層 A forward · Gate 1–4 は **保留**（[`development-posture.md`](../../docs/guide/development-posture.md)）。開発主軸は **Phase T**。正本: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.0 · 開発キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md)
+**進行ステータス（2026-06-09）**: 加速 10 週トラック。**層 B 実装は計画超過で完了**。**本番運用なし** — 層 A forward · Gate 1–4 は **保留**（[`development-posture.md`](../../docs/guide/development-posture.md)）。**Phase T 能動 · P1 研究 · P2 開発レーンは 2026-06-09 完走**（次テーマは合議で起票）。正本: [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.0 · 開発キュー [`execution-backlog.md`](../../docs/guide/execution-backlog.md) · 横断同期 [`doc_cross_sync_post_closure_20260609.md`](../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md)
 
 | マイルストーン | 計画              | 実績                                                                                                                   |
 | -------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -24,16 +24,19 @@ Doctrine は思想素材集（Doctrine, Not a Plan）であり、本書は実装
 
 **番号体系（v2.8.1）**: 受容地図（§3.1）と合議事項（§10）は **別名前空間**である。混同を避けるため **`R#N`**（Reception＝受容地図）・**`C#N`**（Council＝合議事項）を併記する。例: 掛け金設計は **R#21**、戦術切替タイミングは **C#21**。
 
-### 0.0 現在地ダッシュボード（2026-06-01 正本）
+### 0.0 現在地ダッシュボード（2026-06-09 正本）
 
 | ブロック                   | 状態                                               | 正本                                                                                                            | 次アクション                          |
 | -------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | 層 B（過去週 replay）      | **完了**                                           | checklist §0.1                                                                                                  | —                                     |
-| Gate 1 正式（層 A）        | **保留**                                           | w23/w24 DB 0 行                                                                                                 | forward 到達後に合議                  |
-| P17 Web UI                 | Stage 4 **完了**（2026-05-27）· Stage 5 **観察中** | [`P17_stage4`](../../docs/analysis/evidence/doctrine_integration_P17_stage4_release_20260527.md)                | 新統計 1 週蓄積・Gate 4 前提          |
-| 戦術 v2（`TacticProfile`） | **完了** · Gate 2 条件付き GO staging              | [`tactic_preset_redesign_oof_20260530.md`](../../docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md) | 層 C（`T_preset`）係数凍結待ち        |
-| Vol.III §08 spec 転記      | **完了**（2026-06-01）                             | `optimization-design.md` §10.8 · `webui-guide.md` §9.9.6.1                                                      | —                                     |
-| R#21 券種別相対掛け金      | **C#25 可決** · spec 完了 · 実装待ち               | `optimization-design.md` §10.8.2                                                                                | `bet_type_spec.py` 配線 + 層 B replay |
+| Gate 1 正式（層 A）        | **保留**（本番再開時）                             | W1=2026w23 完走 · W2=w24 **DB 待ち**                                                                            | forward 到達後に合議                  |
+| P17 Web UI                 | Stage 5 **4b 完走**（2026-06-08）                  | [`p17_prod_410_closure`](../../docs/analysis/evidence/p17_prod_410_closure_20260608.md)                          | Gate 4 新統計は次クォーター           |
+| 戦術 v3                    | **Operator 試用 GO** · AUD-26 観察（本番再開時）   | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) | 開発モードでは任意                    |
+| Phase T 能動               | **active_lane_closed**（2026-06-09）             | [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md) | 正式 T-G6 **オプション**              |
+| P2 開発レーン              | **2026-06-09 完走** · COMBO-87106 推奨 Shadow    | [`phase_p1_unreflected_impl_closure_20260609.md`](../../docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md) | 本番 TOML 自動反映なし                |
+| 心理吸収 #19–#21           | **2026-06-09 正式 GO**                             | [psych minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md) | checklist §4.19–§4.21 反映済          |
+| R#21 / C#25 BetTypeSpec    | **Prod GO + C25-GO-2 完走**                        | [prod go](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)                   | —                                     |
+| 次四半期計画               | **起票済**                                         | [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md) · U3 合議 **2026-09+** | U1 即時 · U2 データ待ち · U3 合議 |
 
 実績の週次更新は [`doctrine-integration-roadmap.md`](./doctrine-integration-roadmap.md) 冒頭バナーと [`doctrine-integration-checklist.md`](./doctrine-integration-checklist.md) §0.1 を正本とする。§7.2 は**当初計画表（参考）**、§7.0 は**実績表**である。
 

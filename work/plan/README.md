@@ -2,7 +2,11 @@
 
 本ディレクトリは [`work/materials/`](../materials/) 配下の Vanguard 思想書（Doctrine 全 5 巻 + 補巻 Vol.VI 資金編）を、現行 Vanguard システム（`docs/spec/` 正本仕様・`src/vanguard/` 実装・`frontend/` UI）へ段階的に統合するための計画文書群である。
 
-**開発姿勢（2026-06-08）**: **本番運用なし**。本書群の **層 A forward · Gate 1–4 · 週次 P0-A** は **本番再開まで保留**する。開発の正本は [`development-posture.md`](../../docs/guide/development-posture.md) · **主軸 = Phase T**（[`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)）。checklist / runbook / roadmap の Gate 節は **参照用の保管庫**として残す。
+**開発姿勢（2026-06-09）**: **本番運用なし**。本書群の **層 A forward · Gate 1–4 · 週次 P0-A** は **本番再開まで保留**する。開発の正本は [`development-posture.md`](../../docs/guide/development-posture.md) · **v39 次四半期計画起票済**（[`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)）。checklist / runbook / roadmap の Gate 節は **参照用の保管庫**として残す。
+
+**直近改訂（2026-06-09 v39 計画起票）**: **U1** COMBO 深掘り · **U2** データ待ちオプション · **U3** 四半期レビュー — [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md) · [`v39_combo87106_shadow_deepening_plan.md`](./v39_combo87106_shadow_deepening_plan.md) · [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) · [`v39_quarterly_checklist.md`](./v39_quarterly_checklist.md)
+
+**直近改訂（2026-06-09 横断 doc 同期）**: 計画キュー完走後の読み方統一 — [`doc_cross_sync_post_closure_20260609.md`](../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md) · `development-posture` §5.1 · `execution-backlog` 次アクション節。
 
 **直近改訂（2026-06-08 戦術 v3 Operator 本番試用）**: **AUD-12** · **AUD-26 観察再開** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · `results-history` §6.44 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) AUD-26。
 
@@ -89,8 +93,12 @@
 | 26  | [`v36_phase_q_checklist.md`](./v36_phase_q_checklist.md)                                                                                               | Phase Q Gate チェックリスト                                                 | Gate 判定者 · 合議              |
 | 27  | [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md)                                                                           | **Phase R** L1 · t6-native 管線再設計（**R5-final 待ち**）                  | 研究担当 · 実装担当             |
 | 28  | [`v37_phase_r_checklist.md`](./v37_phase_r_checklist.md)                                                                                               | Phase R Gate チェックリスト（R0–R5 · R-G1–G5）                              | Gate 判定者 · 合議              |
-| 29  | [`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)                                                                               | **Phase T** Strong L1 再設計（**proposed · pending R5-final**）             | 研究担当                        |
+| 29  | [`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md)                                                                               | **Phase T** Strong L1 再設計（**active_lane_closed** · 2026-06-09）         | 研究担当 · 履歴参照           |
 | 30  | [`phase_t_strong_l1_rebuild_checklist.md`](../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)                                      | Phase T Gate チェックリスト（T0–T6 · T-G0–G6）                              | Gate 判定者 · 合議              |
+| 31  | [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)                                                               | **v39 次四半期開発** 傘計画（**proposed** · U1/U2/U3）                      | 全員 · **開発主軸（2026 Q3）**  |
+| 32  | [`v39_combo87106_shadow_deepening_plan.md`](./v39_combo87106_shadow_deepening_plan.md)                                                                 | **U1** COMBO-87106 開発 Shadow 深掘り BT（**即時着手可**）                  | 研究担当                        |
+| 33  | [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md)                                                             | **U2** 6月 OOF · sealed_2026Q3 オプション（**データ待ち**）                 | 研究担当                        |
+| 34  | [`v39_quarterly_checklist.md`](./v39_quarterly_checklist.md)                                                                                           | v39 U1–U3 チェックリスト                                                    | 実装担当 · 合議                 |
 | 16  | [`v31_phase_j3_bet_type_native_ev.md`](./v31_phase_j3_bet_type_native_ev.md)                                                                           | 券種別 native EV 診断（**完了**）                                           | 研究担当                        |
 | 17  | [`v32_phase_k_prototype_shadow_diagnostic.md`](./v32_phase_k_prototype_shadow_diagnostic.md)                                                           | prototype shadow 診断（**完了**）                                           | 研究担当                        |
 | 18  | [`v33_phase_l_shadow_run_design.md`](./v33_phase_l_shadow_run_design.md)                                                                               | production-like shadow design（**凍結**）                                   | 研究担当                        |

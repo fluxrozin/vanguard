@@ -35,12 +35,12 @@
 
 **2026-06-08 時点: 本番運用（実資金・週次本番レーン）は行っていない。** 正本は [`development-posture.md`](development-posture.md)。
 
-| 項目                            | 開発モードでの扱い                                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める  |
-| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化            |
-| **開発主軸**                    | **開発レーン**（未反映 BT · 新機能）· Phase T 能動レーン **完走**（2026-06-09 · 正式 T-G6 オプション） |
-| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                              |
+| 項目                            | 開発モードでの扱い                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める |
+| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化           |
+| **開発主軸**                    | **計画キュー完走**（2026-06-09）— 次テーマは合議で起票 · Phase T 能動 · P1 · P2 開発 **クローズ**     |
+| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                             |
 
 本書・[`execution-backlog.md`](execution-backlog.md) 内の「DB 待ち」「層 A」「Gate」「Release B 実運用」は、**本番運用再開まで開発ブロッカーにしない**（[`development-posture.md`](development-posture.md) §2.2・§3.1）。
 
@@ -120,16 +120,16 @@
 
 ## 次担当への最短導線
 
-**開発モード（本番運用なし）:**
+**開発モード（本番運用なし · 2026-06-09 計画キュー完走）:**
 
-1. [`development-posture.md`](development-posture.md) — 読み替えと禁止事項
-2. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「開発優先キュー」**
-3. Phase T: [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · [`phase_t_strong_l1_rebuild_checklist.md`](../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)
+1. [`development-posture.md`](development-posture.md) — 読み替え · §5.1 次四半期計画
+2. [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) — **U1/U2/U3** 正本
+3. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション（計画キュー完走後）」**
 4. 変更後: `uv run task quality:backend`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
 
 **本番運用再開時**は [`development-posture.md`](development-posture.md) §4 に従い、週次導線（P0-A · 層 A · Gate）を再有効化する。
 
-**Layer1 研究**: A2 前走 ON は **打ち切り**。**次レーン = Phase T** · **c8 = research baseline**。
+**Layer1 研究**: A2 前走 ON は **打ち切り**。**Phase T 能動レーンは 2026-06-09 完走** · **c8 = research baseline** · 次 L1 テーマは **合議で計画起票**。
 
 ---
 

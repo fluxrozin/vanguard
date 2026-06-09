@@ -5,7 +5,7 @@
 
 数値・週次手順・API 契約の **正本** は guide / spec 側にある。本書は **概念の地図** として、そこへ詳細を逃がす。
 
-**開発姿勢（2026-06-08）**: **本番運用なし**。週次検証や Gate を経た本番昇格は **現時点では不要**。正本は [`../guide/development-posture.md`](../guide/development-posture.md)。
+**開発姿勢（2026-06-09）**: **本番運用なし**。週次検証や Gate を経た本番昇格は **現時点では不要**。正本は [`../guide/development-posture.md`](../guide/development-posture.md)。
 
 ---
 
