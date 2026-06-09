@@ -40,6 +40,12 @@ class PeerPurchaseRates(TypedDict):
     conservative: float
 
 
+class ConservativeLateWindowMetrics(TypedDict):
+    late_window_key: str
+    late_window_roi: float
+    late_window_n_races: int
+
+
 class TacticTuningMetrics(PresetExperimentMetrics, total=False):
     """チューニング試行用: 購入率を補完したメトリクス."""
 
@@ -165,7 +171,7 @@ def _late_window_metrics_for_conservative(
     settlement_supplements: dict[str, Any] | None,
     max_races_per_window: int,
     normalize_budget_jpy: int | None,
-) -> dict[str, float | int | str] | None:
+) -> ConservativeLateWindowMetrics | None:
     """保守チューニング用: 後半 eval 窓のみの ROI を測る."""
     if spec.pro_race_tactic != "conservative":
         return None
@@ -219,7 +225,9 @@ def run_tactic_tuning_metrics(
         normalize_budget_jpy=normalize_budget_jpy,
     )
     if late is not None:
-        enriched.update(late)
+        enriched["late_window_key"] = late["late_window_key"]
+        enriched["late_window_roi"] = late["late_window_roi"]
+        enriched["late_window_n_races"] = late["late_window_n_races"]
     return enriched
 
 

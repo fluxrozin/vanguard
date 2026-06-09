@@ -680,13 +680,17 @@ def render_phase_t6_markdown(artifact: PhaseT6Artifact) -> str:
     eval_roi_pct = as_float(eval_bt.get("standard_combined_roi"))
     eval_roi_str = f"{eval_roi_pct * 100.0:.1f}%" if eval_roi_pct is not None else "—"
     note_lines = "\n".join(f"- {n}" for n in artifact.get("notes", []))
+    v38_plan_link = (
+        "[`v38_phase_t_strong_l1_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)"
+    )
 
     return f"""# Phase T T6 — 正式 Q 資産再接続 BT (Release C)
 
 - generated_at: `{artifact.get("generated_at")}`
 - run_mode: **`{artifact.get("run_mode")}`**
 - bt_status: **`{artifact.get("bt_status")}`**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
+- plan: {v38_plan_link}
 
 ## 0. Verdict
 

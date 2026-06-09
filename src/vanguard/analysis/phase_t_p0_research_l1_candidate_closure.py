@@ -283,11 +283,15 @@ def render_p0_research_l1_closure_markdown(artifact: P0ResearchL1ClosureArtifact
         )
         for g in as_list(artifact.get("data_wait_gates"))
     ]
+    v38_plan_link = (
+        "[`v38_phase_t_strong_l1_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)"
+    )
 
     return f"""# Phase T P0 — 研究 L1 候補確定 · 能動レーンクローズ
 
 - generated_at: `{artifact.get("generated_at")}`
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
+- plan: {v38_plan_link}
 
 ## 0. Verdict
 

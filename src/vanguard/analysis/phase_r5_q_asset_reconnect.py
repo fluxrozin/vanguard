@@ -568,12 +568,16 @@ def render_phase_r5_markdown(artifact: PhaseR5Artifact) -> str:
 
     eval_roi_pct = as_float(eval_bt.get("standard_combined_roi")) * 100.0
     note_lines = "\n".join(f"- {n}" for n in artifact.get("notes", []))
+    v37_plan_link = (
+        "[`v37_phase_r_l1_pipeline_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)"
+    )
 
     return f"""# Phase R R5 — Q 資産再接続 BT (precheck)
 
 - generated_at: `{artifact.get("generated_at")}`
 - run_mode: **`{artifact.get("run_mode")}`**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: {v37_plan_link}
 
 ## 1. R4 → R5 引き継ぎ
 

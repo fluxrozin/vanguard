@@ -11,8 +11,8 @@ from vanguard.analysis.experimental_tactic_tuning import (
     merge_tactic_delta_with_tuning,
     portfolio_params_for_tactic_tuning,
 )
-from vanguard.analysis.preset_experiment_pipeline import PresetExperimentMetrics
 from vanguard.analysis.tactic_profile_tuning import (
+    TacticTuningMetrics,
     enrich_metrics_with_purchase_rate,
     score_aggressive_tuning_metrics,
     score_conservative_tuning_metrics,
@@ -59,12 +59,12 @@ def test_portfolio_params_for_aggressive_tuning_raises_ticket_ceiling() -> None:
 
 
 def test_score_aggressive_prefers_higher_purchase_rate_when_roi_ok() -> None:
-    good: PresetExperimentMetrics = {
+    good: TacticTuningMetrics = {
         "available": True,
         "roi": 1.12,
         "purchase_rate": 0.35,
     }
-    low_part: PresetExperimentMetrics = {
+    low_part: TacticTuningMetrics = {
         "available": True,
         "roi": 1.15,
         "purchase_rate": 0.18,
@@ -73,19 +73,19 @@ def test_score_aggressive_prefers_higher_purchase_rate_when_roi_ok() -> None:
 
 
 def test_score_aggressive_prefers_purchase_rate_target_over_marginal_roi() -> None:
-    on_target: PresetExperimentMetrics = {"available": True, "roi": 0.96, "purchase_rate": 0.72}
-    high_roi_low_part: PresetExperimentMetrics = {"available": True, "roi": 1.28, "purchase_rate": 0.30}
+    on_target: TacticTuningMetrics = {"available": True, "roi": 0.96, "purchase_rate": 0.72}
+    high_roi_low_part: TacticTuningMetrics = {"available": True, "roi": 1.28, "purchase_rate": 0.30}
     assert score_aggressive_tuning_metrics(on_target) > score_aggressive_tuning_metrics(high_roi_low_part)
 
 
 def test_score_conservative_prefers_higher_roi() -> None:
-    high_roi: PresetExperimentMetrics = {
+    high_roi: TacticTuningMetrics = {
         "available": True,
         "roi": 1.08,
         "purchase_rate": 0.55,
         "late_window_roi": 1.06,
     }
-    mid_roi: PresetExperimentMetrics = {
+    mid_roi: TacticTuningMetrics = {
         "available": True,
         "roi": 1.04,
         "purchase_rate": 0.52,
@@ -95,7 +95,7 @@ def test_score_conservative_prefers_higher_roi() -> None:
 
 
 def test_enrich_metrics_computes_purchase_rate_from_n_races() -> None:
-    raw: PresetExperimentMetrics = {"available": True, "roi": 1.1, "n_races": 420}
+    raw: TacticTuningMetrics = {"available": True, "roi": 1.1, "n_races": 420}
     enriched = enrich_metrics_with_purchase_rate(raw, total_oof_races=4198)
     assert enriched["purchase_rate"] == pytest.approx(420 / 4198)
     assert enriched["n_bet_races"] == 420
@@ -103,18 +103,18 @@ def test_enrich_metrics_computes_purchase_rate_from_n_races() -> None:
 
 
 def test_score_conservative_penalizes_roi_below_one() -> None:
-    bad: PresetExperimentMetrics = {"available": True, "roi": 0.88, "purchase_rate": 0.10}
+    bad: TacticTuningMetrics = {"available": True, "roi": 0.88, "purchase_rate": 0.10}
     assert score_conservative_tuning_metrics(bad) < 0.0
 
 
 def test_score_conservative_prefers_late_window_roi_when_both_windows_ok() -> None:
-    balanced: PresetExperimentMetrics = {
+    balanced: TacticTuningMetrics = {
         "available": True,
         "roi": 1.04,
         "purchase_rate": 0.55,
         "late_window_roi": 1.02,
     }
-    late_strong: PresetExperimentMetrics = {
+    late_strong: TacticTuningMetrics = {
         "available": True,
         "roi": 1.03,
         "purchase_rate": 0.50,
@@ -124,13 +124,13 @@ def test_score_conservative_prefers_late_window_roi_when_both_windows_ok() -> No
 
 
 def test_score_conservative_prefers_higher_late_window_when_constraints_met() -> None:
-    weak_late: PresetExperimentMetrics = {
+    weak_late: TacticTuningMetrics = {
         "available": True,
         "roi": 1.05,
         "purchase_rate": 0.60,
         "late_window_roi": 0.93,
     }
-    stronger_late: PresetExperimentMetrics = {
+    stronger_late: TacticTuningMetrics = {
         "available": True,
         "roi": 1.03,
         "purchase_rate": 0.58,
@@ -140,13 +140,13 @@ def test_score_conservative_prefers_higher_late_window_when_constraints_met() ->
 
 
 def test_score_conservative_penalizes_low_purchase_rate_even_if_late_window_ok() -> None:
-    low_participation: PresetExperimentMetrics = {
+    low_participation: TacticTuningMetrics = {
         "available": True,
         "roi": 1.10,
         "purchase_rate": 0.05,
         "late_window_roi": 1.20,
     }
-    healthy: PresetExperimentMetrics = {
+    healthy: TacticTuningMetrics = {
         "available": True,
         "roi": 1.04,
         "purchase_rate": 0.55,
@@ -157,13 +157,13 @@ def test_score_conservative_penalizes_low_purchase_rate_even_if_late_window_ok()
 
 
 def test_score_conservative_bonus_when_late_window_reaches_one() -> None:
-    at_floor: PresetExperimentMetrics = {
+    at_floor: TacticTuningMetrics = {
         "available": True,
         "roi": 1.03,
         "purchase_rate": 0.55,
         "late_window_roi": 1.0,
     }
-    above_floor: PresetExperimentMetrics = {
+    above_floor: TacticTuningMetrics = {
         "available": True,
         "roi": 1.03,
         "purchase_rate": 0.55,

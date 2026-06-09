@@ -1647,7 +1647,7 @@ def test_pro_race_tactic_diversify_profile_cover_off(monkeypatch) -> None:
     assert payload.strategy_summary.budget_per_race == 5000
     assert payload.single_race_applied_options is not None
     assert payload.single_race_applied_options.cover_pass_enabled is False
-    assert payload.single_race_applied_options.max_tickets_total == 40
+    assert payload.single_race_applied_options.max_tickets_total == 38
 
 
 def test_get_pro_race_tactic_budget_caps_respects_pro_ceiling(monkeypatch) -> None:

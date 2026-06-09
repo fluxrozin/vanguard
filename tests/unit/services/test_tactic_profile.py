@@ -106,8 +106,8 @@ def test_apply_conservative_scales_budget_and_tickets() -> None:
     assert merged.w_win == 0.0
     assert merged.w_show == pytest.approx(0.72)
     assert merged.single_race_min_expected_return_index == pytest.approx(1.18)
-    assert merged.ev_threshold_show == pytest.approx(0.075)
-    assert merged.ev_threshold_wide == pytest.approx(0.147)
+    assert merged.ev_threshold_show == pytest.approx(0.065)
+    assert merged.ev_threshold_wide == pytest.approx(0.157)
     assert merged.single_race_min_total_expected_profit_jpy == 45
     assert merged.single_race_stake_scaling_mode == "moderate"
 

@@ -428,11 +428,15 @@ def render_phase_r4_markdown(artifact: PhaseR4Artifact) -> str:
         )
 
     note_lines = "\n".join(f"- {n}" for n in artifact.get("notes", []))
+    v37_plan_link = (
+        "[`v37_phase_r_l1_pipeline_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)"
+    )
 
     return f"""# Phase R R4 — L1 校正第3ラウンド · 特徴量監査
 
 - generated_at: `{artifact.get("generated_at")}`
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: {v37_plan_link}
 
 ## 1. G-R4 判定
 

@@ -803,7 +803,8 @@ def render_v2a_markdown(artifact: dict[str, object]) -> str:
         "# Phase T T5-v2a — Positive Residual Pilot",
         "",
         f"- generated_at: **{str(artifact.get('generated_at', ''))[:10]}**",
-        "- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)",
+        "- plan: [`v38_phase_t_strong_l1_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)",
         "- v2 design: "
         "[`phase_t_t5_v2_objective_target_design_20260605.md`]"
         "(./phase_t_t5_v2_objective_target_design_20260605.md)",

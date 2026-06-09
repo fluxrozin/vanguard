@@ -314,7 +314,8 @@ def render_phase_r0_markdown(artifact: PhaseR0Artifact) -> str:
         "# Phase R R0 — 新 holdout 封印宣言 · 母数確認",
         "",
         f"- verified_at: **{datetime.now(tz=UTC).date().isoformat()}**",
-        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)",
+        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)",
         "- Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](./phase_q_q7_no_go_closure_20260605.md)",
         f"- 目的: 新 holdout **{sealed.get('start')} 〜 {sealed.get('end')}** の母数確認と **封印宣言**",
         "",

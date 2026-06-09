@@ -554,7 +554,8 @@ def render_t5_markdown(artifact: dict[str, object]) -> str:
         "# Phase T T5 — Dual Metric Eval (Model Gate)",
         "",
         f"- generated_at: **{as_str(artifact.get('generated_at', ''))[:10]}**",
-        "- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)",
+        "- plan: [`v38_phase_t_strong_l1_rebuild.md`]"
+        "(../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)",
         "- T4: [`phase_t_t4_feature_redesign_20260605.md`](./phase_t_t4_feature_redesign_20260605.md)",
         "",
         "## 0. Verdict",
