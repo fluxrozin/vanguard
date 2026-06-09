@@ -23,9 +23,10 @@ def test_load_layer1_banned_spec(tmp_path: Path) -> None:
         json.dumps({"exact": [" a ", "b"], "prefixes": ["pre_", ""]}),
         encoding="utf-8",
     )
-    exact, prefixes = load_layer1_banned_spec(p)
+    exact, prefixes, allowed = load_layer1_banned_spec(p)
     assert exact == frozenset({"a", "b"})
     assert prefixes == ("pre_",)
+    assert allowed == frozenset()
 
 
 def test_collect_violations_exact_and_prefix(tmp_path: Path) -> None:
@@ -47,16 +48,17 @@ def test_assert_pure_raises(tmp_path: Path) -> None:
 def test_repo_default_banned_feature_columns_json_loads() -> None:
     path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
     assert path.is_file()
-    exact, prefixes = load_layer1_banned_spec(path)
+    exact, prefixes, allowed = load_layer1_banned_spec(path)
     assert "log_odds" in exact
     assert "rank_ratio" in exact
     assert "implied_" in prefixes
+    assert "implied_prob_delta_t2_t6" in allowed
 
 
 def test_repo_banned_json_covers_code_excluded_features() -> None:
     """コード側ホワイトリスト除外と禁止 JSON の exact/接頭辞が食い違わないこと."""
     path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
-    exact, prefixes = load_layer1_banned_spec(path)
+    exact, prefixes, _allowed = load_layer1_banned_spec(path)
     for name in LAYER1_PURE_CODE_EXCLUDED_FEATURES:
         assert name in exact or any(name.startswith(p) for p in prefixes), name
 
@@ -97,7 +99,7 @@ def test_p9_race_meta_outputs_not_in_layer1_pure() -> None:
         assert not col.startswith("pace_scenario_prob_")
         assert not col.startswith("track_bias_pred_")
     path = _REPO_ROOT / "configs/layer1_pure/banned_feature_columns.json"
-    _exact, prefixes = load_layer1_banned_spec(path)
+    _exact, prefixes, _allowed = load_layer1_banned_spec(path)
     assert "pace_scenario_prob_" in prefixes
     assert "track_bias_pred_" in prefixes
 

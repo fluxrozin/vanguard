@@ -1,0 +1,6179 @@
+{
+  "experiment_id": "phase_t_u0_three_model_full_comparison_202501_202602",
+  "generated_at": "2026-06-09T15:10:29.367866+00:00",
+  "approach": "phase_t_u0_three_model_full_comparison_202501_202602",
+  "period": {
+    "start": "2025-01-01",
+    "end": "2026-02-28"
+  },
+  "models": [
+    "L1-1",
+    "v2c_baseline",
+    "v2e_baseline"
+  ],
+  "model_specs": [
+    {
+      "key": "L1-1",
+      "label": "L1-1",
+      "candidate_id": "t5_ft_pure_core_u0_snapshot_extended_top2_calibrated_v2c",
+      "feature_set_id": "FT-T-PURE-CORE",
+      "calibration": "v2c_fold_wise_platt",
+      "calibrated_oof_root": "artifacts/baseline_phase_t/t5_ft_pure_core_u0_snapshot_extended_top2_calibrated_v2c"
+    },
+    {
+      "key": "v2c_baseline",
+      "label": "v2c baseline",
+      "candidate_id": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+      "feature_set_id": "FT-T-PURE-EXT-A",
+      "calibration": "v2c_fold_wise_platt",
+      "calibrated_oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c"
+    },
+    {
+      "key": "v2e_baseline",
+      "label": "v2e baseline",
+      "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_u0_snapshot_extended_top2_calibrated_v2c",
+      "feature_set_id": "FT-T-PURE-EXT-A",
+      "calibration": "v2c_fold_wise_platt",
+      "calibrated_oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3_u0_snapshot_extended_top2_calibrated_v2c"
+    }
+  ],
+  "json_path": "artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json",
+  "forbidden": [
+    "odds_trajectory_features",
+    "v2e_popularity_band_calibration",
+    "preset_threshold_change",
+    "preset_recalibration"
+  ],
+  "status": "COMPLETE",
+  "evaluation_sets": {
+    "full_202501_202602": {
+      "race_count": 4013,
+      "horse_count": 55446,
+      "start": "2025-01-01",
+      "end": "2026-02-28",
+      "race_id_hash": "6822142856131564908"
+    },
+    "overlap_legacy_eval": {
+      "race_count": 528,
+      "horse_count": 7609,
+      "start": "2025-01-01",
+      "end": "2025-02-23",
+      "race_id_hash": "-7026254966191426713"
+    }
+  },
+  "model_metrics": {
+    "full_202501_202602": {
+      "L1-1": {
+        "race_count": 4013,
+        "horse_count": 55446,
+        "auc": 0.8499257805761753,
+        "log_loss": 0.20671024306101898,
+        "brier": 0.05811698034022947,
+        "ece": 0.013611245835094848,
+        "low_prob_bin_gap_pt": 1.5150000000000001,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.78,
+            "actual_pct": 0.17,
+            "gap_pt": -1.61
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.36,
+            "actual_pct": 0.95,
+            "gap_pt": -1.42
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.47,
+            "actual_pct": 2.91,
+            "gap_pt": -0.56
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.89,
+            "actual_pct": 7.98,
+            "gap_pt": 2.09
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.23,
+            "gap_pt": 1.13
+          }
+        ],
+        "top1_win_rate": 0.3356591078993272,
+        "top2_in_win_rate": 0.5492150510839771,
+        "top3_in_win_rate": 0.6875155743832544,
+        "pred_proba_mean": 0.07321383490483782,
+        "pred_proba_variance": 0.012508438347460831,
+        "race_pred_proba_sum_mean": 1.0115659830883723,
+        "race_pred_proba_sum_std": 0.15230131993543794,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.8955485115653071,
+          "p50": 0.993597702821725,
+          "p75": 1.119213924647063
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 4001,
+            "ece": 0.06826875123696671,
+            "brier": 0.21806151831415824,
+            "mean_pred": 0.38695100597473364,
+            "actual_rate": 0.3309172706823294,
+            "gap_pt": -5.6
+          },
+          {
+            "band": "10+",
+            "n": 19883,
+            "ece": 0.014429768767723625,
+            "brier": 0.008194168174502508,
+            "mean_pred": 0.022577229111068017,
+            "actual_rate": 0.00814766383342554,
+            "gap_pt": -1.44
+          },
+          {
+            "band": "2-3",
+            "n": 8002,
+            "ece": 0.039959019480629396,
+            "brier": 0.1371042617145689,
+            "mean_pred": 0.12987517617111724,
+            "actual_rate": 0.16983254186453386,
+            "gap_pt": 4.0
+          },
+          {
+            "band": "4-6",
+            "n": 11981,
+            "ece": 0.017897152430131076,
+            "brier": 0.06205930887827214,
+            "mean_pred": 0.0542447889989491,
+            "actual_rate": 0.06769050997412569,
+            "gap_pt": 1.34
+          },
+          {
+            "band": "7-9",
+            "n": 11579,
+            "ece": 0.012488470689153664,
+            "brier": 0.029909701135264134,
+            "mean_pred": 0.03222664237807017,
+            "actual_rate": 0.031349857500647726,
+            "gap_pt": -0.09
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.013611245835094848,
+            "brier": 0.05811698034022947,
+            "mean_pred": 0.07321383490483782,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.07
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 8542,
+            "ece": 0.01589026770496015,
+            "brier": 0.05539222127777701,
+            "mean_pred": 0.04567571042230377,
+            "actual_rate": 0.0592367127136502,
+            "gap_pt": 1.36
+          },
+          {
+            "band": "20+",
+            "n": 30696,
+            "ece": 0.011817178220474652,
+            "brier": 0.013552704885616914,
+            "mean_pred": 0.02522370135444654,
+            "actual_rate": 0.01381287464164712,
+            "gap_pt": -1.14
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 4862,
+            "ece": 0.04053850185730242,
+            "brier": 0.1647201517537583,
+            "mean_pred": 0.17007771216686302,
+            "actual_rate": 0.21061291649526945,
+            "gap_pt": 4.05
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8331,
+            "ece": 0.034130242631738424,
+            "brier": 0.09747840737938632,
+            "mean_pred": 0.08028767163635912,
+            "actual_rate": 0.11055095426719481,
+            "gap_pt": 3.03
+          },
+          {
+            "band": "〜3.0",
+            "n": 3015,
+            "ece": 0.0910252576195115,
+            "brier": 0.2388782483967678,
+            "mean_pred": 0.46407668523132095,
+            "actual_rate": 0.3794361525704809,
+            "gap_pt": -8.46
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.013611245835094848,
+            "brier": 0.05811698034022947,
+            "mean_pred": 0.07321383490483782,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.07
+          }
+        ]
+      },
+      "v2c_baseline": {
+        "race_count": 4013,
+        "horse_count": 55446,
+        "auc": 0.8498086821569969,
+        "log_loss": 0.20670696918048628,
+        "brier": 0.0581127720546847,
+        "ece": 0.013442793977238503,
+        "low_prob_bin_gap_pt": 1.51,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.78,
+            "actual_pct": 0.17,
+            "gap_pt": -1.61
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.36,
+            "actual_pct": 0.95,
+            "gap_pt": -1.41
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.47,
+            "actual_pct": 2.95,
+            "gap_pt": -0.52
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.89,
+            "actual_pct": 7.96,
+            "gap_pt": 2.07
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.21,
+            "gap_pt": 1.11
+          }
+        ],
+        "top1_win_rate": 0.33590829803139793,
+        "top2_in_win_rate": 0.548218290555694,
+        "top3_in_win_rate": 0.6862696237229006,
+        "pred_proba_mean": 0.07319891259578332,
+        "pred_proba_variance": 0.012509055230054028,
+        "race_pred_proba_sum_mean": 1.011359807571842,
+        "race_pred_proba_sum_std": 0.1522407883577747,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.8953308074246694,
+          "p50": 0.9928698572341694,
+          "p75": 1.1185959639722596
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 4001,
+            "ece": 0.0706987374707425,
+            "brier": 0.21798194318771352,
+            "mean_pred": 0.38695406430417095,
+            "actual_rate": 0.3309172706823294,
+            "gap_pt": -5.6
+          },
+          {
+            "band": "10+",
+            "n": 19883,
+            "ece": 0.014394134042731124,
+            "brier": 0.008194434017669535,
+            "mean_pred": 0.02254156957738417,
+            "actual_rate": 0.00814766383342554,
+            "gap_pt": -1.44
+          },
+          {
+            "band": "2-3",
+            "n": 8002,
+            "ece": 0.03995977785510502,
+            "brier": 0.1370995299812621,
+            "mean_pred": 0.12987489005465788,
+            "actual_rate": 0.16983254186453386,
+            "gap_pt": 4.0
+          },
+          {
+            "band": "4-6",
+            "n": 11981,
+            "ece": 0.01756534481788565,
+            "brier": 0.06206723244228538,
+            "mean_pred": 0.05425468082913053,
+            "actual_rate": 0.06769050997412569,
+            "gap_pt": 1.34
+          },
+          {
+            "band": "7-9",
+            "n": 11579,
+            "ece": 0.012285877925971458,
+            "brier": 0.02991166096170674,
+            "mean_pred": 0.032205325793807686,
+            "actual_rate": 0.031349857500647726,
+            "gap_pt": -0.09
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.013442793977238503,
+            "brier": 0.0581127720546847,
+            "mean_pred": 0.07319891259578332,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.07
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 8542,
+            "ece": 0.01541004782781879,
+            "brier": 0.05540234981229555,
+            "mean_pred": 0.04570476902185645,
+            "actual_rate": 0.0592367127136502,
+            "gap_pt": 1.35
+          },
+          {
+            "band": "20+",
+            "n": 30696,
+            "ece": 0.011724417295439025,
+            "brier": 0.013552160685727278,
+            "mean_pred": 0.02518849487346581,
+            "actual_rate": 0.01381287464164712,
+            "gap_pt": -1.14
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 4862,
+            "ece": 0.0405512207149018,
+            "brier": 0.1647065851750539,
+            "mean_pred": 0.17006457965245822,
+            "actual_rate": 0.21061291649526945,
+            "gap_pt": 4.05
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8331,
+            "ece": 0.03483458588182149,
+            "brier": 0.09748013602974191,
+            "mean_pred": 0.0802985136782233,
+            "actual_rate": 0.11055095426719481,
+            "gap_pt": 3.03
+          },
+          {
+            "band": "〜3.0",
+            "n": 3015,
+            "ece": 0.08894535539992689,
+            "brier": 0.2387948034671453,
+            "mean_pred": 0.4640695948396906,
+            "actual_rate": 0.3794361525704809,
+            "gap_pt": -8.46
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.013442793977238503,
+            "brier": 0.0581127720546847,
+            "mean_pred": 0.07319891259578332,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.07
+          }
+        ]
+      },
+      "v2e_baseline": {
+        "race_count": 4013,
+        "horse_count": 55446,
+        "auc": 0.8497817837514016,
+        "log_loss": 0.20693499367880774,
+        "brier": 0.058157662059911366,
+        "ece": 0.01369093103043903,
+        "low_prob_bin_gap_pt": 1.525,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.79,
+            "actual_pct": 0.14,
+            "gap_pt": -1.65
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.38,
+            "actual_pct": 0.98,
+            "gap_pt": -1.4
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.46,
+            "actual_pct": 2.98,
+            "gap_pt": -0.48
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.83,
+            "actual_pct": 7.92,
+            "gap_pt": 2.09
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 22.99,
+            "actual_pct": 24.22,
+            "gap_pt": 1.23
+          }
+        ],
+        "top1_win_rate": 0.3356591078993272,
+        "top2_in_win_rate": 0.5492150510839771,
+        "top3_in_win_rate": 0.6865188138549714,
+        "pred_proba_mean": 0.07289589854476854,
+        "pred_proba_variance": 0.012452937285687945,
+        "race_pred_proba_sum_mean": 1.0071731848276195,
+        "race_pred_proba_sum_std": 0.15287553276088087,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.8893114304866343,
+          "p50": 0.9874247317539346,
+          "p75": 1.1160788995247666
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 4001,
+            "ece": 0.07100756910311272,
+            "brier": 0.21816633932679771,
+            "mean_pred": 0.38575396296796927,
+            "actual_rate": 0.3309172706823294,
+            "gap_pt": -5.48
+          },
+          {
+            "band": "10+",
+            "n": 19883,
+            "ece": 0.014359190021798762,
+            "brier": 0.008194281096426798,
+            "mean_pred": 0.02250664908595618,
+            "actual_rate": 0.00814766383342554,
+            "gap_pt": -1.44
+          },
+          {
+            "band": "2-3",
+            "n": 8002,
+            "ece": 0.04080335792206284,
+            "brier": 0.1372369677391044,
+            "mean_pred": 0.12903118050128087,
+            "actual_rate": 0.16983254186453386,
+            "gap_pt": 4.08
+          },
+          {
+            "band": "4-6",
+            "n": 11981,
+            "ece": 0.01829446529293951,
+            "brier": 0.062107914117912985,
+            "mean_pred": 0.053956761627013225,
+            "actual_rate": 0.06769050997412569,
+            "gap_pt": 1.37
+          },
+          {
+            "band": "7-9",
+            "n": 11579,
+            "ece": 0.013049949878123652,
+            "brier": 0.029926088694364358,
+            "mean_pred": 0.032120322452528695,
+            "actual_rate": 0.031349857500647726,
+            "gap_pt": -0.08
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.01369093103043903,
+            "brier": 0.058157662059911366,
+            "mean_pred": 0.07289589854476854,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.04
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 8542,
+            "ece": 0.016795731840449798,
+            "brier": 0.0554245319468069,
+            "mean_pred": 0.04540554089740379,
+            "actual_rate": 0.0592367127136502,
+            "gap_pt": 1.38
+          },
+          {
+            "band": "20+",
+            "n": 30696,
+            "ece": 0.012080044704406085,
+            "brier": 0.013555863070408746,
+            "mean_pred": 0.025176757913162307,
+            "actual_rate": 0.01381287464164712,
+            "gap_pt": -1.14
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 4862,
+            "ece": 0.041791129418430314,
+            "brier": 0.16487627670398836,
+            "mean_pred": 0.1688254335350427,
+            "actual_rate": 0.21061291649526945,
+            "gap_pt": 4.18
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8331,
+            "ece": 0.034759589524125875,
+            "brier": 0.09757673660561,
+            "mean_pred": 0.07961178396850559,
+            "actual_rate": 0.11055095426719481,
+            "gap_pt": 3.09
+          },
+          {
+            "band": "〜3.0",
+            "n": 3015,
+            "ece": 0.09225961188455409,
+            "brier": 0.23897922251370685,
+            "mean_pred": 0.46336022201531857,
+            "actual_rate": 0.3794361525704809,
+            "gap_pt": -8.39
+          },
+          {
+            "band": "_all",
+            "n": 55446,
+            "ece": 0.01369093103043903,
+            "brier": 0.058157662059911366,
+            "mean_pred": 0.07289589854476854,
+            "actual_rate": 0.07248494030227609,
+            "gap_pt": -0.04
+          }
+        ]
+      }
+    },
+    "overlap_legacy_eval": {
+      "L1-1": {
+        "race_count": 528,
+        "horse_count": 7609,
+        "auc": 0.855977152726507,
+        "log_loss": 0.20045184088030416,
+        "brier": 0.056293746821144824,
+        "ece": 0.017007035220647403,
+        "low_prob_bin_gap_pt": 1.5150000000000001,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.77,
+            "actual_pct": 0.2,
+            "gap_pt": -1.57
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.31,
+            "actual_pct": 0.85,
+            "gap_pt": -1.46
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.37,
+            "actual_pct": 2.43,
+            "gap_pt": -0.94
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.73,
+            "actual_pct": 7.42,
+            "gap_pt": 1.69
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 21.08,
+            "actual_pct": 23.92,
+            "gap_pt": 2.84
+          }
+        ],
+        "top1_win_rate": 0.3390151515151515,
+        "top2_in_win_rate": 0.5662878787878788,
+        "top3_in_win_rate": 0.7102272727272727,
+        "pred_proba_mean": 0.06853827042902684,
+        "pred_proba_variance": 0.010466202878354964,
+        "race_pred_proba_sum_mean": 0.9877039766940632,
+        "race_pred_proba_sum_std": 0.15036513116812816,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.880779759450774,
+          "p50": 0.9741072305464324,
+          "p75": 1.081786277659091
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 525,
+            "ece": 0.08275082658268286,
+            "brier": 0.2185719605129482,
+            "mean_pred": 0.3584597461052497,
+            "actual_rate": 0.3238095238095238,
+            "gap_pt": -3.47
+          },
+          {
+            "band": "10+",
+            "n": 2907,
+            "ece": 0.013818647071438341,
+            "brier": 0.008611632060777986,
+            "mean_pred": 0.022416841710680247,
+            "actual_rate": 0.008599931200550396,
+            "gap_pt": -1.38
+          },
+          {
+            "band": "2-3",
+            "n": 1052,
+            "ece": 0.062177257421160426,
+            "brier": 0.1506037966962405,
+            "mean_pred": 0.12416215718515816,
+            "actual_rate": 0.18631178707224336,
+            "gap_pt": 6.21
+          },
+          {
+            "band": "4-6",
+            "n": 1576,
+            "ece": 0.014859787983958895,
+            "brier": 0.05990461252510723,
+            "mean_pred": 0.05534679821904932,
+            "actual_rate": 0.06472081218274112,
+            "gap_pt": 0.94
+          },
+          {
+            "band": "7-9",
+            "n": 1549,
+            "ece": 0.014222689306334135,
+            "brier": 0.02305355870116045,
+            "mean_pred": 0.03247606893754267,
+            "actual_rate": 0.023886378308586184,
+            "gap_pt": -0.86
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.017007035220647403,
+            "brier": 0.056293746821144824,
+            "mean_pred": 0.06853827042902684,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.11
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 1083,
+            "ece": 0.01404057255982796,
+            "brier": 0.05199074494269821,
+            "mean_pred": 0.04489096160996256,
+            "actual_rate": 0.055401662049861494,
+            "gap_pt": 1.05
+          },
+          {
+            "band": "20+",
+            "n": 4315,
+            "ece": 0.012957532146874218,
+            "brier": 0.012537907007199619,
+            "mean_pred": 0.02505446328560596,
+            "actual_rate": 0.012746234067207415,
+            "gap_pt": -1.23
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 668,
+            "ece": 0.0771110636655345,
+            "brier": 0.18783620956374186,
+            "mean_pred": 0.1654725096072208,
+            "actual_rate": 0.24251497005988024,
+            "gap_pt": 7.7
+          },
+          {
+            "band": "5.0〜10",
+            "n": 1190,
+            "ece": 0.029241923311424965,
+            "brier": 0.09218171171835285,
+            "mean_pred": 0.07971267521081574,
+            "actual_rate": 0.10420168067226891,
+            "gap_pt": 2.45
+          },
+          {
+            "band": "〜3.0",
+            "n": 353,
+            "ece": 0.09638638185668405,
+            "brier": 0.2344511306506033,
+            "mean_pred": 0.4515214143767477,
+            "actual_rate": 0.3654390934844193,
+            "gap_pt": -8.61
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.017007035220647403,
+            "brier": 0.056293746821144824,
+            "mean_pred": 0.06853827042902684,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.11
+          }
+        ]
+      },
+      "v2c_baseline": {
+        "race_count": 528,
+        "horse_count": 7609,
+        "auc": 0.856275537265417,
+        "log_loss": 0.2003471609430764,
+        "brier": 0.056278996485477566,
+        "ece": 0.016957864327708065,
+        "low_prob_bin_gap_pt": 1.515,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.77,
+            "actual_pct": 0.13,
+            "gap_pt": -1.64
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.31,
+            "actual_pct": 0.92,
+            "gap_pt": -1.39
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.37,
+            "actual_pct": 2.43,
+            "gap_pt": -0.94
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.74,
+            "actual_pct": 7.42,
+            "gap_pt": 1.69
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 21.09,
+            "actual_pct": 23.92,
+            "gap_pt": 2.83
+          }
+        ],
+        "top1_win_rate": 0.3390151515151515,
+        "top2_in_win_rate": 0.5643939393939394,
+        "top3_in_win_rate": 0.7045454545454546,
+        "pred_proba_mean": 0.06854577720357681,
+        "pred_proba_variance": 0.010485828017801171,
+        "race_pred_proba_sum_mean": 0.9878121567083635,
+        "race_pred_proba_sum_std": 0.1510708636900811,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.879000465316337,
+          "p50": 0.9735098352181044,
+          "p75": 1.0827256293449585
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 525,
+            "ece": 0.07937803600966745,
+            "brier": 0.21848714403007108,
+            "mean_pred": 0.35862450018822667,
+            "actual_rate": 0.3238095238095238,
+            "gap_pt": -3.48
+          },
+          {
+            "band": "10+",
+            "n": 2907,
+            "ece": 0.013775423534581471,
+            "brier": 0.00860845316573852,
+            "mean_pred": 0.022374226730881665,
+            "actual_rate": 0.008599931200550396,
+            "gap_pt": -1.38
+          },
+          {
+            "band": "2-3",
+            "n": 1052,
+            "ece": 0.06212873254010394,
+            "brier": 0.15057895325973977,
+            "mean_pred": 0.12421071974111507,
+            "actual_rate": 0.18631178707224336,
+            "gap_pt": 6.21
+          },
+          {
+            "band": "4-6",
+            "n": 1576,
+            "ece": 0.013551558988349675,
+            "brier": 0.0598845086479106,
+            "mean_pred": 0.05537700351197896,
+            "actual_rate": 0.06472081218274112,
+            "gap_pt": 0.93
+          },
+          {
+            "band": "7-9",
+            "n": 1549,
+            "ece": 0.01406224338073744,
+            "brier": 0.02305314127247011,
+            "mean_pred": 0.03247336625822602,
+            "actual_rate": 0.023886378308586184,
+            "gap_pt": -0.86
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.016957864327708065,
+            "brier": 0.056278996485477566,
+            "mean_pred": 0.06854577720357681,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.11
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 1083,
+            "ece": 0.012689392135730154,
+            "brier": 0.051994434966217196,
+            "mean_pred": 0.04491683214021212,
+            "actual_rate": 0.055401662049861494,
+            "gap_pt": 1.05
+          },
+          {
+            "band": "20+",
+            "n": 4315,
+            "ece": 0.013841139490129092,
+            "brier": 0.012533453592423293,
+            "mean_pred": 0.025032205846010132,
+            "actual_rate": 0.012746234067207415,
+            "gap_pt": -1.23
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 668,
+            "ece": 0.07717898164644137,
+            "brier": 0.18777020599091784,
+            "mean_pred": 0.16540478497748426,
+            "actual_rate": 0.24251497005988024,
+            "gap_pt": 7.71
+          },
+          {
+            "band": "5.0〜10",
+            "n": 1190,
+            "ece": 0.02917183255840497,
+            "brier": 0.09214120581299147,
+            "mean_pred": 0.07970524943498236,
+            "actual_rate": 0.10420168067226891,
+            "gap_pt": 2.45
+          },
+          {
+            "band": "〜3.0",
+            "n": 353,
+            "ece": 0.08633644885482629,
+            "brier": 0.23443775189486146,
+            "mean_pred": 0.4520291164760455,
+            "actual_rate": 0.3654390934844193,
+            "gap_pt": -8.66
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.016957864327708065,
+            "brier": 0.056278996485477566,
+            "mean_pred": 0.06854577720357681,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.11
+          }
+        ]
+      },
+      "v2e_baseline": {
+        "race_count": 528,
+        "horse_count": 7609,
+        "auc": 0.8563463019774138,
+        "log_loss": 0.20060875778099813,
+        "brier": 0.0563387603024293,
+        "ece": 0.01730410579860165,
+        "low_prob_bin_gap_pt": 1.525,
+        "quantile_calibration_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.78,
+            "actual_pct": 0.07,
+            "gap_pt": -1.71
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.33,
+            "actual_pct": 0.99,
+            "gap_pt": -1.34
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.36,
+            "actual_pct": 2.43,
+            "gap_pt": -0.93
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.68,
+            "actual_pct": 7.56,
+            "gap_pt": 1.87
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 20.99,
+            "actual_pct": 23.78,
+            "gap_pt": 2.79
+          }
+        ],
+        "top1_win_rate": 0.3371212121212121,
+        "top2_in_win_rate": 0.5643939393939394,
+        "top3_in_win_rate": 0.7064393939393939,
+        "pred_proba_mean": 0.06828392151966431,
+        "pred_proba_variance": 0.0104329492058778,
+        "race_pred_proba_sum_mean": 0.9840385584150108,
+        "race_pred_proba_sum_std": 0.15035226134917687,
+        "race_pred_proba_sum_quantiles": {
+          "p25": 0.8748128399421726,
+          "p50": 0.969861292498863,
+          "p75": 1.0787680308480105
+        },
+        "popularity_band_calibration": [
+          {
+            "band": "1",
+            "n": 525,
+            "ece": 0.07956136325251528,
+            "brier": 0.2185455863336617,
+            "mean_pred": 0.3576089964058931,
+            "actual_rate": 0.3238095238095238,
+            "gap_pt": -3.38
+          },
+          {
+            "band": "10+",
+            "n": 2907,
+            "ece": 0.013761879489787738,
+            "brier": 0.008608939544663782,
+            "mean_pred": 0.02236053534982687,
+            "actual_rate": 0.008599931200550396,
+            "gap_pt": -1.38
+          },
+          {
+            "band": "2-3",
+            "n": 1052,
+            "ece": 0.06286868529369184,
+            "brier": 0.1509247313605066,
+            "mean_pred": 0.12345746031745002,
+            "actual_rate": 0.18631178707224336,
+            "gap_pt": 6.29
+          },
+          {
+            "band": "4-6",
+            "n": 1576,
+            "ece": 0.0125854644581261,
+            "brier": 0.05992452917272058,
+            "mean_pred": 0.05507188879605551,
+            "actual_rate": 0.06472081218274112,
+            "gap_pt": 0.96
+          },
+          {
+            "band": "7-9",
+            "n": 1549,
+            "ece": 0.014436049544369856,
+            "brier": 0.023050440085354375,
+            "mean_pred": 0.03237896350648432,
+            "actual_rate": 0.023886378308586184,
+            "gap_pt": -0.85
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.01730410579860165,
+            "brier": 0.0563387603024293,
+            "mean_pred": 0.06828392151966431,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.14
+          }
+        ],
+        "odds_band_calibration": [
+          {
+            "band": "10〜20",
+            "n": 1083,
+            "ece": 0.013191142949305892,
+            "brier": 0.05198157335572226,
+            "mean_pred": 0.044643170080178284,
+            "actual_rate": 0.055401662049861494,
+            "gap_pt": 1.08
+          },
+          {
+            "band": "20+",
+            "n": 4315,
+            "ece": 0.014051943646549608,
+            "brier": 0.0125360868652528,
+            "mean_pred": 0.025008790837421326,
+            "actual_rate": 0.012746234067207415,
+            "gap_pt": -1.23
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 668,
+            "ece": 0.07819996155944367,
+            "brier": 0.18817861353925494,
+            "mean_pred": 0.1643735855420144,
+            "actual_rate": 0.24251497005988024,
+            "gap_pt": 7.81
+          },
+          {
+            "band": "5.0〜10",
+            "n": 1190,
+            "ece": 0.029912488154629092,
+            "brier": 0.09226676211185425,
+            "mean_pred": 0.07915906500351086,
+            "actual_rate": 0.10420168067226891,
+            "gap_pt": 2.5
+          },
+          {
+            "band": "〜3.0",
+            "n": 353,
+            "ece": 0.08560808043074297,
+            "brier": 0.234537132056778,
+            "mean_pred": 0.45130320307811916,
+            "actual_rate": 0.3654390934844193,
+            "gap_pt": -8.59
+          },
+          {
+            "band": "_all",
+            "n": 7609,
+            "ece": 0.01730410579860165,
+            "brier": 0.0563387603024293,
+            "mean_pred": 0.06828392151966431,
+            "actual_rate": 0.06965435668287555,
+            "gap_pt": 0.14
+          }
+        ]
+      }
+    }
+  },
+  "preset_metrics": {
+    "full_202501_202602": {
+      "L1-1": {
+        "standard": 1.5630092341118957,
+        "conservative": 0.9230691739422431,
+        "diversified": 0.9831771265867837,
+        "aggressive": 1.0254115660616294,
+        "gamble": 1.3426498253157753
+      },
+      "v2c_baseline": {
+        "standard": 1.4999265246142541,
+        "conservative": 0.921219715956558,
+        "diversified": 0.9983410356677331,
+        "aggressive": 1.0205007714967036,
+        "gamble": 1.3888679583781844
+      },
+      "v2e_baseline": {
+        "standard": 1.7216342557965594,
+        "conservative": 0.9197666553939804,
+        "diversified": 0.9625712553062462,
+        "aggressive": 1.0444184563044865,
+        "gamble": 1.4189357622243528
+      }
+    },
+    "overlap_legacy_eval": {
+      "L1-1": {
+        "standard": 1.4125698324022347,
+        "conservative": 0.8450797872340425,
+        "diversified": 0.9409703504043126,
+        "aggressive": 0.9765193370165746,
+        "gamble": 1.5391619661563256
+      },
+      "v2c_baseline": {
+        "standard": 0.8732580037664783,
+        "conservative": 0.9018842530282638,
+        "diversified": 0.8946606334841629,
+        "aggressive": 0.932596685082873,
+        "gamble": 1.6453534551231135
+      },
+      "v2e_baseline": {
+        "standard": 0.6389937106918239,
+        "conservative": 0.8720961281708945,
+        "diversified": 0.8298521256931608,
+        "aggressive": 0.9569069895432031,
+        "gamble": 1.7274442538593482
+      }
+    }
+  },
+  "conservative_diagnostics": {
+    "full_202501_202602": {
+      "L1-1": {
+        "roi": 0.9230691739422431,
+        "total_profit_jpy": -45820,
+        "total_stake_jpy": null,
+        "total_return_jpy": 549780,
+        "purchase_rate": 0.6120109643658111,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.35714285714285715,
+        "max_drawdown": -0.46207307386814933,
+        "max_losing_streak_races": 13,
+        "n_bet_races": 2456,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 2456,
+            "n_hits": 919,
+            "share_of_bets": 1.0,
+            "roi": 0.9230691739422431,
+            "recovery_rate_pct": 92.30691739422431,
+            "hit_rate": 0.374185667752443,
+            "total_profit": -45820,
+            "total_bet": 595600,
+            "total_return": 549780,
+            "avg_payout_per_hit_jpy": 598.2372143634385,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.46207307386814933
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 127,
+            "n_races": 127,
+            "total_bet": 32700,
+            "total_return": 29220,
+            "total_profit": -3480,
+            "roi": 0.8935779816513761,
+            "hit_rate": 0.33858267716535434,
+            "max_drawdown": -0.05311755361397935,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 42500,
+            "total_return": 34330,
+            "total_profit": -8170,
+            "roi": 0.8077647058823529,
+            "hit_rate": 0.31693989071038253,
+            "max_drawdown": -0.06324594511884117,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 13,
+            "max_losing_streak_races": 13,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-03",
+            "n_bets": 204,
+            "n_races": 204,
+            "total_bet": 48800,
+            "total_return": 36340,
+            "total_profit": -12460,
+            "roi": 0.7446721311475409,
+            "hit_rate": 0.30392156862745096,
+            "max_drawdown": -0.1581882873353207,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 8,
+            "max_losing_streak_races": 8,
+            "longest_slump_days": 9
+          },
+          {
+            "month": "2025-04",
+            "n_bets": 155,
+            "n_races": 155,
+            "total_bet": 36500,
+            "total_return": 38800,
+            "total_profit": 2300,
+            "roi": 1.063013698630137,
+            "hit_rate": 0.36774193548387096,
+            "max_drawdown": -0.03751875937968985,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-05",
+            "n_bets": 184,
+            "n_races": 184,
+            "total_bet": 46000,
+            "total_return": 37630,
+            "total_profit": -8370,
+            "roi": 0.8180434782608695,
+            "hit_rate": 0.3695652173913043,
+            "max_drawdown": -0.10456366656894361,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 7,
+            "max_losing_streak_races": 7,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2025-06",
+            "n_bets": 165,
+            "n_races": 165,
+            "total_bet": 39700,
+            "total_return": 41150,
+            "total_profit": 1450,
+            "roi": 1.0365239294710327,
+            "hit_rate": 0.4484848484848485,
+            "max_drawdown": -0.01926257418036774,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 12,
+            "max_losing_streak_races": 12,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-07",
+            "n_bets": 191,
+            "n_races": 191,
+            "total_bet": 45100,
+            "total_return": 36630,
+            "total_profit": -8470,
+            "roi": 0.8121951219512196,
+            "hit_rate": 0.3612565445026178,
+            "max_drawdown": -0.06487535758071107,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 7,
+            "max_losing_streak_races": 7,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2025-08",
+            "n_bets": 231,
+            "n_races": 231,
+            "total_bet": 55900,
+            "total_return": 57340,
+            "total_profit": 1440,
+            "roi": 1.0257602862254025,
+            "hit_rate": 0.4155844155844156,
+            "max_drawdown": -0.04935267205295435,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-09",
+            "n_bets": 154,
+            "n_races": 154,
+            "total_bet": 37200,
+            "total_return": 41730,
+            "total_profit": 4530,
+            "roi": 1.1217741935483871,
+            "hit_rate": 0.44155844155844154,
+            "max_drawdown": -0.03261617054720503,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 8,
+            "max_losing_streak_races": 8,
+            "longest_slump_days": 4
+          },
+          {
+            "month": "2025-10",
+            "n_bets": 160,
+            "n_races": 160,
+            "total_bet": 38000,
+            "total_return": 31130,
+            "total_profit": -6870,
+            "roi": 0.8192105263157895,
+            "hit_rate": 0.36875,
+            "max_drawdown": -0.07768052516411379,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 5
+          },
+          {
+            "month": "2025-11",
+            "n_bets": 177,
+            "n_races": 177,
+            "total_bet": 44300,
+            "total_return": 43880,
+            "total_profit": -420,
+            "roi": 0.9905191873589165,
+            "hit_rate": 0.4124293785310734,
+            "max_drawdown": -0.03226433430515063,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 9,
+            "max_losing_streak_races": 9,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-12",
+            "n_bets": 182,
+            "n_races": 182,
+            "total_bet": 45800,
+            "total_return": 50430,
+            "total_profit": 4630,
+            "roi": 1.1010917030567686,
+            "hit_rate": 0.36813186813186816,
+            "max_drawdown": -0.06267326732673267,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 4
+          },
+          {
+            "month": "2026-01",
+            "n_bets": 166,
+            "n_races": 166,
+            "total_bet": 38800,
+            "total_return": 34750,
+            "total_profit": -4050,
+            "roi": 0.895618556701031,
+            "hit_rate": 0.3795180722891566,
+            "max_drawdown": -0.05243926525775232,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2026-02",
+            "n_bets": 177,
+            "n_races": 177,
+            "total_bet": 44300,
+            "total_return": 36420,
+            "total_profit": -7880,
+            "roi": 0.8221218961625282,
+            "hit_rate": 0.3502824858757062,
+            "max_drawdown": -0.0768614089588135,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 4
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 167,
+            "recovery_rate_pct": 100.23952095808384,
+            "hit_rate": 0.23353293413173654,
+            "total_profit": 120
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2289,
+            "recovery_rate_pct": 91.57836846929422,
+            "hit_rate": 0.38444735692442117,
+            "total_profit": -45940
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 85,
+            "recovery_rate_pct": 107.14285714285714,
+            "hit_rate": 0.03529411764705882,
+            "total_profit": 1750
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 163,
+            "recovery_rate_pct": 108.41823056300268,
+            "hit_rate": 0.2331288343558282,
+            "total_profit": 3140
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 2,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -400
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2206,
+            "recovery_rate_pct": 90.56805399325084,
+            "hit_rate": 0.3980054397098821,
+            "total_profit": -50310
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 656,
+            "recovery_rate_pct": 83.5762656026941,
+            "hit_rate": 0.16463414634146342,
+            "total_profit": -448680
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1244,
+            "recovery_rate_pct": 104.48988595143949,
+            "hit_rate": 0.25643086816720256,
+            "total_profit": 274790
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 2456,
+          "sortino_ratio": -0.06425081433224755,
+          "calmar_ratio": -0.991618048990116,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.06425081433224755
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.37,
+          "race_rolling_roi_20": -0.63,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.642,
+          "race_rolling_roi_50": -0.358,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.862,
+          "race_rolling_roi_100": -0.13799999999999998,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 2336,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 2337,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 2338,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 2339,
+              "window": 50,
+              "rolling_roi": -0.18600000000000003
+            },
+            {
+              "end_index": 2340,
+              "window": 50,
+              "rolling_roi": -0.22
+            },
+            {
+              "end_index": 2341,
+              "window": 50,
+              "rolling_roi": -0.23800000000000002
+            },
+            {
+              "end_index": 2342,
+              "window": 50,
+              "rolling_roi": -0.23800000000000002
+            },
+            {
+              "end_index": 2343,
+              "window": 50,
+              "rolling_roi": -0.196
+            },
+            {
+              "end_index": 2344,
+              "window": 50,
+              "rolling_roi": -0.196
+            },
+            {
+              "end_index": 2345,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 2346,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 2347,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 2348,
+              "window": 50,
+              "rolling_roi": -0.146
+            },
+            {
+              "end_index": 2349,
+              "window": 50,
+              "rolling_roi": -0.146
+            },
+            {
+              "end_index": 2350,
+              "window": 50,
+              "rolling_roi": -0.10400000000000001
+            },
+            {
+              "end_index": 2351,
+              "window": 50,
+              "rolling_roi": -0.128
+            },
+            {
+              "end_index": 2352,
+              "window": 50,
+              "rolling_roi": -0.168
+            },
+            {
+              "end_index": 2353,
+              "window": 50,
+              "rolling_roi": -0.222
+            },
+            {
+              "end_index": 2354,
+              "window": 50,
+              "rolling_roi": -0.222
+            },
+            {
+              "end_index": 2355,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 2356,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 2357,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 2358,
+              "window": 50,
+              "rolling_roi": -0.17800000000000002
+            },
+            {
+              "end_index": 2359,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2360,
+              "window": 50,
+              "rolling_roi": -0.057999999999999996
+            },
+            {
+              "end_index": 2361,
+              "window": 50,
+              "rolling_roi": 0.05
+            },
+            {
+              "end_index": 2362,
+              "window": 50,
+              "rolling_roi": 0.05
+            },
+            {
+              "end_index": 2363,
+              "window": 50,
+              "rolling_roi": 0.096
+            },
+            {
+              "end_index": 2364,
+              "window": 50,
+              "rolling_roi": 0.21400000000000002
+            },
+            {
+              "end_index": 2365,
+              "window": 50,
+              "rolling_roi": 0.21400000000000002
+            },
+            {
+              "end_index": 2366,
+              "window": 50,
+              "rolling_roi": 0.21400000000000002
+            },
+            {
+              "end_index": 2367,
+              "window": 50,
+              "rolling_roi": 0.158
+            },
+            {
+              "end_index": 2368,
+              "window": 50,
+              "rolling_roi": 0.12
+            },
+            {
+              "end_index": 2369,
+              "window": 50,
+              "rolling_roi": 0.07200000000000001
+            },
+            {
+              "end_index": 2370,
+              "window": 50,
+              "rolling_roi": 0.10200000000000001
+            },
+            {
+              "end_index": 2371,
+              "window": 50,
+              "rolling_roi": 0.04000000000000001
+            },
+            {
+              "end_index": 2372,
+              "window": 50,
+              "rolling_roi": 0.09
+            },
+            {
+              "end_index": 2373,
+              "window": 50,
+              "rolling_roi": 0.09
+            },
+            {
+              "end_index": 2374,
+              "window": 50,
+              "rolling_roi": 0.09
+            },
+            {
+              "end_index": 2375,
+              "window": 50,
+              "rolling_roi": 0.05200000000000001
+            },
+            {
+              "end_index": 2376,
+              "window": 50,
+              "rolling_roi": 0.05200000000000001
+            },
+            {
+              "end_index": 2377,
+              "window": 50,
+              "rolling_roi": 0.004000000000000009
+            },
+            {
+              "end_index": 2378,
+              "window": 50,
+              "rolling_roi": 0.004000000000000009
+            },
+            {
+              "end_index": 2379,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2380,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2381,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2382,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2383,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2384,
+              "window": 50,
+              "rolling_roi": 0.16
+            },
+            {
+              "end_index": 2385,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2386,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2387,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2388,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2389,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2390,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2391,
+              "window": 50,
+              "rolling_roi": 0.06800000000000002
+            },
+            {
+              "end_index": 2392,
+              "window": 50,
+              "rolling_roi": 0.12000000000000002
+            },
+            {
+              "end_index": 2393,
+              "window": 50,
+              "rolling_roi": 0.11800000000000001
+            },
+            {
+              "end_index": 2394,
+              "window": 50,
+              "rolling_roi": 0.11800000000000001
+            },
+            {
+              "end_index": 2395,
+              "window": 50,
+              "rolling_roi": 0.134
+            },
+            {
+              "end_index": 2396,
+              "window": 50,
+              "rolling_roi": 0.134
+            },
+            {
+              "end_index": 2397,
+              "window": 50,
+              "rolling_roi": 0.134
+            },
+            {
+              "end_index": 2398,
+              "window": 50,
+              "rolling_roi": 0.10600000000000001
+            },
+            {
+              "end_index": 2399,
+              "window": 50,
+              "rolling_roi": 0.18600000000000003
+            },
+            {
+              "end_index": 2400,
+              "window": 50,
+              "rolling_roi": 0.15400000000000003
+            },
+            {
+              "end_index": 2401,
+              "window": 50,
+              "rolling_roi": 0.12200000000000001
+            },
+            {
+              "end_index": 2402,
+              "window": 50,
+              "rolling_roi": 0.16200000000000003
+            },
+            {
+              "end_index": 2403,
+              "window": 50,
+              "rolling_roi": 0.16200000000000003
+            },
+            {
+              "end_index": 2404,
+              "window": 50,
+              "rolling_roi": 0.16200000000000003
+            },
+            {
+              "end_index": 2405,
+              "window": 50,
+              "rolling_roi": 0.08200000000000002
+            },
+            {
+              "end_index": 2406,
+              "window": 50,
+              "rolling_roi": 0.08200000000000002
+            },
+            {
+              "end_index": 2407,
+              "window": 50,
+              "rolling_roi": 0.11000000000000001
+            },
+            {
+              "end_index": 2408,
+              "window": 50,
+              "rolling_roi": 0.06400000000000002
+            },
+            {
+              "end_index": 2409,
+              "window": 50,
+              "rolling_roi": 0.02400000000000001
+            },
+            {
+              "end_index": 2410,
+              "window": 50,
+              "rolling_roi": 0.026000000000000013
+            },
+            {
+              "end_index": 2411,
+              "window": 50,
+              "rolling_roi": -0.11399999999999999
+            },
+            {
+              "end_index": 2412,
+              "window": 50,
+              "rolling_roi": -0.07199999999999998
+            },
+            {
+              "end_index": 2413,
+              "window": 50,
+              "rolling_roi": -0.059999999999999984
+            },
+            {
+              "end_index": 2414,
+              "window": 50,
+              "rolling_roi": -0.17800000000000002
+            },
+            {
+              "end_index": 2415,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 2416,
+              "window": 50,
+              "rolling_roi": -0.11399999999999999
+            },
+            {
+              "end_index": 2417,
+              "window": 50,
+              "rolling_roi": -0.072
+            },
+            {
+              "end_index": 2418,
+              "window": 50,
+              "rolling_roi": -0.072
+            },
+            {
+              "end_index": 2419,
+              "window": 50,
+              "rolling_roi": -0.072
+            },
+            {
+              "end_index": 2420,
+              "window": 50,
+              "rolling_roi": -0.102
+            },
+            {
+              "end_index": 2421,
+              "window": 50,
+              "rolling_roi": -0.102
+            },
+            {
+              "end_index": 2422,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2423,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2424,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2425,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2426,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2427,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 2428,
+              "window": 50,
+              "rolling_roi": -0.072
+            },
+            {
+              "end_index": 2429,
+              "window": 50,
+              "rolling_roi": -0.22599999999999998
+            },
+            {
+              "end_index": 2430,
+              "window": 50,
+              "rolling_roi": -0.22599999999999998
+            },
+            {
+              "end_index": 2431,
+              "window": 50,
+              "rolling_roi": -0.2
+            },
+            {
+              "end_index": 2432,
+              "window": 50,
+              "rolling_roi": -0.2
+            },
+            {
+              "end_index": 2433,
+              "window": 50,
+              "rolling_roi": -0.154
+            },
+            {
+              "end_index": 2434,
+              "window": 50,
+              "rolling_roi": -0.228
+            },
+            {
+              "end_index": 2435,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2436,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2437,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2438,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2439,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2440,
+              "window": 50,
+              "rolling_roi": -0.20199999999999999
+            },
+            {
+              "end_index": 2441,
+              "window": 50,
+              "rolling_roi": -0.17
+            },
+            {
+              "end_index": 2442,
+              "window": 50,
+              "rolling_roi": -0.168
+            },
+            {
+              "end_index": 2443,
+              "window": 50,
+              "rolling_roi": -0.20800000000000002
+            },
+            {
+              "end_index": 2444,
+              "window": 50,
+              "rolling_roi": -0.18
+            },
+            {
+              "end_index": 2445,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2446,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2447,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2448,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2449,
+              "window": 50,
+              "rolling_roi": -0.264
+            },
+            {
+              "end_index": 2450,
+              "window": 50,
+              "rolling_roi": -0.318
+            },
+            {
+              "end_index": 2451,
+              "window": 50,
+              "rolling_roi": -0.318
+            },
+            {
+              "end_index": 2452,
+              "window": 50,
+              "rolling_roi": -0.358
+            },
+            {
+              "end_index": 2453,
+              "window": 50,
+              "rolling_roi": -0.358
+            },
+            {
+              "end_index": 2454,
+              "window": 50,
+              "rolling_roi": -0.358
+            },
+            {
+              "end_index": 2455,
+              "window": 50,
+              "rolling_roi": -0.358
+            }
+          ]
+        }
+      },
+      "v2c_baseline": {
+        "roi": 0.921219715956558,
+        "total_profit_jpy": -47150,
+        "total_stake_jpy": null,
+        "total_return_jpy": 551350,
+        "purchase_rate": 0.6147520558185896,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.35714285714285715,
+        "max_drawdown": -0.4768362700455355,
+        "max_losing_streak_races": 14,
+        "n_bet_races": 2467,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 2467,
+            "n_hits": 921,
+            "share_of_bets": 1.0,
+            "roi": 0.921219715956558,
+            "recovery_rate_pct": 92.12197159565581,
+            "hit_rate": 0.3733279286582894,
+            "total_profit": -47150,
+            "total_bet": 598500,
+            "total_return": 551350,
+            "avg_payout_per_hit_jpy": 598.642779587405,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.4768362700455355
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 124,
+            "n_races": 124,
+            "total_bet": 31600,
+            "total_return": 30690,
+            "total_profit": -910,
+            "roi": 0.9712025316455696,
+            "hit_rate": 0.3548387096774194,
+            "max_drawdown": -0.03444862403484458,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 42700,
+            "total_return": 36320,
+            "total_profit": -6380,
+            "roi": 0.8505854800936768,
+            "hit_rate": 0.32786885245901637,
+            "max_drawdown": -0.04440134735122997,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 14,
+            "max_losing_streak_races": 14,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-03",
+            "n_bets": 202,
+            "n_races": 202,
+            "total_bet": 48400,
+            "total_return": 35110,
+            "total_profit": -13290,
+            "roi": 0.7254132231404958,
+            "hit_rate": 0.30198019801980197,
+            "max_drawdown": -0.1635960258512588,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 9
+          },
+          {
+            "month": "2025-04",
+            "n_bets": 153,
+            "n_races": 153,
+            "total_bet": 36100,
+            "total_return": 31470,
+            "total_profit": -4630,
+            "roi": 0.8717451523545706,
+            "hit_rate": 0.3660130718954248,
+            "max_drawdown": -0.0542643391521197,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 7
+          },
+          {
+            "month": "2025-05",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 45300,
+            "total_return": 37970,
+            "total_profit": -7330,
+            "roi": 0.8381898454746137,
+            "hit_rate": 0.37158469945355194,
+            "max_drawdown": -0.08977507121107946,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 8,
+            "max_losing_streak_races": 8,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2025-06",
+            "n_bets": 168,
+            "n_races": 168,
+            "total_bet": 40600,
+            "total_return": 42530,
+            "total_profit": 1930,
+            "roi": 1.0475369458128079,
+            "hit_rate": 0.44642857142857145,
+            "max_drawdown": -0.02012189223178872,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-07",
+            "n_bets": 193,
+            "n_races": 193,
+            "total_bet": 45700,
+            "total_return": 39780,
+            "total_profit": -5920,
+            "roi": 0.8704595185995624,
+            "hit_rate": 0.36787564766839376,
+            "max_drawdown": -0.037840049089793416,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 7,
+            "max_losing_streak_races": 7,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2025-08",
+            "n_bets": 235,
+            "n_races": 235,
+            "total_bet": 57100,
+            "total_return": 58710,
+            "total_profit": 1610,
+            "roi": 1.0281961471103327,
+            "hit_rate": 0.41702127659574467,
+            "max_drawdown": -0.06313131313131314,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-09",
+            "n_bets": 153,
+            "n_races": 153,
+            "total_bet": 36900,
+            "total_return": 41550,
+            "total_profit": 4650,
+            "roi": 1.1260162601626016,
+            "hit_rate": 0.43790849673202614,
+            "max_drawdown": -0.024745125210333563,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 6,
+            "max_losing_streak_races": 6,
+            "longest_slump_days": 4
+          },
+          {
+            "month": "2025-10",
+            "n_bets": 168,
+            "n_races": 168,
+            "total_bet": 40400,
+            "total_return": 32930,
+            "total_profit": -7470,
+            "roi": 0.81509900990099,
+            "hit_rate": 0.35714285714285715,
+            "max_drawdown": -0.09365649311789348,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 5
+          },
+          {
+            "month": "2025-11",
+            "n_bets": 182,
+            "n_races": 182,
+            "total_bet": 45800,
+            "total_return": 46070,
+            "total_profit": 270,
+            "roi": 1.0058951965065501,
+            "hit_rate": 0.4065934065934066,
+            "max_drawdown": -0.03298292988716366,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-12",
+            "n_bets": 185,
+            "n_races": 185,
+            "total_bet": 46300,
+            "total_return": 50430,
+            "total_profit": 4130,
+            "roi": 1.0892008639308854,
+            "hit_rate": 0.3621621621621622,
+            "max_drawdown": -0.06603585657370518,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 4
+          },
+          {
+            "month": "2026-01",
+            "n_bets": 165,
+            "n_races": 165,
+            "total_bet": 38700,
+            "total_return": 34650,
+            "total_profit": -4050,
+            "roi": 0.8953488372093024,
+            "hit_rate": 0.37575757575757573,
+            "max_drawdown": -0.06032709822740182,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2026-02",
+            "n_bets": 173,
+            "n_races": 173,
+            "total_bet": 42900,
+            "total_return": 33140,
+            "total_profit": -9760,
+            "roi": 0.7724941724941725,
+            "hit_rate": 0.3352601156069364,
+            "max_drawdown": -0.0869169280582819,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 4
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 165,
+            "recovery_rate_pct": 99.51515151515152,
+            "hit_rate": 0.24242424242424243,
+            "total_profit": -240
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2302,
+            "recovery_rate_pct": 91.45537340619308,
+            "hit_rate": 0.38271068635968725,
+            "total_profit": -46910
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 91,
+            "recovery_rate_pct": 69.35361216730038,
+            "hit_rate": 0.02197802197802198,
+            "total_profit": -8060
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 176,
+            "recovery_rate_pct": 105.25,
+            "hit_rate": 0.22727272727272727,
+            "total_profit": 2100
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2197,
+            "recovery_rate_pct": 92.38193791157101,
+            "hit_rate": 0.4000910332271279,
+            "total_profit": -40490
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 634,
+            "recovery_rate_pct": 82.89628477097644,
+            "hit_rate": 0.15772870662460567,
+            "total_profit": -450700
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1231,
+            "recovery_rate_pct": 100.06803282749055,
+            "hit_rate": 0.2518277822908205,
+            "total_profit": 4120
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 2467,
+          "sortino_ratio": -0.06603161734900688,
+          "calmar_ratio": -0.9888090097571102,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.06603161734900688
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.37,
+          "race_rolling_roi_20": -0.63,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.61,
+          "race_rolling_roi_50": -0.39,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.8220000000000001,
+          "race_rolling_roi_100": -0.17800000000000002,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 2347,
+              "window": 50,
+              "rolling_roi": -0.192
+            },
+            {
+              "end_index": 2348,
+              "window": 50,
+              "rolling_roi": -0.154
+            },
+            {
+              "end_index": 2349,
+              "window": 50,
+              "rolling_roi": -0.154
+            },
+            {
+              "end_index": 2350,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2351,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2352,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2353,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2354,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 2355,
+              "window": 50,
+              "rolling_roi": -0.198
+            },
+            {
+              "end_index": 2356,
+              "window": 50,
+              "rolling_roi": -0.228
+            },
+            {
+              "end_index": 2357,
+              "window": 50,
+              "rolling_roi": -0.228
+            },
+            {
+              "end_index": 2358,
+              "window": 50,
+              "rolling_roi": -0.206
+            },
+            {
+              "end_index": 2359,
+              "window": 50,
+              "rolling_roi": -0.206
+            },
+            {
+              "end_index": 2360,
+              "window": 50,
+              "rolling_roi": -0.206
+            },
+            {
+              "end_index": 2361,
+              "window": 50,
+              "rolling_roi": -0.206
+            },
+            {
+              "end_index": 2362,
+              "window": 50,
+              "rolling_roi": -0.17800000000000002
+            },
+            {
+              "end_index": 2363,
+              "window": 50,
+              "rolling_roi": -0.17800000000000002
+            },
+            {
+              "end_index": 2364,
+              "window": 50,
+              "rolling_roi": -0.092
+            },
+            {
+              "end_index": 2365,
+              "window": 50,
+              "rolling_roi": -0.10400000000000001
+            },
+            {
+              "end_index": 2366,
+              "window": 50,
+              "rolling_roi": -0.16
+            },
+            {
+              "end_index": 2367,
+              "window": 50,
+              "rolling_roi": -0.2
+            },
+            {
+              "end_index": 2368,
+              "window": 50,
+              "rolling_roi": -0.254
+            },
+            {
+              "end_index": 2369,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 2370,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 2371,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 2372,
+              "window": 50,
+              "rolling_roi": -0.158
+            },
+            {
+              "end_index": 2373,
+              "window": 50,
+              "rolling_roi": -0.13799999999999998
+            },
+            {
+              "end_index": 2374,
+              "window": 50,
+              "rolling_roi": 0.002000000000000002
+            },
+            {
+              "end_index": 2375,
+              "window": 50,
+              "rolling_roi": 0.002000000000000002
+            },
+            {
+              "end_index": 2376,
+              "window": 50,
+              "rolling_roi": 0.04800000000000001
+            },
+            {
+              "end_index": 2377,
+              "window": 50,
+              "rolling_roi": 0.166
+            },
+            {
+              "end_index": 2378,
+              "window": 50,
+              "rolling_roi": 0.166
+            },
+            {
+              "end_index": 2379,
+              "window": 50,
+              "rolling_roi": 0.166
+            },
+            {
+              "end_index": 2380,
+              "window": 50,
+              "rolling_roi": 0.11000000000000001
+            },
+            {
+              "end_index": 2381,
+              "window": 50,
+              "rolling_roi": 0.07200000000000001
+            },
+            {
+              "end_index": 2382,
+              "window": 50,
+              "rolling_roi": 0.02400000000000001
+            },
+            {
+              "end_index": 2383,
+              "window": 50,
+              "rolling_roi": 0.05400000000000001
+            },
+            {
+              "end_index": 2384,
+              "window": 50,
+              "rolling_roi": -0.007999999999999991
+            },
+            {
+              "end_index": 2385,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2386,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2387,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2388,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2389,
+              "window": 50,
+              "rolling_roi": 0.004000000000000009
+            },
+            {
+              "end_index": 2390,
+              "window": 50,
+              "rolling_roi": 0.004000000000000009
+            },
+            {
+              "end_index": 2391,
+              "window": 50,
+              "rolling_roi": -0.043999999999999984
+            },
+            {
+              "end_index": 2392,
+              "window": 50,
+              "rolling_roi": 0.11000000000000001
+            },
+            {
+              "end_index": 2393,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2394,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2395,
+              "window": 50,
+              "rolling_roi": 0.03800000000000001
+            },
+            {
+              "end_index": 2396,
+              "window": 50,
+              "rolling_roi": 0.03800000000000001
+            },
+            {
+              "end_index": 2397,
+              "window": 50,
+              "rolling_roi": 0.11200000000000002
+            },
+            {
+              "end_index": 2398,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2399,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2400,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2401,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2402,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2403,
+              "window": 50,
+              "rolling_roi": 0.07400000000000001
+            },
+            {
+              "end_index": 2404,
+              "window": 50,
+              "rolling_roi": 0.07200000000000002
+            },
+            {
+              "end_index": 2405,
+              "window": 50,
+              "rolling_roi": 0.11200000000000002
+            },
+            {
+              "end_index": 2406,
+              "window": 50,
+              "rolling_roi": 0.07000000000000002
+            },
+            {
+              "end_index": 2407,
+              "window": 50,
+              "rolling_roi": 0.10800000000000003
+            },
+            {
+              "end_index": 2408,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2409,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2410,
+              "window": 50,
+              "rolling_roi": 0.08600000000000002
+            },
+            {
+              "end_index": 2411,
+              "window": 50,
+              "rolling_roi": 0.14
+            },
+            {
+              "end_index": 2412,
+              "window": 50,
+              "rolling_roi": 0.11200000000000002
+            },
+            {
+              "end_index": 2413,
+              "window": 50,
+              "rolling_roi": 0.15200000000000002
+            },
+            {
+              "end_index": 2414,
+              "window": 50,
+              "rolling_roi": 0.06600000000000002
+            },
+            {
+              "end_index": 2415,
+              "window": 50,
+              "rolling_roi": 0.03400000000000002
+            },
+            {
+              "end_index": 2416,
+              "window": 50,
+              "rolling_roi": 0.03400000000000002
+            },
+            {
+              "end_index": 2417,
+              "window": 50,
+              "rolling_roi": 0.03400000000000002
+            },
+            {
+              "end_index": 2418,
+              "window": 50,
+              "rolling_roi": 0.06200000000000002
+            },
+            {
+              "end_index": 2419,
+              "window": 50,
+              "rolling_roi": -0.01799999999999998
+            },
+            {
+              "end_index": 2420,
+              "window": 50,
+              "rolling_roi": 0.03200000000000002
+            },
+            {
+              "end_index": 2421,
+              "window": 50,
+              "rolling_roi": 0.03200000000000002
+            },
+            {
+              "end_index": 2422,
+              "window": 50,
+              "rolling_roi": 0.02800000000000002
+            },
+            {
+              "end_index": 2423,
+              "window": 50,
+              "rolling_roi": 0.014000000000000018
+            },
+            {
+              "end_index": 2424,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 2425,
+              "window": 50,
+              "rolling_roi": -0.09999999999999998
+            },
+            {
+              "end_index": 2426,
+              "window": 50,
+              "rolling_roi": -0.10799999999999998
+            },
+            {
+              "end_index": 2427,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2428,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2429,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2430,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2431,
+              "window": 50,
+              "rolling_roi": -0.13799999999999998
+            },
+            {
+              "end_index": 2432,
+              "window": 50,
+              "rolling_roi": -0.13799999999999998
+            },
+            {
+              "end_index": 2433,
+              "window": 50,
+              "rolling_roi": -0.16799999999999998
+            },
+            {
+              "end_index": 2434,
+              "window": 50,
+              "rolling_roi": -0.16799999999999998
+            },
+            {
+              "end_index": 2435,
+              "window": 50,
+              "rolling_roi": -0.21799999999999997
+            },
+            {
+              "end_index": 2436,
+              "window": 50,
+              "rolling_roi": -0.21799999999999997
+            },
+            {
+              "end_index": 2437,
+              "window": 50,
+              "rolling_roi": -0.21799999999999997
+            },
+            {
+              "end_index": 2438,
+              "window": 50,
+              "rolling_roi": -0.21799999999999997
+            },
+            {
+              "end_index": 2439,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2440,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2441,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 2442,
+              "window": 50,
+              "rolling_roi": -0.312
+            },
+            {
+              "end_index": 2443,
+              "window": 50,
+              "rolling_roi": -0.312
+            },
+            {
+              "end_index": 2444,
+              "window": 50,
+              "rolling_roi": -0.26599999999999996
+            },
+            {
+              "end_index": 2445,
+              "window": 50,
+              "rolling_roi": -0.26599999999999996
+            },
+            {
+              "end_index": 2446,
+              "window": 50,
+              "rolling_roi": -0.24
+            },
+            {
+              "end_index": 2447,
+              "window": 50,
+              "rolling_roi": -0.314
+            },
+            {
+              "end_index": 2448,
+              "window": 50,
+              "rolling_roi": -0.314
+            },
+            {
+              "end_index": 2449,
+              "window": 50,
+              "rolling_roi": -0.314
+            },
+            {
+              "end_index": 2450,
+              "window": 50,
+              "rolling_roi": -0.314
+            },
+            {
+              "end_index": 2451,
+              "window": 50,
+              "rolling_roi": -0.314
+            },
+            {
+              "end_index": 2452,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2453,
+              "window": 50,
+              "rolling_roi": -0.228
+            },
+            {
+              "end_index": 2454,
+              "window": 50,
+              "rolling_roi": -0.28
+            },
+            {
+              "end_index": 2455,
+              "window": 50,
+              "rolling_roi": -0.292
+            },
+            {
+              "end_index": 2456,
+              "window": 50,
+              "rolling_roi": -0.258
+            },
+            {
+              "end_index": 2457,
+              "window": 50,
+              "rolling_roi": -0.29600000000000004
+            },
+            {
+              "end_index": 2458,
+              "window": 50,
+              "rolling_roi": -0.29600000000000004
+            },
+            {
+              "end_index": 2459,
+              "window": 50,
+              "rolling_roi": -0.29600000000000004
+            },
+            {
+              "end_index": 2460,
+              "window": 50,
+              "rolling_roi": -0.29600000000000004
+            },
+            {
+              "end_index": 2461,
+              "window": 50,
+              "rolling_roi": -0.35
+            },
+            {
+              "end_index": 2462,
+              "window": 50,
+              "rolling_roi": -0.35
+            },
+            {
+              "end_index": 2463,
+              "window": 50,
+              "rolling_roi": -0.39
+            },
+            {
+              "end_index": 2464,
+              "window": 50,
+              "rolling_roi": -0.39
+            },
+            {
+              "end_index": 2465,
+              "window": 50,
+              "rolling_roi": -0.39
+            },
+            {
+              "end_index": 2466,
+              "window": 50,
+              "rolling_roi": -0.39
+            }
+          ]
+        }
+      },
+      "v2e_baseline": {
+        "roi": 0.9197666553939804,
+        "total_profit_jpy": -47450,
+        "total_stake_jpy": null,
+        "total_return_jpy": 543950,
+        "purchase_rate": 0.603538499875405,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.35714285714285715,
+        "max_drawdown": -0.47980597901405664,
+        "max_losing_streak_races": 13,
+        "n_bet_races": 2422,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 2422,
+            "n_hits": 912,
+            "share_of_bets": 1.0,
+            "roi": 0.9197666553939804,
+            "recovery_rate_pct": 91.97666553939804,
+            "hit_rate": 0.37654830718414534,
+            "total_profit": -47450,
+            "total_bet": 591400,
+            "total_return": 543950,
+            "avg_payout_per_hit_jpy": 596.436403508772,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.47980597901405664
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 122,
+            "n_races": 122,
+            "total_bet": 31800,
+            "total_return": 30910,
+            "total_profit": -890,
+            "roi": 0.9720125786163522,
+            "hit_rate": 0.3524590163934426,
+            "max_drawdown": -0.03979410017818254,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 185,
+            "n_races": 185,
+            "total_bet": 43100,
+            "total_return": 34410,
+            "total_profit": -8690,
+            "roi": 0.7983758700696055,
+            "hit_rate": 0.3081081081081081,
+            "max_drawdown": -0.067027689792582,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 13,
+            "max_losing_streak_races": 13,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-03",
+            "n_bets": 196,
+            "n_races": 196,
+            "total_bet": 47000,
+            "total_return": 35890,
+            "total_profit": -11110,
+            "roi": 0.7636170212765957,
+            "hit_rate": 0.3163265306122449,
+            "max_drawdown": -0.14074432092798453,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 9,
+            "max_losing_streak_races": 9,
+            "longest_slump_days": 9
+          },
+          {
+            "month": "2025-04",
+            "n_bets": 148,
+            "n_races": 148,
+            "total_bet": 35400,
+            "total_return": 31470,
+            "total_profit": -3930,
+            "roi": 0.8889830508474577,
+            "hit_rate": 0.3783783783783784,
+            "max_drawdown": -0.04042021010505253,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 9,
+            "max_losing_streak_races": 9,
+            "longest_slump_days": 7
+          },
+          {
+            "month": "2025-05",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 46100,
+            "total_return": 40150,
+            "total_profit": -5950,
+            "roi": 0.8709327548806941,
+            "hit_rate": 0.3825136612021858,
+            "max_drawdown": -0.07658321060382917,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 8,
+            "max_losing_streak_races": 8,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2025-06",
+            "n_bets": 163,
+            "n_races": 163,
+            "total_bet": 38900,
+            "total_return": 42310,
+            "total_profit": 3410,
+            "roi": 1.0876606683804628,
+            "hit_rate": 0.4539877300613497,
+            "max_drawdown": -0.01539794052545472,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 1
+          },
+          {
+            "month": "2025-07",
+            "n_bets": 189,
+            "n_races": 189,
+            "total_bet": 44900,
+            "total_return": 35730,
+            "total_profit": -9170,
+            "roi": 0.7957683741648107,
+            "hit_rate": 0.36507936507936506,
+            "max_drawdown": -0.07117292156662236,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 7,
+            "max_losing_streak_races": 7,
+            "longest_slump_days": 7
+          },
+          {
+            "month": "2025-08",
+            "n_bets": 233,
+            "n_races": 233,
+            "total_bet": 56100,
+            "total_return": 56130,
+            "total_profit": 30,
+            "roi": 1.0005347593582887,
+            "hit_rate": 0.41201716738197425,
+            "max_drawdown": -0.06692141877327062,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 9
+          },
+          {
+            "month": "2025-09",
+            "n_bets": 153,
+            "n_races": 153,
+            "total_bet": 37100,
+            "total_return": 41940,
+            "total_profit": 4840,
+            "roi": 1.1304582210242589,
+            "hit_rate": 0.45098039215686275,
+            "max_drawdown": -0.02570948284386433,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 6,
+            "max_losing_streak_races": 6,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-10",
+            "n_bets": 159,
+            "n_races": 159,
+            "total_bet": 38100,
+            "total_return": 28830,
+            "total_profit": -9270,
+            "roi": 0.7566929133858268,
+            "hit_rate": 0.3522012578616352,
+            "max_drawdown": -0.09775258552108194,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 9,
+            "max_losing_streak_races": 9,
+            "longest_slump_days": 5
+          },
+          {
+            "month": "2025-11",
+            "n_bets": 175,
+            "n_races": 175,
+            "total_bet": 44300,
+            "total_return": 44370,
+            "total_profit": 70,
+            "roi": 1.0015801354401805,
+            "hit_rate": 0.4114285714285714,
+            "max_drawdown": -0.0321114227681594,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 9,
+            "max_losing_streak_races": 9,
+            "longest_slump_days": 3
+          },
+          {
+            "month": "2025-12",
+            "n_bets": 180,
+            "n_races": 180,
+            "total_bet": 45400,
+            "total_return": 49470,
+            "total_profit": 4070,
+            "roi": 1.089647577092511,
+            "hit_rate": 0.36666666666666664,
+            "max_drawdown": -0.06085575300307754,
+            "monthly_positive_rate": 1.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 4
+          },
+          {
+            "month": "2026-01",
+            "n_bets": 164,
+            "n_races": 164,
+            "total_bet": 39200,
+            "total_return": 38770,
+            "total_profit": -430,
+            "roi": 0.989030612244898,
+            "hit_rate": 0.3902439024390244,
+            "max_drawdown": -0.04717703349282296,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 10,
+            "max_losing_streak_races": 10,
+            "longest_slump_days": 6
+          },
+          {
+            "month": "2026-02",
+            "n_bets": 172,
+            "n_races": 172,
+            "total_bet": 44000,
+            "total_return": 33570,
+            "total_profit": -10430,
+            "roi": 0.7629545454545454,
+            "hit_rate": 0.3372093023255814,
+            "max_drawdown": -0.09406291089309193,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 8,
+            "max_losing_streak_races": 8,
+            "longest_slump_days": 4
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 157,
+            "recovery_rate_pct": 90.76433121019109,
+            "hit_rate": 0.24203821656050956,
+            "total_profit": -4350
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2265,
+            "recovery_rate_pct": 92.08157266213485,
+            "hit_rate": 0.3858719646799117,
+            "total_profit": -43100
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 85,
+            "recovery_rate_pct": 74.44897959183675,
+            "hit_rate": 0.023529411764705882,
+            "total_profit": -6260
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 158,
+            "recovery_rate_pct": 92.97872340425532,
+            "hit_rate": 0.21518987341772153,
+            "total_profit": -2640
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 2,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -400
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2177,
+            "recovery_rate_pct": 92.78691624125544,
+            "hit_rate": 0.40238860817638955,
+            "total_profit": -38150
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 633,
+            "recovery_rate_pct": 97.46410748560461,
+            "hit_rate": 0.16429699842022116,
+            "total_profit": -66060
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1206,
+            "recovery_rate_pct": 100.09872632926746,
+            "hit_rate": 0.2570480928689884,
+            "total_profit": 5860
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 2422,
+          "sortino_ratio": -0.06924029727497935,
+          "calmar_ratio": -0.9889414070559108,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.06924029727497935
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.55,
+          "race_rolling_roi_20": -0.45,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.642,
+          "race_rolling_roi_50": -0.358,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.8029999999999999,
+          "race_rolling_roi_100": -0.19699999999999998,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 2302,
+              "window": 50,
+              "rolling_roi": -0.2
+            },
+            {
+              "end_index": 2303,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 2304,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 2305,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 2306,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 2307,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 2308,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 2309,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 2310,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 2311,
+              "window": 50,
+              "rolling_roi": -0.158
+            },
+            {
+              "end_index": 2312,
+              "window": 50,
+              "rolling_roi": -0.192
+            },
+            {
+              "end_index": 2313,
+              "window": 50,
+              "rolling_roi": -0.242
+            },
+            {
+              "end_index": 2314,
+              "window": 50,
+              "rolling_roi": -0.242
+            },
+            {
+              "end_index": 2315,
+              "window": 50,
+              "rolling_roi": -0.242
+            },
+            {
+              "end_index": 2316,
+              "window": 50,
+              "rolling_roi": -0.242
+            },
+            {
+              "end_index": 2317,
+              "window": 50,
+              "rolling_roi": -0.214
+            },
+            {
+              "end_index": 2318,
+              "window": 50,
+              "rolling_roi": -0.214
+            },
+            {
+              "end_index": 2319,
+              "window": 50,
+              "rolling_roi": -0.128
+            },
+            {
+              "end_index": 2320,
+              "window": 50,
+              "rolling_roi": -0.14
+            },
+            {
+              "end_index": 2321,
+              "window": 50,
+              "rolling_roi": -0.196
+            },
+            {
+              "end_index": 2322,
+              "window": 50,
+              "rolling_roi": -0.23600000000000002
+            },
+            {
+              "end_index": 2323,
+              "window": 50,
+              "rolling_roi": -0.21
+            },
+            {
+              "end_index": 2324,
+              "window": 50,
+              "rolling_roi": -0.21
+            },
+            {
+              "end_index": 2325,
+              "window": 50,
+              "rolling_roi": -0.21
+            },
+            {
+              "end_index": 2326,
+              "window": 50,
+              "rolling_roi": -0.19399999999999998
+            },
+            {
+              "end_index": 2327,
+              "window": 50,
+              "rolling_roi": -0.122
+            },
+            {
+              "end_index": 2328,
+              "window": 50,
+              "rolling_roi": -0.074
+            },
+            {
+              "end_index": 2329,
+              "window": 50,
+              "rolling_roi": 0.013999999999999999
+            },
+            {
+              "end_index": 2330,
+              "window": 50,
+              "rolling_roi": 0.013999999999999999
+            },
+            {
+              "end_index": 2331,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 2332,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 2333,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 2334,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 2335,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 2336,
+              "window": 50,
+              "rolling_roi": 0.004
+            },
+            {
+              "end_index": 2337,
+              "window": 50,
+              "rolling_roi": -0.004000000000000001
+            },
+            {
+              "end_index": 2338,
+              "window": 50,
+              "rolling_roi": -0.052000000000000005
+            },
+            {
+              "end_index": 2339,
+              "window": 50,
+              "rolling_roi": -0.001999999999999999
+            },
+            {
+              "end_index": 2340,
+              "window": 50,
+              "rolling_roi": -0.064
+            },
+            {
+              "end_index": 2341,
+              "window": 50,
+              "rolling_roi": -0.064
+            },
+            {
+              "end_index": 2342,
+              "window": 50,
+              "rolling_roi": -0.064
+            },
+            {
+              "end_index": 2343,
+              "window": 50,
+              "rolling_roi": -0.064
+            },
+            {
+              "end_index": 2344,
+              "window": 50,
+              "rolling_roi": -0.064
+            },
+            {
+              "end_index": 2345,
+              "window": 50,
+              "rolling_roi": -0.102
+            },
+            {
+              "end_index": 2346,
+              "window": 50,
+              "rolling_roi": 0.052000000000000005
+            },
+            {
+              "end_index": 2347,
+              "window": 50,
+              "rolling_roi": 0.004000000000000004
+            },
+            {
+              "end_index": 2348,
+              "window": 50,
+              "rolling_roi": 0.004000000000000004
+            },
+            {
+              "end_index": 2349,
+              "window": 50,
+              "rolling_roi": 0.004000000000000004
+            },
+            {
+              "end_index": 2350,
+              "window": 50,
+              "rolling_roi": -0.032
+            },
+            {
+              "end_index": 2351,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2352,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2353,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2354,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2355,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2356,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2357,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2358,
+              "window": 50,
+              "rolling_roi": 0.004000000000000006
+            },
+            {
+              "end_index": 2359,
+              "window": 50,
+              "rolling_roi": 0.002000000000000009
+            },
+            {
+              "end_index": 2360,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2361,
+              "window": 50,
+              "rolling_roi": 7.216449660063518e-18
+            },
+            {
+              "end_index": 2362,
+              "window": 50,
+              "rolling_roi": 0.038000000000000006
+            },
+            {
+              "end_index": 2363,
+              "window": 50,
+              "rolling_roi": 0.016000000000000007
+            },
+            {
+              "end_index": 2364,
+              "window": 50,
+              "rolling_roi": 0.016000000000000007
+            },
+            {
+              "end_index": 2365,
+              "window": 50,
+              "rolling_roi": 0.016000000000000007
+            },
+            {
+              "end_index": 2366,
+              "window": 50,
+              "rolling_roi": 0.016000000000000007
+            },
+            {
+              "end_index": 2367,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2368,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 2369,
+              "window": 50,
+              "rolling_roi": -0.0039999999999999905
+            },
+            {
+              "end_index": 2370,
+              "window": 50,
+              "rolling_roi": -0.03599999999999999
+            },
+            {
+              "end_index": 2371,
+              "window": 50,
+              "rolling_roi": -0.03599999999999999
+            },
+            {
+              "end_index": 2372,
+              "window": 50,
+              "rolling_roi": -0.03599999999999999
+            },
+            {
+              "end_index": 2373,
+              "window": 50,
+              "rolling_roi": -0.11599999999999999
+            },
+            {
+              "end_index": 2374,
+              "window": 50,
+              "rolling_roi": -0.088
+            },
+            {
+              "end_index": 2375,
+              "window": 50,
+              "rolling_roi": -0.088
+            },
+            {
+              "end_index": 2376,
+              "window": 50,
+              "rolling_roi": -0.102
+            },
+            {
+              "end_index": 2377,
+              "window": 50,
+              "rolling_roi": -0.12399999999999999
+            },
+            {
+              "end_index": 2378,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 2379,
+              "window": 50,
+              "rolling_roi": -0.27
+            },
+            {
+              "end_index": 2380,
+              "window": 50,
+              "rolling_roi": -0.212
+            },
+            {
+              "end_index": 2381,
+              "window": 50,
+              "rolling_roi": -0.258
+            },
+            {
+              "end_index": 2382,
+              "window": 50,
+              "rolling_roi": -0.23199999999999998
+            },
+            {
+              "end_index": 2383,
+              "window": 50,
+              "rolling_roi": -0.19399999999999998
+            },
+            {
+              "end_index": 2384,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 2385,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 2386,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 2387,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2388,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 2389,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2390,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2391,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2392,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2393,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2394,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2395,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 2396,
+              "window": 50,
+              "rolling_roi": -0.34
+            },
+            {
+              "end_index": 2397,
+              "window": 50,
+              "rolling_roi": -0.306
+            },
+            {
+              "end_index": 2398,
+              "window": 50,
+              "rolling_roi": -0.306
+            },
+            {
+              "end_index": 2399,
+              "window": 50,
+              "rolling_roi": -0.306
+            },
+            {
+              "end_index": 2400,
+              "window": 50,
+              "rolling_roi": -0.28
+            },
+            {
+              "end_index": 2401,
+              "window": 50,
+              "rolling_roi": -0.354
+            },
+            {
+              "end_index": 2402,
+              "window": 50,
+              "rolling_roi": -0.308
+            },
+            {
+              "end_index": 2403,
+              "window": 50,
+              "rolling_roi": -0.308
+            },
+            {
+              "end_index": 2404,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2405,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2406,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2407,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2408,
+              "window": 50,
+              "rolling_roi": -0.282
+            },
+            {
+              "end_index": 2409,
+              "window": 50,
+              "rolling_roi": -0.302
+            },
+            {
+              "end_index": 2410,
+              "window": 50,
+              "rolling_roi": -0.28800000000000003
+            },
+            {
+              "end_index": 2411,
+              "window": 50,
+              "rolling_roi": -0.28800000000000003
+            },
+            {
+              "end_index": 2412,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 2413,
+              "window": 50,
+              "rolling_roi": -0.264
+            },
+            {
+              "end_index": 2414,
+              "window": 50,
+              "rolling_roi": -0.264
+            },
+            {
+              "end_index": 2415,
+              "window": 50,
+              "rolling_roi": -0.264
+            },
+            {
+              "end_index": 2416,
+              "window": 50,
+              "rolling_roi": -0.264
+            },
+            {
+              "end_index": 2417,
+              "window": 50,
+              "rolling_roi": -0.318
+            },
+            {
+              "end_index": 2418,
+              "window": 50,
+              "rolling_roi": -0.318
+            },
+            {
+              "end_index": 2419,
+              "window": 50,
+              "rolling_roi": -0.358
+            },
+            {
+              "end_index": 2420,
+              "window": 50,
+              "rolling_roi": -0.358
+            },
+            {
+              "end_index": 2421,
+              "window": 50,
+              "rolling_roi": -0.358
+            }
+          ]
+        }
+      }
+    },
+    "overlap_legacy_eval": {
+      "L1-1": {
+        "roi": 0.8450797872340425,
+        "total_profit_jpy": -11650,
+        "total_stake_jpy": null,
+        "total_return_jpy": 63550,
+        "purchase_rate": 0.5871212121212122,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.0,
+        "max_drawdown": -0.12281572676727562,
+        "max_losing_streak_races": 13,
+        "n_bet_races": 310,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 310,
+            "n_hits": 101,
+            "share_of_bets": 1.0,
+            "roi": 0.8450797872340425,
+            "recovery_rate_pct": 84.50797872340425,
+            "hit_rate": 0.3258064516129032,
+            "total_profit": -11650,
+            "total_bet": 75200,
+            "total_return": 63550,
+            "avg_payout_per_hit_jpy": 629.2079207920792,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.12281572676727562
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 127,
+            "n_races": 127,
+            "total_bet": 32700,
+            "total_return": 29220,
+            "total_profit": -3480,
+            "roi": 0.8935779816513761,
+            "hit_rate": 0.33858267716535434,
+            "max_drawdown": -0.05311755361397935,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 42500,
+            "total_return": 34330,
+            "total_profit": -8170,
+            "roi": 0.8077647058823529,
+            "hit_rate": 0.31693989071038253,
+            "max_drawdown": -0.06324594511884117,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 13,
+            "max_losing_streak_races": 13,
+            "longest_slump_days": 8
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 25,
+            "recovery_rate_pct": 98.4,
+            "hit_rate": 0.32,
+            "total_profit": -120
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 285,
+            "recovery_rate_pct": 82.96898079763663,
+            "hit_rate": 0.3263157894736842,
+            "total_profit": -11530
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 16,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -4200
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 26,
+            "recovery_rate_pct": 95.80645161290322,
+            "hit_rate": 0.19230769230769232,
+            "total_profit": -260
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 1,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 267,
+            "recovery_rate_pct": 89.31782945736434,
+            "hit_rate": 0.3595505617977528,
+            "total_profit": -6890
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 85,
+            "recovery_rate_pct": 54.47130789397029,
+            "hit_rate": 0.08235294117647059,
+            "total_profit": -156300
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 148,
+            "recovery_rate_pct": 96.57363912683061,
+            "hit_rate": 0.25675675675675674,
+            "total_profit": -24800
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 310,
+          "sortino_ratio": -0.1190322580645161,
+          "calmar_ratio": -0.9485755860953922,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.1190322580645161
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.5650000000000001,
+          "race_rolling_roi_20": -0.43499999999999994,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.8340000000000001,
+          "race_rolling_roi_50": -0.16599999999999998,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.968,
+          "race_rolling_roi_100": -0.031999999999999994,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 190,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 191,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 192,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 193,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 194,
+              "window": 50,
+              "rolling_roi": -0.156
+            },
+            {
+              "end_index": 195,
+              "window": 50,
+              "rolling_roi": -0.156
+            },
+            {
+              "end_index": 196,
+              "window": 50,
+              "rolling_roi": -0.156
+            },
+            {
+              "end_index": 197,
+              "window": 50,
+              "rolling_roi": -0.156
+            },
+            {
+              "end_index": 198,
+              "window": 50,
+              "rolling_roi": -0.156
+            },
+            {
+              "end_index": 199,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 200,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 201,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 202,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 203,
+              "window": 50,
+              "rolling_roi": -0.23399999999999999
+            },
+            {
+              "end_index": 204,
+              "window": 50,
+              "rolling_roi": -0.284
+            },
+            {
+              "end_index": 205,
+              "window": 50,
+              "rolling_roi": -0.284
+            },
+            {
+              "end_index": 206,
+              "window": 50,
+              "rolling_roi": -0.284
+            },
+            {
+              "end_index": 207,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 208,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 209,
+              "window": 50,
+              "rolling_roi": -0.34
+            },
+            {
+              "end_index": 210,
+              "window": 50,
+              "rolling_roi": -0.31
+            },
+            {
+              "end_index": 211,
+              "window": 50,
+              "rolling_roi": -0.31
+            },
+            {
+              "end_index": 212,
+              "window": 50,
+              "rolling_roi": -0.31
+            },
+            {
+              "end_index": 213,
+              "window": 50,
+              "rolling_roi": -0.31
+            },
+            {
+              "end_index": 214,
+              "window": 50,
+              "rolling_roi": -0.31
+            },
+            {
+              "end_index": 215,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 216,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 217,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 218,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 219,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 220,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 221,
+              "window": 50,
+              "rolling_roi": -0.146
+            },
+            {
+              "end_index": 222,
+              "window": 50,
+              "rolling_roi": -0.09999999999999998
+            },
+            {
+              "end_index": 223,
+              "window": 50,
+              "rolling_roi": -0.13799999999999998
+            },
+            {
+              "end_index": 224,
+              "window": 50,
+              "rolling_roi": -0.144
+            },
+            {
+              "end_index": 225,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 226,
+              "window": 50,
+              "rolling_roi": -0.21599999999999997
+            },
+            {
+              "end_index": 227,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 228,
+              "window": 50,
+              "rolling_roi": -0.18599999999999997
+            },
+            {
+              "end_index": 229,
+              "window": 50,
+              "rolling_roi": -0.09
+            },
+            {
+              "end_index": 230,
+              "window": 50,
+              "rolling_roi": -0.09
+            },
+            {
+              "end_index": 231,
+              "window": 50,
+              "rolling_roi": -0.084
+            },
+            {
+              "end_index": 232,
+              "window": 50,
+              "rolling_roi": -0.13
+            },
+            {
+              "end_index": 233,
+              "window": 50,
+              "rolling_roi": -0.07600000000000001
+            },
+            {
+              "end_index": 234,
+              "window": 50,
+              "rolling_roi": -0.134
+            },
+            {
+              "end_index": 235,
+              "window": 50,
+              "rolling_roi": -0.134
+            },
+            {
+              "end_index": 236,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 237,
+              "window": 50,
+              "rolling_roi": -0.14200000000000002
+            },
+            {
+              "end_index": 238,
+              "window": 50,
+              "rolling_roi": -0.196
+            },
+            {
+              "end_index": 239,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 240,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 241,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 242,
+              "window": 50,
+              "rolling_roi": -0.122
+            },
+            {
+              "end_index": 243,
+              "window": 50,
+              "rolling_roi": -0.19
+            },
+            {
+              "end_index": 244,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 245,
+              "window": 50,
+              "rolling_roi": -0.168
+            },
+            {
+              "end_index": 246,
+              "window": 50,
+              "rolling_roi": -0.168
+            },
+            {
+              "end_index": 247,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 248,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 249,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 250,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 251,
+              "window": 50,
+              "rolling_roi": -0.032
+            },
+            {
+              "end_index": 252,
+              "window": 50,
+              "rolling_roi": -0.032
+            },
+            {
+              "end_index": 253,
+              "window": 50,
+              "rolling_roi": 0.04
+            },
+            {
+              "end_index": 254,
+              "window": 50,
+              "rolling_roi": 0.04
+            },
+            {
+              "end_index": 255,
+              "window": 50,
+              "rolling_roi": 0.04
+            },
+            {
+              "end_index": 256,
+              "window": 50,
+              "rolling_roi": 0.13
+            },
+            {
+              "end_index": 257,
+              "window": 50,
+              "rolling_roi": 0.102
+            },
+            {
+              "end_index": 258,
+              "window": 50,
+              "rolling_roi": 0.102
+            },
+            {
+              "end_index": 259,
+              "window": 50,
+              "rolling_roi": 0.102
+            },
+            {
+              "end_index": 260,
+              "window": 50,
+              "rolling_roi": 0.124
+            },
+            {
+              "end_index": 261,
+              "window": 50,
+              "rolling_roi": 0.15200000000000002
+            },
+            {
+              "end_index": 262,
+              "window": 50,
+              "rolling_roi": 0.15200000000000002
+            },
+            {
+              "end_index": 263,
+              "window": 50,
+              "rolling_roi": 0.15200000000000002
+            },
+            {
+              "end_index": 264,
+              "window": 50,
+              "rolling_roi": 0.15200000000000002
+            },
+            {
+              "end_index": 265,
+              "window": 50,
+              "rolling_roi": 0.08800000000000001
+            },
+            {
+              "end_index": 266,
+              "window": 50,
+              "rolling_roi": 0.076
+            },
+            {
+              "end_index": 267,
+              "window": 50,
+              "rolling_roi": 0.076
+            },
+            {
+              "end_index": 268,
+              "window": 50,
+              "rolling_roi": 0.076
+            },
+            {
+              "end_index": 269,
+              "window": 50,
+              "rolling_roi": 0.13
+            },
+            {
+              "end_index": 270,
+              "window": 50,
+              "rolling_roi": 0.17600000000000002
+            },
+            {
+              "end_index": 271,
+              "window": 50,
+              "rolling_roi": 0.132
+            },
+            {
+              "end_index": 272,
+              "window": 50,
+              "rolling_roi": 0.086
+            },
+            {
+              "end_index": 273,
+              "window": 50,
+              "rolling_roi": 0.086
+            },
+            {
+              "end_index": 274,
+              "window": 50,
+              "rolling_roi": 0.018
+            },
+            {
+              "end_index": 275,
+              "window": 50,
+              "rolling_roi": 0.14200000000000002
+            },
+            {
+              "end_index": 276,
+              "window": 50,
+              "rolling_roi": 0.14200000000000002
+            },
+            {
+              "end_index": 277,
+              "window": 50,
+              "rolling_roi": 0.14800000000000002
+            },
+            {
+              "end_index": 278,
+              "window": 50,
+              "rolling_roi": 0.14800000000000002
+            },
+            {
+              "end_index": 279,
+              "window": 50,
+              "rolling_roi": 0.05200000000000001
+            },
+            {
+              "end_index": 280,
+              "window": 50,
+              "rolling_roi": 0.05200000000000001
+            },
+            {
+              "end_index": 281,
+              "window": 50,
+              "rolling_roi": -0.005999999999999991
+            },
+            {
+              "end_index": 282,
+              "window": 50,
+              "rolling_roi": -0.005999999999999991
+            },
+            {
+              "end_index": 283,
+              "window": 50,
+              "rolling_roi": -0.01999999999999999
+            },
+            {
+              "end_index": 284,
+              "window": 50,
+              "rolling_roi": -0.01999999999999999
+            },
+            {
+              "end_index": 285,
+              "window": 50,
+              "rolling_roi": 0.010000000000000009
+            },
+            {
+              "end_index": 286,
+              "window": 50,
+              "rolling_roi": 0.08000000000000002
+            },
+            {
+              "end_index": 287,
+              "window": 50,
+              "rolling_roi": 0.03200000000000001
+            },
+            {
+              "end_index": 288,
+              "window": 50,
+              "rolling_roi": 0.03200000000000001
+            },
+            {
+              "end_index": 289,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 290,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 291,
+              "window": 50,
+              "rolling_roi": 0.08200000000000002
+            },
+            {
+              "end_index": 292,
+              "window": 50,
+              "rolling_roi": 0.020000000000000007
+            },
+            {
+              "end_index": 293,
+              "window": 50,
+              "rolling_roi": 0.020000000000000007
+            },
+            {
+              "end_index": 294,
+              "window": 50,
+              "rolling_roi": 0.05800000000000001
+            },
+            {
+              "end_index": 295,
+              "window": 50,
+              "rolling_roi": 0.07200000000000001
+            },
+            {
+              "end_index": 296,
+              "window": 50,
+              "rolling_roi": 0.07200000000000001
+            },
+            {
+              "end_index": 297,
+              "window": 50,
+              "rolling_roi": 0.022000000000000016
+            },
+            {
+              "end_index": 298,
+              "window": 50,
+              "rolling_roi": 0.022000000000000016
+            },
+            {
+              "end_index": 299,
+              "window": 50,
+              "rolling_roi": 0.022000000000000016
+            },
+            {
+              "end_index": 300,
+              "window": 50,
+              "rolling_roi": -0.02599999999999998
+            },
+            {
+              "end_index": 301,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 302,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 303,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 304,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 305,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 306,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 307,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 308,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 309,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            }
+          ]
+        }
+      },
+      "v2c_baseline": {
+        "roi": 0.9018842530282638,
+        "total_profit_jpy": -7290,
+        "total_stake_jpy": null,
+        "total_return_jpy": 67010,
+        "purchase_rate": 0.5814393939393939,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.0,
+        "max_drawdown": -0.08226093842803406,
+        "max_losing_streak_races": 14,
+        "n_bet_races": 307,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 307,
+            "n_hits": 104,
+            "share_of_bets": 1.0,
+            "roi": 0.9018842530282638,
+            "recovery_rate_pct": 90.18842530282637,
+            "hit_rate": 0.33876221498371334,
+            "total_profit": -7290,
+            "total_bet": 74300,
+            "total_return": 67010,
+            "avg_payout_per_hit_jpy": 644.3269230769231,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.08226093842803406
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 124,
+            "n_races": 124,
+            "total_bet": 31600,
+            "total_return": 30690,
+            "total_profit": -910,
+            "roi": 0.9712025316455696,
+            "hit_rate": 0.3548387096774194,
+            "max_drawdown": -0.03444862403484458,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 183,
+            "n_races": 183,
+            "total_bet": 42700,
+            "total_return": 36320,
+            "total_profit": -6380,
+            "roi": 0.8505854800936768,
+            "hit_rate": 0.32786885245901637,
+            "max_drawdown": -0.04440134735122997,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 14,
+            "max_losing_streak_races": 14,
+            "longest_slump_days": 8
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 23,
+            "recovery_rate_pct": 83.47826086956522,
+            "hit_rate": 0.2608695652173913,
+            "total_profit": -1140
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 284,
+            "recovery_rate_pct": 90.8753709198813,
+            "hit_rate": 0.34507042253521125,
+            "total_profit": -6150
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 13,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -3500
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 27,
+            "recovery_rate_pct": 94.28571428571428,
+            "hit_rate": 0.18518518518518517,
+            "total_profit": -360
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 1,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 266,
+            "recovery_rate_pct": 95.12461059190032,
+            "hit_rate": 0.37218045112781956,
+            "total_profit": -3130
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 91,
+            "recovery_rate_pct": 55.41972290138549,
+            "hit_rate": 0.0989010989010989,
+            "total_profit": -164100
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 152,
+            "recovery_rate_pct": 91.25399361022363,
+            "hit_rate": 0.24342105263157895,
+            "total_profit": -65700
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 307,
+          "sortino_ratio": -0.07003257328990228,
+          "calmar_ratio": -0.886204332129964,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.07003257328990228
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.705,
+          "race_rolling_roi_20": -0.295,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.89,
+          "race_rolling_roi_50": -0.10999999999999999,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.9620000000000001,
+          "race_rolling_roi_100": -0.03799999999999999,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 187,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 188,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 189,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 190,
+              "window": 50,
+              "rolling_roi": -0.08199999999999999
+            },
+            {
+              "end_index": 191,
+              "window": 50,
+              "rolling_roi": -0.088
+            },
+            {
+              "end_index": 192,
+              "window": 50,
+              "rolling_roi": -0.088
+            },
+            {
+              "end_index": 193,
+              "window": 50,
+              "rolling_roi": -0.02399999999999999
+            },
+            {
+              "end_index": 194,
+              "window": 50,
+              "rolling_roi": -0.02399999999999999
+            },
+            {
+              "end_index": 195,
+              "window": 50,
+              "rolling_roi": -0.053999999999999986
+            },
+            {
+              "end_index": 196,
+              "window": 50,
+              "rolling_roi": -0.053999999999999986
+            },
+            {
+              "end_index": 197,
+              "window": 50,
+              "rolling_roi": -0.053999999999999986
+            },
+            {
+              "end_index": 198,
+              "window": 50,
+              "rolling_roi": -0.053999999999999986
+            },
+            {
+              "end_index": 199,
+              "window": 50,
+              "rolling_roi": -0.102
+            },
+            {
+              "end_index": 200,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 201,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 202,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 203,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 204,
+              "window": 50,
+              "rolling_roi": -0.23399999999999999
+            },
+            {
+              "end_index": 205,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 206,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 207,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 208,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 209,
+              "window": 50,
+              "rolling_roi": -0.24599999999999997
+            },
+            {
+              "end_index": 210,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 211,
+              "window": 50,
+              "rolling_roi": -0.182
+            },
+            {
+              "end_index": 212,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 213,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 214,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 215,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 216,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 217,
+              "window": 50,
+              "rolling_roi": -0.08199999999999999
+            },
+            {
+              "end_index": 218,
+              "window": 50,
+              "rolling_roi": -0.08199999999999999
+            },
+            {
+              "end_index": 219,
+              "window": 50,
+              "rolling_roi": -0.03599999999999999
+            },
+            {
+              "end_index": 220,
+              "window": 50,
+              "rolling_roi": -0.07399999999999998
+            },
+            {
+              "end_index": 221,
+              "window": 50,
+              "rolling_roi": -0.07999999999999999
+            },
+            {
+              "end_index": 222,
+              "window": 50,
+              "rolling_roi": -0.118
+            },
+            {
+              "end_index": 223,
+              "window": 50,
+              "rolling_roi": -0.152
+            },
+            {
+              "end_index": 224,
+              "window": 50,
+              "rolling_roi": -0.122
+            },
+            {
+              "end_index": 225,
+              "window": 50,
+              "rolling_roi": -0.122
+            },
+            {
+              "end_index": 226,
+              "window": 50,
+              "rolling_roi": -0.025999999999999995
+            },
+            {
+              "end_index": 227,
+              "window": 50,
+              "rolling_roi": -0.078
+            },
+            {
+              "end_index": 228,
+              "window": 50,
+              "rolling_roi": -0.019999999999999997
+            },
+            {
+              "end_index": 229,
+              "window": 50,
+              "rolling_roi": -0.066
+            },
+            {
+              "end_index": 230,
+              "window": 50,
+              "rolling_roi": -0.012
+            },
+            {
+              "end_index": 231,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 232,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 233,
+              "window": 50,
+              "rolling_roi": -0.126
+            },
+            {
+              "end_index": 234,
+              "window": 50,
+              "rolling_roi": -0.078
+            },
+            {
+              "end_index": 235,
+              "window": 50,
+              "rolling_roi": -0.132
+            },
+            {
+              "end_index": 236,
+              "window": 50,
+              "rolling_roi": -0.12
+            },
+            {
+              "end_index": 237,
+              "window": 50,
+              "rolling_roi": -0.12
+            },
+            {
+              "end_index": 238,
+              "window": 50,
+              "rolling_roi": -0.12
+            },
+            {
+              "end_index": 239,
+              "window": 50,
+              "rolling_roi": -0.057999999999999996
+            },
+            {
+              "end_index": 240,
+              "window": 50,
+              "rolling_roi": -0.126
+            },
+            {
+              "end_index": 241,
+              "window": 50,
+              "rolling_roi": -0.154
+            },
+            {
+              "end_index": 242,
+              "window": 50,
+              "rolling_roi": -0.10400000000000001
+            },
+            {
+              "end_index": 243,
+              "window": 50,
+              "rolling_roi": -0.168
+            },
+            {
+              "end_index": 244,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 245,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 246,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 247,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 248,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 249,
+              "window": 50,
+              "rolling_roi": -0.07
+            },
+            {
+              "end_index": 250,
+              "window": 50,
+              "rolling_roi": 0.0020000000000000005
+            },
+            {
+              "end_index": 251,
+              "window": 50,
+              "rolling_roi": 0.0020000000000000005
+            },
+            {
+              "end_index": 252,
+              "window": 50,
+              "rolling_roi": 0.0020000000000000005
+            },
+            {
+              "end_index": 253,
+              "window": 50,
+              "rolling_roi": 0.064
+            },
+            {
+              "end_index": 254,
+              "window": 50,
+              "rolling_roi": 0.064
+            },
+            {
+              "end_index": 255,
+              "window": 50,
+              "rolling_roi": 0.034
+            },
+            {
+              "end_index": 256,
+              "window": 50,
+              "rolling_roi": 0.034
+            },
+            {
+              "end_index": 257,
+              "window": 50,
+              "rolling_roi": 0.086
+            },
+            {
+              "end_index": 258,
+              "window": 50,
+              "rolling_roi": 0.114
+            },
+            {
+              "end_index": 259,
+              "window": 50,
+              "rolling_roi": 0.114
+            },
+            {
+              "end_index": 260,
+              "window": 50,
+              "rolling_roi": 0.05
+            },
+            {
+              "end_index": 261,
+              "window": 50,
+              "rolling_roi": 0.05
+            },
+            {
+              "end_index": 262,
+              "window": 50,
+              "rolling_roi": -0.006000000000000002
+            },
+            {
+              "end_index": 263,
+              "window": 50,
+              "rolling_roi": 0.038
+            },
+            {
+              "end_index": 264,
+              "window": 50,
+              "rolling_roi": 0.038
+            },
+            {
+              "end_index": 265,
+              "window": 50,
+              "rolling_roi": 0.038
+            },
+            {
+              "end_index": 266,
+              "window": 50,
+              "rolling_roi": 0.092
+            },
+            {
+              "end_index": 267,
+              "window": 50,
+              "rolling_roi": 0.094
+            },
+            {
+              "end_index": 268,
+              "window": 50,
+              "rolling_roi": 0.094
+            },
+            {
+              "end_index": 269,
+              "window": 50,
+              "rolling_roi": 0.048
+            },
+            {
+              "end_index": 270,
+              "window": 50,
+              "rolling_roi": 0.048
+            },
+            {
+              "end_index": 271,
+              "window": 50,
+              "rolling_roi": -0.02
+            },
+            {
+              "end_index": 272,
+              "window": 50,
+              "rolling_roi": 0.10400000000000001
+            },
+            {
+              "end_index": 273,
+              "window": 50,
+              "rolling_roi": 0.10400000000000001
+            },
+            {
+              "end_index": 274,
+              "window": 50,
+              "rolling_roi": 0.11
+            },
+            {
+              "end_index": 275,
+              "window": 50,
+              "rolling_roi": 0.11
+            },
+            {
+              "end_index": 276,
+              "window": 50,
+              "rolling_roi": 0.014000000000000007
+            },
+            {
+              "end_index": 277,
+              "window": 50,
+              "rolling_roi": 0.014000000000000007
+            },
+            {
+              "end_index": 278,
+              "window": 50,
+              "rolling_roi": -0.044
+            },
+            {
+              "end_index": 279,
+              "window": 50,
+              "rolling_roi": -0.044
+            },
+            {
+              "end_index": 280,
+              "window": 50,
+              "rolling_roi": -0.05799999999999999
+            },
+            {
+              "end_index": 281,
+              "window": 50,
+              "rolling_roi": -0.05799999999999999
+            },
+            {
+              "end_index": 282,
+              "window": 50,
+              "rolling_roi": -0.02799999999999999
+            },
+            {
+              "end_index": 283,
+              "window": 50,
+              "rolling_roi": 0.04200000000000001
+            },
+            {
+              "end_index": 284,
+              "window": 50,
+              "rolling_roi": -0.005999999999999989
+            },
+            {
+              "end_index": 285,
+              "window": 50,
+              "rolling_roi": -0.005999999999999989
+            },
+            {
+              "end_index": 286,
+              "window": 50,
+              "rolling_roi": 0.004000000000000011
+            },
+            {
+              "end_index": 287,
+              "window": 50,
+              "rolling_roi": 0.004000000000000011
+            },
+            {
+              "end_index": 288,
+              "window": 50,
+              "rolling_roi": 0.04400000000000001
+            },
+            {
+              "end_index": 289,
+              "window": 50,
+              "rolling_roi": -0.017999999999999988
+            },
+            {
+              "end_index": 290,
+              "window": 50,
+              "rolling_roi": -0.017999999999999988
+            },
+            {
+              "end_index": 291,
+              "window": 50,
+              "rolling_roi": 0.020000000000000007
+            },
+            {
+              "end_index": 292,
+              "window": 50,
+              "rolling_roi": 0.03400000000000001
+            },
+            {
+              "end_index": 293,
+              "window": 50,
+              "rolling_roi": 0.03400000000000001
+            },
+            {
+              "end_index": 294,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 295,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 296,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 297,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 298,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 299,
+              "window": 50,
+              "rolling_roi": -0.007999999999999983
+            },
+            {
+              "end_index": 300,
+              "window": 50,
+              "rolling_roi": -0.07999999999999999
+            },
+            {
+              "end_index": 301,
+              "window": 50,
+              "rolling_roi": -0.07999999999999999
+            },
+            {
+              "end_index": 302,
+              "window": 50,
+              "rolling_roi": -0.07999999999999999
+            },
+            {
+              "end_index": 303,
+              "window": 50,
+              "rolling_roi": -0.10999999999999999
+            },
+            {
+              "end_index": 304,
+              "window": 50,
+              "rolling_roi": -0.10999999999999999
+            },
+            {
+              "end_index": 305,
+              "window": 50,
+              "rolling_roi": -0.10999999999999999
+            },
+            {
+              "end_index": 306,
+              "window": 50,
+              "rolling_roi": -0.10999999999999999
+            }
+          ]
+        }
+      },
+      "v2e_baseline": {
+        "roi": 0.8720961281708945,
+        "total_profit_jpy": -9580,
+        "total_stake_jpy": null,
+        "total_return_jpy": 65320,
+        "purchase_rate": 0.5814393939393939,
+        "mean_tickets_per_bet_race": 1.0,
+        "monthly_positive_rate": 0.0,
+        "max_drawdown": -0.104929716887745,
+        "max_losing_streak_races": 13,
+        "n_bet_races": 307,
+        "by_bet_type": [
+          {
+            "bet_type": "wide",
+            "bet_type_ja": "ワイド",
+            "n_bets": 307,
+            "n_hits": 100,
+            "share_of_bets": 1.0,
+            "roi": 0.8720961281708945,
+            "recovery_rate_pct": 87.20961281708945,
+            "hit_rate": 0.3257328990228013,
+            "total_profit": -9580,
+            "total_bet": 74900,
+            "total_return": 65320,
+            "avg_payout_per_hit_jpy": 653.2,
+            "profit_contribution_pct": 100.0,
+            "max_drawdown": -0.104929716887745
+          }
+        ],
+        "monthly": [
+          {
+            "month": "2025-01",
+            "n_bets": 122,
+            "n_races": 122,
+            "total_bet": 31800,
+            "total_return": 30910,
+            "total_profit": -890,
+            "roi": 0.9720125786163522,
+            "hit_rate": 0.3524590163934426,
+            "max_drawdown": -0.03979410017818254,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 11,
+            "max_losing_streak_races": 11,
+            "longest_slump_days": 8
+          },
+          {
+            "month": "2025-02",
+            "n_bets": 185,
+            "n_races": 185,
+            "total_bet": 43100,
+            "total_return": 34410,
+            "total_profit": -8690,
+            "roi": 0.7983758700696055,
+            "hit_rate": 0.3081081081081081,
+            "max_drawdown": -0.067027689792582,
+            "monthly_positive_rate": 0.0,
+            "max_losing_streak_bets": 13,
+            "max_losing_streak_races": 13,
+            "longest_slump_days": 8
+          }
+        ],
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 30,
+            "recovery_rate_pct": 64.0,
+            "hit_rate": 0.2,
+            "total_profit": -3240
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 277,
+            "recovery_rate_pct": 90.3793626707132,
+            "hit_rate": 0.33935018050541516,
+            "total_profit": -6340
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 17,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -4700
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 25,
+            "recovery_rate_pct": 80.32786885245902,
+            "hit_rate": 0.16,
+            "total_profit": -1200
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 1,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -300
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 264,
+            "recovery_rate_pct": 94.70219435736678,
+            "hit_rate": 0.36363636363636365,
+            "total_profit": -3380
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 93,
+            "recovery_rate_pct": 96.8503937007874,
+            "hit_rate": 0.17204301075268819,
+            "total_profit": -12000
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 141,
+            "recovery_rate_pct": 89.53621528771829,
+            "hit_rate": 0.24822695035460993,
+            "total_profit": -73100
+          }
+        ],
+        "risk_advanced": {
+          "available": true,
+          "n_races": 307,
+          "sortino_ratio": -0.13029315960912052,
+          "calmar_ratio": -0.9129920754716981,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": -0.13029315960912052
+        },
+        "rolling_roi": {
+          "available": true,
+          "bet_rolling_roi_20": 0.5650000000000001,
+          "race_rolling_roi_20": -0.43499999999999994,
+          "bet_rolling_dd_20": 0.0,
+          "bet_rolling_roi_50": 0.8340000000000001,
+          "race_rolling_roi_50": -0.16599999999999998,
+          "bet_rolling_dd_50": 0.0,
+          "bet_rolling_roi_100": 0.907,
+          "race_rolling_roi_100": -0.09299999999999999,
+          "bet_rolling_dd_100": 0.0,
+          "race_rolling_series": [
+            {
+              "end_index": 187,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 188,
+              "window": 50,
+              "rolling_roi": -0.15
+            },
+            {
+              "end_index": 189,
+              "window": 50,
+              "rolling_roi": -0.20800000000000002
+            },
+            {
+              "end_index": 190,
+              "window": 50,
+              "rolling_roi": -0.14
+            },
+            {
+              "end_index": 191,
+              "window": 50,
+              "rolling_roi": -0.14
+            },
+            {
+              "end_index": 192,
+              "window": 50,
+              "rolling_roi": -0.076
+            },
+            {
+              "end_index": 193,
+              "window": 50,
+              "rolling_roi": -0.076
+            },
+            {
+              "end_index": 194,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 195,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 196,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 197,
+              "window": 50,
+              "rolling_roi": -0.106
+            },
+            {
+              "end_index": 198,
+              "window": 50,
+              "rolling_roi": -0.154
+            },
+            {
+              "end_index": 199,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 200,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 201,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 202,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 203,
+              "window": 50,
+              "rolling_roi": -0.218
+            },
+            {
+              "end_index": 204,
+              "window": 50,
+              "rolling_roi": -0.286
+            },
+            {
+              "end_index": 205,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 206,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 207,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 208,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 209,
+              "window": 50,
+              "rolling_roi": -0.298
+            },
+            {
+              "end_index": 210,
+              "window": 50,
+              "rolling_roi": -0.23399999999999999
+            },
+            {
+              "end_index": 211,
+              "window": 50,
+              "rolling_roi": -0.23399999999999999
+            },
+            {
+              "end_index": 212,
+              "window": 50,
+              "rolling_roi": -0.17799999999999996
+            },
+            {
+              "end_index": 213,
+              "window": 50,
+              "rolling_roi": -0.17799999999999996
+            },
+            {
+              "end_index": 214,
+              "window": 50,
+              "rolling_roi": -0.17799999999999996
+            },
+            {
+              "end_index": 215,
+              "window": 50,
+              "rolling_roi": -0.17799999999999996
+            },
+            {
+              "end_index": 216,
+              "window": 50,
+              "rolling_roi": -0.13399999999999998
+            },
+            {
+              "end_index": 217,
+              "window": 50,
+              "rolling_roi": -0.13399999999999998
+            },
+            {
+              "end_index": 218,
+              "window": 50,
+              "rolling_roi": -0.088
+            },
+            {
+              "end_index": 219,
+              "window": 50,
+              "rolling_roi": -0.12599999999999997
+            },
+            {
+              "end_index": 220,
+              "window": 50,
+              "rolling_roi": -0.132
+            },
+            {
+              "end_index": 221,
+              "window": 50,
+              "rolling_roi": -0.17
+            },
+            {
+              "end_index": 222,
+              "window": 50,
+              "rolling_roi": -0.204
+            },
+            {
+              "end_index": 223,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 224,
+              "window": 50,
+              "rolling_roi": -0.174
+            },
+            {
+              "end_index": 225,
+              "window": 50,
+              "rolling_roi": -0.078
+            },
+            {
+              "end_index": 226,
+              "window": 50,
+              "rolling_roi": -0.078
+            },
+            {
+              "end_index": 227,
+              "window": 50,
+              "rolling_roi": -0.07200000000000001
+            },
+            {
+              "end_index": 228,
+              "window": 50,
+              "rolling_roi": -0.07200000000000001
+            },
+            {
+              "end_index": 229,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 230,
+              "window": 50,
+              "rolling_roi": -0.11800000000000001
+            },
+            {
+              "end_index": 231,
+              "window": 50,
+              "rolling_roi": -0.17600000000000002
+            },
+            {
+              "end_index": 232,
+              "window": 50,
+              "rolling_roi": -0.17600000000000002
+            },
+            {
+              "end_index": 233,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 234,
+              "window": 50,
+              "rolling_roi": -0.184
+            },
+            {
+              "end_index": 235,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 236,
+              "window": 50,
+              "rolling_roi": -0.226
+            },
+            {
+              "end_index": 237,
+              "window": 50,
+              "rolling_roi": -0.226
+            },
+            {
+              "end_index": 238,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 239,
+              "window": 50,
+              "rolling_roi": -0.16399999999999998
+            },
+            {
+              "end_index": 240,
+              "window": 50,
+              "rolling_roi": -0.23199999999999998
+            },
+            {
+              "end_index": 241,
+              "window": 50,
+              "rolling_roi": -0.20800000000000002
+            },
+            {
+              "end_index": 242,
+              "window": 50,
+              "rolling_roi": -0.222
+            },
+            {
+              "end_index": 243,
+              "window": 50,
+              "rolling_roi": -0.222
+            },
+            {
+              "end_index": 244,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 245,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 246,
+              "window": 50,
+              "rolling_roi": -0.172
+            },
+            {
+              "end_index": 247,
+              "window": 50,
+              "rolling_roi": -0.124
+            },
+            {
+              "end_index": 248,
+              "window": 50,
+              "rolling_roi": -0.124
+            },
+            {
+              "end_index": 249,
+              "window": 50,
+              "rolling_roi": -0.124
+            },
+            {
+              "end_index": 250,
+              "window": 50,
+              "rolling_roi": -0.052000000000000005
+            },
+            {
+              "end_index": 251,
+              "window": 50,
+              "rolling_roi": -0.052000000000000005
+            },
+            {
+              "end_index": 252,
+              "window": 50,
+              "rolling_roi": -0.052000000000000005
+            },
+            {
+              "end_index": 253,
+              "window": 50,
+              "rolling_roi": 0.01
+            },
+            {
+              "end_index": 254,
+              "window": 50,
+              "rolling_roi": 0.01
+            },
+            {
+              "end_index": 255,
+              "window": 50,
+              "rolling_roi": -0.02
+            },
+            {
+              "end_index": 256,
+              "window": 50,
+              "rolling_roi": -0.02
+            },
+            {
+              "end_index": 257,
+              "window": 50,
+              "rolling_roi": 0.032
+            },
+            {
+              "end_index": 258,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 259,
+              "window": 50,
+              "rolling_roi": 0.06
+            },
+            {
+              "end_index": 260,
+              "window": 50,
+              "rolling_roi": -0.004
+            },
+            {
+              "end_index": 261,
+              "window": 50,
+              "rolling_roi": -0.004
+            },
+            {
+              "end_index": 262,
+              "window": 50,
+              "rolling_roi": -0.06
+            },
+            {
+              "end_index": 263,
+              "window": 50,
+              "rolling_roi": -0.016
+            },
+            {
+              "end_index": 264,
+              "window": 50,
+              "rolling_roi": -0.016
+            },
+            {
+              "end_index": 265,
+              "window": 50,
+              "rolling_roi": -0.016
+            },
+            {
+              "end_index": 266,
+              "window": 50,
+              "rolling_roi": -0.006000000000000002
+            },
+            {
+              "end_index": 267,
+              "window": 50,
+              "rolling_roi": 0.04
+            },
+            {
+              "end_index": 268,
+              "window": 50,
+              "rolling_roi": -0.006000000000000002
+            },
+            {
+              "end_index": 269,
+              "window": 50,
+              "rolling_roi": -0.006000000000000002
+            },
+            {
+              "end_index": 270,
+              "window": 50,
+              "rolling_roi": -0.07400000000000001
+            },
+            {
+              "end_index": 271,
+              "window": 50,
+              "rolling_roi": -0.07400000000000001
+            },
+            {
+              "end_index": 272,
+              "window": 50,
+              "rolling_roi": 0.05
+            },
+            {
+              "end_index": 273,
+              "window": 50,
+              "rolling_roi": 0.020000000000000004
+            },
+            {
+              "end_index": 274,
+              "window": 50,
+              "rolling_roi": 0.05600000000000001
+            },
+            {
+              "end_index": 275,
+              "window": 50,
+              "rolling_roi": -0.039999999999999994
+            },
+            {
+              "end_index": 276,
+              "window": 50,
+              "rolling_roi": -0.039999999999999994
+            },
+            {
+              "end_index": 277,
+              "window": 50,
+              "rolling_roi": -0.09799999999999999
+            },
+            {
+              "end_index": 278,
+              "window": 50,
+              "rolling_roi": -0.09799999999999999
+            },
+            {
+              "end_index": 279,
+              "window": 50,
+              "rolling_roi": -0.09799999999999999
+            },
+            {
+              "end_index": 280,
+              "window": 50,
+              "rolling_roi": -0.05799999999999999
+            },
+            {
+              "end_index": 281,
+              "window": 50,
+              "rolling_roi": -0.05799999999999999
+            },
+            {
+              "end_index": 282,
+              "window": 50,
+              "rolling_roi": -0.02799999999999999
+            },
+            {
+              "end_index": 283,
+              "window": 50,
+              "rolling_roi": -0.005999999999999989
+            },
+            {
+              "end_index": 284,
+              "window": 50,
+              "rolling_roi": -0.005999999999999989
+            },
+            {
+              "end_index": 285,
+              "window": 50,
+              "rolling_roi": -0.07999999999999999
+            },
+            {
+              "end_index": 286,
+              "window": 50,
+              "rolling_roi": 0.004000000000000011
+            },
+            {
+              "end_index": 287,
+              "window": 50,
+              "rolling_roi": 0.004000000000000011
+            },
+            {
+              "end_index": 288,
+              "window": 50,
+              "rolling_roi": -0.017999999999999988
+            },
+            {
+              "end_index": 289,
+              "window": 50,
+              "rolling_roi": -0.017999999999999988
+            },
+            {
+              "end_index": 290,
+              "window": 50,
+              "rolling_roi": -0.017999999999999988
+            },
+            {
+              "end_index": 291,
+              "window": 50,
+              "rolling_roi": 0.020000000000000007
+            },
+            {
+              "end_index": 292,
+              "window": 50,
+              "rolling_roi": 0.03400000000000001
+            },
+            {
+              "end_index": 293,
+              "window": 50,
+              "rolling_roi": 0.03400000000000001
+            },
+            {
+              "end_index": 294,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 295,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 296,
+              "window": 50,
+              "rolling_roi": -0.015999999999999986
+            },
+            {
+              "end_index": 297,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 298,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 299,
+              "window": 50,
+              "rolling_roi": -0.06399999999999999
+            },
+            {
+              "end_index": 300,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 301,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 302,
+              "window": 50,
+              "rolling_roi": -0.13599999999999998
+            },
+            {
+              "end_index": 303,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 304,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 305,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            },
+            {
+              "end_index": 306,
+              "window": 50,
+              "rolling_roi": -0.16599999999999998
+            }
+          ]
+        }
+      }
+    }
+  },
+  "bt_artifact_paths": {
+    "L1-1_full_202501_202602": "artifacts/monitoring/u0_bt_L1-1_full_202501_202602.json",
+    "v2c_baseline_full_202501_202602": "artifacts/monitoring/u0_bt_v2c_baseline_full_202501_202602.json",
+    "v2e_baseline_full_202501_202602": "artifacts/monitoring/u0_bt_v2e_baseline_full_202501_202602.json",
+    "L1-1_overlap_legacy_eval": "artifacts/monitoring/u0_bt_L1-1_overlap_legacy_eval.json",
+    "v2c_baseline_overlap_legacy_eval": "artifacts/monitoring/u0_bt_v2c_baseline_overlap_legacy_eval.json",
+    "v2e_baseline_overlap_legacy_eval": "artifacts/monitoring/u0_bt_v2e_baseline_overlap_legacy_eval.json"
+  },
+  "race_id_alignment_verified": true,
+  "full_race_counts_by_model": {
+    "L1-1": 4013,
+    "v2c_baseline": 4013,
+    "v2e_baseline": 4013
+  },
+  "overlap_legacy_eval_is_reference_only": true,
+  "decision": {
+    "recommendation": "v2e_standard_research_only",
+    "maintain_v2c_primary": false,
+    "best_standard_model": "v2e_baseline",
+    "best_conservative_model": "L1-1",
+    "standard_roi_by_model": {
+      "L1-1": 1.5630092341118957,
+      "v2c_baseline": 1.4999265246142541,
+      "v2e_baseline": 1.7216342557965594
+    },
+    "conservative_roi_by_model": {
+      "L1-1": 0.9230691739422431,
+      "v2c_baseline": 0.921219715956558,
+      "v2e_baseline": 0.9197666553939804
+    },
+    "ece_by_model": {
+      "L1-1": 0.013611245835094848,
+      "v2c_baseline": 0.013442793977238503,
+      "v2e_baseline": 0.01369093103043903
+    },
+    "all_conservative_below_100pct": true,
+    "next_phase": "conservative_preset_redesign",
+    "narrative": [
+      "v2e baseline は標準型と相性がよい研究L1候補として記録。",
+      "保守や他プリセットが弱いため本線にはしない。",
+      "全モデルで保守回収率が 100% 未満。"
+    ]
+  }
+}

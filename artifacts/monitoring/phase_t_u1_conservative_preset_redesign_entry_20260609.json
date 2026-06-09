@@ -1,0 +1,191 @@
+{
+  "experiment_id": "phase_t_u1_conservative_preset_redesign_entry_20260609",
+  "generated_at": "2026-06-09T00:00:00+00:00",
+  "approach": "phase_t_u1_entry_record_from_u0_three_model_comparison",
+  "evidence_md": "docs/analysis/evidence/phase_t_u1_conservative_preset_redesign_entry_20260609.md",
+  "source_artifacts": {
+    "u0_comparison_json": "artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json",
+    "u0_comparison_evidence": "docs/analysis/evidence/phase_t_u0_three_model_full_comparison_202501_202602.md",
+    "u0_pro_quint_review": "docs/review/pro_preset_quint_backtest_review_phase_t_u0_three_model_202501_202602.md"
+  },
+  "canonical_evaluation": {
+    "experiment_id": "phase_t_u0_three_model_full_comparison_202501_202602",
+    "evaluation_set": "full_202501_202602",
+    "period": { "start": "2025-01-01", "end": "2026-02-28" },
+    "race_count": 4013,
+    "horse_count": 55446,
+    "race_id_alignment_verified": true,
+    "overlap_legacy_eval_reference_only": true
+  },
+  "decision": {
+    "l1_model_lane": "pause_additional_model_experiments",
+    "l1_primary_reference": "v2c_baseline_for_calibration_quality",
+    "l1_research_candidate": "v2e_baseline_for_standard_aggressive_gamble",
+    "conservative_issue_owner": "L3_L4_preset_design",
+    "next_phase": "conservative_preset_redesign",
+    "u0_recommendation": "v2e_standard_research_only",
+    "maintain_v2c_primary": false
+  },
+  "forbidden": [
+    "v2e_popularity_band_calibration",
+    "odds_trajectory_features_t30",
+    "preset_threshold_change_without_ablation",
+    "preset_recalibration_without_ablation"
+  ],
+  "model_metrics_full": {
+    "L1-1": {
+      "auc": 0.8499,
+      "log_loss": 0.2067,
+      "brier": 0.0581,
+      "ece": 0.0136,
+      "top1_pct": 33.57,
+      "top2_pct": 54.92,
+      "top3_pct": 68.75
+    },
+    "v2c_baseline": {
+      "auc": 0.8498,
+      "log_loss": 0.2067,
+      "brier": 0.0581,
+      "ece": 0.0134,
+      "top1_pct": 33.59,
+      "top2_pct": 54.82,
+      "top3_pct": 68.63
+    },
+    "v2e_baseline": {
+      "auc": 0.8498,
+      "log_loss": 0.2069,
+      "brier": 0.0582,
+      "ece": 0.0137,
+      "top1_pct": 33.57,
+      "top2_pct": 54.92,
+      "top3_pct": 68.65
+    }
+  },
+  "preset_roi_pct_full": {
+    "L1-1": {
+      "standard": 156.3,
+      "conservative": 92.31,
+      "diversified": 98.32,
+      "aggressive": 102.54,
+      "gamble": 134.26
+    },
+    "v2c_baseline": {
+      "standard": 149.99,
+      "conservative": 92.12,
+      "diversified": 99.83,
+      "aggressive": 102.05,
+      "gamble": 138.89
+    },
+    "v2e_baseline": {
+      "standard": 172.16,
+      "conservative": 91.98,
+      "diversified": 96.26,
+      "aggressive": 104.44,
+      "gamble": 141.89
+    }
+  },
+  "conservative_summary_full": {
+    "L1-1": {
+      "roi_pct": 92.31,
+      "purchase_rate_pct": 61.2,
+      "avg_points": 1.0,
+      "monthly_positive_rate_pct": 35.71,
+      "max_drawdown": -0.46,
+      "max_losing_streak": 13
+    },
+    "v2c_baseline": {
+      "roi_pct": 92.12,
+      "purchase_rate_pct": 61.48,
+      "avg_points": 1.0,
+      "monthly_positive_rate_pct": 35.71,
+      "max_drawdown": -0.48,
+      "max_losing_streak": 14
+    },
+    "v2e_baseline": {
+      "roi_pct": 91.98,
+      "purchase_rate_pct": 60.35,
+      "avg_points": 1.0,
+      "monthly_positive_rate_pct": 35.71,
+      "max_drawdown": -0.48,
+      "max_losing_streak": 13
+    }
+  },
+  "conservative_odds_band_roi_pct": {
+    "lte_3_0": {
+      "L1-1": { "roi_pct": 90.6, "n": 2206 },
+      "v2c_baseline": { "roi_pct": 92.4, "n": 2197 },
+      "v2e_baseline": { "roi_pct": 92.8, "n": 2177 }
+    },
+    "3_0_to_5_0": {
+      "L1-1": { "roi_pct": 108.4, "n": 163 },
+      "v2c_baseline": { "roi_pct": 105.2, "n": 176 },
+      "v2e_baseline": { "roi_pct": 93.0, "n": 158 }
+    },
+    "10_to_20": {
+      "L1-1": { "roi_pct": 107.1, "n": 85 },
+      "v2c_baseline": { "roi_pct": 69.4, "n": 91 },
+      "v2e_baseline": { "roi_pct": 74.4, "n": 85 }
+    },
+    "5_0_to_10": {
+      "L1-1": { "roi_pct": 0.0, "n": 2 },
+      "v2c_baseline": { "roi_pct": 0.0, "n": 3 },
+      "v2e_baseline": { "roi_pct": 0.0, "n": 2 }
+    }
+  },
+  "conservative_ev_band_roi_pct": {
+    "1_10_to_1_25": {
+      "L1-1": { "roi_pct": 100.2, "n": 167 },
+      "v2c_baseline": { "roi_pct": 99.5, "n": 165 },
+      "v2e_baseline": { "roi_pct": 90.8, "n": 157 }
+    },
+    "gte_1_25": {
+      "L1-1": { "roi_pct": 91.6, "n": 2289 },
+      "v2c_baseline": { "roi_pct": 91.5, "n": 2302 },
+      "v2e_baseline": { "roi_pct": 92.1, "n": 2265 }
+    }
+  },
+  "next_ablations": [
+    {
+      "id": "conservative_min_odds_wide_ablation",
+      "priority": 1,
+      "candidates": ["min_odds_wide=2.5", "min_odds_wide=3.0", "min_odds_wide=3.5", "min_odds_wide=4.0"]
+    },
+    {
+      "id": "conservative_favorite_wide_ev_penalty_ablation",
+      "priority": 2,
+      "candidates": [
+        "favorite_included_wide_ev_penalty=0.95",
+        "favorite_included_wide_ev_penalty=0.90",
+        "favorite_included_wide_ev_penalty=0.85",
+        "favorite_included_wide_ev_penalty=0.80"
+      ]
+    },
+    {
+      "id": "conservative_low_odds_wide_ev_penalty_ablation",
+      "priority": 3,
+      "candidates": [
+        "low_odds_wide_ev_penalty=0.95",
+        "low_odds_wide_ev_penalty=0.90",
+        "low_odds_wide_ev_penalty=0.85",
+        "low_odds_wide_ev_penalty=0.80"
+      ]
+    }
+  ],
+  "adoption_criteria": {
+    "minimum": [
+      "conservative_roi_pct >= 100 or +5pp vs baseline",
+      "purchase_rate clearly below 60pct",
+      "max_drawdown not worse",
+      "monthly_positive_rate not worse",
+      "no adverse effect on standard/aggressive/gamble presets"
+    ],
+    "ideal": [
+      "conservative_roi_pct >= 105",
+      "purchase_rate 15-40pct",
+      "monthly_positive_rate >= 50pct",
+      "max_drawdown <= baseline",
+      "low_odds_concentration reduced",
+      "ev_gte_1_25_band_roi_pct >= 100"
+    ]
+  }
+}

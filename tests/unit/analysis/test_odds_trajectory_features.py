@@ -13,6 +13,7 @@ from vanguard.analysis.odds_trajectory_features import (
     POPULARITY_SHIFT_COLUMN,
     OddsTrajectoryPoint,
     compute_horse_odds_trajectory_features,
+    compute_horse_odds_trajectory_t2_t6_features,
     compute_race_odds_trajectory_frame,
     points_from_snapshot_odds_by_minute,
     resolve_tau_minutes,
@@ -114,3 +115,9 @@ def test_compute_race_frame_and_coverage() -> None:
     cov = summarize_trajectory_coverage(frame)
     assert cov[DRIFT_60_30_COLUMN] == 0.5
     assert isinstance(frame, pd.DataFrame)
+
+
+def test_t2_t6_missing_t6_all_nan_except_missing_count() -> None:
+    row = compute_horse_odds_trajectory_t2_t6_features({"t5": 8.0}, horse_number=1)
+    assert row["missing_snapshot_count_t2_t6"] == 5.0
+    assert row["log_odds_delta_t5_t6"] != row["log_odds_delta_t5_t6"]  # NaN

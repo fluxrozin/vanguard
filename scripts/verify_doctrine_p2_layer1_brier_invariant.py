@@ -37,7 +37,7 @@ def _layer1_pure_training_columns() -> list[str]:
 
 
 def verify_layer1_brier_invariant(*, banned_path: Path) -> dict[str, Any]:
-    exact, _prefixes = load_layer1_banned_spec(banned_path)
+    exact, _prefixes, _allowed = load_layer1_banned_spec(banned_path)
     training_cols = _layer1_pure_training_columns()
     violations = collect_layer1_pure_violations(training_cols, banned_path=banned_path)
     assert_layer1_training_columns_pure(training_cols, banned_path=banned_path)

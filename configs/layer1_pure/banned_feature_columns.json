@@ -20,5 +20,9 @@
     "implied_",
     "pace_scenario_prob_",
     "track_bias_pred_"
+  ],
+  "allowed_exact": [
+    "implied_prob_delta_t2_t6",
+    "implied_prob_delta_t5_t6"
   ]
 }

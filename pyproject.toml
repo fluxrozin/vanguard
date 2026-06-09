@@ -103,6 +103,8 @@ known-first-party = ["vanguard"]
 "tests/**/*.py" = ["S101"]  # テストでの assert 使用を許可
 "scripts/print_milp_bet_type_caps.py" = ["T201"]  # 診断 CLI: 人間可読 1 行 1 印字
 "scripts/purge_local_user_data.py" = ["T201"]  # 運用 CLI: 削除対象一覧と確認プロンプト
+"src/vanguard/analysis/phase_t_u0_three_model_full_report.py" = ["RUF001"]  # 日本語レポート見出し
+"src/vanguard/analysis/phase_t_u0_three_model_pro_quint_review.py" = ["RUF001"]  # 日本語レポート見出し
 
 # ==============================================================================
 # pytest
@@ -291,6 +293,9 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:run-phase-t-t6-proxy-q-asset-reconnect" = "uv run python scripts/run_phase_t_t6_proxy_q_asset_reconnect.py"
 "analysis:run-phase-t-t5-v2d-show-top3-joint-target-ablation" = "uv run python scripts/run_phase_t_t5_v2d_show_top3_joint_target_ablation.py"
 "analysis:run-phase-t-t5-v2d-band-conditional-residual-ablation" = "uv run python scripts/run_phase_t_t5_v2d_band_conditional_residual_ablation.py"
+"analysis:run-phase-t-t5-v2e-low-prob-calibration-ablation" = "uv run python scripts/run_phase_t_t5_v2e_low_prob_calibration_ablation.py"
+"analysis:run-phase-t-t6-odds-trajectory-features-t30-ablation" = "uv run python scripts/run_phase_t_t6_odds_trajectory_features_t30_ablation.py"
+"analysis:run-phase-t-u0-three-model-full-comparison" = "uv run python scripts/run_phase_t_u0_three_model_full_comparison.py"
 "analysis:run-phase-t-t5-proxy-ng-month-l1-diagnostic" = "uv run python scripts/run_phase_t_t5_proxy_ng_month_l1_diagnostic.py"
 "analysis:run-phase-t-p0-research-l1-candidate-closure" = "uv run python scripts/run_phase_t_p0_research_l1_candidate_closure.py"
 "analysis:run-dev-lane-followup-verification" = "uv run python scripts/run_dev_lane_followup_verification.py"

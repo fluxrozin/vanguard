@@ -179,6 +179,7 @@ class ModelConfig(BaseModel):
     db_pre_race_odds_snapshot_key: str = "t6"
     use_pre_race_odds_t6_for_layer1: bool = False
     layer1_t6_market_stage: Literal["i2_0", "i2_1", "i2_2", "i2_3", "i2_4"] = "i2_0"
+    include_odds_trajectory_t2_to_t6: bool = False
 
     @field_validator("db_pre_race_odds_snapshot_key")
     @classmethod

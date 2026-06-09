@@ -492,6 +492,7 @@ def get_feature_columns(
     include_form_peak_index: bool = False,
     layer1_pure: bool = False,
     layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
+    include_odds_trajectory_t2_to_t6: bool = False,
 ) -> list[str]:
     """モデルに使用する特徴量カラム名を返す.
 
@@ -535,6 +536,8 @@ def get_feature_columns(
         include_prev_loss_counts: True のとき ``loss_*_count_3runs`` 3 列を追加する。
         layer1_pure: True の場合、オッズ・インプライド・市場代理列を
             ホワイトリストから除外する (`layer1-decision-layer-spec.md` §4)。
+        include_odds_trajectory_t2_to_t6: True の場合、T-30 契約の
+            t2〜t6 オッズ軌道特徴をホワイトリストに追加する (Phase T T6 ablation)。
 
     Returns:
         特徴量カラム名のリスト。Target Encoding カラムは含まない
@@ -616,6 +619,10 @@ def get_feature_columns(
         from vanguard.analysis.layer1_t6_market_features import extra_columns_for_stage
 
         cols = cols + list(extra_columns_for_stage(layer1_t6_market_stage))
+    if include_odds_trajectory_t2_to_t6:
+        from vanguard.analysis.odds_trajectory_features import ODDS_TRAJECTORY_T2_T6_FEATURE_COLUMNS
+
+        cols = cols + list(ODDS_TRAJECTORY_T2_T6_FEATURE_COLUMNS)
     if layer1_pure:
         cols = [c for c in cols if c not in LAYER1_PURE_CODE_EXCLUDED_FEATURES]
     return cols

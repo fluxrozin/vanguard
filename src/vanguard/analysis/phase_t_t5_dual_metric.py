@@ -118,6 +118,7 @@ def _resolve_feature_columns(*, cfg: ProfitabilityConfig, sample_df: pd.DataFram
         include_prev_speed_nishida=cfg.model.include_prev_speed_nishida,
         layer1_pure=cfg.model.layer1_pure,
         layer1_t6_market_stage=cfg.model.layer1_t6_market_stage,
+        include_odds_trajectory_t2_to_t6=cfg.model.include_odds_trajectory_t2_to_t6,
     )
     te_cols = get_target_encoding_columns()
     if sample_df is not None:

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-09T11:10:56.182614+00:00",
+  "generated_at": "2026-06-09T11:43:39.011739+00:00",
   "approach": "pro_preset_quint",
   "approach_version": "pro_preset_quint_longterm_v1",
   "note": "現行 PRO 正本: 標準 (MILP) + 保守/分散/積極/勝負 (v3 TacticProfile)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 B: 系全体 (モデル + プリセット + ゲート) として比較。",

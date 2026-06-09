@@ -7,21 +7,24 @@ from collections.abc import Sequence
 from pathlib import Path
 
 
-def load_layer1_banned_spec(path: Path) -> tuple[frozenset[str], tuple[str, ...]]:
-    """JSON から禁止列 (完全一致・接頭辞) を読み込む.
+def load_layer1_banned_spec(path: Path) -> tuple[frozenset[str], tuple[str, ...], frozenset[str]]:
+    """JSON から禁止列 (完全一致・接頭辞) と例外許可列を読み込む.
 
     スキーマ::
         {
           "exact": ["odds", ...],
-          "prefixes": ["implied_", ...]
+          "prefixes": ["implied_", ...],
+          "allowed_exact": ["implied_prob_delta_t2_t6", ...]
         }
     """
     raw = json.loads(path.read_text(encoding="utf-8"))
     exact_list = raw.get("exact", [])
     prefix_list = raw.get("prefixes", [])
+    allowed_list = raw.get("allowed_exact", [])
     exact = frozenset(str(x).strip() for x in exact_list if str(x).strip())
     prefixes = tuple(str(p).strip() for p in prefix_list if str(p).strip())
-    return exact, prefixes
+    allowed = frozenset(str(x).strip() for x in allowed_list if str(x).strip())
+    return exact, prefixes, allowed
 
 
 def collect_layer1_pure_violations(
@@ -30,9 +33,11 @@ def collect_layer1_pure_violations(
     banned_path: Path,
 ) -> list[str]:
     """学習に使う列名 ``feature_cols`` のうち禁止に該当するものを列挙する."""
-    exact, prefixes = load_layer1_banned_spec(banned_path)
+    exact, prefixes, allowed = load_layer1_banned_spec(banned_path)
     bad: list[str] = []
     for c in feature_cols:
+        if c in allowed:
+            continue
         if c in exact:
             bad.append(f"{c} (exact)")
             continue

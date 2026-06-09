@@ -1,6 +1,6 @@
 # Phase: 現行標準 + 四戦術 長期 OOF 決済 BT 比較
 
-- generated_at: `2026-06-09T11:11:01.145114+00:00`
+- generated_at: `2026-06-09T11:43:43.882015+00:00`
 - pipeline: OOF 固定 + v3 TacticProfile (PRO 五束)
 - comparison: 標準 vs 保守 vs 分散 vs 積極 vs 勝負
 - test_period: OOF 窓 {'2023_2024': 'artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv', '2024_2025': 'artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv'} (合算 4198 レース)

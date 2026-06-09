@@ -1,0 +1,1116 @@
+{
+  "generated_at": "2026-06-09T13:10:42.255935+00:00",
+  "approach": "phase_t_t5_v2e_low_prob_calibration_ablation",
+  "base_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+  "v2e_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_low_prob_cal_v2e",
+  "raw_oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3/oof_predictions_full.csv",
+  "low_prob_threshold": 0.04,
+  "methods": [
+    "v2c_foldwise_platt",
+    "low_prob_global_scale",
+    "low_prob_quantile_bin12_scale",
+    "low_prob_odds_band_scale",
+    "low_prob_popularity_band_scale"
+  ],
+  "preflight": {
+    "ok": true,
+    "violations": [],
+    "checks": {
+      "show_top3_raw_oof_present": true
+    }
+  },
+  "json_path": "artifacts/monitoring/phase_t_t5_v2e_low_prob_calibration_ablation_20260609.json",
+  "forbidden": [
+    "model_retrain",
+    "holdout_adaptation",
+    "production_toml_change"
+  ],
+  "pro_quint_bt_skipped": true,
+  "pro_quint_bt_candidates": [
+    "low_prob_global_scale",
+    "low_prob_odds_band_scale",
+    "low_prob_popularity_band_scale",
+    "v2c_foldwise_platt"
+  ],
+  "method_results": [
+    {
+      "method": "v2c_foldwise_platt",
+      "label": "v2c fold-wise Platt (baseline)",
+      "calibrated_metrics_eval": {
+        "auc": 0.8527682830436174,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": 0.011270000374613343,
+        "brier": 0.058373119477926935,
+        "ece": 0.014000344482741223,
+        "low_bin_mean_abs_gap_pt": 1.585,
+        "quantile_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.78,
+            "actual_pct": 0.15,
+            "gap_pt": -1.63
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.39,
+            "actual_pct": 0.85,
+            "gap_pt": -1.54
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.48,
+            "actual_pct": 3.22,
+            "gap_pt": -0.26
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.88,
+            "actual_pct": 8.09,
+            "gap_pt": 2.21
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.46,
+            "gap_pt": 1.35
+          }
+        ],
+        "n_rows": 57186
+      },
+      "top2_policy_eval": {
+        "policy_id": "top2_per_race",
+        "description": "各レース score 上位2頭",
+        "n_rows": 57186,
+        "n_races": 4198,
+        "n_selected": 8396,
+        "precision": 0.2541686517389233,
+        "recall": 0.5076117982873454,
+        "race_recall": 0.5083373034778466,
+        "lift_vs_base_rate": 3.457394985333508,
+        "base_positive_rate": 0.0735144965551009,
+        "race_coverage": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "spearman_score_popularity": -0.6811313232861236,
+        "popularity_band_lift": [
+          {
+            "band": "1",
+            "n": 4184,
+            "baseline_positive_rate": 0.3422562141491396,
+            "selected_positive_rate": 0.4076005961251863,
+            "lift_vs_base": 1.190922412142304,
+            "lift_pp": 6.534438197604669
+          },
+          {
+            "band": "10+",
+            "n": 19969,
+            "baseline_positive_rate": 0.008863738795132456,
+            "selected_positive_rate": 0.04524886877828054,
+            "lift_vs_base": 5.10494158549991,
+            "lift_pp": 3.6385129983148086
+          },
+          {
+            "band": "2-3",
+            "n": 8362,
+            "baseline_positive_rate": 0.1652714661564219,
+            "selected_positive_rate": 0.23225806451612904,
+            "lift_vs_base": 1.4053125437654639,
+            "lift_pp": 6.698659835970713
+          },
+          {
+            "band": "4-6",
+            "n": 12528,
+            "baseline_positive_rate": 0.070801404853129,
+            "selected_positive_rate": 0.14918676388109928,
+            "lift_vs_base": 2.107115871366868,
+            "lift_pp": 7.8385359027970285
+          },
+          {
+            "band": "7-9",
+            "n": 12143,
+            "baseline_positive_rate": 0.02684674297949436,
+            "selected_positive_rate": 0.07236842105263158,
+            "lift_vs_base": 2.6956126896997095,
+            "lift_pp": 4.552167807313722
+          }
+        ],
+        "odds_band_lift": [
+          {
+            "band": "10〜20",
+            "n": 8756,
+            "baseline_positive_rate": 0.0583599817268159,
+            "selected_positive_rate": 0.12118226600985221,
+            "lift_vs_base": 2.0764616852881916,
+            "lift_pp": 6.2822284283036325
+          },
+          {
+            "band": "20+",
+            "n": 31416,
+            "baseline_positive_rate": 0.013209829386299974,
+            "selected_positive_rate": 0.0581039755351682,
+            "lift_vs_base": 4.398540952802034,
+            "lift_pp": 4.489414614886822
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 5082,
+            "baseline_positive_rate": 0.2154663518299882,
+            "selected_positive_rate": 0.2690033783783784,
+            "lift_vs_base": 1.2484704738985561,
+            "lift_pp": 5.3537026548390205
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8845,
+            "baseline_positive_rate": 0.11057094403617863,
+            "selected_positive_rate": 0.17060732498840983,
+            "lift_vs_base": 1.542967064951416,
+            "lift_pp": 6.00363809522312
+          },
+          {
+            "band": "〜3.0",
+            "n": 3087,
+            "baseline_positive_rate": 0.39034661483641075,
+            "selected_positive_rate": 0.4396003633060854,
+            "lift_vs_base": 1.1261795199384943,
+            "lift_pp": 4.925374846967462
+          }
+        ],
+        "release_b_budget_ok": true
+      },
+      "m_rules_eval": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": true,
+        "M5_reference_only": true,
+        "all_pass": true
+      },
+      "detection_score_preserved": true,
+      "gates": {
+        "ece_not_worse_than_baseline": true,
+        "ece_improved_vs_baseline": false,
+        "low_bin_gap_improved": false,
+        "precision_not_degraded": true,
+        "recall_not_degraded": true,
+        "m_rules_pass": true,
+        "method_pass": true
+      },
+      "comparison_vs_baseline": {
+        "ece_delta": null,
+        "low_bin_gap_delta_pt": null
+      }
+    },
+    {
+      "method": "low_prob_global_scale",
+      "label": "低確率帯のみ global scale",
+      "calibrated_metrics_eval": {
+        "auc": 0.8527560847640444,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": 0.011257802095040348,
+        "brier": 0.058314756814945835,
+        "ece": 0.011626527021832148,
+        "low_bin_mean_abs_gap_pt": 0.54,
+        "quantile_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 0.89,
+            "actual_pct": 0.15,
+            "gap_pt": -0.74
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 1.2,
+            "actual_pct": 0.86,
+            "gap_pt": -0.34
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 2.04,
+            "actual_pct": 3.21,
+            "gap_pt": 1.17
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.88,
+            "actual_pct": 8.09,
+            "gap_pt": 2.21
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.46,
+            "gap_pt": 1.35
+          }
+        ],
+        "n_rows": 57186
+      },
+      "top2_policy_eval": {
+        "policy_id": "top2_per_race",
+        "description": "各レース score 上位2頭",
+        "n_rows": 57186,
+        "n_races": 4198,
+        "n_selected": 8396,
+        "precision": 0.2541686517389233,
+        "recall": 0.5076117982873454,
+        "race_recall": 0.5083373034778466,
+        "lift_vs_base_rate": 3.457394985333508,
+        "base_positive_rate": 0.0735144965551009,
+        "race_coverage": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "spearman_score_popularity": -0.6811313232861236,
+        "popularity_band_lift": [
+          {
+            "band": "1",
+            "n": 4184,
+            "baseline_positive_rate": 0.3422562141491396,
+            "selected_positive_rate": 0.4076005961251863,
+            "lift_vs_base": 1.190922412142304,
+            "lift_pp": 6.534438197604669
+          },
+          {
+            "band": "10+",
+            "n": 19969,
+            "baseline_positive_rate": 0.008863738795132456,
+            "selected_positive_rate": 0.04524886877828054,
+            "lift_vs_base": 5.10494158549991,
+            "lift_pp": 3.6385129983148086
+          },
+          {
+            "band": "2-3",
+            "n": 8362,
+            "baseline_positive_rate": 0.1652714661564219,
+            "selected_positive_rate": 0.23225806451612904,
+            "lift_vs_base": 1.4053125437654639,
+            "lift_pp": 6.698659835970713
+          },
+          {
+            "band": "4-6",
+            "n": 12528,
+            "baseline_positive_rate": 0.070801404853129,
+            "selected_positive_rate": 0.14918676388109928,
+            "lift_vs_base": 2.107115871366868,
+            "lift_pp": 7.8385359027970285
+          },
+          {
+            "band": "7-9",
+            "n": 12143,
+            "baseline_positive_rate": 0.02684674297949436,
+            "selected_positive_rate": 0.07236842105263158,
+            "lift_vs_base": 2.6956126896997095,
+            "lift_pp": 4.552167807313722
+          }
+        ],
+        "odds_band_lift": [
+          {
+            "band": "10〜20",
+            "n": 8756,
+            "baseline_positive_rate": 0.0583599817268159,
+            "selected_positive_rate": 0.12118226600985221,
+            "lift_vs_base": 2.0764616852881916,
+            "lift_pp": 6.2822284283036325
+          },
+          {
+            "band": "20+",
+            "n": 31416,
+            "baseline_positive_rate": 0.013209829386299974,
+            "selected_positive_rate": 0.0581039755351682,
+            "lift_vs_base": 4.398540952802034,
+            "lift_pp": 4.489414614886822
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 5082,
+            "baseline_positive_rate": 0.2154663518299882,
+            "selected_positive_rate": 0.2690033783783784,
+            "lift_vs_base": 1.2484704738985561,
+            "lift_pp": 5.3537026548390205
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8845,
+            "baseline_positive_rate": 0.11057094403617863,
+            "selected_positive_rate": 0.17060732498840983,
+            "lift_vs_base": 1.542967064951416,
+            "lift_pp": 6.00363809522312
+          },
+          {
+            "band": "〜3.0",
+            "n": 3087,
+            "baseline_positive_rate": 0.39034661483641075,
+            "selected_positive_rate": 0.4396003633060854,
+            "lift_vs_base": 1.1261795199384943,
+            "lift_pp": 4.925374846967462
+          }
+        ],
+        "release_b_budget_ok": true
+      },
+      "m_rules_eval": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": true,
+        "M5_reference_only": true,
+        "all_pass": true
+      },
+      "detection_score_preserved": true,
+      "gates": {
+        "ece_not_worse_than_baseline": true,
+        "ece_improved_vs_baseline": true,
+        "low_bin_gap_improved": true,
+        "precision_not_degraded": true,
+        "recall_not_degraded": true,
+        "m_rules_pass": true,
+        "method_pass": true
+      },
+      "comparison_vs_baseline": {
+        "ece_delta": -0.002373817460909075,
+        "low_bin_gap_delta_pt": -1.045
+      }
+    },
+    {
+      "method": "low_prob_quantile_bin12_scale",
+      "label": "quantile bin 1-2 のみ scale",
+      "calibrated_metrics_eval": {
+        "auc": 0.8527356570231327,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": 0.011237374354128637,
+        "brier": 0.05823859296503227,
+        "ece": 0.012406365624796491,
+        "low_bin_mean_abs_gap_pt": 1.745,
+        "quantile_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 1.92,
+            "actual_pct": 0.15,
+            "gap_pt": -1.77
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 2.58,
+            "actual_pct": 0.86,
+            "gap_pt": -1.72
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 3.76,
+            "actual_pct": 3.18,
+            "gap_pt": -0.57
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 6.34,
+            "actual_pct": 8.11,
+            "gap_pt": 1.77
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 24.09,
+            "actual_pct": 24.46,
+            "gap_pt": 0.36
+          }
+        ],
+        "n_rows": 57186
+      },
+      "top2_policy_eval": {
+        "policy_id": "top2_per_race",
+        "description": "各レース score 上位2頭",
+        "n_rows": 57186,
+        "n_races": 4198,
+        "n_selected": 8396,
+        "precision": 0.2541686517389233,
+        "recall": 0.5076117982873454,
+        "race_recall": 0.5083373034778466,
+        "lift_vs_base_rate": 3.457394985333508,
+        "base_positive_rate": 0.0735144965551009,
+        "race_coverage": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "spearman_score_popularity": -0.6811313232861236,
+        "popularity_band_lift": [
+          {
+            "band": "1",
+            "n": 4184,
+            "baseline_positive_rate": 0.3422562141491396,
+            "selected_positive_rate": 0.4076005961251863,
+            "lift_vs_base": 1.190922412142304,
+            "lift_pp": 6.534438197604669
+          },
+          {
+            "band": "10+",
+            "n": 19969,
+            "baseline_positive_rate": 0.008863738795132456,
+            "selected_positive_rate": 0.04524886877828054,
+            "lift_vs_base": 5.10494158549991,
+            "lift_pp": 3.6385129983148086
+          },
+          {
+            "band": "2-3",
+            "n": 8362,
+            "baseline_positive_rate": 0.1652714661564219,
+            "selected_positive_rate": 0.23225806451612904,
+            "lift_vs_base": 1.4053125437654639,
+            "lift_pp": 6.698659835970713
+          },
+          {
+            "band": "4-6",
+            "n": 12528,
+            "baseline_positive_rate": 0.070801404853129,
+            "selected_positive_rate": 0.14918676388109928,
+            "lift_vs_base": 2.107115871366868,
+            "lift_pp": 7.8385359027970285
+          },
+          {
+            "band": "7-9",
+            "n": 12143,
+            "baseline_positive_rate": 0.02684674297949436,
+            "selected_positive_rate": 0.07236842105263158,
+            "lift_vs_base": 2.6956126896997095,
+            "lift_pp": 4.552167807313722
+          }
+        ],
+        "odds_band_lift": [
+          {
+            "band": "10〜20",
+            "n": 8756,
+            "baseline_positive_rate": 0.0583599817268159,
+            "selected_positive_rate": 0.12118226600985221,
+            "lift_vs_base": 2.0764616852881916,
+            "lift_pp": 6.2822284283036325
+          },
+          {
+            "band": "20+",
+            "n": 31416,
+            "baseline_positive_rate": 0.013209829386299974,
+            "selected_positive_rate": 0.0581039755351682,
+            "lift_vs_base": 4.398540952802034,
+            "lift_pp": 4.489414614886822
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 5082,
+            "baseline_positive_rate": 0.2154663518299882,
+            "selected_positive_rate": 0.2690033783783784,
+            "lift_vs_base": 1.2484704738985561,
+            "lift_pp": 5.3537026548390205
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8845,
+            "baseline_positive_rate": 0.11057094403617863,
+            "selected_positive_rate": 0.17060732498840983,
+            "lift_vs_base": 1.542967064951416,
+            "lift_pp": 6.00363809522312
+          },
+          {
+            "band": "〜3.0",
+            "n": 3087,
+            "baseline_positive_rate": 0.39034661483641075,
+            "selected_positive_rate": 0.4396003633060854,
+            "lift_vs_base": 1.1261795199384943,
+            "lift_pp": 4.925374846967462
+          }
+        ],
+        "release_b_budget_ok": true
+      },
+      "m_rules_eval": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": true,
+        "M5_reference_only": true,
+        "all_pass": true
+      },
+      "detection_score_preserved": true,
+      "gates": {
+        "ece_not_worse_than_baseline": true,
+        "ece_improved_vs_baseline": true,
+        "low_bin_gap_improved": false,
+        "precision_not_degraded": true,
+        "recall_not_degraded": true,
+        "m_rules_pass": true,
+        "method_pass": true
+      },
+      "comparison_vs_baseline": {
+        "ece_delta": -0.001593978857944732,
+        "low_bin_gap_delta_pt": 0.16000000000000014
+      }
+    },
+    {
+      "method": "low_prob_odds_band_scale",
+      "label": "低確率 × odds_band scale",
+      "calibrated_metrics_eval": {
+        "auc": 0.8521739390441959,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": 0.010675656375191855,
+        "brier": 0.05830471011983609,
+        "ece": 0.010834181999447603,
+        "low_bin_mean_abs_gap_pt": 0.535,
+        "quantile_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 0.89,
+            "actual_pct": 0.15,
+            "gap_pt": -0.74
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 1.2,
+            "actual_pct": 0.87,
+            "gap_pt": -0.33
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 2.41,
+            "actual_pct": 3.19,
+            "gap_pt": 0.79
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.88,
+            "actual_pct": 8.09,
+            "gap_pt": 2.21
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.46,
+            "gap_pt": 1.35
+          }
+        ],
+        "n_rows": 57186
+      },
+      "top2_policy_eval": {
+        "policy_id": "top2_per_race",
+        "description": "各レース score 上位2頭",
+        "n_rows": 57186,
+        "n_races": 4198,
+        "n_selected": 8396,
+        "precision": 0.2541686517389233,
+        "recall": 0.5076117982873454,
+        "race_recall": 0.5083373034778466,
+        "lift_vs_base_rate": 3.457394985333508,
+        "base_positive_rate": 0.0735144965551009,
+        "race_coverage": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "spearman_score_popularity": -0.6811313232861236,
+        "popularity_band_lift": [
+          {
+            "band": "1",
+            "n": 4184,
+            "baseline_positive_rate": 0.3422562141491396,
+            "selected_positive_rate": 0.4076005961251863,
+            "lift_vs_base": 1.190922412142304,
+            "lift_pp": 6.534438197604669
+          },
+          {
+            "band": "10+",
+            "n": 19969,
+            "baseline_positive_rate": 0.008863738795132456,
+            "selected_positive_rate": 0.04524886877828054,
+            "lift_vs_base": 5.10494158549991,
+            "lift_pp": 3.6385129983148086
+          },
+          {
+            "band": "2-3",
+            "n": 8362,
+            "baseline_positive_rate": 0.1652714661564219,
+            "selected_positive_rate": 0.23225806451612904,
+            "lift_vs_base": 1.4053125437654639,
+            "lift_pp": 6.698659835970713
+          },
+          {
+            "band": "4-6",
+            "n": 12528,
+            "baseline_positive_rate": 0.070801404853129,
+            "selected_positive_rate": 0.14918676388109928,
+            "lift_vs_base": 2.107115871366868,
+            "lift_pp": 7.8385359027970285
+          },
+          {
+            "band": "7-9",
+            "n": 12143,
+            "baseline_positive_rate": 0.02684674297949436,
+            "selected_positive_rate": 0.07236842105263158,
+            "lift_vs_base": 2.6956126896997095,
+            "lift_pp": 4.552167807313722
+          }
+        ],
+        "odds_band_lift": [
+          {
+            "band": "10〜20",
+            "n": 8756,
+            "baseline_positive_rate": 0.0583599817268159,
+            "selected_positive_rate": 0.12118226600985221,
+            "lift_vs_base": 2.0764616852881916,
+            "lift_pp": 6.2822284283036325
+          },
+          {
+            "band": "20+",
+            "n": 31416,
+            "baseline_positive_rate": 0.013209829386299974,
+            "selected_positive_rate": 0.0581039755351682,
+            "lift_vs_base": 4.398540952802034,
+            "lift_pp": 4.489414614886822
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 5082,
+            "baseline_positive_rate": 0.2154663518299882,
+            "selected_positive_rate": 0.2690033783783784,
+            "lift_vs_base": 1.2484704738985561,
+            "lift_pp": 5.3537026548390205
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8845,
+            "baseline_positive_rate": 0.11057094403617863,
+            "selected_positive_rate": 0.17060732498840983,
+            "lift_vs_base": 1.542967064951416,
+            "lift_pp": 6.00363809522312
+          },
+          {
+            "band": "〜3.0",
+            "n": 3087,
+            "baseline_positive_rate": 0.39034661483641075,
+            "selected_positive_rate": 0.4396003633060854,
+            "lift_vs_base": 1.1261795199384943,
+            "lift_pp": 4.925374846967462
+          }
+        ],
+        "release_b_budget_ok": true
+      },
+      "m_rules_eval": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": true,
+        "M5_reference_only": true,
+        "all_pass": true
+      },
+      "detection_score_preserved": true,
+      "gates": {
+        "ece_not_worse_than_baseline": true,
+        "ece_improved_vs_baseline": true,
+        "low_bin_gap_improved": true,
+        "precision_not_degraded": true,
+        "recall_not_degraded": true,
+        "m_rules_pass": true,
+        "method_pass": true
+      },
+      "comparison_vs_baseline": {
+        "ece_delta": -0.0031661624832936205,
+        "low_bin_gap_delta_pt": -1.0499999999999998
+      }
+    },
+    {
+      "method": "low_prob_popularity_band_scale",
+      "label": "低確率 × popularity_band scale",
+      "calibrated_metrics_eval": {
+        "auc": 0.8513693486946593,
+        "auc_implied_norm": 0.8414982826690041,
+        "delta_auc_vs_implied_norm": 0.00987106602565524,
+        "brier": 0.05830877735139322,
+        "ece": 0.010530917658789793,
+        "low_bin_mean_abs_gap_pt": 0.525,
+        "quantile_bins": [
+          {
+            "bin": 1,
+            "mean_pred_pct": 0.9,
+            "actual_pct": 0.15,
+            "gap_pt": -0.76
+          },
+          {
+            "bin": 2,
+            "mean_pred_pct": 1.31,
+            "actual_pct": 1.01,
+            "gap_pt": -0.29
+          },
+          {
+            "bin": 3,
+            "mean_pred_pct": 2.4,
+            "actual_pct": 3.05,
+            "gap_pt": 0.66
+          },
+          {
+            "bin": 4,
+            "mean_pred_pct": 5.88,
+            "actual_pct": 8.09,
+            "gap_pt": 2.21
+          },
+          {
+            "bin": 5,
+            "mean_pred_pct": 23.1,
+            "actual_pct": 24.46,
+            "gap_pt": 1.35
+          }
+        ],
+        "n_rows": 57186
+      },
+      "top2_policy_eval": {
+        "policy_id": "top2_per_race",
+        "description": "各レース score 上位2頭",
+        "n_rows": 57186,
+        "n_races": 4198,
+        "n_selected": 8396,
+        "precision": 0.2541686517389233,
+        "recall": 0.5076117982873454,
+        "race_recall": 0.5083373034778466,
+        "lift_vs_base_rate": 3.457394985333508,
+        "base_positive_rate": 0.0735144965551009,
+        "race_coverage": 1.0,
+        "avg_candidates_per_race": 2.0,
+        "spearman_score_popularity": -0.6811313232861236,
+        "popularity_band_lift": [
+          {
+            "band": "1",
+            "n": 4184,
+            "baseline_positive_rate": 0.3422562141491396,
+            "selected_positive_rate": 0.4076005961251863,
+            "lift_vs_base": 1.190922412142304,
+            "lift_pp": 6.534438197604669
+          },
+          {
+            "band": "10+",
+            "n": 19969,
+            "baseline_positive_rate": 0.008863738795132456,
+            "selected_positive_rate": 0.04524886877828054,
+            "lift_vs_base": 5.10494158549991,
+            "lift_pp": 3.6385129983148086
+          },
+          {
+            "band": "2-3",
+            "n": 8362,
+            "baseline_positive_rate": 0.1652714661564219,
+            "selected_positive_rate": 0.23225806451612904,
+            "lift_vs_base": 1.4053125437654639,
+            "lift_pp": 6.698659835970713
+          },
+          {
+            "band": "4-6",
+            "n": 12528,
+            "baseline_positive_rate": 0.070801404853129,
+            "selected_positive_rate": 0.14918676388109928,
+            "lift_vs_base": 2.107115871366868,
+            "lift_pp": 7.8385359027970285
+          },
+          {
+            "band": "7-9",
+            "n": 12143,
+            "baseline_positive_rate": 0.02684674297949436,
+            "selected_positive_rate": 0.07236842105263158,
+            "lift_vs_base": 2.6956126896997095,
+            "lift_pp": 4.552167807313722
+          }
+        ],
+        "odds_band_lift": [
+          {
+            "band": "10〜20",
+            "n": 8756,
+            "baseline_positive_rate": 0.0583599817268159,
+            "selected_positive_rate": 0.12118226600985221,
+            "lift_vs_base": 2.0764616852881916,
+            "lift_pp": 6.2822284283036325
+          },
+          {
+            "band": "20+",
+            "n": 31416,
+            "baseline_positive_rate": 0.013209829386299974,
+            "selected_positive_rate": 0.0581039755351682,
+            "lift_vs_base": 4.398540952802034,
+            "lift_pp": 4.489414614886822
+          },
+          {
+            "band": "3.0〜5.0",
+            "n": 5082,
+            "baseline_positive_rate": 0.2154663518299882,
+            "selected_positive_rate": 0.2690033783783784,
+            "lift_vs_base": 1.2484704738985561,
+            "lift_pp": 5.3537026548390205
+          },
+          {
+            "band": "5.0〜10",
+            "n": 8845,
+            "baseline_positive_rate": 0.11057094403617863,
+            "selected_positive_rate": 0.17060732498840983,
+            "lift_vs_base": 1.542967064951416,
+            "lift_pp": 6.00363809522312
+          },
+          {
+            "band": "〜3.0",
+            "n": 3087,
+            "baseline_positive_rate": 0.39034661483641075,
+            "selected_positive_rate": 0.4396003633060854,
+            "lift_vs_base": 1.1261795199384943,
+            "lift_pp": 4.925374846967462
+          }
+        ],
+        "release_b_budget_ok": true
+      },
+      "m_rules_eval": {
+        "M1": true,
+        "M2": true,
+        "M3": true,
+        "M4": true,
+        "M5_reference_only": true,
+        "all_pass": true
+      },
+      "detection_score_preserved": true,
+      "gates": {
+        "ece_not_worse_than_baseline": true,
+        "ece_improved_vs_baseline": true,
+        "low_bin_gap_improved": true,
+        "precision_not_degraded": true,
+        "recall_not_degraded": true,
+        "m_rules_pass": true,
+        "method_pass": true
+      },
+      "comparison_vs_baseline": {
+        "ece_delta": -0.003469426823951431,
+        "low_bin_gap_delta_pt": -1.06
+      }
+    }
+  ],
+  "best_method": {
+    "method": "low_prob_popularity_band_scale",
+    "label": "低確率 × popularity_band scale",
+    "calibrated_metrics_eval": {
+      "auc": 0.8513693486946593,
+      "auc_implied_norm": 0.8414982826690041,
+      "delta_auc_vs_implied_norm": 0.00987106602565524,
+      "brier": 0.05830877735139322,
+      "ece": 0.010530917658789793,
+      "low_bin_mean_abs_gap_pt": 0.525,
+      "quantile_bins": [
+        {
+          "bin": 1,
+          "mean_pred_pct": 0.9,
+          "actual_pct": 0.15,
+          "gap_pt": -0.76
+        },
+        {
+          "bin": 2,
+          "mean_pred_pct": 1.31,
+          "actual_pct": 1.01,
+          "gap_pt": -0.29
+        },
+        {
+          "bin": 3,
+          "mean_pred_pct": 2.4,
+          "actual_pct": 3.05,
+          "gap_pt": 0.66
+        },
+        {
+          "bin": 4,
+          "mean_pred_pct": 5.88,
+          "actual_pct": 8.09,
+          "gap_pt": 2.21
+        },
+        {
+          "bin": 5,
+          "mean_pred_pct": 23.1,
+          "actual_pct": 24.46,
+          "gap_pt": 1.35
+        }
+      ],
+      "n_rows": 57186
+    },
+    "top2_policy_eval": {
+      "policy_id": "top2_per_race",
+      "description": "各レース score 上位2頭",
+      "n_rows": 57186,
+      "n_races": 4198,
+      "n_selected": 8396,
+      "precision": 0.2541686517389233,
+      "recall": 0.5076117982873454,
+      "race_recall": 0.5083373034778466,
+      "lift_vs_base_rate": 3.457394985333508,
+      "base_positive_rate": 0.0735144965551009,
+      "race_coverage": 1.0,
+      "avg_candidates_per_race": 2.0,
+      "spearman_score_popularity": -0.6811313232861236,
+      "popularity_band_lift": [
+        {
+          "band": "1",
+          "n": 4184,
+          "baseline_positive_rate": 0.3422562141491396,
+          "selected_positive_rate": 0.4076005961251863,
+          "lift_vs_base": 1.190922412142304,
+          "lift_pp": 6.534438197604669
+        },
+        {
+          "band": "10+",
+          "n": 19969,
+          "baseline_positive_rate": 0.008863738795132456,
+          "selected_positive_rate": 0.04524886877828054,
+          "lift_vs_base": 5.10494158549991,
+          "lift_pp": 3.6385129983148086
+        },
+        {
+          "band": "2-3",
+          "n": 8362,
+          "baseline_positive_rate": 0.1652714661564219,
+          "selected_positive_rate": 0.23225806451612904,
+          "lift_vs_base": 1.4053125437654639,
+          "lift_pp": 6.698659835970713
+        },
+        {
+          "band": "4-6",
+          "n": 12528,
+          "baseline_positive_rate": 0.070801404853129,
+          "selected_positive_rate": 0.14918676388109928,
+          "lift_vs_base": 2.107115871366868,
+          "lift_pp": 7.8385359027970285
+        },
+        {
+          "band": "7-9",
+          "n": 12143,
+          "baseline_positive_rate": 0.02684674297949436,
+          "selected_positive_rate": 0.07236842105263158,
+          "lift_vs_base": 2.6956126896997095,
+          "lift_pp": 4.552167807313722
+        }
+      ],
+      "odds_band_lift": [
+        {
+          "band": "10〜20",
+          "n": 8756,
+          "baseline_positive_rate": 0.0583599817268159,
+          "selected_positive_rate": 0.12118226600985221,
+          "lift_vs_base": 2.0764616852881916,
+          "lift_pp": 6.2822284283036325
+        },
+        {
+          "band": "20+",
+          "n": 31416,
+          "baseline_positive_rate": 0.013209829386299974,
+          "selected_positive_rate": 0.0581039755351682,
+          "lift_vs_base": 4.398540952802034,
+          "lift_pp": 4.489414614886822
+        },
+        {
+          "band": "3.0〜5.0",
+          "n": 5082,
+          "baseline_positive_rate": 0.2154663518299882,
+          "selected_positive_rate": 0.2690033783783784,
+          "lift_vs_base": 1.2484704738985561,
+          "lift_pp": 5.3537026548390205
+        },
+        {
+          "band": "5.0〜10",
+          "n": 8845,
+          "baseline_positive_rate": 0.11057094403617863,
+          "selected_positive_rate": 0.17060732498840983,
+          "lift_vs_base": 1.542967064951416,
+          "lift_pp": 6.00363809522312
+        },
+        {
+          "band": "〜3.0",
+          "n": 3087,
+          "baseline_positive_rate": 0.39034661483641075,
+          "selected_positive_rate": 0.4396003633060854,
+          "lift_vs_base": 1.1261795199384943,
+          "lift_pp": 4.925374846967462
+        }
+      ],
+      "release_b_budget_ok": true
+    },
+    "m_rules_eval": {
+      "M1": true,
+      "M2": true,
+      "M3": true,
+      "M4": true,
+      "M5_reference_only": true,
+      "all_pass": true
+    },
+    "detection_score_preserved": true,
+    "gates": {
+      "ece_not_worse_than_baseline": true,
+      "ece_improved_vs_baseline": true,
+      "low_bin_gap_improved": true,
+      "precision_not_degraded": true,
+      "recall_not_degraded": true,
+      "m_rules_pass": true,
+      "method_pass": true
+    },
+    "comparison_vs_baseline": {
+      "ece_delta": -0.003469426823951431,
+      "low_bin_gap_delta_pt": -1.06
+    }
+  },
+  "pro_quint_bt_by_method": {
+    "v2c_foldwise_platt": {
+      "output_path": "artifacts/monitoring/phase_t_t5_v2e_pro_quint_bt_v2c_foldwise_platt_20260609.json",
+      "standard_roi": 1.3243840271877656,
+      "conservative_roi": 0.9836096669945201,
+      "presets": {
+        "standard": 1.3243840271877656,
+        "conservative": 0.9836096669945201,
+        "diversified": 1.049417930522703,
+        "aggressive": 1.0490561028847856,
+        "gamble": 1.2368960150566435
+      }
+    },
+    "low_prob_global_scale": {
+      "output_path": "artifacts/monitoring/phase_t_t5_v2e_pro_quint_bt_low_prob_global_scale_20260609.json",
+      "standard_roi": 1.5807722238850643,
+      "conservative_roi": 0.9267518971764545,
+      "presets": {
+        "standard": 1.5807722238850643,
+        "conservative": 0.9267518971764545,
+        "diversified": 1.0564438191938346,
+        "aggressive": 1.084330802441566,
+        "gamble": 1.1837225174279724
+      }
+    },
+    "low_prob_quantile_bin12_scale": {
+      "output_path": "artifacts/monitoring/phase_t_t5_v2e_pro_quint_bt_low_prob_quantile_bin12_scale_20260609.json",
+      "standard_roi": 1.300177529799645,
+      "conservative_roi": 0.9953491591113572,
+      "presets": {
+        "standard": 1.300177529799645,
+        "conservative": 0.9953491591113572,
+        "diversified": 1.055644369027418,
+        "aggressive": 1.0556329003320324,
+        "gamble": 1.259879571810883
+      }
+    },
+    "low_prob_odds_band_scale": {
+      "output_path": "artifacts/monitoring/phase_t_t5_v2e_pro_quint_bt_low_prob_odds_band_scale_20260609.json",
+      "standard_roi": 1.6341792782305007,
+      "conservative_roi": 0.9357456441212786,
+      "presets": {
+        "standard": 1.6341792782305007,
+        "conservative": 0.9357456441212786,
+        "diversified": 1.0741754688510454,
+        "aggressive": 1.0832234413584176,
+        "gamble": 1.1949901380670611
+      }
+    },
+    "low_prob_popularity_band_scale": {
+      "output_path": "artifacts/monitoring/phase_t_t5_v2e_pro_quint_bt_low_prob_popularity_band_scale_20260609.json",
+      "standard_roi": 1.7360483141712957,
+      "conservative_roi": 0.9390543864443837,
+      "presets": {
+        "standard": 1.7360483141712957,
+        "conservative": 0.9390543864443837,
+        "diversified": 1.0567779034690798,
+        "aggressive": 1.0728706463858952,
+        "gamble": 1.1868974335555758
+      }
+    }
+  },
+  "ablation_verdict": {
+    "verdict": "v2c_baseline_retained_v2e_fail",
+    "promoted_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+    "promoted_calibration_method": "low_prob_popularity_band_scale",
+    "baseline_method": "v2c_foldwise_platt",
+    "roi_gate_pass": false,
+    "standard_roi_delta_pp": 0.4116642869835301,
+    "conservative_roi_delta_pp": -0.04455528055013647,
+    "next_actions": [
+      "document_v2e_fail"
+    ]
+  },
+  "calibrated_oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3_low_prob_cal_v2e",
+  "ablation_status": "COMPLETE",
+  "pro_quint_bt_merged": true
+}
