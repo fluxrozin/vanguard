@@ -79,8 +79,18 @@ def test_score_aggressive_prefers_purchase_rate_target_over_marginal_roi() -> No
 
 
 def test_score_conservative_prefers_higher_roi() -> None:
-    high_roi: PresetExperimentMetrics = {"available": True, "roi": 1.18, "purchase_rate": 0.12}
-    mid_roi: PresetExperimentMetrics = {"available": True, "roi": 1.05, "purchase_rate": 0.20}
+    high_roi: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.08,
+        "purchase_rate": 0.55,
+        "late_window_roi": 1.06,
+    }
+    mid_roi: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.04,
+        "purchase_rate": 0.52,
+        "late_window_roi": 1.01,
+    }
     assert score_conservative_tuning_metrics(high_roi) > score_conservative_tuning_metrics(mid_roi)
 
 
@@ -95,3 +105,68 @@ def test_enrich_metrics_computes_purchase_rate_from_n_races() -> None:
 def test_score_conservative_penalizes_roi_below_one() -> None:
     bad: PresetExperimentMetrics = {"available": True, "roi": 0.88, "purchase_rate": 0.10}
     assert score_conservative_tuning_metrics(bad) < 0.0
+
+
+def test_score_conservative_prefers_late_window_roi_when_both_windows_ok() -> None:
+    balanced: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.04,
+        "purchase_rate": 0.55,
+        "late_window_roi": 1.02,
+    }
+    late_strong: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.03,
+        "purchase_rate": 0.50,
+        "late_window_roi": 1.08,
+    }
+    assert score_conservative_tuning_metrics(late_strong) > score_conservative_tuning_metrics(balanced)
+
+
+def test_score_conservative_prefers_higher_late_window_when_constraints_met() -> None:
+    weak_late: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.05,
+        "purchase_rate": 0.60,
+        "late_window_roi": 0.93,
+    }
+    stronger_late: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.03,
+        "purchase_rate": 0.58,
+        "late_window_roi": 0.97,
+    }
+    assert score_conservative_tuning_metrics(stronger_late) > score_conservative_tuning_metrics(weak_late)
+
+
+def test_score_conservative_penalizes_low_purchase_rate_even_if_late_window_ok() -> None:
+    low_participation: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.10,
+        "purchase_rate": 0.05,
+        "late_window_roi": 1.20,
+    }
+    healthy: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.04,
+        "purchase_rate": 0.55,
+        "late_window_roi": 1.02,
+    }
+    assert score_conservative_tuning_metrics(low_participation) < 0.0
+    assert score_conservative_tuning_metrics(healthy) > score_conservative_tuning_metrics(low_participation)
+
+
+def test_score_conservative_bonus_when_late_window_reaches_one() -> None:
+    at_floor: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.03,
+        "purchase_rate": 0.55,
+        "late_window_roi": 1.0,
+    }
+    above_floor: PresetExperimentMetrics = {
+        "available": True,
+        "roi": 1.03,
+        "purchase_rate": 0.55,
+        "late_window_roi": 1.05,
+    }
+    assert score_conservative_tuning_metrics(above_floor) > score_conservative_tuning_metrics(at_floor)

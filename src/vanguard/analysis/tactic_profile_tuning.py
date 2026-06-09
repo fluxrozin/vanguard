@@ -26,6 +26,9 @@ from vanguard.models.prediction import ProRaceTactic
 
 ROI_HARD_FLOOR = 1.0
 AGGRESSIVE_PURCHASE_RATE_TARGET = 0.70
+CONSERVATIVE_LATE_WINDOW_KEY = "2024_2025"
+CONSERVATIVE_LATE_WINDOW_ROI_FLOOR = 1.0
+CONSERVATIVE_PURCHASE_RATE_FLOOR = 0.45
 AGGRESSIVE_PEER_PRESETS: tuple[tuple[str, ProRaceTactic], ...] = (
     ("diversified", "diversify"),
     ("conservative", "conservative"),
@@ -43,6 +46,9 @@ class TacticTuningMetrics(PresetExperimentMetrics, total=False):
     n_bet_races: int
     oof_race_count: int
     purchase_rate: float
+    late_window_key: str
+    late_window_roi: float
+    late_window_n_races: int
 
 
 def count_oof_races(
@@ -101,13 +107,30 @@ def score_aggressive_tuning_metrics(
 
 
 def score_conservative_tuning_metrics(metrics: PresetExperimentMetrics) -> float:
-    """保守: 回収率 100% 超を前提に ROI を最大化する."""
+    """保守: 合算・購入率 45% 超を前提に後半窓 ROI を最大化する.
+
+    後半窓 100% 超は購入率とトレードオフのためハード制約にしない。
+    合算 100% 未満・購入率 45% 未満のみ強いペナルティとする。
+    """
     if not metrics.get("available"):
         return -1e9
     roi = float(metrics.get("roi") or 0.0)
+    purchase_rate = float(metrics.get("purchase_rate") or 0.0)
+    late_raw = metrics.get("late_window_roi")
+    if late_raw is not None:
+        late_roi = float(late_raw)
+        if roi < ROI_HARD_FLOOR:
+            return -1e9 + roi * 200.0 + late_roi * 120.0 + purchase_rate * 60.0
+        if purchase_rate < CONSERVATIVE_PURCHASE_RATE_FLOOR:
+            return -1e9 + purchase_rate * 400.0 + late_roi * 80.0 + roi * 40.0
+        score = late_roi * 1000.0 + roi * 200.0 + purchase_rate * 80.0
+        if late_roi >= CONSERVATIVE_LATE_WINDOW_ROI_FLOOR:
+            score += 200.0
+        return score
     if roi < ROI_HARD_FLOOR:
         return -1e9 + roi * 200.0
-    purchase_rate = float(metrics.get("purchase_rate") or 0.0)
+    if purchase_rate < CONSERVATIVE_PURCHASE_RATE_FLOOR:
+        return -1e9 + purchase_rate * 300.0 + roi * 80.0
     return (roi - ROI_HARD_FLOOR) * 900.0 + purchase_rate * 40.0
 
 
@@ -122,6 +145,50 @@ def score_tactic_tuning_metrics(
     return score_conservative_tuning_metrics(metrics)
 
 
+def _build_tactic_tuning_spec(tuning: TacticTuningParams) -> ExperimentPresetRunSpec:
+    tactic = tuning.tactic
+    return ExperimentPresetRunSpec(
+        key=f"tactic_tune_{tactic}",
+        label=f"戦術チューニング {tactic}",
+        pro_race_tactic=pro_race_tactic_for_tune(tactic),
+        resolve_params=make_apply_tactic_tuning_resolver(tactic, tuning),
+        enforce_tactic_gates=False,
+        scale_stakes_to_budget=False,
+    )
+
+
+def _late_window_metrics_for_conservative(
+    *,
+    spec: ExperimentPresetRunSpec,
+    base_params: PortfolioParams,
+    window_to_path: dict[Any, Any],
+    settlement_supplements: dict[str, Any] | None,
+    max_races_per_window: int,
+    normalize_budget_jpy: int | None,
+) -> dict[str, float | int | str] | None:
+    """保守チューニング用: 後半 eval 窓のみの ROI を測る."""
+    if spec.pro_race_tactic != "conservative":
+        return None
+    late_path = window_to_path.get(CONSERVATIVE_LATE_WINDOW_KEY)
+    if late_path is None:
+        return None
+    late_metrics = run_experiment_preset(
+        spec=spec,
+        window_to_path={CONSERVATIVE_LATE_WINDOW_KEY: late_path},
+        base_params=base_params,
+        settlement_supplements=settlement_supplements,
+        max_races_per_window=max_races_per_window,
+        normalize_budget_jpy=normalize_budget_jpy,
+    )
+    if not late_metrics.get("available"):
+        return None
+    return {
+        "late_window_key": CONSERVATIVE_LATE_WINDOW_KEY,
+        "late_window_roi": float(late_metrics.get("roi") or 0.0),
+        "late_window_n_races": int(late_metrics.get("n_races") or 0),
+    }
+
+
 def run_tactic_tuning_metrics(
     *,
     tuning: TacticTuningParams,
@@ -132,15 +199,7 @@ def run_tactic_tuning_metrics(
     normalize_budget_jpy: int | None = 3000,
 ) -> TacticTuningMetrics:
     """1 戦術チューニング試行の OOF 決済 BT."""
-    tactic = tuning.tactic
-    spec = ExperimentPresetRunSpec(
-        key=f"tactic_tune_{tactic}",
-        label=f"戦術チューニング {tactic}",
-        pro_race_tactic=pro_race_tactic_for_tune(tactic),
-        resolve_params=make_apply_tactic_tuning_resolver(tactic, tuning),
-        enforce_tactic_gates=False,
-        scale_stakes_to_budget=False,
-    )
+    spec = _build_tactic_tuning_spec(tuning)
     metrics = run_experiment_preset(
         spec=spec,
         window_to_path=window_to_path,
@@ -150,7 +209,18 @@ def run_tactic_tuning_metrics(
         normalize_budget_jpy=normalize_budget_jpy,
     )
     total_oof = count_oof_races(window_to_path, max_races_per_window=max_races_per_window)
-    return enrich_metrics_with_purchase_rate(metrics, total_oof_races=total_oof)
+    enriched: TacticTuningMetrics = enrich_metrics_with_purchase_rate(metrics, total_oof_races=total_oof)
+    late = _late_window_metrics_for_conservative(
+        spec=spec,
+        base_params=base_params,
+        window_to_path=window_to_path,
+        settlement_supplements=settlement_supplements,
+        max_races_per_window=max_races_per_window,
+        normalize_budget_jpy=normalize_budget_jpy,
+    )
+    if late is not None:
+        enriched.update(late)
+    return enriched
 
 
 def run_baseline_peer_purchase_rates(
@@ -328,20 +398,20 @@ def _conservative_tuning_from_trial(
     base = TacticTuningParams.conservative_defaults()
     ref = anchor or base
     if phase == "wide":
-        min_eri = trial.suggest_float("min_eri_add", 0.12, 0.32, step=0.02)
+        min_eri = trial.suggest_float("min_eri_add", 0.14, 0.26, step=0.02)
         gate = trial.suggest_int("min_tickets_gate", 1, 2)
-        slot = trial.suggest_int("ticket_slot_jpy", 400, 600, step=50)
+        slot = trial.suggest_int("ticket_slot_jpy", 450, 600, step=25)
         ceiling = trial.suggest_int("max_tickets_ceiling", 3, 6)
-        conc_gate = trial.suggest_float("gate_max_concentration", 0.52, 0.72, step=0.02)
-        min_profit = trial.suggest_int("min_total_expected_profit_jpy", 0, 350, step=25)
-        show_ev = trial.suggest_float("show_ev_threshold_add", 0.04, 0.16, step=0.02)
-        wide_ev = trial.suggest_float("wide_ev_threshold_add", 0.06, 0.18, step=0.02)
-        frame_ev = trial.suggest_float("frame_quinella_ev_threshold_add", 0.04, 0.14, step=0.02)
+        conc_gate = trial.suggest_float("gate_max_concentration", 0.58, 0.74, step=0.02)
+        min_profit = trial.suggest_int("min_total_expected_profit_jpy", 20, 140, step=10)
+        show_ev = trial.suggest_float("show_ev_threshold_add", 0.02, 0.12, step=0.02)
+        wide_ev = trial.suggest_float("wide_ev_threshold_add", 0.04, 0.14, step=0.02)
+        frame_ev = trial.suggest_float("frame_quinella_ev_threshold_add", 0.08, 0.18, step=0.02)
     else:
         min_eri = trial.suggest_float(
             "min_eri_add",
-            max(0.08, (ref.min_eri_add or 0.24) - 0.04),
-            min(0.36, (ref.min_eri_add or 0.24) + 0.04),
+            max(0.08, (ref.min_eri_add or 0.15) - 0.04),
+            min(0.36, (ref.min_eri_add or 0.15) + 0.04),
             step=0.01,
         )
         gate = trial.suggest_int(
@@ -349,8 +419,8 @@ def _conservative_tuning_from_trial(
             max(1, (ref.min_tickets_gate or 1) - 1),
             min(2, (ref.min_tickets_gate or 1) + 1),
         )
-        slot_lo = max(350, (ref.ticket_slot_jpy or 500) - 80)
-        slot_hi = min(650, (ref.ticket_slot_jpy or 500) + 80)
+        slot_lo = max(350, (ref.ticket_slot_jpy or 570) - 80)
+        slot_hi = min(650, (ref.ticket_slot_jpy or 570) + 80)
         slot = trial.suggest_int("ticket_slot_jpy", slot_lo, slot_hi, step=25)
         ceiling = trial.suggest_int(
             "max_tickets_ceiling",
@@ -365,26 +435,26 @@ def _conservative_tuning_from_trial(
         )
         min_profit = trial.suggest_int(
             "min_total_expected_profit_jpy",
-            max(0, (ref.min_total_expected_profit_jpy or 200) - 80),
-            min(400, (ref.min_total_expected_profit_jpy or 200) + 80),
+            max(0, (ref.min_total_expected_profit_jpy or 45) - 80),
+            min(400, (ref.min_total_expected_profit_jpy or 45) + 80),
             step=20,
         )
         show_ev = trial.suggest_float(
             "show_ev_threshold_add",
-            max(0.02, (ref.show_ev_threshold_add or 0.10) - 0.04),
-            min(0.20, (ref.show_ev_threshold_add or 0.10) + 0.04),
+            max(0.02, (ref.show_ev_threshold_add or 0.05) - 0.04),
+            min(0.20, (ref.show_ev_threshold_add or 0.05) + 0.04),
             step=0.01,
         )
         wide_ev = trial.suggest_float(
             "wide_ev_threshold_add",
-            max(0.04, (ref.wide_ev_threshold_add or 0.12) - 0.04),
-            min(0.22, (ref.wide_ev_threshold_add or 0.12) + 0.04),
+            max(0.04, (ref.wide_ev_threshold_add or 0.05) - 0.04),
+            min(0.22, (ref.wide_ev_threshold_add or 0.05) + 0.04),
             step=0.01,
         )
         frame_ev = trial.suggest_float(
             "frame_quinella_ev_threshold_add",
-            max(0.02, (ref.frame_quinella_ev_threshold_add or 0.08) - 0.03),
-            min(0.16, (ref.frame_quinella_ev_threshold_add or 0.08) + 0.03),
+            max(0.02, (ref.frame_quinella_ev_threshold_add or 0.14) - 0.03),
+            min(0.16, (ref.frame_quinella_ev_threshold_add or 0.14) + 0.03),
             step=0.01,
         )
     return replace(
