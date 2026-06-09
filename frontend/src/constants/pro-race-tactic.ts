@@ -36,7 +36,7 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   string
 > = {
   standard: "標準（システム推奨の戦術）",
-  conservative: "保守（資産の下落率の最小化）",
+  conservative: "保守（下落抑制・低オッズワイド除外）",
   diversify: "分散（的中頻度の最大化）",
   aggressive: "積極（参戦機会の最大化）",
   gamble: "勝負（回収期待幅の最大化）",
@@ -61,7 +61,8 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   string
 > = {
   standard: "いつもどおりの標準的な運用",
-  conservative: "予算と買い目を控えめに複勝・ワイドなど当たりやすい券種中心",
+  conservative:
+    "購入頻度を抑え、期待値の低い低オッズワイド（3.0倍未満）を避ける慎重型",
   diversify:
     "複数の馬・券種（ワイドや馬連など）に小さく分けて購入して当たりの幅を広げる",
   aggressive: "参戦機会を広げる。単勝・馬連・ワイドなどで買い目の幅を確保する",

@@ -1,0 +1,1147 @@
+{
+  "experiment_id": "phase_t_u1_conservative_preset_ablation",
+  "generated_at": "2026-06-09T16:20:28.175166+00:00",
+  "approach": "phase_t_u1_conservative_preset_ablation",
+  "evaluation_set": "full_202501_202602",
+  "model": "v2c_baseline",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "phases_run": [
+    "A",
+    "B",
+    "C",
+    "baseline"
+  ],
+  "variants_planned": [
+    "baseline",
+    "c_low_odds_penalty_0_95",
+    "c_low_odds_penalty_0_90",
+    "c_low_odds_penalty_0_85",
+    "c_low_odds_penalty_0_80"
+  ],
+  "status": "COMPLETE",
+  "baseline": {
+    "variant_id": "baseline",
+    "phase": "baseline",
+    "label": "現行保守 (変更なし)",
+    "param_overrides": {},
+    "roi": 0.921219715956558,
+    "purchase_rate": 0.6147520558185896,
+    "max_drawdown": -0.4768362700455355,
+    "monthly_positive_rate": 0.35714285714285715,
+    "n_bet_races": 2467,
+    "mean_tickets_per_bet_race": 1.0,
+    "guide_analysis": {
+      "ev_band_purchased": [
+        {
+          "band": "1.10-1.25",
+          "n_bets": 165,
+          "recovery_rate_pct": 99.51515151515152,
+          "hit_rate": 0.24242424242424243,
+          "total_profit": -240
+        },
+        {
+          "band": "1.25以上",
+          "n_bets": 2302,
+          "recovery_rate_pct": 91.45537340619308,
+          "hit_rate": 0.38271068635968725,
+          "total_profit": -46910
+        }
+      ],
+      "odds_band_purchased": [
+        {
+          "band": "10〜20",
+          "n_bets": 91,
+          "recovery_rate_pct": 69.35361216730038,
+          "hit_rate": 0.02197802197802198,
+          "total_profit": -8060
+        },
+        {
+          "band": "3.0〜5.0",
+          "n_bets": 176,
+          "recovery_rate_pct": 105.25,
+          "hit_rate": 0.22727272727272727,
+          "total_profit": 2100
+        },
+        {
+          "band": "5.0〜10",
+          "n_bets": 3,
+          "recovery_rate_pct": 0.0,
+          "hit_rate": 0.0,
+          "total_profit": -700
+        },
+        {
+          "band": "〜3.0",
+          "n_bets": 2197,
+          "recovery_rate_pct": 92.38193791157101,
+          "hit_rate": 0.4000910332271279,
+          "total_profit": -40490
+        }
+      ],
+      "ev_band_skipped_executable": [
+        {
+          "band": "1.10-1.25",
+          "n_bets": 634,
+          "recovery_rate_pct": 82.89628477097644,
+          "hit_rate": 0.15772870662460567,
+          "total_profit": -450700
+        },
+        {
+          "band": "1.25以上",
+          "n_bets": 1231,
+          "recovery_rate_pct": 100.06803282749055,
+          "hit_rate": 0.2518277822908205,
+          "total_profit": 4120
+        }
+      ]
+    },
+    "side_effect_roi_delta": {},
+    "adoption": {
+      "meets_minimum": false,
+      "meets_ideal": false,
+      "notes": [
+        "回収率100%未満かつ現行比+5pp未満",
+        "購入率が現行比で明確に低下していない"
+      ]
+    }
+  },
+  "phase_a_results": [
+    {
+      "variant_id": "a_min_odds_wide_2_5",
+      "phase": "A",
+      "label": "min_odds_wide=2.5 (除外)",
+      "param_overrides": {
+        "min_odds_wide": 2.5,
+        "wide_min_odds_exclude_enabled": true
+      },
+      "roi": 0.9981640625,
+      "purchase_rate": 0.2616496386743085,
+      "max_drawdown": -0.21865458485176795,
+      "monthly_positive_rate": 0.42857142857142855,
+      "n_bet_races": 1050,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 195,
+            "recovery_rate_pct": 95.8974358974359,
+            "hit_rate": 0.13846153846153847,
+            "total_profit": -2400
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 855,
+            "recovery_rate_pct": 100.97721518987342,
+            "hit_rate": 0.25380116959064325,
+            "total_profit": 1930
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 201,
+            "recovery_rate_pct": 98.69639794168096,
+            "hit_rate": 0.03482587064676617,
+            "total_profit": -760
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 206,
+            "recovery_rate_pct": 115.40485829959515,
+            "hit_rate": 0.24757281553398058,
+            "total_profit": 7610
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 640,
+            "recovery_rate_pct": 95.51490514905149,
+            "hit_rate": 0.290625,
+            "total_profit": -6620
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 436,
+            "recovery_rate_pct": 77.95737927907503,
+            "hit_rate": 0.12614678899082568,
+            "total_profit": -388920
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 670,
+            "recovery_rate_pct": 103.6756033801447,
+            "hit_rate": 0.19402985074626866,
+            "total_profit": 120920
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    },
+    {
+      "variant_id": "a_min_odds_wide_3_0",
+      "phase": "A",
+      "label": "min_odds_wide=3.0 (除外)",
+      "param_overrides": {
+        "min_odds_wide": 3.0,
+        "wide_min_odds_exclude_enabled": true
+      },
+      "roi": 1.0998817267888823,
+      "purchase_rate": 0.15325193122352354,
+      "max_drawdown": -0.177283600602463,
+      "monthly_positive_rate": 0.42857142857142855,
+      "n_bet_races": 615,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 197,
+            "recovery_rate_pct": 82.28426395939086,
+            "hit_rate": 0.09644670050761421,
+            "total_profit": -10470
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 418,
+            "recovery_rate_pct": 124.87272727272727,
+            "hit_rate": 0.18660287081339713,
+            "total_profit": 27360
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 266,
+            "recovery_rate_pct": 107.20930232558139,
+            "hit_rate": 0.03759398496240601,
+            "total_profit": 5580
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 286,
+            "recovery_rate_pct": 113.62533692722371,
+            "hit_rate": 0.24475524475524477,
+            "total_profit": 10110
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 60,
+            "recovery_rate_pct": 111.30952380952381,
+            "hit_rate": 0.2833333333333333,
+            "total_profit": 1900
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 293,
+            "recovery_rate_pct": 84.42739726027398,
+            "hit_rate": 0.10580204778156997,
+            "total_profit": -170520
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 256,
+            "recovery_rate_pct": 106.50911437328601,
+            "hit_rate": 0.12109375,
+            "total_profit": 80700
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    },
+    {
+      "variant_id": "a_min_odds_wide_3_5",
+      "phase": "A",
+      "label": "min_odds_wide=3.5 (除外)",
+      "param_overrides": {
+        "min_odds_wide": 3.5,
+        "wide_min_odds_exclude_enabled": true
+      },
+      "roi": 1.3239004149377593,
+      "purchase_rate": 0.10441066533765263,
+      "max_drawdown": -0.11555789157531161,
+      "monthly_positive_rate": 0.5,
+      "n_bet_races": 419,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 174,
+            "recovery_rate_pct": 84.77011494252874,
+            "hit_rate": 0.06321839080459771,
+            "total_profit": -7950
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 245,
+            "recovery_rate_pct": 168.7847730600293,
+            "hit_rate": 0.12653061224489795,
+            "total_profit": 46980
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 294,
+            "recovery_rate_pct": 131.6860465116279,
+            "hit_rate": 0.04421768707482993,
+            "total_profit": 27250
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 122,
+            "recovery_rate_pct": 136.92307692307693,
+            "hit_rate": 0.23770491803278687,
+            "total_profit": 12480
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 185,
+            "recovery_rate_pct": 52.706003784620684,
+            "hit_rate": 0.032432432432432434,
+            "total_profit": -274920
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 113,
+            "recovery_rate_pct": 90.59068534645968,
+            "hit_rate": 0.08849557522123894,
+            "total_profit": -49700
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    },
+    {
+      "variant_id": "a_min_odds_wide_4_0",
+      "phase": "A",
+      "label": "min_odds_wide=4.0 (除外)",
+      "param_overrides": {
+        "min_odds_wide": 4.0,
+        "wide_min_odds_exclude_enabled": true
+      },
+      "roi": 1.3412844036697247,
+      "purchase_rate": 0.08397707450784948,
+      "max_drawdown": -0.12018512988951927,
+      "monthly_positive_rate": 0.5,
+      "n_bet_races": 337,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 161,
+            "recovery_rate_pct": 77.08074534161491,
+            "hit_rate": 0.037267080745341616,
+            "total_profit": -11070
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 176,
+            "recovery_rate_pct": 189.4578313253012,
+            "hit_rate": 0.08522727272727272,
+            "total_profit": 44550
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 303,
+            "recovery_rate_pct": 127.67756482525365,
+            "hit_rate": 0.0429042904290429,
+            "total_profit": 24550
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 30,
+            "recovery_rate_pct": 184.28571428571428,
+            "hit_rate": 0.23333333333333334,
+            "total_profit": 7080
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 4,
+            "recovery_rate_pct": 285.0,
+            "hit_rate": 0.25,
+            "total_profit": 1850
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 157,
+            "recovery_rate_pct": 57.93611793611794,
+            "hit_rate": 0.025477707006369428,
+            "total_profit": -188320
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 78,
+            "recovery_rate_pct": 68.02145074795372,
+            "hit_rate": 0.02564102564102564,
+            "total_profit": -113300
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    }
+  ],
+  "phase_b_results": [
+    {
+      "variant_id": "b_favorite_penalty_0_95",
+      "phase": "B",
+      "label": "favorite_included_wide_ev_penalty=0.95",
+      "param_overrides": {
+        "favorite_included_wide_ev_penalty": 0.95
+      },
+      "roi": 0.9269764216366159,
+      "purchase_rate": 0.5761275853476202,
+      "max_drawdown": -0.4452750622963389,
+      "monthly_positive_rate": 0.21428571428571427,
+      "n_bet_races": 2312,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 162,
+            "recovery_rate_pct": 60.06172839506173,
+            "hit_rate": 0.14814814814814814,
+            "total_profit": -19410
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2150,
+            "recovery_rate_pct": 95.70049223778871,
+            "hit_rate": 0.39209302325581397,
+            "total_profit": -22710
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 104,
+            "recovery_rate_pct": 99.66442953020133,
+            "hit_rate": 0.038461538461538464,
+            "total_profit": -100
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 112,
+            "recovery_rate_pct": 123.27999999999999,
+            "hit_rate": 0.2767857142857143,
+            "total_profit": 5820
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2093,
+            "recovery_rate_pct": 90.95722232879339,
+            "hit_rate": 0.39751552795031053,
+            "total_profit": -47140
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 637,
+            "recovery_rate_pct": 77.55877374459281,
+            "hit_rate": 0.15070643642072212,
+            "total_profit": -596600
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1177,
+            "recovery_rate_pct": 99.46662060626997,
+            "hit_rate": 0.2650807136788445,
+            "total_profit": -30880
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": false,
+        "meets_ideal": false,
+        "notes": [
+          "回収率100%未満かつ現行比+5pp未満",
+          "月次プラス率が悪化"
+        ]
+      }
+    },
+    {
+      "variant_id": "b_favorite_penalty_0_90",
+      "phase": "B",
+      "label": "favorite_included_wide_ev_penalty=0.9",
+      "param_overrides": {
+        "favorite_included_wide_ev_penalty": 0.9
+      },
+      "roi": 0.9863097376931369,
+      "purchase_rate": 0.5422377273859955,
+      "max_drawdown": -0.20064786585365854,
+      "monthly_positive_rate": 0.35714285714285715,
+      "n_bet_races": 2176,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 200,
+            "recovery_rate_pct": 106.3,
+            "hit_rate": 0.26,
+            "total_profit": 3780
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1976,
+            "recovery_rate_pct": 97.7043898509867,
+            "hit_rate": 0.3967611336032389,
+            "total_profit": -11400
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 117,
+            "recovery_rate_pct": 138.6268656716418,
+            "hit_rate": 0.05128205128205128,
+            "total_profit": 12940
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 105,
+            "recovery_rate_pct": 166.92307692307693,
+            "hit_rate": 0.3047619047619048,
+            "total_profit": 14790
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1951,
+            "recovery_rate_pct": 93.07415550669597,
+            "hit_rate": 0.4090210148641722,
+            "total_profit": -34650
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 641,
+            "recovery_rate_pct": 68.56388713335069,
+            "hit_rate": 0.1482059282371295,
+            "total_profit": -845600
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1070,
+            "recovery_rate_pct": 98.95566127497621,
+            "hit_rate": 0.27102803738317754,
+            "total_profit": -54880
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    },
+    {
+      "variant_id": "b_favorite_penalty_0_85",
+      "phase": "B",
+      "label": "favorite_included_wide_ev_penalty=0.85",
+      "param_overrides": {
+        "favorite_included_wide_ev_penalty": 0.85
+      },
+      "roi": 0.9808294062205467,
+      "purchase_rate": 0.5076002990281585,
+      "max_drawdown": -0.2091567207982782,
+      "monthly_positive_rate": 0.35714285714285715,
+      "n_bet_races": 2037,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 239,
+            "recovery_rate_pct": 80.836820083682,
+            "hit_rate": 0.200836820083682,
+            "total_profit": -13740
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1798,
+            "recovery_rate_pct": 100.77811682650393,
+            "hit_rate": 0.40878754171301446,
+            "total_profit": 3570
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 129,
+            "recovery_rate_pct": 126.53950953678475,
+            "hit_rate": 0.046511627906976744,
+            "total_profit": 9740
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 104,
+            "recovery_rate_pct": 184.90654205607478,
+            "hit_rate": 0.3269230769230769,
+            "total_profit": 18170
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1801,
+            "recovery_rate_pct": 92.0754716981132,
+            "hit_rate": 0.4125485841199334,
+            "total_profit": -37380
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 597,
+            "recovery_rate_pct": 72.76170521395761,
+            "hit_rate": 0.1541038525963149,
+            "total_profit": -676000
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 979,
+            "recovery_rate_pct": 102.5412362545818,
+            "hit_rate": 0.2819203268641471,
+            "total_profit": 122020
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    },
+    {
+      "variant_id": "b_favorite_penalty_0_80",
+      "phase": "B",
+      "label": "favorite_included_wide_ev_penalty=0.8",
+      "param_overrides": {
+        "favorite_included_wide_ev_penalty": 0.8
+      },
+      "roi": 1.0083034773445732,
+      "purchase_rate": 0.44629952653874905,
+      "max_drawdown": -0.16044285982360668,
+      "monthly_positive_rate": 0.5,
+      "n_bet_races": 1791,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 325,
+            "recovery_rate_pct": 92.58461538461539,
+            "hit_rate": 0.27076923076923076,
+            "total_profit": -7230
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1466,
+            "recovery_rate_pct": 102.96286472148542,
+            "hit_rate": 0.4099590723055935,
+            "total_profit": 11170
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 149,
+            "recovery_rate_pct": 109.27058823529411,
+            "hit_rate": 0.040268456375838924,
+            "total_profit": 3940
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 121,
+            "recovery_rate_pct": 184.79553903345726,
+            "hit_rate": 0.32231404958677684,
+            "total_profit": 22810
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1518,
+            "recovery_rate_pct": 94.53264094955489,
+            "hit_rate": 0.42424242424242425,
+            "total_profit": -22110
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 694,
+            "recovery_rate_pct": 81.44785769320961,
+            "hit_rate": 0.22046109510086456,
+            "total_profit": -553800
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 811,
+            "recovery_rate_pct": 104.68115138377779,
+            "hit_rate": 0.2836004932182491,
+            "total_profit": 185720
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": true,
+        "meets_ideal": false,
+        "notes": []
+      }
+    }
+  ],
+  "phase_c_results": [
+    {
+      "variant_id": "c_low_odds_penalty_0_95",
+      "phase": "C",
+      "label": "low_odds_wide_ev_penalty=0.95 (odds<=3.0)",
+      "param_overrides": {
+        "low_odds_wide_ev_penalty": 0.95,
+        "low_odds_wide_ev_penalty_max_odds": 3.0
+      },
+      "roi": 0.9309943522163272,
+      "purchase_rate": 0.5843508597059557,
+      "max_drawdown": -0.43302299068972067,
+      "monthly_positive_rate": 0.21428571428571427,
+      "n_bet_races": 2345,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 167,
+            "recovery_rate_pct": 79.5808383233533,
+            "hit_rate": 0.18562874251497005,
+            "total_profit": -10230
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2178,
+            "recovery_rate_pct": 94.36727817296892,
+            "hit_rate": 0.3875114784205693,
+            "total_profit": -30090
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 103,
+            "recovery_rate_pct": 100.6779661016949,
+            "hit_rate": 0.038834951456310676,
+            "total_profit": 200
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 179,
+            "recovery_rate_pct": 108.24691358024691,
+            "hit_rate": 0.22905027932960895,
+            "total_profit": 3340
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2060,
+            "recovery_rate_pct": 91.59657320872275,
+            "hit_rate": 0.4029126213592233,
+            "total_profit": -43160
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 626,
+            "recovery_rate_pct": 81.28868555611088,
+            "hit_rate": 0.1597444089456869,
+            "total_profit": -486700
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1159,
+            "recovery_rate_pct": 98.44933766119836,
+            "hit_rate": 0.25884383088869717,
+            "total_profit": -88380
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": false,
+        "meets_ideal": false,
+        "notes": [
+          "回収率100%未満かつ現行比+5pp未満",
+          "月次プラス率が悪化"
+        ]
+      }
+    },
+    {
+      "variant_id": "c_low_odds_penalty_0_90",
+      "phase": "C",
+      "label": "low_odds_wide_ev_penalty=0.9 (odds<=3.0)",
+      "param_overrides": {
+        "low_odds_wide_ev_penalty": 0.9,
+        "low_odds_wide_ev_penalty_max_odds": 3.0
+      },
+      "roi": 0.9467101781619334,
+      "purchase_rate": 0.5524545228008971,
+      "max_drawdown": -0.33647081194143375,
+      "monthly_positive_rate": 0.2857142857142857,
+      "n_bet_races": 2217,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 204,
+            "recovery_rate_pct": 97.30392156862744,
+            "hit_rate": 0.25980392156862747,
+            "total_profit": -1650
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 2013,
+            "recovery_rate_pct": 94.35238283567332,
+            "hit_rate": 0.3914555389965226,
+            "total_profit": -28560
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 111,
+            "recovery_rate_pct": 93.69085173501577,
+            "hit_rate": 0.036036036036036036,
+            "total_profit": -2000
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 190,
+            "recovery_rate_pct": 117.95774647887325,
+            "hit_rate": 0.23684210526315788,
+            "total_profit": 7650
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1913,
+            "recovery_rate_pct": 92.85220573287253,
+            "hit_rate": 0.41400940930475694,
+            "total_profit": -35160
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 681,
+            "recovery_rate_pct": 79.81753217469733,
+            "hit_rate": 0.16886930983847284,
+            "total_profit": -581800
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1016,
+            "recovery_rate_pct": 99.30030090270813,
+            "hit_rate": 0.2549212598425197,
+            "total_profit": -34880
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": false,
+        "meets_ideal": false,
+        "notes": [
+          "回収率100%未満かつ現行比+5pp未満",
+          "月次プラス率が悪化"
+        ]
+      }
+    },
+    {
+      "variant_id": "c_low_odds_penalty_0_85",
+      "phase": "C",
+      "label": "low_odds_wide_ev_penalty=0.85 (odds<=3.0)",
+      "param_overrides": {
+        "low_odds_wide_ev_penalty": 0.85,
+        "low_odds_wide_ev_penalty_max_odds": 3.0
+      },
+      "roi": 0.9304005853301628,
+      "purchase_rate": 0.5210565661599801,
+      "max_drawdown": -0.40168050994784626,
+      "monthly_positive_rate": 0.21428571428571427,
+      "n_bet_races": 2091,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 221,
+            "recovery_rate_pct": 78.05429864253394,
+            "hit_rate": 0.21266968325791855,
+            "total_profit": -14550
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1870,
+            "recovery_rate_pct": 95.1082431307244,
+            "hit_rate": 0.39572192513368987,
+            "total_profit": -23500
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 125,
+            "recovery_rate_pct": 84.13597733711048,
+            "hit_rate": 0.032,
+            "total_profit": -5600
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 202,
+            "recovery_rate_pct": 113.2391304347826,
+            "hit_rate": 0.23267326732673269,
+            "total_profit": 6090
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1761,
+            "recovery_rate_pct": 91.85711211534323,
+            "hit_rate": 0.4179443498012493,
+            "total_profit": -37840
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 595,
+            "recovery_rate_pct": 76.46677208774277,
+            "hit_rate": 0.15126050420168066,
+            "total_profit": -580400
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 933,
+            "recovery_rate_pct": 104.84556829118907,
+            "hit_rate": 0.26688102893890675,
+            "total_profit": 221520
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": false,
+        "meets_ideal": false,
+        "notes": [
+          "回収率100%未満かつ現行比+5pp未満",
+          "月次プラス率が悪化"
+        ]
+      }
+    },
+    {
+      "variant_id": "c_low_odds_penalty_0_80",
+      "phase": "C",
+      "label": "low_odds_wide_ev_penalty=0.8 (odds<=3.0)",
+      "param_overrides": {
+        "low_odds_wide_ev_penalty": 0.8,
+        "low_odds_wide_ev_penalty_max_odds": 3.0
+      },
+      "roi": 0.9384415584415584,
+      "purchase_rate": 0.464739596311986,
+      "max_drawdown": -0.3413612565445026,
+      "monthly_positive_rate": 0.21428571428571427,
+      "n_bet_races": 1865,
+      "mean_tickets_per_bet_race": 1.0,
+      "guide_analysis": {
+        "ev_band_purchased": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 331,
+            "recovery_rate_pct": 86.01208459214502,
+            "hit_rate": 0.2688821752265861,
+            "total_profit": -13890
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 1534,
+            "recovery_rate_pct": 95.7826520438684,
+            "hit_rate": 0.39504563233376794,
+            "total_profit": -16920
+          }
+        ],
+        "odds_band_purchased": [
+          {
+            "band": "10〜20",
+            "n_bets": 142,
+            "recovery_rate_pct": 73.88059701492537,
+            "hit_rate": 0.028169014084507043,
+            "total_profit": -10500
+          },
+          {
+            "band": "3.0〜5.0",
+            "n_bets": 217,
+            "recovery_rate_pct": 116.25246548323472,
+            "hit_rate": 0.2350230414746544,
+            "total_profit": 8240
+          },
+          {
+            "band": "5.0〜10",
+            "n_bets": 3,
+            "recovery_rate_pct": 0.0,
+            "hit_rate": 0.0,
+            "total_profit": -700
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1503,
+            "recovery_rate_pct": 93.18904377598435,
+            "hit_rate": 0.4258150365934797,
+            "total_profit": -27850
+          }
+        ],
+        "ev_band_skipped_executable": [
+          {
+            "band": "1.10-1.25",
+            "n_bets": 688,
+            "recovery_rate_pct": 87.96019562559435,
+            "hit_rate": 0.22529069767441862,
+            "total_profit": -354500
+          },
+          {
+            "band": "1.25以上",
+            "n_bets": 775,
+            "recovery_rate_pct": 107.13470982732218,
+            "hit_rate": 0.25806451612903225,
+            "total_profit": 270220
+          }
+        ]
+      },
+      "side_effect_roi_delta": {},
+      "adoption": {
+        "meets_minimum": false,
+        "meets_ideal": false,
+        "notes": [
+          "回収率100%未満かつ現行比+5pp未満",
+          "月次プラス率が悪化"
+        ]
+      }
+    }
+  ],
+  "recommendation": {
+    "next_phase": "conservative_preset_adoption_review",
+    "best_variant_id": "a_min_odds_wide_4_0",
+    "passing_variant_ids": [
+      "a_min_odds_wide_2_5",
+      "a_min_odds_wide_3_0",
+      "a_min_odds_wide_3_5",
+      "a_min_odds_wide_4_0",
+      "b_favorite_penalty_0_90",
+      "b_favorite_penalty_0_85",
+      "b_favorite_penalty_0_80"
+    ],
+    "narrative": [
+      "最低条件を満たす variant が 7 件ある。",
+      "ROI 最大: min_odds_wide=4.0 (除外) (134.13%)。"
+    ]
+  }
+}

@@ -743,9 +743,34 @@ def _estimate_wide_pair_probability(
     return min(0.999, show_p_1 * show_p_2 * corr)
 
 
+def _wide_odds_raw_estimate(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
+    """ワイド raw 推定オッズ (下限フロア前)."""
+    return min(win_odds_1, win_odds_2) * params.wide_odds_multiplier
+
+
 def _estimate_wide_odds(win_odds_1: float, win_odds_2: float, *, params: PortfolioParams) -> float:
     """ワイドオッズを近似する(portfolio_simulator と同一式)."""
-    return max(params.min_odds_wide, min(win_odds_1, win_odds_2) * params.wide_odds_multiplier)
+    return max(params.min_odds_wide, _wide_odds_raw_estimate(win_odds_1, win_odds_2, params=params))
+
+
+def _apply_wide_conservative_ev_penalties(
+    wide_eri: float,
+    *,
+    params: PortfolioParams,
+    wide_odds_raw: float,
+    popularity_1: float | None,
+    popularity_2: float | None,
+) -> float:
+    """保守プリセット再設計 ablation 用のワイド EV 補正."""
+    adjusted = wide_eri
+    if params.favorite_included_wide_ev_penalty < 1.0:
+        pop_a = int(popularity_1) if popularity_1 is not None else 99
+        pop_b = int(popularity_2) if popularity_2 is not None else 99
+        if pop_a == 1 or pop_b == 1:
+            adjusted *= params.favorite_included_wide_ev_penalty
+    if params.low_odds_wide_ev_penalty < 1.0 and wide_odds_raw <= params.low_odds_wide_ev_penalty_max_odds:
+        adjusted *= params.low_odds_wide_ev_penalty
+    return adjusted
 
 
 def _estimate_quinella_pair_probability(win_p_1: float, win_p_2: float, *, params: PortfolioParams) -> float:
@@ -1935,10 +1960,16 @@ def _build_ticket_candidates(
             )
 
     for (hn_1, name_1, wp_1, odds_1, pop_1), (hn_2, name_2, wp_2, odds_2, pop_2) in combinations(top_for_pair, 2):
-        wide_odds_raw_pre = _estimate_wide_odds(odds_1, odds_2, params=params)
+        wide_odds_base = _wide_odds_raw_estimate(odds_1, odds_2, params=params)
+        if params.wide_min_odds_exclude_enabled:
+            if wide_odds_base < params.min_odds_wide or wide_odds_base > params.max_odds_wide:
+                continue
+            wide_odds_raw_pre = wide_odds_base
+        else:
+            wide_odds_raw_pre = _estimate_wide_odds(odds_1, odds_2, params=params)
         wide_odds_factor, wide_slippage_rate = resolve_runtime_for_odds(wide_odds_raw_pre)
         wide_odds_raw = wide_odds_raw_pre * wide_odds_factor
-        if wide_odds_raw > params.max_odds_wide:
+        if not params.wide_min_odds_exclude_enabled and wide_odds_raw > params.max_odds_wide:
             continue
         show_p_1 = _estimate_show_probability(wp_1, params=params)
         show_p_2 = _estimate_show_probability(wp_2, params=params)
@@ -1950,7 +1981,13 @@ def _build_ticket_candidates(
             popularity_2=pop_2,
         )
         wide_odds_adj = wide_odds_raw * (1.0 - wide_slippage_rate)
-        wide_eri = wide_probability * wide_odds_adj
+        wide_eri = _apply_wide_conservative_ev_penalties(
+            wide_probability * wide_odds_adj,
+            params=params,
+            wide_odds_raw=wide_odds_raw,
+            popularity_1=pop_1,
+            popularity_2=pop_2,
+        )
         pair_label = f"{hn_1}-{hn_2}"
         append_candidate(
             bet_type="wide",

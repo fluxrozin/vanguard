@@ -35,6 +35,8 @@ def test_apply_pro_race_tactic_preset_conservative_max_tickets_at_5000() -> None
     merged = ps._apply_pro_race_tactic_preset(params=base, pro_race_tactic="conservative")
     assert merged.single_race_max_bet_per_race == 1900
     assert merged.single_race_max_tickets_total == 3
+    assert merged.min_odds_wide == 3.0
+    assert merged.wide_min_odds_exclude_enabled is True
 
 
 def test_get_pro_race_tactic_budget_caps() -> None:

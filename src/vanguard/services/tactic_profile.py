@@ -21,6 +21,8 @@ _CONSERVATIVE_WIDE_EV_THRESHOLD_ADD = 0.06
 _CONSERVATIVE_FRAME_QUINELLA_EV_THRESHOLD_ADD = 0.14
 _CONSERVATIVE_MIN_ERI_ADD = 0.15
 _CONSERVATIVE_MIN_TOTAL_EXPECTED_PROFIT_JPY = 45
+# Phase T U1 保守 v1: 低オッズワイド除外 (adopt_with_warning · 2026-06-10)
+_CONSERVATIVE_MIN_ODDS_WIDE_V1 = 3.0
 
 TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit", "max_participation"]
 TacticSelectorMode = Literal["greedy_marginal", "milp"]
@@ -206,6 +208,19 @@ def _ev_add_from_levels(
         else:
             out[bt] = _EXCLUDED_EV_THRESHOLD_ADD
     return out
+
+
+def conservative_wide_odds_v1_overrides() -> dict[str, float | bool]:
+    """保守プリセット v1: 3.0倍未満ワイドを候補から除外する."""
+    return {
+        "min_odds_wide": _CONSERVATIVE_MIN_ODDS_WIDE_V1,
+        "wide_min_odds_exclude_enabled": True,
+    }
+
+
+def apply_conservative_wide_odds_v1(params: PortfolioParams) -> PortfolioParams:
+    """保守戦術に Phase T U1 採用のワイド最低オッズ除外を適用する."""
+    return params.model_copy(update=conservative_wide_odds_v1_overrides())
 
 
 def _conservative_ev_threshold_add() -> dict[BetType, float]:
@@ -573,7 +588,10 @@ def resolve_tactic_portfolio_params(
     if delta is None:
         return params
     standard = extract_standard_surface(params)
-    return apply_tactic_delta(standard=standard, delta=delta)
+    resolved = apply_tactic_delta(standard=standard, delta=delta)
+    if pro_race_tactic == "conservative":
+        resolved = apply_conservative_wide_odds_v1(resolved)
+    return resolved
 
 
 def resolve_tactic_portfolio_params_for_snapshot(

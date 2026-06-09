@@ -10,6 +10,7 @@ from vanguard.services.tactic_profile import (
     TACTIC_DELTAS,
     TACTIC_PROFILES,
     ProTacticKey,
+    apply_conservative_wide_odds_v1,
     apply_tactic_delta,
     apply_tactic_profile_to_portfolio_params,
     build_tactic_profile_snapshot,
@@ -110,6 +111,16 @@ def test_apply_conservative_scales_budget_and_tickets() -> None:
     assert merged.ev_threshold_wide == pytest.approx(0.157)
     assert merged.single_race_min_total_expected_profit_jpy == 45
     assert merged.single_race_stake_scaling_mode == "moderate"
+    assert merged.min_odds_wide == pytest.approx(3.0)
+    assert merged.wide_min_odds_exclude_enabled is True
+
+
+def test_conservative_wide_odds_v1_not_applied_to_other_tactics() -> None:
+    """保守以外の戦術には min_odds_wide v1 が付かないこと."""
+    base = PortfolioParams(max_bet_per_race=5000)
+    for tactic in ("diversify", "aggressive", "gamble"):
+        merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic=tactic)  # type: ignore[arg-type]
+        assert merged.wide_min_odds_exclude_enabled is False
 
 
 def test_apply_gamble_uses_milp_selector() -> None:
@@ -247,6 +258,8 @@ def test_apply_tactic_delta_matches_apply_tactic_profile(
     via_profile = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic=tactic)
     standard = extract_standard_surface(base)
     via_delta = apply_tactic_delta(standard=standard, delta=TACTIC_DELTAS[tactic])
+    if tactic == "conservative":
+        via_delta = apply_conservative_wide_odds_v1(via_delta)
     assert via_delta.model_dump() == via_profile.model_dump()
 
 

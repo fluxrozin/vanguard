@@ -250,6 +250,16 @@ class PortfolioParams(BaseModel):
     # PuLP (CBC) 時間上限 (秒)
     milp_cbc_time_limit_sec: float = Field(default=5.0, ge=0.5, le=300.0)
 
+    # --- Phase T U1: 保守プリセット再設計 ablation (既定 OFF で現行数値不変) ---
+    # True のとき min_odds_wide を raw 推定オッズの下限除外に使う (馬連と同型)
+    wide_min_odds_exclude_enabled: bool = False
+    # 1番人気を含むワイド候補の EV 乗数 (1.0=無効)
+    favorite_included_wide_ev_penalty: float = Field(default=1.0, ge=0.0, le=1.0)
+    # 低オッズワイドの EV 乗数 (1.0=無効)
+    low_odds_wide_ev_penalty: float = Field(default=1.0, ge=0.0, le=1.0)
+    # low_odds_wide_ev_penalty を適用する raw ワイド推定オッズ上限
+    low_odds_wide_ev_penalty_max_odds: float = Field(default=3.0, ge=0.0)
+
     @field_validator("milp_min_spend_jpy_by_bet_type", mode="after")
     @classmethod
     def _milp_mins_non_negative(cls, v: dict[BetType, int]) -> dict[BetType, int]:
