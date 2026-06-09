@@ -1,0 +1,29 @@
+# レビューアーカイブ
+
+## 要点
+
+- **この文書の目的**: 過去の五プリセット長期BTレビューを保管する
+- **読者が取る判断**: 数値の正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](../pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md) を参照する
+- **いま関係あること**: ここにあるファイルは調整途中のスナップショットである
+
+---
+
+## 1. 保管方針
+
+| 種別     | 扱い                                                                      |
+| -------- | ------------------------------------------------------------------------- |
+| 現行正本 | `docs/review/` 直下（`phase_t_adjusted_20260609` 系のみ）                 |
+| 過去BT   | 本ディレクトリへ移動済み                                                  |
+| 確定証跡 | 採否確定後は [`docs/analysis/evidence/`](../../analysis/evidence/) へ移す |
+
+---
+
+## 2. アーカイブ一覧（2026-06-09 時点）
+
+| スナップショット                                                  | 内容                     |
+| ----------------------------------------------------------------- | ------------------------ |
+| `pro_preset_quint_backtest_review_20260604`                       | Phase Q 系・調整前       |
+| `pro_preset_quint_backtest_review_20260609`                       | 初回 Phase T 再計測      |
+| `pro_preset_quint_backtest_review_phase_t_20260609`               | Phase T 5プリセット比較  |
+| `pro_preset_quint_backtest_review_phase_t_tuned_20260609`         | 保守・積極 Optuna 反映後 |
+| `pro_preset_quint_backtest_review_phase_t_participation_20260609` | 積極参戦率最大化試行     |

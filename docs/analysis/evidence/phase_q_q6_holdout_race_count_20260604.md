@@ -95,4 +95,4 @@ PY
 
 - チェックリスト: [`v36_phase_q_checklist.md`](../../history/plans/phase-remediation/v36_phase_q_checklist.md) §Q6 — 母数確認 ✅
 - **未着手（Q6）**: 封印窓 BT 専用実行 · DSR / PBSR · G-Q6 判定
-- 正本 BT: [`pro_preset_quint_backtest_review_20260604.md`](../../review/pro_preset_quint_backtest_review_20260604.md)（sealed_test: なし）
+- 正本 BT: [`pro_preset_quint_backtest_review_20260604.md`](../../review/archives/pro_preset_quint_backtest_review_20260604.md)（sealed_test: なし）

@@ -17,16 +17,16 @@ Phase N 次レーン（selector / preset 再設計）およびレビュー指摘
 
 ## 2. 正本 BT サマリー
 
-| 項目          |                                                                                                          値 |
-| ------------- | ----------------------------------------------------------------------------------------------------------: |
-| レビュー      | [`pro_preset_quint_backtest_review_20260604.md`](../../review/pro_preset_quint_backtest_review_20260604.md) |
-| JSON          |                                              `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
-| 相対 ROI 最大 |                                                                                                 標準 90.94% |
-| 標準 窓別     |                                                                        2023_2024 111.73% / 2024_2025 61.77% |
-| AUC (win)     |                                                                                                       0.796 |
-| ECE           |                                                                                                     2.38 pt |
-| 封印窓        |                                                                                                        なし |
-| proceed       |                                                                                                       False |
+| 項目          |                                                                                                                   値 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------: |
+| レビュー      | [`pro_preset_quint_backtest_review_20260604.md`](../../review/archives/pro_preset_quint_backtest_review_20260604.md) |
+| JSON          |                                                       `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
+| 相対 ROI 最大 |                                                                                                          標準 90.94% |
+| 標準 窓別     |                                                                                 2023_2024 111.73% / 2024_2025 61.77% |
+| AUC (win)     |                                                                                                                0.796 |
+| ECE           |                                                                                                              2.38 pt |
+| 封印窓        |                                                                                                                 なし |
+| proceed       |                                                                                                                False |
 
 ---
 

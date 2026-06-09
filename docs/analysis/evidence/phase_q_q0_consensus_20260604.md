@@ -2,7 +2,7 @@
 
 - council_at: **2026-06-04**
 - plan: [`v36_phase_q_execution_remediation.md`](../../history/plans/phase-remediation/v36_phase_q_execution_remediation.md)
-- 前提: [`phase_q_q0_kickoff_20260604.md`](./phase_q_q0_kickoff_20260604.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../review/pro_preset_quint_backtest_review_20260604.md)
+- 前提: [`phase_q_q0_kickoff_20260604.md`](./phase_q_q0_kickoff_20260604.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../review/archives/pro_preset_quint_backtest_review_20260604.md)
 
 ## 1. 合議の目的
 

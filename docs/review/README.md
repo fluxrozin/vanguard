@@ -4,7 +4,7 @@
 
 - **この文書の目的**: 確定前のレビュー・BT 比較レポートの置き場を示す
 - **読者が取る判断**: 採否が決まったら [`docs/analysis/evidence/`](../analysis/evidence/) へ移す。guide からリンクするのは evidence のみ
-- **いま関係あること**: Phase Q 系 BT 比較の作業正本は [`pro_preset_quint_backtest_review_20260604.md`](pro_preset_quint_backtest_review_20260604.md)
+- **いま関係あること**: 五プリセット長期BTの現行正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)
 
 ---
 
@@ -26,6 +26,8 @@
 | 4 者統合 BT   | `standard_v3_unified_quad_backtest_review_*.md` | `uv run task analysis:build-standard-v3-unified-backtest-review`                        |
 | 5 preset 比較 | `pro_preset_quint_backtest_review_*.md`         | `uv run task analysis:build-pro-preset-quint-backtest-review`                           |
 
+過去の五プリセットBTレビューは [`archives/`](archives/README.md) に保管する。
+
 ---
 
 ## 3. 関連正本
@@ -37,4 +39,4 @@
 
 ## 4. 移行（2026-06-09）
 
-2026-06-09 に `work/review/` から本ディレクトリへ移した。
+2026-06-09 に `work/review/` から本ディレクトリへ移した。同日、調整前・中間BTレビューを `archives/` へ移した。

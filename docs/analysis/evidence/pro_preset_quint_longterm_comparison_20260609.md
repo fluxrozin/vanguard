@@ -9,7 +9,7 @@
 
 ## フルレポート (指南書完全版)
 
-数値・表の正本: [`docs/review/pro_preset_quint_backtest_review_20260609.md`](../review/pro_preset_quint_backtest_review_20260609.md)
+数値・表の正本: [`docs/review/pro_preset_quint_backtest_review_20260609.md`](../review/archives/pro_preset_quint_backtest_review_20260609.md)（アーカイブ）
 
 ---
 
@@ -36,12 +36,12 @@ uv run python scripts/build_pro_preset_quint_backtest_review.py \
   --normalize-budget-jpy 3000 \
   --max-races-per-window 0 \
   --json-path artifacts/monitoring/pro_preset_quint_longterm_20260609.json \
-  --review-md docs/review/pro_preset_quint_backtest_review_20260609.md \
+  --review-md docs/review/archives/pro_preset_quint_backtest_review_20260609.md \
   --evidence-md docs/analysis/evidence/pro_preset_quint_longterm_comparison_20260609.md
 ```
 
 - artifact: `artifacts/monitoring/pro_preset_quint_longterm_20260609.json`
-- review (完全版): `docs/review/pro_preset_quint_backtest_review_20260609.md`
+- review (完全版): `docs/review/archives/pro_preset_quint_backtest_review_20260609.md`（アーカイブ）
 
 ## 採用ゲート / 判定
 

@@ -11,7 +11,7 @@ Status: **§0 確認済 · Q1–Q7 完走 · Phase Q NO-GO クローズ**
 ## 0. 着手前（全工程共通）
 
 - [x] 本計画 §0–§6 を読了した
-- [x] 正本 BT レビューを読了した — [`pro_preset_quint_backtest_review_20260604.md`](../../../review/pro_preset_quint_backtest_review_20260604.md)
+- [x] 正本 BT レビューを読了した — [`pro_preset_quint_backtest_review_20260604.md`](../../../review/archives/pro_preset_quint_backtest_review_20260604.md)
 - [x] Phase N NG · v3 staging pause · E5 再開不可の前提を理解した — N4 [`layer1_t6_n4_gate_decision_20260603.md`](../../../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md) · AUD-26 pause
 - [x] 本番 TOML / flag 変更禁止を理解した — Q0 合議 §5 · 禁止事項表
 - [x] eval 窓 slicing のみでの採用判断をしないことを確認した — 封印窓 2026 Q1 · Q6 holdout 専用

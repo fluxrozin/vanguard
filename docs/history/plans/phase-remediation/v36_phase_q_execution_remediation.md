@@ -1,7 +1,7 @@
 # v36 Phase Q: 執行スタック再校正（Execution Stack Remediation）
 
 Status: **Q1–Q7 完走 · Phase Q NO-GO クローズ · Phase R 起票済**  
-Related: [`v35_phase_n_strategy_layer_remediation.md`](../phase-remediation/v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_i_layer1_t6_redesign.md`](../phase-remediation/v31_phase_i_layer1_t6_redesign.md) · [`tactic-preset-v3-design-plan.md`](../tactic-preset/tactic-preset-v3-design-plan.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../../review/pro_preset_quint_backtest_review_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../../analysis/evidence/phase_q_q0_consensus_20260604.md)
+Related: [`v35_phase_n_strategy_layer_remediation.md`](../phase-remediation/v35_phase_n_strategy_layer_remediation.md) · [`v31_phase_i_layer1_t6_redesign.md`](../phase-remediation/v31_phase_i_layer1_t6_redesign.md) · [`tactic-preset-v3-design-plan.md`](../tactic-preset/tactic-preset-v3-design-plan.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../../review/archives/pro_preset_quint_backtest_review_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../../analysis/evidence/phase_q_q0_consensus_20260604.md)
 
 **2026-06-08 後追い**: 戦術 v3 **Operator 本番試用 GO** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · AUD-26 観察再開。Q7 NO-GO は **正式採用** の拒否であり、試用レーンと矛盾しない。
 
@@ -39,7 +39,7 @@ PRO 五束（標準 + 保守 / 分散 / 積極 / 勝負）の長期 OOF バッ�
 | ECE              |                                      2.38 pt |
 | 封印窓           |                                   **未設定** |
 
-正本レビュー: [`pro_preset_quint_backtest_review_20260604.md`](../../../review/pro_preset_quint_backtest_review_20260604.md)
+正本レビュー: [`pro_preset_quint_backtest_review_20260604.md`](../../../review/archives/pro_preset_quint_backtest_review_20260604.md)
 JSON: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
 
 ### 1.2 前 Phase との関係
@@ -255,7 +255,7 @@ Q5 では **追加入金なし · 残高不足時購入停止 · 日次/連敗�
 | Q0 evidence           | [`phase_q_q0_kickoff_20260604.md`](../../../analysis/evidence/phase_q_q0_kickoff_20260604.md) · [`phase_q_q0_consensus_20260604.md`](../../../analysis/evidence/phase_q_q0_consensus_20260604.md) |
 | Q1 evidence           | [`phase_q_q1_skip_metrics_20260604.md`](../../../analysis/evidence/phase_q_q1_skip_metrics_20260604.md)                                                                                           |
 | Q6 母数確認           | [`phase_q_q6_holdout_race_count_20260604.md`](../../../analysis/evidence/phase_q_q6_holdout_race_count_20260604.md)                                                                               |
-| 正本 BT レビュー      | `docs/review/pro_preset_quint_backtest_review_20260604.md`                                                                                                                                        |
+| 正本 BT レビュー      | `docs/review/archives/pro_preset_quint_backtest_review_20260604.md`                                                                                                                               |
 | 比較 evidence         | `docs/analysis/evidence/pro_preset_quint_longterm_comparison_20260604.md`                                                                                                                         |
 | Q6 holdout gate       | [`phase_q_q6_holdout_gate_20260604.md`](../../../analysis/evidence/phase_q_q6_holdout_gate_20260604.md)                                                                                           |
 | Q6 holdout OOF (c8)   | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/oof_predictions_sealed_2026Q1.csv`                                                                                                 |

@@ -37,8 +37,8 @@ APPROACH_VERSION = "pro_preset_quint_longterm_v1"
 
 PRO_COLUMN_ORDER: tuple[tuple[str, str], ...] = tuple((s.key, s.label) for s in PRO_PRESET_SLOTS)
 
-DEFAULT_JSON = Path("artifacts/monitoring/pro_preset_quint_longterm_20260604.json")
-DEFAULT_REVIEW_MD = Path("docs/review/pro_preset_quint_backtest_review_20260604.md")
+DEFAULT_JSON = Path("artifacts/monitoring/pro_preset_quint_longterm_phase_t_adjusted_20260609.json")
+DEFAULT_REVIEW_MD = Path("docs/review/pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md")
 DEFAULT_EVIDENCE_MD = Path("docs/analysis/evidence/pro_preset_quint_longterm_comparison_20260604.md")
 
 

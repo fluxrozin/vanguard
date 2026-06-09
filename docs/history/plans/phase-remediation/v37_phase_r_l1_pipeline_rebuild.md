@@ -1,7 +1,7 @@
 # v37 Phase R: L1 · t6-native データ管線再設計
 
 Status: **closed / NG · administrative_ng_close（2026-06-05）** · R5-final **deferred** · 次レーン **Phase T conditional_active**  
-Related: [`v36_phase_q_execution_remediation.md`](../phase-remediation/v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · [`phase_q_full_report_20260605.md`](../../../analysis/evidence/phase_q_full_report_20260605.md) · [`v31_phase_i_layer1_t6_redesign.md`](../phase-remediation/v31_phase_i_layer1_t6_redesign.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../../review/pro_preset_quint_backtest_review_20260604.md)
+Related: [`v36_phase_q_execution_remediation.md`](../phase-remediation/v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · [`phase_q_full_report_20260605.md`](../../../analysis/evidence/phase_q_full_report_20260605.md) · [`v31_phase_i_layer1_t6_redesign.md`](../phase-remediation/v31_phase_i_layer1_t6_redesign.md) · [`pro_preset_quint_backtest_review_20260604.md`](../../../review/archives/pro_preset_quint_backtest_review_20260604.md)
 
 **2026-06-05**: Phase Q **G-Q6 NO-GO** · Q7 合議で **`phase_q_closed_no_go`**。Q2/Q4 は eval 窓 PASS だが **封印窓突破不可** を確認した **棄却実験** として Phase Q をクローズする。本 Phase は **モデル改善より前に診断固定** から入り、L1 · t6-native データ管線の再設計を行う。
 
