@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_q4_preset_selector import evaluate_g_q4
 
@@ -50,8 +52,12 @@ def test_evaluate_g_q4_pass() -> None:
     assert checks.get("aggressive_vs_conservative_overlap_lt_50pct") is True
 
 
-def test_evaluate_g_q4_diversify_sealed_waiver() -> None:
+def test_evaluate_g_q4_diversify_sealed_waiver(monkeypatch: pytest.MonkeyPatch) -> None:
     """分散封印時は見送り逆転でも diversify チェック PASS."""
+    monkeypatch.setattr(
+        "vanguard.analysis.phase_q4_preset_selector.is_tactic_sealed_for_q4",
+        lambda _: True,
+    )
     result = evaluate_g_q4(
         bt_artifact=_minimal_bt_artifact(div_skip_rec=95.0, div_roi=0.80),
     )
@@ -59,6 +65,18 @@ def test_evaluate_g_q4_diversify_sealed_waiver() -> None:
     checks = as_dict(result.get("checks"))
     assert sub.get("diversify") == "SEALED_WAIVER"
     assert checks.get("diversify_skip_recovery_lt_purchase") is True
+
+
+def test_evaluate_g_q4_diversify_unsealed_skip_inversion_ng() -> None:
+    """封印解除後は見送り逆転で NG_SKIP_INVERSION."""
+    result = evaluate_g_q4(
+        bt_artifact=_minimal_bt_artifact(div_skip_rec=95.0, div_roi=0.80),
+    )
+    sub = as_dict(result.get("sub_verdicts"))
+    checks = as_dict(result.get("checks"))
+    assert sub.get("diversify") == "NG_SKIP_INVERSION"
+    assert checks.get("diversify_skip_recovery_lt_purchase") is False
+    assert result["verdict"] == "NG"
 
 
 def test_evaluate_g_q4_conservative_dd_ng() -> None:

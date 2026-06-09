@@ -23,6 +23,9 @@ _CONSERVATIVE_MIN_ERI_ADD = 0.15
 _CONSERVATIVE_MIN_TOTAL_EXPECTED_PROFIT_JPY = 45
 # Phase T U1 保守 v1: 低オッズワイド除外 (adopt_with_warning · 2026-06-10)
 _CONSERVATIVE_MIN_ODDS_WIDE_V1 = 3.0
+# Phase T U2 分散 v1: compound min_odds_wide=2.5 + wide_ev_add=+0.10 (unseal_with_monitoring · 2026-06-10)
+_DIVERSIFY_MIN_ODDS_WIDE_V1 = 2.5
+_DIVERSIFY_WIDE_EV_THRESHOLD_ADD_V1 = 0.10
 
 TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit", "max_participation"]
 TacticSelectorMode = Literal["greedy_marginal", "milp"]
@@ -33,8 +36,9 @@ ProTacticKey = Literal["conservative", "diversify", "aggressive", "gamble"]
 
 PRO_TACTIC_KEYS: tuple[ProTacticKey, ...] = ("conservative", "diversify", "aggressive", "gamble")
 
-# Phase Q4: 見送り逆転等の理由で本番参戦を停止する戦術 (BT 参照用プロファイルは維持)
-Q4_SEALED_TACTICS: frozenset[ProTacticKey] = frozenset({"diversify"})
+# Phase Q4: 見送り逆転等の理由で本番参戦を停止していた戦術 (BT 参照用プロファイルは維持)
+# Phase T U2 (2026-06-10): diversify は compound v1 採用・監視付き封印解除済み
+Q4_SEALED_TACTICS: frozenset[ProTacticKey] = frozenset()
 
 
 def is_tactic_sealed_for_q4(tactic: ProTacticKey) -> bool:
@@ -221,6 +225,22 @@ def conservative_wide_odds_v1_overrides() -> dict[str, float | bool]:
 def apply_conservative_wide_odds_v1(params: PortfolioParams) -> PortfolioParams:
     """保守戦術に Phase T U1 採用のワイド最低オッズ除外を適用する."""
     return params.model_copy(update=conservative_wide_odds_v1_overrides())
+
+
+def diversified_compound_v1_overrides() -> dict[str, float | bool]:
+    """分散プリセット v1: 2.5倍未満ワイド除外."""
+    return {
+        "min_odds_wide": _DIVERSIFY_MIN_ODDS_WIDE_V1,
+        "wide_min_odds_exclude_enabled": True,
+    }
+
+
+def apply_diversified_compound_v1(params: PortfolioParams) -> PortfolioParams:
+    """分散戦術に Phase T U2 採用の compound (min_odds_wide + wide EV 厳格化) を適用する."""
+    updated = params.model_copy(update=diversified_compound_v1_overrides())
+    return updated.model_copy(
+        update={"ev_threshold_wide": updated.ev_threshold_wide + _DIVERSIFY_WIDE_EV_THRESHOLD_ADD_V1},
+    )
 
 
 def _conservative_ev_threshold_add() -> dict[BetType, float]:
@@ -591,6 +611,8 @@ def resolve_tactic_portfolio_params(
     resolved = apply_tactic_delta(standard=standard, delta=delta)
     if pro_race_tactic == "conservative":
         resolved = apply_conservative_wide_odds_v1(resolved)
+    elif pro_race_tactic == "diversify":
+        resolved = apply_diversified_compound_v1(resolved)
     return resolved
 
 

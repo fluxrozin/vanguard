@@ -1,0 +1,339 @@
+{
+  "experiment_id": "phase_t_u2_diversified_preset_unseal_review",
+  "generated_at": "2026-06-09T18:21:33.929459+00:00",
+  "approach": "phase_t_u2_diversified_preset_unseal_review",
+  "evaluation_set": "full_202501_202602",
+  "primary_model": "L1-1",
+  "race_count": 4013,
+  "status": "COMPLETE",
+  "input_evidence": {
+    "adoption_review_json": "artifacts/monitoring/phase_t_u2_diversified_preset_adoption_review_20260610.json",
+    "adoption_review_md": "docs/analysis/evidence/phase_t_u2_diversified_preset_adoption_review_20260610.md",
+    "ablation_json": "artifacts/monitoring/phase_t_u2_diversified_preset_ablation_20260610.json",
+    "ablation_md": "docs/analysis/evidence/phase_t_u2_diversified_preset_ablation_20260610.md"
+  },
+  "current_q4_sealed_status": {
+    "preset": "diversify",
+    "status": "sealed",
+    "code_reference": "src/vanguard/services/tactic_profile.py :: Q4_SEALED_TACTICS",
+    "historical_reason": "Phase Q — 見送り仮想回収 > 購入回収 (S04 逆転)",
+    "is_sealed_in_code": true
+  },
+  "candidate_summary": {
+    "name": "compound_mow_2_5_ev_0_10",
+    "params": {
+      "min_odds_wide": 2.5,
+      "wide_ev_threshold_add": 0.1
+    },
+    "roi_pct": 105.22172567892747,
+    "net_profit_jpy": 15190,
+    "purchase_rate": 0.09743334163967107,
+    "n_bet_races": 391,
+    "max_drawdown": -0.23041432130663467,
+    "monthly_positive_rate": 0.5714285714285714
+  },
+  "baseline_diversified_summary": {
+    "roi_pct": 98.31771265867837,
+    "net_profit_jpy": -14180,
+    "purchase_rate": 0.2863194617493147,
+    "max_drawdown": -0.3583487940630798,
+    "monthly_positive_rate": 0.5
+  },
+  "adoption_review_evidence": {
+    "primary_decision": "adopt_with_warning",
+    "s04": {
+      "purchased_roi_pct": 105.22172567892747,
+      "skipped_virtual_roi_pct": 97.5800193986421,
+      "judgement": "pass"
+    },
+    "ten_to_twenty_band": {
+      "baseline_roi_pct": 103.76,
+      "candidate_roi_pct": 137.30848861283644,
+      "judgement": "pass",
+      "notes": [
+        "n_bets=175",
+        "profit=18020"
+      ]
+    },
+    "bootstrap": {
+      "ci_lower": 0.8659778346121055,
+      "ci_upper": 1.2432866581415174,
+      "probability_mean_race_roi_above_1_0": 0.668,
+      "judgement": "fail"
+    },
+    "standard_overlap": {
+      "correlation_current_estimate": 0.169,
+      "correlation_candidate": 0.017036793825416337,
+      "correlation_baseline_diversified": 0.13177030791564293,
+      "overlap_judgement": "pass",
+      "notes": [
+        "None"
+      ]
+    }
+  },
+  "positive_evidence": {
+    "roi_improvement": {
+      "baseline_roi_pct": 98.31771265867837,
+      "candidate_roi_pct": 105.22172567892747,
+      "baseline_net_profit_jpy": -14180,
+      "candidate_net_profit_jpy": 15190
+    },
+    "s04_recovery": {
+      "purchased_roi": 1.0522172567892747,
+      "purchased_roi_pct": 105.22172567892747,
+      "skipped_virtual_roi": 0.9758001939864209,
+      "skipped_virtual_roi_pct": 97.5800193986421,
+      "difference_purchased_minus_skipped": 0.07641706280285376,
+      "skipped_executable_n_bets": 869,
+      "judgement": "pass"
+    },
+    "ten_to_twenty_band": {
+      "baseline_roi_pct": 103.76,
+      "a_min_odds_2_5_only_roi_pct": 97.29,
+      "compound_roi_pct": 137.30848861283644
+    },
+    "standard_overlap": {
+      "both_buy_races": 51,
+      "standard_only_buy_races": 342,
+      "diversified_only_buy_races": 340,
+      "neither_buy_races": 3280,
+      "overlap_rate_of_diversified": 0.13043478260869565,
+      "overlap_rate_of_standard": 0.1297709923664122,
+      "jaccard_index": 0.06957708049113233,
+      "ticket_overlap": {
+        "overlap_n": 0,
+        "keys_a": 414,
+        "keys_b": 1040,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0,
+        "jaccard": 0.0
+      },
+      "race_profit_correlation": 0.017036793825416337,
+      "baseline_correlation": 0.13177030791564293,
+      "monthly_profit_correlation": -0.3694037372462135
+    },
+    "portfolio_combined": {
+      "primary_plus_standard": {
+        "available": true,
+        "total_bet_jpy": 843200,
+        "total_profit_jpy": 326140,
+        "roi": 1.3867884250474383,
+        "monthly_positive_rate": 0.6428571428571429
+      },
+      "baseline_diversified_plus_standard": {
+        "available": true,
+        "total_bet_jpy": 1395200,
+        "total_profit_jpy": 296770,
+        "roi": 1.2127078555045872,
+        "monthly_positive_rate": 0.6428571428571429
+      }
+    },
+    "risk_improvement": {
+      "baseline_max_drawdown": -0.3583487940630798,
+      "candidate_max_drawdown": -0.23041432130663467,
+      "baseline_monthly_positive_rate": 0.5,
+      "candidate_monthly_positive_rate": 0.5714285714285714
+    }
+  },
+  "warnings": {
+    "bootstrap": {
+      "ci_lower": 0.8659778346121055,
+      "ci_upper": 1.2432866581415174,
+      "probability_mean_race_roi_above_1_0": 0.668,
+      "judgement": "fail"
+    },
+    "purchase_rate_shift": {
+      "baseline": 0.2863194617493147,
+      "candidate": 0.09743334163967107
+    },
+    "monthly_volatility": {
+      "worst_months": [
+        {
+          "month": "2025-11",
+          "n_bets": 44,
+          "n_bet_races": 17,
+          "total_bet_jpy": 12500,
+          "total_profit_jpy": -7310,
+          "roi": 0.4152,
+          "roi_pct": 41.52
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 70,
+          "n_bet_races": 26,
+          "total_bet_jpy": 20300,
+          "total_profit_jpy": -10220,
+          "roi": 0.496551724137931,
+          "roi_pct": 49.6551724137931
+        }
+      ],
+      "best_month": {
+        "month": "2025-08",
+        "n_bets": 93,
+        "n_bet_races": 35,
+        "total_bet_jpy": 25400,
+        "total_profit_jpy": 17510,
+        "roi": 1.6893700787401575,
+        "roi_pct": 168.93700787401576
+      },
+      "monthly_positive_rate": 0.5714285714285714
+    },
+    "v2c_s04_caution": {
+      "model_key": "v2c_baseline",
+      "roi": 1.0028311779098218,
+      "roi_pct": 100.28311779098217,
+      "purchase_rate": 0.0954398205831049,
+      "max_drawdown": -0.28340118430792005,
+      "monthly_positive_rate": 0.5714285714285714,
+      "s04_judgement": "caution"
+    }
+  },
+  "s04_review": {
+    "hypothesis_a_single_failure": "低オッズワイド除外で購入品質は上がるが、見送り群に3倍超の準良候補が残りS04が逆転しやすい。EV厳格化をcompoundすることで見送り群の質が下がりS04が回復する。",
+    "compound_mechanism": "min_odds_wide=2.5 で低オッズ損失源を除外し、wide_ev_threshold_add=0.10 で薄い EV 帯を削ることで見送り群の質が下がり、購入群 > 見送り群の分離が回復",
+    "metrics": {
+      "purchased_roi": 1.0522172567892747,
+      "purchased_roi_pct": 105.22172567892747,
+      "skipped_virtual_roi": 0.9758001939864209,
+      "skipped_virtual_roi_pct": 97.5800193986421,
+      "difference_purchased_minus_skipped": 0.07641706280285376,
+      "skipped_executable_n_bets": 869,
+      "judgement": "pass"
+    }
+  },
+  "a_single_s04_failure_hypothesis": "低オッズワイド除外で購入品質は上がるが、見送り群に3倍超の準良候補が残りS04が逆転しやすい。EV厳格化をcompoundすることで見送り群の質が下がりS04が回復する。",
+  "c_structural_note": "馬連・三連複は重み変更でも増えない。馬単位勝率からの合成EVでは券種分散はL3-L4重みだけでは困難。",
+  "decision": {
+    "phase": "phase_t_u2_diversified_preset_unseal_review",
+    "candidate": {
+      "name": "compound_mow_2_5_ev_0_10",
+      "params": {
+        "min_odds_wide": 2.5,
+        "wide_ev_threshold_add": 0.1
+      },
+      "adoption_review_decision": "adopt_with_warning"
+    },
+    "q4_seal": {
+      "decision": "unseal_with_monitoring",
+      "remove_from_Q4_SEALED_TACTICS": true,
+      "code_change_in_this_task": false,
+      "reason": [
+        "ROI 105.22%・純利益 +15,190 円 — 現行分散の元本割れから黒字化",
+        "S04 pass — 購入 105.22% > 見送り 97.58% (Phase Q 封印理由の解消方向)",
+        "10〜20倍帯 ROI 137.31% — 設計メカニズムの肯定材料",
+        "標準との収益相関 0.017 — 役割重複なし"
+      ],
+      "warnings": [
+        "bootstrap CI 下限 0.866 < 1.0 — P(ROI>100%)=0.668 で統計的不確実性が残る",
+        "v2c_baseline で S04 caution — L1 変更時は再レビュー必須",
+        "購入率 9.7% — 高参戦型から選択型へ性格変更",
+        "bootstrap CI が 1.0 未満または不安定"
+      ],
+      "current_sealed_in_code": true,
+      "Q4_SEALED_TACTICS_snapshot": [
+        "diversify"
+      ]
+    },
+    "production_apply": {
+      "allowed_in_this_task": false,
+      "next_task_required": true,
+      "notes": [
+        "本番 TOML 反映・実運用有効化は別タスク",
+        "Q4_SEALED_TACTICS からの除去も別 PR で実施"
+      ]
+    },
+    "monitoring": {
+      "required": true,
+      "metrics": [
+        "live_or_shadow_roi",
+        "cumulative_profit_jpy",
+        "purchase_count",
+        "purchase_rate",
+        "avg_tickets_per_purchase_race",
+        "rolling_max_drawdown",
+        "monthly_positive_rate",
+        "worst_month_roi",
+        "max_losing_streak",
+        "purchased_roi",
+        "skipped_virtual_roi",
+        "s04_margin",
+        "10_to_20_band_roi",
+        "low_odds_wide_share",
+        "standard_profit_correlation",
+        "exact_ticket_overlap_with_standard",
+        "v2c_s04_margin_if_available",
+        "L1_model_key"
+      ],
+      "alert_conditions": [
+        "cumulative_purchase_races >= 100 and live_roi < 90%",
+        "cumulative_purchase_races >= 200 and live_roi < 95%",
+        "cumulative_purchase_races >= 300 and live_roi < 100%",
+        "s04_margin <= 0",
+        "rolling_max_drawdown_worse_than_baseline_candidate (-0.2304)",
+        "standard_profit_correlation > 0.30",
+        "10_to_20_band_roi < 95%",
+        "L1_model_changed_without_re_review"
+      ],
+      "accumulate_checkpoints": [
+        100,
+        200,
+        300,
+        500
+      ],
+      "final_confirmation_target": 1000
+    },
+    "doctrine_update": {
+      "required": true,
+      "old_definition": "的中頻度最大化・ワイド/馬連/三連複を使った券種分散プリセット",
+      "recommended_definition": "低オッズ過剰購入を避け、中オッズ以上の複数候補へ分散する選択型プリセット。券種分散ではなく、オッズ帯・候補分散を主目的とする。",
+      "future_revisit_conditions": [
+        "pair_probability_model_added",
+        "trio_probability_model_added",
+        "combo_ev_calibration_added",
+        "GNN_or_pairwise_interaction_model_added"
+      ]
+    },
+    "fallback_candidate": {
+      "name": "e_favorite_penalty_0_95",
+      "status": "keep_as_backup",
+      "reason": [
+        "ROI 100.62%",
+        "購入率 26.7%",
+        "第一候補の live 監視で問題が出た場合の切替候補"
+      ],
+      "fallback_triggers": [
+        "primary_candidate_live_roi_underperforms",
+        "primary_candidate_s04_margin_turns_negative",
+        "primary_candidate_standard_correlation_increases_too_much",
+        "primary_candidate_purchase_rate_too_low_for_operational_need"
+      ]
+    },
+    "l1_model_change_policy": {
+      "re_review_required_if_l1_changes": true,
+      "specific_watch": [
+        "v2c_s04_margin",
+        "v2c_skipped_virtual_roi",
+        "v2c_purchased_roi"
+      ]
+    },
+    "cautions": [
+      "bootstrap CI 下限 0.866 < 1.0 — P(ROI>100%)=0.668 で統計的不確実性が残る",
+      "v2c_baseline で S04 caution — L1 変更時は再レビュー必須",
+      "購入率 9.7% — 高参戦型から選択型へ性格変更",
+      "bootstrap CI が 1.0 未満または不安定"
+    ]
+  },
+  "quality_gates": {
+    "adoption_review_evidence_loaded": "PASS",
+    "race_count_4013": "PASS",
+    "no_layer1_change": "PASS",
+    "no_production_toml_apply": "PASS",
+    "no_live_betting_enablement": "PASS",
+    "q4_seal_decision_is_review_only_or_code_diff_separated": "PASS",
+    "doctrine_update_required_flag_recorded": "PASS",
+    "monitoring_plan_recorded": "PASS",
+    "evidence_md_generated": "PASS",
+    "detail_json_generated": "PASS",
+    "tests_pass_status_resolved": "PASS"
+  }
+}

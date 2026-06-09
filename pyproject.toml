@@ -105,6 +105,9 @@ known-first-party = ["vanguard"]
 "scripts/purge_local_user_data.py" = ["T201"]  # 運用 CLI: 削除対象一覧と確認プロンプト
 "src/vanguard/analysis/phase_t_u0_three_model_full_report.py" = ["RUF001"]  # 日本語レポート見出し
 "src/vanguard/analysis/phase_t_u0_three_model_pro_quint_review.py" = ["RUF001"]  # 日本語レポート見出し
+"src/vanguard/analysis/phase_t_u2_diversified_preset_ablation.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u2_diversified_preset_adoption_review.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u2_diversified_preset_unseal_review.py" = ["RUF001", "E501"]  # 日本語 evidence MD
 
 # ==============================================================================
 # pytest
@@ -298,6 +301,9 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:run-phase-t-u0-three-model-full-comparison" = "uv run python scripts/run_phase_t_u0_three_model_full_comparison.py"
 "analysis:run-phase-t-u1-conservative-preset-ablation" = "uv run python scripts/run_phase_t_u1_conservative_preset_ablation.py"
 "analysis:run-phase-t-u1-conservative-preset-adoption-review" = "uv run python scripts/run_phase_t_u1_conservative_preset_adoption_review.py"
+"analysis:run-phase-t-u2-diversified-preset-ablation" = "uv run python scripts/run_phase_t_u2_diversified_preset_ablation.py"
+"analysis:run-phase-t-u2-diversified-preset-adoption-review" = "uv run python scripts/run_phase_t_u2_diversified_preset_adoption_review.py"
+"analysis:run-phase-t-u2-diversified-preset-unseal-review" = "uv run python scripts/run_phase_t_u2_diversified_preset_unseal_review.py"
 "analysis:run-phase-t-t5-proxy-ng-month-l1-diagnostic" = "uv run python scripts/run_phase_t_t5_proxy_ng_month_l1_diagnostic.py"
 "analysis:run-phase-t-p0-research-l1-candidate-closure" = "uv run python scripts/run_phase_t_p0_research_l1_candidate_closure.py"
 "analysis:run-dev-lane-followup-verification" = "uv run python scripts/run_dev_lane_followup_verification.py"

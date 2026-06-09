@@ -1,0 +1,207 @@
+{
+  "experiment_id": "phase_t_u2_diversified_preset_redesign_entry_20260610",
+  "generated_at": "2026-06-10T00:00:00+00:00",
+  "approach": "phase_t_u2_entry_record_from_u0_three_model_comparison_and_q4_history",
+  "evidence_md": "docs/analysis/evidence/phase_t_u2_diversified_preset_redesign_entry_20260610.md",
+  "source_artifacts": {
+    "u0_comparison_json": "artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json",
+    "u0_comparison_evidence": "docs/analysis/evidence/phase_t_u0_three_model_full_comparison_202501_202602.md",
+    "u0_pro_quint_review": "docs/review/pro_preset_quint_backtest_review_phase_t_u0_three_model_202501_202602.md",
+    "u1_conservative_entry": "docs/analysis/evidence/phase_t_u1_conservative_preset_redesign_entry_20260609.md",
+    "q4_preset_selector": "docs/analysis/evidence/phase_q_q4_preset_selector_20260604.md",
+    "longterm_reference_review": "docs/review/pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md",
+    "tactic_profile_implementation": "src/vanguard/services/tactic_profile.py"
+  },
+  "canonical_evaluation": {
+    "experiment_id": "phase_t_u0_three_model_full_comparison_202501_202602",
+    "evaluation_set": "full_202501_202602",
+    "period": { "start": "2025-01-01", "end": "2026-02-28" },
+    "race_count": 4013,
+    "horse_count": 55446,
+    "race_id_alignment_verified": true,
+    "overlap_legacy_eval_reference_only": true,
+    "primary_model_label": "L1-1"
+  },
+  "reference_evaluation_not_for_adoption": {
+    "label": "phase_t_adjusted_longterm",
+    "race_count": 4198,
+    "windows": ["2023_2024", "2024_2025"],
+    "diversified_roi_pct_reference": 109.31,
+    "json": "artifacts/monitoring/pro_preset_quint_longterm_phase_t_adjusted_20260609.json"
+  },
+  "background": {
+    "phase_q4_sealed": true,
+    "phase_q4_sealed_reason": "diversify_skip_recovery_lt_purchase_S04",
+    "phase_q4_s04_at_seal": { "skip_virtual_roi_pct": 84.29, "purchase_roi_pct": 80.72 },
+    "u0_s04_l1_1": { "skip_virtual_roi_pct": 94.28, "purchase_roi_pct": 98.32, "s04_pass_direction": true },
+    "conservative_u1_status": "adopted_min_odds_wide_3_0_with_warning",
+    "conservative_u1_evidence": "docs/analysis/evidence/phase_t_u1_conservative_preset_adoption_review_20260610.md"
+  },
+  "decision": {
+    "l1_model_lane": "pause_additional_model_experiments",
+    "l1_primary_evaluation": "L1-1_on_full_202501_202602",
+    "l1_sensitivity": "v2c_baseline_same_window",
+    "diversified_issue_owner": "L3_L4_preset_design",
+    "q4_sealed_status": "remains_sealed_until_redesign_review",
+    "next_phase": "diversified_preset_redesign"
+  },
+  "forbidden": [
+    "use_longterm_4198_roi_as_primary_adoption_gate",
+    "apply_conservative_u1_min_odds_wide_to_diversify_without_ablation",
+    "low_odds_wide_ev_penalty_as_first_priority",
+    "preset_threshold_change_without_ablation",
+    "q4_unseal_without_dedicated_review_evidence"
+  ],
+  "preset_roi_pct_full": {
+    "L1-1": {
+      "standard": 156.3,
+      "conservative": 92.31,
+      "diversified": 98.32,
+      "aggressive": 102.54,
+      "gamble": 134.26
+    },
+    "v2c_baseline": {
+      "standard": 149.99,
+      "conservative": 92.12,
+      "diversified": 99.83,
+      "aggressive": 102.05,
+      "gamble": 138.89
+    },
+    "v2e_baseline": {
+      "standard": 172.16,
+      "conservative": 91.98,
+      "diversified": 96.26,
+      "aggressive": 104.44,
+      "gamble": 141.89
+    }
+  },
+  "diversified_summary_full": {
+    "L1-1": {
+      "roi_pct": 98.32,
+      "net_profit_jpy": -14180,
+      "purchase_rate_pct": 28.63,
+      "avg_points": 2.73,
+      "monthly_positive_rate_pct": 50.0,
+      "max_drawdown": -0.36,
+      "max_losing_streak_races": 11,
+      "skip_virtual_roi_pct": 94.28,
+      "purchase_roi_pct": 98.32
+    },
+    "v2c_baseline": {
+      "roi_pct": 99.83,
+      "net_profit_jpy": -1400,
+      "purchase_rate_pct": 28.76,
+      "avg_points": 2.72,
+      "monthly_positive_rate_pct": 42.86,
+      "max_drawdown": -0.35,
+      "max_losing_streak_races": 11
+    },
+    "v2e_baseline": {
+      "roi_pct": 96.26,
+      "net_profit_jpy": -30860,
+      "purchase_rate_pct": 28.03,
+      "avg_points": 2.72,
+      "monthly_positive_rate_pct": 28.57,
+      "max_drawdown": -0.51,
+      "max_losing_streak_races": 10
+    }
+  },
+  "diversified_bet_type_l1_1": {
+    "wide": { "roi_pct": 98.2, "n": 3132, "net_profit_jpy": -15140 },
+    "trio": { "roi_pct": 206.67, "n": 3, "net_profit_jpy": 960 },
+    "quinella_near_zero": true
+  },
+  "diversified_odds_band_roi_pct_l1_1": {
+    "lte_3_0": { "roi_pct": 91.47, "n": 1984, "net_profit_jpy": -46650 },
+    "3_0_to_5_0": { "roi_pct": 116.1, "n": 464, "net_profit_jpy": 19100 },
+    "10_to_20": { "roi_pct": 103.76, "n": 676, "net_profit_jpy": 6630 },
+    "5_0_to_10": { "roi_pct": 549.33, "n": 11, "net_profit_jpy": 6740 }
+  },
+  "diversified_ev_band_roi_pct_l1_1": {
+    "1_00_to_1_10": { "roi_pct": 251.38, "n": 20, "net_profit_jpy": 8780 },
+    "1_10_to_1_25": { "roi_pct": 94.82, "n": 1063, "net_profit_jpy": -14760 },
+    "gte_1_25": { "roi_pct": 98.51, "n": 2052, "net_profit_jpy": -8200 }
+  },
+  "current_profile_baseline": {
+    "tactic": "diversify",
+    "objective_mode": "max_hit_frequency",
+    "selector_mode": "greedy_marginal",
+    "budget_ratio": 1.0,
+    "ticket_slot_jpy": 100,
+    "max_tickets_ceiling": 38,
+    "min_distinct_horses": 3,
+    "max_distinct_horses": 7,
+    "cover_pass_enabled": false,
+    "q4_sealed": true
+  },
+  "next_ablations": [
+    {
+      "id": "diversified_min_odds_wide_ablation",
+      "priority": 1,
+      "candidates": [
+        "min_odds_wide=2.5",
+        "min_odds_wide=3.0",
+        "min_odds_wide=3.5",
+        "min_odds_wide=4.0"
+      ]
+    },
+    {
+      "id": "diversified_wide_ev_threshold_ablation",
+      "priority": 2,
+      "candidates": [
+        "wide_ev_threshold_add=0.08",
+        "wide_ev_threshold_add=0.10",
+        "wide_ev_threshold_add=0.12",
+        "wide_ev_threshold_add=0.14"
+      ]
+    },
+    {
+      "id": "diversified_bet_type_rebalance_ablation",
+      "priority": 3,
+      "candidates": ["bet_type_weights_sweep", "min_max_tickets_gate_sweep"]
+    },
+    {
+      "id": "diversified_ticket_cap_ablation",
+      "priority": 4,
+      "candidates": [
+        "ticket_slot_jpy=100/150/200",
+        "max_tickets_ceiling=28/32/38"
+      ]
+    },
+    {
+      "id": "diversified_favorite_wide_ev_penalty_ablation",
+      "priority": 5,
+      "candidates": [
+        "favorite_included_wide_ev_penalty=0.95",
+        "favorite_included_wide_ev_penalty=0.90",
+        "favorite_included_wide_ev_penalty=0.85",
+        "favorite_included_wide_ev_penalty=0.80"
+      ]
+    },
+    {
+      "id": "diversified_compound_ablation",
+      "priority": 6,
+      "note": "after_priority_1_confirmed",
+      "candidates": ["min_odds_wide=3.0+wide_ev_threshold_add=0.10"]
+    }
+  ],
+  "adoption_criteria": {
+    "minimum": [
+      "L1-1_diversified_roi_pct >= 100 or +3pp vs baseline 98.32",
+      "purchase_rate >= 5pct",
+      "max_drawdown not worse than -0.36",
+      "monthly_positive_rate >= 50pct or not worse",
+      "S04 skip_virtual_lt_purchase maintained",
+      "no unacceptable side effects on standard/conservative_u1/aggressive/gamble"
+    ],
+    "ideal": [
+      "L1-1_diversified_roi_pct >= 105",
+      "purchase_rate 15-35pct",
+      "monthly_positive_rate >= 55pct",
+      "lte_3_0_wide_share reduced",
+      "quinella_or_trio_participation increased from near_zero",
+      "low_odds_band_net_loss reduced"
+    ],
+    "unseal_q4": "separate_review_after_ablation_adoption_evidence"
+  }
+}
