@@ -1,8 +1,9 @@
 # Phase T — Strong L1 Model Rebuild チェックリスト
 
-Status: **conditional_active** · 開発主軸（本番運用なし）  
+Status: **active_lane_closed**（能動レーン 2026-06-09 完走 · 正式 T-G6 オプション）  
 計画正本: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)  
-開発姿勢: [`development-posture.md`](../../guide/development-posture.md) — Release B 実運用は **保留**、T6/T-G6 オフライン評価を優先  
+改定: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)  
+開発姿勢: [`development-posture.md`](../../guide/development-posture.md) — Release B 実運用は **保留**、能動レーンは **proxy 完走でクローズ**  
 Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/phase_r_r6_closure_minutes_20260605.md)（FINAL · administrative_ng_close）
 
 ---
@@ -24,13 +25,13 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 
 ## レーン状態
 
-| レーン       | 状態                                    |
-| ------------ | --------------------------------------- |
-| Phase R      | **closed / NG** · R5-final **deferred** |
-| c8 baseline  | research baseline                       |
-| Phase S      | 起票不要                                |
-| Phase T      | **conditional_active**                  |
-| 最短リリース | **Release B**（07 中旬想定）            |
+| レーン       | 状態                                            |
+| ------------ | ----------------------------------------------- |
+| Phase R      | **closed / NG** · R5-final **deferred**         |
+| c8 baseline  | research baseline                               |
+| Phase S      | 起票不要                                        |
+| Phase T      | **active_lane_closed**（能動レーン 2026-06-09） |
+| 最短リリース | **Release B**（07 中旬想定）                    |
 
 ---
 
@@ -173,12 +174,28 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] **v2d_calibration_drift_guard** — eval 窓 Platt 再 fit ablation · **verdict: drift_guard_promoted (band_foldwise_platt)** · [`phase_t_t5_v2d_calibration_drift_guard_ablation_20260609.md`](../evidence/phase_t_t5_v2d_calibration_drift_guard_ablation_20260609.md)
 - [x] **T6-proxy drift guard 再確認** — **not improved vs show/top3 (-16.8pp) · vs EXT-A +23.4pp · L1 候補は show/top3 v2c 維持** · [`phase_t_t6_proxy_drift_guard_recheck_20260609.md`](../evidence/phase_t_t6_proxy_drift_guard_recheck_20260609.md)
 
+## P0 — 研究 L1 候補確定（2026-06-09）
+
+- [x] v2d 能動 ablation 完走（band NG · show/top3 promoted · drift guard eval OK / proxy NG）
+- [x] show/top3 proxy 再確認 — [`phase_t_t6_proxy_show_top3_recheck_20260609.md`](../evidence/phase_t_t6_proxy_show_top3_recheck_20260609.md)
+- [x] drift guard proxy 再確認 — show/top3 維持 — [`phase_t_t6_proxy_drift_guard_recheck_20260609.md`](../evidence/phase_t_t6_proxy_drift_guard_recheck_20260609.md)
+- [x] show/top3 proxy NG 月 L1 診断 — [`phase_t_t5_proxy_ng_month_l1_diagnostic_show_top3_20260609.md`](../evidence/phase_t_t5_proxy_ng_month_l1_diagnostic_show_top3_20260609.md)
+- [x] sealed_2026Q3 プローブ（2026-06-09）— DB 0 件 · proceed_to_seal=False — [`phase_t_t0_release_c_holdout_design_20260609.md`](../evidence/phase_t_t0_release_c_holdout_design_20260609.md)
+- [x] **P0 能動レーンクローズ** — **active_lane_closed** — [`phase_t_p0_research_l1_candidate_closure_20260609.md`](../evidence/phase_t_p0_research_l1_candidate_closure_20260609.md)
+- [x] **能動レーン計画改定** — 正式 T-G6 不要 — [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)
+
+**研究 L1 候補（正本）**: `t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c` + `top2_per_race`
+
+**能動レーン完了条件（2026-06-09）**: T6-proxy pipeline PASS · P0 ablation 完走 · **sealed_2026Q3 / 正式 T-G6 は不要**
+
+---
+
 ### T0 Release C holdout design
 
 - [x] `sealed_2026Q3` 母数プローブ · 設計 — [`phase_t_t0_release_c_holdout_design_20260608.md`](../evidence/phase_t_t0_release_c_holdout_design_20260608.md)
 - [x] **verdict**: `holdout_design_ok_db_pending`（歴史 Q3 中央値 864 レース · 2026Q3 DB は 0 件）
 - [x] **T0-proxy 計画改定（案 A）** — [`phase_t_t0_proxy_holdout_design_20260608.md`](../evidence/phase_t_t0_proxy_holdout_design_20260608.md) · `proxy_gap_2024H1`
-- [ ] **sealed_2026Q3 封印** — DB 到着後（`proceed_to_seal=true` 時 · 正式 T-G6 用）
+- [ ] **sealed_2026Q3 封印** — **オプション**（能動レーン再開条件ではない · DB 到着時 · 正式 T-G6 用）
 
 ---
 
@@ -213,9 +230,9 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 - [x] preflight 起票 — [`phase_t_t6_q_asset_reconnect_20260608.md`](../evidence/phase_t_t6_q_asset_reconnect_20260608.md)
 - [x] promoted L1 + pro_quint eval 参考 BT（採用根拠外）
 - [x] **T6-proxy** — eval 非重複ギャップ holdout BT · **T-G6-proxy** — [`phase_t_t6_proxy_q_asset_reconnect_20260608.md`](../evidence/phase_t_t6_proxy_q_asset_reconnect_20260608.md)
-- [ ] **sealed_2026Q3 封印** — DB 到着後（`proceed_to_seal=true` 時 · 正式 T-G6）
-- [ ] holdout pro_quint BT — sealed_2026Q3 OOF 到着後
-- [ ] **T-G6** 判定 — **Release C 正式**（holdout 完走後 · 2026-10+）
+- [ ] **sealed_2026Q3 封印** — **オプション**（能動レーン再開条件ではない）
+- [ ] holdout pro_quint BT — **オプション**（sealed_2026Q3 OOF 到着後）
+- [ ] **T-G6** 判定 — **オプション** · Release C 正式（一般本番採用再検討時）
 
 ---
 
@@ -242,7 +259,9 @@ Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/pha
 
 ---
 
-## T-G6 — 正式採用 GO/NO-GO（Release C）
+## T-G6 — 正式採用 GO/NO-GO（Release C · オプション）
+
+> **2026-06-09 改定**: 能動レーン完走の**必須条件ではない**。一般本番採用を再検討するときのみ実施する。
 
 - [ ] 新 holdout のみ · ROI/月別/DSR/PBO/破産
 - [ ] validation-only GO **不可**

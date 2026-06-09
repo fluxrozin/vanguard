@@ -1731,6 +1731,91 @@
         }
       }
     },
+    "/api/portfolio/discretionary-budget/{week_label}": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Get Portfolio Discretionary Budget",
+        "description": "週次裁量予算 vessel の使用状況 (本格統計から隔離 · 参照のみ).",
+        "operationId": "get_portfolio_discretionary_budget_api_portfolio_discretionary_budget__week_label__get",
+        "parameters": [
+          {
+            "name": "week_label",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Week Label"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscretionaryBudgetWeekSnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio/discretionary-budget/record": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "summary": "Post Portfolio Discretionary Budget Record",
+        "description": "裁量購入を ledger に記録する (本格モード統計に混ぜない).",
+        "operationId": "post_portfolio_discretionary_budget_record_api_portfolio_discretionary_budget_record_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscretionaryBetRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscretionaryBetRecordResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portfolio/mutation/commit": {
       "post": {
         "tags": [
@@ -3000,6 +3085,169 @@
         "title": "DevRaceSummaryResponse",
         "description": "GET /api/dev/races/summary."
       },
+      "DiscretionaryBetRecordRequest": {
+        "properties": {
+          "week_label": {
+            "type": "string",
+            "maxLength": 8,
+            "minLength": 7,
+            "pattern": "^\\d{4}w\\d{2}$",
+            "title": "Week Label"
+          },
+          "race_id": {
+            "type": "string",
+            "maxLength": 12,
+            "minLength": 12,
+            "title": "Race Id"
+          },
+          "bet_type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Bet Type"
+          },
+          "bet_amount_jpy": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Bet Amount Jpy"
+          },
+          "profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Jpy"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_label",
+          "race_id",
+          "bet_type",
+          "bet_amount_jpy"
+        ],
+        "title": "DiscretionaryBetRecordRequest",
+        "description": "裁量購入の記録リクエスト (ledger のみ · 本格予測経路とは分離)."
+      },
+      "DiscretionaryBetRecordResponse": {
+        "properties": {
+          "recorded_at": {
+            "type": "string",
+            "title": "Recorded At"
+          },
+          "week_label": {
+            "type": "string",
+            "title": "Week Label"
+          },
+          "race_id": {
+            "type": "string",
+            "title": "Race Id"
+          },
+          "bet_type": {
+            "type": "string",
+            "title": "Bet Type"
+          },
+          "bet_amount_jpy": {
+            "type": "integer",
+            "title": "Bet Amount Jpy"
+          },
+          "profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Jpy"
+          },
+          "loss_class": {
+            "type": "string",
+            "title": "Loss Class"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded_at",
+          "week_label",
+          "race_id",
+          "bet_type",
+          "bet_amount_jpy",
+          "loss_class"
+        ],
+        "title": "DiscretionaryBetRecordResponse",
+        "description": "記録済み裁量購入."
+      },
+      "DiscretionaryBudgetWeekSnapshot": {
+        "properties": {
+          "week_label": {
+            "type": "string",
+            "title": "Week Label"
+          },
+          "cap_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cap Jpy"
+          },
+          "used_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Used Jpy"
+          },
+          "remaining_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Remaining Jpy"
+          },
+          "n_bets": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bets"
+          },
+          "fraction": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fraction"
+          },
+          "reference_bankroll_jpy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reference Bankroll Jpy"
+          },
+          "isolated_vessel": {
+            "type": "boolean",
+            "title": "Isolated Vessel",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "week_label",
+          "cap_jpy",
+          "used_jpy",
+          "remaining_jpy",
+          "n_bets",
+          "fraction",
+          "reference_bankroll_jpy"
+        ],
+        "title": "DiscretionaryBudgetWeekSnapshot",
+        "description": "週次裁量予算の使用状況 (参照のみ · 本格モード統計に混ぜない)."
+      },
       "EntryHorseDevMetrics": {
         "properties": {
           "horse_number": {
@@ -4223,7 +4471,7 @@
                 "type": "null"
               }
             ],
-            "description": "UI-19: 戦術別最大連敗指標（過去検証・参考。配分は自動変更しない）"
+            "description": "UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない)"
           },
           "dev_debug": {
             "anyOf": [

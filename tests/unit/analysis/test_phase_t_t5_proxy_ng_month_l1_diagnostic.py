@@ -71,7 +71,7 @@ def test_run_proxy_ng_month_l1_diagnostic_monkeypatch(tmp_path, monkeypatch) -> 
 
     monkeypatch.setattr(
         "vanguard.analysis.phase_t_t5_proxy_ng_month_l1_diagnostic._load_monthly_doctrine_roi",
-        lambda: {
+        lambda **kwargs: {
             "2024-03": {"doctrine_bt_roi_pct": 120.0, "doctrine_bt_pass_90pct": True},
             "2024-04": {"doctrine_bt_roi_pct": 0.0, "doctrine_bt_pass_90pct": False},
         },

@@ -1,0 +1,4 @@
+# P2+P6 Shadow 組み合わせ: zone_filter + race_type_filter
+# firm_bounded ポートフォリオ TOML と併用 (phase_p1_unreflected_impl_closure COMBO-8710)
+zone_filter_enabled = true
+race_type_filter_enabled = true

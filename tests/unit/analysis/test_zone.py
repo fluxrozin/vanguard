@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vanguard.analysis.zone import compute_rank_ratio, resolve_rank_ratio, zone_of
+from vanguard.analysis.zone import append_rank_ratio_zone_columns, compute_rank_ratio, resolve_rank_ratio, zone_of
 
 
 class TestComputeRankRatio:
@@ -56,3 +56,22 @@ class TestResolveRankRatio:
         ratio, zone = resolve_rank_ratio(float("nan"), 10)
         assert ratio == pytest.approx(1.0)
         assert zone == "C"
+
+
+class TestAppendRankRatioZoneColumns:
+    def test_appends_rank_ratio_and_zone(self) -> None:
+        import pandas as pd
+
+        frame = pd.DataFrame(
+            {
+                "race_id": ["r1", "r1", "r2", "r2", "r2", "r2"],
+                "popularity": [1, 5, 1, 2, 3, 4],
+            }
+        )
+        out = append_rank_ratio_zone_columns(frame)
+        assert "rank_ratio" in out.columns
+        assert "zone" in out.columns
+        assert out.loc[0, "zone"] == "B"
+        assert out.loc[1, "zone"] == "C"
+        assert out.loc[2, "zone"] == "A"
+        assert out.loc[5, "zone"] == "C"

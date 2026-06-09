@@ -98,6 +98,7 @@ staking_mode = "fixed"
 kelly_fraction = 0.25
 kelly_bankroll = 100000
 kelly_max_bet_per_ticket = 1000
+guardrail_multiplier = 1.0
 liquidity_cap_enabled = false
 liquidity_max_pool_share_per_ticket = 0.01
 liquidity_min_ticket_jpy = 100

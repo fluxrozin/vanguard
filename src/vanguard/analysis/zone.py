@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any, Literal, cast
 
+import pandas as pd
+
 ZoneLabel = Literal["A", "B", "C"]
 
 ZONE_THRESHOLD_A: float = 0.25
@@ -59,6 +61,28 @@ def resolve_rank_ratio(popularity: object, n_horses: int) -> tuple[float, ZoneLa
         pass
     ratio = pop_int / n_horses
     return ratio, zone_of(ratio)
+
+
+def append_rank_ratio_zone_columns(
+    frame: pd.DataFrame,
+    *,
+    popularity_col: str = "popularity",
+    race_id_col: str = "race_id",
+) -> pd.DataFrame:
+    """DataFrame に rank_ratio / zone 列を付与する (Layer1 禁止 · Portfolio 観測用)."""
+    if frame.empty or popularity_col not in frame.columns or race_id_col not in frame.columns:
+        return frame
+    out = frame.copy()
+    n_horses_series = out.groupby(race_id_col, observed=True)[race_id_col].transform("count")
+    rank_ratios: list[float] = []
+    zones: list[ZoneLabel] = []
+    for pop, n_horses in zip(out[popularity_col], n_horses_series, strict=True):
+        ratio, zone = resolve_rank_ratio(pop, int(n_horses))
+        rank_ratios.append(ratio)
+        zones.append(zone)
+    out["rank_ratio"] = rank_ratios
+    out["zone"] = zones
+    return out
 
 
 def implied_probability(odds: float, others_odds: list[float] | None = None) -> float:

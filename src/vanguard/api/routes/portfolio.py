@@ -6,12 +6,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from vanguard.analysis.discretionary_budget import DiscretionaryBudgetError
 from vanguard.auth.context import UserContext
 from vanguard.auth.deps import get_current_user, require_active_admin
 from vanguard.models.auto_halt_ops import (
     AutoHaltMonitoringSnapshot,
     AutoHaltReleaseRequest,
     AutoHaltReleaseResponse,
+)
+from vanguard.models.discretionary_budget_ops import (
+    DiscretionaryBetRecordRequest,
+    DiscretionaryBetRecordResponse,
+    DiscretionaryBudgetWeekSnapshot,
 )
 from vanguard.models.portfolio_mutation import (
     PortfolioBudgetSnapshot,
@@ -26,6 +32,10 @@ from vanguard.services.auto_halt_monitoring_service import (
     record_auto_halt_release,
 )
 from vanguard.services.dev_debug_service import attach_portfolio_budget_dev_debug, dev_debug_requested
+from vanguard.services.discretionary_budget_service import (
+    get_discretionary_budget_snapshot,
+    record_discretionary_bet_for_user,
+)
 from vanguard.services.portfolio_mutation_service import (
     commit_portfolio_mutation,
     get_latest_weekly_kelly_sync,
@@ -91,6 +101,36 @@ def post_portfolio_auto_halt_release(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "AUTO_HALT_RELEASE_INVALID", "message": str(exc), "details": {}},
+        ) from exc
+
+
+@router.get(
+    "/portfolio/discretionary-budget/{week_label}",
+    response_model=DiscretionaryBudgetWeekSnapshot,
+)
+def get_portfolio_discretionary_budget(
+    week_label: str,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> DiscretionaryBudgetWeekSnapshot:
+    """週次裁量予算 vessel の使用状況 (本格統計から隔離 · 参照のみ)."""
+    return get_discretionary_budget_snapshot(week_label=week_label)
+
+
+@router.post(
+    "/portfolio/discretionary-budget/record",
+    response_model=DiscretionaryBetRecordResponse,
+)
+def post_portfolio_discretionary_budget_record(
+    body: DiscretionaryBetRecordRequest,
+    _user: Annotated[UserContext, Depends(get_current_user)],
+) -> DiscretionaryBetRecordResponse:
+    """裁量購入を ledger に記録する (本格モード統計に混ぜない)."""
+    try:
+        return record_discretionary_bet_for_user(request=body)
+    except DiscretionaryBudgetError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={"code": "DISCRETIONARY_BUDGET_EXCEEDED", "message": str(exc), "details": {}},
         ) from exc
 
 

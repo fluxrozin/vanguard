@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-06-08T23:43:33.367403+00:00",
+  "approach": "phase_t_p0_research_l1_candidate_closure",
+  "approach_version": "p0_closure_v1",
+  "phase_t_status": "conditional_active",
+  "verdict": "p0_active_lane_complete_data_wait",
+  "proceed_p0_active": true,
+  "research_l1_candidate": {
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+    "policy_id": "top2_per_race",
+    "role": "Phase T 研究主軸 · proxy/T-G6 評価対象"
+  },
+  "release_b_candidate": {
+    "candidate_id": "t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c",
+    "policy_id": "top2_per_race",
+    "role": "T6-B handoff 凍結 · admin-only experimental"
+  },
+  "v2d_ablation_lane": {
+    "status": "complete",
+    "expected_verdicts": {
+      "band_conditional_residual": "ext_a_retained_v2d_fail",
+      "show_top3_joint_target": "show_top3_promoted",
+      "calibration_drift_guard_eval": "drift_guard_promoted"
+    },
+    "final_l1_choice": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c",
+    "drift_guard_eval_promoted_but_proxy_rejected": true
+  },
+  "proxy_recheck_lane": {
+    "show_top3_recheck_verdict": "show_top3_proxy_improved_vs_ext_a",
+    "drift_guard_recheck_verdict": "drift_guard_proxy_not_improved_vs_show_top3",
+    "show_top3_standard_roi_pct": 127.57857974388824,
+    "pipeline_proceed": true,
+    "adoption_reference_verdict": "NG"
+  },
+  "sealed_2026q3_probe": {
+    "available": true,
+    "path": "artifacts/monitoring/phase_t_t0_release_c_holdout_design_20260609.json",
+    "verdict": "holdout_design_ok_db_pending",
+    "proceed_to_seal": false,
+    "db_race_count": 0,
+    "db_ready": false
+  },
+  "data_wait_gates": [
+    {
+      "gate": "sealed_2026Q3 封印",
+      "trigger": "2026 Q3 DB 到着 · proceed_to_seal=True",
+      "blocks": "正式 T-G6 · Release C"
+    },
+    {
+      "gate": "R5-final post-close audit",
+      "trigger": "6 月 OOF 到着 (sealed_2026Q2 拡張)",
+      "blocks": "なし (記録のみ · 採用判断変更禁止)"
+    }
+  ],
+  "checks": {
+    "v2d_ablation_lane_complete": true,
+    "proxy_recheck_lane_complete": true,
+    "research_l1_candidate_fixed": true,
+    "show_top3_ng_diagnostic_present": true,
+    "release_c_probe_recorded": true,
+    "proceed_p0_active": true,
+    "t_g6_deferred": true,
+    "production_toml_unchanged": true
+  },
+  "violations": [],
+  "notes": [
+    "研究 L1 候補 = t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c + top2_per_race。",
+    "Release B 送客候補 (T6-B 凍結) = t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c — 本番 TOML 変更なし。",
+    "v2d 能動 ablation (band / show-top3 / drift-guard eval) は完走。proxy 再確認で show/top3 v2c を維持。",
+    "正式 T-G6 · Release C は sealed_2026Q3 到着まで保留。",
+    "2026 Q3 DB は未到着 — proceed_to_seal=False を維持。"
+  ],
+  "next_actions": [
+    "sealed_2026Q3 DB 到着後: run-phase-t-t0-release-c-holdout-design → 封印 → holdout BT → T-G6",
+    "6 月 OOF 到着後: R5-final post-close audit (採用判断は変更しない)",
+    "新 L1 仮説が立つまで eval 窓 WF ablation はオンデマンド"
+  ]
+}

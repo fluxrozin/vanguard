@@ -1237,6 +1237,25 @@ def _run_portfolio_audit(
         history=halt_history,
         staking_mode_for_simulation=params.staking_mode,
     )
+    from vanguard.analysis.guardrail_multiplier import (
+        apply_combined_guardrail_multiplier,
+        load_prior_operation_recommendation,
+    )
+    from vanguard.analysis.portfolio_toml import load_effective_budget_dict, resolve_runtime_path
+    from vanguard.config import settings_api
+
+    prior_op_rec = load_prior_operation_recommendation(
+        monitoring_dir=monitoring_dir,
+        before_week_label=week_label,
+    )
+    override_path = resolve_runtime_path(settings_api.portfolio_runtime_override_path)
+    runtime_effective = load_effective_budget_dict(override_path=override_path)
+    params = apply_combined_guardrail_multiplier(
+        params,
+        operation_recommendation=prior_op_rec,
+        auto_halt_status=str(halt_precheck.get("status", "active")),
+        runtime_effective=runtime_effective,
+    )
     if halt_precheck["status"] != "active":
         logger.info(
             "auto_halt_monitoring",

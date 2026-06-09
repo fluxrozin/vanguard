@@ -1,0 +1,142 @@
+{
+  "replay_id": "20260609_trial_46",
+  "generated_at": "2026-06-09T00:36:03.918206+00:00",
+  "layer": "B",
+  "week_labels": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "soft_portfolio_config": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+  "firm_portfolio_config": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+  "variants": {
+    "soft": "p4_firm_20260609_trial_46_soft",
+    "firm": "p4_firm_20260609_trial_46_firm"
+  },
+  "soft": {
+    "weeks": [
+      {
+        "week_label": "2026w10",
+        "variant": "p4_firm_20260609_trial_46_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_p4_firm_20260609_trial_46_soft_portfolio_bets.csv",
+        "n_bets": 146,
+        "roi_proxy_corrected": 0.4641254637085151,
+        "max_drawdown": -15684.967040948275,
+        "error": null
+      },
+      {
+        "week_label": "2026w11",
+        "variant": "p4_firm_20260609_trial_46_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_p4_firm_20260609_trial_46_soft_portfolio_bets.csv",
+        "n_bets": 194,
+        "roi_proxy_corrected": 0.43174946547673576,
+        "max_drawdown": -28450.778686866128,
+        "error": null
+      },
+      {
+        "week_label": "2026w12",
+        "variant": "p4_firm_20260609_trial_46_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_p4_firm_20260609_trial_46_soft_portfolio_bets.csv",
+        "n_bets": 187,
+        "roi_proxy_corrected": 0.5471374220526135,
+        "max_drawdown": -38584.511795258615,
+        "error": null
+      },
+      {
+        "week_label": "2026w13",
+        "variant": "p4_firm_20260609_trial_46_soft",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_p4_firm_20260609_trial_46_soft_portfolio_bets.csv",
+        "n_bets": 195,
+        "roi_proxy_corrected": 0.510623604817478,
+        "max_drawdown": -30723.84086242006,
+        "error": null
+      }
+    ],
+    "n_bets_total": 722,
+    "mean_roi_proxy_corrected": 0.4894847851345941,
+    "worst_max_drawdown": -38584.511795258615,
+    "status": "PASS"
+  },
+  "firm": {
+    "weeks": [
+      {
+        "week_label": "2026w10",
+        "variant": "p4_firm_20260609_trial_46_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w10_p4_firm_20260609_trial_46_firm_portfolio_bets.csv",
+        "n_bets": 67,
+        "roi_proxy_corrected": 0.29928627659574464,
+        "max_drawdown": -15599.999999999996,
+        "error": null
+      },
+      {
+        "week_label": "2026w11",
+        "variant": "p4_firm_20260609_trial_46_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w11_p4_firm_20260609_trial_46_firm_portfolio_bets.csv",
+        "n_bets": 92,
+        "roi_proxy_corrected": 0.21772655487804876,
+        "max_drawdown": -20517.138,
+        "error": null
+      },
+      {
+        "week_label": "2026w12",
+        "variant": "p4_firm_20260609_trial_46_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w12_p4_firm_20260609_trial_46_firm_portfolio_bets.csv",
+        "n_bets": 71,
+        "roi_proxy_corrected": 0.5500010253784219,
+        "max_drawdown": 0.0,
+        "error": null
+      },
+      {
+        "week_label": "2026w13",
+        "variant": "p4_firm_20260609_trial_46_firm",
+        "status": "PASS",
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+        "run_meta_path": "artifacts/portfolio_opt/soft_20260525/run_meta.json",
+        "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w13_p4_firm_20260609_trial_46_firm_portfolio_bets.csv",
+        "n_bets": 68,
+        "roi_proxy_corrected": 0.8103519912994397,
+        "max_drawdown": -24000.0,
+        "error": null
+      }
+    ],
+    "n_bets_total": 298,
+    "mean_roi_proxy_corrected": 0.45045983822458135,
+    "worst_max_drawdown": -24000.0,
+    "status": "PASS"
+  },
+  "gate10_evaluation": {
+    "soft_mean_roi": 0.4894847851345941,
+    "firm_mean_roi": 0.45045983822458135,
+    "roi_delta": -0.03902494691001274,
+    "soft_worst_dd": -38584.511795258615,
+    "firm_worst_dd": -24000.0,
+    "dd_delta": 14584.511795258615,
+    "roi_improved": false,
+    "dd_improved": true,
+    "gate10_pass": true
+  },
+  "status": "PASS",
+  "prod_go": false
+}

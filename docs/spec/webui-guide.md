@@ -71,7 +71,7 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 **2026-05-28 追記**: §9.8.9 — PAT パネル・予測履歴 UI・P1 ステートトークン統一を実装。`/races` 独立ページ（P2）を追加。
 
-**2026-05-28 追記**: [P17 UI 合議](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) — Stage 3b フォローアップ完了可決。§10 #19 本実装延期・#20 本期構想のみ・#21 整合案 C 正式可決。
+**2026-05-28 追記**: [P17 UI 合議](../analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) — Stage 3b フォローアップ完了可決。§10 #19 本実装延期・#20 本期構想のみ・#21 整合案 C 正式可決。**2026-06-09 追記**: #19 **正式 GO** · #20 (c) **案 A 正式採用** · #21 **整合案 C 再確認** — [quarterly psych minutes](../analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md) · [`dev_lane_followup_verification_20260609.md`](../analysis/evidence/dev_lane_followup_verification_20260609.md)。
 
 **2026-05-28 追記**: §9.8.9 — **WIN5 バッジは非採用**（netkeiba 参考の馬券種バッジは仕様に含めない）。**`/races` 一覧はテーブル + edge-to-edge の現行 `V2RaceList` を正**とし、PC 2 列カードグリッドは採用しない。§9.8.9.6。
 
@@ -794,7 +794,7 @@ v3 PRO 1 レース（`/race/[raceId]`）の**予測実行 UI** 配置:
 | 見出し     | **予測実行**                                                                                                                                                              | `<h3>`                                                       |
 | 戦術見出し | **戦術**（ボタン群の直上）                                                                                                                                                | `ProRaceTacticField`                                         |
 | 戦術ボタン | **標準** / **保守** / **分散** / **積極** / **勝負**（5 択）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS`（積極=参戦 · 勝負=期待値） | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx`   |
-| 連敗ヒント | 選択戦術の **想定最大連敗（過去検証・参考）** を戦術ボタン下に表示。配分は自動変更しない                                                                                  | `GET /portfolio/budget` → `pro_race_tactic_streak_reference` |
+| 連敗ヒント | 選択戦術の **想定最大連敗（過去検証）: 最大 N レース · 最大 M 購入 · 最長低迷 D 日** を戦術ボタン下に表示。配分は自動変更しない。連敗数値は **停止閾値ではない**          | `GET /portfolio/budget` → `pro_race_tactic_streak_reference` |
 | 実行ボタン | **予測実行**                                                                                                                                                              | `Button variant="pro"`                                       |
 
 **廃止**: 戦術フィールド下の「保守は設定上限の 60% 目安…」補足文。PLAY 買い方 UI（`PlayRaceStanceField`）は 2026-06-04 廃止（§9.4.6）。
@@ -824,18 +824,18 @@ v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用�
 
 **製品哲学（2026-06-03 v3）**: 戦術プリセットは **`StandardRuntimeProfile` + `TacticDelta` 正本**（`tactic_profile.py`）+ **§B 選抜** + **§C 賭け金** の 4 段パイプラインである。標準（未指定）は週次 `long_horizon` MILP 正本。
 
-| Doctrine 要素                  | v3 実装                                                                                                                                                                                                         | 整合性                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| **TacticDelta（v3 正本）**     | `StandardRuntimeProfile` + `apply_tactic_delta` — [v3 O1 evidence](../analysis/evidence/tactic_preset_v3_o1_implementation_20260603.md) · [v2 OOF](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) | **整合**（2026-06-03 O1）       |
-| **TacticalPolicy（legacy）**   | `tactical_policy.py` — 四戦術は `TacticProfile` に委譲。`standard` のみ noop                                                                                                                                    | **deprecated**                  |
-| **リスクダイヤル（②）**        | `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）                                                                                                                                    | **整合**（2026-05-30）          |
-| 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                             | **整合**                        |
-| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の `pro_race_tactic=gamble`                                                                                                             | **obsolete**                    |
-| 心理吸収 (b)                   | `ProRaceTacticField` に選択戦術の**想定最大連敗（過去検証・参考）**を表示。正本は `GET /portfolio/budget` の `pro_race_tactic_streak_reference`（`performance_dashboard.json` 由来）                            | **整合**（AUD-13 · 2026-06-09） |
-| 心理吸収 (c)                   | 裁量枠隔離は本期構想のみ。OVERRIDE_LOSS 記録継続（Plan §10 #20）                                                                                                                                                | **本期非着手**                  |
-| 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                          | **整合**（Plan §5.13.4）        |
-| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `TacticProfile.bet_type_weights` / `ev_threshold_add`                                                                                                                                               | **整合**（2026-05-30）          |
-| **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                      | **整合**（2026-05-28）          |
+| Doctrine 要素                  | v3 実装                                                                                                                                                                                                         | 整合性                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| **TacticDelta（v3 正本）**     | `StandardRuntimeProfile` + `apply_tactic_delta` — [v3 O1 evidence](../analysis/evidence/tactic_preset_v3_o1_implementation_20260603.md) · [v2 OOF](../analysis/evidence/tactic_preset_redesign_oof_20260530.md) | **整合**（2026-06-03 O1）            |
+| **TacticalPolicy（legacy）**   | `tactical_policy.py` — 四戦術は `TacticProfile` に委譲。`standard` のみ noop                                                                                                                                    | **deprecated**                       |
+| **リスクダイヤル（②）**        | `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）                                                                                                                                    | **整合**（2026-05-30）               |
+| 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                             | **整合**                             |
+| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の `pro_race_tactic=gamble`                                                                                                             | **obsolete**                         |
+| 心理吸収 (b)                   | `ProRaceTacticField` に選択戦術の**想定最大連敗（過去検証）**を表示。正本は `GET /portfolio/budget` の `pro_race_tactic_streak_reference`。`hit_rate_context` を正本とし **補助**                               | **整合**（#19 正式 GO · 2026-06-09） |
+| 心理吸収 (c)                   | 裁量枠 **案 A vessel 正式採用**（`discretionary_budget.py` · 週 1% · 隔離 ledger · API/UI）。OVERRIDE_LOSS 並行                                                                                                 | **整合**（#20 正式 GO · 2026-06-09） |
+| 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                          | **整合**（Plan §5.13.4）             |
+| **採用券種マトリクス**（v2.7） | §9.4.5.2a ↔ `TacticProfile.bet_type_weights` / `ev_threshold_add`                                                                                                                                               | **整合**（2026-05-30）               |
+| **ワイド組み込み**（v2.7）     | 8 券種正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2。WIN5 は補遺                                                                                                      | **整合**（2026-05-28）               |
 
 正本: `methodology-and-metrics.md` §3.5（期待レンジ表）・`doctrine_alignment.py`。
 
@@ -867,8 +867,10 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 実装は **レース毎** に `pro_race_tactic` を変更可能である。Doctrine Vol.III §07 の切替規律（セッション開始時／週の区切り）は **推奨** として以下を UI に明示する。
 
 - **推奨**: 週の初回 PRO 予測前、またはセッション開始時に戦術を決め、週を通して維持する
-- **許容**: レース毎の切替（実装どおり）。過度な切替は週次 `tactic_switch_count` で監視し、四半期合議のレビュー対象とする
+- **許容**: レース毎の切替（実装どおり）。**同一日に 3 種類以上**の戦術を使った週は `tactic_switch_review_required=true` となり、四半期合議のレビュー対象とする
 - **禁止**: 連敗直後の衝動的切替を「改善」とみなすこと（verdict が `below_low` の週は設定変更を控える）
+
+合議正本: [quarterly psych minutes 2026-06-09](../analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)（#21 再確認）
 
 #### 9.4.6 PLAY 買い方（通常 / 勝負 — **廃止済み 2026-06-04**）
 

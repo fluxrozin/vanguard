@@ -63,7 +63,7 @@
 1. **開発姿勢**: `docs/guide/development-posture.md`（**本番運用なし** · 読み替えの正本）
 2. 直近作業: `docs/guide/execution-backlog.md`（開発優先キュー）
 3. 運用手順: `docs/guide/operations-guide.md`（**本番再開時に有効化**）
-4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-08**）
+4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-09**）
 5. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
 6. 設計仕様: `docs/spec/system-design.md`
 7. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`

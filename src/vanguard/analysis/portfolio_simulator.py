@@ -199,6 +199,8 @@ class PortfolioParams(BaseModel):
     kelly_fraction: float = 0.25
     kelly_bankroll: int = 100_000
     kelly_max_bet_per_ticket: int = 1000
+    # P7 shrink: ガードレール乗数 (1.0=通常 · 0.5=慎重 · 0.0=halt 相当)
+    guardrail_multiplier: float = Field(default=1.0, ge=0.0, le=1.0)
     liquidity_cap_enabled: bool = False
     liquidity_max_pool_share_per_ticket: float = 0.01
     liquidity_min_ticket_jpy: int = 100
@@ -1292,6 +1294,9 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
                         type_df.loc[dom_mask, "bet_amount"] * params.domain_decay_odds5to10_pop4to6
                     ).astype(int)
                     type_df["bet_amount"] = type_df["bet_amount"].clip(lower=0).astype(int)
+        if params.guardrail_multiplier < 1.0:
+            scaled = (type_df["bet_amount"].astype(float) * params.guardrail_multiplier).astype(int).clip(lower=0)
+            type_df["bet_amount"] = scaled
         type_df = type_df[type_df["bet_amount"] > 0]
         if type_df.empty:
             continue

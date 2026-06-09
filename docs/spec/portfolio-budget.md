@@ -57,3 +57,14 @@
 
 - `use_default_budget_profile=False` により
   一時 TOML のみを読み込もうとする。
+
+## 裁量予算 vessel（心理吸収 (c) · DEV-4 · 2026-06-09）
+
+**本番 TOML とは別系統**の週次 1% 上限 ledger である。本格モード統計（`mvp_weekly` 等）には **混入させない**。
+
+| 項目   | 正本                                                                                                                                                                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| コード | `src/vanguard/analysis/discretionary_budget.py`                                                                                                                                                                              |
+| 保存先 | `var/discretionary_budget/<week>/ledger.jsonl`（`VANGUARD_DISCRETIONARY_BUDGET_DIR`）                                                                                                                                        |
+| UI/API | **2026-06-09 正式 GO** — `GET/POST /api/portfolio/discretionary-budget/*` · PRO ダッシュボード `V2DiscretionaryBudgetCard` · OVERRIDE_LOSS 並行                                                                              |
+| 合議   | [quarterly psych minutes 2026-06-09](../analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md) · [dev_lane_followup](../analysis/evidence/dev_lane_followup_verification_20260609.md) |

@@ -1,0 +1,156 @@
+{
+  "generated_at": "2026-06-09T01:16:55.929776+00:00",
+  "approach": "dev_lane_followup_verification",
+  "approach_version": "dev_lane_followup_v1",
+  "verdict": "PASS",
+  "dev1_rank_ratio_zone": {
+    "available": true,
+    "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv",
+    "n_rows": 27846,
+    "n_races": 2038,
+    "zone_share": {
+      "C": 0.4342454930690225,
+      "B": 0.33990519284636933,
+      "A": 0.2258493140846082
+    },
+    "rank_ratio_stats": {
+      "min": 0.05555555555555555,
+      "max": 1.0,
+      "mean": 0.5381422902849572,
+      "median": 0.5384615384615384
+    },
+    "layer1_banned": true,
+    "zone_filter_prod": false
+  },
+  "dev2_guardrail_multiplier": {
+    "unit_cases_pass": true,
+    "unit_cases": [
+      {
+        "name": "continue",
+        "expected": 1.0,
+        "actual": 1.0,
+        "pass": true
+      },
+      {
+        "name": "shrink_default",
+        "expected": 0.5,
+        "actual": 0.5,
+        "pass": true
+      },
+      {
+        "name": "auto_halt_warn",
+        "expected": 0.5,
+        "actual": 0.5,
+        "pass": true
+      },
+      {
+        "name": "runtime_override",
+        "expected": 0.75,
+        "actual": 0.75,
+        "pass": true
+      },
+      {
+        "name": "combined_min",
+        "expected": 0.5,
+        "actual": 0.5,
+        "pass": true
+      }
+    ],
+    "weekly_samples": [
+      {
+        "week_label": "2026w19",
+        "action": "continue",
+        "prior_week_action": "shrink",
+        "guardrail_multiplier_from_prior": 0.5
+      },
+      {
+        "week_label": "2026w20",
+        "action": "continue",
+        "prior_week_action": "continue",
+        "guardrail_multiplier_from_prior": 1.0
+      },
+      {
+        "week_label": "2026w21",
+        "action": "continue",
+        "prior_week_action": "continue",
+        "guardrail_multiplier_from_prior": 1.0
+      },
+      {
+        "week_label": "2026w22",
+        "action": "shrink",
+        "prior_week_action": "continue",
+        "guardrail_multiplier_from_prior": 1.0
+      },
+      {
+        "week_label": "2026w23",
+        "action": "shrink",
+        "prior_week_action": "shrink",
+        "guardrail_multiplier_from_prior": 0.5
+      }
+    ],
+    "monitoring_dir": "artifacts/monitoring/mvp_weekly",
+    "auto_halt_auto_stop_unchanged": true
+  },
+  "dev3_p4_opt_pipeline": {
+    "summary_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/p4_opt_pipeline_20260609.json",
+    "run_optimization": true,
+    "optimization_trials": 3,
+    "opt2_status": "PASS",
+    "opt4_status": "PASS",
+    "optimization_output_root": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt1_opt3_optimization"
+  },
+  "dev4_discretionary_budget": {
+    "snapshot_before": {
+      "week_label": "2026w23",
+      "cap_jpy": 500,
+      "used_jpy": 0,
+      "remaining_jpy": 500,
+      "n_bets": 0,
+      "fraction": 0.01,
+      "reference_bankroll_jpy": 50000,
+      "isolated_vessel": true
+    },
+    "record_smoke": {
+      "recorded_at": "2026-06-09T00:55:02.600568+00:00",
+      "week_label": "2026w23",
+      "race_id": "209901010101",
+      "bet_type": "win",
+      "bet_amount_jpy": 100,
+      "profit_jpy": null,
+      "loss_class": "DISCRETIONARY_OVERRIDE",
+      "note": "dev_lane_followup_smoke"
+    },
+    "snapshot_after": {
+      "week_label": "2026w23",
+      "cap_jpy": 500,
+      "used_jpy": 100,
+      "remaining_jpy": 400,
+      "n_bets": 1,
+      "fraction": 0.01,
+      "reference_bankroll_jpy": 50000,
+      "isolated_vessel": true
+    },
+    "api_wired": true,
+    "isolated_vessel": true
+  },
+  "aud_6_10_unreflected_bt": {
+    "json_path": "artifacts/monitoring/phase_p1_unreflected_impl_bt_20260609.json",
+    "md_path": "docs/analysis/evidence/phase_p1_unreflected_impl_bt_20260609.md",
+    "bt_status": "COMPLETE",
+    "variant_count": 5,
+    "complete_count": 5
+  },
+  "checks": {
+    "dev1_zone_distribution": true,
+    "dev2_guardrail_multiplier": true,
+    "dev3_p4_opt_pipeline": true,
+    "dev4_discretionary_api": true,
+    "aud_6_10_bt": true,
+    "production_toml_unchanged": true
+  },
+  "violations": [],
+  "notes": [
+    "本番 TOML / flag 変更なし",
+    "DEV-4 ledger smoke は isolated vessel のみ"
+  ]
+}

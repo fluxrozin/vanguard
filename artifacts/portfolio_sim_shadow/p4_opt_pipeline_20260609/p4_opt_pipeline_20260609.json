@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-06-09T00:55:02.593942+00:00",
+  "approach": "p4_opt_pipeline",
+  "approach_version": "p4_opt_pipeline_v1",
+  "priority_order": [
+    "OPT-2",
+    "OPT-4",
+    "OPT-1",
+    "OPT-3"
+  ],
+  "opt2_gate10_select": {
+    "generated_at": "2026-06-09T00:40:54.440967+00:00",
+    "layer": "B",
+    "p4_opt": "OPT-2",
+    "trials_csv": "artifacts/portfolio_opt/hard_20260528/portfolio_trials.csv",
+    "top_k": 5,
+    "soft_config": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+    "week_labels": [
+      "2026w10",
+      "2026w11",
+      "2026w12",
+      "2026w13"
+    ],
+    "study_best_trial": 36,
+    "study_best_oof_score": 1.0559783547859958,
+    "gate10_best_trial": 1,
+    "gate10_best_candidate_id": "trial_1",
+    "gate10_best_config": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_1.toml",
+    "gate10_best_mean_roi": 2.264852115820366,
+    "study_vs_gate10_divergence": true,
+    "candidates": [
+      {
+        "candidate_id": "trial_36",
+        "trial_number": 36,
+        "oof_score": 1.0559783547859958,
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_36.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 0.5159113130551142,
+        "worst_max_drawdown": -20900.0,
+        "n_bets_total": 349,
+        "roi_delta": 0.026426527920520082,
+        "dd_delta": 17684.511795258615
+      },
+      {
+        "candidate_id": "trial_46",
+        "trial_number": 46,
+        "oof_score": 0.5010598362535961,
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_46.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 0.45045983822458135,
+        "worst_max_drawdown": -24000.0,
+        "n_bets_total": 298,
+        "roi_delta": -0.03902494691001274,
+        "dd_delta": 14584.511795258615
+      },
+      {
+        "candidate_id": "trial_41",
+        "trial_number": 41,
+        "oof_score": 0.4211620487871376,
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_41.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 0.5438532933849523,
+        "worst_max_drawdown": -23400.0,
+        "n_bets_total": 267,
+        "roi_delta": 0.05436850825035816,
+        "dd_delta": 15184.511795258615
+      },
+      {
+        "candidate_id": "trial_1",
+        "trial_number": 1,
+        "oof_score": 0.3889758192109854,
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_1.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 2.264852115820366,
+        "worst_max_drawdown": -14900.0,
+        "n_bets_total": 257,
+        "roi_delta": 1.775367330685772,
+        "dd_delta": 23684.511795258615
+      },
+      {
+        "candidate_id": "trial_47",
+        "trial_number": 47,
+        "oof_score": 0.3530883175201721,
+        "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt2_gate10_select/trial_configs/trial_47.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 1.2400788518282642,
+        "worst_max_drawdown": -13500.000000000002,
+        "n_bets_total": 320,
+        "roi_delta": 0.7505940666936701,
+        "dd_delta": 25084.511795258615
+      }
+    ],
+    "prod_go": false,
+    "status": "PASS"
+  },
+  "opt4_audit": {
+    "generated_at": "2026-06-09T00:45:47.784505+00:00",
+    "layer": "B",
+    "p4_opt": "OPT-4",
+    "replay_id": "20260609",
+    "soft_config": "artifacts/portfolio_opt/soft_20260525/best_portfolio_config.toml",
+    "week_labels": [
+      "2026w10",
+      "2026w11",
+      "2026w12",
+      "2026w13"
+    ],
+    "candidates": [
+      {
+        "candidate_id": "trial_36",
+        "trial_number": 36,
+        "oof_score": 1.0559783547859958,
+        "portfolio_config_path": "artifacts/portfolio_opt/hard_20260528/audit_trial_36.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 0.5159113130551142,
+        "worst_max_drawdown": -20900.0,
+        "n_bets_total": 349,
+        "soft_mean_roi": 0.4894847851345941,
+        "roi_delta": 0.026426527920520082,
+        "dd_delta": 17684.511795258615
+      },
+      {
+        "candidate_id": "trial_1",
+        "trial_number": 1,
+        "oof_score": 0.3889758192109854,
+        "portfolio_config_path": "artifacts/portfolio_opt/hard_20260528/audit_trial_1.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 2.264852115820366,
+        "worst_max_drawdown": -14900.0,
+        "n_bets_total": 257,
+        "soft_mean_roi": 0.4894847851345941,
+        "roi_delta": 1.775367330685772,
+        "dd_delta": 23684.511795258615
+      },
+      {
+        "candidate_id": "firm_bounded",
+        "trial_number": null,
+        "oof_score": null,
+        "portfolio_config_path": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+        "replay_status": "PASS",
+        "gate10_pass": true,
+        "mean_roi": 1.3677261593097612,
+        "worst_max_drawdown": -6356.128017803135,
+        "n_bets_total": 544,
+        "soft_mean_roi": 0.4894847851345941,
+        "roi_delta": 0.8782413741751671,
+        "dd_delta": 32228.38377745548
+      }
+    ],
+    "status": "PASS",
+    "prod_go": false
+  },
+  "opt1_holdout_weeks": [
+    "2026w10",
+    "2026w11",
+    "2026w12",
+    "2026w13"
+  ],
+  "opt3_interior_penalty": true,
+  "optimization_output_root": "artifacts/portfolio_sim_shadow/p4_opt_pipeline_20260609/opt1_opt3_optimization",
+  "notes": [
+    "優先度 2>4>1>3 — 本番 TOML 置換の前提にはしない",
+    "gate10 PASS のみ best 化 (OPT-2)",
+    "OPT-1+3: holdout objective + doctrine interior penalty で最適化実行"
+  ]
+}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
+import { V2DiscretionaryBudgetCard } from "@/components/v2/v2-discretionary-budget-card";
 import { V2DoctrineAlignmentPanel } from "@/components/v2/v2-doctrine-alignment-panel";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
 import { V2PerformanceProSummaryCard } from "@/components/v2/v2-performance-pro-summary-card";
@@ -21,10 +22,12 @@ import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { resolveRollbackStatusLabel } from "@/constants/no-bet-labels";
 import { formatRecommendedAction } from "@/lib/v2-weekly-monitoring-display";
 import {
+  fetchDiscretionaryBudget,
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
   fetchWeeklyProgress,
   fetchWeeklyRecentActions,
+  type DiscretionaryBudgetSnapshot,
   type WeeklyProgressSummary,
   type WeeklyRecentActionRow,
 } from "@/lib/api-client";
@@ -115,6 +118,8 @@ export function V2ProDashboardView({
   );
   const [performanceProSummary, setPerformanceProSummary] =
     useState<ReturnType<typeof parsePerformanceDashboard>>(null);
+  const [discretionaryBudget, setDiscretionaryBudget] =
+    useState<DiscretionaryBudgetSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -133,13 +138,23 @@ export function V2ProDashboardView({
       fetchWeeklyRecentActions(),
       fetchPerformanceDashboard().catch(() => null),
     ])
-      .then(([p, l, actions, performanceRaw]) => {
+      .then(async ([p, l, actions, performanceRaw]) => {
         setProgress(p);
         setLatest(l);
         setRecentRow(actions.rows?.[0] ?? null);
         setPerformanceProSummary(
           performanceRaw ? parsePerformanceDashboard(performanceRaw) : null,
         );
+        const weekLabel = actions.rows?.[0]?.week_label ?? undefined;
+        if (weekLabel) {
+          try {
+            setDiscretionaryBudget(await fetchDiscretionaryBudget(weekLabel));
+          } catch {
+            setDiscretionaryBudget(null);
+          }
+        } else {
+          setDiscretionaryBudget(null);
+        }
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : "データの取得に失敗した");
@@ -147,6 +162,7 @@ export function V2ProDashboardView({
         setLatest(null);
         setRecentRow(null);
         setPerformanceProSummary(null);
+        setDiscretionaryBudget(null);
       })
       .finally(() => {
         setLoading(false);
@@ -161,7 +177,7 @@ export function V2ProDashboardView({
       fetchWeeklyRecentActions(),
       fetchPerformanceDashboard().catch(() => null),
     ])
-      .then(([p, l, actions, performanceRaw]) => {
+      .then(async ([p, l, actions, performanceRaw]) => {
         if (canceled) {
           return;
         }
@@ -171,6 +187,21 @@ export function V2ProDashboardView({
         setPerformanceProSummary(
           performanceRaw ? parsePerformanceDashboard(performanceRaw) : null,
         );
+        const weekLabel = actions.rows?.[0]?.week_label ?? undefined;
+        if (weekLabel) {
+          try {
+            const discretionary = await fetchDiscretionaryBudget(weekLabel);
+            if (!canceled) {
+              setDiscretionaryBudget(discretionary);
+            }
+          } catch {
+            if (!canceled) {
+              setDiscretionaryBudget(null);
+            }
+          }
+        } else if (!canceled) {
+          setDiscretionaryBudget(null);
+        }
       })
       .catch((e) => {
         if (canceled) {
@@ -276,6 +307,7 @@ export function V2ProDashboardView({
 
       <div className="grid grid-cols-1 gap-0 md:grid-cols-2 md:gap-6 lg:grid-cols-2">
         <V2AutoHaltCard snapshot={autoHalt} />
+        <V2DiscretionaryBudgetCard snapshot={discretionaryBudget} />
         <V2HitRateContextCard
           snapshot={hitRateContext}
           showRawValues={showInternalMetrics}

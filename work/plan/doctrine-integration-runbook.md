@@ -365,6 +365,8 @@ uv run task analysis:update-kelly-bankroll -- \
 **優先度**: P2（Tenet i「市場は階層化されている」の基盤）  
 **担当レイヤ**: features + Portfolio
 
+> **ステータス（2026-06-09）**: **開発実装完了** — `zone.py` · `append_rank_ratio_zone_columns` · `features.py` 観測列 · Layer1 禁止列維持。**本番 `zone_filter_enabled` は未 ON**。証跡: [`dev_lane_impl_batch_20260609.md`](../../docs/analysis/evidence/dev_lane_impl_batch_20260609.md)。
+
 ### 2.1 前提・依存
 
 - P1 と並走可（Layer1 純粋契約と Portfolio 解釈層のみで完結）。
@@ -374,7 +376,7 @@ uv run task analysis:update-kelly-bankroll -- \
 
 - [ ] `src/vanguard/analysis/features.py` の `_ODDS_COLS` を読み、`odds_rank_ratio` が既にあること・Layer1 純粋契約で禁止列であることを確認した
 - [ ] `src/vanguard/analysis/backtest.py:ODDS_ZONES` が研究用集計のみで Portfolio 配分に影響していないことを確認した
-- [ ] `configs/layer1_pure/banned_feature_columns.json` を読み、追加予定の `rank_ratio` が現状未登録であることを確認した
+- [x] `configs/layer1_pure/banned_feature_columns.json` を読み、追加予定の `rank_ratio` が現状未登録であることを確認した — **2026-06-09 登録済**
 
 ### 2.3 作業手順
 

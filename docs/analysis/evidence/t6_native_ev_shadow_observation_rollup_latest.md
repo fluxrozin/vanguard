@@ -1,8 +1,8 @@
 # Phase M: shadow observation rollup (latest)
 
-- generated_at: `2026-06-08T09:55:57.679002+00:00`
+- generated_at: `2026-06-08T23:59:04.239928+00:00`
 - plan: `work/plan/v34_phase_m_shadow_run_execution_design.md`
-- n_runs: 6
+- n_runs: 7
 
 ## Disclaimer
 
@@ -10,10 +10,10 @@
 
 ## Summary
 
-- operational_pass_runs: 6/6
+- operational_pass_runs: 7/7
 - min_join_coverage_pct: 100.0
 - min_l2_n_tickets: 9361
-- latest_run_date: `20260608`
+- latest_run_date: `20260609`
 - latest_m04_verdict: `initial_shadow_run_operationally_valid`
 
 ## Runs
@@ -26,3 +26,4 @@
 | 20260606 | True        |  100.0 |      10660 |  82.1% | +1.2% |              +0.0% |
 | 20260607 | True        |  100.0 |      10660 |  82.1% | +1.2% |              +0.0% |
 | 20260608 | True        |  100.0 |       9361 |  82.4% | +0.3% |              +0.0% |
+| 20260609 | True        |  100.0 |       9361 |  82.4% | +0.3% |              +0.0% |

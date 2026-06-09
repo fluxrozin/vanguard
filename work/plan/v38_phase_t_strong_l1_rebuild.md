@@ -1,11 +1,13 @@
 # v38 Phase T: Strong L1 Model Rebuild（強い L1 再設計フェーズ）
 
-Status: **conditional_active**（2026-06-05 〜 R5-final post-close audit 完走まで）  
+Status: **active_lane_closed**（能動レーン 2026-06-09 完走 · 正式 T-G6 はオプション）  
 Related: [`v37_phase_r_l1_pipeline_rebuild.md`](./v37_phase_r_l1_pipeline_rebuild.md) · [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · [`v37_phase_r_checklist.md`](./v37_phase_r_checklist.md) · [`phase_r_r5_final_readiness_20260605.md`](../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) · [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md) · [`v31_phase_i_layer1_t6_redesign.md`](./v31_phase_i_layer1_t6_redesign.md) · [`layer1-decision-layer-spec.md`](../../docs/spec/layer1-decision-layer-spec.md)
 
 **2026-06-05**: Phase R は **administrative_ng_close**（R5-precheck · R4 NG 根拠）· **R5-final は deferred**（6 月 OOF 到着後 post-close audit）。本 Phase は **conditional_active** として **T0 即時着手可**。正式本番（Release C）は新 sealed holdout 通過後まで不可。**最短リリース = Release B（admin-only experimental）**。
 
 **2026-06-08 開発姿勢**: **本番運用なし** — Release B の **実開催・手動購入ログ運用は保留**。開発主軸は **T6 / T-G6 のオフライン評価**（[`development-posture.md`](../../docs/guide/development-posture.md)）。
+
+**2026-06-09 能動レーン計画改定**: **今回の一連（P0 · show/top3 v2c · T6-proxy）に限り**、**sealed_2026Q3 封印 · 正式 T-G6 · Release C** を **能動レーンの完了条件に含めない**。代理検証（T-G6-proxy）と P0 確定をもって **能動レーン完走**とする。正式 T-G6 は **オプションバックログ**（DB 到着時 · 一般本番採用再検討時のみ）。証跡: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)。
 
 ---
 
@@ -31,7 +33,7 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 | **Phase R**                | **closed / NG** · R5-final **deferred**   |
 | **c8 baseline**            | **research baseline**（本番候補ではない） |
 | **Phase S**                | **起票不要**                              |
-| **Phase T**                | **conditional_active** · T0 着手可        |
+| **Phase T**                | **active_lane_closed**（能動レーン完走 · 2026-06-09）· 正式 T-G6 **オプション** |
 | **Phase M / Doctrine**     | 並行可 · W1=2026w23 完走（2026-06-08）· L1 緊急載せ替えレーンにしない |
 
 ### 0.4 リリース種別（最短化の正本）
@@ -46,6 +48,20 @@ Phase Q/R で確定した **「執行層・校正だけでは封印窓を突破�
 
 **使用する名称**: `admin-only experimental release` / `limited research release`  
 **避ける名称**: production release · 正式本番 · 採用モデル · 勝てるモデル · 自信ありモデル
+
+### 0.6 能動レーン完了条件（2026-06-09 改定）
+
+**スコープ**: P0 能動 ablation · show/top3 v2c 研究 L1 確定 · T6-proxy 再確認 · T6-B/T-X 完走まで。
+
+| 区分 | 能動レーン完了に **含める** | **含めない**（オプション） |
+| --- | --- | --- |
+| 検証 | T-G6-**proxy** pipeline PASS · eval 窓 ablation 完走 | sealed_2026Q3 封印 · **正式 T-G6** |
+| リリース | Release B 実験準備（T-X2/T-X3 PASS · 実運用は保留） | **Release C** 正式採用 |
+| Phase R | — | R5-final post-close（任意記録 · 採用判断変更禁止） |
+
+**能動レーン完走後**も **本番 TOML 自動反映 · c8 本番候補化 · holdout 適応** は禁止（§4.3 · §5 · §6 継続）。
+
+正本: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)
 
 ---
 
@@ -388,7 +404,7 @@ Phase R administrative NG close ──→ Phase T conditional_active
 | ID     | 内容                                | 状態                                                                                                                                                                    |
 | ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | AUD-28 | Phase R L1 · t6-native 管線再設計   | **closed / NG · R5-final deferred**                                                                                                                                     |
-| AUD-29 | **Phase T** strong L1 model rebuild | **conditional_active**                                                                                                                                                  |
+| AUD-29 | **Phase T** strong L1 model rebuild | **active_lane_closed**（能動レーン 2026-06-09 · 正式 T-G6 オプション）                                                                                                                                                                  |
 | AUD-26 | v3 Operator 本番観察                | **進行中**（2026-06-08）— [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) |
 
 ---

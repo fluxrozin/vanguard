@@ -271,6 +271,11 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_AUTO_HALT_RELEASE_LOG_PATH",
         description="auto-halt 手動解除記録 (JSONL)。監査・運用正本。",
     )
+    discretionary_budget_dir: Path = Field(
+        default_factory=lambda: Path("var/discretionary_budget"),
+        alias="VANGUARD_DISCRETIONARY_BUDGET_DIR",
+        description="裁量枠隔離 vessel (週次 1% 上限 · 本格統計から除外)。",
+    )
     pipeline_predictions_path: Path | None = Field(
         default=None,
         alias="VANGUARD_PIPELINE_PREDICTIONS_PATH",

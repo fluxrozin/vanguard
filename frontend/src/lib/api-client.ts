@@ -481,6 +481,26 @@ export function fetchWeeklyKellySync(): Promise<WeeklyKellySyncInfo> {
   return fetchJson<WeeklyKellySyncInfo>("/portfolio/weekly-kelly-sync");
 }
 
+/** 裁量予算 vessel (隔離記録 · DEV-4) */
+export interface DiscretionaryBudgetSnapshot {
+  week_label: string;
+  cap_jpy: number;
+  used_jpy: number;
+  remaining_jpy: number;
+  n_bets: number;
+  fraction: number;
+  reference_bankroll_jpy: number;
+  isolated_vessel: boolean;
+}
+
+export function fetchDiscretionaryBudget(
+  weekLabel: string,
+): Promise<DiscretionaryBudgetSnapshot> {
+  return fetchJson<DiscretionaryBudgetSnapshot>(
+    `/portfolio/discretionary-budget/${encodeURIComponent(weekLabel)}`,
+  );
+}
+
 export function previewPortfolioMutation(
   body: PortfolioMutationPreviewRequest,
 ): Promise<PortfolioMutationPreviewResponse> {

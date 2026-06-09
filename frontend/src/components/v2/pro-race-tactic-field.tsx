@@ -20,6 +20,7 @@ import {
 } from "@/constants/pro-race-tactic";
 import {
   formatProRaceTacticStreakSummary,
+  PRO_RACE_TACTIC_STREAK_COPY,
   resolveProRaceTacticStreakRow,
   type ProRaceTacticStreakReference,
 } from "@/constants/pro-race-tactic-streak";
@@ -157,7 +158,7 @@ export function ProRaceTacticField({
           className="text-muted-foreground text-[11px] leading-snug"
           data-testid="pro-race-tactic-streak-hint"
         >
-          想定最大連敗（過去検証・参考）: {streakSummary}
+          {PRO_RACE_TACTIC_STREAK_COPY.hintTitle}: {streakSummary}
         </p>
       ) : null}
     </div>

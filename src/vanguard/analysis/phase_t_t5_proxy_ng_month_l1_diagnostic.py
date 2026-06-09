@@ -33,14 +33,27 @@ logger = structlog.get_logger()
 
 APPROACH = "phase_t_t5_proxy_ng_month_l1_diagnostic"
 APPROACH_VERSION = "proxy_ng_l1_v1"
+APPROACH_VERSION_SHOW_TOP3 = "proxy_ng_l1_show_top3_v1"
 
 RAW_EXT_A_OOF = Path("artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a/oof_predictions_full.csv")
 CALIBRATED_OOF = PROMOTED_FULL_OOF
+RAW_SHOW_TOP3_OOF = Path(
+    "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3/oof_predictions_full.csv"
+)
+CALIBRATED_SHOW_TOP3_OOF = Path(
+    "artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c"
+    "/oof_predictions_full.csv"
+)
 PROXY_BT_JSON = Path("artifacts/monitoring/phase_t_t6_pro_quint_bt_holdout_proxy_gap_2024H1_20260608.json")
 T6_PROXY_JSON = Path("artifacts/monitoring/phase_t_t6_proxy_q_asset_reconnect_20260608.json")
+T6_PROXY_SHOW_TOP3_JSON = Path("artifacts/monitoring/phase_t_t6_proxy_show_top3_recheck_20260609.json")
+
+SHOW_TOP3_CANDIDATE_ID = "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_top2_calibrated_v2c"
 
 DEFAULT_JSON = Path("artifacts/monitoring/phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.json")
 DEFAULT_MD = Path("docs/analysis/evidence/phase_t_t5_proxy_ng_month_l1_diagnostic_20260609.md")
+DEFAULT_SHOW_TOP3_JSON = Path("artifacts/monitoring/phase_t_t5_proxy_ng_month_l1_diagnostic_show_top3_20260609.json")
+DEFAULT_SHOW_TOP3_MD = Path("docs/analysis/evidence/phase_t_t5_proxy_ng_month_l1_diagnostic_show_top3_20260609.md")
 
 T_G6_SUBWINDOW_ROI_MIN = 0.90
 
@@ -118,12 +131,12 @@ def _underpriced_sign_hit(frame: pd.DataFrame) -> float | None:
     return float((r_hat[mask] > 0).mean())
 
 
-def _load_monthly_doctrine_roi() -> dict[str, dict[str, object]]:
+def _load_monthly_doctrine_roi(*, t6_proxy_json: Path = T6_PROXY_JSON) -> dict[str, dict[str, object]]:
     """T6-proxy artifact から standard 月別 ROI を読む."""
     out: dict[str, dict[str, object]] = {}
-    if not T6_PROXY_JSON.is_file():
+    if not t6_proxy_json.is_file():
         return out
-    payload = json.loads(T6_PROXY_JSON.read_text(encoding="utf-8"))
+    payload = json.loads(t6_proxy_json.read_text(encoding="utf-8"))
     for row in as_list(payload.get("monthly_roi_proxy")):
         block = as_dict(row)
         if block.get("preset_key") != "standard":
@@ -278,10 +291,15 @@ def run_proxy_ng_month_l1_diagnostic(
     *,
     raw_oof_path: Path = RAW_EXT_A_OOF,
     calibrated_oof_path: Path = CALIBRATED_OOF,
+    candidate_id: str = PROMOTED_CANDIDATE_ID,
+    policy_id: str = POLICY_ID,
+    t6_proxy_json: Path = T6_PROXY_JSON,
+    approach_version: str = APPROACH_VERSION,
+    v2d_ablation_complete: bool = False,
 ) -> ProxyNgMonthL1Diagnostic:
     """proxy 窓を月別に L1 指標分解する."""
     if not raw_oof_path.is_file():
-        msg = f"raw EXT-A OOF が無い: {raw_oof_path}"
+        msg = f"raw OOF が無い: {raw_oof_path}"
         raise FileNotFoundError(msg)
 
     raw = pd.read_csv(raw_oof_path)
@@ -298,7 +316,7 @@ def run_proxy_ng_month_l1_diagnostic(
         msg = f"proxy 窓 OOF が空: {PROXY_START} .. {PROXY_END}"
         raise ValueError(msg)
 
-    doctrine_by_month = _load_monthly_doctrine_roi()
+    doctrine_by_month = _load_monthly_doctrine_roi(t6_proxy_json=t6_proxy_json)
     proxy["month"] = pd.to_datetime(proxy["race_date"], errors="coerce").dt.to_period("M").astype(str)
 
     monthly: list[dict[str, object]] = []
@@ -308,19 +326,27 @@ def run_proxy_ng_month_l1_diagnostic(
 
     summary = _ng_vs_pass_summary(monthly)
     root_cause = _build_root_cause(summary, monthly)
-    recommended = [
-        "v2d_band_conditional_residual を eval 窓 WF ablation で試験 (holdout 禁止)",
-        "NG 月の popularity band 別 sign_hit を T5 ゲート P4 と併記",
-        "proxy 窓 preset チューニングは行わない (過適合リスク)",
-        "sealed_2026Q3 到着後に正式 T-G6 のみ採用判断",
-    ]
+    if v2d_ablation_complete:
+        recommended = [
+            "v2d 能動 ablation は完了 — 新仮説が立つまで eval 窓 WF は保留",
+            "proxy NG 月 (例: 2024-05) は sealed_2026Q3 正式 T-G6 まで採用根拠にしない",
+            "sealed_2026Q3 DB 到着後に R0 同型で封印 → holdout pro_quint BT → T-G6",
+            "6 月 OOF 到着後に R5-final post-close audit (採用判断は変更しない)",
+        ]
+    else:
+        recommended = [
+            "v2d_band_conditional_residual を eval 窓 WF ablation で試験 (holdout 禁止)",
+            "NG 月の popularity band 別 sign_hit を T5 ゲート P4 と併記",
+            "proxy 窓 preset チューニングは行わない (過適合リスク)",
+            "sealed_2026Q3 到着後に正式 T-G6 のみ採用判断",
+        ]
 
     return ProxyNgMonthL1Diagnostic(
         generated_at=datetime.now(tz=UTC).isoformat(),
         approach=APPROACH,
-        approach_version=APPROACH_VERSION,
-        candidate_id=PROMOTED_CANDIDATE_ID,
-        policy_id=POLICY_ID,
+        approach_version=approach_version,
+        candidate_id=candidate_id,
+        policy_id=policy_id,
         proxy_window={
             "window_key": PROXY_WINDOW_KEY,
             "start": PROXY_START,
@@ -329,10 +355,10 @@ def run_proxy_ng_month_l1_diagnostic(
             "n_races": int(proxy["race_id"].nunique()),
         },
         oof_sources={
-            "raw_ext_a": str(raw_oof_path),
-            "calibrated_v2c": str(calibrated_oof_path),
+            "raw_oof": str(raw_oof_path),
+            "calibrated_oof": str(calibrated_oof_path),
             "proxy_bt_json": str(PROXY_BT_JSON),
-            "t6_proxy_json": str(T6_PROXY_JSON),
+            "t6_proxy_json": str(t6_proxy_json),
         },
         monthly_l1=monthly,
         ng_vs_pass_summary=summary,
@@ -436,12 +462,22 @@ def run_and_save_proxy_ng_month_l1_diagnostic(
     *,
     raw_oof_path: Path = RAW_EXT_A_OOF,
     calibrated_oof_path: Path = CALIBRATED_OOF,
+    candidate_id: str = PROMOTED_CANDIDATE_ID,
+    policy_id: str = POLICY_ID,
+    t6_proxy_json: Path = T6_PROXY_JSON,
+    approach_version: str = APPROACH_VERSION,
+    v2d_ablation_complete: bool = False,
     json_path: Path = DEFAULT_JSON,
     md_path: Path = DEFAULT_MD,
 ) -> ProxyNgMonthL1Diagnostic:
     artifact = run_proxy_ng_month_l1_diagnostic(
         raw_oof_path=raw_oof_path,
         calibrated_oof_path=calibrated_oof_path,
+        candidate_id=candidate_id,
+        policy_id=policy_id,
+        t6_proxy_json=t6_proxy_json,
+        approach_version=approach_version,
+        v2d_ablation_complete=v2d_ablation_complete,
     )
     write_proxy_ng_month_l1_diagnostic(artifact, json_path=json_path, md_path=md_path)
     logger.info(

@@ -73,7 +73,7 @@
 - [x] P17 Stage 5 **4b**: 開発 monitor PASS（w23 週次完走後）— [w23 monitor](../../docs/analysis/evidence/p17_stage5_w23_monitor_20260608.md) **2026-06-08**（NAS 本番 410 ログ follow-up）
 - [x] P17 **legacy UI コード削除**（`frontend/src/app/legacy/`）— **2026-06-04** — [removal](../../docs/analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md)
 - [x] C#25 **C25-GO-2**: BetTypeSpec forward 週次目視（w23 P0-A 後）— [evidence](../../docs/analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md) **2026-06-08**
-- [ ] §10 **#19**: 最大連敗事前開示 UI — **2026-09 GO/NO-GO** 合議
+- [x] §10 **#19**: 最大連敗事前開示 UI — **2026-06-09 正式 GO** — [minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)
 
 #### 参照（Plan 外トラック · 同一監査）
 
@@ -147,7 +147,7 @@
 | Phase | タイトル                                                                                                       | 状態 | 担当                | 着手予定週         | 完了週                 | 主証跡パス                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ----- | -------------------------------------------------------------------------------------------------------------- | ---- | ------------------- | ------------------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1    | ¼ Kelly 本番活性化                                                                                             | 🟡   | 運用                | W1                 | —                      | [⅛ Kelly Prod GO](../../docs/analysis/evidence/doctrine_integration_P1_prod_go_20260525.md) / Gate1 正式は層 A 待ち                                                                                                                                                                                                                                                                                                                                |
-| P2    | Zone Doctrine（rank_ratio）薄い導入                                                                            | 🟡   | モデル              | W1                 | —                      | `docs/analysis/evidence/doctrine_integration_P2_*.md`                                                                                                                                                                                                                                                                                                                                                                                              |
+| P2    | Zone Doctrine（rank_ratio）薄い導入                                                                            | 🟢   | モデル              | W1                 | **2026-06-09（開発）** | [`dev_lane_impl_batch_20260609.md`](../../docs/analysis/evidence/dev_lane_impl_batch_20260609.md) · 本番 zone_filter 未 ON                                                                                                                                                                                                                                                         |
 | P3    | signed KL × Zone 6 マスの Portfolio 注入                                                                       | 🟡   | モデル              | A1 (W5)            | —                      | [prod go](../../docs/analysis/evidence/doctrine_integration_P3_prod_go_20260527.md) / [shadow_4w](../../docs/analysis/evidence/doctrine_integration_P3_shadow_4w_20260527.md)                                                                                                                                                                                                                                                                      |
 | P4    | Optuna penalty 注入（doctrine_penalty）                                                                        | 🟡   | Optuna              | A2 (W2)            | —                      | [Soft W0](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md) / [Firm bounded](../../docs/analysis/evidence/doctrine_integration_P4_firm_bounded_20260527.md)                                                                                                                                                                                                                                                                   |
 | P5    | Decision 層段階配線                                                                                            | 🟡   | Decision            | A7 (W11)           | —                      | [Stage3 minutes](../../docs/analysis/evidence/doctrine_integration_P5_stage3_council_minutes_20260528.md) — D1 **延期**・thr **0.05** / v0_2 **予定固定**・本番 threshold **0 維持**                                                                                                                                                                                                                                                               |
@@ -273,7 +273,8 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 - [x] P7: auto-halt の 4 トリガがすべて Shadow で正しく発火・非発火を判定できることを確認 — [evidence](../../docs/analysis/evidence/doctrine_integration_P7_auto_halt_rehearsal_20260525.md)（層 B 12 週 prod/shadow + ユニットテスト）
 - [x] P7: `docs/guide/operations-guide.md` に復帰手順（合議のみ）が正本化された — §4.3.4
 - [x] P7: **Vol.VI 付録 B 短窓トリガ採否合議（Plan §10 #16）** — **Gate 2 まで見送り**（現行 4 トリガ維持）— [議事録](../../docs/analysis/evidence/doctrine_integration_s10_16_trigger_council_20260525.md) / [trigger_diff](../../docs/analysis/evidence/doctrine_integration_P7_trigger_diff_20260525.md)
-- [x] P7: 乗数原理（Plan §5.7.0 / runbook §7.0）差分レビュー — 長窓 halt のみ（shrink 未実装）— [multiplier_review](../../docs/analysis/evidence/doctrine_integration_P7_multiplier_review_20260525.md)
+- [x] P7: 乗数原理（Plan §5.7.0 / runbook §7.0）差分レビュー — 長窓 halt のみ — [multiplier_review](../../docs/analysis/evidence/doctrine_integration_P7_multiplier_review_20260525.md)
+- [x] P7: **shrink 乗数（guardrail_multiplier）** — **2026-06-09 開発実装** · 本番 TOML 自動反映なし — [dev_lane_impl_batch](../../docs/analysis/evidence/dev_lane_impl_batch_20260609.md)
 - [x] P2: `zone_filter_enabled=False` のままで Layer1 OOF Brier が完全一致 — [evidence](../../docs/analysis/evidence/doctrine_integration_P2_layer1_brier_20260525.md)（構造的不変 + 検証スクリプト PASS）
 - [x] P2: `configs/layer1_pure/banned_feature_columns.json` に `rank_ratio` が追加された
 - [x] P4 Soft: Gate 1 では **penalty 採用見送り**（実装済み・Optuna 完走・α=0.0 固定）— [P4_soft](../../docs/analysis/evidence/doctrine_integration_P4_soft_20260525.md) / [Gate1-A3 議事録](../../docs/analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
@@ -621,28 +622,31 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (b)「最大連敗・最長低迷期間の事前開示」を P17 Stage 2 follow-up に組み込むか、次クォーター四半期合議へ持ち越すかを決定する。
 
 - [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-19**（2026-05-28）
-- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-19 案 A 可決**）
-- [x] 結論: **本実装延期**（2026-09 四半期 GO/NO-GO）。`hit_rate_context` を本期正本とする
-- [ ] 着手判定の前提整備（**Stage 5 観察後・w23+2 週目安**）:
+- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-19 案 A 可決 · 延期**）
+- [x] **前倒し正式 GO**: **2026-06-09** — [quarterly psych minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)
+- [x] 結論: **正式 GO** · `hit_rate_context` を正本とし連敗表示は補助
+- [x] 着手判定の前提整備:
   - [x] 戦術プリセット別バックテスト最大連敗・最長低迷期間の正本テーブル（`methodology-and-metrics.md` §3.5 拡張 + `preset_streak_reference` / MILP artifact 再生成 2026-05-28）
-  - [ ] UI 開示位置の決定（プリセット選択ヒント vs ダッシュボード警報帯）— **2026-09 合議**
-  - [ ] 文言テンプレート確定（「想定内の苦しさ」「想定外の苦しさ」表記）— **2026-09 合議**
-- [ ] 本実装候補: `ProRaceTacticField` 隣「想定最大連敗 N 戦」— **✅ 2026-06-09 実装**（2026-09 合議は文言・閾値の正式化用）
+  - [x] UI 開示位置: **`ProRaceTacticField` 直下**（2026-06-09 合議）
+  - [x] 文言テンプレート: `想定最大連敗（過去検証）: 最大 N レース · …`（2026-06-09 合議）
+  - [x] 的中率閾値: `methodology-and-metrics.md` §3.5 正式採用（2026-06-09 合議）
+- [x] 本実装: `ProRaceTacticField` 連敗ヒント — **2026-06-09 正式 GO**
 - [x] 不採用（本期）: 数値開示のみで `hit_rate_context` を置き換える案は採用しない
 - [x] 暫定テーブル起票タスク — [UI minutes §5](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md) で承認済み
 
 ### 4.20 #20 **裁量枠の隔離**（v2.6 同期・Vol.IV §07 拡張 心理吸収三装置 (c)）
 
-Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (c)「裁量枠の隔離」（週次総資金 1% 以内・本格モード統計に混入させない）を新規実装するか、現行の OVERRIDE_LOSS 記録による吸収を継続するかを決定する。本期は構想のみ。
+Doctrine Vol.IV §07 拡張で言語化された心理吸収三装置のうち (c)「裁量枠の隔離」（週次総資金 1% 以内・本格モード統計に混入させない）を新規実装するか、現行の OVERRIDE_LOSS 記録による吸収を継続するかを決定する。**2026-06-09 合議で案 A 正式 GO**。
 
 - [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-20**（2026-05-28）
-- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-20 案 A 可決**）
-- [x] 結論: **本期は構想のみ**。OVERRIDE_LOSS（§5.13.3）記録で吸収。2026-09 四半期で A/B 再議
-- [ ] 採用案 A（次クォーター候補）: `var/discretionary_budget/<period>/` 新 vessel
-- [ ] 採用案 B（次クォーター候補）: `pro_race_tactic = "discretionary"` 拡張
-- [x] 本期運用: OVERRIDE_LOSS 記録継続（不採用案＝本期正とする運用を可決）
-- [x] 器分離: `system-design.md` §7.3 に第 3 vessel は**追記しない**（2026-05-28 合議）
-- [ ] 影響評価（2026-09）: A/B 採用時の `mvp_weekly` 集計・採用ゲート n_bets への影響
+- [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-20 案 A 可決 · 構想のみ**）
+- [x] **前倒し正式 GO**: **2026-06-09** — [quarterly psych minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)
+- [x] 結論: **案 A 正式採用** — `var/discretionary_budget/` · OVERRIDE_LOSS 並行継続
+- [x] **開発 vessel（2026-06-09）**: `discretionary_budget.py` · API/UI 配線 — [dev_lane_impl_batch](../../docs/analysis/evidence/dev_lane_impl_batch_20260609.md)
+- [x] 採用案 A: `var/discretionary_budget/<week>/` ledger vessel — **正式 GO**（2026-06-09）
+- [x] 採用案 B: `pro_race_tactic = "discretionary"` — **否決**
+- [x] 統計: **`mvp_weekly` / n_bets 非混入**（2026-06-09 合議確認）
+- [x] 器分離: `system-design.md` §7.3 に第 3 vessel は**追記しない**（2026-05-28 · 2026-06-09 維持）
 
 ### 4.21 #21 **戦術プリセット切り替えタイミングの doctrine と実装の乖離整合**（v2.6 同期・Vol.III §07 / Vol.VI §08 拡張）
 
@@ -650,6 +654,7 @@ Doctrine Vol.III §07 切替規律表は「セッション開始時／週の区�
 
 - [x] 合議準備パック配布 — [P17 UI pack](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_pack_20260528.md) 論点 **UI-21**（2026-05-28）
 - [x] 合議実施: **2026-05-28** — [P17 UI minutes](../../docs/analysis/evidence/doctrine_integration_P17_ui_council_minutes_20260528.md)（**UI-21 案 A＝整合案 C 正式可決**）
+- [x] **再確認**: **2026-06-09** — [quarterly psych minutes](../../docs/analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)（閾値 **同一日 ≥3 戦術** を明文化）
 - [x] 結論: **整合案 C** — レース毎変更を許容、週次 `tactic_switch_review_required` で監視のみ
 - [x] 整合案 A（セッション固定実装）: **本期否決**
 - [ ] 整合案 B（Doctrine「推奨/許容」2 段階化）: **次クォーター候補**（必須ではない）

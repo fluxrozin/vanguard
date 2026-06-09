@@ -1,4 +1,4 @@
-/** PRO 戦術別最大連敗指標（UI-19 · 過去検証・参考） */
+/** PRO 戦術別最大連敗指標（UI-19 · 過去検証） */
 
 export type ProRaceTacticStreakRow = {
   key: string;
@@ -16,7 +16,7 @@ export type ProRaceTacticStreakReference = {
 };
 
 export const PRO_RACE_TACTIC_STREAK_COPY = {
-  hintTitle: "想定最大連敗（過去検証・参考）",
+  hintTitle: "想定最大連敗（過去検証）",
   raceUnit: "レース",
   betUnit: "購入",
   dayUnit: "日",
@@ -93,12 +93,12 @@ export function formatProRaceTacticStreakSummary(
   const parts: string[] = [];
   if (row.maxLosingStreakRaces != null) {
     parts.push(
-      `レース ${row.maxLosingStreakRaces} ${PRO_RACE_TACTIC_STREAK_COPY.raceUnit}`,
+      `最大 ${row.maxLosingStreakRaces} ${PRO_RACE_TACTIC_STREAK_COPY.raceUnit}`,
     );
   }
   if (row.maxLosingStreakBets != null) {
     parts.push(
-      `購入 ${row.maxLosingStreakBets} ${PRO_RACE_TACTIC_STREAK_COPY.betUnit}`,
+      `最大 ${row.maxLosingStreakBets} ${PRO_RACE_TACTIC_STREAK_COPY.betUnit}`,
     );
   }
   if (row.longestSlumpDays != null) {

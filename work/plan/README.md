@@ -6,6 +6,8 @@
 
 **直近改訂（2026-06-08 戦術 v3 Operator 本番試用）**: **AUD-12** · **AUD-26 観察再開** — [`tactic_preset_v3_operator_prod_activation_20260608.md`](../../docs/analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · `results-history` §6.44 · [`execution-backlog.md`](../../docs/guide/execution-backlog.md) AUD-26。
 
+**直近改訂（2026-06-09 Phase T 能動レーン完走）**: **正式 T-G6 不要** — proxy + P0 で **active_lane_closed** — [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md) · **AUD-29**。
+
 **直近改訂（2026-06-05 最短リリース方針）**: **Phase R administrative NG close** · R5-final **deferred** — [`phase_r_r6_closure_minutes_20260605.md`](../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**。**v38 Phase T conditional_active** — Release A/B/C · 最短 **Release B** — [`v38_phase_t_strong_l1_rebuild.md`](./v38_phase_t_strong_l1_rebuild.md) · **AUD-29**。
 
 **直近改訂（2026-06-05 Phase Q クローズ · Phase R 起票）**: **v36 Phase Q** — Q1–Q7 完走 · **G-Q6/Q7 NO-GO · `phase_q_closed_no_go`** — [`phase_q_q7_no_go_closure_20260605.md`](../../docs/analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · 全体 [`phase_q_full_report_20260605.md`](../../docs/analysis/evidence/phase_q_full_report_20260605.md)。

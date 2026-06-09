@@ -405,11 +405,11 @@ def run_phase_p1_unreflected_impl_bt(
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    md_path.write_text(render_phase_p1_markdown(artifact), encoding="utf-8")
+    md_path.write_text(render_phase_p1_markdown(artifact, json_path=json_path), encoding="utf-8")
     return artifact
 
 
-def render_phase_p1_markdown(artifact: PhaseP1Artifact) -> str:
+def render_phase_p1_markdown(artifact: PhaseP1Artifact, *, json_path: Path = DEFAULT_JSON) -> str:
     """P1 AUD-6〜10 evidence Markdown."""
     baseline = as_dict(artifact.get("baseline"))
     baseline_roi_pct = as_float(baseline.get("standard_combined_roi_pct"))
@@ -462,5 +462,5 @@ def render_phase_p1_markdown(artifact: PhaseP1Artifact) -> str:
 
 {note_lines}
 
-JSON 正本: `{DEFAULT_JSON}`
+JSON 正本: `{json_path}`
 """

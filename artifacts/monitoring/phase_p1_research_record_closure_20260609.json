@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-06-09T00:03:37.331502+00:00",
+  "approach": "phase_p1_research_record_closure",
+  "approach_version": "p1_closure_v1",
+  "verdict": "p1_research_record_lane_complete_data_wait",
+  "proceed_p1_research": true,
+  "aud_6_10_unreflected_bt": {
+    "available": true,
+    "path": "artifacts/monitoring/phase_p1_unreflected_impl_bt_20260608.json",
+    "bt_status": "COMPLETE",
+    "variant_count": 5,
+    "complete_count": 5,
+    "baseline_standard_roi_pct": 121.2862175569775
+  },
+  "aud_28_r5_final": {
+    "readiness_json": "artifacts/monitoring/phase_r_r5_final_readiness_20260609.json",
+    "can_run_final": false,
+    "june_oof_pending": true,
+    "holdout_race_count": 600,
+    "months_present": [
+      "2026-04",
+      "2026-05"
+    ],
+    "precheck_verdict_locked": "NG",
+    "status": "deferred_data_wait"
+  },
+  "aud_16_phase_m_shadow": {
+    "available": true,
+    "path": "artifacts/monitoring/shadow_run/phase_m_observation_rollup_latest.json",
+    "n_runs": 7,
+    "operational_pass_rate": 1.0,
+    "latest_run_date": "20260609",
+    "latest_m04_verdict": "initial_shadow_run_operationally_valid",
+    "daily_evidence_20260609": "docs/analysis/evidence/t6_native_ev_shadow_run_execution_20260609.md",
+    "daily_evidence_exists": true,
+    "status": "observation_active_dev_mode"
+  },
+  "aud_19_p51_ensemble": {
+    "status": "research_shelved_on_demand",
+    "policy": "主軸は特徴量・本番近似メタ。P5-1 は仮説付き限定実験のみ。",
+    "reference": "docs/analysis/evidence/ensemble_leg_isolation_plan_20260419.md",
+    "reference_exists": true,
+    "future_work": "docs/spec/future-work-track.md §8",
+    "reopen_trigger": "新特徴・新モデル追加時"
+  },
+  "aud_18_otp_e": {
+    "status": "intentional_no_go_complete",
+    "policy": "段階 4 (E) は研究レーンのみ。本番 Stage1 / Meta 配線禁止。",
+    "reference": "docs/analysis/evidence/otp_e_trajectory_sprint3_w19_w21_20260601.md",
+    "reference_exists": true,
+    "design_ref": "docs/spec/odds-time-pipeline-design.md §7.2"
+  },
+  "data_wait_gates": [
+    {
+      "gate": "R5-final post-close audit",
+      "trigger": "6 月 OOF 到着 (sealed_2026Q2 拡張)",
+      "blocks": "正式 R-G5 記録のみ · 採用判断変更禁止"
+    }
+  ],
+  "checks": {
+    "aud_6_10_bt_complete": true,
+    "aud_28_readiness_recorded": true,
+    "aud_28_deferred_if_june_pending": true,
+    "aud_16_phase_m_rollup_present": true,
+    "aud_16_daily_run_20260609": true,
+    "aud_19_shelved_on_demand": true,
+    "aud_18_intentional_no_go": true,
+    "proceed_p1_research": true,
+    "production_toml_unchanged": true
+  },
+  "violations": [],
+  "notes": [
+    "AUD-6〜10 未反映実装 BT は 2026-06-08 完走。本番 TOML 反映は Gate 待ち (開発ブロッカーにしない)。",
+    "AUD-28 R5-final は Phase R administrative NG close の post-close audit — 採用判断変更禁止。",
+    "AUD-16 Phase M shadow は開発モード観測継続。adoption / 本番投入は対象外。",
+    "AUD-19 P5-1 は棚上げ — オンデマンド研究のみ。",
+    "AUD-18 OTP-E は Sprint 3 完了 · 本番配線 No-Go を維持。",
+    "6 月 OOF 未到着 — R5-final 実行は data_wait。readiness probe を 2026-06-09 更新済。"
+  ],
+  "next_actions": [
+    "6 月 OOF 到着後: uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final",
+    "Phase M: 日次 shadow は必要時 run-phase-m-shadow-run-daily-batch (開発観測)",
+    "P5-1: 新仮説時のみ future-work-track §8 に沿って限定実験"
+  ]
+}

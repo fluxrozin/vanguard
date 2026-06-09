@@ -13,7 +13,11 @@ from pytest_mock import MockerFixture
 from vanguard.app_db.users import AdminUserRow
 from vanguard.config import settings_api
 from vanguard.main import app
-from vanguard.models.portfolio_mutation import PortfolioMutationCommitRequest, PortfolioMutationPreviewRequest
+from vanguard.models.portfolio_mutation import (
+    PortfolioMutationCommitRequest,
+    PortfolioMutationPreviewRequest,
+    WeeklyKellySyncInfo,
+)
 from vanguard.services.portfolio_mutation_service import (
     _build_adoption_gate_relation,
     commit_portfolio_mutation,
@@ -723,3 +727,31 @@ def test_adoption_gate_relation_without_weekly_file(tmp_path: Path, monkeypatch:
     assert relation.within_adoption_gate is None
     assert relation.current_max_drawdown is None
     assert relation.dd_headroom_jpy is None
+
+
+def test_get_discretionary_budget_api(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """GET /api/portfolio/discretionary-budget/{week} が週次上限を返すこと."""
+    disc_root = tmp_path / "discretionary"
+    monkeypatch.setattr(
+        "vanguard.analysis.discretionary_budget.settings_api.discretionary_budget_dir",
+        disc_root,
+    )
+    monkeypatch.setattr(
+        "vanguard.services.discretionary_budget_service.get_latest_weekly_kelly_sync",
+        lambda: WeeklyKellySyncInfo(
+            available=True,
+            reason="test",
+            week_label="2026w23",
+            recommended_kelly_bankroll_jpy=100_000,
+            current_kelly_bankroll_jpy=100_000,
+        ),
+    )
+    response = client.get("/api/portfolio/discretionary-budget/2026w23")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["cap_jpy"] == 1000
+    assert body["isolated_vessel"] is True

@@ -351,6 +351,20 @@ uv run task analysis:check-weekly-operation-status -- \
 
 週次で `operation_recommendation.action=shrink` 等が出た場合、運用者は **PRO 設定 UI または賭け金判断**で従う。auto-halt の halt 信号は **自動で賭けを止めない**。PRO ダッシュボードの「停止シグナル(監視)」も同様に参考表示のみである（[`webui-guide.md`](../spec/webui-guide.md) §9.12）。
 
+#### 4.2.3 P7 shrink 乗数（guardrail_multiplier · 2026-06-09 開発実装）
+
+**開発レーンで `guardrail_multiplier` を実装した。** 週次シミュレーションとライブ推論の賭け金に、前週 `operation_recommendation` · auto-halt warn（0.5）· runtime `temporary_bet_size_scale` を合成した乗数を掛ける。
+
+| 項目           | 規則                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| 正本コード     | `src/vanguard/analysis/guardrail_multiplier.py` · `PortfolioParams.guardrail_multiplier` |
+| 週次配線       | `run_weekly_pipeline.py` — 券種別監査 JSON に乗数を記録                                  |
+| ライブ配線     | `prediction_service.py` — `_load_portfolio_params()` でマージ                            |
+| 本番 TOML      | **自動反映しない** — 開発モードではオフライン検証が正本                                  |
+| auto-halt 停止 | **変更なし** — §4.2.2 の「ライブ非配線」判断を維持                                       |
+
+証跡: [`dev_lane_impl_batch_20260609.md`](../analysis/evidence/dev_lane_impl_batch_20260609.md)。
+
 **M-S4（破産確率モンテカルロ）**: 週次 `mvp_weekly/<week>.json` の `ruin_probability_monitoring` と `*_auto_halt_precheck.json` の `ruin_probability_mc` は、上記と同様 **監視・合議用の参考信号**である。`ruin_risk_level: halt` や `ruin_probability_mc_high` は **自動停止機構ではない**（fac6a75 レビュー対応 · [`review_fac6a75_residual_design_notes_20260604.md`](../analysis/evidence/review_fac6a75_residual_design_notes_20260604.md)）。
 
 ### 4.3 復旧条件
@@ -576,7 +590,7 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**P0 w23 は 2026-06-08 完走**（[`results-history.md`](../history/results-history.md) §6.43）。**Doctrine W1=2026w23 完走** · **W2=2026w24** は DB 到達待ち。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**最終プローブ 2026-06-09**: W1=**2026w23 687 行** · **W2=2026w24 DB 待ち**（0 行）— [lightweight batch](../analysis/evidence/lightweight_ops_batch_20260609.md)。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 

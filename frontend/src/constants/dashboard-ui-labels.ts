@@ -116,6 +116,13 @@ export const DASHBOARD_COPY = {
   autoHalt: "停止シグナル(監視)",
   autoHaltDescription:
     "あらかじめ決めた条件を満たしているかどうかの参考表示である。実際に購入を続けるか・金額を抑えるか・止めるかは、同じ画面の「運用の指示」に従う。",
+  discretionaryBudget: "裁量予算(隔離)",
+  discretionaryBudgetDescription:
+    "週次資金の1%以内で記録する、本格モードとは分けた裁量用の枠である。ここでの購入は通常の成績集計に混ぜない。",
+  discretionaryBudgetCap: "今週の上限",
+  discretionaryBudgetUsed: "記録済みの使用額",
+  discretionaryBudgetRemaining: "残り",
+  discretionaryBudgetBets: "記録件数",
   hitRateContext: "的中率の見方",
   hitRateContextTitle: "的中率の見方",
   hitRateContextProHint:

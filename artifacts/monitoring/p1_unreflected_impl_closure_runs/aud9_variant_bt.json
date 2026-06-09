@@ -1,0 +1,33 @@
+{
+  "approach": "milp_decision_standard",
+  "decision_score_threshold": 0.05,
+  "decision_model_path": "artifacts/decision_dataset/p5_stage2_shadow_sweep_20260527/fnr_layer_b/decision_lgbm_v0_1.pkl",
+  "per_window": [
+    {
+      "window_key": "eval_2023_2024",
+      "roi": 1.09573475641974,
+      "n_bets": 2017,
+      "n_bet_races": null
+    },
+    {
+      "window_key": "eval_2024_2025",
+      "roi": 1.0533147418839808,
+      "n_bets": 2022,
+      "n_bet_races": null
+    }
+  ],
+  "combined": {
+    "n_bets": 4039,
+    "n_races": 3396,
+    "total_bet": 9429000,
+    "total_return": 10132416,
+    "total_profit": 703416,
+    "roi": 1.0746013363028952,
+    "hit_rate": 0.10324337707353305,
+    "max_drawdown": -0.7972877651579263,
+    "monthly_positive_rate": 0.5,
+    "max_losing_streak_bets": 54,
+    "max_losing_streak_races": 49,
+    "longest_slump_days": 47
+  }
+}

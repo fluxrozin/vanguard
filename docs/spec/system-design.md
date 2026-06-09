@@ -52,12 +52,12 @@
 
 ### 3.3 四基底原理採点（Doctrine Plan §2）
 
-| Tenet        | 判定                 | 主処方                                           |
-| ------------ | -------------------- | ------------------------------------------------ |
-| i 階層化     | 未達                 | P2 Zone Doctrine（`rank_ratio`・Portfolio 解釈） |
-| ii 連続性    | 達成                 | 単一 Layer1・Track D 不採用を不変条件で保護      |
-| iii σ>α      | 設計達成・運用進行中 | P1 ¼ Kelly（現本番 ⅛）・P7 auto-halt             |
-| iv 思想⇔数値 | 未達                 | P4 `doctrine_penalty` 段階注入                   |
+| Tenet        | 判定                 | 主処方                                                                                   |
+| ------------ | -------------------- | ---------------------------------------------------------------------------------------- |
+| i 階層化     | 部分達成             | P2 Zone Doctrine — **`rank_ratio` 観測列実装済**（2026-06-09）· 本番 `zone_filter` 未 ON |
+| ii 連続性    | 達成                 | 単一 Layer1・Track D 不採用を不変条件で保護                                              |
+| iii σ>α      | 設計達成・運用進行中 | P1 ¼ Kelly（現本番 ⅛）· P7 auto-halt · **shrink 乗数実装済**（guardrail_multiplier）     |
+| iv 思想⇔数値 | 未達                 | P4 `doctrine_penalty` 段階注入                                                           |
 
 ### 3.4 資金統治の階層フレーム（Vol.VI §01–§02）
 
@@ -71,12 +71,12 @@
 
 **4 層スタック**（コード参照は [`optimization-design.md`](optimization-design.md) §10.1）:
 
-| 層             | 役割                                                                      | 実装                                               |
-| -------------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
-| ① パラメータ   | 探索・TOML 正本                                                           | `best_portfolio_config.toml`・Optuna               |
-| ② 賭け金計算   | σ 抑制中核                                                                | `_compute_kelly_bet_amount` / P1                   |
-| ③ 券種配分     | MILP・EV ゲート                                                           | `portfolio_optimizer`・`milp_selector`             |
-| ④ ガードレール | 週次 rollback・`operation_recommendation` 正本；auto_halt は **監視のみ** | `mvp_weekly_summary` · `auto_halt.py`（監視 JSON） |
+| 層             | 役割                                                                                       | 実装                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| ① パラメータ   | 探索・TOML 正本                                                                            | `best_portfolio_config.toml`・Optuna                                            |
+| ② 賭け金計算   | σ 抑制中核                                                                                 | `_compute_kelly_bet_amount` / P1                                                |
+| ③ 券種配分     | MILP・EV ゲート                                                                            | `portfolio_optimizer`・`milp_selector`                                          |
+| ④ ガードレール | 週次 rollback・`operation_recommendation` 正本；auto_halt は **監視のみ**；**shrink 乗数** | `mvp_weekly_summary` · `auto_halt.py` · `guardrail_multiplier.py`（2026-06-09） |
 
 ### 3.5 和解の 4 パターン（Doctrine Plan §4）
 

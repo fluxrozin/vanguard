@@ -775,6 +775,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/portfolio/discretionary-budget/{week_label}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Portfolio Discretionary Budget
+     * @description 週次裁量予算 vessel の使用状況 (本格統計から隔離 · 参照のみ).
+     */
+    get: operations["get_portfolio_discretionary_budget_api_portfolio_discretionary_budget__week_label__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/portfolio/discretionary-budget/record": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Post Portfolio Discretionary Budget Record
+     * @description 裁量購入を ledger に記録する (本格モード統計に混ぜない).
+     */
+    post: operations["post_portfolio_discretionary_budget_record_api_portfolio_discretionary_budget_record_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/portfolio/mutation/commit": {
     parameters: {
       query?: never;
@@ -1393,6 +1433,77 @@ export interface components {
       items?: components["schemas"]["DevRaceSummaryItem"][];
     };
     /**
+     * DiscretionaryBetRecordRequest
+     * @description 裁量購入の記録リクエスト (ledger のみ · 本格予測経路とは分離).
+     */
+    DiscretionaryBetRecordRequest: {
+      /** Week Label */
+      week_label: string;
+      /** Race Id */
+      race_id: string;
+      /** Bet Type */
+      bet_type: string;
+      /** Bet Amount Jpy */
+      bet_amount_jpy: number;
+      /** Profit Jpy */
+      profit_jpy?: number | null;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
+    /**
+     * DiscretionaryBetRecordResponse
+     * @description 記録済み裁量購入.
+     */
+    DiscretionaryBetRecordResponse: {
+      /** Recorded At */
+      recorded_at: string;
+      /** Week Label */
+      week_label: string;
+      /** Race Id */
+      race_id: string;
+      /** Bet Type */
+      bet_type: string;
+      /** Bet Amount Jpy */
+      bet_amount_jpy: number;
+      /** Profit Jpy */
+      profit_jpy?: number | null;
+      /** Loss Class */
+      loss_class: string;
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+    };
+    /**
+     * DiscretionaryBudgetWeekSnapshot
+     * @description 週次裁量予算の使用状況 (参照のみ · 本格モード統計に混ぜない).
+     */
+    DiscretionaryBudgetWeekSnapshot: {
+      /** Week Label */
+      week_label: string;
+      /** Cap Jpy */
+      cap_jpy: number;
+      /** Used Jpy */
+      used_jpy: number;
+      /** Remaining Jpy */
+      remaining_jpy: number;
+      /** N Bets */
+      n_bets: number;
+      /** Fraction */
+      fraction: number;
+      /** Reference Bankroll Jpy */
+      reference_bankroll_jpy: number;
+      /**
+       * Isolated Vessel
+       * @default true
+       */
+      isolated_vessel: boolean;
+    };
+    /**
      * EntryHorseDevMetrics
      * @description 出馬表 Dev 列向け: 1 頭分の予測時点メトリクス.
      */
@@ -1949,7 +2060,7 @@ export interface components {
       pro_race_tactic_budget_caps?: {
         [key: string]: number;
       };
-      /** @description UI-19: 戦術別最大連敗指標（過去検証・参考。配分は自動変更しない） */
+      /** @description UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない) */
       pro_race_tactic_streak_reference?:
         | components["schemas"]["ProRaceTacticStreakReference"]
         | null;
@@ -4823,6 +4934,70 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AutoHaltReleaseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_portfolio_discretionary_budget_api_portfolio_discretionary_budget__week_label__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        week_label: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiscretionaryBudgetWeekSnapshot"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_portfolio_discretionary_budget_record_api_portfolio_discretionary_budget_record_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DiscretionaryBetRecordRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DiscretionaryBetRecordResponse"];
         };
       };
       /** @description Validation Error */

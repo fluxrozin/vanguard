@@ -31,6 +31,7 @@ from vanguard.analysis.implicit_knowledge_features import (
 from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
 from vanguard.analysis.loader_merged_column_sets import PREV_K_POSITION_PILOT_COLUMNS
 from vanguard.analysis.prev_loss_features import PREV_LOSS_COUNT_COLUMNS, PREV_LOSS_ONE_HOT_COLUMNS
+from vanguard.analysis.zone import append_rank_ratio_zone_columns
 
 logger = structlog.get_logger()
 
@@ -754,6 +755,8 @@ def _bf_stage_odds_through_tm_zscore(out: pd.DataFrame) -> pd.DataFrame:
     out["log_odds"] = np.log1p(odds_clipped)
     out["implied_prob"] = 1.0 / odds_clipped
     out["odds_rank_ratio"] = out.groupby("race_id")["odds"].rank(pct=True)
+    if "popularity" in out.columns:
+        out = append_rank_ratio_zone_columns(out)
 
     # --- Phase 2.7: 交互作用特徴量 ---
     out["jockey_course_edge"] = out["jockey_course_win_rate"] - out["jockey_career_win_rate"]
