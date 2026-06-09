@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-08T14:39:01.731753+00:00",
+  "generated_at": "2026-06-09T05:32:28.853693+00:00",
   "approach": "phase_p1_unreflected_impl_bt",
   "approach_version": "p1_aud6_10_eval_v1",
   "bt_status": "COMPLETE",
@@ -9,12 +9,12 @@
   },
   "baseline": {
     "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/baseline_pro_quint_bt.json",
-    "standard_combined_roi": 1.212862175569775,
-    "standard_combined_roi_pct": 121.2862175569775,
+    "standard_combined_roi": 1.2122708855874975,
+    "standard_combined_roi_pct": 121.22708855874976,
     "preset_rois": {
-      "standard": 1.212862175569775,
-      "conservative": 0.9507363505747126,
-      "diversified": 1.0937452820015097,
+      "standard": 1.2122708855874975,
+      "conservative": 0.9507784214337437,
+      "diversified": 1.0930841322848217,
       "aggressive": 1.3620803522289489,
       "gamble": 1.2495135860449513
     },
@@ -52,12 +52,12 @@
       "verdict": "BT_COMPLETE",
       "bt": {
         "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud6_variant_bt.json",
-        "standard_combined_roi": 0.9961709104938271,
-        "standard_combined_roi_pct": 99.61709104938271,
+        "standard_combined_roi": 1.3448473282442748,
+        "standard_combined_roi_pct": 134.48473282442748,
         "preset_rois": {
-          "standard": 0.9961709104938271,
-          "conservative": 0.9507363505747126,
-          "diversified": 1.0937452820015097,
+          "standard": 1.3448473282442748,
+          "conservative": 0.9507784214337437,
+          "diversified": 1.0930841322848217,
           "aggressive": 1.356109589041096,
           "gamble": 1.190949135638298
         },
@@ -66,7 +66,7 @@
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": -21.669126507594793
+      "delta_vs_baseline_std_roi_pp": 13.257644265677726
     },
     {
       "aud_id": "AUD-7",
@@ -86,12 +86,12 @@
       "verdict": "BT_COMPLETE",
       "bt": {
         "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud7_variant_bt.json",
-        "standard_combined_roi": 1.4547085201793721,
-        "standard_combined_roi_pct": 145.4708520179372,
+        "standard_combined_roi": 1.5210777978805894,
+        "standard_combined_roi_pct": 152.10777978805893,
         "preset_rois": {
-          "standard": 1.4547085201793721,
-          "conservative": 0.9422056074766355,
-          "diversified": 1.0365803413772807,
+          "standard": 1.5210777978805894,
+          "conservative": 0.9402177994742771,
+          "diversified": 1.0296696872259574,
           "aggressive": 1.7301967038809145,
           "gamble": 1.7512443727172344
         },
@@ -100,7 +100,7 @@
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 24.184634460959707
+      "delta_vs_baseline_std_roi_pp": 30.880691229309186
     },
     {
       "aud_id": "AUD-8",
@@ -120,12 +120,12 @@
       "verdict": "BT_COMPLETE",
       "bt": {
         "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud8_variant_bt.json",
-        "standard_combined_roi": 1.6519769949676493,
-        "standard_combined_roi_pct": 165.19769949676493,
+        "standard_combined_roi": 1.6220472440944882,
+        "standard_combined_roi_pct": 162.20472440944883,
         "preset_rois": {
-          "standard": 1.6519769949676493,
-          "conservative": 0.914275092936803,
-          "diversified": 1.033460339452719,
+          "standard": 1.6220472440944882,
+          "conservative": 0.9144515162860352,
+          "diversified": 1.0317430080526453,
           "aggressive": 1.3209,
           "gamble": 1.1463716018872163
         },
@@ -134,7 +134,7 @@
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 43.91148193978742
+      "delta_vs_baseline_std_roi_pp": 40.977635850699066
     },
     {
       "aud_id": "AUD-9",
@@ -165,7 +165,7 @@
         ],
         "simulation_path": "milp_simulate_window"
       },
-      "delta_vs_baseline_std_roi_pp": -13.826083926687982
+      "delta_vs_baseline_std_roi_pp": -13.76695492846023
     },
     {
       "aud_id": "AUD-10",
@@ -185,12 +185,12 @@
       "verdict": "BT_COMPLETE",
       "bt": {
         "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud10_variant_bt.json",
-        "standard_combined_roi": 1.4547085201793721,
-        "standard_combined_roi_pct": 145.4708520179372,
+        "standard_combined_roi": 1.5210777978805894,
+        "standard_combined_roi_pct": 152.10777978805893,
         "preset_rois": {
-          "standard": 1.4547085201793721,
-          "conservative": 0.9422056074766355,
-          "diversified": 1.0365803413772807,
+          "standard": 1.5210777978805894,
+          "conservative": 0.9402177994742771,
+          "diversified": 1.0296696872259574,
           "aggressive": 1.7301967038809145,
           "gamble": 1.7512443727172344
         },
@@ -199,7 +199,7 @@
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 24.184634460959707
+      "delta_vs_baseline_std_roi_pp": 30.880691229309186
     }
   ],
   "notes": [

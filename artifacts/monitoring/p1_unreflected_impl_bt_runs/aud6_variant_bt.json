@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-06-09T01:01:09.604272+00:00",
+  "generated_at": "2026-06-09T05:19:42.898311+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "longterm": {
-    "generated_at": "2026-06-09T01:01:04.405937+00:00",
+    "generated_at": "2026-06-09T05:19:38.210511+00:00",
     "approach": "pro_preset_quint",
     "approach_version": "pro_preset_quint_longterm_v1",
     "note": "現行 PRO 正本: 標準 (MILP) + 保守/分散/積極/勝負 (v3 TacticProfile)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 B: 系全体 (モデル + プリセット + ゲート) として比較。",
@@ -13315,9 +13315,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.423257906867,
-        "ci_95_low": 0.1983901040890875,
-        "ci_95_high": 0.6599733928010231,
+        "mean_roi_diff": 0.4252620101787256,
+        "ci_95_low": 0.1935940322382124,
+        "ci_95_high": 0.6599240854664608,
         "excludes_zero": true
       },
       {
@@ -13327,9 +13327,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.2772106334317436,
-        "ci_95_low": 0.05001150604689887,
-        "ci_95_high": 0.5287991429929965,
+        "mean_roi_diff": 0.2792577717178656,
+        "ci_95_low": 0.04643118844373439,
+        "ci_95_high": 0.52664783095568,
         "excludes_zero": true
       },
       {
@@ -13339,9 +13339,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.14343968478094463,
-        "ci_95_low": -0.045201244328552215,
-        "ci_95_high": 0.34144006459208237,
+        "mean_roi_diff": 0.145962632613133,
+        "ci_95_low": -0.041734253115775485,
+        "ci_95_high": 0.330864916321069,
         "excludes_zero": false
       },
       {
@@ -13351,9 +13351,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.24317207264749766,
-        "ci_95_low": -1.796264072307034,
-        "ci_95_high": 0.9526696713465953,
+        "mean_roi_diff": -0.22701189026386154,
+        "ci_95_low": -1.818587880660275,
+        "ci_95_high": 0.9437022450390162,
         "excludes_zero": false
       },
       {
@@ -13363,10 +13363,10 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.14274939412094775,
-        "ci_95_low": -0.2809590179669666,
-        "ci_95_high": -0.00756409705133118,
-        "excludes_zero": true
+        "mean_roi_diff": -0.13926295341055903,
+        "ci_95_low": -0.26588666292394825,
+        "ci_95_high": 0.003158503711865162,
+        "excludes_zero": false
       },
       {
         "a": "conservative",
@@ -13375,9 +13375,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.27570757212220975,
-        "ci_95_low": -0.49764532497557995,
-        "ci_95_high": -0.040321022534574986,
+        "mean_roi_diff": -0.28228228102581726,
+        "ci_95_low": -0.5014775573746922,
+        "ci_95_high": -0.05183917560911991,
         "excludes_zero": true
       },
       {
@@ -13387,9 +13387,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.6548716102316571,
-        "ci_95_low": -2.0529666526322137,
-        "ci_95_high": 0.4520561073915548,
+        "mean_roi_diff": -0.6779085291749444,
+        "ci_95_low": -2.164902431796142,
+        "ci_95_high": 0.4440651152446087,
         "excludes_zero": false
       },
       {
@@ -13399,9 +13399,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.1440921847997127,
-        "ci_95_low": -0.391346333959856,
-        "ci_95_high": 0.07195740051280296,
+        "mean_roi_diff": -0.1355181268932335,
+        "ci_95_low": -0.3798840927914199,
+        "ci_95_high": 0.0948852200024688,
         "excludes_zero": false
       },
       {
@@ -13411,9 +13411,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.49469599815447834,
-        "ci_95_low": -1.8539935957097824,
-        "ci_95_high": 0.6083935380692447,
+        "mean_roi_diff": -0.49710032496771145,
+        "ci_95_low": -1.9274438842736088,
+        "ci_95_high": 0.5466982850457023,
         "excludes_zero": false
       },
       {
@@ -13423,9 +13423,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.369497246802704,
-        "ci_95_low": -1.7524094848197547,
-        "ci_95_high": 0.7367361110967107,
+        "mean_roi_diff": -0.3824374695030749,
+        "ci_95_low": -1.7574824256672859,
+        "ci_95_high": 0.7297161881283118,
         "excludes_zero": false
       }
     ],

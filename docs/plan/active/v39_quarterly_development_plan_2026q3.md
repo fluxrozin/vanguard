@@ -1,6 +1,6 @@
 # v39 次四半期開発計画 — 2026 Q3（計画キュー完走後）
 
-Status: **proposed**（2026-06-09 起票）  
+Status: **closed**（2026-06-09 — U3 合議完走 · [minutes](../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）  
 Related: [`development-posture.md`](../../../docs/guide/development-posture.md) · [`execution-backlog.md`](../../../docs/guide/execution-backlog.md) · [`doc_cross_sync_post_closure_20260609.md`](../../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 **開発姿勢**: **本番運用なし** — 本計画の成果は **開発用 TOML / オフライン BT / evidence** に留め、Gate · 層 A · 本番 TOML 自動反映は **行わない**（本番再開時に再評価）。
@@ -19,11 +19,11 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 ### 0.2 子計画（正本）
 
-| ID     | 計画書                                                                                     | 種別           | トリガ                   |
-| ------ | ------------------------------------------------------------------------------------------ | -------------- | ------------------------ |
-| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](./v39_combo87106_shadow_deepening_plan.md)     | **即時着手可** | なし（開発 Shadow BT）   |
-| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) | **データ待ち** | Q3 DB · 6月 OOF          |
-| **U3** | 本書 §4 四半期レビュー                                                                     | **合議**       | **2026-09 以降**（目安） |
+| ID     | 計画書                                                                                     | 種別                     | トリガ                   |
+| ------ | ------------------------------------------------------------------------------------------ | ------------------------ | ------------------------ |
+| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](./v39_combo87106_shadow_deepening_plan.md)     | **即時着手可**           | なし（開発 Shadow BT）   |
+| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) | **waived**（2026-06-09） | —                        |
+| **U3** | 本書 §4 四半期レビュー                                                                     | **合議**                 | **2026-09 以降**（目安） |
 
 チェックリスト: [`v39_quarterly_checklist.md`](./v39_quarterly_checklist.md)
 
@@ -42,12 +42,12 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 ## 2. Q3 優先順（提案）
 
-| 週次目安     | レーン   | 内容                                     | ブロッカー |
-| ------------ | -------- | ---------------------------------------- | ---------- |
-| **即時**     | **U1**   | COMBO-87106 追加 BT（感度 · early/late） | なし       |
-| **随時**     | **U2-A** | 6月 OOF 到着 → R5-final post-close audit | OOF 到着   |
-| **随時**     | **U2-B** | Q3 DB 到着 → sealed_2026Q3 封印 → T-G6   | DB 到着    |
-| **2026-09+** | **U3**   | 四半期合議 · 2026 Q4 計画 · 本番再開要否 | 合議日程   |
+| 週次目安     | レーン   | 内容                                     | ブロッカー             |
+| ------------ | -------- | ---------------------------------------- | ---------------------- |
+| **即時**     | **U1**   | COMBO-87106 追加 BT（感度 · early/late） | ✅ **2026-06-09 完走** |
+| ~~随時~~     | ~~U2-A~~ | ~~6月 OOF → R5-final~~                   | **waived**             |
+| ~~随時~~     | ~~U2-B~~ | ~~Q3 DB → T-G6~~                         | **waived**             |
+| **2026-09+** | **U3**   | 四半期合議 · 2026 Q4 計画 · 本番再開要否 | 合議日程               |
 
 **並行禁止（同一 holdout）**: sealed_2026Q3 を **fit/tuning** に使わない。U2-A と U2-B は **記録目的が異なる** が、どちらも **採用判断を変えない**（v38 · Phase R 禁止事項を継承）。
 
@@ -125,6 +125,7 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 ## 7. 改訂履歴
 
-| 日付       | 内容     |
-| ---------- | -------- |
-| 2026-06-09 | 初版起票 |
+| 日付       | 内容                                                                                                                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-09 | 初版起票                                                                                                                                                                |
+| 2026-06-09 | U3 合議完走 — [`v39_u3_quarterly_review_council_minutes_20260609.md`](../../../docs/analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) · **closed** |

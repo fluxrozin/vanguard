@@ -1,8 +1,6 @@
 # Phase R R5-final 実行準備
 
-> **後追い（2026-06-08）**: 戦術 v3 Operator 本番試用 GO — AUD-26 **観察再開**（[`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)）。本書の AUD-26 pause は当時のスナップショットである。
-
-- generated_at: `2026-06-05T02:01:53.315522+00:00`
+- generated_at: `2026-06-09T05:56:14.736037+00:00`
 - precheck 正本: `artifacts/monitoring/phase_r_r5_q_asset_reconnect_precheck_20260605.json`
 
 ## 1. 合議判断 — R5-precheck 固定

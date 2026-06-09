@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-06-09T05:48:49.987988+00:00",
+  "approach": "combo87106_shadow_deepening",
+  "approach_version": "u1_v1",
+  "u1_status": "COMPLETE",
+  "u1_0_paths": {
+    "overlay_toml": "configs/portfolio/budget_profile_5000_180000_shadow_combo_firm_zone_race_kelly.toml",
+    "portfolio_toml": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+    "reference_closure_json": "artifacts/monitoring/phase_p1_unreflected_impl_closure_20260609.json",
+    "reference_closure_md": "docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md",
+    "oof_eval_2023_2024": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv",
+    "oof_eval_2024_2025": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv",
+    "predictions_combined": "artifacts/portfolio_opt/combo87106_deepening_20260609/predictions_combined_eval.csv"
+  },
+  "u1_1_reproduction": {
+    "reference_standard_roi_pct": 222.6,
+    "reference_delta_pp": 101.3,
+    "rerun_standard_roi_pct": 222.55813953488374,
+    "rerun_delta_pp": 101.33105097613398,
+    "delta_vs_reference_pp": -0.04186046511625818,
+    "within_5pp": true,
+    "baseline_standard_roi_pct": 121.22708855874976
+  },
+  "u1_2_early_late": {
+    "method_primary": "pro_quint_by_window (eval_2023_2024=early, eval_2024_2025=late)",
+    "split_date_p44": "2024-07-01",
+    "combo87106": {
+      "combined_roi_pct": 222.55813953488374,
+      "n_bets": 16,
+      "early_roi_pct": 141.13636363636363,
+      "early_n_bets": 11,
+      "late_roi_pct": 397.3170731707317,
+      "late_n_bets": 5
+    },
+    "combo8710": {
+      "combined_roi_pct": 162.20472440944883,
+      "n_bets": 375,
+      "early_roi_pct": 110.09305654974946,
+      "early_n_bets": 197,
+      "late_roi_pct": 219.5275590551181,
+      "late_n_bets": 178
+    },
+    "both_windows_roi_ge_100_combo87106": true
+  },
+  "u1_3_l2a_kpi": {
+    "combo87106_md": "artifacts/analysis/combo87106_l2a_kpi_20260609.md",
+    "combo8710_md": "artifacts/analysis/combo87106_l2a_kpi_combo8710_20260609.md",
+    "p44_portfolio_out_combo87106": "artifacts/portfolio_opt/combo87106_deepening_20260609/combo87106/portfolio_out/portfolio_bets.csv",
+    "p44_early_roi_slip3": 0.7224515893313848,
+    "p44_late_roi_slip3": 0.3295876658300466,
+    "p44_n_bets_early": 1114,
+    "p44_n_bets_late": 1118
+  },
+  "u1_4_kelly_control": {
+    "combo87106_standard_roi_pct": 222.55813953488374,
+    "combo8710_standard_roi_pct": 162.20472440944883,
+    "quarter_kelly_contribution_pp": 60.35341512543491,
+    "early_kelly_contribution_pp": 31.043307086614163,
+    "late_kelly_contribution_pp": 177.7895141156136
+  },
+  "verdict": {
+    "u1_1": "PASS",
+    "u1_2_pro_quint": "PASS",
+    "u1_3_n_bets_pro_quint": "WARN",
+    "u1_4": "PASS",
+    "overall_recommendation": "CONTINUE_OBSERVATION",
+    "production_toml_change": false
+  },
+  "notes": [
+    "U1-1 再現: 初回 closure (2026-06-09) と同一 pro_quint 入口で ±5pp 以内。",
+    "U1-2 主判定: eval 窓 2 分割 (pro_quint by_window)。p44 simulate_windows は別経路のため参考値。",
+    "COMBO-87106 は pro_quint 標準 preset の n_bets=16 と極端に少ない (¼ Kelly + filter 叠加)。",
+    "本番 TOML 自動反映なし。U3 合議入力として継続観察を推奨。"
+  ]
+}

@@ -1,6 +1,6 @@
 # P1 — 未反映実装 BT (AUD-6〜10)
 
-- generated_at: `2026-06-08T14:39:01.731753+00:00`
+- generated_at: `2026-06-09T05:32:28.853693+00:00`
 - bt_status: **`COMPLETE`**
 - backlog: [`execution-backlog.md`](../../guide/execution-backlog.md)
 
@@ -8,7 +8,7 @@
 
 | 項目                             | 値                       |
 | -------------------------------- | ------------------------ |
-| **baseline (本番相当) 標準 ROI** | **121.3%**               |
+| **baseline (本番相当) 標準 ROI** | **121.2%**               |
 | **完了 variant 数**              | **5 / 5**                |
 | **OOF**                          | Phase T promoted eval 窓 |
 
@@ -16,16 +16,16 @@
 
 | ID         | 機能               | 本番                           | Shadow                                 | 判定            | 標準 ROI | Δ baseline |
 | ---------- | ------------------ | ------------------------------ | -------------------------------------- | --------------- | -------: | ---------: |
-| **AUD-6**  | quarter_kelly      | kelly_fraction=0.125           | kelly_fraction=0.25                    | **BT_COMPLETE** |    99.6% |    -21.7pp |
-| **AUD-7**  | zone_filter        | zone_filter_enabled=false      | zone_filter_enabled=true               | **BT_COMPLETE** |   145.5% |    +24.2pp |
-| **AUD-8**  | firm_bounded       | doctrine_alpha=0.0             | doctrine_alpha=0.10 (firm_bounded opt) | **BT_COMPLETE** |   165.2% |    +43.9pp |
+| **AUD-6**  | quarter_kelly      | kelly_fraction=0.125           | kelly_fraction=0.25                    | **BT_COMPLETE** |   134.5% |    +13.3pp |
+| **AUD-7**  | zone_filter        | zone_filter_enabled=false      | zone_filter_enabled=true               | **BT_COMPLETE** |   152.1% |    +30.9pp |
+| **AUD-8**  | firm_bounded       | doctrine_alpha=0.0             | doctrine_alpha=0.10 (firm_bounded opt) | **BT_COMPLETE** |   162.2% |    +41.0pp |
 | **AUD-9**  | decision_threshold | decision_score_threshold=0.0   | decision_score_threshold=0.05          | **BT_COMPLETE** |   107.5% |    -13.8pp |
-| **AUD-10** | race_type_filter   | race_type_filter_enabled=false | race_type_filter_enabled=true          | **BT_COMPLETE** |   145.5% |    +24.2pp |
+| **AUD-10** | race_type_filter   | race_type_filter_enabled=false | race_type_filter_enabled=true          | **BT_COMPLETE** |   152.1% |    +30.9pp |
 
 ## 2. baseline
 
 - JSON: `artifacts/monitoring/p1_unreflected_impl_bt_runs/baseline_pro_quint_bt.json`
-- 標準 ROI: **121.3%**
+- 標準 ROI: **121.2%**
 
 ## 3. 注意
 

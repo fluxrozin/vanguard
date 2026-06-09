@@ -35,12 +35,13 @@
 
 ## 3. 進行中計画（active）
 
-| 計画                        | ファイル                                                                                        | 状態                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------- |
-| **v39 次四半期（2026 Q3）** | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)   | U1 即時 · U2 データ待ち · U3 合議 |
-| U1 COMBO 深掘り             | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)     | 即時着手可                        |
-| U2 データ待ちレーン         | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md) | OOF / Q3 DB 待ち                  |
-| v39 チェックリスト          | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                               | U1–U3 追跡                        |
+| 計画                        | ファイル                                                                                                                          | 状態                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **v39 次四半期（2026 Q3）** | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)                                     | ✅ **closed**（U3 2026-06-09） |
+| U1 COMBO 深掘り             | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)                                       | ✅ 完走                        |
+| U2 データ待ちレーン         | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md)                                   | **waived**                     |
+| U3 合議                     | [`v39_u3_quarterly_review_council_minutes_20260609.md`](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) | ✅ 完走                        |
+| v39 チェックリスト          | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                                                                 | U1–U3 追跡                     |
 
 ---
 

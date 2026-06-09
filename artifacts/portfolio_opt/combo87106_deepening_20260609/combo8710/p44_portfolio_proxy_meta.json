@@ -1,0 +1,9 @@
+{
+  "predictions_source": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/combo87106_deepening_20260609/predictions_combined_eval.csv",
+  "split_date": "2024-07-01",
+  "n_rows_early": 29340,
+  "n_rows_late": 27846,
+  "params_toml": "/home/aoki/projects/vanguard/artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+  "enrich_bracket_from_db": true,
+  "clear_milp_min_spend": false
+}

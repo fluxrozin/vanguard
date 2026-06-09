@@ -1,6 +1,6 @@
 # v39 U2 — データ到着トリガ・オプションレーン計画
 
-Status: **proposed** · **データ待ち**（即時ブロッカーではない）  
+Status: **waived**（2026-06-09 — U2-A / U2-B **実施不要** · [evidence](../../analysis/evidence/v39_u2_lanes_waived_20260609.md)）  
 親計画: [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)  
 Related: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
@@ -10,10 +10,10 @@ Related: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediat
 
 **DB または OOF の到着**をトリガに実行する **2 本のオプションレーン**の手順を固定する。
 
-| レーン   | トリガ         | 目的                          | 採用判断                        |
-| -------- | -------------- | ----------------------------- | ------------------------------- |
-| **U2-A** | **6月 OOF**    | R5-final post-close audit     | **変更しない**                  |
-| **U2-B** | **2026 Q3 DB** | sealed_2026Q3 · 正式 **T-G6** | **任意** · Release C 検討時のみ |
+| レーン   | トリガ         | 目的                          | 採用判断                |
+| -------- | -------------- | ----------------------------- | ----------------------- |
+| **U2-A** | ~~6月 OOF~~    | ~~R5-final post-close audit~~ | **waived** — 実施しない |
+| **U2-B** | ~~2026 Q3 DB~~ | ~~sealed_2026Q3 · 正式 T-G6~~ | **waived** — 実施しない |
 
 **能動レーン再開条件ではない**（[`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)）。
 
@@ -142,6 +142,7 @@ Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — *
 
 ## 6. 改訂履歴
 
-| 日付       | 内容     |
-| ---------- | -------- |
-| 2026-06-09 | 初版起票 |
+| 日付       | 内容                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-09 | 初版起票                                                                                                                                      |
+| 2026-06-09 | U2-A / U2-B · **正式 T-G6** **waived** — [`v39_u2_lanes_waived_20260609.md`](../../../docs/analysis/evidence/v39_u2_lanes_waived_20260609.md) |

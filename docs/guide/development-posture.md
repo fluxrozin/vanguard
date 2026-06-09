@@ -38,7 +38,7 @@
 
 1. **コード・テスト・型**の変更（`uv run task quality:backend` 等）
 2. **開発用 TOML / フラグ**での BT · shadow 比較（Gate 合議・層 A 週次を待たない）
-3. **Phase T オプション**（sealed_2026Q3 · 正式 T-G6 · Release C）— 能動レーン完走後は **任意**
+3. **Phase T オプション**（sealed_2026Q3 · Release C）— 能動レーン完走後は **任意**。**正式 T-G6 は waived**（[`v39_u2_lanes_waived_20260609.md`](../analysis/evidence/v39_u2_lanes_waived_20260609.md)）
 4. **未反映実装**（zone_filter · Firm α · Decision Shadow 等）の研究レーン検証
 5. **Web UI / API** の開発環境での検証（Operator 試用観察 · forward 目視は不要）
 6. **ドキュメント**（spec / guide / overview）の実装同期
@@ -109,15 +109,15 @@
 
 ## 5. 開発優先キュー（2026-06-09 改定 · 能動レーン完走）
 
-| 優先     | 内容                                                                        | 種別                                                                                                                                            |
-| -------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **—**    | **Phase T 能動レーン** — show/top3 v2c · T6-proxy · P0 ablation             | ✅ **2026-06-09 完走**（正式 T-G6 不要 — [改定 evidence](../analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)） |
-| **P1**   | **研究・記録レーン** — BT · Phase M · OTP-E · P5-1 棚上げ                   | ✅ **2026-06-09 完走**                                                                                                                          |
-| **P1**   | 品質サイクル（変更ごと）                                                    | 常時                                                                                                                                            |
-| **P2**   | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI（開発用 TOML） | ✅ **2026-06-09 完走**（Gate / sealed holdout 不要）                                                                                            |
-| P2       | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期 · 軽量運用                   | ✅ **2026-06-09** 完走                                                                                                                          |
-| **任意** | sealed_2026Q3 · **正式 T-G6** · Release C · R5-final audit                  | **オプション** — DB/OOF 到着時のみ                                                                                                              |
-| **—**    | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                             | **保留**（§2.2）                                                                                                                                |
+| 優先   | 内容                                                                        | 種別                                                                                                                                            |
+| ------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **—**  | **Phase T 能動レーン** — show/top3 v2c · T6-proxy · P0 ablation             | ✅ **2026-06-09 完走**（正式 T-G6 不要 — [改定 evidence](../analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)） |
+| **P1** | **研究・記録レーン** — BT · Phase M · OTP-E · P5-1 棚上げ                   | ✅ **2026-06-09 完走**                                                                                                                          |
+| **P1** | 品質サイクル（変更ごと）                                                    | 常時                                                                                                                                            |
+| **P2** | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI（開発用 TOML） | ✅ **2026-06-09 完走**（Gate / sealed holdout 不要）                                                                                            |
+| P2     | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期 · 軽量運用                   | ✅ **2026-06-09** 完走                                                                                                                          |
+| **—**  | **正式 T-G6** · sealed_2026Q3 · Release C · R5-final audit                  | **waived** — [evidence](../analysis/evidence/v39_u2_lanes_waived_20260609.md) · T-G6-proxy 完走で足りる                                         |
+| **—**  | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                             | **保留**（§2.2）                                                                                                                                |
 
 詳細 ID: [`execution-backlog.md`](execution-backlog.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · 横断同期: [`doc_cross_sync_post_closure_20260609.md`](../analysis/evidence/doc_cross_sync_post_closure_20260609.md)。
 
@@ -127,11 +127,11 @@
 
 正本: [`v39_quarterly_development_plan_2026q3.md`](../plan/active/v39_quarterly_development_plan_2026q3.md) · チェックリスト: [`v39_quarterly_checklist.md`](../plan/active/v39_quarterly_checklist.md)
 
-| 子計画 | 内容                                                                                                                  | 状態             |
-| ------ | --------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../plan/active/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | **即時着手可**   |
-| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../plan/active/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **データ待ち**   |
-| **U3** | 四半期レビュー（本計画 §4）                                                                                           | **2026-09 以降** |
+| 子計画 | 内容                                                                                                                  | 状態                                                                                                         |
+| ------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../plan/active/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | ✅ **2026-06-09 完走**                                                                                       |
+| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../plan/active/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **waived**（[evidence](../analysis/evidence/v39_u2_lanes_waived_20260609.md)）                               |
+| **U3** | 四半期レビュー（本計画 §4）                                                                                           | ✅ **2026-06-09 完走** — [minutes](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) |
 
 **本番 TOML 自動反映なし** — 開発 Shadow · evidence のみ。
 

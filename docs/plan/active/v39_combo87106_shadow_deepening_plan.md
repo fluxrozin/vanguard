@@ -1,6 +1,6 @@
 # v39 U1 — COMBO-87106 開発 Shadow 深掘り BT 計画
 
-Status: **proposed** · **即時着手可**  
+Status: **complete**（U1 2026-06-09 完走 · evidence [`combo87106_shadow_deepening_20260609.md`](../../../docs/analysis/evidence/combo87106_shadow_deepening_20260609.md)）  
 親計画: [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)  
 初回 BT: [`phase_p1_unreflected_impl_closure_20260609.md`](../../../docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md)
 

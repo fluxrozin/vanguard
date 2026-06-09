@@ -1,6 +1,6 @@
 # P1 — 未反映実装クローズ (AUD-6〜10 · 優先順完走)
 
-- generated_at: `2026-06-09T04:06:57.012582+00:00`
+- generated_at: `2026-06-09T05:48:38.768215+00:00`
 - closure_status: **`COMPLETE`**
 - backlog: [`execution-backlog.md`](../../guide/execution-backlog.md)
 
