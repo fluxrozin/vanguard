@@ -11,7 +11,7 @@
 
 ## 思想体系（Doctrine）との関係
 
-[`work/materials/`](../../work/materials/) に **Vanguard 思想体系**（認識・計量・手段・規律・統合・資金の 6 巻 HTML）がある。  
+[`docs/doctrine/`](../doctrine/) に **Vanguard 思想体系**（認識・計量・手段・規律・統合・資金の 6 巻 HTML）がある。  
 本カタログはそのうち **現行実装と一致している部分** だけを、平易な日本語に **横断同期** している（2026-06 時点）。
 
 | 思想資料（巻） | 本カタログでの主な反映先                                     |
@@ -24,7 +24,7 @@
 | Vol.VI 資金編  | 第 6 章 — ケリー法・BetTypeSpec（券種別掛け金比）            |
 
 **読者向け:** 思想 HTML は **読まなくてよい**。本カタログだけで全体像は追える。  
-**編集者向け:** 思想と実装の差分が変わったら、第 10 章 §4 と該当章を更新する。詳細正本は [`glossary.md`](../spec/glossary.md) · [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)。
+**編集者向け:** 思想と実装の差分が変わったら、第 10 章 §4 と該当章を更新する。詳細正本は [`glossary.md`](../spec/glossary.md) · [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md)。
 
 ---
 

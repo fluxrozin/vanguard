@@ -1,4 +1,4 @@
-"""指南書準拠の標準 vs v3 長期 BT レビュー artifact と work/review MD 生成."""
+"""指南書準拠の標準 vs v3 長期 BT レビュー artifact と docs/review MD 生成."""
 
 from __future__ import annotations
 
@@ -519,7 +519,7 @@ def _md_table_row(cells: list[str]) -> str:
 
 
 def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
-    """work/review 向け Markdown レポート (指南書構成)."""
+    """docs/review 向け Markdown レポート (指南書構成)."""
     lt = as_dict(artifact.get("longterm"))
     presets = as_list(lt.get("presets"))
     std_m: dict[str, object] = {}
@@ -616,7 +616,7 @@ def render_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
         _md_table_row(["JSON 正本", "`artifacts/monitoring/standard_v3_longterm_comparison_20260602.json`"]),
         _md_table_row(["注意", "実験パイプライン ≠ 本番 MILP 経路。合議・写像確定前の比較"]),
         "",
-        "本レポートは **work/review 作業用ドラフト** である。確定証跡は `docs/analysis/evidence/` へ移す。",
+        "本レポートは **docs/review 作業用ドラフト** である。確定証跡は `docs/analysis/evidence/` へ移す。",
         "",
         "---",
         "",
@@ -1724,7 +1724,7 @@ def _attach_equity_svg_files(
     *,
     output_path: Path,
 ) -> BacktestReviewArtifact:
-    """資金曲線 SVG を work/review に書き、artifact にファイル名を付与する."""
+    """資金曲線 SVG を docs/review に書き、artifact にファイル名を付与する."""
     preset_ext_raw = artifact.get("preset_extended")
     if not isinstance(preset_ext_raw, dict):
         return artifact

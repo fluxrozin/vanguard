@@ -1,7 +1,7 @@
 # Phase T — Strong L1 Model Rebuild チェックリスト
 
 Status: **active_lane_closed**（能動レーン 2026-06-09 完走 · 正式 T-G6 オプション）  
-計画正本: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)  
+計画正本: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)  
 改定: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)  
 開発姿勢: [`development-posture.md`](../../guide/development-posture.md) — Release B 実運用は **保留**、能動レーンは **proxy 完走でクローズ**  
 Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](../evidence/phase_r_r6_closure_minutes_20260605.md)（FINAL · administrative_ng_close）

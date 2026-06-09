@@ -68,5 +68,5 @@ checklist §3.2.1 の Gate 2 通過条件について、**層 A forward 待ち**
 
 ## 参照
 
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.2.1 / §4.17a
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §3.2.1 / §4.17a
 - [gate2 rehearsal 20260527](doctrine_integration_gate2_rehearsal_20260527.md)

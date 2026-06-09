@@ -56,7 +56,7 @@ alwaysApply: false
 | 採用ゲート・Phase サマリ | 8・10 |
 | 技術スタック | 3 |
 | 新 spec 正本 | —（guide/spec で管理） |
-| `work/materials` 思想と実装の差分 | 2・5・6・8・10 · README §思想体系 |
+| `docs/doctrine` 思想と実装の差分 | 2・5・6・8・10 · README §思想体系 |
 
 新章: `NN-kebab-case.md` + [`docs/overview/README.md`](../../docs/overview/README.md) の章立て表を更新。
 

@@ -1,7 +1,7 @@
 # Phase L: production-like shadow run design
 
 - generated_at: `2026-06-03T03:53:05.881761+00:00`
-- plan: `work/plan/v33_phase_l_shadow_run_design.md`
+- plan: `docs/history/plans/phase-remediation/v33_phase_l_shadow_run_design.md`
 - phase: `L02_full_bt_shadow_run_design`
 - run_mode: `full_bt` (n_tickets=37643)
 

@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_win_score_deepdive",
   "approach_version": "t6_native_ev_win_score_deepdive_v1",
   "phase": "J3_1_win_score_deepdive",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "hypotheses": {
     "H1": "現行 score が市場過小評価馬を下位 decile に落としている",
     "H2": "longshot / 中穴帯の払戻外れ値で D1 ROI が膨らんでいる",

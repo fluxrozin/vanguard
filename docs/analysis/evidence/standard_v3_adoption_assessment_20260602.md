@@ -163,7 +163,7 @@ D3 は A5 単独（ROI 113.4% / +46,950）を上回り、統合効果を確認�
 
 正本化後の作業順:
 
-1. **v3.1 D6 / D3 の本番パイプライン写像** — 詳細は [`work/plan/v31_production_mapping_task.md`](../../work/plan/v31_production_mapping_task.md)
+1. **v3.1 D6 / D3 の本番パイプライン写像** — 詳細は [`docs/history/plans/phase-remediation/v31_production_mapping_task.md`](../../history/plans/phase-remediation/v31_production_mapping_task.md)
 2. **§10.1 設計監査** — Remaining No-Go Conditions の解除
 3. **運用設計の分離** — 実運用候補 D6（`standard_v31_balanced`）、厳選派生 D3（`standard_v31_strict`）
 

@@ -1,7 +1,7 @@
 # 戦術プリセット v3 — Gate O2 三者合議議事録
 
 - council_at: `2026-06-03`
-- plan: [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md)
+- plan: [`tactic-preset-v3-design-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-design-plan.md)
 - 前提 evidence: [`tactic_preset_v3_post_o2_gate_20260603.md`](./tactic_preset_v3_post_o2_gate_20260603.md) · [`tactic_preset_v3_post_o2_consensus_20260603.md`](./tactic_preset_v3_post_o2_consensus_20260603.md)
 - 機械再評価: `artifacts/monitoring/tactic_preset_v3_post_o2_gate.json`（`go_candidate`）
 

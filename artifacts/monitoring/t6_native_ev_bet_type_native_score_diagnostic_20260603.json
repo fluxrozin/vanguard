@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_bet_type_native_score",
   "approach_version": "t6_native_ev_bet_type_native_score_v1",
   "phase": "J3_0_bet_type_native_ev_score_framework",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "score_registry": {
     "win": [
       "win_ev_gap",

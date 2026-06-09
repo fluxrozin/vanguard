@@ -3,7 +3,7 @@
 > **後追い（2026-06-08）**: TP-O5 **完了（AUD-12）** · Operator 本番試用 GO — [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md)。§7 凍結表は **2026-06-03 時点** の記録である。
 
 - generated_at: `2026-06-03`
-- plan: [`work/plan/tactic-preset-v3-o2-plan.md`](../../work/plan/tactic-preset-v3-o2-plan.md)
+- plan: [`docs/history/plans/tactic-preset/tactic-preset-v3-o2-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-o2-plan.md)
 - o1_evidence: [`tactic_preset_v3_o1_implementation_20260603.md`](./tactic_preset_v3_o1_implementation_20260603.md)
 - v2_oof: [`tactic_preset_redesign_oof_20260530.md`](./tactic_preset_redesign_oof_20260530.md)
 - o2_verdict: **`gate_o2_no_go_monitoring`**（**確定 · 2026-06-03**）— H1 PASS · §6.1 2/6 · AC 13/13 · G2 drift 文書化 · **staging / 本番 GO 不可**

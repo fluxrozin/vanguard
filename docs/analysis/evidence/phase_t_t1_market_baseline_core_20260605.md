@@ -1,7 +1,7 @@
 # Phase T T1 — Market Baseline Core
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - T0: [`phase_t_t0_eval_design_20260605.md`](./phase_t_t0_eval_design_20260605.md)
 - R3 拡張元: [`phase_r_r3_market_baseline_20260605.md`](./phase_r_r3_market_baseline_20260605.md)
 

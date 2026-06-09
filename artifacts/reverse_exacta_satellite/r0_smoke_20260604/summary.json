@@ -3,7 +3,7 @@
   "approach": "reverse_exacta_satellite_r0",
   "approach_version": "reverse_exacta_satellite_r0_v1",
   "phase": "R0_reverse_exacta_ev_only",
-  "plan_ref": "work/plan/reverse-exacta-satellite-backtest-plan.md",
+  "plan_ref": "docs/history/plans/reverse-exacta-satellite/reverse-exacta-satellite-backtest-plan.md",
   "diagnostic_only": true,
   "adoption_prohibited": true,
   "command": "uv run python scripts/run_reverse_exacta_satellite_r0.py --output-dir artifacts/reverse_exacta_satellite/r0_smoke_20260604 --max-races-per-window 30",

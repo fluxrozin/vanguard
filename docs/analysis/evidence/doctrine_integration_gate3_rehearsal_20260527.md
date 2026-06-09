@@ -104,5 +104,5 @@ Plan §4.7 / runbook §0.8.2 に基づき、Gate 3 前の **層 B（過去週 re
 
 ## 参照
 
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §2.2 / §3.3
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §2.2 / §3.3
 - [gate2 rehearsal 20260527](./doctrine_integration_gate2_rehearsal_20260527.md)（P3/P6 層 B 正本）

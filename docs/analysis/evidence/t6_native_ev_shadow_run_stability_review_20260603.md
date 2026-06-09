@@ -1,7 +1,7 @@
 # Phase L0.3: L1/L2 shadow run stability review
 
 - generated_at: `2026-06-03T04:01:20.378886+00:00`
-- plan: `work/plan/v33_phase_l_shadow_run_design.md`
+- plan: `docs/history/plans/phase-remediation/v33_phase_l_shadow_run_design.md`
 - l02_evidence: `artifacts/monitoring/t6_native_ev_production_shadow_run_design_20260603.json`
 - l02_complete: `True`
 

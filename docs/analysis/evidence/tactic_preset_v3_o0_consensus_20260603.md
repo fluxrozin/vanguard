@@ -1,9 +1,9 @@
 # Phase O0: 戦術プリセット v3 設計合議
 
 - generated_at: `2026-06-03`（設計凍結 · 実装未着手）
-- plan: [`work/plan/tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md)
-- design: [`work/plan/tactic-preset-v3-design.md`](../../work/plan/tactic-preset-v3-design.md)
-- doctrine: [`work/materials/vanguard_doctrine_vol3_means.html`](../../work/materials/vanguard_doctrine_vol3_means.html) §07
+- plan: [`docs/history/plans/tactic-preset/tactic-preset-v3-design-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-design-plan.md)
+- design: [`docs/history/plans/tactic-preset/tactic-preset-v3-design.md`](../../history/plans/tactic-preset/tactic-preset-v3-design.md)
+- doctrine: [`docs/doctrine/vanguard_doctrine_vol3_means.html`](../../doctrine/vanguard_doctrine_vol3_means.html) §07
 - o0_verdict: `design_frozen_pending_o1`
 - implementation: `not_started`
 

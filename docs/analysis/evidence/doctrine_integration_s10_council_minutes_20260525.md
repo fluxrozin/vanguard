@@ -18,7 +18,7 @@
 
 Vanguard 正本命名は **Stage1 / Meta / Portfolio** とする。Doctrine 資料の Track A/B/C は翻訳表でのみ使用し、コード・運用ドキュメント・UI では使用しない。Track D（新馬独立モジュール）は不採用を再確認する。
 
-**正本反映**: `docs/README.md` §7、`work/plan/doctrine-integration-checklist.md` §4.1
+**正本反映**: `docs/README.md` §7、`docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` §4.1
 
 ### #2 Zone 境界・DOCTRINE_BOUNDS — **可決**
 
@@ -31,13 +31,13 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** とする。Doctrine 資�
 | `DOCTRINE_BOUNDS`      | `portfolio_optimizer.py` 現行値を確定                                                                      |
 | 四半期調整             | walk-forward 集計に応じ ±0.05 単位で見直し（§8.2 可変条件）                                                |
 
-**正本反映**: `docs/guide/operations-guide.md` §4.3.2、`work/plan/doctrine-integration-checklist.md` §4.2
+**正本反映**: `docs/guide/operations-guide.md` §4.3.2、`docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` §4.2
 
 ### #3 bankroll 更新ルール — **可決**
 
 `operations-guide.md` §4.3.1 を bankroll 正本とする。絶対上限 2.0× のハードキャップは**四半期合議**で再検討する。
 
-**正本反映**: §4.3.1 に合議確定注記、`work/plan/doctrine-integration-checklist.md` §4.3
+**正本反映**: §4.3.1 に合議確定注記、`docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` §4.3
 
 ### #9 中止判定の主体 — **可決（修正可決）**
 
@@ -45,7 +45,7 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** とする。Doctrine 資�
 - **3 Gate 連続不通過**で Doctrine Integration ロードマップ全体の中止を検討する（Plan 原文「4 Gate 全敗」より運用可能な閾値に修正）
 - 中止検討時は `docs/analysis/evidence/doctrine_integration_gate<N>_fail_<yyyymmdd>.md` を起票する
 
-**正本反映**: `docs/guide/operations-guide.md` §4.3.3、`work/plan/doctrine-integration-checklist.md` §4.9
+**正本反映**: `docs/guide/operations-guide.md` §4.3.3、`docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` §4.9
 
 ---
 

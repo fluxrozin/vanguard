@@ -24,7 +24,7 @@
 
 ## 層 C クローズ条件（参照）
 
-Plan §4.7.1b / [amendment 4.8](../../../work/plan/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md) §3.4
+Plan §4.7.1b / [amendment 4.8](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md) §3.4
 
 | ID      | 状態（2026-05-28 合議時点）                                                                                                |
 | ------- | -------------------------------------------------------------------------------------------------------------------------- |

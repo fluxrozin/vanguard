@@ -527,7 +527,7 @@ def render_standard_v31_design_audit_markdown(artifact: AuditArtifact) -> str:
         f"Generated: {artifact['generated_at'][:10]}",
         "関連: "
         "[`standard_v3_adoption_assessment_20260602.md`](./standard_v3_adoption_assessment_20260602.md) · "
-        "[`v31_production_mapping_task.md`](../../work/plan/v31_production_mapping_task.md)",
+        "[`v31_production_mapping_task.md`](../../../docs/history/plans/phase-remediation/v31_production_mapping_task.md)",
         "",
         "---",
         "",

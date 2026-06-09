@@ -1,7 +1,7 @@
 # Phase N0: I5 合議 · Phase I クローズ · Phase N 分岐
 
 - generated_at: `2026-06-03T09:51:04.149861+00:00`
-- plan: `work/plan/v35_phase_n_strategy_layer_remediation.md`
+- plan: `docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md`
 - proceed_phase_n: `True`
 
 ## 1. Phase I クローズ

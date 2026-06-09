@@ -283,7 +283,7 @@ def render_handoff_closure_markdown(artifact: HandoffClosureArtifact) -> str:
         "# Phase T T6-B — Handoff Closure (Release B)",
         "",
         f"- generated_at: **{str(artifact.get('generated_at', ''))[:10]}**",
-        "- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)",
+        "- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)",
         "- T6-B BT: [`phase_t_t6b_limited_backtest_20260605.md`](./phase_t_t6b_limited_backtest_20260605.md)",
         "",
         "## 0. Verdict",

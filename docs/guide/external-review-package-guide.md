@@ -76,20 +76,20 @@ zip を外部 LLM に渡す前に:
 
 各プロファイルは**互いの上位集合ではない**。交差はあるが、1 つ選べばその用途に必要なファイルが zip 内に揃う。
 
-| カテゴリ                           | standard | code | docs | phase | perf | ux  |
-| ---------------------------------- | :------: | :--: | :--: | :---: | :--: | :-: |
-| `src/` 全体                        |    ●     |  ●   |  —   |   —   |  —   |  —  |
-| `src/` 一部（gate 等）             |    —     |  —   |  —   |   —   |  ◐   |  —  |
-| `tests/`                           |    ●     |  ●   |  —   |   —   |  ◐   |  ◐  |
-| `frontend/`                        |    ●     |  ●   |  —   |   —   |  —   |  ●  |
-| `configs/` 広く                    |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  —  |
-| `scripts/` 広く                    |    ◐     |  —   |  —   |   —   |  ◐   |  —  |
-| `docs/` 広く                       |    ●     |  —   |  ●   |   ◐   |  ◐   |  —  |
-| `docs/spec/`                       |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  ◐  |
-| `work/plan/` + `review/`           |    ●     |  —   |  ●   |   ●   |  —   |  —  |
-| `work/materials/`（Vol HTML）      |    —     |  —   |  —   |   ●   |  —   |  —  |
-| `artifacts/openapi/`               |    ●     |  ●   |  —   |   —   |  —   |  ●  |
-| `artifacts/monitoring/mvp_weekly/` |    —     |  —   |  —   |   —   |  ◐   |  —  |
+| カテゴリ                                              | standard | code | docs | phase | perf | ux  |
+| ----------------------------------------------------- | :------: | :--: | :--: | :---: | :--: | :-: |
+| `src/` 全体                                           |    ●     |  ●   |  —   |   —   |  —   |  —  |
+| `src/` 一部（gate 等）                                |    —     |  —   |  —   |   —   |  ◐   |  —  |
+| `tests/`                                              |    ●     |  ●   |  —   |   —   |  ◐   |  ◐  |
+| `frontend/`                                           |    ●     |  ●   |  —   |   —   |  —   |  ●  |
+| `configs/` 広く                                       |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  —  |
+| `scripts/` 広く                                       |    ◐     |  —   |  —   |   —   |  ◐   |  —  |
+| `docs/` 広く                                          |    ●     |  —   |  ●   |   ◐   |  ◐   |  —  |
+| `docs/spec/`                                          |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  ◐  |
+| `docs/plan/` + `docs/history/plans/` + `docs/review/` |    ●     |  —   |  ●   |   ●   |  —   |  —  |
+| `docs/doctrine/`（Vol HTML）                          |    —     |  —   |  —   |   ●   |  —   |  —  |
+| `artifacts/openapi/`                                  |    ●     |  ●   |  —   |   —   |  —   |  ●  |
+| `artifacts/monitoring/mvp_weekly/`                    |    —     |  —   |  —   |   —   |  ◐   |  —  |
 
 ● 広く含む　◐ 一部のみ　— 含まない
 

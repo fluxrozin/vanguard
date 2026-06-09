@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_exacta_score_deepdive",
   "approach_version": "t6_native_ev_exacta_score_deepdive_v1",
   "phase": "J3_3_exacta_score_deepdive",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "hypotheses": {
     "E1": "馬単は unordered pair / product score では復活しない",
     "E2": "1着側の人気・モデル順位・市場順位が ROI を強く左右する",

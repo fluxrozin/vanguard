@@ -126,4 +126,4 @@ uv run task analysis:probe-doctrine-forward-weeks
 - [Stage 4 証跡](doctrine_integration_P17_stage4_release_20260527.md)
 - [legacy UI 運用方針](doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)
 - [operations-guide.md §5.2.0.3–§5.2.0.4](../../guide/operations-guide.md#5203-p17-stage-4-以降の-web-ui-運用)
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.4.1 / §5.14 / §5.16c
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §3.4.1 / §5.14 / §5.16c

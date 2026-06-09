@@ -1,4 +1,4 @@
-"""指南書準拠の標準 vs v3 長期 BT レビュー (work/review MD + JSON)."""
+"""指南書準拠の標準 vs v3 長期 BT レビュー (docs/review MD + JSON)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from vanguard.analysis.standard_v3_longterm_comparison import (
 )
 
 DEFAULT_JSON = Path("artifacts/monitoring/standard_v3_longterm_comparison_20260602.json")
-DEFAULT_REVIEW_MD = Path("work/review/standard_v3_longterm_backtest_review_20260602.md")
+DEFAULT_REVIEW_MD = Path("docs/review/standard_v3_longterm_backtest_review_20260602.md")
 
 
 def _parse_args() -> argparse.Namespace:

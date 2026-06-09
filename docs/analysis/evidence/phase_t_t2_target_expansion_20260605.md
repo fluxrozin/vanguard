@@ -1,7 +1,7 @@
 # Phase T T2 — Target Expansion
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - T0: [`phase_t_t0_eval_design_20260605.md`](./phase_t_t0_eval_design_20260605.md)
 - T1: [`phase_t_t1_market_baseline_core_20260605.md`](./phase_t_t1_market_baseline_core_20260605.md)
 

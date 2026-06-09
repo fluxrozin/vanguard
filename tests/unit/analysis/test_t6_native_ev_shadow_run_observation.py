@@ -90,7 +90,7 @@ def test_render_observation_rollup_markdown_contains_run_table() -> None:
     """rollup Markdown に run 表が含まれること."""
     rollup: dict[str, object] = {
         "generated_at": "2026-06-03T07:00:00+00:00",
-        "plan_ref": "work/plan/v34_phase_m_shadow_run_execution_design.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md",
         "n_runs": 1,
         "summary": {
             "operational_pass_runs": 1,

@@ -1,7 +1,7 @@
 # Phase J3.4: quinella score deepdive
 
 - generated_at: `2026-06-03T03:22:07.501462+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 - quinella_tickets: 1378
 - quinella_races: 1255
 - tickets_per_race: 1.1

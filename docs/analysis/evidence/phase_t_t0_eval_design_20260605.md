@@ -1,7 +1,7 @@
 # Phase T T0 — Evaluation Design
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - Phase R クローズ: [`phase_r_r6_closure_minutes_20260605.md`](./phase_r_r6_closure_minutes_20260605.md)
 - holdout 封印（R0）: [`phase_r_r0_new_holdout_seal_20260605.md`](./phase_r_r0_new_holdout_seal_20260605.md)
 

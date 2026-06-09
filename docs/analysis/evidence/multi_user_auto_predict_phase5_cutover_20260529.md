@@ -71,8 +71,8 @@ Phase 5（CF Access 廃止・Google OAuth 一本化）の切替記録である�
 
 ## 参照
 
-- [実装計画 Phase 5](../../../work/plan/multi-user-auto-predict-plan.md)
-- [詳細設計 §10.4](../../../work/plan/multi-user-auto-predict-design.md)
+- [実装計画 Phase 5](../../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md)
+- [詳細設計 §10.4](../../history/plans/multi-user-auto-predict/multi-user-auto-predict-design.md)
 - [Phase 0 app-db Gate 0 証跡](./multi_user_auto_predict_app_db_gate0_20260529.md)
 - [P17 Stage 5 smoke（legacy）](./doctrine_integration_P17_stage5_smoke_20260527.md)
 

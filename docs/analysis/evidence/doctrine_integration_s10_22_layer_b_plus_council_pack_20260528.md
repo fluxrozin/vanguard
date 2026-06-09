@@ -7,7 +7,7 @@
 | 対象   | **Plan §10 #22** — 層 B+ 強化トラック採用と forward（層 A）代替禁止の再確認                                                                                                 |
 | 判定者 | 運用責任者 + モデル責任者 + 思想責任者                                                                                                                                      |
 | 正本   | Plan §4.7 / §4.7.6、checklist §2.2 / §3、runbook §0.8                                                                                                                       |
-| 改定案 | [Plan §4.7 改定案](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)                                                                              |
+| 改定案 | [Plan §4.7 改定案](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)                                                        |
 | 本書   | **合議前配布用**。決議は `doctrine_integration_s10_22_layer_b_plus_council_minutes_<yyyymmdd>.md` / `doctrine_integration_s10_22_layer_b_plus_council_ballot_<yyyymmdd>.md` |
 
 **スコープ外（本合議では判定しない）**
@@ -136,14 +136,14 @@ uv run task analysis:rerun-portfolio-audit-week -- \
 
 ## 6. 合議前タスク
 
-| #   | タスク                     | 状態 | 証跡                                                                                    |
-| --- | -------------------------- | ---- | --------------------------------------------------------------------------------------- |
-| 1   | 改定案起票                 | ✅   | [amendment](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md) |
-| 2   | 合議パック配布             | ✅   | 本書                                                                                    |
-| 3   | §10 #22 合議実施           | ⏳   | minutes / ballot                                                                        |
-| 4   | Plan §4.7.1a 反映 PR       | ⏳   | 案 A 可決後                                                                             |
-| 5   | runbook §0.8.4 反映        | ⏳   | 案 A 可決後                                                                             |
-| 6   | 初回 layer_b_plus evidence | ⏳   | 案 A 可決後・B+-4 実行時                                                                |
+| #   | タスク                     | 状態 | 証跡                                                                                                          |
+| --- | -------------------------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | 改定案起票                 | ✅   | [amendment](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md) |
+| 2   | 合議パック配布             | ✅   | 本書                                                                                                          |
+| 3   | §10 #22 合議実施           | ⏳   | minutes / ballot                                                                                              |
+| 4   | Plan §4.7.1a 反映 PR       | ⏳   | 案 A 可決後                                                                                                   |
+| 5   | runbook §0.8.4 反映        | ⏳   | 案 A 可決後                                                                                                   |
+| 6   | 初回 layer_b_plus evidence | ⏳   | 案 A 可決後・B+-4 実行時                                                                                      |
 
 ---
 
@@ -168,7 +168,7 @@ uv run task analysis:rerun-portfolio-audit-week -- \
 
 ## 参照
 
-- [改定案](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+- [改定案](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
 - [pending closure minutes](./doctrine_integration_pending_closure_council_minutes_20260528.md) — Gate 延期可決
 - [forward revert](./doctrine_integration_forward_week_revert_20260525.md)
-- [checklist §4.26](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §4.26](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

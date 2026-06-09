@@ -185,7 +185,7 @@ def test_render_shadow_run_execution_markdown() -> None:
         "approach": "t6_native_ev_shadow_run_execution",
         "approach_version": "v1",
         "phase": "M_post_race",
-        "plan_ref": "work/plan/v34_phase_m_shadow_run_execution_design.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md",
         "run_date": "20260603",
         "pre_race_artifact_path": "artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_20260603.json",
         "operational_checks": evaluate_operational_checks(pre_race, settled, pool=None),

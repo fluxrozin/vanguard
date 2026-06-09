@@ -435,7 +435,7 @@ def build_j31_win_deepdive_artifact(
         approach=APPROACH,
         approach_version=APPROACH_VERSION,
         phase="J3_1_win_score_deepdive",
-        plan_ref="work/plan/v31_phase_j3_bet_type_native_ev.md",
+        plan_ref="docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
         hypotheses=HYPOTHESES,
         win_ticket_count=len(win_df),
         by_score=by_score,

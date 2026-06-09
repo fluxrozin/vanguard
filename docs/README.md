@@ -1,6 +1,6 @@
 # Vanguard ドキュメントハブ
 
-本ディレクトリは Vanguard の正本ドキュメントを `overview` / `guide` / `spec` / `history` / `prompts` に分離して管理する。  
+本ディレクトリは Vanguard の正本ドキュメントを `overview` / `guide` / `plan` / `doctrine` / `review` / `spec` / `history` / `prompts` に分離して管理する。  
 実験証跡は `docs/analysis/evidence/` に保持し、現行判断は正本側へ集約する。
 
 ## 1. 正本ディレクトリ
@@ -9,16 +9,19 @@
 | ------------------------- | --------------------------------------------------------------------------------------------- |
 | `docs/overview/`          | **入門カタログ（独立文書）** — 第 1〜10 章。目次は [`overview/README.md`](overview/README.md) |
 | `docs/guide/`             | 実行導線、運用手順、戦略ロードマップ                                                          |
+| `docs/plan/`              | **進行中**の複数週開発計画（`active/`）。アーカイブは `history/plans/`                        |
+| `docs/doctrine/`          | **思想原稿**（Vol.I–VI HTML）。契約正本は spec / overview                                     |
 | `docs/prompts/`           | LLM レビュー用プロンプト正本                                                                  |
 | `docs/spec/`              | システム設計、API/データ契約、最適化設計、手法規約                                            |
 | `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ                                                            |
+| `docs/review/`            | **レビュー作業用ドラフト**（BT 比較等）。確定後は evidence へ                                 |
 | `docs/analysis/evidence/` | 実験ログ、再現証跡、詳細レポート                                                              |
 
 ## 2. 正本ファイル一覧（evidence除外）
 
 ### 2.0 overview（入門カタログ — 独立文書）
 
-[`docs/overview/README.md`](overview/README.md) — **単独の入門書**（第 1〜10 章）。`work/materials/` 思想体系の **実装一致部分** を横断同期（2026-06 時点）。
+[`docs/overview/README.md`](overview/README.md) — **単独の入門書**（第 1〜10 章）。`docs/doctrine/` 思想体系の **実装一致部分** を横断同期（2026-06 時点）。
 
 執筆規約: [`.cursor/rules/overview-docs.mdc`](../.cursor/rules/overview-docs.mdc)
 
@@ -51,7 +54,22 @@
 - `docs/spec/glossary.md`（8 券種順序・戦術用語・Doctrine 翻訳）
 - `docs/spec/portfolio-budget.md`（ポートフォリオ予算・Kelly 契約）
 
-### 2.4 history（2 本）
+### 2.5 plan（進行中 + アーカイブ索引）
+
+- [`docs/plan/README.md`](plan/README.md) — plan レイヤの索引
+- [`docs/plan/active/`](plan/active/) — **v39 次四半期**（2026 Q3）等、起票中の計画
+- [`docs/history/plans/README.md`](history/plans/README.md) — クローズ済み計画（思想統合 · Phase Q/R/T 等）
+
+### 2.6 doctrine（思想原稿 HTML）
+
+- [`docs/doctrine/README.md`](doctrine/README.md) — Vol.I–VI 索引
+- [`docs/doctrine/vanguard_doctrine_vol*.html`](doctrine/) — 認識 · 計量 · 手段 · 規律 · 統合 · 資金
+
+### 2.7 review（作業用ドラフト）
+
+- [`docs/review/README.md`](review/README.md) — BT 比較・監査ドラフト（確定後は evidence へ）
+
+### 2.8 history（2 本 + plans アーカイブ）
 
 - `docs/history/results-history.md`
 - `docs/history/archived-logs.md`（正本から分離した過去ログ統合版）
@@ -76,11 +94,13 @@
 14. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
 15. 履歴参照: `docs/history/results-history.md`（§6 — **過去運用の節目要約**）
 16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
-17. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) — U1 COMBO · U2 データ待ち · U3 合議
-18. Phase T 履歴: `work/plan/v38_phase_t_strong_l1_rebuild.md`（**能動レーン 2026-06-09 完走**）
-19. 横断同期: [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
-20. 思想統合計画: `work/plan/doctrine-integration-plan.md`（Gate / 層 A は **本番再開時に再開**）
-21. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
+17. **開発計画**: [`docs/plan/README.md`](plan/README.md) — 進行中は `active/`、履歴は `history/plans/`
+18. **思想原稿**: [`docs/doctrine/README.md`](doctrine/README.md) — Vol.I–VI HTML（overview は実装一致部分の要約）
+19. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1 COMBO · U2 データ待ち · U3 合議
+20. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走**）
+21. 横断同期: [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+22. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
+23. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 
@@ -128,4 +148,4 @@ Vanguard 正本命名は **Stage1 / Meta / Portfolio** である。Doctrine 資�
 | 影響プレビュー          | `POST .../mutation/preview` → `preview_hash`・書込 `var/portfolio_mutation_previews/` | [`api-and-data-contract.md`](spec/api-and-data-contract.md) §6.3                         |
 | セッション宣言          | **PRO 単一 vessel**（モード切替 UI なし）                                             | [`webui-guide.md`](spec/webui-guide.md) §1.1.6                                           |
 
-詳細は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。**8 券種正本順序・採用券種マトリクス・v2.7 用語**は [`spec/glossary.md`](spec/glossary.md) を正本とする。
+詳細は [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md) §11.4 を参照する。**8 券種正本順序・採用券種マトリクス・v2.7 用語**は [`spec/glossary.md`](spec/glossary.md) を正本とする。

@@ -80,6 +80,6 @@ Plan §4.7 / runbook §0.8.2 に基づく Gate 4 前 **層 B リハーサル**�
 
 ## 参照
 
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.4 / §3.4.1
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §3.4 / §3.4.1
 - [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)
 - [gate3 rehearsal 20260527](./doctrine_integration_gate3_rehearsal_20260527.md)

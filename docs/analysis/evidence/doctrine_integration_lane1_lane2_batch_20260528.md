@@ -2,7 +2,7 @@
 
 ## 目的
 
-[前回整理](../../work/plan/doctrine-integration-checklist.md) の **レーン1（クリティカルパス）** と **レーン2（並走）** を、DB 未到達で実行不能な項目を除き一括消化する。
+[前回整理](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) の **レーン1（クリティカルパス）** と **レーン2（並走）** を、DB 未到達で実行不能な項目を除き一括消化する。
 
 ## レーン1 — クリティカルパス
 
@@ -62,6 +62,6 @@ uv run task analysis:export-doctrine-gate1-forward-evidence
 
 ## 参照
 
-- [checklist §0.1](../../work/plan/doctrine-integration-checklist.md)
+- [checklist §0.1](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [execution-backlog](../../docs/guide/execution-backlog.md)
-- [runbook §0.8.3](../../work/plan/doctrine-integration-runbook.md)
+- [runbook §0.8.3](../../history/plans/doctrine-integration/doctrine-integration-runbook.md)

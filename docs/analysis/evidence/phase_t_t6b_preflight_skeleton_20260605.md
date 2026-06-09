@@ -1,7 +1,7 @@
 # Phase T T6-B — Preflight Skeleton
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - T-X1: [`phase_t_t5_v2c_calibration_20260605.md`](./phase_t_t5_v2c_calibration_20260605.md)
 
 ## 0. Status

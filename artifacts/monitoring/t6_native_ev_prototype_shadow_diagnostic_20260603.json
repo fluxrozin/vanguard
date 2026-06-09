@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_prototype_shadow_diagnostic",
   "approach_version": "t6_native_ev_prototype_shadow_diagnostic_v1",
   "phase": "K_prototype_shadow_diagnostic",
-  "plan_ref": "work/plan/v32_phase_k_prototype_shadow_diagnostic.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v32_phase_k_prototype_shadow_diagnostic.md",
   "j3_final_conclusion": {
     "bet_type_verdicts": {
       "win": "monitor_only",

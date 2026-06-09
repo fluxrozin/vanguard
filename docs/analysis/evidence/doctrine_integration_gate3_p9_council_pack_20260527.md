@@ -89,14 +89,14 @@ race-meta は **Decision READ 補助**（per-horse Layer1 入力禁止は [Phase
 
 ### 6.2 添付資料
 
-| #   | 資料             | パス                                                                                      |
-| --- | ---------------- | ----------------------------------------------------------------------------------------- |
-| 1   | 本パック         | 本ファイル                                                                                |
-| 2   | Phase 1 evidence | [P9_phase1](./doctrine_integration_P9_phase1_20260527.md)                                 |
-| 3   | Brier ablation   | [P9_brier_ablation](./doctrine_integration_P9_brier_ablation_20260527.md)                 |
-| 4   | Phase 2 prep     | [P9_phase2_prep](./doctrine_integration_P9_phase2_prep_20260527.md)                       |
-| 5   | checklist §3.3.1 | [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) |
-| 6   | runbook §9       | [doctrine-integration-runbook.md](../../../work/plan/doctrine-integration-runbook.md)     |
+| #   | 資料             | パス                                                                                                            |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | 本パック         | 本ファイル                                                                                                      |
+| 2   | Phase 1 evidence | [P9_phase1](./doctrine_integration_P9_phase1_20260527.md)                                                       |
+| 3   | Brier ablation   | [P9_brier_ablation](./doctrine_integration_P9_brier_ablation_20260527.md)                                       |
+| 4   | Phase 2 prep     | [P9_phase2_prep](./doctrine_integration_P9_phase2_prep_20260527.md)                                             |
+| 5   | checklist §3.3.1 | [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) |
+| 6   | runbook §9       | [doctrine-integration-runbook.md](../../history/plans/doctrine-integration/doctrine-integration-runbook.md)     |
 
 ---
 

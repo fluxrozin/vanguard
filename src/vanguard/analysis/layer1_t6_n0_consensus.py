@@ -220,7 +220,7 @@ def build_n0_consensus_artifact(
         "approach": APPROACH,
         "approach_version": APPROACH_VERSION,
         "phase": "N0_consensus",
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "inputs": {
             "i5_json": str(i5_path),
             "failure_json": str(failure_path),

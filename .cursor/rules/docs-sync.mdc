@@ -2,7 +2,6 @@
 description: ドキュメント同期更新 — トリガー別の必須更新先（guide/spec/history/evidence）
 globs:
   - "docs/**/*.md"
-  - "work/plan/**/*.md"
   - "README.md"
 alwaysApply: false
 ---
@@ -13,7 +12,7 @@ alwaysApply: false
 
 ## レイヤ（1 行）
 
-- **guide** = 現在地/キュー · **spec** = 契約 · **history §6** = 節目要約 · **evidence** = 詳細
+- **guide** = 現在地/キュー · **plan** = 進行中計画 · **doctrine** = 思想原稿 HTML · **review** = 作業用ドラフト · **spec** = 契約 · **history §6** = 節目要約 · **evidence** = 詳細
 - **開発姿勢** = [`development-posture.md`](../../docs/guide/development-posture.md) — **本番運用なし（2026-06-09）** · **計画キュー完走** の正本
 - **`archived-logs.md` へ新規追記禁止**
 
@@ -25,7 +24,7 @@ alwaysApply: false
 
 | トリガー | 必ず更新 |
 | -------- | -------- |
-| 開発姿勢の変更 | `development-posture` · `strategy-and-roadmap` · `execution-backlog` 冒頭 · `operations-guide` §1 · `docs/README` · `overview/10` · `work/plan/README` · 本 mdc |
+| 開発姿勢の変更 | `development-posture` · `strategy-and-roadmap` · `execution-backlog` 冒頭 · `operations-guide` §1 · `docs/README` · `overview/10` · `docs/plan/README` · 本 mdc |
 | P0-A 週次完走 | `execution-backlog` · evidence `p0a_wNN_prep` · **`results-history` §6**（**本番運用時のみ必須**） |
 | 本番 TOML/portfolio/`.env` 採用 | 該当 spec · `operations-guide` · **`results-history` §6** |
 | Doctrine GO/Gate | checklist · evidence · **`results-history` §6** |
@@ -33,7 +32,7 @@ alwaysApply: false
 | 券種/指標/停止条件変更 | T3-5 — spec 横断（`docs-sync.md` §2） |
 | 総合レビュー完走（節目） | evidence `comprehensive_review_*` · checklist · **`results-history` §6** |
 | 開発レーン実装バッチ（Gate 不要） | evidence `dev_lane_impl_batch_*` · `execution-backlog` DEV-* · `development-posture` §5 · `overview/10` · 該当 spec · **`results-history` §6 不要** |
-| **計画キュー完走 / 横断 doc 同期** | evidence `doc_cross_sync_post_closure_*` · `development-posture` §5.1 · `execution-backlog` 次アクション節 · `strategy-and-roadmap` 次担当 · `docs/README` · `overview/10` · `work/plan/README` · checklist §0.2 · **`results-history` §6 不要** |
+| **計画キュー完走 / 横断 doc 同期** | evidence `doc_cross_sync_post_closure_*` · `development-posture` §5.1 · `execution-backlog` 次アクション節 · `strategy-and-roadmap` 次担当 · `docs/README` · `overview/10` · `docs/plan/README` · checklist §0.2 · **`results-history` §6 不要** |
 | 戦術 v3 Operator 本番試用 GO | evidence `tactic_preset_v3_operator_prod_activation_*` · **`execution-backlog` AUD-26** · **`results-history` §6** · `tactic-preset-v3-design-plan` · `operations-guide` §3.1.2 · spec 横断 |
 
 ## §6 追記ルール

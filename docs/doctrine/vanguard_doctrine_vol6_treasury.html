@@ -1,0 +1,2335 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 思想書 Vol.VI ・ 資金編</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;family=Shippori+Mincho:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        --accent: var(--wine);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 50% 0%,
+            rgba(122, 37, 50, 0.09),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 0% 100%,
+            rgba(138, 100, 32, 0.05),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--wine-glow);
+        text-decoration: underline;
+      }
+      strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      em.it {
+        font-style: italic;
+        color: var(--accent);
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+        color: var(--paper);
+      }
+      .cover {
+        padding: 110px 0 90px;
+        border-bottom: 2px solid var(--rule);
+        background: linear-gradient(
+          180deg,
+          rgba(122, 37, 50, 0.06) 0%,
+          transparent 100%
+        );
+      }
+      .cover-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .cover-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cover-eyebrow::before,
+      .cover-eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--wine);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .cover-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(48px, 7vw, 92px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 28px;
+      }
+      .cover-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 12px;
+      }
+      .cover-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 760px;
+        line-height: 1.95;
+        margin-bottom: 40px;
+      }
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .cover-meta-item {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .cover-meta-item .label {
+        display: block;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        margin-bottom: 4px;
+      }
+      .cover-meta-item .value {
+        color: var(--paper);
+        font-weight: 500;
+      }
+      .toc {
+        padding: 64px 0 56px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .toc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 32px;
+      }
+      .toc-grid a {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        padding: 8px 0;
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        color: var(--paper);
+        border-bottom: 1px dotted var(--rule-2);
+      }
+      .toc-grid a .sec {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        flex: 0 0 70px;
+      }
+      .toc-grid a:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      section {
+        padding: 90px 0 80px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .section-frame .sec-no {
+        color: var(--wine);
+        font-weight: 600;
+      }
+      .section-frame .sec-tag {
+        color: var(--paper-mute);
+        font-style: normal;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.5vw, 52px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 8px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 40px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .prose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 24px;
+      }
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .sub-h {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 48px 0 18px;
+        color: var(--paper);
+      }
+      .sub-h em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 14px;
+        margin-left: 12px;
+        letter-spacing: 0.06em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0 32px;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        padding: 12px 14px;
+        background: var(--ink-2);
+        border-bottom: 2px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--paper);
+        letter-spacing: 0.04em;
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-size: 13.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        vertical-align: top;
+      }
+      td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      td.center,
+      th.center {
+        text-align: center;
+      }
+      td.mono,
+      th.mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .pill-ok {
+        background: rgba(47, 74, 38, 0.15);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill-partial {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold);
+      }
+      .pill-gap {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .pill-keep {
+        background: rgba(47, 74, 38, 0.15);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill-reject {
+        background: rgba(94, 23, 33, 0.12);
+        color: var(--wine-glow);
+        border: 1px solid var(--wine-glow);
+      }
+      .pill-translate {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold);
+      }
+      .callout {
+        background: var(--ink-2);
+        border-left: 3px solid var(--accent);
+        padding: 24px 28px;
+        margin: 28px 0;
+      }
+      .callout.gap {
+        border-left-color: var(--wine);
+      }
+      .callout.ok {
+        border-left-color: var(--turf);
+      }
+      .callout.gold {
+        border-left-color: var(--gold);
+      }
+      .callout-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .callout.gap .callout-label {
+        color: var(--wine);
+      }
+      .callout.ok .callout-label {
+        color: var(--turf);
+      }
+      .callout.gold .callout-label {
+        color: var(--gold-deep);
+      }
+      .callout-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+      }
+      .callout-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin: 28px 0 36px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin: 28px 0 36px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin: 28px 0 36px;
+      }
+      .card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 26px 24px;
+      }
+      .card-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .card-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        line-height: 1.3;
+      }
+      .card-body {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .card-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .formula {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        border-left: 3px solid var(--accent);
+        padding: 22px 28px;
+        margin: 22px 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13.5px;
+        line-height: 1.95;
+        color: var(--paper);
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .layers {
+        margin: 28px 0 36px;
+      }
+      .layer {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        border-bottom: none;
+      }
+      .layer:last-child {
+        border-bottom: 1px solid var(--rule);
+      }
+      .layer-num {
+        background: var(--accent);
+        color: var(--ink);
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 22px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .layer-body {
+        padding: 20px 24px;
+      }
+      .layer-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--paper);
+        margin-bottom: 6px;
+      }
+      .layer-title .role {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-left: 12px;
+        font-weight: 500;
+      }
+      .layer-desc {
+        font-family: "Shippori Mincho", serif;
+        font-size: 14px;
+        color: var(--paper-dim);
+        line-height: 1.85;
+      }
+      .layer-desc strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .layer-arrow {
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--accent);
+        letter-spacing: 0.16em;
+        padding: 8px 0;
+        background: transparent;
+      }
+      .flow {
+        margin: 28px 0 36px;
+        border: 1px solid var(--rule);
+      }
+      .flow-row {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        border-bottom: 1px solid var(--rule);
+      }
+      .flow-row:last-child {
+        border-bottom: none;
+      }
+      .flow-label {
+        background: var(--ink-2);
+        padding: 16px 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: var(--paper-mute);
+        text-transform: uppercase;
+        border-right: 1px solid var(--rule);
+      }
+      .flow-body {
+        padding: 16px 20px;
+        font-family: "Shippori Mincho", serif;
+        font-size: 14.5px;
+        color: var(--paper-dim);
+      }
+      .flow-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .flow-body.engine {
+        background: var(--paper);
+        color: var(--ink-2);
+      }
+      .flow-body.engine strong {
+        color: var(--ink);
+      }
+      .quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        line-height: 1.7;
+        color: var(--paper);
+        text-align: center;
+        max-width: 880px;
+        margin: 60px auto;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .quote-attr {
+        margin-top: 18px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-align: center;
+      }
+      .epigraph {
+        margin: 56px auto 0;
+        max-width: 720px;
+        padding: 28px 32px;
+        background: var(--ink-2);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .epigraph-text {
+        font-family: "Shippori Mincho", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: var(--paper-dim);
+        line-height: 1.95;
+        text-align: center;
+      }
+      .epigraph-attr {
+        margin-top: 14px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-align: center;
+      }
+      .footer-stamp {
+        padding: 56px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        border-top: 2px solid var(--rule);
+      }
+      .footer-stamp .signoff {
+        margin-top: 16px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-dim);
+        letter-spacing: 0.06em;
+      }
+      .glossary {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 0;
+        border: 1px solid var(--rule);
+      }
+      .glossary-row {
+        display: contents;
+      }
+      .glossary-row > * {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .glossary-row:last-child > * {
+        border-bottom: none;
+      }
+      .glossary-term {
+        background: var(--ink-2);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--paper);
+        border-right: 1px solid var(--rule);
+      }
+      .glossary-term .en {
+        display: block;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 400;
+        color: var(--accent);
+        font-size: 11px;
+        margin-top: 3px;
+        letter-spacing: 0.04em;
+      }
+      .glossary-def {
+        font-family: "Shippori Mincho", serif;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: var(--paper-dim);
+      }
+      .glossary-def strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ul {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 24px;
+        margin: 14px 0 24px;
+      }
+      ul li {
+        margin-bottom: 8px;
+      }
+      ul li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ol {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 26px;
+        margin: 14px 0 24px;
+      }
+      ol li {
+        margin-bottom: 10px;
+      }
+      ol li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      hr {
+        border: none;
+        border-top: 1px dashed var(--rule-2);
+        margin: 36px 0;
+      }
+      @media (max-width: 880px) {
+        .wrap,
+        .cover-inner {
+          padding: 0 20px;
+        }
+        .cover-meta {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .toc-grid {
+          grid-template-columns: 1fr;
+        }
+        .grid-2,
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .glossary {
+          grid-template-columns: 130px 1fr;
+        }
+        .layer {
+          grid-template-columns: 48px 1fr;
+        }
+        .flow-row {
+          grid-template-columns: 120px 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="cover-inner">
+        <div class="cover-eyebrow">
+          Vanguard Doctrine ／ Volume Six ／ Treasury &amp; Stakes
+        </div>
+        <h1 class="cover-title">資金編<em>The Treasury of Doctrine</em></h1>
+        <p class="cover-tagline">
+          時間軸ではなく<strong>レース単位の比率</strong>で資金を統治する。3
+          層の予算階層・4 層スタックの実装・¼ Kelly
+          の起動経路・修正に強い設計・ガードレールの乗数原理・本格モードと遊びモードの構造分離・モード切り替えの
+          UX 規律 ─ Vol.IV
+          が宣言した規律を、運用者の操作に届くところまで降ろすための資金設計集である。
+        </p>
+        <div class="cover-meta">
+          <div class="cover-meta-item">
+            <span class="label">Series</span>
+            <span class="value">Vanguard 思想書（補巻）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Volume</span>
+            <span class="value">Vol.VI ／ 資金編</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Audience</span>
+            <span class="value">運用責任者・UX 設計者・正本仕様保守者</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Status</span>
+            <span class="value">Draft v1.0</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Sources</span>
+            <span class="value">Vol.IV §01・Vol.V §00-a / §06-a</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Position</span>
+            <span class="value">docs/doctrine/（思想素材集）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Compiled</span>
+            <span class="value">2026-05-25</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Type</span>
+            <span class="value">Doctrine, Not a Plan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <nav class="toc">
+        <div class="toc-title">― Table of Contents ―</div>
+        <div class="toc-grid">
+          <a href="#recap"><span class="sec">§00</span> Vol.V からの引き継ぎ</a>
+          <a href="#three-layers"
+            ><span class="sec">§01</span> 三層予算の階層</a
+          >
+          <a href="#stack"
+            ><span class="sec">§02</span> 資金統治の 4 層スタック</a
+          >
+          <a href="#staking"><span class="sec">§03</span> ¼ Kelly と固定比率</a>
+          <a href="#mutation"
+            ><span class="sec">§04</span> 予算ミューテーション</a
+          >
+          <a href="#guardrails"
+            ><span class="sec">§05</span> ガードレールは乗数として作用する</a
+          >
+          <a href="#modes"
+            ><span class="sec">§06</span> 本格モードと遊びモード</a
+          >
+          <a href="#play-flow"
+            ><span class="sec">§07</span> 遊びモードの予算変換</a
+          >
+          <a href="#mode-ux"
+            ><span class="sec">§08</span> モード切り替えの UX 規律</a
+          >
+          <a href="#coda"><span class="sec">§09</span> Coda — 資金統治の結論</a>
+          <a href="#appendix-a"
+            ><span class="sec">付録 A</span> 4 層スタック × Vanguard
+            コード参照表</a
+          >
+          <a href="#appendix-b"
+            ><span class="sec">付録 B</span> ガードレールトリガ一覧</a
+          >
+          <a href="#appendix-c"
+            ><span class="sec">付録 C</span> 用語追補（資金編）</a
+          >
+        </div>
+      </nav>
+
+      <section id="recap">
+        <div class="section-frame">
+          <span class="sec-no">§ 00</span>
+          <span class="sec-tag">RECAP — FROM VOLUME V</span>
+        </div>
+        <h2 class="section-title">
+          Vol.V からの引き継ぎ<em>From Reconciliation to Treasury</em>
+        </h2>
+
+        <p class="lead">
+          統合編は思想素材を正本に和解させた。だがそこで宣言された<strong
+            >¼ Kelly・MILP 上限・連敗停止</strong
+          >は、運用者の手に届くところまで降りていない。本巻は、<strong>資金の階層・賭け金の決め方・修正に強い設計・ガードレールの作用機序・モードの分離</strong>を、思想と装置の間に橋を架ける形で記述する。
+        </p>
+
+        <h3 class="sub-h">引き継ぐ素材<em>Inventory</em></h3>
+        <ul>
+          <li>
+            <strong>Vol.IV §01 σ の五重防御</strong> ─ ¼ Kelly・連敗停止・DD
+            ガード・MILP 上限・NO_BET。本巻は資金編の視点で 4
+            層スタックに再編する。
+          </li>
+          <li>
+            <strong>Vol.V §00-a 全体最適と単体最適の階層</strong> ─
+            全体最適は上位の不変制約。本巻 §01 の主軸論はこの階層関係の
+            <strong>時間軸への射影</strong>である。
+          </li>
+          <li>
+            <strong>Vol.V §06-a Operator UX Doctrine</strong> ─
+            運用者に見せる情報の規律。本巻 §07・§08 はこれを資金管理の UX
+            に展開する。
+          </li>
+          <li>
+            <strong>採用ゲート（ROI / DD / n_bets）</strong> ─
+            既に運用中。資金編は<strong>ゲートを越えた後の資金の動かし方</strong>を扱う。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">本巻の問い<em>The Question</em></h3>
+        <p class="prose">資金編が答える問いは三つである。</p>
+        <ol>
+          <li>
+            <strong>主軸はどこにあるか</strong> ─
+            ベテランは年間予算でも日次予算でもなく、<strong
+              >1 レースあたりの賭け金比率</strong
+            >で考えている。なぜか。
+          </li>
+          <li>
+            <strong>装置はどう積むか</strong> ─
+            パラメータ・賭け金計算・券種配分・ガードレールの 4
+            層は、独立に積まれているのではない。<strong>主軸層と乗数層</strong>に分離されている。
+          </li>
+          <li>
+            <strong>遊びはどう扱うか</strong> ─ 「少額で 1
+            レースだけ楽しみたい」というニーズは全体最適の設計思想と構造的に衝突する。<strong>器を分ける</strong>ことで両立できる。
+          </li>
+        </ol>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Discipline is what doctrine becomes when it meets the wallet.</em
+            ><br />
+            規律とは、 思想が財布に触れた瞬間に なるものである。
+          </p>
+          <p class="epigraph-attr">— Vol.VI の出発点</p>
+        </div>
+      </section>
+
+      <section id="three-layers">
+        <div class="section-frame">
+          <span class="sec-no">§ 01</span>
+          <span class="sec-tag">THREE TEMPORAL LAYERS</span>
+        </div>
+        <h2 class="section-title">
+          三層予算の階層<em>Year, Day, Race — One Is Sovereign</em>
+        </h2>
+
+        <p class="lead">
+          ベテランは予算を 3 層で意識している。だが
+          <strong>3 層は対等ではない</strong
+          >。年間と日次は前提と状態管理であり、主軸はあくまで<strong
+            >1 レースあたりの比率</strong
+          >である。時間軸ではなくレース単位で資金を管理することが、感情による歪みを構造的に排除する装置になる。
+        </p>
+
+        <h3 class="sub-h">3 層の役割<em>The Three Layers</em></h3>
+
+        <div class="layers">
+          <div class="layer">
+            <div class="layer-num">I</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                年間予算（総資金）<span class="role">前提条件</span>
+              </div>
+              <div class="layer-desc">
+                総資金の設定と<strong>破産ラインの定義</strong>。ロジックではなくパラメータである。「この額を失ったら撤退する」という下限を最初に決めておくことが目的。日々の判断に介在させない。
+              </div>
+            </div>
+          </div>
+          <div class="layer-arrow">↓ 比率で規定 ↓</div>
+          <div class="layer">
+            <div class="layer-num">II</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                1 レースあたりの上限比率<span class="role">主軸・最重要</span>
+              </div>
+              <div class="layer-desc">
+                「総資金の何 %
+                以内」というルール。毎回同じ基準で判断できるため、<strong>日付・残高に無関係に感情的歪みを排除</strong>できる。連敗で資金が減ると賭け金も自動的に減る。Vanguard
+                でいう <code>kelly_max_bet_per_ticket</code> と
+                <code>kelly_fraction</code> の組合せに相当する。
+              </div>
+            </div>
+          </div>
+          <div class="layer-arrow">↓ 状態に応じて補助 ↓</div>
+          <div class="layer">
+            <div class="layer-num">III</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                日次・週次ガードレール<span class="role">補助・状態管理</span>
+              </div>
+              <div class="layer-desc">
+                予算管理ではなく<strong>精神状態の管理</strong>である。「予算が残っているかどうか」ではなく、「<strong>判断が歪んでいないか</strong>」でトリガーする。Vol.IV
+                §01 の連敗停止・DD ガードがここに対応する。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          時間軸予算が引き起こす歪み<em>Why Temporal Budgets Mislead</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">管理の区切り</th>
+              <th>引き起こされる歪み</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>日次予算が残り少ない</strong></td>
+              <td>
+                「取り返そう」と大きく賭ける。Tenet iii σ &gt; α への直接違反。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>日次予算を使い切った</strong></td>
+              <td>
+                EV の高いレースを見送る。Vol.IV §03 NO_BET
+                規律と矛盾する判断ミス。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>年間予算に余裕がある</strong></td>
+              <td>
+                緩んで雑なレースに参加する。採用ゲート以前に立つレース判定が荒れる。
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>レース単位比率（固定）</strong>
+              </td>
+              <td>
+                <strong>毎回同じ基準。日付・残高に無関係。</strong
+                >感情的判断の侵入口を閉じる。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            ベテランは「今日いくら使えるか」ではなく「<strong
+              >このレースに何 % 張れるか</strong
+            >」という単位で考えている。時間軸ではなくレース単位で資金を管理することで、感情による歪みを構造的に排除する。これは
+            Vol.V
+            §00-a「全体最適と単体最適の階層」の<strong>時間軸への射影</strong>である。年間が上位の不変制約、レース単位が量の制約、日次は状態監視。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >The veteran does not count the day's money. He counts the race's
+              percentage.</em
+            ><br />
+            ベテランは今日の金を数えない。 このレースの比率を数える。
+          </p>
+          <p class="epigraph-attr">— レース単位比率の本質</p>
+        </div>
+      </section>
+
+      <section id="stack">
+        <div class="section-frame">
+          <span class="sec-no">§ 02</span>
+          <span class="sec-tag">FOUR-LAYER TREASURY STACK</span>
+        </div>
+        <h2 class="section-title">
+          資金統治の 4 層スタック<em
+            >Parameter, Stake, Allocation, Guardrail</em
+          >
+        </h2>
+
+        <p class="lead">
+          §01 で示した主軸論を、Vanguard の装置構成に降ろす。資金統治は<strong
+            >4 つの層</strong
+          >から成る。重要なのは<strong>主軸層（②③）と乗数層（④）の分離</strong>である。ガードレールはロジックを書き換えず、乗数として作用する。
+        </p>
+
+        <h3 class="sub-h">4 層スタック<em>The Four Layers</em></h3>
+
+        <div class="layers">
+          <div class="layer">
+            <div class="layer-num">①</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                パラメータ層<span class="role">設定値・前提</span>
+              </div>
+              <div class="layer-desc">
+                <code>total_bankroll</code> ／
+                <code>max_stake_pct</code>（上限比率：例 2%）／
+                <code>kelly_fraction</code>（例
+                0.25）。<strong>ロジックではなく入力値</strong>として管理する。設定画面で変更し、影響額をプレビュー付きで確定する。
+              </div>
+            </div>
+          </div>
+          <div class="layer-arrow">↓</div>
+          <div class="layer">
+            <div class="layer-num">②</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                賭け金計算層<span class="role">主軸・レースごと</span>
+              </div>
+              <div class="layer-desc">
+                モデルの予測確率とオッズから優位性（edge）を計算し、<strong>分数ケリーで賭け金を算出</strong>する。上限比率で頭打ち。総資金が変動しても自動追従する。Vanguard
+                では
+                <code>compute_fractional_kelly_stake</code> がこの責務を持つ。
+              </div>
+            </div>
+          </div>
+          <div class="layer-arrow">↓</div>
+          <div class="layer">
+            <div class="layer-num">③</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                券種配分層<span class="role">主軸・レースごと</span>
+              </div>
+              <div class="layer-desc">
+                ② で確定した 1 レース上限を、<strong
+                  >MILP で 8 券種に内部配分</strong
+                >する。主軸 4 券：非主軸 4 券 = 0.7：0.3 等の役割重み（Vol.III
+                §01）。MILP は配分の最適化器であって金額そのものを決めない。
+              </div>
+            </div>
+          </div>
+          <div class="layer-arrow">↓</div>
+          <div class="layer">
+            <div class="layer-num">④</div>
+            <div class="layer-body">
+              <div class="layer-title">
+                ガードレール層<span class="role">補助・日次週次</span>
+              </div>
+              <div class="layer-desc">
+                損失率・連敗・回収率の閾値チェック。発火時は<strong>②③のロジックを変えず、乗数として作用</strong>させる（例：0.5
+                倍）。状態が回復すれば乗数は自動的に 1.0 に戻る。Vol.IV §01
+                の連敗停止自動化と接続する。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          Vol.IV §01 σ 五重防御との対応<em>Mapping to the Five Defenses</em>
+        </h3>
+
+        <p class="prose">
+          資金編の 4 層は、Vol.IV §01 で示された σ
+          の五重防御を別の切り口で整理したものである。「いつ作用するか」と「何の責務か」で並べ直している。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%">資金編 4 層</th>
+              <th style="width: 28%">Vol.IV §01 五重防御</th>
+              <th>責務</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① パラメータ層</strong></td>
+              <td>(共通基盤)</td>
+              <td>
+                kelly_fraction・kelly_max_bet_per_ticket
+                の<strong>定義値</strong>を提供する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>② 賭け金計算層</strong></td>
+              <td>¼ Kelly</td>
+              <td>
+                レースごとに <strong>金額そのもの</strong>を決める。σ
+                抑制の主軸。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>③ 券種配分層</strong></td>
+              <td>MILP 上限</td>
+              <td>
+                ②
+                が決めた金額を、券種制約の中で<strong>どう分けるか</strong>を解く。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>④ ガードレール層</strong></td>
+              <td>連敗停止 ／ DD ガード ／ NO_BET</td>
+              <td>
+                ②③ の<strong>結果に乗数として作用</strong>する。閾値超過で
+                shrink / halt。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-label">DISCIPLINE</div>
+          <p class="callout-body">
+            ④ ガードレールが発火しても ②③
+            のロジックは汚染しない。<strong>乗数として作用させ、基本ロジックを変えない</strong>設計が長期運用の条件である。状態が回復すれば乗数は
+            1.0
+            に戻り、システムは元の計算式に何事もなかったかのように戻る。これが
+            Vol.IV §08 「思想ロールバック」が要求する可逆性である。
+          </p>
+        </div>
+      </section>
+
+      <section id="staking">
+        <div class="section-frame">
+          <span class="sec-no">§ 03</span>
+          <span class="sec-tag">FIXED RATIO VS FRACTIONAL KELLY</span>
+        </div>
+        <h2 class="section-title">
+          ¼ Kelly と固定比率<em>The Stake Decision, Reconsidered</em>
+        </h2>
+
+        <p class="lead">
+          §02 ②
+          賭け金計算層には二つの案がある。<strong>固定比率</strong>と<strong>分数ケリー</strong>である。Vol.IV
+          §01
+          は分数ケリーを採用する判断を既に下している。本章はその採用を、資金編の視点
+          ─ 「修正のしやすさ・モデル精度との結合・運用負荷」 ─ から再評価する。
+        </p>
+
+        <h3 class="sub-h">二案の比較<em>Two Stakes Compared</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">CASE A ／ SIMPLE</div>
+            <div class="card-title">固定比率</div>
+            <div class="card-body">
+              「総資金の 2% を毎レース張る」式の方法。<br /><br />
+              <strong>長所</strong>:
+              実装が単純で運用しやすい。連敗で資金が減れば賭け金も自動減少する。モデル精度への依存が低い。<br /><br />
+              <strong>短所</strong>: 期待値の高低が賭け金に反映されない。<strong
+                >強い edge があるレースで張り損ねる</strong
+              >。EV ゲート通過レースを均一に扱うのは情報の捨て方として粗い。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CASE B ／ VANGUARD</div>
+            <div class="card-title" style="color: var(--accent)">
+              分数ケリー（採用）
+            </div>
+            <div class="card-body">
+              edge から導いた Kelly 比に
+              <code>kelly_fraction = 0.25</code> を掛ける方法。<br /><br />
+              <strong>長所</strong>:
+              期待値が高いレースに多く張れる。モデルの優位性が直接賭け金に反映される。上限比率と組み合わせて過剰リスクを抑制できる。<br /><br />
+              <strong>前提</strong>: キャリブレーション済み確率推定。<strong
+                >本番 staking_mode が fixed の現状</strong
+              >から fractional_kelly への切替が、Vol.IV §01
+              で「次の一手」として宣言されている。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">分数ケリーの実装<em>The Formula</em></h3>
+
+        <div class="formula">
+          # 賭け金計算層 ② の中核ロジック edge = predicted_prob - (1 / odds) #
+          モデルの優位性 kelly = edge / (odds - 1) * kelly_fraction # ¼ Kelly
+          （kelly_fraction = 0.25） stake = min(bankroll * kelly, #
+          ケリー由来の金額 bankroll * max_stake_pct) # 上限比率で頭打ち（例
+          0.02） # Vanguard の現行コード: # compute_fractional_kelly_stake( #
+          predicted_prob, odds, # bankroll=kelly_bankroll, #
+          fraction=kelly_fraction, # 0.25 #
+          max_per_ticket=kelly_max_bet_per_ticket, # )
+        </div>
+
+        <h3 class="sub-h">採用順序<em>Activation Order</em></h3>
+        <p class="prose">
+          Vol.IV §01
+          が示した本番起動手順を、本巻は資金編の<strong>運用文脈</strong>で再記述する。順序は不可逆である。
+        </p>
+
+        <ol>
+          <li>
+            <strong>Step 1 — Shadow ラン</strong>: <code>staking_mode</code> を
+            <code>fractional_kelly</code>
+            に切替えるが、本番には反映せず<strong>バックテストとログのみ</strong>で挙動を観察する。
+          </li>
+          <li>
+            <strong>Step 2 — 採用ゲート確認</strong>: ROI ≥ 1.00 ／ DD ≥ -0.20
+            ／ n_bets ≥ 150 の閾値を Shadow
+            結果で確認する。一度でも下回れば差し戻し。
+          </li>
+          <li>
+            <strong>Step 3 — 合議 → 本番切替</strong>:
+            ゲート通過を合議で確認し、本番
+            <code>staking_mode = fractional_kelly</code> に切り替える。
+          </li>
+          <li>
+            <strong>Step 4 — bankroll 月初リバランス</strong>:
+            <code>kelly_bankroll</code> を月初に自動更新する仕組みを起動する。
+          </li>
+        </ol>
+
+        <div class="callout gap">
+          <div class="callout-label">CURRENT GAP</div>
+          <p class="callout-body">
+            現行 Vanguard の <code>staking_mode</code> は依然
+            <code>fixed</code> である。コードは
+            <code>compute_fractional_kelly_stake</code>
+            関数として既に存在しているが、配線が本番に届いていない。これは Vol.V
+            §01「16 思想項目の受容地図」で
+            <span class="pill pill-partial">部分採用・未配線</span
+            >と判定された項目そのものである。資金編はこの起動を急がず、Shadow
+            と合議を経由することを推奨する。
+          </p>
+        </div>
+      </section>
+
+      <section id="mutation">
+        <div class="section-frame">
+          <span class="sec-no">§ 04</span>
+          <span class="sec-tag">BUDGET MUTATIONS</span>
+        </div>
+        <h2 class="section-title">
+          予算ミューテーション<em>Three Kinds of Change</em>
+        </h2>
+
+        <p class="lead">
+          資金は静的ではない。<strong>修正・入出金・一時調整</strong>の 3
+          種類の変更が発生する。これらは性質が異なるため、別々の仕組みを用意する。一つの「変更ボタン」に統合してはならない。
+        </p>
+
+        <h3 class="sub-h">3 種類のミューテーション<em>The Three Kinds</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%">変更の種類</th>
+              <th style="width: 30%">例</th>
+              <th>実装の指針</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>パラメータ変更</strong></td>
+              <td>上限比率を 2% → 2.5% に変更</td>
+              <td>
+                設定画面で変更。<strong>影響プレビュー</strong>（1
+                レース上限が何円変わるか）を必ず表示する。確定にもう一段の確認を挟む。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>入金・出金</strong></td>
+              <td>利益確定で出金、追加入金</td>
+              <td>
+                <code>total_bankroll</code> を更新すると ②
+                が自動追従する。<strong>週の区切り</strong>に合わせて適用する規律をかける。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>一時的な調整</strong></td>
+              <td>今週だけ賭け金を半減したい</td>
+              <td>
+                ④
+                ガードレール乗数として実装する。<strong>期限を強制</strong>し、期限到来で自動解除させる。永続化禁止。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">入出金の規律<em>Discipline of Deposits</em></h3>
+
+        <div class="callout gold">
+          <div class="callout-label">RULE</div>
+          <p class="callout-body">
+            入出金のタイミングは<strong>週の区切りに合わせる</strong>のが安全である。レース直前の変更は感情的な操作のリスクが高い。Vol.IV
+            §06「時間軸規律」が示した「週次という単位で資金を更新する」原則を、本巻は具体的な
+            UX 規律に翻訳する。
+          </p>
+        </div>
+
+        <h3 class="sub-h">影響プレビューの義務<em>Mandatory Preview</em></h3>
+        <p class="prose">
+          パラメータ変更を確定する直前には、必ず<strong>変更後の挙動</strong>を可視化する。最低限、次の三つを画面に出す。
+        </p>
+        <ul>
+          <li>
+            <strong>1 レース上限</strong>の変更額（円ベース・% ベース両方）。
+          </li>
+          <li>
+            <strong>過去 4 週</strong>の 1 レース平均 stake
+            が、新設定でどう変わるかの再計算結果。
+          </li>
+          <li>
+            <strong>採用ゲート閾値</strong>との関係（DD 余地が縮まないか）。
+          </li>
+        </ul>
+
+        <p class="prose">
+          プレビューを省略した即時変更は許可しない。これは Vol.V §06-a Operator
+          UX Doctrine
+          が要求する「<strong>操作の可逆性</strong>」と「<strong>結果の事前可視化</strong>」を、資金管理に降ろした条文である。
+        </p>
+      </section>
+
+      <section id="guardrails">
+        <div class="section-frame">
+          <span class="sec-no">§ 05</span>
+          <span class="sec-tag">GUARDRAILS AS MULTIPLIERS</span>
+        </div>
+        <h2 class="section-title">
+          ガードレールは乗数として作用する<em>Never Rewrite the Stake Logic</em>
+        </h2>
+
+        <p class="lead">
+          ガードレールは「<strong>賭け金計算を書き換える装置</strong>」ではなく、「<strong>結果に掛ける乗数</strong>」である。発火しても
+          ②③ のロジックは触らない。状態が回復すれば乗数は 1.0
+          に戻り、システムは元の計算式に何事もなかったかのように戻る。この設計が長期運用の前提である。
+        </p>
+
+        <h3 class="sub-h">トリガ一覧<em>Trigger Table</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">トリガ</th>
+              <th style="width: 22%">action</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>日次損失率 &gt; 5%</strong></td>
+              <td>その日停止 ／ halt</td>
+              <td>精神状態の悪化と損失連鎖を同時に防止する。</td>
+            </tr>
+            <tr>
+              <td><strong>連敗 ≥ 5 回</strong></td>
+              <td>その日停止 ／ halt</td>
+              <td>
+                確率的には起こりうるが、<strong>精神状態の強制リセット</strong>として機能させる。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>週次 ROI &lt; 0.80</strong></td>
+              <td>賭け金 0.5 倍 ／ shrink</td>
+              <td>
+                停止ではなく<strong>縮小</strong>。Vanguard の
+                <code>recommended_action = shrink</code> に相当する。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>DD が閾値超過</strong></td>
+              <td>自動解除禁止 ／ manual</td>
+              <td>
+                原因確認・是正・再実行結果の記録を必須とする。自動解除は信頼性を損なう。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>連敗 ≥ 20 ／ rolling 50 ROI &lt; 0.85</strong></td>
+              <td>halt_until_manual_review</td>
+              <td>
+                Vol.IV §01 の自動トリガ。<strong>復帰は合議のみ</strong>。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">乗数原理<em>The Multiplier Principle</em></h3>
+
+        <div class="formula">
+          # ④ ガードレール層は ②③ の結果に掛け算するだけ stake_after_guardrail =
+          stake * guardrail_multiplier # guardrail_multiplier: # - 正常 → 1.0 #
+          - 週次 ROI &lt; 0.80 → 0.5 （shrink） # - 日次損失率 &gt; 5% → 0
+          （halt） # - 連敗 ≥ 5 → 0 （halt） # - DD 閾値超過 → 0 （halt +
+          合議要） # ロジック ②③ は書き換えない。乗数だけが変わる。 #
+          状態が回復すれば multiplier は 1.0 に戻り、何も覚えていない。
+        </div>
+
+        <h3 class="sub-h">
+          Vol.IV §01 自動化との接続<em>Continuity with Auto-Halt</em>
+        </h3>
+
+        <p class="prose">
+          Vol.IV §01 が示した自動トリガ ─ <code>consecutive_losses_20</code> ／
+          <code>rolling_50_roi_below_0.85</code> ／
+          <code>rolling_100_drawdown_25pct</code> ─
+          は、本巻のガードレール乗数体系の<strong>下位に位置する装置</strong>である。週次よりも長い時間窓で動き、発火時は乗数を
+          0
+          にする（halt）。資金編はこれを「<strong>長期の規律発動</strong>」として扱う。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            ガードレールの発火は<strong>システム異常ではなく規律の発動</strong>である。Vol.V
+            §06-a が示したとおり、「ガードレール発火中」は失敗ではなく
+            <strong>装置が機能している証拠</strong
+            >として運用者に通知する。原因確認・是正・再実行の記録を残し、合議で復帰する文化を育てる。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A multiplier remembers nothing. That is its virtue.</em
+            ><br />
+            乗数は何も覚えていない。 それが乗数の徳である。
+          </p>
+          <p class="epigraph-attr">— 可逆性の原理</p>
+        </div>
+      </section>
+
+      <section id="modes">
+        <div class="section-frame">
+          <span class="sec-no">§ 06</span>
+          <span class="sec-tag">PRO MODE VS PLAY MODE</span>
+        </div>
+        <h2 class="section-title">
+          本格モードと遊びモード<em>Two Vessels, One Engine</em>
+        </h2>
+
+        <p class="lead">
+          「少額で 1
+          レースだけ楽しみたい」というニーズは、全体最適の設計思想と構造的に衝突する。無理に全体最適のフレームに押し込むと体験が壊れる。資金編の答えは、<strong>全体最適の外に専用の器を用意する</strong>ことである。エンジン（MILP）は共通、器（予算管理とガードレール）が違う。
+        </p>
+
+        <h3 class="sub-h">二モードの構造比較<em>Side by Side</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" style="width: 22%">観点</th>
+              <th scope="col" style="width: 36%">本格モード ／ PRO</th>
+              <th scope="col">遊びモード ／ PLAY</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ユーザー設定</strong></td>
+              <td>総資金 + 上限比率</td>
+              <td>今日の総額（使い切り前提）</td>
+            </tr>
+            <tr>
+              <td><strong>内部管理</strong></td>
+              <td>1 レース予算（ケリー計算）</td>
+              <td>1 レース予算（自動変換）</td>
+            </tr>
+            <tr>
+              <td><strong>最適化エンジン</strong></td>
+              <td colspan="2" style="text-align: center; color: var(--turf)">
+                <strong>MILP（両モード共通）</strong>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>ガードレール</strong></td>
+              <td>あり（日次／週次／DD／連敗）</td>
+              <td>なし（使い切り残高のみ）</td>
+            </tr>
+            <tr>
+              <td><strong>統計・履歴</strong></td>
+              <td>本格モード統計に記録</td>
+              <td>
+                <strong>本格モード統計に混入しない</strong>（別ストレージ）
+              </td>
+            </tr>
+            <tr>
+              <td><strong>採用ゲート評価</strong></td>
+              <td>対象（ROI / DD / n_bets を更新）</td>
+              <td>対象外（ゲート評価に使わない）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">器の分離の意味<em>Why Separate Vessels</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">RESPONSIBILITY 01</div>
+            <div class="card-title">エンジンは共通</div>
+            <div class="card-body">
+              最適化エンジン（MILP・8 券種役割表・Vol.III
+              §01）は両モードで共通である。「<strong>同じレースに対してエンジンが二通りの答えを返す</strong>」ことは設計上ありえない。エンジンの整合性は資金管理の外側で担保される。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">RESPONSIBILITY 02</div>
+            <div class="card-title">器が違う</div>
+            <div class="card-body">
+              違うのは「<strong>1 レース予算の決め方</strong
+              >」と「<strong>ガードレールの有無</strong>」だけ。遊びモードは劣化版ではなく、<strong>別の器を持つ独立したモード</strong>である。本格モードの統計に混入させないことが、長期評価の前提を守る。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            遊びモードを<strong>「制約を緩めた本格モード」として実装してはならない</strong>。緩めた実装は長期統計を壊し、採用ゲートの信頼性を毀損する。器を分離し、ガードレールを持たない代わりに統計にも残さない。この対称性が遊びモードの設計契約である。
+          </p>
+        </div>
+
+        <h3 class="sub-h">
+          モード × 戦術プリセットの直交性<em
+            >Vessel × Bundle, Orthogonal but Constrained</em
+          >
+        </h3>
+
+        <p class="prose">
+          本格モード／遊びモードは<strong>器</strong>（Vol.VI
+          §06）、戦術プリセット（保守・標準・分散・積極）は<strong>束</strong>（Vol.III
+          §07）である。両者は原則として<strong>直交</strong>するが、思想整合性のため<strong
+            >遊びモード × 積極プリセットの組合せは禁止</strong
+          >する。これは Vol.IV §07 の心理規律
+          ─「裁量介入したくなる心理を構造的に防ぐ」─
+          を、器と束の組合せ層に下ろした条文である。
+        </p>
+
+        <h3 class="sub-h">
+          プリセット可用性マトリクス<em>Availability Matrix</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">プリセット</th>
+              <th style="width: 28%">📊 本格モード</th>
+              <th>🎯 遊びモード</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>標準</strong>（戦術なし）</td>
+              <td>
+                <span class="pill pill-keep">利用可</span> システム推奨そのまま
+              </td>
+              <td><span class="pill pill-keep">利用可</span> 既定値</td>
+            </tr>
+            <tr>
+              <td><strong>保守</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td><span class="pill pill-keep">利用可（推奨）</span></td>
+            </tr>
+            <tr>
+              <td><strong>分散</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+            </tr>
+            <tr>
+              <td><strong>積極</strong></td>
+              <td><span class="pill pill-keep">利用可</span></td>
+              <td>
+                <span class="pill pill-reject">非表示</span>
+                遊びモードの趣旨と不整合
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          積極を遊びモードで非表示にする理由<em
+            >Why Aggressive Is Hidden in Play</em
+          >
+        </h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">REASON 01</div>
+            <div class="card-title">的中率の心理的下限を割る</div>
+            <p class="card-body">
+              積極プリセットの的中率帯は Vol.IV §07 の<strong
+                >心理的下限 15% に到達する／割る</strong
+              >水準である。<strong>ガードレールを持たない遊びモード</strong>でこの帯域を許容すると、連敗時に資金を一気に焼き切る確率が跳ね上がる。「気軽に楽しむ」器に積極の
+              σ を載せるのは、器の設計契約と矛盾する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 02</div>
+            <div class="card-title">統計に残らないことのリスク</div>
+            <p class="card-body">
+              遊びモードは<strong>本格モード統計に混入しない</strong>（§06）。積極プリセットの低的中率・高分散は長期評価でのみ意味を持つが、遊びモードは長期評価対象外。「<strong
+                >記録に残らない場で σ を引き受ける</strong
+              >」のは、心理規律の三装置（Vol.IV
+              §07）のうち「裁量枠の隔離」と<strong>逆方向</strong>に作用する設計となる。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 03</div>
+            <div class="card-title">遊びモードの「意図」との不整合</div>
+            <p class="card-body">
+              Vol.VI §08
+              で論じる<strong>セッション開始時の意図宣言</strong>では、遊びモードは「<strong>気軽に楽しむ</strong>」を選び取る器である。積極は「<strong>期待値を最大化する</strong>」を選ぶ束
+              ─
+              宣言した意図と提示する束が論理的に衝突する。器と束の意図整合は資金編が保証する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">REASON 04</div>
+            <div class="card-title">UI 上は完全に非表示にする</div>
+            <p class="card-body">
+              「グレーアウトして選択不可」ではなく<strong>選択肢そのものを表示しない</strong>。Vol.V
+              §06-a Operator UX Doctrine
+              の「操作の重みは結果の重みに比例させる」原則に従い、<strong>選べないものは見せない</strong>。間違った文脈で誘惑を残さないことが
+              UI 規律である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CONTRACT</div>
+          <p class="callout-body">
+            器（モード）と束（プリセット）は原則直交だが、<strong>器の設計契約に違反する組合せは束の側を非表示にして閉じる</strong>。これは
+            Vol.III §07
+            で定めた「プリセットは制約条件の束」という性格の必然的な帰結である。<strong
+              >遊びモード ×
+              積極の禁止は、ユーザーの自由の制限ではなく、器の整合性の保護</strong
+            >である。本格モードでは積極を含む全プリセットが利用可能であり、選択の自由は本格モードの側で完全に担保される。
+          </p>
+        </div>
+      </section>
+
+      <section id="play-flow">
+        <div class="section-frame">
+          <span class="sec-no">§ 07</span>
+          <span class="sec-tag">PLAY MODE BUDGET FLOW</span>
+        </div>
+        <h2 class="section-title">
+          遊びモードの予算変換<em
+            >What the User Sees, What the System Tracks</em
+          >
+        </h2>
+
+        <p class="lead">
+          遊びモードのユーザーが設定するのは<strong>「今日の総額」だけ</strong>である。1
+          レースあたりの管理はシステムが内部で行う。ユーザーに見せる粒度と、システムが管理する粒度を<strong>意図的にずらす</strong>ことが、遊びモードの
+          UX 設計の核心である。
+        </p>
+
+        <h3 class="sub-h">変換フロー<em>The Conversion Flow</em></h3>
+
+        <div class="flow">
+          <div class="flow-row">
+            <div class="flow-label">User Input</div>
+            <div class="flow-body">
+              <strong>今日の遊び予算</strong>：1,000 円
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">↓ Convert</div>
+            <div class="flow-body">
+              システムが自動変換（残額の <strong>30% 上限</strong>を 1
+              レース上限とする）
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">Internal</div>
+            <div class="flow-body">
+              <strong>1 レース予算</strong>：300 円（総額 1,000 円の 30%）
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">↓ Solve</div>
+            <div class="flow-body">最適化エンジン（MILP）へ入力</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">Engine</div>
+            <div class="flow-body engine">
+              <strong>券種別配分を計算</strong> → BET ／ NO_BET
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">↓ Display</div>
+            <div class="flow-body">ユーザーへ返却</div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">User View</div>
+            <div class="flow-body">
+              <strong>今日の残り</strong>：700 円<br />
+              <strong>このレース</strong>：見送り ／ 200 円 BET
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">見せ方の規律<em>Display Discipline</em></h3>
+
+        <ul>
+          <li>
+            <strong>表示は「今日の残り」のみ</strong>。1
+            レース予算の数字をユーザーに直接見せない。見せた瞬間に「あと n
+            回張れる」という時間軸予算思考が侵入し、§01 で論じた歪みが復活する。
+          </li>
+          <li>
+            <strong>残額が 1 レース上限を下回った場合</strong>:
+            上限比率はそのままで、上限額が残額に張り付く。最後の 1
+            レースが極端に小さくなる挙動は仕様であり、欠陥ではない。
+          </li>
+          <li>
+            <strong>使い切ったら自動でセッション終了</strong>。残額 0
+            の状態でレース選択画面に留まらせない。次のレースに進むには明示的なリチャージ操作を要求する。
+          </li>
+        </ul>
+
+        <div class="callout">
+          <div class="callout-label">UX CORE</div>
+          <p class="callout-body">
+            ユーザーに見える粒度（今日の総額・残り）と、システムが管理する粒度（1
+            レース予算）を<strong>意図的にずらす</strong>ことが、遊びモードの UX
+            設計の核心である。表示粒度を内部粒度に近づけすぎると、遊びモードが本格モードを劣化模倣した不快な体験に堕ちる。
+          </p>
+        </div>
+      </section>
+
+      <section id="mode-ux">
+        <div class="section-frame">
+          <span class="sec-no">§ 08</span>
+          <span class="sec-tag">MODE-SWITCH UX</span>
+        </div>
+        <h2 class="section-title">
+          モード切り替えの UX 規律<em>Declare Intent at Session Start</em>
+        </h2>
+
+        <p class="lead">
+          モード切り替えは「<strong>頻繁に切り替えるもの</strong>」ではない。本格モードと遊びモードは「<strong>たまに切り替えるもの</strong>」に分類する。頻繁に切り替えられると、感情的な切り替えによる本格モード統計の汚染リスクが上がる。資金編の規律は「<strong>セッション開始時に一度だけ宣言させる</strong>」である。
+        </p>
+
+        <h3 class="sub-h">
+          切り替えの頻度分類<em>Frequency Classification</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">切り替えの頻度</th>
+              <th>適切な配置</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>頻繁に切り替えるもの</td>
+              <td>タブやトグルで常に露出</td>
+            </tr>
+            <tr>
+              <td>たまに切り替えるもの</td>
+              <td>
+                <strong>セッション開始時・設定画面</strong>
+              </td>
+            </tr>
+            <tr>
+              <td>原則固定するもの</td>
+              <td>初回セットアップで決めて以後は深い階層</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          本格モードと遊びモードは
+          <strong>2 行目</strong
+          >に該当する。よってヘッダーのトグルや各レース画面のボタンは禁止される。
+        </p>
+
+        <h3 class="sub-h">配置原則<em>Placement Doctrine</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">配置場所</th>
+              <th style="width: 16%">判定</th>
+              <th>理由</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ヘッダーにトグルで常時露出</td>
+              <td><span class="pill pill-reject">不可</span></td>
+              <td>誤タップ・衝動的切り替えが発生する。</td>
+            </tr>
+            <tr>
+              <td>各レース画面に切り替えボタン</td>
+              <td><span class="pill pill-reject">不可</span></td>
+              <td>
+                操作の文脈が壊れる。レース判断中に器が変わるのは異常事態。
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>セッション開始時のみ</strong>
+              </td>
+              <td><span class="pill pill-keep">推奨</span></td>
+              <td><strong>意図を宣言させる</strong>。本巻の主軸 UX。</td>
+            </tr>
+            <tr>
+              <td>プロフィール／設定の浅い階層</td>
+              <td><span class="pill pill-partial">補助</span></td>
+              <td>補助的な導線として許容する。直接アクセスではない。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">セッション開始の宣言<em>Session Declaration</em></h3>
+        <p class="prose">
+          アプリを開いたとき、その日の「<strong>意図</strong>」を最初に宣言させる。これがモード切り替え
+          UX の主軸である。
+        </p>
+
+        <div class="flow">
+          <div class="flow-row">
+            <div class="flow-label">Session Start</div>
+            <div class="flow-body">
+              <strong>今日はどちらで使いますか？</strong>
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">Choice A</div>
+            <div class="flow-body">
+              <strong>📊 本格モード</strong> ─
+              日次／週次管理・統計・ガードレールあり。長期運用の記録を残す。
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">Choice B</div>
+            <div class="flow-body">
+              <strong>🎯 遊びモード</strong> ─
+              今日の遊び予算を設定して気軽に楽しむ。統計には記録されない。
+            </div>
+          </div>
+          <div class="flow-row">
+            <div class="flow-label">Shortcut</div>
+            <div class="flow-body">
+              → 前回と同じモードで始める（既定：本格モード）
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          セッション中の切り替え<em>Mid-Session Switching</em>
+        </h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">PRINCIPLE</div>
+            <div class="card-title">原則：その日は切り替えさせない</div>
+            <div class="card-body">
+              遊びモードで始めたら本格モードへは戻れない。逆も同様。<strong>衝動的な切り替えによるデータ汚染を構造的に防ぐ</strong>。意図を変えたければ翌セッションで宣言し直す。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">EXCEPTION</div>
+            <div class="card-title">例外：明示的確認を必ず挟む</div>
+            <div class="card-body">
+              どうしても切り替えたい場合は、「<strong>今日の遊びモードの記録は本格モードの統計に含まれません</strong>」という確認画面を経由させる。確認なしの切り替え
+              API は提供しない。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          戦術プリセット切り替えの同型規律<em
+            >Preset Switching, Same Discipline</em
+          >
+        </h3>
+
+        <p class="prose">
+          器（モード）の切り替え規律はそのまま<strong>束（戦術プリセット）の切り替え規律</strong>に転写される。Vol.III
+          §07
+          で定めたプリセット切り替えタイミング表は、本節のモード切り替え規律と同型である。<strong>セッション開始時の意図宣言を、器・束を一括して行う</strong>ことが、資金編の
+          UX 規律として整合する形である。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 30%">切り替え対象</th>
+              <th style="width: 28%">推奨タイミング</th>
+              <th>禁止タイミング</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>モード</strong>（本格 ／ 遊び）</td>
+              <td>セッション開始時のみ</td>
+              <td>レース中・日中途中</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>戦術プリセット</strong>（保守 ／ 標準 ／ 分散 ／ 積極）
+              </td>
+              <td>セッション開始時／週の区切り</td>
+              <td>レース中・日中途中</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout gap">
+          <div class="callout-label">SESSION DECLARATION ENRICHED</div>
+          <p class="callout-body">
+            セッション開始時の宣言フローは、本節までで定めた「モードの宣言」に加えて<strong>「戦術プリセットの宣言」</strong>を直列に挟む。<strong>遊びモードを選んだ瞬間に、プリセット候補から積極が消える</strong>（Vol.VI
+            §06
+            のマトリクス）。器と束の整合は、宣言フローの並びそのものに織り込む。
+          </p>
+        </div>
+
+        <div class="callout">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            切り替えは<strong>セッション開始時に一度だけ</strong>。その日の意図を最初に宣言させることで、感情的な途中切り替えを構造的に防ぐ。切り替えボタンはヘッダーに常時露出させない。これは
+            Vol.V §06-a Operator UX Doctrine
+            の「<strong>操作の重みは結果の重みに比例させる</strong>」原則を、モード切り替え・プリセット切り替えの両方に適用した条文である。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Declare your intent before the day begins. The system will hold
+              you to it.</em
+            ><br />
+            一日が始まる前に、 意図を宣言せよ。 システムがそれを守らせる。
+          </p>
+          <p class="epigraph-attr">— セッション宣言の本質</p>
+        </div>
+      </section>
+
+      <section id="coda">
+        <div class="section-frame">
+          <span class="sec-no">§ 09</span>
+          <span class="sec-tag">CODA — TREASURY CONCLUDED</span>
+        </div>
+        <h2 class="section-title">
+          資金統治の結論<em>Three Principles for the Long Run</em>
+        </h2>
+
+        <p class="lead">
+          資金編が遺す結論は、三つの原理にまとめられる。Vol.IV
+          が宣言した規律と、Vol.V
+          が和解させた思想を、運用者の操作と一日のリズムに降ろした結果である。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">PRINCIPLE I</div>
+            <div class="card-title" style="color: var(--accent)">
+              時間軸ではなくレース単位比率
+            </div>
+            <div class="card-body">
+              予算管理の本質は「<strong>時間軸の配分</strong>」ではなく「<strong
+                >レース単位の比率管理 + 状態管理</strong
+              >」である。日次予算は精神状態の管理装置にすぎない。年間予算は破産ラインの宣言にすぎない。主軸は常に
+              1 レースあたりの比率である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PRINCIPLE II</div>
+            <div class="card-title" style="color: var(--accent)">
+              ガードレールは乗数
+            </div>
+            <div class="card-body">
+              システムは 1
+              レース予算を主軸に動き、ガードレールはその<strong>乗数</strong>として作用する。発火しても基本ロジックは書き換えない。状態が回復すれば乗数は
+              1.0
+              に戻り、システムは何も覚えていない。<strong>可逆性</strong>こそが長期運用の前提である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PRINCIPLE III</div>
+            <div class="card-title" style="color: var(--accent)">
+              遊びは別の器
+            </div>
+            <div class="card-body">
+              遊びモードはこの設計の外に<strong>独立した器</strong>として置き、最適化エンジンは共通のものを使う。モードの切り替えは<strong>セッション開始時の一度の意図宣言</strong>に限定することで、感情的な操作と統計の汚染を構造的に防ぐ。
+            </div>
+          </div>
+        </div>
+
+        <div class="quote">
+          時間軸は気分を呼ぶ。
+          <em>レース単位の比率だけが、 気分を遠ざける。</em>
+          <div class="quote-attr">— Vanguard Doctrine, Volume VI</div>
+        </div>
+      </section>
+
+      <section id="appendix-a">
+        <div class="section-frame">
+          <span class="sec-no">付録 VI-A</span>
+          <span class="sec-tag">STACK × CODE REFERENCE</span>
+        </div>
+        <h2 class="section-title">
+          4 層スタック × Vanguard コード参照表<em>Where The Layers Live</em>
+        </h2>
+
+        <p class="lead">
+          §02 の 4 層スタックが、現行 Vanguard
+          のどのコード・設定値に対応するかをまとめる。実装当初の責務分離を保つための地図である。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 18%">資金編の層</th>
+              <th style="width: 30%">Vanguard のコード／設定</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① パラメータ層</strong></td>
+              <td>
+                <code>PortfolioParams</code> 内：<code>kelly_fraction</code> ／
+                <code>kelly_bankroll</code> ／
+                <code>kelly_max_bet_per_ticket</code> ／
+                <code>fixed_stake_per_ticket</code>
+              </td>
+              <td>設定画面で変更。影響プレビュー必須（§04）。</td>
+            </tr>
+            <tr>
+              <td><strong>② 賭け金計算層</strong></td>
+              <td>
+                <code>compute_fractional_kelly_stake</code> ／
+                <code>staking_mode</code>
+              </td>
+              <td>
+                本番現状は <span class="pill pill-gap">fixed</span>。Vol.IV §01
+                の起動経路で <code>fractional_kelly</code> に移行する（§03）。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>③ 券種配分層</strong></td>
+              <td>
+                <code>portfolio.py</code> 内 MILP ソルバー：<code
+                  >max_total_stake</code
+                >
+                ／ <code>max_horses</code> ／ <code>max_tickets</code> ／ Zone
+                別上限
+              </td>
+              <td>
+                ② が決めた 1 レース上限を 8 券種に内部配分する（Vol.III §01）。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>④ ガードレール層</strong></td>
+              <td>
+                Decision 層の <code>auto_halt_check</code> ／
+                <code>monitoring/mvp_weekly</code> ／
+                <code>recommended_action</code>
+              </td>
+              <td>
+                乗数として ②③
+                に作用。<strong>ロジックは書き換えない</strong>（§05）。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-label">NOTE</div>
+          <p class="callout-body">
+            本表は思想素材としての参照であり、具体値（<code
+              >kelly_fraction = 0.25</code
+            >
+            等）は<strong>正本仕様（<code>docs/spec/portfolio-decision-spec.md</code>）にのみ記述する</strong>。Vol.V
+            §08「転記の規律」に従う。
+          </p>
+        </div>
+      </section>
+
+      <section id="appendix-b">
+        <div class="section-frame">
+          <span class="sec-no">付録 VI-B</span>
+          <span class="sec-tag">GUARDRAIL TRIGGER MATRIX</span>
+        </div>
+        <h2 class="section-title">
+          ガードレールトリガ一覧<em>The Unified Trigger Matrix</em>
+        </h2>
+
+        <p class="lead">
+          §05 のトリガと Vol.IV §01 の自動トリガを、時間窓と action
+          で並べ直した一覧である。短窓は乗数として shrink、長窓は halt
+          として作用する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 14%">時間窓</th>
+              <th style="width: 30%">トリガ</th>
+              <th style="width: 18%">action</th>
+              <th>出典</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>日次</strong></td>
+              <td>日次損失率 &gt; 5%</td>
+              <td><span class="pill pill-gap">halt</span></td>
+              <td>本巻 §05</td>
+            </tr>
+            <tr>
+              <td><strong>日次</strong></td>
+              <td>連敗 ≥ 5 回</td>
+              <td><span class="pill pill-gap">halt</span></td>
+              <td>本巻 §05</td>
+            </tr>
+            <tr>
+              <td><strong>週次</strong></td>
+              <td>週次 ROI &lt; 0.80</td>
+              <td><span class="pill pill-partial">shrink (0.5x)</span></td>
+              <td>本巻 §05</td>
+            </tr>
+            <tr>
+              <td><strong>週次</strong></td>
+              <td>週次 ROI &lt; 0.70</td>
+              <td><span class="pill pill-partial">warn</span></td>
+              <td>Vol.IV §01</td>
+            </tr>
+            <tr>
+              <td><strong>50 戦窓</strong></td>
+              <td>rolling 50 ROI &lt; 0.85</td>
+              <td>
+                <span class="pill pill-reject">halt_until_manual_review</span>
+              </td>
+              <td>Vol.IV §01</td>
+            </tr>
+            <tr>
+              <td><strong>100 戦窓</strong></td>
+              <td>rolling 100 DD &lt; -0.25</td>
+              <td>
+                <span class="pill pill-reject">halt_until_manual_review</span>
+              </td>
+              <td>Vol.IV §01</td>
+            </tr>
+            <tr>
+              <td><strong>累積</strong></td>
+              <td>連敗 ≥ 20 回</td>
+              <td>
+                <span class="pill pill-reject">halt_until_manual_review</span>
+              </td>
+              <td>Vol.IV §01</td>
+            </tr>
+            <tr>
+              <td><strong>不定</strong></td>
+              <td>DD 閾値超過（採用ゲート由来）</td>
+              <td><span class="pill pill-reject">halt + 合議要</span></td>
+              <td>Vol.IV §04 採用ゲート</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout gold">
+          <div class="callout-label">DESIGN PRINCIPLE</div>
+          <p class="callout-body">
+            短窓トリガは<strong>shrink</strong>として乗数で表現し、長窓トリガは<strong>halt</strong>として乗数を
+            0 にして強制停止する。両者ともロジック ②③ は書き換えない。<strong
+              >halt の復帰は合議のみ</strong
+            >とする規律は本巻と Vol.IV の共通契約である。
+          </p>
+        </div>
+      </section>
+
+      <section id="appendix-c">
+        <div class="section-frame">
+          <span class="sec-no">付録 VI-C</span>
+          <span class="sec-tag">GLOSSARY ADDENDUM</span>
+        </div>
+        <h2 class="section-title">
+          用語追補（資金編）<em>Treasury Glossary Addendum</em>
+        </h2>
+
+        <p class="lead">
+          Vol.V 付録 V-B
+          の全巻共通用語集に追加すべき資金編固有の用語を列挙する。正本転記時は
+          <code>docs/spec/glossary.md</code> に統合する。
+        </p>
+
+        <div class="glossary">
+          <div class="glossary-row">
+            <div class="glossary-term">
+              主軸（資金）<span class="en">Sovereign Layer</span>
+            </div>
+            <div class="glossary-def">
+              資金管理 3 層のうち、判断の基準となる層。<strong
+                >1 レースあたりの比率</strong
+              >がここに置かれる。年間予算は前提、日次予算は状態管理。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              4 層スタック<span class="en">Four-Layer Stack</span>
+            </div>
+            <div class="glossary-def">
+              資金統治の装置構成。パラメータ層・賭け金計算層・券種配分層・ガードレール層の
+              4 層から成る（§02）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              乗数原理<span class="en">Multiplier Principle</span>
+            </div>
+            <div class="glossary-def">
+              ガードレールは ②③
+              のロジックを書き換えず、結果に対する<strong>乗数</strong>として作用する設計原則。<strong>可逆性</strong>を確保する（§05）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              本格モード<span class="en">Pro Mode</span>
+            </div>
+            <div class="glossary-def">
+              長期運用の記録を残す通常モード。総資金と上限比率を設定し、ガードレールが作用し、統計に記録される。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              遊びモード<span class="en">Play Mode</span>
+            </div>
+            <div class="glossary-def">
+              使い切り前提の独立した器。今日の総額のみ設定し、ガードレールはなく、<strong>本格モード統計には混入しない</strong>（§06）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              影響プレビュー<span class="en">Mutation Preview</span>
+            </div>
+            <div class="glossary-def">
+              パラメータ変更を確定する直前に、変更後の 1 レース上限と過去 4
+              週への影響を可視化する義務的画面（§04）。
+            </div>
+          </div>
+          <div class="glossary-row">
+            <div class="glossary-term">
+              セッション宣言<span class="en">Session Declaration</span>
+            </div>
+            <div class="glossary-def">
+              アプリ開始時にユーザーが本格モード／遊びモードのいずれを使うかを明示する一度きりの操作。途中切り替えは原則不可（§08）。
+            </div>
+          </div>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Words are the first treasury. Spend them precisely.</em
+            ><br />
+            言葉はもっとも最初の資金である。 正確に使うこと。
+          </p>
+          <p class="epigraph-attr">— 用語の規律</p>
+        </div>
+      </section>
+
+      <footer class="footer-stamp">
+        <div>VANGUARD ・ DOCTRINE ・ VOLUME VI ・ TREASURY</div>
+        <div>WORK / MATERIALS ／ MATERIAL FOR THE CANONICAL SPEC</div>
+        <div class="signoff">
+          <em>Doctrine for the long run. Stakes for the next race.</em>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

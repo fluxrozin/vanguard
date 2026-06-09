@@ -2,7 +2,7 @@
 
 **準備資料**: [S10-22 council pack](./doctrine_integration_s10_22_layer_b_plus_council_pack_20260528.md)  
 **決議票**: [S10-22 ballot](./doctrine_integration_s10_22_layer_b_plus_council_ballot_20260528.md)  
-**改定案**: [Plan §4.7 amendment](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+**改定案**: [Plan §4.7 amendment](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
 
 ---
 
@@ -83,6 +83,6 @@
 
 ## 参照
 
-- [改定案](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
+- [改定案](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md)
 - [forward amendment](./doctrine_integration_forward_week_amendment_20260525.md)（層 B+ 事例）
 - [forward revert](./doctrine_integration_forward_week_revert_20260525.md)

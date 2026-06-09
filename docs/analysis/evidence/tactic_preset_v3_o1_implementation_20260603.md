@@ -2,8 +2,8 @@
 
 - generated_at: `2026-06-03`
 - commit: `5f8427d`（O1-e 作業時点 · 未コミット変更含む）
-- plan: [`work/plan/tactic-preset-v3-o1-plan.md`](../../work/plan/tactic-preset-v3-o1-plan.md)
-- design: [`work/plan/tactic-preset-v3-design.md`](../../work/plan/tactic-preset-v3-design.md)
+- plan: [`docs/history/plans/tactic-preset/tactic-preset-v3-o1-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-o1-plan.md)
+- design: [`docs/history/plans/tactic-preset/tactic-preset-v3-design.md`](../../history/plans/tactic-preset/tactic-preset-v3-design.md)
 - o0_consensus: [`tactic_preset_v3_o0_consensus_20260603.md`](./tactic_preset_v3_o0_consensus_20260603.md)
 - o1_verdict: **`gate_o1_pass`** — O2 OOF 着手可 · 本番反映は不可
 
@@ -97,7 +97,7 @@ v2 baseline（2026-05-29）は 3 戦術 + `aggressive=milp`。v3 は 4 キー + 
 
 ### 5.2 §6.1 再評価チェックリスト（4 戦術版 · O2）
 
-[`tactic-preset-redesign-design.md`](../../work/plan/tactic-preset-redesign-design.md) §6.1 を v3 四戦術に読み替える。
+[`tactic-preset-redesign-design.md`](../../history/plans/tactic-preset/tactic-preset-redesign-design.md) §6.1 を v3 四戦術に読み替える。
 
 | 指標               | v3 期待順序（design §2.1 + redesign §6.1 継承）           |
 | ------------------ | --------------------------------------------------------- |
@@ -112,7 +112,7 @@ v2 OOF 未達 3/6 指標は O2 で **gamble（旧 aggressive）** と **新 aggr
 
 ### 5.3 Gate O2 NO_GO 条件（継承 + v3 追補）
 
-v2 [`tactic-preset-redesign-design.md`](../../work/plan/tactic-preset-redesign-design.md) §6.3 NO_GO に加え:
+v2 [`tactic-preset-redesign-design.md`](../../history/plans/tactic-preset/tactic-preset-redesign-design.md) §6.3 NO_GO に加え:
 
 - 新 **積極** が四戦術中 `n_races` 最大でない
 - **`gamble` ≠ v2 `aggressive` BT プロファイル**（ROI/hit 差分が O2 許容を超過）

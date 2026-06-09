@@ -4,7 +4,7 @@
 
 - observed_at: `2026-06-04`
 - gate: **O3 条件付き staging GO** — [`tactic_preset_v3_o3_council_minutes_20260603.md`](./tactic_preset_v3_o3_council_minutes_20260603.md)
-- 手順正本: 同議事録 §6.1–§6.2 · [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md)
+- 手順正本: 同議事録 §6.1–§6.2 · [`tactic-preset-v3-design-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-design-plan.md)
 
 ## 1. 目的
 

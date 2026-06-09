@@ -1,7 +1,7 @@
 # Phase J3.2: wide score deepdive
 
 - generated_at: `2026-06-03T03:11:42.699286+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 - wide_tickets: 24840
 - wide_races: 3149
 - tickets_per_race: 7.9

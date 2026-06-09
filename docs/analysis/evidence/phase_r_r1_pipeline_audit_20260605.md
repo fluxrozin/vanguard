@@ -1,7 +1,7 @@
 # Phase R R1 — t6-native データ管線監査
 
 - verified_at: **2026-06-04**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 - 目的: Phase I 以降の t6-native 管線を end-to-end 監査し **R4 着手 go/no-go** を固定する
 
 ## 1. 判定サマリー

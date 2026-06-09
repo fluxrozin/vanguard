@@ -3,7 +3,7 @@
   "approach": "phase_t_t2_target_expansion",
   "t0_evidence": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
   "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
-  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md",
   "market_reference": {
     "implied_prob_raw": "1/odds per horse (unnormalized)",
     "implied_prob_norm": "race-wise normalized 1/odds — T1 adoption score baseline",

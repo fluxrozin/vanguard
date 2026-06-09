@@ -1,7 +1,7 @@
 # Phase R R0 — 新 holdout 封印宣言 · 母数確認
 
 - verified_at: **2026-06-04**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 - Phase Q クローズ: [`phase_q_q7_no_go_closure_20260605.md`](./phase_q_q7_no_go_closure_20260605.md)
 - 目的: 新 holdout **2026-04-01 〜 2026-06-30** の母数確認と **封印宣言**
 

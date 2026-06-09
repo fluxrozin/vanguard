@@ -5,7 +5,7 @@
   "analysis_phase": "N2",
   "source_phase": "I5",
   "input_oof": "frozen_i5",
-  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
   "overlay_universe": {
     "after_gate_n": 6032,
     "purchased_n": 6032,

@@ -35,4 +35,4 @@ Gate 3 正式のブロッカーである **P8 暗黙知 10 特徴量**につい�
 
 - Plan §5.8 / runbook §8
 - [gate3 rehearsal](./doctrine_integration_gate3_rehearsal_20260527.md)
-- [checklist §2](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §2](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

@@ -25,7 +25,7 @@ APPROACH_VERSION = "t6_native_window_v1"
 
 DEFAULT_MIN_T6_COVERAGE = 0.95
 
-# Phase G 仮固定. 正本: work/plan/v31_phase_g_t6_native_evaluation.md
+# Phase G 仮固定. 正本: docs/history/plans/phase-remediation/v31_phase_g_t6_native_evaluation.md
 DEFAULT_SOURCE_START = "2025-01-05"
 DEFAULT_SOURCE_END = "2026-05-31"
 DEFAULT_WARMUP_START = "2025-01-05"

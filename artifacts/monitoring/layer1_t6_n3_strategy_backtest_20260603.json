@@ -5,7 +5,7 @@
   "analysis_phase": "N3",
   "source_phase": "I5",
   "input_oof": "frozen_i5",
-  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
   "n2_fixed_conclusion": {
     "l2_overlay_rejected_for_d6_remediation": true,
     "p1_wide_top3_rejected_for_d6_remediation": true,

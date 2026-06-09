@@ -521,7 +521,7 @@ def _finalize_review_markdown(lines: list[str]) -> str:
 
 
 def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
-    """5 系比較の指南書完全版 work/review Markdown."""
+    """5 系比較の指南書完全版 docs/review Markdown."""
     lt = as_dict(artifact.get("longterm"))
     columns = _columns_from_artifact(artifact)
     labels = _header_labels(columns)

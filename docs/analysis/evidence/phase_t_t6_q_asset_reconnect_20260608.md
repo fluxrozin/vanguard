@@ -3,7 +3,7 @@
 - generated_at: `2026-06-08T14:07:23.715976+00:00`
 - run_mode: **`full`**
 - bt_status: **`HOLDOUT_OOF_PENDING`**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 ## 0. Verdict
 

@@ -40,4 +40,4 @@ Gate 3 チェックリスト §3.3 の P8 SHAP 項目を、層 B WF スモーク
 ## 参照
 
 - [gate3 rehearsal](./doctrine_integration_gate3_rehearsal_20260527.md)
-- [checklist §3.3](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.3](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

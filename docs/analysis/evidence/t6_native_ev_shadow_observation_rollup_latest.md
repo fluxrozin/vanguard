@@ -1,7 +1,7 @@
 # Phase M: shadow observation rollup (latest)
 
 - generated_at: `2026-06-08T23:59:04.239928+00:00`
-- plan: `work/plan/v34_phase_m_shadow_run_execution_design.md`
+- plan: `docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md`
 - n_runs: 7
 
 ## Disclaimer

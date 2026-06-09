@@ -89,15 +89,15 @@ P6 `race_type_filter_enabled=true` Phase 2 Shadow は層 B replay（w06–w14）
 
 ### 6.2 添付資料
 
-| #   | 資料              | パス                                                                                      |
-| --- | ----------------- | ----------------------------------------------------------------------------------------- |
-| 1   | 本パック          | 本ファイル                                                                                |
-| 2   | P6 Merge GO       | [P6_merge_go](./doctrine_integration_P6_merge_go_20260525.md)                             |
-| 3   | Phase 2 Shadow    | [P6_phase2_shadow](./doctrine_integration_P6_phase2_shadow_20260527.md)                   |
-| 4   | SKIP 拡張プローブ | [P6_supplement](./doctrine_integration_P6_phase2_shadow_supplement_20260527.md)           |
-| 5   | Gate 2 rehearsal  | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                     |
-| 6   | Gate 2 正式準備   | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                 |
-| 7   | checklist §3.2.1  | [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) |
+| #   | 資料              | パス                                                                                                            |
+| --- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | 本パック          | 本ファイル                                                                                                      |
+| 2   | P6 Merge GO       | [P6_merge_go](./doctrine_integration_P6_merge_go_20260525.md)                                                   |
+| 3   | Phase 2 Shadow    | [P6_phase2_shadow](./doctrine_integration_P6_phase2_shadow_20260527.md)                                         |
+| 4   | SKIP 拡張プローブ | [P6_supplement](./doctrine_integration_P6_phase2_shadow_supplement_20260527.md)                                 |
+| 5   | Gate 2 rehearsal  | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                                           |
+| 6   | Gate 2 正式準備   | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                                       |
+| 7   | checklist §3.2.1  | [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) |
 
 ---
 

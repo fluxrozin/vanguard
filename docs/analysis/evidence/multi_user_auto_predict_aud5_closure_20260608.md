@@ -4,7 +4,7 @@
 
 Phase 5 Gate 5 の残項目 **AUD-5（自動予測初回 `success` / t6 retry）** を運用者確認によりクローズする。
 
-正本: [`multi-user-auto-predict-plan.md`](../../../work/plan/multi-user-auto-predict-plan.md) · [`operations-guide.md`](../../guide/operations-guide.md) §5.9 · [`execution-backlog.md`](../../guide/execution-backlog.md) AUD-5。
+正本: [`multi-user-auto-predict-plan.md`](../../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md) · [`operations-guide.md`](../../guide/operations-guide.md) §5.9 · [`execution-backlog.md`](../../guide/execution-backlog.md) AUD-5。
 
 ## 判定
 

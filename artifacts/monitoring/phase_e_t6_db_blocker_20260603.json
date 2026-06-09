@@ -28,7 +28,7 @@
     "JV-Data に 2023-2024 の true t6 raw log が存在するか最終確認（現 DB では不可）"
   ],
   "phase_f0_ref": "artifacts/monitoring/phase_f0_t6_backfill_feasibility_20260603.json",
-  "recommended_next": "Branch B: t6-native OOF 窓再設計 (work/plan/v31_phase_f_t6_history_remediation.md)",
+  "recommended_next": "Branch B: t6-native OOF 窓再設計 (docs/history/plans/phase-remediation/v31_phase_f_t6_history_remediation.md)",
   "execution_log": {
     "step1_freeze_oof_baseline_t6": {
       "status": "blocked",

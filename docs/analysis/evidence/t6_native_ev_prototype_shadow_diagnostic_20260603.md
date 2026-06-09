@@ -1,7 +1,7 @@
 # Phase K: prototype shadow diagnostic
 
 - generated_at: `2026-06-03T03:34:48.348036+00:00`
-- plan: `work/plan/v32_phase_k_prototype_shadow_diagnostic.md`
+- plan: `docs/history/plans/phase-remediation/v32_phase_k_prototype_shadow_diagnostic.md`
 
 ## 1. J3 最終結論 (参照)
 

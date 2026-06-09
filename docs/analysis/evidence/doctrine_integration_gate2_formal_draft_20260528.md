@@ -65,5 +65,5 @@ checklist §3.2 の Gate 2 通過条件について、**§B（層 B 完了）** 
 
 ## 参照
 
-- [checklist §3.2](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.2](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [formal prep 20260527](./doctrine_integration_gate2_formal_prep_20260527.md)

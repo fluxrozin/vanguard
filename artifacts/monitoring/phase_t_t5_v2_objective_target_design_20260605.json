@@ -6,7 +6,7 @@
   "t5_v1_eval": "artifacts/monitoring/phase_t_t5_dual_metric_eval_20260605.json",
   "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
   "t3_evidence": "docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md",
-  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md",
   "v1_failure_summary": {
     "implementation": "PASS",
     "rhat_verdict": "COLLAPSED_NEGATIVE",

@@ -43,6 +43,6 @@
   "evidence_paths": {
     "minutes_md": "docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md",
     "r5_precheck": "docs/analysis/evidence/phase_r_r5_q_asset_reconnect_precheck_20260605.md",
-    "phase_t_plan": "work/plan/v38_phase_t_strong_l1_rebuild.md"
+    "phase_t_plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md"
   }
 }

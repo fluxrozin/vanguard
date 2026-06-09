@@ -1,7 +1,7 @@
 # Phase J3.0: bet-type native EV score diagnostics
 
 - generated_at: `2026-06-03T02:35:21.624949+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 
 ## 1. bet_type 候補シェア
 

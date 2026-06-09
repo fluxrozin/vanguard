@@ -57,7 +57,7 @@ def test_code_excludes_scripts_and_work(profiles: dict[str, ProfileConfig]) -> N
         *CURSOR_TRACKED,
         "src/vanguard/main.py",
         "scripts/mvp_weekly_summary.py",
-        "work/plan/foo.md",
+        "docs/plan/active/foo.md",
         "docs/spec/system-design.md",
         "docs/guide/operations-guide.md",
         "docs/guide/docs-sync.md",
@@ -66,7 +66,7 @@ def test_code_excludes_scripts_and_work(profiles: dict[str, ProfileConfig]) -> N
 
     assert "src/vanguard/main.py" in paths
     assert "scripts/mvp_weekly_summary.py" not in paths
-    assert "work/plan/foo.md" not in paths
+    assert "docs/plan/active/foo.md" not in paths
     assert "docs/spec/system-design.md" in paths
     assert "docs/guide/operations-guide.md" not in paths
     assert "docs/guide/docs-sync.md" in paths
@@ -91,14 +91,14 @@ def test_docs_excludes_source_code(profiles: dict[str, ProfileConfig]) -> None:
 def test_phase_includes_materials(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
         *CURSOR_TRACKED,
-        "work/materials/vanguard_doctrine_vol3_means.html",
+        "docs/doctrine/vanguard_doctrine_vol3_means.html",
         "src/vanguard/main.py",
         "docs/guide/backtest_reporting_guide.md",
         "docs/guide/execution-backlog.md",
     ]
     paths = _collect_paths(_profile(profiles, "phase"), tracked, "HEAD")
 
-    assert "work/materials/vanguard_doctrine_vol3_means.html" in paths
+    assert "docs/doctrine/vanguard_doctrine_vol3_means.html" in paths
     assert "src/vanguard/main.py" not in paths
     assert "docs/guide/backtest_reporting_guide.md" not in paths
     assert "docs/guide/execution-backlog.md" in paths

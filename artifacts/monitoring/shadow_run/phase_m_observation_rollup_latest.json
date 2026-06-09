@@ -2,7 +2,7 @@
   "generated_at": "2026-06-08T23:59:04.239928+00:00",
   "approach": "t6_native_ev_shadow_run_execution",
   "approach_version": "t6_native_ev_shadow_run_execution_v1",
-  "plan_ref": "work/plan/v34_phase_m_shadow_run_execution_design.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md",
   "phase": "M_observation_rollup",
   "n_runs": 7,
   "summary": {

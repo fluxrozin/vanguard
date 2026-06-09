@@ -1,7 +1,7 @@
 # Phase T 計画改定 — 能動レーン完走（正式 T-G6 不要）
 
 - generated_at: `2026-06-09`
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - 前提: [`development-posture.md`](../../guide/development-posture.md)（本番運用なし）
 
 ## 0. Verdict
@@ -60,7 +60,7 @@
 - [`development-posture.md`](../../guide/development-posture.md) §5
 - [`execution-backlog.md`](../../guide/execution-backlog.md) 冒頭
 - [`strategy-and-roadmap.md`](../../guide/strategy-and-roadmap.md) 残タスク
-- [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md) §0.6
+- [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) §0.6
 - [`phase_t_strong_l1_rebuild_checklist.md`](../checklists/phase_t_strong_l1_rebuild_checklist.md)
 - [`docs/overview/10-safety-limits-and-roadmap.md`](../../overview/10-safety-limits-and-roadmap.md) §5.1
 

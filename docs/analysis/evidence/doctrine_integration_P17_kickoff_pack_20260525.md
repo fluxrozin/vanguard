@@ -18,7 +18,7 @@ Plan v2.3 §5.17 / §10 **#18** に基づき、**Web UI 全面新設計（P17）
 
 | #   | 資料                                                                                             |
 | --- | ------------------------------------------------------------------------------------------------ |
-| 1   | Plan §5.17 / §10 #18（`work/plan/doctrine-integration-plan.md`）                                 |
+| 1   | Plan §5.17 / §10 #18（`docs/history/plans/doctrine-integration/doctrine-integration-plan.md`）   |
 | 2   | `docs/spec/webui-guide.md` v3.0 骨格                                                             |
 | 3   | Gate 1 セッション A 議事録 — [minutes](./doctrine_integration_gate1_council_minutes_20260525.md) |
 | 4   | 層 A forward 進捗 — [gate1_forward](./doctrine_integration_gate1_forward_20260525.md)            |

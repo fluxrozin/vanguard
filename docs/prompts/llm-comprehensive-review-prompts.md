@@ -96,7 +96,7 @@
 - パイプライン: **Stage1 → Meta → Portfolio → Decision**（四段論法）
 - 最適化: PuLP + CBC（MILP）
 - UI: Next.js + FastAPI、Docker。**PRO 単一 vessel**（本番 **`/` 根**）。**PLAY モードは 2026-06-04 廃止** — `/play/*` は `/` へ 301。旧 `/pro/*` も `/` 根へ 301（§6.32）。勝負相当は戦術プリセット `gamble`
-- 戦術: **Tactic Preset v3**（`standard` / `conservative` / `diversify` / `aggressive` / `gamble`）— 正本 `work/plan/tactic-preset-v3-design.md`
+- 戦術: **Tactic Preset v3**（`standard` / `conservative` / `diversify` / `aggressive` / `gamble`）— 正本 `docs/history/plans/tactic-preset/tactic-preset-v3-design.md`
 - 実装: Python 3.13 / `uv run` / structlog / pydantic。規約は `.cursor/rules/` が正
 
 #### 3.2.1 JRA ドメイン（アルゴリズムレビュー時）
@@ -112,7 +112,7 @@
 
 ### 3.3 緩めない不変条件
 
-`docs/spec/system-design.md` §3.1.1 および `work/plan/doctrine-integration-plan.md` §0.3 を正とする。
+`docs/spec/system-design.md` §3.1.1 および `docs/history/plans/doctrine-integration/doctrine-integration-plan.md` §0.3 を正とする。
 
 | ID  | 不変条件                                                                                        | 典型実装入口                                      |
 | --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -166,11 +166,11 @@
 6. `docs/spec/api-and-data-contract.md`
 7. `docs/spec/webui-guide.md`
 8. `docs/guide/operations-guide.md` — **標準以上**: スコープ関連 § のみ可。**深掘り**: 運用・週次・認証に触れる節は重点読込
-9. スコープに Phase が含まれる場合: `work/plan/doctrine-integration-plan.md` / `work/plan/doctrine-integration-checklist.md` の該当節
+9. スコープに Phase が含まれる場合: `docs/history/plans/doctrine-integration/doctrine-integration-plan.md` / `docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` の該当節
 10. **正本10** — 観点 3・4 または深度=深掘りのとき必須: `docs/spec/feature-selection-protocol.md`（§11: リーク境界）
 11. **正本11-S（戦略）** — 観点 5 または深度=深掘りのとき: `docs/spec/portfolio-budget.md`（Kelly・予算契約）
 12. **正本12-P（性能）** — **観点 11** 実施時: `docs/history/results-history.md`（§6 節目）+ スコープ関連 `docs/analysis/evidence/*.md` + `docs/guide/execution-backlog.md`（週次・P0）
-13. **正本13-T（戦術）** — 観点 5 または `tactic` フォーカス時: `work/plan/tactic-preset-v3-design.md` + `docs/spec/portfolio-budget.md`
+13. **正本13-T（戦術）** — 観点 5 または `tactic` フォーカス時: `docs/history/plans/tactic-preset/tactic-preset-v3-design.md` + `docs/spec/portfolio-budget.md`
 14. **PLAY 廃止** — 観点 6・7・10 または UX スコープ時: `docs/analysis/evidence/play_mode_removal_20260604.md` + `docs/spec/webui-guide.md` §1.1.6
 
 **フォーカス `spec` 時の追加**: `docs/spec/glossary.md`
@@ -370,7 +370,7 @@
 - **マージ・リリース意見**（差分レビュー時）: `Approve` / `Comment` / `Request changes` と理由
 - **Phase 完了判定時**（§4.3）— 次を追加で必須:
   - **Phase GO**: `Yes` / `No` / `Conditional`
-  - **根拠**: `work/plan/doctrine-integration-checklist.md` の該当節 ID と evidence パス（あれば）
+  - **根拠**: `docs/history/plans/doctrine-integration/doctrine-integration-checklist.md` の該当節 ID と evidence パス（あれば）
 - **人間がやること**（チェックボックス、優先度順・最大 7 件）
 
 ```markdown
@@ -431,7 +431,7 @@ git diff main...[BRANCH] を正とし、§3.7 を重点適用せよ。変更し�
 ```text
 @docs/prompts/llm-comprehensive-review-prompts.md §3 に従い、Phase 完了判定レビューを実施せよ。
 モード=read-only。スコープ=[PHASE_ID]（例: P17 Stage 4）。深度=深掘り。
-work/plan/doctrine-integration-checklist.md の該当節と evidence の突合を最優先せよ。
+docs/history/plans/doctrine-integration/doctrine-integration-checklist.md の該当節と evidence の突合を最優先せよ。
 §3.9 H（Gate・数値）と §3.9 F の Phase GO（Yes/No/Conditional）を必ず出力せよ。変更しない。
 ```
 
@@ -575,9 +575,9 @@ work/plan/doctrine-integration-checklist.md の該当節と evidence の突合�
 | 種別                     | パス                                                              | 備考                                     |
 | ------------------------ | ----------------------------------------------------------------- | ---------------------------------------- |
 | **総合・Phase レビュー** | `docs/analysis/evidence/comprehensive_review_[topic]_YYYYMMDD.md` | **正本**。guide / README からリンクする  |
-| **作業中ドラフト**       | `work/review/`（任意）                                            | 確定前のみ。正本確定後は evidence へ移す |
+| **作業中ドラフト**       | `docs/review/`（任意）                                            | 確定前のみ。正本確定後は evidence へ移す |
 
-`work/review/` に置いた過去ファイルは evidence へ移行済みの場合、[`work/review/README.md`](../../work/review/README.md) のリダイレクトを参照すること。
+`docs/review/` に置いた過去ファイルは evidence へ移行済みの場合、[`docs/review/README.md`](../review/README.md) のリダイレクトを参照すること。
 
 `evidence-write` のとき、**§8.1 正本パスの 1 ファイル**を作成または更新してよい（それ以外の変更は禁止）。
 

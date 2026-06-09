@@ -573,7 +573,7 @@ def render_phase_r5_markdown(artifact: PhaseR5Artifact) -> str:
 
 - generated_at: `{artifact.get("generated_at")}`
 - run_mode: **`{artifact.get("run_mode")}`**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
 ## 1. R4 → R5 引き継ぎ
 

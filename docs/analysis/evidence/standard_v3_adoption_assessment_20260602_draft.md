@@ -182,4 +182,4 @@ uv run python scripts/build_standard_v31_selector_matrix.py --v31-profile-id D6 
 ## Phase C — 正本化（完了）
 
 - 正本: [`standard_v3_adoption_assessment_20260602.md`](./standard_v3_adoption_assessment_20260602.md)
-- 次タスク: [`work/plan/v31_production_mapping_task.md`](../../work/plan/v31_production_mapping_task.md)
+- 次タスク: [`docs/history/plans/phase-remediation/v31_production_mapping_task.md`](../../history/plans/phase-remediation/v31_production_mapping_task.md)

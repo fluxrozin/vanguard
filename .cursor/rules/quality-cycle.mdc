@@ -74,7 +74,7 @@ PR 前は **CI 相当（下記参照）+ 変更領域のチェック** を通す
 | Frontend | `frontend/` 配下全体 |
 | Docs lint | `**/*.md`, `**/*.mdc`（`.cursor/rules/` を含む） |
 | Docs format | `README.md`, `docs/**/*.md`, `.github/**/*.{yml,yaml}`, ルート `*.json`, `.markdownlint-cli2.jsonc` |
-| HTML | `work/**/*.html`, `.crossnote/**/*.html` |
+| HTML | `docs/doctrine/**/*.html`, `.crossnote/**/*.html` |
 
 ## 推奨コマンド
 

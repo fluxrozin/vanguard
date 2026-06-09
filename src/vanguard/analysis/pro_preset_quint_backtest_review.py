@@ -38,7 +38,7 @@ APPROACH_VERSION = "pro_preset_quint_longterm_v1"
 PRO_COLUMN_ORDER: tuple[tuple[str, str], ...] = tuple((s.key, s.label) for s in PRO_PRESET_SLOTS)
 
 DEFAULT_JSON = Path("artifacts/monitoring/pro_preset_quint_longterm_20260604.json")
-DEFAULT_REVIEW_MD = Path("work/review/pro_preset_quint_backtest_review_20260604.md")
+DEFAULT_REVIEW_MD = Path("docs/review/pro_preset_quint_backtest_review_20260604.md")
 DEFAULT_EVIDENCE_MD = Path("docs/analysis/evidence/pro_preset_quint_longterm_comparison_20260604.md")
 
 
@@ -113,7 +113,7 @@ def build_pro_quint_backtest_review_artifact(
 
 
 def render_pro_quint_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
-    """5 preset 比較 work/review Markdown (backtest_reporting_guide 完全版)."""
+    """5 preset 比較 docs/review Markdown (backtest_reporting_guide 完全版)."""
     from vanguard.analysis.pro_preset_quint_full_report import render_pro_quint_full_work_review_markdown
 
     return render_pro_quint_full_work_review_markdown(artifact)
@@ -203,7 +203,7 @@ def run_pro_quint_backtest_review(
     review_md: Path = DEFAULT_REVIEW_MD,
     evidence_md: Path = DEFAULT_EVIDENCE_MD,
 ) -> tuple[BacktestReviewArtifact, Path, Path, Path]:
-    """BT 実行 → JSON / work/review / evidence を書き出す."""
+    """BT 実行 → JSON / docs/review / evidence を書き出す."""
     artifact = build_pro_quint_backtest_review_artifact(
         window_to_path=window_to_path,
         params_toml=params_toml,

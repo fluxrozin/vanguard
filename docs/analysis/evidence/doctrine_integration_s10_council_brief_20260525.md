@@ -222,9 +222,9 @@ Plan §10 原文は「上限 2.0×・下限 0.5×」と記載。§4.3.1 は増�
 
 ## 8. 関連証跡
 
-| 証跡            | パス                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| 層 B リハーサル | [doctrine_integration_gate1_rehearsal_20260525.md](./doctrine_integration_gate1_rehearsal_20260525.md) |
-| P2 zone 観測    | [doctrine_integration_P2_20260525.md](./doctrine_integration_P2_20260525.md)                           |
-| W0 キックオフ   | [doctrine_integration_W0_kickoff_20260525.md](./doctrine_integration_W0_kickoff_20260525.md)           |
-| 進捗 checklist  | [doctrine-integration-checklist.md](../../work/plan/doctrine-integration-checklist.md) §4              |
+| 証跡            | パス                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 層 B リハーサル | [doctrine_integration_gate1_rehearsal_20260525.md](./doctrine_integration_gate1_rehearsal_20260525.md)             |
+| P2 zone 観測    | [doctrine_integration_P2_20260525.md](./doctrine_integration_P2_20260525.md)                                       |
+| W0 キックオフ   | [doctrine_integration_W0_kickoff_20260525.md](./doctrine_integration_W0_kickoff_20260525.md)                       |
+| 進捗 checklist  | [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §4 |

@@ -111,7 +111,7 @@ checklist §3.1 の Gate 1 通過条件について、**§B（層 B 完了）** 
 
 ## 参照
 
-- [checklist §3.1](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.1](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [Gate 1 セッション A 議事録](./doctrine_integration_gate1_council_minutes_20260525.md)
 - [P0 w22 data wait](./doctrine_integration_p0_w22_data_wait_20260526.md)
-- [runbook §0.8.4](../../../work/plan/doctrine-integration-runbook.md)
+- [runbook §0.8.4](../../history/plans/doctrine-integration/doctrine-integration-runbook.md)

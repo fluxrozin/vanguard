@@ -5,7 +5,7 @@
   "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
   "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
   "t2_json": "artifacts/monitoring/phase_t_t2_target_expansion_20260605.json",
-  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md",
   "core_problem": {
     "residual_popularity_correlation_eval": 0.65,
     "interpretation": "naive residual regression mirrors market popularity structure",

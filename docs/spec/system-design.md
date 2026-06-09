@@ -23,7 +23,7 @@
 
 #### 3.1.1 Doctrine 統合の不変条件（8 原則）
 
-[`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §0.3 を正本とする。合議でも緩めない。
+[`docs/history/plans/doctrine-integration/doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) §0.3 を正本とする。合議でも緩めない。
 
 | 原則                | 内容                                                                                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |

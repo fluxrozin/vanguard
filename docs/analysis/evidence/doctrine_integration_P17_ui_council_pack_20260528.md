@@ -138,5 +138,5 @@ Doctrine Vol.IV §07 (c)。第 3 vessel または PRO sub-vessel は器分離契
 
 - [P17 Stage 0b 設計凍結 minutes](./doctrine_integration_P17_stage0b_council_minutes_20260526.md)
 - [Gate 4 P17 stats deferral](./doctrine_integration_gate4_p17_stats_deferral_minutes_20260528.md)
-- [checklist §4.18–§4.21](../../work/plan/doctrine-integration-checklist.md#4-合議事項チェックリストplan-10-21-件)
+- [checklist §4.18–§4.21](../../history/plans/doctrine-integration/doctrine-integration-checklist.md#4-合議事項チェックリストplan-10-21-件)
 - [webui-guide §9.8.9](../../docs/spec/webui-guide.md#989-コンポーネント別ビジュアル仕様p17-stage-3b-ビジュアルリフレッシュ要件-v11)

@@ -391,7 +391,7 @@ def render_phase_r3_markdown(artifact: PhaseR3Artifact) -> str:
         "# Phase R R3 — 市場オッズ baseline",
         "",
         f"- generated_at: `{artifact.get('generated_at')}`",
-        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)",
+        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)",
         "- R2: [`phase_r_r2_holdout_failure_decomposition_20260605.md`]"
         "(./phase_r_r2_holdout_failure_decomposition_20260605.md)",
         "",

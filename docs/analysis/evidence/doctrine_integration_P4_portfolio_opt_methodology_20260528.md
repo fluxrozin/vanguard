@@ -74,4 +74,4 @@ Optuna 最大化: mean(roi_slippage_3pct) - λ_dd·dd_pen - μ·sharpe - ν·tur
 - [P4 firm bounded](./doctrine_integration_P4_firm_bounded_20260527.md)
 - [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)
 - [short slot 20260528](./doctrine_integration_short_slot_batch_20260528.md)
-- [checklist §3.4](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.4](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

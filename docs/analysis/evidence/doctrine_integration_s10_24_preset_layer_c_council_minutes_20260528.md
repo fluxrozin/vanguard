@@ -2,7 +2,7 @@
 
 **準備資料**: [S10-24 council pack](./doctrine_integration_s10_24_preset_layer_c_council_pack_20260528.md)  
 **決議票**: [S10-24 ballot](./doctrine_integration_s10_24_preset_layer_c_council_ballot_20260528.md)  
-**改定案**: [Plan amendment 4.8](../../../work/plan/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)
+**改定案**: [Plan amendment 4.8](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)
 
 ---
 

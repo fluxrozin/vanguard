@@ -1,7 +1,7 @@
 # 戦術プリセット v3 — Operator 本番試用 GO（2026-06-08）
 
 Status: **active（管理者限定 · 観察継続）**  
-正本: [`execution-backlog.md`](../../guide/execution-backlog.md) **AUD-26** · [`tactic-preset-v3-design-plan.md`](../../../work/plan/tactic-preset-v3-design-plan.md)
+正本: [`execution-backlog.md`](../../guide/execution-backlog.md) **AUD-26** · [`tactic-preset-v3-design-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-design-plan.md)
 
 ---
 

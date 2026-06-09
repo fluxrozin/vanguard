@@ -4,11 +4,11 @@
 - **closure_type**: **`administrative_ng_close`**
 - **r5_final_status**: **`deferred_due_to_june_oof_pending`**
 - council_at: **2026-06-05**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 - R5-precheck 正本: [`phase_r_r5_q_asset_reconnect_precheck_20260605.md`](./phase_r_r5_q_asset_reconnect_precheck_20260605.md)
 - R5-final readiness: [`phase_r_r5_final_readiness_20260605.md`](./phase_r_r5_final_readiness_20260605.md)
 - R5-final evidence（**deferred**）: `phase_r_r5_q_asset_reconnect_final_YYYYMMDD.md`（6 月 OOF 到着後 · post-close audit）
-- 次 Phase: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- 次 Phase: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 ## 1. 合議の目的
 
@@ -88,7 +88,7 @@ uv run task analysis:run-phase-r5-q-asset-reconnect -- --run-mode final
 | 着手     | **T0 即時可**（最短リリーストラック）                                        |
 | 正式採用 | **Release C**（新 sealed holdout · 2026-10 以降想定）まで不可                |
 
-正本: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+正本: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 ## 8. リリース種別（最短化の正本）
 

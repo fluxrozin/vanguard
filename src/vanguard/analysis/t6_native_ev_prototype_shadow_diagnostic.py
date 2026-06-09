@@ -394,7 +394,7 @@ def build_k_shadow_diagnostic_artifact(
         approach=APPROACH,
         approach_version=APPROACH_VERSION,
         phase="K_prototype_shadow_diagnostic",
-        plan_ref="work/plan/v32_phase_k_prototype_shadow_diagnostic.md",
+        plan_ref="docs/history/plans/phase-remediation/v32_phase_k_prototype_shadow_diagnostic.md",
         j3_final_conclusion=J3_FINAL_CONCLUSION,
         scenarios=scenarios,
         comparison_table=comparison,

@@ -143,7 +143,7 @@
   ],
   "evidence_paths": {
     "t0_md": "docs/analysis/evidence/phase_t_t0_eval_design_20260605.md",
-    "phase_t_plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+    "phase_t_plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md",
     "phase_r_closure": "docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md"
   },
   "next_actions": [

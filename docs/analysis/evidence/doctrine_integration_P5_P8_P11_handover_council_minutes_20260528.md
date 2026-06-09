@@ -89,4 +89,4 @@
 
 - [G2-P3-4](./doctrine_integration_gate2_p3_council_minutes_20260527.md)
 - [gate3 formal prep](./doctrine_integration_gate3_formal_prep_20260527.md)
-- [checklist §2](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §2](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

@@ -216,6 +216,6 @@ uv run task analysis:run-weekly-shadow-batch -- \
 - [P13 backfill batch](./doctrine_integration_P13_backfill_batch_20260527.md)
 - [P12 no_bet batch](./doctrine_integration_P12_no_bet_breakdown_batch_20260527.md)
 - [Gate 2 rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §2.2 / §3.2.1
-- [doctrine-integration-runbook.md](../../../work/plan/doctrine-integration-runbook.md) §0.8.2 / §0.9.2
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §2.2 / §3.2.1
+- [doctrine-integration-runbook.md](../../history/plans/doctrine-integration/doctrine-integration-runbook.md) §0.8.2 / §0.9.2
 - [operations-guide.md](../../guide/operations-guide.md) §3.6

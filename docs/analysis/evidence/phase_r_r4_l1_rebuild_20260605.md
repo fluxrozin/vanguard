@@ -1,7 +1,7 @@
 # Phase R R4 — L1 校正第3ラウンド · 特徴量監査
 
 - generated_at: `2026-06-05T00:17:10.223775+00:00`
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
 ## 1. G-R4 判定
 

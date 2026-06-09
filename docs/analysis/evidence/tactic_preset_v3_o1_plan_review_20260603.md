@@ -1,7 +1,7 @@
 # Phase O1: 戦術プリセット v3 実装計画レビュー
 
 - reviewed_at: `2026-06-03`
-- plan: [`work/plan/tactic-preset-v3-o1-plan.md`](../../work/plan/tactic-preset-v3-o1-plan.md)
+- plan: [`docs/history/plans/tactic-preset/tactic-preset-v3-o1-plan.md`](../../history/plans/tactic-preset/tactic-preset-v3-o1-plan.md)
 - o0_evidence: [`tactic_preset_v3_o0_consensus_20260603.md`](./tactic_preset_v3_o0_consensus_20260603.md)
 - o1_verdict: **`plan_review_pass_implementation_ready`**
 - implementation: `not_started`

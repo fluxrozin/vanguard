@@ -518,7 +518,7 @@ def build_n3_strategy_backtest_artifact(
         "analysis_phase": ANALYSIS_PHASE,
         "source_phase": SOURCE_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "n2_fixed_conclusion": N2_FIXED_CONCLUSION,
         "n2_reference_json": str(n2_json_path),
         "i5_reference_json": str(i5_json_path),

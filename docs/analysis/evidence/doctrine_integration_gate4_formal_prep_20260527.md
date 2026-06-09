@@ -64,6 +64,6 @@ checklist §3.4 の Gate 4 通過条件について、**層 B 完了項目** vs 
 
 ## 参照
 
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.4
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §3.4
 - [gate3 formal prep](./doctrine_integration_gate3_formal_prep_20260527.md)（テンプレート形式の参考）
 - [gate4 rehearsal](./doctrine_integration_gate4_rehearsal_20260527.md)

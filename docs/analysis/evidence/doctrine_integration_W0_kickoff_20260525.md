@@ -2,7 +2,7 @@
 
 ## 概要
 
-`work/plan/` 4 文書に基づき Doctrine Integration 16 週ロードマップを着手した。本証跡は W0 準備と W1 初日（Phase 1.A + P7 + P2 雛形）の完了記録である。
+`docs/plan/` + `docs/history/plans/` 4 文書に基づき Doctrine Integration 16 週ロードマップを着手した。本証跡は W0 準備と W1 初日（Phase 1.A + P7 + P2 雛形）の完了記録である。
 
 ## 起算日
 

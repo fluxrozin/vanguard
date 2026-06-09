@@ -347,7 +347,7 @@ def build_n4_gate_decision_artifact(
         "analysis_phase": ANALYSIS_PHASE,
         "source_phase": SOURCE_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "references": {
             "i5_json": str(i5_json_path),
             "n2_json": str(n2_json_path),

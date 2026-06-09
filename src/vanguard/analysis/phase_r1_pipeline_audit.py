@@ -710,7 +710,7 @@ def render_phase_r1_markdown(artifact: PhaseR1Artifact) -> str:
         "# Phase R R1 — t6-native データ管線監査",
         "",
         f"- verified_at: **{datetime.now(tz=UTC).date().isoformat()}**",
-        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)",
+        "- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)",
         "- 目的: Phase I 以降の t6-native 管線を end-to-end 監査し **R4 着手 go/no-go** を固定する",
         "",
         "## 1. 判定サマリー",

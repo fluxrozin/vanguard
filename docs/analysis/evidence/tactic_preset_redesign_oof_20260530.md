@@ -2,7 +2,7 @@
 
 Status: **条件付き GO（staging）**（2026-05-30）
 
-正本: [`work/plan/tactic-preset-redesign-design.md`](../../../work/plan/tactic-preset-redesign-design.md) §6.1–6.3
+正本: [`docs/history/plans/tactic-preset/tactic-preset-redesign-design.md`](../../history/plans/tactic-preset/tactic-preset-redesign-design.md) §6.1–6.3
 
 ## 1. 実行条件
 
@@ -91,6 +91,6 @@ NO_BET は **低下**。DD は legacy 比悪化（許容 +10% 超）— BET 増�
 
 ## 8. 関連
 
-- 計画: [`tactic-preset-redesign-plan.md`](../../../work/plan/tactic-preset-redesign-plan.md)
+- 計画: [`tactic-preset-redesign-plan.md`](../../history/plans/tactic-preset/tactic-preset-redesign-plan.md)
 - Frontend: `ProRaceTacticField` ツールチップ（分散=多点数・小額・券種 cap）
 - spec: `docs/spec/optimization-design.md` §10.7 · `webui-guide.md` §9.4.5

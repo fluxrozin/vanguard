@@ -782,7 +782,7 @@ PRO/PLAY primary HEX について 2026-05-26 ユーザー合議で以下が確�
 
 ### 13.1 B-1 roadmap 圧縮（Stage 3b 加速）
 
-`work/plan/doctrine-integration-roadmap.md` §1.1 加速トラック gantt に **Stage 3b ビジュアルリフレッシュ** を追加した。
+`docs/history/plans/doctrine-integration/doctrine-integration-roadmap.md` §1.1 加速トラック gantt に **Stage 3b ビジュアルリフレッシュ** を追加した。
 
 | PR  | 内容                                            | 想定期間 | 加速トラック配置                        | 完了基準                      |
 | --- | ----------------------------------------------- | -------- | --------------------------------------- | ----------------------------- |
@@ -853,7 +853,7 @@ docker compose up -d
 #    Linux/WSL2: gnome-screenshot -a / scrot 等
 # 4. ファイル名規約: stage3b_before_<route>_<device>.png
 #    例: stage3b_before_v2-pro_mobile.png / stage3b_before_v2-pro-races_pc.png
-# 5. work/plan/stage3b_screenshots/ に格納（.gitignore 追加推奨）
+# 5. docs/plan/stage3b_screenshots/ に格納（.gitignore 追加推奨）
 ```
 
 撮影完了後、AFTER スクショ（PR ④ マージ後）と比較するため**同じデバイスサイズ・同じレース ID（できれば現実のレース日）で再撮影**する。

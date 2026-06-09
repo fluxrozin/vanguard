@@ -1,7 +1,7 @@
 # Phase L0.4: Phase L frozen conclusion
 
 - generated_at: `2026-06-03T04:48:44.068977+00:00`
-- plan: `work/plan/v33_phase_l_shadow_run_design.md`
+- plan: `docs/history/plans/phase-remediation/v33_phase_l_shadow_run_design.md`
 - l03_evidence: `artifacts/monitoring/t6_native_ev_shadow_run_stability_review_20260603.json`
 
 ## Disclaimer

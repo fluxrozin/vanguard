@@ -39,5 +39,5 @@ Plan §5.17.3 では PRO/PLAY は **「たまに切り替えるもの」** と�
 ## 正本同期
 
 - [`webui-guide.md`](../../spec/webui-guide.md) §9.1・§9.2.1・§9.9.2
-- [`doctrine-integration-plan.md`](../../../work/plan/doctrine-integration-plan.md) §5.17.3 追補
-- [`doctrine-integration-checklist.md`](../../../work/plan/doctrine-integration-checklist.md) §5.14 follow-up 行
+- [`doctrine-integration-plan.md`](../../history/plans/doctrine-integration/doctrine-integration-plan.md) §5.17.3 追補
+- [`doctrine-integration-checklist.md`](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §5.14 follow-up 行

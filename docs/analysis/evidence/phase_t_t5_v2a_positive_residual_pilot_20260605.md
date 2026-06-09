@@ -1,7 +1,7 @@
 # Phase T T5-v2a — Positive Residual Pilot
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - v2 design: [`phase_t_t5_v2_objective_target_design_20260605.md`](./phase_t_t5_v2_objective_target_design_20260605.md)
 - v1 diagnostic: [`phase_t_t5_v1_failure_diagnostic_20260605.md`](./phase_t_t5_v1_failure_diagnostic_20260605.md)
 

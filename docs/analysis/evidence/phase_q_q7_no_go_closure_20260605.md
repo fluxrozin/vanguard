@@ -3,10 +3,10 @@
 > **後追い（2026-06-08）**: [`tactic_preset_v3_operator_prod_activation_20260608.md`](./tactic_preset_v3_operator_prod_activation_20260608.md) — **Operator 本番試用 GO**（管理者限定 · AUD-26 観察再開）。本書の Q7-3（AUD-26 pause）は **Phase Q 正式採用 GO** の拒否であり、試用レーンとは別である。
 
 - council_at: **2026-06-05**
-- plan: [`v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
+- plan: [`v36_phase_q_execution_remediation.md`](../../history/plans/phase-remediation/v36_phase_q_execution_remediation.md)
 - G-Q6 正本: [`phase_q_q6_holdout_gate_20260604.md`](./phase_q_q6_holdout_gate_20260604.md)
 - 全体レポート: [`phase_q_full_report_20260605.md`](./phase_q_full_report_20260605.md)
-- 次 Phase: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- 次 Phase: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
 ## 1. 合議の目的
 
@@ -37,16 +37,16 @@ Phase Q **G-Q6 採用 NO-GO** を正式承認し、**Phase Q を NO-GO クロー
 
 ## 4. Q7 決定事項
 
-| ID   | 決定                  | 内容                                                                                                       |
-| ---- | --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Q7-1 | **G-Q6 承認**         | `proceed: False` を正本とする                                                                              |
-| Q7-2 | **本番 flag**         | `VANGUARD_TACTIC_PROFILE_V2` 等 **変更しない · OFF 維持**                                                  |
-| Q7-3 | **staging**           | **AUD-26 再開しない · pause 継続**                                                                         |
-| Q7-4 | **層 C / TP-O5**      | **解凍しない**                                                                                             |
-| Q7-5 | **AUD-7 zone_filter** | **本番反映しない**                                                                                         |
-| Q7-6 | **Phase Q クローズ**  | **`phase_q_closed_no_go`**                                                                                 |
-| Q7-7 | **Phase R 起票**      | [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) を正本とする |
-| Q7-8 | **2026 Q1 の格下げ**  | 採用 GO/NO-GO には **使用しない**（診断済み holdout · 失敗分解のみ）                                       |
+| ID   | 決定                  | 内容                                                                                                                          |
+| ---- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Q7-1 | **G-Q6 承認**         | `proceed: False` を正本とする                                                                                                 |
+| Q7-2 | **本番 flag**         | `VANGUARD_TACTIC_PROFILE_V2` 等 **変更しない · OFF 維持**                                                                     |
+| Q7-3 | **staging**           | **AUD-26 再開しない · pause 継続**                                                                                            |
+| Q7-4 | **層 C / TP-O5**      | **解凍しない**                                                                                                                |
+| Q7-5 | **AUD-7 zone_filter** | **本番反映しない**                                                                                                            |
+| Q7-6 | **Phase Q クローズ**  | **`phase_q_closed_no_go`**                                                                                                    |
+| Q7-7 | **Phase R 起票**      | [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md) を正本とする |
+| Q7-8 | **2026 Q1 の格下げ**  | 採用 GO/NO-GO には **使用しない**（診断済み holdout · 失敗分解のみ）                                                          |
 
 ## 5. Q 延長禁止（Post-Q 禁止事項）
 

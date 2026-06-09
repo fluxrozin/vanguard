@@ -215,5 +215,5 @@ w23 DB 到達
 - [HAND-P5-1 minutes](./doctrine_integration_P5_P8_P11_handover_council_minutes_20260528.md)
 - [stage3 minutes](./doctrine_integration_P5_stage3_council_minutes_20260528.md)（2026-05-28 第一合議）
 - [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)
-- [checklist §3.4](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.4](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - runbook §5.3 Phase 5.D / §5.6 ロールバック

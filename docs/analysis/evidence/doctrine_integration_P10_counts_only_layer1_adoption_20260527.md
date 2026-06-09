@@ -78,4 +78,4 @@ counts-only ablation（0.2359）と **同一 logloss** — 母艦 TOML への co
 - [Gate 2 P10 pack](./doctrine_integration_gate2_p10_council_pack_20260527.md)
 - [P10 merge_go](./doctrine_integration_P10_merge_go_20260525.md)
 - [trouble Gate 3 再確認](./doctrine_integration_P10_trouble_count_gate3_20260527.md)
-- [checklist §4.17e](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §4.17e](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

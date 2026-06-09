@@ -129,4 +129,4 @@ uv run pytest tests/unit/test_internal_auth_api.py
 | 2026-05-29 | Major 8 件追補対応後にステータス更新                                              |
 | 2026-05-29 | Minor 6 件追補対応後にステータス更新（1062 passed）                               |
 | 2026-05-29 | 次アクション 3 件（R-007・R-015・デプロイ前チェックリスト）対応                   |
-| 2026-06-02 | 正本パスを `docs/analysis/evidence/` へ移行（`work/review/` はリダイレクト stub） |
+| 2026-06-02 | 正本パスを `docs/analysis/evidence/` へ移行（`docs/review/` はリダイレクト stub） |

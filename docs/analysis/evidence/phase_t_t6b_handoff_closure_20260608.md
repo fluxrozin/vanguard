@@ -1,7 +1,7 @@
 # Phase T T6-B — Handoff Closure (Release B)
 
 - generated_at: **2026-06-08**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - T6-B BT: [`phase_t_t6b_limited_backtest_20260605.md`](./phase_t_t6b_limited_backtest_20260605.md)
 
 ## 0. Verdict

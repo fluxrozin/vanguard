@@ -274,7 +274,7 @@ def build_n1_funnel_counterfactual_artifact(
         "analysis_phase": ANALYSIS_PHASE,
         "source_phase": SOURCE_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "oof_paths": {key: str(path) for key, path in window_paths.items()},
         "settlement_dir": str(settlement_dir),
         "d6_gate_reference": gate_ref,

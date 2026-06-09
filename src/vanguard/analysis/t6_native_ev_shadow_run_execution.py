@@ -48,7 +48,7 @@ from vanguard.services.prediction_service import _build_ticket_candidates
 APPROACH = "t6_native_ev_shadow_run_execution"
 APPROACH_VERSION = "t6_native_ev_shadow_run_execution_v1"
 
-PLAN_REF = "work/plan/v34_phase_m_shadow_run_execution_design.md"
+PLAN_REF = "docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md"
 PHASE_L_CONCLUSION_REF = "docs/analysis/evidence/t6_native_ev_phase_l_conclusion_20260603.md"
 
 DEFAULT_PRE_RACE_DIR = Path("artifacts/shadow_run/pre_race")

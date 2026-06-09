@@ -72,4 +72,4 @@ uv run task quality:frontend  # PLAY 分離 pytest 含む
 - [P17 kickoff pack](./doctrine_integration_P17_kickoff_pack_20260525.md)
 - [Stage 5 kickoff](./doctrine_integration_P17_stage5_kickoff_20260527.md)
 - [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §6
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §6

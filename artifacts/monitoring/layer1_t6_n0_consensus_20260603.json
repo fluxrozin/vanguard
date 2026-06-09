@@ -3,7 +3,7 @@
   "approach": "layer1_t6_n0_consensus",
   "approach_version": "layer1_t6_n0_consensus_v1",
   "phase": "N0_consensus",
-  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
   "inputs": {
     "i5_json": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json",
     "failure_json": "artifacts/monitoring/standard_v31_t6_native_failure_analysis_20260603.json",

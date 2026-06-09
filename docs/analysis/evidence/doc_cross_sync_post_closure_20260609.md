@@ -1,7 +1,7 @@
 # ドキュメント横断同期 — 計画キュー完走後 — 2026-06-09
 
 - generated_at: `2026-06-09`
-- scope: 実装状況 · 合議結論 · 開発姿勢 · チャット議論（次タスク洗い出し）を guide / spec / overview / work/plan に反映
+- scope: 実装状況 · 合議結論 · 開発姿勢 · チャット議論（次タスク洗い出し）を guide / spec / overview / docs/plan に反映
 
 ## 1. 同期の背景
 
@@ -38,27 +38,27 @@
 | guide     | `docs/README.md`                            | 読了順 · Phase T 表記                  |
 | overview  | `10-safety-limits-and-roadmap.md`           | §5.5 v39 起票済み表                    |
 | overview  | `README.md`                                 | 開発姿勢日付                           |
-| work/plan | `README.md`                                 | 主軸表記 · v39 4 件追加                |
-| work/plan | `v39_quarterly_development_plan_2026q3.md`  | **新規** — 傘計画 U1/U2/U3             |
-| work/plan | `v39_combo87106_shadow_deepening_plan.md`   | **新規** — U1 COMBO 深掘り BT          |
-| work/plan | `v39_data_triggered_optional_lanes_plan.md` | **新規** — U2 データ待ち任意レーン     |
-| work/plan | `v39_quarterly_checklist.md`                | **新規** — U1–U3 チェックリスト        |
-| work/plan | `doctrine-integration-checklist.md`         | §6 四半期計画 `[x]` · v39 リンク       |
-| work/plan | `doctrine-integration-plan.md`              | §0.0 次四半期 **起票済**               |
+| docs/plan | `README.md`                                 | 主軸表記 · v39 4 件追加                |
+| docs/plan | `v39_quarterly_development_plan_2026q3.md`  | **新規** — 傘計画 U1/U2/U3             |
+| docs/plan | `v39_combo87106_shadow_deepening_plan.md`   | **新規** — U1 COMBO 深掘り BT          |
+| docs/plan | `v39_data_triggered_optional_lanes_plan.md` | **新規** — U2 データ待ち任意レーン     |
+| docs/plan | `v39_quarterly_checklist.md`                | **新規** — U1–U3 チェックリスト        |
+| docs/plan | `doctrine-integration-checklist.md`         | §6 四半期計画 `[x]` · v39 リンク       |
+| docs/plan | `doctrine-integration-plan.md`              | §0.0 次四半期 **起票済**               |
 | evidence  | 本書                                        | 横断同期記録                           |
 
 **意図的に §6 追記なし**: 本番未反映の開発レーン完走のみ（[`docs-sync.md`](../../guide/docs-sync.md) §2「開発レーン実装バッチ」）。
 
 ## 4. 次アクション（v39 起票後）
 
-| 優先   | 内容                                  | 正本 / トリガ                                                                                                               |
-| ------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **U1** | COMBO-87106 追加 BT · 感度            | [`v39_combo87106_shadow_deepening_plan.md`](../../../work/plan/v39_combo87106_shadow_deepening_plan.md) — **即時着手可**    |
-| **U2** | 6月 OOF → R5-final audit（記録のみ）  | [`v39_data_triggered_optional_lanes_plan.md`](../../../work/plan/v39_data_triggered_optional_lanes_plan.md) — OOF 到着      |
-| **U2** | sealed_2026Q3 → 正式 T-G6（任意）     | 同上 — Q3 DB 到着                                                                                                           |
-| **U3** | 四半期レビュー · 次期方針             | [`v39_quarterly_development_plan_2026q3.md`](../../../work/plan/v39_quarterly_development_plan_2026q3.md) §4 — **2026-09+** |
-| 常時   | 変更ごとの品質サイクル                | コード編集時                                                                                                                |
-| 保留   | 層 A W2 · Gate 1–4 · Release B 実運用 | **本番運用再開時**                                                                                                          |
+| 優先   | 内容                                  | 正本 / トリガ                                                                                                              |
+| ------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **U1** | COMBO-87106 追加 BT · 感度            | [`v39_combo87106_shadow_deepening_plan.md`](../../plan/active/v39_combo87106_shadow_deepening_plan.md) — **即時着手可**    |
+| **U2** | 6月 OOF → R5-final audit（記録のみ）  | [`v39_data_triggered_optional_lanes_plan.md`](../../plan/active/v39_data_triggered_optional_lanes_plan.md) — OOF 到着      |
+| **U2** | sealed_2026Q3 → 正式 T-G6（任意）     | 同上 — Q3 DB 到着                                                                                                          |
+| **U3** | 四半期レビュー · 次期方針             | [`v39_quarterly_development_plan_2026q3.md`](../../plan/active/v39_quarterly_development_plan_2026q3.md) §4 — **2026-09+** |
+| 常時   | 変更ごとの品質サイクル                | コード編集時                                                                                                               |
+| 保留   | 層 A W2 · Gate 1–4 · Release B 実運用 | **本番運用再開時**                                                                                                         |
 
 ## 5. evidence 遡及改訂
 

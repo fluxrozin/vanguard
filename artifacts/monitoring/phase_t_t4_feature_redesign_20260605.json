@@ -5,7 +5,7 @@
   "t1_evidence": "docs/analysis/evidence/phase_t_t1_market_baseline_core_20260605.md",
   "t2_evidence": "docs/analysis/evidence/phase_t_t2_target_expansion_20260605.md",
   "t3_evidence": "docs/analysis/evidence/phase_t_t3_objective_redesign_20260605.md",
-  "plan": "work/plan/v38_phase_t_strong_l1_rebuild.md",
+  "plan": "docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md",
   "feature_lane_contract": {
     "lane_l1_pure": {
       "purpose": "new L1 training input only",

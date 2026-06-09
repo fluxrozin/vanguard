@@ -2,8 +2,8 @@
 
 - date: **2026-06-04**
 - status: **Q0 合議確定 (2026-06-04)** — [`phase_q_q0_consensus_20260604.md`](./phase_q_q0_consensus_20260604.md)
-- plan: [`v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
-- checklist: [`v36_phase_q_checklist.md`](../../../work/plan/v36_phase_q_checklist.md)
+- plan: [`v36_phase_q_execution_remediation.md`](../../history/plans/phase-remediation/v36_phase_q_execution_remediation.md)
+- checklist: [`v36_phase_q_checklist.md`](../../history/plans/phase-remediation/v36_phase_q_checklist.md)
 
 ---
 
@@ -17,16 +17,16 @@ Phase N 次レーン（selector / preset 再設計）およびレビュー指摘
 
 ## 2. 正本 BT サマリー
 
-| 項目          |                                                                                                                  値 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------: |
-| レビュー      | [`pro_preset_quint_backtest_review_20260604.md`](../../../work/review/pro_preset_quint_backtest_review_20260604.md) |
-| JSON          |                                                      `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
-| 相対 ROI 最大 |                                                                                                         標準 90.94% |
-| 標準 窓別     |                                                                                2023_2024 111.73% / 2024_2025 61.77% |
-| AUC (win)     |                                                                                                               0.796 |
-| ECE           |                                                                                                             2.38 pt |
-| 封印窓        |                                                                                                                なし |
-| proceed       |                                                                                                               False |
+| 項目          |                                                                                                          値 |
+| ------------- | ----------------------------------------------------------------------------------------------------------: |
+| レビュー      | [`pro_preset_quint_backtest_review_20260604.md`](../../review/pro_preset_quint_backtest_review_20260604.md) |
+| JSON          |                                              `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
+| 相対 ROI 最大 |                                                                                                 標準 90.94% |
+| 標準 窓別     |                                                                        2023_2024 111.73% / 2024_2025 61.77% |
+| AUC (win)     |                                                                                                       0.796 |
+| ECE           |                                                                                                     2.38 pt |
+| 封印窓        |                                                                                                        なし |
+| proceed       |                                                                                                       False |
 
 ---
 

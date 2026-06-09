@@ -1,7 +1,7 @@
 # Phase T P0 — 研究 L1 候補確定 · 能動レーンクローズ
 
 - generated_at: `2026-06-08T23:43:33.367403+00:00`
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 ## 0. Verdict
 

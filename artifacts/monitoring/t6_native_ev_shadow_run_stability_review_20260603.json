@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_shadow_run_stability_review",
   "approach_version": "t6_native_ev_shadow_run_stability_review_v1",
   "phase": "L03_shadow_run_stability_review",
-  "plan_ref": "work/plan/v33_phase_l_shadow_run_design.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v33_phase_l_shadow_run_design.md",
   "disclaimer_ja": "本診断は adoption / 本番投入ではない。gate・券種構成・stake sizing・実購入ロジックは変更していない。",
   "disclaimer_en": "This is not adoption. This is not production activation. This does not change gate, bet composition, stake sizing, or purchase logic.",
   "l02_evidence_ref": "artifacts/monitoring/t6_native_ev_production_shadow_run_design_20260603.json",

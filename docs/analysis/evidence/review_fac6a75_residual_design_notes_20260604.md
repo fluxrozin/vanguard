@@ -1,7 +1,7 @@
 # レビュー fac6a75 残タスク — 設計メモ (m-S6 / M-S4)
 
 **日付**: 2026-06-04  
-**参照**: `work/review/vanguard_review_fac6a75.md` §3 m-S6, §3 M-S4
+**参照**: `docs/review/vanguard_review_fac6a75.md` §3 m-S6, §3 M-S4
 
 ## M-S4（破産確率）— 採用範囲
 
@@ -33,5 +33,5 @@
 - Kelly 週次: 週次 JSON + mutation + `GET /portfolio/weekly-kelly-sync` + PRO UI + `uv run task ops:apply-weekly-kelly`
 - `jti` リプレイ: `src/vanguard/auth/jti_store.py`（メモリ / `VANGUARD_AUTH_JTI_STORE_PATH`）
 - auto-halt 解除記録: `POST /portfolio/auto-halt/release` + JSONL（自動停止は不採用）
-- クローズ一覧: `work/review/fac6a75_closure_status.md`
+- クローズ一覧: `docs/review/fac6a75_closure_status.md`
 - jvstable 監査: `docs/analysis/evidence/jvstable_race_entry_stats_audit_checklist_20260604.md`

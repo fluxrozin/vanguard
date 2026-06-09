@@ -4,7 +4,7 @@
 - source_phase: `I5`
 - analysis_phase: `N3`
 - input_oof: `frozen_i5`
-- plan: `work/plan/v35_phase_n_strategy_layer_remediation.md`
+- plan: `docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md`
 - n3_verdict: `win_focus_signal_found_but_gate_unmet`
 - diagnostic_only: `True`
 

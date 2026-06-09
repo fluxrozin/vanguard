@@ -1,0 +1,2815 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanguard 思想書 Vol.IV ・ 規律編</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;family=Shippori+Mincho:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #efe5ce;
+        --ink-2: #f6ecd5;
+        --ink-3: #e3d6b2;
+        --paper: #1a140e;
+        --paper-dim: #3d3322;
+        --paper-mute: #6f6043;
+        --gold: #8a6420;
+        --gold-deep: #5e4314;
+        --wine: #7a2532;
+        --wine-glow: #5e1721;
+        --turf: #2f4a26;
+        --rule: #c4b483;
+        --rule-2: #d8c89a;
+        --accent: var(--wine);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Noto Sans JP", "Shippori Mincho", serif;
+        font-weight: 300;
+        line-height: 1.85;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        background-image:
+          radial-gradient(
+            ellipse 80% 50% at 50% 0%,
+            rgba(122, 37, 50, 0.08),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 40% at 0% 100%,
+            rgba(138, 100, 32, 0.05),
+            transparent 60%
+          );
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        color: var(--wine-glow);
+        text-decoration: underline;
+      }
+      strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      em.it {
+        font-style: italic;
+        color: var(--accent);
+      }
+      code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9em;
+        background: var(--ink-3);
+        padding: 1px 6px;
+        border-radius: 2px;
+        color: var(--paper);
+      }
+      .cover {
+        padding: 110px 0 90px;
+        border-bottom: 2px solid var(--rule);
+        background: linear-gradient(
+          180deg,
+          rgba(122, 37, 50, 0.04) 0%,
+          transparent 100%
+        );
+      }
+      .cover-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      .cover-eyebrow {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        letter-spacing: 0.18em;
+        font-size: 14px;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .cover-eyebrow::before,
+      .cover-eyebrow::after {
+        content: "";
+        height: 1px;
+        background: var(--wine-glow);
+        flex: 0 1 60px;
+        opacity: 0.6;
+      }
+      .cover-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 700;
+        font-size: clamp(48px, 7vw, 92px);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 28px;
+      }
+      .cover-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        display: block;
+        font-size: 0.5em;
+        letter-spacing: 0.02em;
+        margin-top: 12px;
+      }
+      .cover-tagline {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--paper-dim);
+        max-width: 760px;
+        line-height: 1.95;
+        margin-bottom: 40px;
+      }
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 48px;
+        padding-top: 32px;
+        border-top: 1px solid var(--rule);
+      }
+      .cover-meta-item {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .cover-meta-item .label {
+        display: block;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        margin-bottom: 4px;
+      }
+      .cover-meta-item .value {
+        color: var(--paper);
+        font-weight: 500;
+      }
+      .toc {
+        padding: 64px 0 56px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .toc-title {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 14px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 32px;
+      }
+      .toc-grid a {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        padding: 8px 0;
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        color: var(--paper);
+        border-bottom: 1px dotted var(--rule-2);
+      }
+      .toc-grid a .sec {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-size: 13px;
+        letter-spacing: 0.05em;
+        flex: 0 0 60px;
+      }
+      .toc-grid a:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      section {
+        padding: 90px 0 80px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .section-frame {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .section-frame .sec-no {
+        color: var(--wine-glow);
+        font-weight: 600;
+      }
+      .section-frame .sec-tag {
+        color: var(--paper-mute);
+        font-style: normal;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+      }
+      .section-title {
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4.5vw, 52px);
+        line-height: 1.15;
+        margin-bottom: 36px;
+        letter-spacing: -0.01em;
+      }
+      .section-title em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 0.5em;
+        display: block;
+        letter-spacing: 0.04em;
+        margin-top: 8px;
+      }
+      .lead {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 40px;
+      }
+      .lead strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .prose {
+        font-family: "Shippori Mincho", serif;
+        font-size: 16px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        max-width: 820px;
+        margin-bottom: 24px;
+      }
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .sub-h {
+        font-family: "Shippori Mincho", serif;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 48px 0 18px;
+        color: var(--paper);
+      }
+      .sub-h em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 500;
+        color: var(--accent);
+        font-size: 14px;
+        margin-left: 12px;
+        letter-spacing: 0.06em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 24px 0 32px;
+        font-size: 14px;
+      }
+      th {
+        text-align: left;
+        padding: 12px 14px;
+        background: var(--ink-2);
+        border-bottom: 2px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--paper);
+        letter-spacing: 0.04em;
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule);
+        font-family: "Shippori Mincho", serif;
+        font-size: 13.5px;
+        line-height: 1.7;
+        color: var(--paper-dim);
+        vertical-align: top;
+      }
+      td strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      td.center,
+      th.center {
+        text-align: center;
+      }
+      td.mono,
+      th.mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .pill-ok {
+        background: rgba(47, 74, 38, 0.15);
+        color: var(--turf);
+        border: 1px solid var(--turf);
+      }
+      .pill-gap {
+        background: rgba(122, 37, 50, 0.12);
+        color: var(--wine);
+        border: 1px solid var(--wine);
+      }
+      .pill-partial {
+        background: rgba(138, 100, 32, 0.12);
+        color: var(--gold-deep);
+        border: 1px solid var(--gold);
+      }
+      .callout {
+        background: var(--ink-2);
+        border-left: 3px solid var(--accent);
+        padding: 24px 28px;
+        margin: 28px 0;
+      }
+      .callout.gap {
+        border-left-color: var(--wine);
+      }
+      .callout.ok {
+        border-left-color: var(--turf);
+      }
+      .callout.gold {
+        border-left-color: var(--gold);
+      }
+      .callout-label {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .callout.gap .callout-label {
+        color: var(--wine);
+      }
+      .callout.ok .callout-label {
+        color: var(--turf);
+      }
+      .callout.gold .callout-label {
+        color: var(--gold-deep);
+      }
+      .callout-body {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+      }
+      .callout-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin: 28px 0 36px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        margin: 28px 0 36px;
+      }
+      .card {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        padding: 26px 24px;
+      }
+      .card-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--paper-mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .card-title {
+        font-family: "Shippori Mincho", serif;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        line-height: 1.3;
+      }
+      .card-body {
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--paper-dim);
+        font-family: "Shippori Mincho", serif;
+      }
+      .card-body strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .formula {
+        background: var(--ink-2);
+        border: 1px solid var(--rule);
+        border-left: 3px solid var(--accent);
+        padding: 22px 28px;
+        margin: 22px 0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13.5px;
+        line-height: 1.95;
+        color: var(--paper);
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .quote {
+        font-family: "Shippori Mincho", serif;
+        font-size: 24px;
+        line-height: 1.7;
+        color: var(--paper);
+        text-align: center;
+        max-width: 880px;
+        margin: 60px auto;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .quote em {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--accent);
+        font-weight: 500;
+      }
+      .quote-attr {
+        margin-top: 18px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-align: center;
+      }
+      .epigraph {
+        margin: 56px auto 0;
+        max-width: 720px;
+        padding: 28px 32px;
+        background: var(--ink-2);
+        border-top: 1px solid var(--rule);
+        border-bottom: 1px solid var(--rule);
+      }
+      .epigraph-text {
+        font-family: "Shippori Mincho", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: var(--paper-dim);
+        line-height: 1.95;
+        text-align: center;
+      }
+      .epigraph-attr {
+        margin-top: 14px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: var(--paper-mute);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-align: center;
+      }
+      .footer-stamp {
+        padding: 56px 0;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.2em;
+        border-top: 2px solid var(--rule);
+      }
+      .footer-stamp .signoff {
+        margin-top: 16px;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: var(--paper-dim);
+        letter-spacing: 0.06em;
+      }
+      ul {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 24px;
+        margin: 14px 0 24px;
+      }
+      ul li {
+        margin-bottom: 8px;
+      }
+      ul li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      ol {
+        font-family: "Shippori Mincho", serif;
+        font-size: 15px;
+        line-height: 1.95;
+        color: var(--paper-dim);
+        padding-left: 26px;
+        margin: 14px 0 24px;
+      }
+      ol li {
+        margin-bottom: 10px;
+      }
+      ol li strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      hr {
+        border: none;
+        border-top: 1px dashed var(--rule-2);
+        margin: 36px 0;
+      }
+      @media (max-width: 880px) {
+        .wrap,
+        .cover-inner {
+          padding: 0 20px;
+        }
+        .cover-meta {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .toc-grid {
+          grid-template-columns: 1fr;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="cover-inner">
+        <div class="cover-eyebrow">
+          Vanguard Doctrine ／ Volume Four ／ Discipline &amp; Survival
+        </div>
+        <h1 class="cover-title">規律編<em>How We Survive the Variance</em></h1>
+        <p class="cover-tagline">
+          認識・計量・手段がそろっても、規律がなければ生き残れない。本巻は σ
+          管理と¼ Kelly、P(ruin)比喩、NO_BET
+          規律と「待ち」の哲学、採用ゲートの構造、検証鎖の長さ、時間軸規律、心理規律、思想ロールバックまでを論じる。<strong>運用責任者・採用ゲート判定者の手元書</strong>。
+        </p>
+        <div class="cover-meta">
+          <div class="cover-meta-item">
+            <span class="label">Series</span>
+            <span class="value">Vanguard 思想書（全 5 巻）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Volume</span>
+            <span class="value">Vol.IV ／ 規律編</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Audience</span>
+            <span class="value">運用責任者・採用ゲート判定者</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Status</span>
+            <span class="value">Draft v1.0</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Sources</span>
+            <span class="value">Vol.04 §01–§09 / Doctrine §05–§07</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Position</span>
+            <span class="value">docs/doctrine/（思想素材集）</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Compiled</span>
+            <span class="value">2026-05-24</span>
+          </div>
+          <div class="cover-meta-item">
+            <span class="label">Type</span>
+            <span class="value">Doctrine, Not a Plan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <nav class="toc">
+        <div class="toc-title">― Table of Contents ―</div>
+        <div class="toc-grid">
+          <a href="#recap"
+            ><span class="sec">§00</span> Vol.III からの引き継ぎ</a
+          >
+          <a href="#kelly"><span class="sec">§01</span> σ 管理と ¼ Kelly</a>
+          <a href="#ruin"><span class="sec">§02</span> P(ruin) は比喩である</a>
+          <a href="#drawdown-views"
+            ><span class="sec">§02-a</span> ドローダウンの 4 視点</a
+          >
+          <a href="#ev-selection"
+            ><span class="sec">§02-b</span> 期待値による参加選別</a
+          >
+          <a href="#nobet"
+            ><span class="sec">§03</span> NO_BET 規律と「待ち」</a
+          >
+          <a href="#gates"><span class="sec">§04</span> 採用ゲートの構造</a>
+          <a href="#three-constraints"
+            ><span class="sec">§04-a</span> 3 つの制約：入口・量・時間</a
+          >
+          <a href="#chain"><span class="sec">§05</span> 検証鎖の長さ</a>
+          <a href="#time"><span class="sec">§06</span> 時間軸規律</a>
+          <a href="#psyche"><span class="sec">§07</span> 心理規律</a>
+          <a href="#rollback"><span class="sec">§08</span> 思想ロールバック</a>
+          <a href="#coda"><span class="sec">§09</span> Coda — 規律編の結論</a>
+          <a href="#appendix-a"
+            ><span class="sec">付録 A</span> 採用ゲート判定基準</a
+          >
+          <a href="#appendix-b"
+            ><span class="sec">付録 B</span> ベテランが捨てる 15 状況</a
+          >
+        </div>
+      </nav>
+
+      <section id="recap">
+        <div class="section-frame">
+          <span class="sec-no">§ 00</span>
+          <span class="sec-tag">RECAP — FROM VOLUME III</span>
+        </div>
+        <h2 class="section-title">
+          Vol.III からの引き継ぎ<em>From Means to Survival</em>
+        </h2>
+
+        <p class="lead">
+          手段編は思想を券に落とした。だが、券を毎週買い続けるためには、<strong>長期に生き残る規律</strong>が必要である。本巻は、Vanguard
+          が運用される時間軸の上で、<strong>思想と数値が両方破れない</strong>ための規律の体系である。
+        </p>
+
+        <h3 class="sub-h">引き継ぐ装置<em>Inventory</em></h3>
+        <ul>
+          <li>
+            <strong>Tenet iii σ &gt; α</strong> ─ 本巻の中心原理。¼
+            Kelly・連敗停止・DD ガード・MILP 上限の五重防御。
+          </li>
+          <li>
+            <strong>採用ゲート（ROI / DD / n_bets）</strong> ─
+            既に運用中。緩めない（Vol.I §00 不変条件 v）。
+          </li>
+          <li>
+            <strong>15 状況の NEGATIVE SELECTION</strong> ─ 1–8 は心理規律、9–15
+            は Decision 層 hard filter。
+          </li>
+          <li>
+            <strong>race_type 5 分類</strong> ─ 執行スコープのフィルタ。SKIP
+            の自動化。
+          </li>
+          <li>
+            <strong>4 段論法の不変順序</strong> ─ 軸 → 相手 → 券種 →
+            資金。資金は最後に来る規律。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">Discipline is not the rule. It is the breathing.</em
+            ><br />
+            規律はルールではない。 呼吸である。
+          </p>
+          <p class="epigraph-attr">— Vol.IV の出発点</p>
+        </div>
+      </section>
+
+      <section id="kelly">
+        <div class="section-frame">
+          <span class="sec-no">§ 01</span>
+          <span class="sec-tag">VARIANCE × FRACTIONAL KELLY</span>
+        </div>
+        <h2 class="section-title">
+          σ 管理と ¼ Kelly<em>Variance Discipline, Quartered</em>
+        </h2>
+
+        <p class="lead">
+          認識編 §04 で Tenet iii「σ &gt;
+          α」を論じた。本章はその具体形を、Vanguard の
+          <code>fractional_kelly</code>
+          コードと採用ゲートに沿って正書化する。<strong
+            >本書最大の運用未達である「本番が
+            fixed」を、どの順序で解除するか</strong
+          >を最後に提示する。
+        </p>
+
+        <h3 class="sub-h">Kelly 公式の確認<em>Kelly Reaffirmed</em></h3>
+
+        <div class="formula">
+          # 単純な 2 値ベットの Kelly: f* = (b · p - q) / b = (b · p - (1 - p))
+          / b where: p = 真の勝率 q = 1 - p b = 配当（オッズ - 1） #
+          馬券の文脈に展開: # 単勝で payout が odds の場合: f* = (odds * p - 1)
+          / (odds - 1) ≈ p - q / (odds - 1) (大数化近似) # 全 Kelly
+          では資金が減るリスクが大きい # 1/2 Kelly → DD 期待は 1/4 # 1/4 Kelly →
+          DD 期待は 1/16 # 1/8 Kelly → DD 期待は 1/64
+        </div>
+
+        <p class="prose">
+          DD 期待値が Kelly 比率の二乗で縮むのが、σ 抑制装置として ¼ Kelly
+          が選ばれる構造的根拠である。<strong
+            >α の縮みは線形・σ の縮みは線形・破産確率の縮みは指数</strong
+          >。¼ Kelly はこの三つのバランスにおいて経験的最適とされる。
+        </p>
+
+        <h3 class="sub-h">
+          Vanguard の fractional_kelly 実装<em>What's in the Code</em>
+        </h3>
+        <p class="prose">
+          現行 Vanguard には
+          <code>compute_fractional_kelly_stake</code>
+          関数が実装されている。<code>kelly_fraction = 0.25</code>（¼
+          Kelly）・<code>kelly_bankroll</code>・<code
+            >kelly_max_bet_per_ticket</code
+          >
+          をパラメータとして取る。だが本番の <code>staking_mode</code> は
+          <code>fixed</code> である。
+        </p>
+
+        <div class="formula">
+          PortfolioParams (現行): staking_mode: str = "fixed"
+          fixed_stake_per_ticket: int = 1000 kelly_fraction: float = 0.25 # ¼
+          Kelly kelly_bankroll: float = 1_000_000 kelly_max_bet_per_ticket: int
+          = 5_000 # 単票上限 # 本番起動の手順 (本書が提案): # Step 1: Shadow
+          ラン (staking_mode を "fractional_kelly" にして、 #
+          本番には反映せずバックテストとログのみ) # Step 2: 採用ゲート確認 (ROI
+          ≥ 1.00, DD ≥ -0.20, n_bets ≥ 150) # Step 3: 合議 → 本番 staking_mode =
+          "fractional_kelly" # Step 4: bankroll の月初リバランス自動化
+        </div>
+
+        <h3 class="sub-h">σ の五重防御<em>Five Layers Reaffirmed</em></h3>
+        <p class="prose">
+          認識編 §04 で示した五重防御を、本巻では運用上の状態として整理する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 6%">層</th>
+              <th style="width: 24%">装置</th>
+              <th style="width: 22%">運用状態</th>
+              <th>本巻が提案する次の一手</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono center">1</td>
+              <td><strong>¼ Kelly</strong></td>
+              <td>
+                <span class="pill pill-gap">本番 fixed</span>
+              </td>
+              <td>
+                本番 staking_mode を fractional_kelly に切替（合議＋Shadow
+                経由）
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">2</td>
+              <td><strong>連敗停止</strong></td>
+              <td>
+                <span class="pill pill-partial">手動</span>
+              </td>
+              <td>
+                20 連敗・直近 50 戦 ROI &lt; 0.85・直近 100 戦 DD &lt; -0.25
+                で自動発火
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">3</td>
+              <td><strong>DD ガード</strong></td>
+              <td>
+                <span class="pill pill-ok">運用中</span>
+              </td>
+              <td>採用ゲートとして既に機能。閾値の段階引き上げは不要</td>
+            </tr>
+            <tr>
+              <td class="mono center">4</td>
+              <td><strong>MILP 上限</strong></td>
+              <td>
+                <span class="pill pill-ok">運用中</span>
+              </td>
+              <td>
+                max_total_stake / max_horses / max_tickets で機能。Zone
+                別上限を加える
+              </td>
+            </tr>
+            <tr>
+              <td class="mono center">5</td>
+              <td><strong>NO_BET 規律</strong></td>
+              <td>
+                <span class="pill pill-ok">運用中</span>
+              </td>
+              <td>Decision スコア閾値の本番起動が次の一手（§03 で論じる）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">連敗停止の自動化<em>Auto-Halt Conditions</em></h3>
+        <p class="prose">
+          連敗停止は規律の中で最も人間の判断に依存している。Vanguard
+          は次の自動トリガを Decision 層に追加する。
+        </p>
+
+        <div class="formula">
+          auto_halt_triggers = [ {"name": "consecutive_losses_20", "condition":
+          "consecutive_losses ≥ 20", "action": "halt_until_manual_review"},
+          {"name": "rolling_50_roi_below_0.85", "condition":
+          "rolling_roi(window=50) &lt; 0.85", "action":
+          "halt_until_manual_review"}, {"name": "rolling_100_drawdown_25pct",
+          "condition": "rolling_drawdown(window=100) &lt; -0.25", "action":
+          "halt_until_manual_review"}, {"name": "weekly_roi_below_0.7",
+          "condition": "weekly_roi &lt; 0.7", "action": "warn"}, ] #
+          halt_until_manual_review: # - 自動的に staking_mode を "halt" に切替 #
+          - 通知を運用責任者に送る # - 復帰は合議による明示的なコマンドのみ
+        </div>
+
+        <p class="prose">
+          連敗停止の自動化は<strong>規律違反の最大の供給源を装置で塞ぐ</strong>装置である。「もう少しで連敗が止まりそう」という感覚で運用続行する誘惑を、コードが拒絶する。<strong>復帰は合議のみ</strong>と決める規律を、ロックでなく文化として育てる。
+        </p>
+
+        <h3 class="sub-h">
+          bankroll の月初リバランス<em>Monthly Bankroll Recalibration</em>
+        </h3>
+        <p class="prose">
+          <code>kelly_bankroll</code> は ¼ Kelly
+          計算の入力である。これを月初に自動リバランスする規律を、本書は提案する。
+        </p>
+
+        <ul>
+          <li>
+            <strong>増えた場合</strong> ─ 前月末の純資金が
+            <code>kelly_bankroll</code> を上回ったら、その分を<strong>
+              50% だけ反映</strong
+            >する（過熱防止）。
+          </li>
+          <li>
+            <strong>減った場合</strong> ─ 前月末の純資金が
+            <code>kelly_bankroll</code> を下回ったら、<strong
+              >100% を反映</strong
+            >する（保守的）。
+          </li>
+          <li>
+            <strong>固定下限</strong> ─
+            <code>kelly_bankroll &ge; minimum_kelly_bankroll</code>
+            を保つ（運用継続の最低額）。これを下回ったら<strong>halt</strong>。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >To survive is mathematical. To want to survive is moral.</em
+            ><br />
+            生き残ることは数学である。 生き残ろうと意志することは倫理である。
+          </p>
+          <p class="epigraph-attr">— σ 管理の本質</p>
+        </div>
+      </section>
+
+      <section id="ruin">
+        <div class="section-frame">
+          <span class="sec-no">§ 02</span>
+          <span class="sec-tag">P(RUIN) AS A METAPHOR</span>
+        </div>
+        <h2 class="section-title">
+          P(ruin) は比喩である<em>The Ruin Probability Reread</em>
+        </h2>
+
+        <p class="lead">
+          資料が掲げる「P(ruin) ∝ exp(-2μB / σ²)」「5 年生存率 78% / 55% /
+          18%」のような数値は、思想の核を伝える<strong>比喩</strong>であって、コード定数ではない。<strong>比喩を定数化することは、思想の劣化である</strong>。本章はこの規律を運用上どう守るかを論じる。
+        </p>
+
+        <h3 class="sub-h">比喩としての価値<em>The Value of Metaphor</em></h3>
+        <p class="prose">
+          P(ruin) ∝ exp(-2μB / σ²) は、Wiener
+          過程近似の下での破産確率の閉じた形である。実際の馬券運用は離散・有限・非定常であり、この公式が厳密に成り立つことはない。だが<strong
+            >「σ が大きくなると破産確率が指数的に跳ね上がる」</strong
+          >という方向性の事実は、運用判断の支柱として有用である。
+        </p>
+
+        <p class="prose">
+          ベテランが「資金の 2–5%
+          以内に賭金を抑える」と言うとき、彼らは指数関数を解いていない。だが彼らの経験則は、構造的にこの公式の極小付近に当たる解空間を選んでいる。<strong>比喩は、数式を理解せずに数式の含意を共有する装置</strong>である。
+        </p>
+
+        <h3 class="sub-h">
+          比喩を定数化しない規律<em>Discipline of Not Hardcoding</em>
+        </h3>
+
+        <div class="callout gap">
+          <div class="callout-label">禁止事項</div>
+          <div class="callout-body">
+            Vanguard の TOML / コードに次の定数が現れることは禁止される:<br /><br />
+            <code>five_year_survival_rate_honmei = 0.78</code><br />
+            <code>five_year_survival_rate_naka = 0.55</code><br />
+            <code>five_year_survival_rate_ana = 0.18</code><br /><br />
+            これらの数値は<strong>思想の比喩</strong>であって、運用閾値ではない。コード定数として現れた瞬間、思想は<strong>運用の説明変数</strong>になり、<strong>更新できない教条</strong>に劣化する。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          代替: 実証的定数による思想の運用<em>Three Empirical Constants</em>
+        </h3>
+        <p class="prose">
+          比喩を定数化しないなら、思想は何で運用されるか。<strong>三つの実証的定数</strong>である。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">実証的定数</th>
+              <th style="width: 18%">現行値</th>
+              <th>思想的役割</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>roi_proxy_corrected ≥ 1.00</code></td>
+              <td class="mono">1.00</td>
+              <td>
+                α 規律。「期待値 1.00
+                を割るモデルは採用しない」を最低限のラインとして掲げる。
+              </td>
+            </tr>
+            <tr>
+              <td><code>max_drawdown ≥ -0.20</code></td>
+              <td class="mono">-0.20</td>
+              <td>σ 規律。-20% より大きい DD を出すモデルは採用しない。</td>
+            </tr>
+            <tr>
+              <td><code>n_bets ≥ 150</code></td>
+              <td class="mono">150</td>
+              <td>サンプル規律。150 試行未満で α・σ を推定することを拒む。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          この三つで、Vanguard
+          は思想を<strong>実証可能な閾値</strong>として運用する。比喩としての
+          P(ruin)
+          は、これらの閾値が「どの方向に厳しめか」を運用責任者に伝えるだけの役割を持つ。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A metaphor is a doctrine that hasn't been turned into code. Don't
+              turn it into code.</em
+            ><br />
+            比喩は、コードに変えられていない思想である。
+            コードに変えてはならない。
+          </p>
+          <p class="epigraph-attr">— P(ruin) 比喩定数化禁止</p>
+        </div>
+      </section>
+
+      <section id="drawdown-views">
+        <div class="section-frame">
+          <span class="sec-no">§ 02-a</span>
+          <span class="sec-tag">DRAWDOWN VIEWED FROM FOUR SIDES</span>
+        </div>
+        <h2 class="section-title">
+          ドローダウンの 4 視点<em>Four Views on Drawdown</em>
+        </h2>
+
+        <p class="lead">
+          ドローダウンは<strong>全体最適の評価指標</strong>である。単体レースには「連敗」という概念が存在せず、ドローダウンは時系列の連続性があって初めて意味を持つ。回収率は方向を示し、的中率は安心を与えるが、<strong
+            >「いつ・どこまで・どれだけ長く・どう戻るか」を語るのは DD
+            だけである</strong
+          >。本節は、DD を四つの視点から分解する。
+        </p>
+
+        <h3 class="sub-h">四つの視点<em>The Four Faces of Drawdown</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">METRIC ／ 深さ</div>
+            <div class="card-title">最大ドローダウン</div>
+            <p class="card-body">
+              最悪期に資金がどこまで削られるか。<strong
+                >回収率 105 ％でも最大 DD が 60
+                ％なら途中退場リスクが高い</strong
+              >。深さは「生き残れる賭け方か」を測る最初のふるい。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">METRIC ／ 長さ</div>
+            <div class="card-title">ドローダウン期間</div>
+            <p class="card-body">
+              苦しい時期がどれだけ続くか。<strong>人間の精神的耐久性の限界を測る指標</strong>でもある。長期の谷は数値以上に運用者を消耗させる。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">METRIC ／ 速度</div>
+            <div class="card-title">回復までの時間</div>
+            <p class="card-body">
+              損失を取り戻すのにどれだけかかるか。<strong>長期運用の継続判断に直結する</strong>。回復が遅い戦略は、深さが浅くてもサイズダウンの判断を要する。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">META ／ 設計値</div>
+            <div class="card-title">生存可能性の閾値</div>
+            <p class="card-body">
+              システムが理論上正しくても、<strong>人間が耐えられなければ途中でルールを破る</strong>。DD
+              はその閾値を設計段階で決めるために使う。Vanguard の単券種
+              −0.20／複合 −0.30 はその具現である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            DD を「結果指標」として読むのは半面しか見ていない。<strong
+              >DD は『どこまでなら規律を守れるか』という設計値である</strong
+            >。回収率 105 ％でも DD −60 ％の戦略は、人が耐えられず、
+            ルールが破られて回収率は実現しない。Vol.IV が DD
+            に与える地位は、評価でも結果でもなく、<strong>規律の前提</strong>である。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Drawdown is not the cost of risk-taking. It is the price of
+              staying in the game.</em
+            ><br />
+            ドローダウンはリスクを取る代価ではない。
+            退場せず居続けるための値段である。
+          </p>
+          <p class="epigraph-attr">— ドローダウンの本質</p>
+        </div>
+      </section>
+
+      <section id="ev-selection">
+        <div class="section-frame">
+          <span class="sec-no">§ 02-b</span>
+          <span class="sec-tag">SELECTION BY EXPECTED VALUE</span>
+        </div>
+        <h2 class="section-title">
+          期待値による参加選別<em>Selection by Expected Value</em>
+        </h2>
+
+        <p class="lead">
+          ベテランがレースを絞るのは<strong>当てやすいレースを選んでいるのではない</strong>。期待値の高い勝負だけに資金を投下するという、資金管理・リスク管理の発想である。「絞る」は的中率を上げるための行為ではなく、<strong>長期回収率を維持するための行為</strong>である。
+        </p>
+
+        <h3 class="sub-h">
+          三つの指標、見えるものと見えないもの<em>What Each Metric Hides</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th>指標</th>
+              <th>分かること</th>
+              <th>見えないこと</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>回収率</strong></td>
+              <td>長期的な収益性</td>
+              <td>途中の苦しさ・資金曲線</td>
+            </tr>
+            <tr>
+              <td><strong>的中率</strong></td>
+              <td>当たりやすさ</td>
+              <td>資金の増減パターン</td>
+            </tr>
+            <tr>
+              <td><strong>ドローダウン</strong></td>
+              <td>生存可能性・精神的耐久性</td>
+              <td>—（直接評価可能）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          回収率は方向を示すが谷を語らない。的中率は安心を与えるが収益を語らない。<strong
+            >DD だけが運用者の生存可能性を語る</strong
+          >。三つを同時に見て初めて、参加レースを絞ることの意味が定義される。
+        </p>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            目標は<strong>「年間を通じた回収率プラス」</strong>であり、的中率はあくまで手段に過ぎない。単勝一点・的中率
+            20〜30 ％台でも回収率 100 ％超えは設計できる。<strong
+              >絞ること（NO_BET
+              の選択）は規律であり、外したくないという感情の処理ではない</strong
+            >。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A high hit rate flatters the operator. A high yield pays the
+              bills.</em
+            ><br />
+            的中率は運用者の自尊心を満たす。 回収率は生活費を払う。
+          </p>
+          <p class="epigraph-attr">— 期待値選別の本質</p>
+        </div>
+      </section>
+
+      <section id="nobet">
+        <div class="section-frame">
+          <span class="sec-no">§ 03</span>
+          <span class="sec-tag">NO_BET — THE PHILOSOPHY OF WAITING</span>
+        </div>
+        <h2 class="section-title">
+          NO_BET 規律と「待ち」<em>The Philosophy of Not Wagering</em>
+        </h2>
+
+        <p class="lead">
+          見送りは、<strong>負けない最強の選択</strong>である。Vanguard にとって
+          NO_BET
+          は「データ不足だから保留」ではなく、<strong>積極的な意思決定</strong>である。本章は
+          NO_BET の構造を、装置と哲学の両面から正書化する。
+        </p>
+
+        <h3 class="sub-h">NO_BET の三発火源<em>Three Sources of NO_BET</em></h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">SOURCE 01</div>
+            <div class="card-title">EV 不足</div>
+            <div class="card-body">
+              レース内に
+              <code>min_race_ev</code> を満たす候補が存在しない。<br /><br />
+              <strong>装置</strong>: Portfolio が空 ticket リストを返す。<br />
+              <strong>頻度</strong>: 全レースの 30–50%（運用初期の暫定値）。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">SOURCE 02</div>
+            <div class="card-title">MILP 解なし</div>
+            <div class="card-body">
+              EV を満たす候補があるが、MILP
+              制約（max_total_stake・max_horses・max_tickets）の中で解が見つからない。<br /><br />
+              <strong>装置</strong>: MILP solver が infeasible を返す。<br />
+              <strong>頻度</strong>: 5–10%。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">SOURCE 03</div>
+            <div class="card-title">Decision スコア下限</div>
+            <div class="card-body">
+              Portfolio の出力 ticket が、Decision 層の<code
+                >decision_score_threshold</code
+              >
+              を満たさない。<br /><br />
+              <strong>装置</strong>: Decision 層 hard
+              filter。本番起動が運用未達。<br />
+              <strong>頻度</strong>: 起動後の動作次第（推定 5–20%）。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          Decision 層の起動<em>Decision Layer Activation</em>
+        </h3>
+
+        <div class="callout gold">
+          <div class="callout-label">起動の合意条件</div>
+          <div class="callout-body">
+            本番 <code>decision_score_threshold = 0</code> を
+            <code>&gt; 0</code> に切り替える条件:<br /><br />
+            (i) Decision スコアラの Shadow 評価が完了し、Brier・ECE
+            の劣化が無いこと。<br />
+            (ii) Decision スコア閾値を 0.05・0.10・0.20 で walk-forward
+            した結果、ROI / DD / n_bets の三採用ゲートを満たすこと。<br />
+            (iii) 「閾値を上げると ROI が上がるが n_bets
+            が減る」のトレードオフが、合議で受容できる範囲であること。<br />
+            (iv) Shadow ラン中の不一致レース（Decision の判定と現行 Portfolio
+            の判定が分かれたレース）の<strong>事後解析</strong>が完了し、Decision
+            側の判定が思想的に妥当と確認できること。
+          </div>
+        </div>
+
+        <h3 class="sub-h">「待ち」の哲学<em>The Philosophy of Waiting</em></h3>
+        <p class="prose">
+          ベテランが「今週は買わなかった」と言うとき、それは<strong>戦略的な勝利</strong>である。買わなかった週は、買って外した週と同じく数値の母集団に入る。違うのは「σ
+          を消費していない」ことである。
+        </p>
+        <p class="prose">
+          Vanguard の規律は、この哲学を<strong>装置として強制する</strong>。EV
+          が立たないレース・MILP が解けないレース・Decision
+          スコアが届かないレースは、自動的に NO_BET
+          になる。これは「諦め」ではない。「<strong>負けないという積極的な行動</strong>」である。
+        </p>
+
+        <h3 class="sub-h">
+          機会損失の意図的受容<em
+            >The Intentional Acceptance of Opportunity Cost</em
+          >
+        </h3>
+        <p class="prose">
+          「全レースをチェックしないと機会損失が起きるのではないか」という直感は、半分正しく、半分が致命的に間違っている。<strong>正しい部分</strong>は、ベテランも実際に全レースに「目」は通すという点である。<strong>誤っている部分</strong>は、それが「全レース真剣に予想して期待値プラスを探す」ことだと考える点である。チェックと予測は別作業であり、混同した瞬間にエッジは溶ける。
+        </p>
+        <p class="prose">
+          Vanguard の NO_BET
+          規律の根底には、<strong>機会損失を意図的に受け入れる</strong>という覚悟が置かれている。この覚悟は、次の二つのトレードオフから論理的に導かれる。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">TRADE-OFF 01</div>
+            <div class="card-title">深さ希釈の罠</div>
+            <div class="card-body">
+              全レース深く見ようとする → 1 レースあたりの分析が浅くなる →
+              優位性（エッジ）が薄まる → 控除率に負ける。<br /><br />
+              <strong>機構</strong>:
+              計算資源・人間の注意・装置の検証時間は有限。これを全レースに均等配分すると、各レースのエッジが控除率を下回る危険が高まる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">TRADE-OFF 02</div>
+            <div class="card-title">取りこぼし恐怖の罠</div>
+            <div class="card-body">
+              取りこぼしを恐れて手を広げる → 「微妙だが一応買おう」が増える →
+              期待値マイナスの ticket が混入する → トータルで負ける。<br /><br />
+              <strong>機構</strong>: NO_BET
+              閾値を下げると参加レース数は増えるが、平均 EV
+              は確実に下がる。下がった分が控除率を割り込んだ瞬間、追加 ticket は
+              σ を食うだけの存在になる。
+            </div>
+          </div>
+        </div>
+
+        <p class="prose">
+          この二つのトレードオフを直視すると、<strong>「機会を全部拾う」と「エッジを保つ」は両立しない</strong>ことが明らかになる。Vanguard
+          は後者を選ぶ。すなわち、「拾えなかった機会」が事後的にプラス収支だったとしても、それを<strong>正しい意思決定の副作用</strong>として受け入れる。これが、本書が
+          NO_BET を「諦め」ではなく「積極的な意思決定」と呼ぶ理由である。
+        </p>
+
+        <h3 class="sub-h">
+          控除率という重力<em>The Gravity of the Take-Out Rate</em>
+        </h3>
+        <p class="prose">
+          機会損失という言葉は、株式投資や事業経営の文脈では「逃した利益」を意味するネガティブな概念として用いられる。しかし、競馬市場の構造はそれらと根本的に異なる。
+          競馬には<strong>控除率（およそ 20–30%）</strong
+          >が常に重力として効いている。市場全体の期待値はマイナスに固定されており、参加者全員が均等に賭ければ全員が長期的に控除率分だけ負ける。
+        </p>
+        <p class="prose">
+          この重力場では、<strong>「何もしないこと」がプラスの意思決定</strong>になる。理由は単純で、賭けないレースは控除率を払わない。Vanguard
+          が NO_BET を選んだレースの bankroll
+          影響はゼロであり、リスクフリーの「資金温存」として機能する。これは「機会損失」ではなく「<strong>リスクフリー預金</strong>」と再定義されるべき概念である。
+        </p>
+
+        <div class="callout amber">
+          <div class="callout-label">控除率の重力比喩</div>
+          <div class="callout-body">
+            株式市場では、休んでいる時間に S&amp;P 500 が上昇すれば opportunity
+            cost が発生する（市場の長期 drift
+            がプラスだから）。競馬市場では、休んでいる時間に控除率を払わずに済む（市場の長期
+            drift がマイナスだから）。<br /><br />
+            <strong>同じ言葉で語っても、引力の方向が逆である</strong>。Vanguard
+            は競馬の重力を理解しているから、見送りを誇れる。
+          </div>
+        </div>
+
+        <p class="prose">
+          バフェットの有名な比喩 ─ 「<em
+            >投資判断は一生に 20 回しか打てないパンチカードだと思え</em
+          >」 ─
+          は、株式市場ですら有効な規律である。マイナスドリフトの競馬市場では、この規律はさらに強く要求される。Vanguard
+          にとってのパンチカード比喩は次のように翻訳される。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Imagine your annual betting card has a fixed punch count. Each
+              wager is one punch. Each NO_BET preserves a punch for the next
+              week. The discipline of waiting is the discipline of saving
+              punches.</em
+            ><br />
+            年間の馬券カードのパンチ数は有限である。 各 ticket は 1
+            パンチを消費する。 各 NO_BET は次週のために 1 パンチを温存する。
+            「待ち」とは、パンチを温存する規律である。
+          </p>
+          <p class="epigraph-attr">— パンチカード比喩・競馬版</p>
+        </div>
+
+        <h3 class="sub-h">
+          三段トリアージ構造<em>Three-Stage Triage Architecture</em>
+        </h3>
+        <p class="prose">
+          ベテランは全レースに目を通す。しかしその「目を通す」は、<strong>深さの異なる三段階のフィルタ</strong>に分かれている。Vanguard
+          のパイプラインは Layer1 が全レースを連続性原理（Tenet
+          ii）のもとで均質に予測するが、その<strong>上位の意思決定スコープ</strong>として、人間ベテランの三段トリアージ構造を装置化する。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 12%">段階</th>
+              <th style="width: 16%">所要時間</th>
+              <th style="width: 20%">人間ベテランの作業</th>
+              <th style="width: 26%">Vanguard 内の対応装置</th>
+              <th>規律の意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>第 1 フィルタ</strong><br /><span class="mono"
+                  >機械的除外圏</span
+                >
+              </td>
+              <td class="mono center">数秒 / レース</td>
+              <td>
+                対象外を機械的に除外。「障害は見ない」「地方交流は除外」「自分の戦場でないグレードは飛ばす」。
+              </td>
+              <td>
+                <code>race_type = SKIP</code> による Decision 層 hard
+                filter。<code>jra_track=False</code> や
+                <code>track_type=2</code> で発火（Vol.II §04）。
+              </td>
+              <td>
+                全レースの 70–80% がここで自動消滅。Layer1
+                の学習データには含めるが、執行スコープから外す。
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>第 2 フィルタ</strong><br /><span class="mono"
+                  >スクリーニング圏</span
+                >
+              </td>
+              <td class="mono center">1–2 分 / レース</td>
+              <td>
+                出走表・条件・メンバーレベルでざっと見る。「これは荒れない」「人気が割れていないから旨味なし」を弾く。
+              </td>
+              <td>
+                Portfolio が出力した ticket リストへの
+                <strong>EV 不足判定</strong> と
+                <strong>MILP infeasible 判定</strong>（§03 SOURCE
+                01・02）。NO_BET の主要発火源。
+              </td>
+              <td>
+                残ったレースのうち 30–50% がここで除外。EV
+                が立たないレースは「うまみがない」と等価。
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>第 3 フィルタ</strong><br /><span class="mono"
+                  >本格分析圏</span
+                >
+              </td>
+              <td class="mono center">深い分析対象</td>
+              <td>
+                ここまで残ったレース（週末で 2–5
+                鞍）だけを深く掘る。展開・馬場・パドック・直前情報まで踏み込む。
+              </td>
+              <td>
+                Decision 層 hard
+                filter（思想下限・<code>decision_score_threshold</code>）と
+                Pre-Off 情報統合。最終 ticket 出力（§03 SOURCE 03）。
+              </td>
+              <td>
+                ここに残ったレースだけが、Vanguard
+                が「賭ける価値がある」と判断したレース。本書が想定する執行対象の本体。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          重要なのは、<strong>三段階それぞれのコストと深度を意図的に分離する</strong>ことである。Layer1
+          は連続性原理のため全レースを同じ深度で計算するが、これは「学習契約」であり、<strong>「執行契約」ではない</strong>。執行は段階を下るほど狭く・深く・少なくなる。これがアマチュアとプロを分かつ最大の構造である。
+        </p>
+
+        <div class="callout">
+          <div class="callout-label">アマ-プロ分岐の核</div>
+          <div class="callout-body">
+            アマチュア: 「全レース真剣に予想して期待値プラスを探す」 →
+            注意の希釈・控除率敗北 → 長期負け筋。<br /><br />
+            プロ: 「全レーストリアージ → 一部だけ予測」 → 注意の集中・エッジ保持
+            → 長期生存。<br /><br />
+            <strong>チェックの密度と深度を分けることが、規律の核である</strong
+            >。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          「待ち」のメンタル維持<em>Sustaining the Wait</em>
+        </h3>
+        <p class="prose">
+          毎週の NO_BET
+          比率が高い時期は、運用責任者の心理規律にとって最も困難な時期である。次の三つの装置で、メンタルを支える。
+        </p>
+        <ul>
+          <li>
+            <strong>NO_BET の透明化</strong> ─ 週次レポートに「NO_BET 件数 / EV
+            不足件数 / MILP 解なし件数 / Decision
+            スコア下限件数」を必ず含める。理由が見える「待ち」は耐えられる。
+          </li>
+          <li>
+            <strong>Shadow ラン併走</strong> ─ 「もし NO_BET
+            をしなかったらどうなったか」を Shadow
+            ランで追跡する。事後的に「待ってよかった」を確認できる仕組み。
+          </li>
+          <li>
+            <strong>四半期合議</strong> ─ NO_BET
+            比率が想定よりも高い場合、Optuna penalty
+            の見直し・採用ゲートの確認を合議する。<strong>個人で判断しない</strong>。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Not betting is not the absence of decision. It is decision in its
+              purest form.</em
+            ><br />
+            賭けないことは決断の不在ではない。 純粋な形での決断である。
+          </p>
+          <p class="epigraph-attr">— NO_BET の哲学</p>
+        </div>
+      </section>
+
+      <section id="gates">
+        <div class="section-frame">
+          <span class="sec-no">§ 04</span>
+          <span class="sec-tag">ADOPTION GATES</span>
+        </div>
+        <h2 class="section-title">
+          採用ゲートの構造<em>How Models Get Adopted</em>
+        </h2>
+
+        <p class="lead">
+          Vanguard
+          の<strong>採用ゲート</strong>は思想を運用に翻訳する装置である。新モデル・新特徴量・新券種・新規パラメータの本番投入は、すべてこのゲートを通る。<strong>緩めない</strong>（Vol.I
+          §00 不変条件 v）。
+        </p>
+
+        <h3 class="sub-h">三つの採用ゲート<em>Three Gates</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">ゲート</th>
+              <th style="width: 18%">閾値</th>
+              <th style="width: 18%">範囲</th>
+              <th>意味</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>roi_proxy_corrected</code></td>
+              <td class="mono">≥ 1.00</td>
+              <td class="mono">walk-forward</td>
+              <td>
+                JRA
+                控除率を加味した補正後で、期待値ベースの損益分岐を上回ること。
+              </td>
+            </tr>
+            <tr>
+              <td><code>max_drawdown</code></td>
+              <td class="mono">≥ -0.20</td>
+              <td class="mono">walk-forward 全期間</td>
+              <td>最悪のドローダウンが -20% 以内に収まること。σ 規律。</td>
+            </tr>
+            <tr>
+              <td><code>n_bets</code></td>
+              <td class="mono">≥ 150</td>
+              <td class="mono">walk-forward 全期間</td>
+              <td>150 試行未満で結果を信用しない。サンプル規律。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">ゲート同時通過の意味<em>What All-Three Means</em></h3>
+        <p class="prose">
+          三つのゲートは<strong>論理積</strong>で適用する。「ROI は 1.05 だが DD
+          が -25%」「DD は -10% だが n_bets が
+          80」のような部分通過は採用しない。これは「思想原理主義」ではなく、「<strong>思想と数値が両方破れない</strong>」という
+          Tenet iv の運用である。
+        </p>
+        <p class="prose">
+          ROI だけ高く DD
+          が深いモデルは、<strong>運が良かっただけのモデル</strong>である可能性が高い。DD
+          だけ浅く ROI
+          が低いモデルは、<strong>賭けが浅いだけのモデル</strong>である可能性が高い。三つ同時通過のみが、<strong>思想と数値の両方を満たす</strong>。
+        </p>
+
+        <h3 class="sub-h">ゲート緩和を拒む規律<em>Refusing to Loosen</em></h3>
+        <div class="callout gap">
+          <div class="callout-label">ゲート緩和の禁止</div>
+          <div class="callout-body">
+            次の発言は、採用ゲートを緩める誘惑である。すべて拒絶する:<br /><br />
+            <strong>(i)</strong> 「このモデルは ROI 0.98
+            だが特徴量がきれいだから採用したい」<br />
+            <strong>(ii)</strong> 「DD -22% は -20%
+            に近いから許容してよいのでは」<br />
+            <strong>(iii)</strong> 「n_bets 130 は walk-forward 期間を伸ばせば
+            150 になる」<br />
+            <strong>(iv)</strong>
+            「思想的に正しいモデルなので、数値的なゲートは緩めてよい」<br /><br />
+            これらすべてに対して、Vanguard
+            の答えは「<strong>否</strong>」である。緩めるのではなく、モデルを改良して再挑戦する。
+          </div>
+        </div>
+
+        <h3 class="sub-h">ゲート追加の規律<em>Adding New Gates</em></h3>
+        <p class="prose">
+          採用ゲートは追加できる。<strong>緩めることができないだけで、厳しくする方向は許容される</strong>。本書が将来追加を提案しうるゲート:
+        </p>
+        <ul>
+          <li>
+            <strong><code>brier_per_zone</code></strong> ─ Zone A / B / C
+            それぞれで Brier スコアの劣化が無いこと。
+          </li>
+          <li>
+            <strong><code>ece_per_zone</code></strong> ─ 校正誤差が Zone
+            別に許容範囲内にあること。
+          </li>
+          <li>
+            <strong><code>doctrine_alignment_score</code></strong> ─ Zone
+            レンズ・複勝下限・連系下限・三連単上限の遵守度。
+          </li>
+          <li>
+            <strong><code>shap_direction_consistency</code></strong> ─ SHAP
+            の方向が四半期前と整合的であること。
+          </li>
+        </ul>
+
+        <p class="prose">
+          ゲート追加は<strong>合議</strong>で行う。緩めない方向への追加は受け入れやすいが、ゲートを増やすほど採用が難しくなる。バランスは
+          Vol.V 付録 V-C の合議事項として記録する。
+        </p>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it">A gate that loosens is not a gate.</em><br />
+            緩むゲートはゲートではない。
+          </p>
+          <p class="epigraph-attr">— 採用ゲートの本質</p>
+        </div>
+      </section>
+
+      <section id="three-constraints">
+        <div class="section-frame">
+          <span class="sec-no">§ 04-a</span>
+          <span class="sec-tag">THREE CONSTRAINTS ON SINGLE-RACE OPTIMUM</span>
+        </div>
+        <h2 class="section-title">
+          3 つの制約：入口・量・時間<em>Three Constraints</em>
+        </h2>
+
+        <p class="lead">
+          採用ゲートは「個別馬モデル」を絞り込むためのものだが、<strong>単体レース最適化を許す前段</strong>にも、同じ思想に基づく三つの制約が存在する。<strong>質（入口）・量（資金）・時間（精神）</strong>の三つを通過したレースだけが、単体最適化の土俵に上がれる。
+        </p>
+
+        <h3 class="sub-h">
+          三つの門<em>Three Gates Before the Single-Race Optimum</em>
+        </h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">① 質 ／ 入口の制約</div>
+            <div class="card-title">参加基準フィルター</div>
+            <p class="card-body">
+              自分の分析が市場オッズに対して優位性を持つか。<strong>得意条件への合致</strong>。不確定要素が許容範囲内か。ここを通過しないレースは、単体最適の土俵にすら上がれない。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">② 量 ／ 資金管理</div>
+            <div class="card-title">賭け金上限ルール</div>
+            <p class="card-body">
+              総資金の何
+              ％以内という上限を全体から逆算して決定。<strong>単体レースの期待値がどれだけ高くても原則として破らない</strong>。「最悪の連敗シナリオでも退場しない」ための設計。
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-label">③ 時間 ／ 見落とされがちな制約</div>
+            <div class="card-title">時間・精神資源の管理</div>
+            <p class="card-body">
+              深く分析できるレース数には限界がある。<strong>精神的疲弊は次の判断精度を下げる</strong>ため、これも全体最適に影響する重要な変数である。
+            </p>
+          </div>
+        </div>
+
+        <div class="callout ok">
+          <div class="callout-label">PASS — 許容範囲</div>
+          <p class="callout-body">
+            ①②③をすべて通過して初めて、<strong>単体レース内での馬券構成の最適化が許される</strong>。単体最適化が許されるのはここだけである。Vanguard
+            の <code>single_race_opt</code> モードは、この
+            三段の入口を経て初めて起動する設計でなければならない。
+          </p>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <p class="callout-body">
+            制約は「負けを限定する」ために存在しているのではない。<strong>判断の質を長期的に維持するため</strong>に存在している。①②が崩れると、③でどれだけ最適化しても長期生存できない。Vol.IV
+            が三制約を採用ゲートの直後に置く理由はここにある。
+          </p>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Optimization without admission is gambling. Admission without
+              optimization is abstinence.</em
+            ><br />
+            入場審査なき最適化は賭博である。 最適化なき入場は禁欲である。
+          </p>
+          <p class="epigraph-attr">— 三制約の役割</p>
+        </div>
+      </section>
+
+      <section id="chain">
+        <div class="section-frame">
+          <span class="sec-no">§ 05</span>
+          <span class="sec-tag">THE LENGTH OF THE VERIFICATION CHAIN</span>
+        </div>
+        <h2 class="section-title">
+          検証鎖の長さ<em>The Length of Verification</em>
+        </h2>
+
+        <p class="lead">
+          新しい思想・新しい特徴量・新しい券種を本番に乗せるまで、Vanguard
+          は<strong>長い鎖</strong>を経る。「<strong>長すぎる</strong>と感じられる場合、それは規律の正しさのサインである」。本章は鎖の各環の責務と、鎖の長さの倫理を論じる。
+        </p>
+
+        <h3 class="sub-h">標準鎖<em>The Standard Chain</em></h3>
+
+        <ol>
+          <li>
+            <strong>仕様</strong> ─
+            <code>docs/spec/</code>
+            に追加する仕様。思想的根拠を本書（Vol.I–Vol.V）から引用する。
+          </li>
+          <li>
+            <strong>テスト</strong> ─
+            TDD。新ロジックの単体テスト・契約テスト・回帰テストを先に書く。
+          </li>
+          <li>
+            <strong>実装</strong> ─
+            <code>src/vanguard/</code> へのコード追加。フィーチャフラグは
+            <code>*_enabled = False</code> 既定。
+          </li>
+          <li>
+            <strong>Walk-forward</strong> ─
+            既存ランの数値が動かないことを確認（フラグ False の場合）。フラグ
+            True の場合の挙動を測定。
+          </li>
+          <li>
+            <strong>Shadow ラン</strong> ─ 本番並走で「もし True
+            にしたら何が変わるか」をログとして記録。
+          </li>
+          <li>
+            <strong>採用ゲート確認</strong> ─ ROI / DD / n_bets
+            の三ゲート同時通過。
+          </li>
+          <li>
+            <strong>合議</strong> ─
+            運用責任者・モデル責任者・思想責任者の三者合議。
+          </li>
+          <li>
+            <strong>本番起動</strong> ─ フラグ True 切替。1
+            週間は監視を強化、異常があれば即時 rollback。
+          </li>
+          <li>
+            <strong>事後評価</strong> ─ 投入後 4 週間・8 週間・12
+            週間で評価。継続採用 / 改修 / 撤回を合議で決定。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">鎖を短絡する誘惑<em>The Temptation to Bypass</em></h3>
+        <p class="prose">
+          各環は短絡する誘惑を持つ。短絡は短期の生産性向上だが、長期の規律を損なう。
+        </p>
+
+        <ul>
+          <li>
+            <strong>「テストを書かずに動かす」</strong> ─
+            既存のテストが通っていれば動くだろう、という錯覚。テストはコードの正しさではなく<strong>意図</strong>を残すために書く。
+          </li>
+          <li>
+            <strong>「Shadow を飛ばして本番」</strong> ─ Walk-forward
+            で良い数値が出れば本番でも良いはず、という錯覚。Shadow
+            は<strong>本番環境の暗黙の前提</strong>を発見する装置である。
+          </li>
+          <li>
+            <strong>「ゲートが緩めば採用できる」</strong> ─ §04
+            で論じた通り、緩めない。
+          </li>
+          <li>
+            <strong>「合議は形式的だ」</strong> ─
+            合議は判断の責任を分散する装置である。形式は規律の本体である。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">
+          鎖の長さは思想の重さに比例する<em
+            >Chain Length Reflects Doctrine Weight</em
+          >
+        </h3>
+        <p class="prose">
+          すべての変更が同じ長さの鎖を経る必要はない。<strong>思想に近い変更ほど長い鎖を経る</strong>。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 32%">変更の種類</th>
+              <th style="width: 14%">鎖の最短長</th>
+              <th>例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>典型的バグ修正</strong></td>
+              <td class="mono center">3 環</td>
+              <td>テスト → 実装 → Walk-forward 確認</td>
+            </tr>
+            <tr>
+              <td><strong>非破壊的特徴量追加</strong></td>
+              <td class="mono center">5 環</td>
+              <td>仕様 → テスト → 実装 → WFwd → Shadow</td>
+            </tr>
+            <tr>
+              <td><strong>採用ゲート影響あり</strong></td>
+              <td class="mono center">7 環</td>
+              <td>標準鎖 + ゲート確認 + 合議</td>
+            </tr>
+            <tr>
+              <td><strong>思想由来制約の本番起動</strong></td>
+              <td class="mono center">9 環</td>
+              <td>標準鎖全部 + 事後評価</td>
+            </tr>
+            <tr>
+              <td><strong>四つの基底原理の改訂</strong></td>
+              <td class="mono center">未定義</td>
+              <td>合議 + 本書の改訂 + 全巻の整合確認</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A long chain feels slow. A broken chain feels fast — until the
+              fall.</em
+            ><br />
+            長い鎖は遅く感じる。 切れた鎖は速く感じる ─ 落下するまでは。
+          </p>
+          <p class="epigraph-attr">— 検証鎖の長さの本質</p>
+        </div>
+      </section>
+
+      <section id="time">
+        <div class="section-frame">
+          <span class="sec-no">§ 06</span>
+          <span class="sec-tag">TIME-HORIZON DISCIPLINE</span>
+        </div>
+        <h2 class="section-title">時間軸規律<em>The Discipline of When</em></h2>
+
+        <p class="lead">
+          ベテランは情報の<strong>有効期限</strong>を心得ている。締切後に得た情報は次走への記録、当日のテレビ解説は娯楽、SNS
+          は雑音。Vanguard にも同じ規律が要る。本章は時間軸の規律を、Decision
+          層の入力カットオフとして正書化する。
+        </p>
+
+        <h3 class="sub-h">時間軸の三相<em>Three Time Horizons</em></h3>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">HORIZON 01 — Pre-Race</div>
+            <div class="card-title">締切前</div>
+            <div class="card-body">
+              <strong>有効入力</strong>:<br />
+              ・出走表（騎手・馬体重発表前）<br />
+              ・前走までの全データ<br />
+              ・調教時計（最終追切まで）<br />
+              ・天候予報・馬場予報<br /><br />
+              <strong>禁則</strong>: 締切時刻を超えた情報は意思決定に使わない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">HORIZON 02 — Pre-Off</div>
+            <div class="card-title">締切〜発走</div>
+            <div class="card-body">
+              <strong>有効入力</strong>:<br />
+              ・最終馬体重<br />
+              ・最終オッズ flow（Decision のみ）<br />
+              ・パドック気配のテキスト報告<br /><br />
+              <strong>禁則</strong>: この時間枠の情報は
+              <strong>Decision 層のみ</strong>が参照する。Layer1
+              学習行列に流入しない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">HORIZON 03 — Post-Race</div>
+            <div class="card-title">発走〜結果</div>
+            <div class="card-body">
+              <strong>有効入力</strong>:<br />
+              ・着順・上がり 3F・通過順位<br />
+              ・走破時計・着差<br />
+              ・テキスト備考（不利・トラブル）<br /><br />
+              <strong>禁則</strong>:
+              次走以降の意思決定に使う。当該レースの賭けには<strong>使えない</strong>（時間が逆向きになる）。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          Decision 層の入力カットオフ<em>Decision Layer Input Cutoff</em>
+        </h3>
+        <div class="formula">
+          class DecisionInputContract: """Decision
+          層が参照できる時刻別入力の契約。""" PRE_RACE_FEATURES = { # Layer1
+          計算済み出力 + per-horse 暗黙知 9 "calibrated_p", "p_pred",
+          "shap_top_features", "body_weight_z_3runs", "workout_time_z",
+          "jockey_change_direction", ... } PRE_OFF_FEATURES = { #
+          締切後〜発走の限定情報 "body_weight_today", # 当日馬体重
+          "odds_flow_signed", # 直前オッズ flow "paddock_note", # パドック報告
+          (テキスト) } POST_RACE_FEATURES = { # 発走後にしか取れない情報 # →
+          当該レースの意思決定には使えない # → 次走以降の特徴量計算には使える
+          "result_position", "running_time", "passing_orders",
+          "loss_reason_code", # 敗因タクソノミー } @classmethod def
+          assert_legal_input(cls, decision_time: datetime, features: set[str])
+          -> None: """締切前の Decision で post-race 特徴量を参照したら例外。"""
+          ...
+        </div>
+
+        <p class="prose">
+          時間軸規律の<strong>装置化の核</strong>は、<code
+            >DecisionInputContract</code
+          >
+          のような入力契約クラスである。締切前の Decision 計算に post-race
+          特徴量を渡したら、契約が例外を投げる。コードレベルで時間軸の混入を防ぐ。
+        </p>
+
+        <h3 class="sub-h">
+          時系列リーク防止の規律<em>Discipline Against Temporal Leakage</em>
+        </h3>
+        <p class="prose">
+          時系列リーク（time
+          leak）は、機械学習の最も陰湿な誤りである。学習データに「未来から見た過去」が混入する事故。Vanguard
+          は次の規律で防ぐ。
+        </p>
+        <ul>
+          <li>
+            <strong>walk-forward 学習</strong> ─
+            学習データのカットオフを必ず<strong>レース日の前日 23:59</strong
+            >に置く。当日のデータは、レース後に学習データに加える。
+          </li>
+          <li>
+            <strong>target encoding の fold 別計算</strong> ─ 血統 TE・厩舎 TE
+            などは、<strong>各 fold 内でしか参照しない</strong>。fold
+            跨ぎのリークを禁止。
+          </li>
+          <li>
+            <strong>調教時計のタイムスタンプ厳守</strong> ─ 最終追切は通常レース
+            4–7 日前。これを超える時計を学習に使わない。
+          </li>
+          <li>
+            <strong>SHAP 比較は同時点</strong> ─ 「四半期前の SHAP と今の SHAP
+            を比較」する場合、同じ評価データに対する SHAP を比較する。<strong
+              >異なる学習期での SHAP を直接比較しない</strong
+            >。
+          </li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >Time is not data. Time is the structure within which data
+              flows.</em
+            ><br />
+            時間はデータではない。 データが流れる構造である。
+          </p>
+          <p class="epigraph-attr">— 時間軸規律の本質</p>
+        </div>
+      </section>
+
+      <section id="psyche">
+        <div class="section-frame">
+          <span class="sec-no">§ 07</span>
+          <span class="sec-tag">PSYCHOLOGICAL DISCIPLINE</span>
+        </div>
+        <h2 class="section-title">
+          心理規律<em>The Discipline of the Operator</em>
+        </h2>
+
+        <p class="lead">
+          Vanguard
+          は機械だが、運用するのは人間である。コードの規律と人間の規律の境界は、<strong>コードでは強制できない領域</strong>にある。本章は、運用責任者が陥りやすい心理パターンと、その規律化を論じる。最大の規律的徳は<strong>「待てる」こと</strong>である。
+        </p>
+
+        <h3 class="sub-h">
+          「待てる」が才能である理由<em>Why Patience Is the Master Virtue</em>
+        </h3>
+
+        <p class="prose">
+          競馬の長期生存において、最も希少で最も重要な能力は<strong>「待てる」こと</strong>である。市場は毎週開かれ、レースは毎週開催される。にもかかわらず、ベテランは平気で「今週は買うレースが無い」と言える。むしろ、<strong>「無理に買わない」ことを誇る</strong>人すらいる。これは消極的な態度ではない。控除率という重力場で長期生存するための、<strong>能動的・規律的な徳</strong>である。
+        </p>
+
+        <p class="prose">
+          アマチュアがハマる心理は次の三つに集約される。これらが「待てない」を生み、エッジを溶かす最大要因となる。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">PSYCHE 01</div>
+            <div class="card-title">「今日も競馬がある」誘惑</div>
+            <div class="card-body">
+              開催があると「何か買いたい」になる。<br /><br />
+              <strong>機構</strong>:
+              開催の存在自体が「参加すべき」という錯覚を生む。 ticket
+              を買わないと「損をしている」気分になる ─
+              これは<strong>控除率の重力を理解していない</strong>証左である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PSYCHE 02</div>
+            <div class="card-title">「せっかく見たから」誘惑</div>
+            <div class="card-body">
+              出走表を読んだら、買わずに帰れない。<br /><br />
+              <strong>機構</strong>:
+              投下した時間（サンクコスト）を回収したい心理。「読んだ時間が無駄になる」と感じるが、実際は<strong
+                >下手に買って σ を消費する方が遥かに大きな損失</strong
+              >である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">PSYCHE 03</div>
+            <div class="card-title">「次が当たりそう」誘惑</div>
+            <div class="card-body">
+              連敗中ほど「もうそろそろ」と感じる。<br /><br />
+              <strong>機構</strong>:
+              ギャンブラーズ・ファラシー（賭博者の誤謬）の典型。独立試行に「揺り戻し」は存在しないが、人間の脳は反対方向への補正を信じる。最も危険な誘惑である。
+            </div>
+          </div>
+        </div>
+
+        <p class="prose">
+          ベテランは、これらの誘惑を一つずつ解体し、最終的に<strong>「ベットは絶対量で稼ぐものではない、エッジの保たれた一発で稼ぐもの」</strong>という認識に到達する。これが「待てる」が才能と呼ばれる理由である。一見すると消極的に見える「見送り」が、実は最も能動的で最も規律的な決断であることを、長い試行錯誤の末に体得する。
+        </p>
+
+        <h3 class="sub-h">
+          Vanguard における「待ち」の制度化<em>Institutionalising Patience</em>
+        </h3>
+
+        <p class="prose">
+          Vanguard
+          の規律は、この才能を<strong>個人の人格に依存させない</strong>。次の三つの装置で「待てる」を制度として実装する。
+        </p>
+
+        <ul>
+          <li>
+            <strong>NO_BET の三発火源（§03）</strong> ─ EV 不足・MILP
+            解なし・Decision スコア下限のいずれかが立てば、自動的に NO_BET
+            になる。<strong>運用者が「我慢する」必要がない</strong>。装置が見送りを強制する。
+          </li>
+          <li>
+            <strong>NO_BET 比率の透明化（§03）</strong> ─ 週次レポートに NO_BET
+            件数と発火源内訳を必ず含める。「待ちが正常に機能していること」が数値で見える。これが運用者の精神的支えになる。
+          </li>
+          <li>
+            <strong>四半期合議の文化（後述）</strong> ─ 「最近 NO_BET
+            が多すぎないか」という不安は、個人で抱え込まず合議で扱う。<strong>個人で「待ち」の妥当性を判断しない</strong>。
+          </li>
+        </ul>
+
+        <div class="callout gold">
+          <div class="callout-label">才能を装置に置き換える</div>
+          <div class="callout-body">
+            「待てる」が個人の才能に依存している間は、組織として再現できない。Vanguard
+            の規律設計の本質は、<strong>「待てる」を装置として制度化すること</strong>にある。装置が見送りを強制するから、運用者は「待った」のではなく「装置が待たせた」と認識する。この主体の置き換えこそが、人間の心理規律を超えた組織的長期生存を可能にする。
+          </div>
+        </div>
+
+        <p class="prose">
+          ただし、装置による制度化は<strong>運用者の規律を不要にしない</strong>。装置は
+          EV や MILP
+          解の有無を判定できるが、「装置の閾値そのものを下げたい」という人間側の誘惑を判定できない。閾値の運用変更は合議でしか動かせないようにする
+          ─
+          これが装置と人間規律の境界線である。次節以降の「連敗中の規律違反」「連勝中の規律違反」は、この境界線の人間側で発生するパターンを論じる。
+        </p>
+
+        <h3 class="sub-h">
+          連敗中の規律違反<em>Discipline Failures During Streaks</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">パターン</th>
+              <th style="width: 18%">発生頻度</th>
+              <th>装置による対策</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>取り返し賭け</strong></td>
+              <td class="mono center">高</td>
+              <td>連敗停止の自動発火（§01）。本人の判断を待たない。</td>
+            </tr>
+            <tr>
+              <td><strong>規律外券種への突発参加</strong></td>
+              <td class="mono center">中</td>
+              <td>
+                Decision 層の hard filter が思想
+                filter（券種配分上限・下限）で拒絶。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>過剰な人気馬への揺り戻し</strong></td>
+              <td class="mono center">中</td>
+              <td>
+                Zone A の EV ハードルは Zone 別に分離。固定値で揺り戻しを防ぐ。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>「もう少しで止まる」という錯覚</strong></td>
+              <td class="mono center">高</td>
+              <td>復帰は合議のみ。個人で復帰判定しない。</td>
+            </tr>
+            <tr>
+              <td><strong>過去の勝ちレースへの依存</strong></td>
+              <td class="mono center">低</td>
+              <td>
+                Walk-forward 評価で過去成績を直接見ない。期間別 ROI 評価のみ。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          連勝中の規律違反<em>Discipline Failures During Win Streaks</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">パターン</th>
+              <th style="width: 18%">発生頻度</th>
+              <th>装置による対策</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>過信厚張り</strong></td>
+              <td class="mono center">高</td>
+              <td>
+                MILP の <code>kelly_max_bet_per_ticket</code> 上限。月初
+                bankroll リバランスは 50% 反映。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>規律外券種の解禁</strong></td>
+              <td class="mono center">中</td>
+              <td>Decision 層 hard filter は連勝中も同じ規律で動作。</td>
+            </tr>
+            <tr>
+              <td><strong>採用ゲート緩和の誘惑</strong></td>
+              <td class="mono center">中</td>
+              <td>
+                採用ゲートは合議でしか動かせない。「最近調子が良いから緩めよう」は拒絶。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>思想原理主義への滑り</strong></td>
+              <td class="mono center">低</td>
+              <td>Optuna penalty α の上限を設けて、思想を「絶対」にしない。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          負けの分類学を運用者に拡張<em>The Operator's Loss Reason Taxonomy</em>
+        </h3>
+        <p class="prose">
+          §05（Vol.II）で論じた敗因タクソノミーを、運用者本人にも適用する。<strong
+            >負けた週の理由を、Vanguard
+            の責任と運用者の責任で分けて記録する</strong
+          >。
+        </p>
+
+        <ul>
+          <li>
+            <strong>SYSTEM_LOSS</strong> ─ Vanguard が出力した ticket
+            通りに賭けて負けた。これは数値の責任。<strong>運用者は責任を負わない</strong>。
+          </li>
+          <li>
+            <strong>OVERRIDE_LOSS</strong> ─ Vanguard の出力を運用者が override
+            した結果負けた。<strong>運用者の責任</strong>。記録して心理規律の改善に使う。
+          </li>
+          <li>
+            <strong>DISCIPLINE_LOSS</strong> ─
+            連敗停止のトリガが立っていたのに、復帰させて負けた。<strong>合議の責任</strong>。復帰判定の規律を改善する。
+          </li>
+          <li>
+            <strong>EXTERNAL_LOSS</strong> ─
+            馬場急変・降板・競走中止のような外的要因。<strong>誰の責任でもない</strong>が、頻発するなら
+            race_type 5 分類の見直しを合議。
+          </li>
+        </ul>
+
+        <h3 class="sub-h">
+          ベテランの「見送り」とユーザーの「裁量スキップ」<em
+            >Two Acts That Look the Same, Diverge in Structure</em
+          >
+        </h3>
+
+        <p class="prose">
+          ベテランは予測したレースでも見送ることがある。一方で Vanguard
+          はユーザーの裁量スキップを原則禁ずる ─
+          一見矛盾するが、構造を見れば矛盾していない。<strong>両者は表層が同じで、内部構造が真逆</strong>である。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">SURFACE / 同じ動作</div>
+            <div class="card-title">ベテランの「見送り」</div>
+            <div class="card-body">
+              オッズの直前変動、騎手交代、馬場急変、ガードレール発火 ─
+              いずれも<strong>「自分の中のシステム」が見送りを出力した</strong>状態。これは見送りの形をした<strong>システムの内部判定</strong>であり、Vanguard
+              の NO_BET と同質の決定である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">SURFACE / 同じ動作</div>
+            <div class="card-title">ユーザーの「裁量スキップ」</div>
+            <div class="card-body">
+              「なんとなく嫌な予感」「今日は調子が悪い」「もう連敗したくない」 ─
+              これらは<strong>システムの外側から判断を否定する</strong>行為である。バックテストと実運用が乖離し、長期評価が機能しなくなる。同じ「買わない」でも、構造的には別物。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">DOCTRINE</div>
+          <div class="callout-body">
+            ベテランの「見送り」は<strong>システムの出力</strong>である。ユーザーの「裁量スキップ」は<strong>システムの否定</strong>である。両者の境界は「見送り判定がシステムの内側で行われたか、外側で行われたか」の一点である。<br /><br />
+            したがって正しい設計の方向は「裁量スキップを禁止する」ことではなく、<strong>ベテランが見送る理由をすべてシステムに内包する</strong>ことである。オッズ直前変動・騎手変更・馬場悪化等を入力として取り込めていれば、ユーザーが裁量でスキップする必要はそもそも生まれない。<strong>裁量スキップが頻発するなら、それは規律の欠如ではなく、システムが取りこぼしている情報がある設計上の未完成サイン</strong>である。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          スキップ三分類と対処<em>The Taxonomy of Skipping</em>
+        </h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">スキップの種類</th>
+              <th style="width: 16%">評価</th>
+              <th>対処</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>感情・直感による見送り</td>
+              <td><span class="pill pill-gap">不可</span></td>
+              <td>
+                記録を義務化し、OVERRIDE_LOSS
+                として可視化する。コストを設計に取り込む。
+              </td>
+            </tr>
+            <tr>
+              <td>直前情報の変化による見送り</td>
+              <td><span class="pill pill-partial">条件付</span></td>
+              <td>
+                理由を構造化記録（オッズ
+                shift／騎手変更／馬場急変等）し、システムの入力チャネルへフィードバック。長期的に
+                Decision 層が吸収する。
+              </td>
+            </tr>
+            <tr>
+              <td>ガードレール発火による見送り</td>
+              <td><span class="pill pill-ok">正常</span></td>
+              <td>Vol.IV §03 NO_BET 規律の正常動作。記録するが対処は不要。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="sub-h">
+          連敗時の規律破綻メカニズム<em
+            >The Four-Step Erosion During Drawdown</em
+          >
+        </h3>
+
+        <p class="prose">
+          的中率が構造的に低いシステムでは、確率的に連敗が発生する。これはシステムの異常ではない
+          ─
+          にもかかわらず、人間の脳は連敗を「ランダムな確率変動」として受容できず、<strong>システムの欠陥または自分の直感の優位性</strong>として解釈する。これが裁量介入衝動の発生源である。<strong>この心理を「規律の欠如」として運用者に押し付けるだけでは、設計として不完全</strong>である。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">STEP 01 ／ トリガー</div>
+            <div class="card-title">連続で外れる</div>
+            <div class="card-body">
+              的中率の低いプリセット（Vol.III §07
+              積極）では確率的に必然。<strong>異常ではない</strong>が、ユーザーは異常と感じる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 02 ／ 心理反応</div>
+            <div class="card-title">
+              「システムがおかしい」「自分の方が正しい」
+            </div>
+            <div class="card-body">
+              連敗をランダムな確率変動ではなく<strong>システムの欠陥または自分の直感の優位性</strong>として解釈する。最も発火しやすい誤帰属である。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 03 ／ 行動</div>
+            <div class="card-title">裁量スキップ・追加賭け・離脱</div>
+            <div class="card-body">
+              実運用がバックテストから乖離し、システム評価が不能になる。長期期待値を回収できないまま運用が終わる。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">STEP 04 ／ 設計の方向</div>
+            <div class="card-title">心理をシステムが吸収する</div>
+            <div class="card-body">
+              禁止ではなく、<strong>不安・不満をシステムの外に漏らさない設計</strong>へ転換する。ユーザーをシステムに留めるための明示的装置を組み込む。
+            </div>
+          </div>
+        </div>
+
+        <div class="callout gold">
+          <div class="callout-label">CORE</div>
+          <div class="callout-body">
+            「<strong>裁量介入を防ぐ仕組みを作る</strong>」から「<strong>裁量介入したくなる心理をシステムが吸収する</strong>」へ。これは心理規律の設計思想を一段引き上げる転換である。装置が「待たせる」のと同じ責任構造で、装置が「不安を引き受ける」べきである。
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          心理吸収の三装置<em>Three Mechanisms That Absorb the Urge</em>
+        </h3>
+
+        <p class="prose">
+          ユーザー心理を制度的に吸収するための装置を三つ定める。これらは Vol.III
+          §07 の戦術プリセット選択、Vol.VI §06
+          のモード選択と並ぶ、<strong>心理規律を装置に置き換える運用層</strong>である。
+        </p>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-label">MECHANISM 01</div>
+            <div class="card-title">的中率を文脈付きで表示する</div>
+            <div class="card-body">
+              数字だけ見せると不安を増幅する。<strong>期待レンジ・バックテスト平均と並べて「正常範囲内」を伝える</strong>。<br /><br />
+              悪例: 「今週の的中率 22%」<br />
+              良例: 「22%（期待レンジ 18–28%・BT 平均 23%）→ 正常」<br /><br />
+              実装上は、週次レポートの的中率指標に必ず<strong>期待レンジ帯と平均値を併記</strong>する。単独数値を出さない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">MECHANISM 02</div>
+            <div class="card-title">最大連敗・最長低迷期間を事前開示</div>
+            <div class="card-body">
+              プリセット選択時・初回セットアップ時に「<strong
+                >このプリセットは最大 N 連敗・最長 W 週の低迷期がある</strong
+              >」を明示する。<br /><br />
+              「想定外の苦しさ」が「<strong>想定内の苦しさ</strong>」になるだけで心理的耐久性は大きく変わる。バックテスト由来の最大連敗・最大ドローダウン期間を、戦術プリセットごとに事前提示する。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">MECHANISM 03</div>
+            <div class="card-title">裁量枠を隔離して許容する</div>
+            <div class="card-body">
+              禁止ではなく、<strong>週次で総資金の 1% 以内の裁量枠</strong
+              >を別管理で許容する。Vol.VI
+              の本格モード統計には混入させない（遊びモードと同じ器の分離）。<br /><br />
+              システムとの成績比較を可視化することで、<strong>ユーザー自身が裁量介入の無意味さを学習</strong>する。三装置の中でもっとも逆説的だが、長期的に最も効く設計である。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">
+          的中率は制約条件、目的関数ではない<em
+            >Hit Rate as a Constraint, Not an Objective</em
+          >
+        </h3>
+
+        <p class="prose">
+          的中率を上げることは、回収率向上に直結しない。にもかかわらず的中率をある程度重視すべき理由は、回収率の最適化ではなく<strong>ユーザーの心理的継続性の担保</strong>である。<strong>目的関数と制約条件の取り違え</strong>が、設計を歪める最大要因となる。
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">× 目的関数として置くと</div>
+            <div class="card-title">回収率との衝突</div>
+            <div class="card-body">
+              的中率最大化を目指すと低オッズ券種に偏り、結果として<strong>回収率が下がる</strong>。期待値の観点から非合理である。North
+              Star 構造（Vol.II）と整合しない。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">✓ 制約条件として置くと</div>
+            <div class="card-title">回収率最大化の範囲を守れる</div>
+            <div class="card-body">
+              <code>hit_rate ≥ X%</code>
+              を<strong>下限制約</strong>にして、その範囲で<strong>回収率を最大化</strong>する。Vanguard
+              の North Star 構造と整合し、プリセットごとに X
+              を変える設計が自然になる。
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-h">単勝換算の的中率参考帯<em>Reference Bands</em></h3>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 36%">参考帯</th>
+              <th style="width: 18%">単勝換算</th>
+              <th>位置づけ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ランダム（情報なし）</td>
+              <td class="mono center">〜8%</td>
+              <td>下限ノイズ帯。これより低いと優位性が無い。</td>
+            </tr>
+            <tr>
+              <td><strong>心理的下限</strong></td>
+              <td class="mono center">15%</td>
+              <td>これを下回ると裁量介入衝動が制御困難になる目安。</td>
+            </tr>
+            <tr>
+              <td>本格モード × 標準／積極の目標</td>
+              <td class="mono center">18–25%</td>
+              <td>EV ベースで運用する場合の到達目標帯。</td>
+            </tr>
+            <tr>
+              <td>遊びモード／保守プリセットの目標</td>
+              <td class="mono center">25–35%</td>
+              <td>心理継続性を優先する束。期待回収率は本格より低くてよい。</td>
+            </tr>
+            <tr>
+              <td>複勝換算（参考）</td>
+              <td class="mono center">35–45%</td>
+              <td>保守プリセットの主力券種で実効的に観測される帯域。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-label">PRESET INTERLOCK</div>
+          <p class="callout-body">
+            遊びモードと保守プリセットは<strong>的中率の下限制約を厳しくする代わりに、期待回収率は本格・標準より低くなることを許容する</strong>。モード（Vol.VI）と戦術プリセット（Vol.III
+            §07）の組み合わせで<strong>制約条件の閾値が決まる</strong>のが、規律編が想定する整合的な設計である。
+          </p>
+        </div>
+
+        <h3 class="sub-h">四半期合議の文化<em>Quarterly Council</em></h3>
+        <p class="prose">
+          心理規律の最大の支柱は、<strong>四半期ごとの合議</strong>である。個人で判断しない、合議で動く文化を育てる。合議のアジェンダ:
+        </p>
+        <ul>
+          <li>採用ゲートの変動と再確認。</li>
+          <li>Optuna penalty α の段階引き上げ・引き下げ。</li>
+          <li>NO_BET 比率と「待ち」の妥当性。</li>
+          <li>SHAP の方向変動と特徴量の継続採用判断。</li>
+          <li>OVERRIDE_LOSS / DISCIPLINE_LOSS の事例レビュー。</li>
+          <li>
+            <strong>的中率の期待レンジ更新</strong
+            >（プリセット別・モード別の心理的下限の見直し）。
+          </li>
+          <li>
+            <strong>裁量枠の運用ログレビュー</strong
+            >（システム比較成績の確認、隔離設計の継続妥当性）。
+          </li>
+          <li>新規思想提案・思想撤回提案の議論。</li>
+        </ul>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >The hardest discipline is the discipline of the operator, because
+              it cannot be enforced by code.</em
+            ><br />
+            最も難しい規律は運用者の規律である。
+            コードで強制できないからである。
+          </p>
+          <p class="epigraph-attr">— 心理規律の核</p>
+        </div>
+      </section>
+
+      <section id="rollback">
+        <div class="section-frame">
+          <span class="sec-no">§ 08</span>
+          <span class="sec-tag">DOCTRINE ROLLBACK</span>
+        </div>
+        <h2 class="section-title">
+          思想ロールバック<em>The Discipline of Retracting Doctrine</em>
+        </h2>
+
+        <p class="lead">
+          思想は永遠ではない。数値が思想を反証することもある。Vanguard
+          が引き受けるのは、「思想を頑なに守る」立場でも「数値が勝てば思想を捨てる」立場でもない。<strong>思想を撤回する手順を持っている</strong>立場である。
+        </p>
+
+        <h3 class="sub-h">
+          ロールバックが起こる条件<em>Trigger Conditions</em>
+        </h3>
+
+        <ol>
+          <li>
+            <strong>Optuna penalty α の上限到達でも ROI 上昇しない</strong> ─ α
+            を 0.05 → 0.10 → 0.20 と上げて、ROI が回復しない場合、思想 penalty
+            が「数値正本に勝てない」状態。<strong>思想の改訂を合議</strong>。
+          </li>
+          <li>
+            <strong>Zone 別 Brier 劣化が継続</strong> ─ Zone レンズが Brier
+            を劣化させ続ける場合、Zone 境界の改訂・思想撤回を合議。
+          </li>
+          <li>
+            <strong>SHAP の方向が思想と逆転</strong> ─ ある暗黙知特徴量の SHAP
+            方向が四半期連続で思想と逆転している場合、その特徴量の意図が誤っている可能性。
+          </li>
+          <li>
+            <strong>採用ゲート長期未達</strong> ─ 8
+            週連続で採用ゲートを満たさない場合、思想ベースの制約を疑う。緩めるのではなく、思想を改訂する。
+          </li>
+          <li>
+            <strong>外部条件の構造変化</strong> ─ JRA
+            の控除率変更、新券種導入、レース体系変更など、思想の前提が壊れる事象。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">ロールバックの手順<em>The Rollback Procedure</em></h3>
+        <ol>
+          <li>
+            <strong>Step 1: 撤回提案を文書化</strong> ─ Vol.V 付録
+            V-C「合議事項」に提案を記録。撤回理由・実証データ・再導入条件を明記。
+          </li>
+          <li>
+            <strong>Step 2: 三者合議</strong> ─
+            運用責任者・モデル責任者・思想責任者で合議。撤回案・改訂案・継続案の三案を比較。
+          </li>
+          <li>
+            <strong>Step 3: 段階的撤回</strong> ─ 撤回が決定したら、Optuna
+            penalty α を段階的に下げる（0.20 → 0.10 → 0.05 →
+            0）。本番影響を測定。
+          </li>
+          <li>
+            <strong>Step 4: 本書（思想書）改訂</strong> ─ 該当 Vol
+            の該当章を改訂、もしくは「撤回した思想」として記録。改訂前の本書は
+            work/archive/ に保存。
+          </li>
+          <li>
+            <strong>Step 5: 撤回後の監視</strong> ─ 撤回 4 週間・8 週間・12
+            週間後に、ROI / DD / n_bets
+            の推移を確認。撤回が正しかったかを事後検証。
+          </li>
+        </ol>
+
+        <h3 class="sub-h">
+          撤回しない思想<em>The Tenets That Don't Roll Back</em>
+        </h3>
+        <p class="prose">
+          すべての思想が撤回可能ではない。<strong>四つの基底原理</strong>のうち、特に
+          Tenet ii「連続性原理」と Tenet iii「σ &gt; α」は、撤回するなら
+          Vanguard 自体を再定義することになる。これらは<strong
+            >本書（Vanguard 思想書）の不変条件</strong
+          >として、ロールバック対象から除外する。
+        </p>
+        <p class="prose">
+          Tenet i「階層化」と Tenet iv「思想 ⇔
+          数値」は、運用上の含意の改訂が可能である。Zone 境界の数値・Optuna
+          penalty α の上限・Decision 層 hard filter
+          の閾値などは、本書の範囲内で改訂しうる。
+        </p>
+
+        <div class="callout gold">
+          <div class="callout-label">不変条件と可変条件の境界</div>
+          <div class="callout-body">
+            <strong>不変</strong> (= Vanguard 自体の定義):<br />
+            ・Tenet ii 連続性原理（クラス分割しない）<br />
+            ・Tenet iii σ &gt; α（採用ゲートを緩めない）<br />
+            ・Layer1 純粋契約（市場由来量を学習行列に入れない）<br />
+            ・四段論法の不変順序（軸 → 相手 → 券種 → 資金）<br /><br />
+            <strong>可変</strong> (= 合議で改訂可能):<br />
+            ・Zone 境界（0.25 / 0.60）<br />
+            ・signed KL theta_high・gamma<br />
+            ・各券種の配分上限・下限<br />
+            ・採用ゲートの数値（緩めない方向のみ）<br />
+            ・Optuna penalty α の上限<br />
+            ・暗黙知特徴量の集合
+          </div>
+        </div>
+
+        <div class="epigraph">
+          <p class="epigraph-text">
+            <em class="it"
+              >A doctrine that cannot retract becomes dogma. A doctrine that
+              retracts too easily becomes opportunism.</em
+            ><br />
+            撤回できない思想は教条になる。 撤回しすぎる思想は機会主義になる。
+          </p>
+          <p class="epigraph-attr">— 思想ロールバックの本質</p>
+        </div>
+      </section>
+
+      <section id="coda">
+        <div class="section-frame">
+          <span class="sec-no">§ 09</span>
+          <span class="sec-tag">CODA — VOLUME FOUR</span>
+        </div>
+        <h2 class="section-title">
+          規律編の結論<em>Coda — Surviving the Variance</em>
+        </h2>
+
+        <p class="lead">
+          規律編は、認識・計量・手段の三巻が築いた構造を<strong>長期に運用するための呼吸</strong>を残した。¼
+          Kelly・連敗停止・採用ゲート・検証鎖・時間軸・心理規律・思想ロールバック
+          ─ これらはすべて、<strong
+            >「次の週も Vanguard が動く」ことを担保する装置</strong
+          >である。
+        </p>
+
+        <h3 class="sub-h">引き継ぐもの<em>What We Carry to Volume V</em></h3>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 01</div>
+            <div class="card-title">三採用ゲート</div>
+            <div class="card-body">
+              <code>roi_proxy_corrected</code>・<code>max_drawdown</code>・<code
+                >n_bets</code
+              >
+              は緩めない不変条件。Vol.V 付録 V-D に正本転記。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 02</div>
+            <div class="card-title">検証鎖の標準長</div>
+            <div class="card-body">
+              標準鎖（仕様 → テスト → 実装 → WFwd → Shadow → ゲート → 合議 →
+              本番 → 事後評価）を全変更の規律として制度化。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 03</div>
+            <div class="card-title">時間軸の入力契約</div>
+            <div class="card-body">
+              <code>DecisionInputContract</code>
+              は時間軸規律の装置化の核。Vol.V §04
+              で責務分離の正書化として再登場する。
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">CARRY FORWARD 04</div>
+            <div class="card-title">不変条件と可変条件</div>
+            <div class="card-body">
+              §08 の表「不変 / 可変」は、Vol.V §08
+              の「受容地図」の規律的基盤となる。
+            </div>
+          </div>
+        </div>
+
+        <div class="quote">
+          規律は人間の弱さを <em>機械によって補強する</em> 装置である。
+          <div class="quote-attr">— Vanguard Doctrine, Volume IV, Coda</div>
+        </div>
+      </section>
+
+      <section id="appendix-a">
+        <div class="section-frame">
+          <span class="sec-no">付録 IV-A</span>
+          <span class="sec-tag">ADOPTION GATE CRITERIA</span>
+        </div>
+        <h2 class="section-title">
+          採用ゲート判定基準<em>Compact Reference</em>
+        </h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28%">指標</th>
+              <th style="width: 16%">閾値</th>
+              <th style="width: 18%">範囲</th>
+              <th>緩和の可否</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>roi_proxy_corrected</code></td>
+              <td class="mono">≥ 1.00</td>
+              <td>walk-forward 全期</td>
+              <td><span class="pill pill-gap">不可</span></td>
+            </tr>
+            <tr>
+              <td><code>max_drawdown</code></td>
+              <td class="mono">≥ -0.20</td>
+              <td>walk-forward 全期</td>
+              <td><span class="pill pill-gap">不可</span></td>
+            </tr>
+            <tr>
+              <td><code>n_bets</code></td>
+              <td class="mono">≥ 150</td>
+              <td>walk-forward 全期</td>
+              <td><span class="pill pill-gap">不可</span></td>
+            </tr>
+            <tr>
+              <td><code>brier_per_zone (将来追加)</code></td>
+              <td class="mono">劣化 &le; +0.005</td>
+              <td>Zone A / B / C 別</td>
+              <td><span class="pill pill-partial">提案中</span></td>
+            </tr>
+            <tr>
+              <td><code>ece_per_zone (将来追加)</code></td>
+              <td class="mono">劣化 &le; +0.01</td>
+              <td>Zone A / B / C 別</td>
+              <td><span class="pill pill-partial">提案中</span></td>
+            </tr>
+            <tr>
+              <td><code>shap_direction_consistency (将来追加)</code></td>
+              <td class="mono">同期 ≥ 80%</td>
+              <td>四半期前 SHAP との符号一致率</td>
+              <td><span class="pill pill-partial">提案中</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="prose">
+          採用ゲートは<strong>論理積</strong>で適用する。すべて同時通過が要件。「将来追加」は本書の合議事項として、Vol.V
+          付録 V-C に記録される。
+        </p>
+      </section>
+
+      <section id="appendix-b">
+        <div class="section-frame">
+          <span class="sec-no">付録 IV-B</span>
+          <span class="sec-tag">FIFTEEN REFUSALS</span>
+        </div>
+        <h2 class="section-title">
+          ベテランが捨てる 15 状況<em>Fifteen Refusals</em>
+        </h2>
+
+        <p class="lead">
+          Vol.III §04 の 15 状況を、規律として再掲する。項目 1–8
+          は心理規律の領域、項目 9–15 は装置化可能な領域。
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 6%">#</th>
+              <th style="width: 38%">捨てる状況</th>
+              <th style="width: 18%">分類</th>
+              <th>装置の対応</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono center">1</td>
+              <td>当日のテレビ解説に流される</td>
+              <td>心理規律</td>
+              <td>時間軸規律 (§06) — 締切後情報を読まない</td>
+            </tr>
+            <tr>
+              <td class="mono center">2</td>
+              <td>SNS の他者の予想に流される</td>
+              <td>心理規律</td>
+              <td>同上</td>
+            </tr>
+            <tr>
+              <td class="mono center">3</td>
+              <td>長距離輸送明けの初戦のうち調教時計が出ていない馬</td>
+              <td>装置化可能</td>
+              <td>暗黙知 iii (workout_time_z) で代理</td>
+            </tr>
+            <tr>
+              <td class="mono center">4</td>
+              <td>馬体重発表が直前すぎる馬</td>
+              <td>装置化可能</td>
+              <td>暗黙知 i (body_weight_z) ＋ 直前検出</td>
+            </tr>
+            <tr>
+              <td class="mono center">5</td>
+              <td>パドックを見られない条件のレース</td>
+              <td>心理規律</td>
+              <td>レース選択時のチェックリスト</td>
+            </tr>
+            <tr>
+              <td class="mono center">6</td>
+              <td>連敗中の取り返し賭け</td>
+              <td>心理規律</td>
+              <td>連敗停止自動発火 (§01)</td>
+            </tr>
+            <tr>
+              <td class="mono center">7</td>
+              <td>本場でも開催外の場外賭け</td>
+              <td>心理規律</td>
+              <td>合議で運用範囲を明文化</td>
+            </tr>
+            <tr>
+              <td class="mono center">8</td>
+              <td>不慣れな券種への突発参加</td>
+              <td>心理規律</td>
+              <td>思想 filter で配分上限・下限を強制</td>
+            </tr>
+            <tr>
+              <td class="mono center">9</td>
+              <td>3 強構図の崩れたレース</td>
+              <td>装置化可能</td>
+              <td>field_strength_index で検出</td>
+            </tr>
+            <tr>
+              <td class="mono center">10</td>
+              <td>馬群が固まる多頭数戦の不安定枠</td>
+              <td>装置化可能</td>
+              <td>枠×頭数の交互作用を Layer1 が学習</td>
+            </tr>
+            <tr>
+              <td class="mono center">11</td>
+              <td>新馬戦の超大穴推奨</td>
+              <td>装置化可能</td>
+              <td>race_type=CONDITIONAL かつ Zone C で hard filter</td>
+            </tr>
+            <tr>
+              <td class="mono center">12</td>
+              <td>同コンビ初顔合わせの大穴</td>
+              <td>装置化可能</td>
+              <td>jockey_trainer_synergy_te 欠損 + Zone C で hard filter</td>
+            </tr>
+            <tr>
+              <td class="mono center">13</td>
+              <td>連続騎手乗替えで信頼度が積み上がっていない馬</td>
+              <td>装置化可能</td>
+              <td>jockey_change_direction の連続性検出</td>
+            </tr>
+            <tr>
+              <td class="mono center">14</td>
+              <td>馬場急変が予報されたレースで、その馬場特性が未経験の馬</td>
+              <td>装置化可能</td>
+              <td>turf_condition_softness × 馬の馬場経験で警戒スコア</td>
+            </tr>
+            <tr>
+              <td class="mono center">15</td>
+              <td>休み明け 1 戦目で叩き専という陣営方針が透けて見える馬</td>
+              <td>装置化可能</td>
+              <td>workout_consistency_score 低位 + interval_days 長期で検出</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer-stamp">
+        <div>VANGUARD ・ DOCTRINE ・ VOLUME IV ・ DISCIPLINE</div>
+        <div>WORK / THOUGHT ／ MATERIAL FOR THE CANONICAL SPEC</div>
+        <div class="signoff">
+          <em>Discipline is the breathing through which doctrine survives.</em>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

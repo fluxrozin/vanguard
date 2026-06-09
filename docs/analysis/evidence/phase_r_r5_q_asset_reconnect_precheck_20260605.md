@@ -2,7 +2,7 @@
 
 - generated_at: `2026-06-05T01:30:52.488702+00:00`
 - run_mode: **`precheck`**
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
 ## 1. R4 → R5 引き継ぎ
 

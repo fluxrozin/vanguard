@@ -19,15 +19,15 @@
 
 ## 本書の位置づけ
 
-| 役割             | 正本                                                                              |
-| ---------------- | --------------------------------------------------------------------------------- |
-| 中長期方針       | **本書** — North Star・採用ゲート・マイルストーン                                 |
-| ドキュメント同期 | [`docs-sync.md`](docs-sync.md) — トリガー × 更新先の正本                          |
-| 直近キュー       | [`execution-backlog.md`](execution-backlog.md) — 当週タスク・コマンド             |
-| 運用手順         | [`operations-guide.md`](operations-guide.md) — P0-A 全鎖・停止・復旧              |
-| Layer1/Decision  | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)          |
-| Doctrine 計画    | [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)    |
-| **開発姿勢**     | [`development-posture.md`](development-posture.md) — **本番運用なしモードの正本** |
+| 役割             | 正本                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| 中長期方針       | **本書** — North Star・採用ゲート・マイルストーン                                                    |
+| ドキュメント同期 | [`docs-sync.md`](docs-sync.md) — トリガー × 更新先の正本                                             |
+| 直近キュー       | [`execution-backlog.md`](execution-backlog.md) — 当週タスク・コマンド                                |
+| 運用手順         | [`operations-guide.md`](operations-guide.md) — P0-A 全鎖・停止・復旧                                 |
+| Layer1/Decision  | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)                             |
+| Doctrine 計画    | [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) |
+| **開発姿勢**     | [`development-posture.md`](development-posture.md) — **本番運用なしモードの正本**                    |
 
 ---
 
@@ -50,21 +50,21 @@
 
 ### サマリ
 
-| 領域              | 状態                                                                                                           | 正本                                                                                                                                                                                                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Web UI（P17）** | v3.0 Stable — **`/` のみ** 正本。legacy UI **ソース削除済**（AUD-11）。Stage 5 **4b 完走**（2026-06-08）       | [`webui-guide.md`](../spec/webui-guide.md) · [`p17_stage5_w23_monitor_20260608.md`](../analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [`p17_prod_410_closure_20260608.md`](../analysis/evidence/p17_prod_410_closure_20260608.md)                                       |
-| **戦術 v3**       | **Operator 本番試用 GO**（2026-06-08）· AUD-12 完了 · **AUD-26 観察再開** · Phase Q 正式 GO は未了             | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md)                                                     |
-| **Phase Q**       | **Q1–Q7 完走 · NO-GO クローズ** · 封印窓 **2026-01〜03**（858 レース · 診断専用）                              | [`v36_phase_q_execution_remediation.md`](../../work/plan/v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · backlog **AUD-27**                                                        |
-| **Phase R**       | **administrative_ng_close** · R5-final **deferred**（6 月 OOF 後 post-close audit）                            | [`phase_r_r6_closure_minutes_20260605.md`](../analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**                                                                                                                                                      |
-| **Phase T**       | **能動レーン完走**（2026-06-09）· show/top3 v2c · T6-proxy · **正式 T-G6 オプション** · Release B 実運用は保留 | [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · **AUD-29 active_lane_closed** |
-| **認証**          | Google OAuth + per-user 予算 · **自動予測 GO**（AUD-5 · 2026-06-08）。CF Access **廃止済**                     | [`operations-guide.md`](operations-guide.md) §5.9 · [`multi_user_auto_predict_aud5_closure_20260608.md`](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                                                                  |
-| **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type    | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../../work/review/plan_implementation_audit_20260603.md)                                                                                                             |
-| **Doctrine 層 A** | **W1=2026w23 完走**（2026-06-08）· Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち** · Gate 4 **未正式**            | [`doctrine_integration_gate1_forward_20260608.md`](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · [`execution-backlog.md`](execution-backlog.md)                                                                                                         |
-| **C#25**          | NAS prod **反映済** · **C25-GO-2 forward 完走**（2026-06-08）                                                  | [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [c25 go2](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)                                                                                          |
-| **戦術 v2**       | 実装完了 · **TP-O5 完了（AUD-12 · 2026-06-08）**                                                               | [`tactic-preset-redesign-plan.md`](../../work/plan/tactic-preset-redesign-plan.md)                                                                                                                                                                                               |
-| **v3.1 研究**     | G2 §10.1 PASS · **Phase N NG クローズ (N4)** · Phase M 日次観測                                                | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md) · **E5 再開不可**                                                                                                                                                        |
-| **OTP**           | C/D3 本番配線済 · E **本番 No-Go**                                                                             | [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)                                                                                                                                                                                                           |
-| **品質**          | 実装監査 **91% コード / 58% 本番**（2026-06-03）                                                               | [`plan_implementation_audit_20260603.md`](../../work/review/plan_implementation_audit_20260603.md)                                                                                                                                                                               |
+| 領域              | 状態                                                                                                           | 正本                                                                                                                                                                                                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Web UI（P17）** | v3.0 Stable — **`/` のみ** 正本。legacy UI **ソース削除済**（AUD-11）。Stage 5 **4b 完走**（2026-06-08）       | [`webui-guide.md`](../spec/webui-guide.md) · [`p17_stage5_w23_monitor_20260608.md`](../analysis/evidence/p17_stage5_w23_monitor_20260608.md) · [`p17_prod_410_closure_20260608.md`](../analysis/evidence/p17_prod_410_closure_20260608.md)                                                          |
+| **戦術 v3**       | **Operator 本番試用 GO**（2026-06-08）· AUD-12 完了 · **AUD-26 観察再開** · Phase Q 正式 GO は未了             | [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · [`tactic-preset-v3-design-plan.md`](../history/plans/tactic-preset/tactic-preset-v3-design-plan.md)                                                         |
+| **Phase Q**       | **Q1–Q7 完走 · NO-GO クローズ** · 封印窓 **2026-01〜03**（858 レース · 診断専用）                              | [`v36_phase_q_execution_remediation.md`](../history/plans/phase-remediation/v36_phase_q_execution_remediation.md) · [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · backlog **AUD-27**                                                        |
+| **Phase R**       | **administrative_ng_close** · R5-final **deferred**（6 月 OOF 後 post-close audit）                            | [`phase_r_r6_closure_minutes_20260605.md`](../analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**                                                                                                                                                                         |
+| **Phase T**       | **能動レーン完走**（2026-06-09）· show/top3 v2c · T6-proxy · **正式 T-G6 オプション** · Release B 実運用は保留 | [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · **AUD-29 active_lane_closed** |
+| **認証**          | Google OAuth + per-user 予算 · **自動予測 GO**（AUD-5 · 2026-06-08）。CF Access **廃止済**                     | [`operations-guide.md`](operations-guide.md) §5.9 · [`multi_user_auto_predict_aud5_closure_20260608.md`](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                                                                                     |
+| **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type    | [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../review/plan_implementation_audit_20260603.md)                                                                                                                  |
+| **Doctrine 層 A** | **W1=2026w23 完走**（2026-06-08）· Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち** · Gate 4 **未正式**            | [`doctrine_integration_gate1_forward_20260608.md`](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · [`execution-backlog.md`](execution-backlog.md)                                                                                                                            |
+| **C#25**          | NAS prod **反映済** · **C25-GO-2 forward 完走**（2026-06-08）                                                  | [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [c25 go2](../analysis/evidence/doctrine_integration_bet_type_spec_c25_go2_forward_20260608.md)                                                                                                             |
+| **戦術 v2**       | 実装完了 · **TP-O5 完了（AUD-12 · 2026-06-08）**                                                               | [`tactic-preset-redesign-plan.md`](../history/plans/tactic-preset/tactic-preset-redesign-plan.md)                                                                                                                                                                                                   |
+| **v3.1 研究**     | G2 §10.1 PASS · **Phase N NG クローズ (N4)** · Phase M 日次観測                                                | [`layer1_t6_n4_gate_decision_20260603.md`](../analysis/evidence/layer1_t6_n4_gate_decision_20260603.md) · **E5 再開不可**                                                                                                                                                                           |
+| **OTP**           | C/D3 本番配線済 · E **本番 No-Go**                                                                             | [`odds-time-pipeline-design.md`](../spec/odds-time-pipeline-design.md)                                                                                                                                                                                                                              |
+| **品質**          | 実装監査 **91% コード / 58% 本番**（2026-06-03）                                                               | [`plan_implementation_audit_20260603.md`](../review/plan_implementation_audit_20260603.md)                                                                                                                                                                                                          |
 
 ### 直近で確定した運用事実（2026-05-27 〜 2026-06-02）
 
@@ -123,7 +123,7 @@
 **開発モード（本番運用なし · 2026-06-09 計画キュー完走）:**
 
 1. [`development-posture.md`](development-posture.md) — 読み替え · §5.1 次四半期計画
-2. [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) — **U1/U2/U3** 正本
+2. [`v39_quarterly_development_plan_2026q3.md`](../plan/active/v39_quarterly_development_plan_2026q3.md) — **U1/U2/U3** 正本
 3. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション（計画キュー完走後）」**
 4. 変更後: `uv run task quality:backend`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
 
@@ -155,7 +155,7 @@
 
 ## Doctrine Integration 優先度
 
-**正本**: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) · [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) · 直近 [`execution-backlog.md`](execution-backlog.md)
+**正本**: [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) · [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) · 直近 [`execution-backlog.md`](execution-backlog.md)
 
 **開発姿勢**: **本番運用なし** — 下表の層 A / Gate / 本番観察は **保留**（[`development-posture.md`](development-posture.md)）。コード統合は完了済みの項目が多い。
 

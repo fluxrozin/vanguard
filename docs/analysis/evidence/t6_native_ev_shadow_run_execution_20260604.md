@@ -2,7 +2,7 @@
 
 - generated_at: `2026-06-08T09:53:09.803699+00:00`
 - approach: `t6_native_ev_shadow_run_execution` / `t6_native_ev_shadow_run_execution_v1`
-- plan: `work/plan/v34_phase_m_shadow_run_execution_design.md`
+- plan: `docs/history/plans/phase-remediation/v34_phase_m_shadow_run_execution_design.md`
 - pre_race: `artifacts/shadow_run/pre_race/t6_native_ev_shadow_tickets_20260604.json`
 
 ## Disclaimer

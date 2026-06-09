@@ -123,7 +123,7 @@ def _metrics_by_key(artifact: BacktestReviewArtifact) -> dict[str, dict[str, obj
 
 
 def render_unified_work_review_markdown(artifact: BacktestReviewArtifact) -> str:
-    """4 者統合 work/review Markdown."""
+    """4 者統合 docs/review Markdown."""
     lt = as_dict(artifact.get("longterm"))
     by_key = _metrics_by_key(artifact)
     columns = list(COLUMN_ORDER)

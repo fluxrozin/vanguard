@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_prototype_basket_diagnostic",
   "approach_version": "t6_native_ev_prototype_basket_diagnostic_v1",
   "phase": "J3_5_prototype_basket_diagnostic",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "bet_type_j3_verdicts": {
     "win": "monitor_only",
     "wide": "keep_candidate_with_topk_constraint",

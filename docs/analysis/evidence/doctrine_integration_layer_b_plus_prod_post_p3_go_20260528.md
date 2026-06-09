@@ -69,9 +69,9 @@ done
 
 ## 関連
 
-| テーマ                       | パス                                                                                    |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| §10 #22 可決                 | [minutes](./doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)       |
-| 改定案 B+-4                  | [amendment](../../../work/plan/doctrine-integration-plan-amendment-4.7-layer-b-plus.md) |
-| Gate 1 rehearsal（比較基準） | [rehearsal](./doctrine_integration_gate1_rehearsal_20260525.md)                         |
-| P3 Prod GO                   | [prod go](./doctrine_integration_P3_prod_go_20260527.md)                                |
+| テーマ                       | パス                                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| §10 #22 可決                 | [minutes](./doctrine_integration_s10_22_layer_b_plus_council_minutes_20260528.md)                             |
+| 改定案 B+-4                  | [amendment](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.7-layer-b-plus.md) |
+| Gate 1 rehearsal（比較基準） | [rehearsal](./doctrine_integration_gate1_rehearsal_20260525.md)                                               |
+| P3 Prod GO                   | [prod go](./doctrine_integration_P3_prod_go_20260527.md)                                                      |

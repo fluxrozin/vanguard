@@ -167,18 +167,18 @@ uv run task quality:backend
 
 ### 7.2 添付資料
 
-| #   | 資料              | パス                                                                                      |
-| --- | ----------------- | ----------------------------------------------------------------------------------------- |
-| 1   | 本パック          | 本ファイル                                                                                |
-| 2   | P3 Merge GO       | [P3_merge_go](./doctrine_integration_P3_merge_go_20260525.md)                             |
-| 3   | Shadow 4w         | [P3_shadow_4w](./doctrine_integration_P3_shadow_4w_20260527.md)                           |
-| 4   | 層 B 補完         | [P3_layer_b_supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)   |
-| 5   | Gate 2 rehearsal  | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                     |
-| 6   | Gate 2 正式準備   | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                 |
-| 7   | Shadow kl TOML    | `configs/portfolio/budget_profile_5000_180000_shadow_kl.toml`                             |
-| 8   | Prod overlay 参照 | `configs/portfolio/portfolio_prod_kl_overlay.toml`                                        |
-| 9   | ロールバック      | runbook §3.6、`docs/guide/operations-guide.md` §4.3                                       |
-| 10  | checklist §2 P3   | [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) |
+| #   | 資料              | パス                                                                                                            |
+| --- | ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | 本パック          | 本ファイル                                                                                                      |
+| 2   | P3 Merge GO       | [P3_merge_go](./doctrine_integration_P3_merge_go_20260525.md)                                                   |
+| 3   | Shadow 4w         | [P3_shadow_4w](./doctrine_integration_P3_shadow_4w_20260527.md)                                                 |
+| 4   | 層 B 補完         | [P3_layer_b_supplement](./doctrine_integration_gate2_p3_layer_b_supplement_20260527.md)                         |
+| 5   | Gate 2 rehearsal  | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                                           |
+| 6   | Gate 2 正式準備   | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                                       |
+| 7   | Shadow kl TOML    | `configs/portfolio/budget_profile_5000_180000_shadow_kl.toml`                                                   |
+| 8   | Prod overlay 参照 | `configs/portfolio/portfolio_prod_kl_overlay.toml`                                                              |
+| 9   | ロールバック      | runbook §3.6、`docs/guide/operations-guide.md` §4.3                                                             |
+| 10  | checklist §2 P3   | [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) |
 
 ---
 

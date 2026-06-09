@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_quinella_score_deepdive",
   "approach_version": "t6_native_ev_quinella_score_deepdive_v1",
   "phase": "J3_4_quinella_score_deepdive",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "hypotheses": {
     "Q1": "馬連は wide より EV が高く、exacta より安定する中間券種である",
     "Q2": "joint_top2_prob / market_pair_prob の乖離に選別力がある",

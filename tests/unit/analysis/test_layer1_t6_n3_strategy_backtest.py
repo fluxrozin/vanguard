@@ -89,7 +89,7 @@ def test_render_markdown_diagnostic_only() -> None:
         "source_phase": SOURCE_PHASE,
         "analysis_phase": ANALYSIS_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "n3_verdict": "win_focus_signal_found_but_gate_unmet",
         "diagnostic_only": True,
         "n2_fixed_conclusion": N2_FIXED_CONCLUSION,

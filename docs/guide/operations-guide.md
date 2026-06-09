@@ -771,7 +771,7 @@ flowchart TD
 
 ### 5.2 予測品質の監査
 
-> **過渡期タブー記録（2026-05-25 追記）**: `single_race_opt` は `work/plan/doctrine-integration-plan.md` v2.3（P17 Stage 4 リリース）で **廃止**が確定した。§5.2.0 を起こし、Plan §5.17.0 で整理した過渡期タブー 4 件と本期間中の採用ゲート評価補正方針を記録する。`single_race_opt_monitoring` 関連の監査値（本節 1〜2 番）はリリース完了まで運用するが、Plan §5.17 ロードマップに従って段階的に新統計に置き換える。
+> **過渡期タブー記録（2026-05-25 追記）**: `single_race_opt` は `docs/history/plans/doctrine-integration/doctrine-integration-plan.md` v2.3（P17 Stage 4 リリース）で **廃止**が確定した。§5.2.0 を起こし、Plan §5.17.0 で整理した過渡期タブー 4 件と本期間中の採用ゲート評価補正方針を記録する。`single_race_opt_monitoring` 関連の監査値（本節 1〜2 番）はリリース完了まで運用するが、Plan §5.17 ロードマップに従って段階的に新統計に置き換える。
 
 #### 5.2.0 `single_race_opt_monitoring` 過渡期タブー記録（P17 Stage 0a〜Stage 4）
 
@@ -811,7 +811,7 @@ flowchart TD
 - 過渡期: P17 Stage 0a 開始（2026-05-25）〜 Stage 4 リリース完了
 - 観察開始: Stage 4 リリース直後（新 PRO mode 起点）
 - 採用ゲート再評価: 新 PRO mode で `n_bets >= 150` 達成時点（Stage 5 観察 1 週で足りないため次クォーター持ち越し前提）
-- 関連文書: `work/plan/doctrine-integration-plan.md` §5.17・`docs/spec/webui-guide.md` §1.1
+- 関連文書: `docs/history/plans/doctrine-integration/doctrine-integration-plan.md` §5.17・`docs/spec/webui-guide.md` §1.1
 
 **監査チェックリスト**:
 
@@ -935,7 +935,7 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 ### 5.9 マルチユーザー本番切替（Phase 5 — CF Access 廃止）
 
-**正本**: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) Phase 5 / [`multi-user-auto-predict-design.md`](../../work/plan/multi-user-auto-predict-design.md) §10.4。
+**正本**: [`multi-user-auto-predict-plan.md`](../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md) Phase 5 / [`multi-user-auto-predict-design.md`](../history/plans/multi-user-auto-predict/multi-user-auto-predict-design.md) §10.4。
 
 **目的**: Cloudflare Access を削除し、Google OAuth（Auth.js）に認証を一本化する。Tunnel（`cloudflared`）は維持する。
 
@@ -1013,7 +1013,7 @@ UI 正本: [`webui-guide.md`](../spec/webui-guide.md) §9.3–§9.5。API 正本
 
 ### 5.10 app-db 基盤検証（Phase 0 Gate 0）
 
-**正本**: [`multi-user-auto-predict-plan.md`](../../work/plan/multi-user-auto-predict-plan.md) Phase 0 / Gate 0。
+**正本**: [`multi-user-auto-predict-plan.md`](../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md) Phase 0 / Gate 0。
 
 **目的**: `vanguard_app`（compose `app-db`）の接続・マイグレーション・export・JVStable 分離を一括確認する。
 
@@ -1067,7 +1067,7 @@ docker compose exec api uv run python scripts/verify_app_db.py
 - `docs/spec/system-design.md`
 - `docs/spec/api-and-data-contract.md`
 - `docs/spec/webui-guide.md`（認証・OAuth・Tunnel）
-- `work/plan/multi-user-auto-predict-plan.md` / `multi-user-auto-predict-design.md`（マルチユーザー関連変更時）
+- `docs/history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md` / `multi-user-auto-predict-design.md`（マルチユーザー関連変更時）
 - `docs/README.md`
 
 ## 7. 運用履歴・テンプレート・障害対応

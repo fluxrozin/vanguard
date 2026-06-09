@@ -2,7 +2,7 @@
 
 ## 概要
 
-Phase 0 Gate 0（`app-db` 基盤）の検証記録である。手順正本は [`operations-guide.md`](../../guide/operations-guide.md) §5.10 / [`multi-user-auto-predict-plan.md`](../../../work/plan/multi-user-auto-predict-plan.md) Phase 0。
+Phase 0 Gate 0（`app-db` 基盤）の検証記録である。手順正本は [`operations-guide.md`](../../guide/operations-guide.md) §5.10 / [`multi-user-auto-predict-plan.md`](../../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md) Phase 0。
 
 ## Gate 0 チェックリスト
 
@@ -56,7 +56,7 @@ app-db マイグレーション完了
 ## 参照
 
 - 検証スクリプト: `scripts/verify_app_db.py`（`uv run task app:verify-app-db`）
-- 実装計画 Phase 0: [`multi-user-auto-predict-plan.md`](../../../work/plan/multi-user-auto-predict-plan.md)
+- 実装計画 Phase 0: [`multi-user-auto-predict-plan.md`](../../history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md)
 - Phase 5 切替（同一プロジェクト）: [`multi_user_auto_predict_phase5_cutover_20260529.md`](./multi_user_auto_predict_phase5_cutover_20260529.md)
 
 ## 更新履歴

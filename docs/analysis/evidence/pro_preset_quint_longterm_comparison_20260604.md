@@ -9,7 +9,7 @@
 
 ## フルレポート (指南書完全版)
 
-数値・表の正本: [`work/review/pro_preset_quint_backtest_review_20260604.md`](work/review/pro_preset_quint_backtest_review_20260604.md)
+数値・表の正本: [`docs/review/pro_preset_quint_backtest_review_20260604.md`](../review/pro_preset_quint_backtest_review_20260604.md)
 
 ---
 
@@ -31,7 +31,7 @@ uv run task analysis:build-pro-preset-quint-backtest-review
 ```
 
 - artifact: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
-- review (完全版): `work/review/pro_preset_quint_backtest_review_20260604.md`
+- review (完全版): `docs/review/pro_preset_quint_backtest_review_20260604.md`
 
 ## 採用ゲート / 判定
 

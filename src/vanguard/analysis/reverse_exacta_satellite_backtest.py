@@ -60,7 +60,7 @@ APPROACH_R2 = "reverse_exacta_satellite_r2"
 APPROACH_VERSION_R0 = "reverse_exacta_satellite_r0_v1"
 APPROACH_VERSION_R1 = "reverse_exacta_satellite_r1_v1"
 APPROACH_VERSION_R2 = "reverse_exacta_satellite_r2_v1"
-PLAN_REF = "work/plan/reverse-exacta-satellite-backtest-plan.md"
+PLAN_REF = "docs/history/plans/reverse-exacta-satellite/reverse-exacta-satellite-backtest-plan.md"
 
 SATELLITE_STAKE_JPY = 100
 DEFAULT_TAU_REV = 0.0

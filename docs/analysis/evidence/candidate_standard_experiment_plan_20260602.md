@@ -317,7 +317,7 @@ objective_or_hit, ticket_count, concentration, profit_sum
 
 ## 8. 関連（プロジェクト正本）
 
-- 戦術 v2 設計: `work/plan/tactic-preset-redesign-plan.md`
+- 戦術 v2 設計: `docs/history/plans/tactic-preset/tactic-preset-redesign-plan.md`
 - 4 戦術 OOF BT: `docs/analysis/evidence/tactic_preset_redesign_oof_20260530.md`
 - 採用ゲート: `docs/spec/methodology-and-metrics.md`
 - ダッシュボード比較: `docs/spec/performance-dashboard-design.md` § PRO 4 戦術

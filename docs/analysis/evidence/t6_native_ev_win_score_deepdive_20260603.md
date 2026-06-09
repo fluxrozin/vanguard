@@ -1,7 +1,7 @@
 # Phase J3.1: win score deepdive
 
 - generated_at: `2026-06-03T02:45:12.936865+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 - win_tickets: 5517
 
 ## 1. 仮説

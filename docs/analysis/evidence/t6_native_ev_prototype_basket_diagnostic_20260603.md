@@ -1,7 +1,7 @@
 # Phase J3.5: prototype basket diagnostic
 
 - generated_at: `2026-06-03T03:29:04.650577+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 
 ## 1. J3 券種別 verdict (深掘り整理)
 

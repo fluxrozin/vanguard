@@ -1,7 +1,7 @@
 # Phase R R3 — 市場オッズ baseline
 
 - generated_at: `2026-06-04T23:43:10.839428+00:00`
-- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../../work/plan/v37_phase_r_l1_pipeline_rebuild.md)
+- plan: [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 - R2: [`phase_r_r2_holdout_failure_decomposition_20260605.md`](./phase_r_r2_holdout_failure_decomposition_20260605.md)
 
 ## 1. G-R3 判定

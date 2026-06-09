@@ -2,7 +2,7 @@
 
 ## 概要
 
-[`comprehensive_review_repo_head_20260602.md`](../../work/review/comprehensive_review_repo_head_20260602.md) follow-up のうち、**DB 待ち以外で今すぐ実行可能**だった 7 項目を一括消化した。
+[`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md) follow-up のうち、**DB 待ち以外で今すぐ実行可能**だった 7 項目を一括消化した。
 
 ---
 
@@ -130,4 +130,4 @@ uv run pytest tests/unit/test_bet_type_spec.py -q
 
 - [`execution-backlog.md`](../guide/execution-backlog.md)
 - [`strategy-and-roadmap.md`](../guide/strategy-and-roadmap.md) §日次オペ
-- [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md)
+- [`doctrine-integration-checklist.md`](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

@@ -61,10 +61,10 @@ M3（馬連/馬単）の同期記録は、証跡ディレクトリ外の正本�
 
 - **Phase 0 Gate 0**（app-db 基盤）— 2026-05-29 PASS
   - `docs/analysis/evidence/multi_user_auto_predict_app_db_gate0_20260529.md`
-  - 正本: `docs/guide/operations-guide.md` §5.10 · `work/plan/multi-user-auto-predict-plan.md` Phase 0
+  - 正本: `docs/guide/operations-guide.md` §5.10 · `docs/history/plans/multi-user-auto-predict/multi-user-auto-predict-plan.md` Phase 0
 - **Phase 5 本番切替**（CF Access 廃止 · OAuth 一本化）— 2026-05-29 条件付き GO
   - `docs/analysis/evidence/multi_user_auto_predict_phase5_cutover_20260529.md`
-  - 正本: `docs/guide/operations-guide.md` §5.9 · `docs/spec/webui-guide.md` §7.9 · `work/plan/multi-user-auto-predict-design.md` §10.4
+  - 正本: `docs/guide/operations-guide.md` §5.9 · `docs/spec/webui-guide.md` §7.9 · `docs/history/plans/multi-user-auto-predict/multi-user-auto-predict-design.md` §10.4
 
 ## 横断記録（標準プリセット置換候補実験）
 

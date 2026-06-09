@@ -2,7 +2,7 @@
 
 ## 1. 文書の位置づけ
 
-本書は [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §11.4（Doctrine ↔ Vanguard 命名翻訳辞書）の **spec 正本**である。Track A/B/C 等の骨格翻訳は [`docs/README.md`](../README.md) §7 も併読する。
+本書は [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) §11.4（Doctrine ↔ Vanguard 命名翻訳辞書）の **spec 正本**である。Track A/B/C 等の骨格翻訳は [`docs/README.md`](../README.md) §7 も併読する。
 
 **v2.7 追補**（2026-05-28）: Vol.III §01 の 8 券種定義に **ワイド** を組み込み、WIN5 を補遺券種として分離した内容を §2 に転記する。
 
@@ -64,4 +64,4 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 
 **フラグ**: `VANGUARD_BET_TYPE_SPEC=1`（既定 OFF · 層 B PASS 後 staging）。**R#21 完全整合**は実装 + 層 B 後。
 
-完全一覧は `work/plan/doctrine-integration-plan.md` §11.4 を参照する。
+完全一覧は [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) §11.4 を参照する。

@@ -117,7 +117,7 @@ def test_render_markdown_diagnostic_only() -> None:
         "source_phase": SOURCE_PHASE,
         "analysis_phase": ANALYSIS_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "n2_verdict": "overlay_insufficient_for_d6_gate",
         "diagnostic_only": True,
         "overlay_universe": {"after_gate_n": 6032, "purchased_n": 6032, "baseline_ticket_roi": 0.879},

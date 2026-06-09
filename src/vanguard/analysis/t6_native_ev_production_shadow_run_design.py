@@ -659,7 +659,7 @@ def build_l_shadow_run_design_artifact(
         "approach": APPROACH,
         "approach_version": APPROACH_VERSION,
         "phase": "L02_full_bt_shadow_run_design" if max_races_per_window == 0 else "L01_shadow_run_design_sample",
-        "plan_ref": "work/plan/v33_phase_l_shadow_run_design.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v33_phase_l_shadow_run_design.md",
         "disclaimer_ja": DISCLAIMER_JA,
         "disclaimer_en": DISCLAIMER_EN,
         "phase_k_frozen_conclusion": PHASE_K_FROZEN_CONCLUSION,

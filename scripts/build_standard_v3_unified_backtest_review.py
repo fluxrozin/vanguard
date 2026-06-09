@@ -23,7 +23,7 @@ from vanguard.analysis.standard_v3_unified_comparison import (
 )
 
 DEFAULT_JSON = Path("artifacts/monitoring/standard_v3_unified_quad_20260602.json")
-DEFAULT_REVIEW_MD = Path("work/review/standard_v3_unified_quad_backtest_review_20260602.md")
+DEFAULT_REVIEW_MD = Path("docs/review/standard_v3_unified_quad_backtest_review_20260602.md")
 
 
 def _parse_args() -> argparse.Namespace:

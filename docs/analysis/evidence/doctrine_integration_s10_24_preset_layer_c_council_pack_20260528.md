@@ -35,7 +35,7 @@
 
 ## 推奨
 
-**案 A 可決** — 改定案 [4.8](../../../work/plan/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)
+**案 A 可決** — 改定案 [4.8](../../history/plans/doctrine-integration/doctrine-integration-plan-amendment-4.8-preset-calibration-reference.md)
 
 ## 関連
 

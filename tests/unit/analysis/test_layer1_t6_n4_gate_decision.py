@@ -103,7 +103,7 @@ def test_render_markdown_closure() -> None:
         "source_phase": SOURCE_PHASE,
         "analysis_phase": ANALYSIS_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "n4_verdict": "d6_gate_recheck_failed",
         "e5_reopen": "not_approved",
         "adoption": "not_approved",

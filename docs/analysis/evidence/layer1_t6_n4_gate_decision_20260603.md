@@ -4,7 +4,7 @@
 - source_phase: `I5`
 - analysis_phase: `N4`
 - input_oof: `frozen_i5`
-- plan: `work/plan/v35_phase_n_strategy_layer_remediation.md`
+- plan: `docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md`
 - n4_verdict: `d6_gate_recheck_failed`
 - e5_reopen: `not_approved`
 - adoption: `not_approved`

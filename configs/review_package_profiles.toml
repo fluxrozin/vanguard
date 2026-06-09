@@ -16,8 +16,6 @@ include_prefixes = [
   "scripts/",
   "docs/",
   "docs_jvstable/",
-  "work/plan/",
-  "work/review/",
   "docker/",
   ".github/",
   "models/",
@@ -36,7 +34,7 @@ exclude_prefixes = [
   "artifacts/",
   "scripts/output/",
   "docs/analysis/evidence/archive/",
-  "work/materials/",
+  "docs/doctrine/",
 ]
 exclude_files = ["docs/history/archived-logs.md"]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
@@ -71,14 +69,12 @@ exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.jo
 
 [profile.docs]
 description = "ドキュメント・計画整合レビュー"
-purpose = "guide / spec / history / evidence / work/plan の矛盾チェック"
+purpose = "guide / spec / history / plan / evidence の矛盾チェック"
 prompt_section = "§5 spec,phase"
 include_prefixes = [
   ".cursor/",
   "docs/",
   "docs_jvstable/",
-  "work/plan/",
-  "work/review/",
   "configs/portfolio/",
   "configs/backtest/",
 ]
@@ -104,11 +100,13 @@ purpose = "checklist ↔ evidence ↔ plan ↔ 思想素材の突合"
 prompt_section = "§4.3"
 include_prefixes = [
   ".cursor/",
-  "work/",
   "docs/spec/",
   "docs/guide/",
   "docs/history/",
+  "docs/plan/",
+  "docs/doctrine/",
   "docs/analysis/evidence/",
+  "docs/review/",
   "configs/portfolio/",
   "configs/backtest/",
 ]
@@ -211,8 +209,6 @@ include_prefixes = [
   "scripts/",
   "docs/",
   "docs_jvstable/",
-  "work/plan/",
-  "work/review/",
   "docker/",
   ".github/",
   "models/",
@@ -231,7 +227,7 @@ exclude_prefixes = [
   "artifacts/",
   "scripts/output/",
   "docs/analysis/evidence/archive/",
-  "work/materials/",
+  "docs/doctrine/",
 ]
 exclude_files = ["docs/history/archived-logs.md"]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]

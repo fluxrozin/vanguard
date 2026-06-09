@@ -1,7 +1,7 @@
 # Phase Q Q6 — 封印窓（2026 Q1）レース母数確認
 
 - verified_at: **2026-06-04**
-- plan: [`v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
+- plan: [`v36_phase_q_execution_remediation.md`](../../history/plans/phase-remediation/v36_phase_q_execution_remediation.md)
 - 合議: [`phase_q_q0_consensus_20260604.md`](./phase_q_q0_consensus_20260604.md) §Q0-3
 - 目的: 封印窓 **2026-01-01 〜 2026-03-31** の OOF 予測 · 決済サプリメント母数が G-Q6 holdout に足るか確認する（目安 **500 レース以上**）
 
@@ -93,6 +93,6 @@ PY
 
 ## 6. 関連 · 次アクション
 
-- チェックリスト: [`v36_phase_q_checklist.md`](../../../work/plan/v36_phase_q_checklist.md) §Q6 — 母数確認 ✅
+- チェックリスト: [`v36_phase_q_checklist.md`](../../history/plans/phase-remediation/v36_phase_q_checklist.md) §Q6 — 母数確認 ✅
 - **未着手（Q6）**: 封印窓 BT 専用実行 · DSR / PBSR · G-Q6 判定
-- 正本 BT: [`pro_preset_quint_backtest_review_20260604.md`](../../../work/review/pro_preset_quint_backtest_review_20260604.md)（sealed_test: なし）
+- 正本 BT: [`pro_preset_quint_backtest_review_20260604.md`](../../review/pro_preset_quint_backtest_review_20260604.md)（sealed_test: なし）

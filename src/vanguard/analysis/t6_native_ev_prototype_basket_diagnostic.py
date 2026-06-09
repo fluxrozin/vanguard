@@ -425,7 +425,7 @@ def build_j35_prototype_basket_artifact(
         approach=APPROACH,
         approach_version=APPROACH_VERSION,
         phase="J3_5_prototype_basket_diagnostic",
-        plan_ref="work/plan/v31_phase_j3_bet_type_native_ev.md",
+        plan_ref="docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
         bet_type_j3_verdicts=BET_TYPE_J3_VERDICT,
         prototypes=prototypes,
         comparison_table=comparison_table,

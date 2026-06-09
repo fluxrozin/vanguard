@@ -595,7 +595,7 @@ def build_j32_wide_deepdive_artifact(
         approach=APPROACH,
         approach_version=APPROACH_VERSION,
         phase="J3_2_wide_score_deepdive",
-        plan_ref="work/plan/v31_phase_j3_bet_type_native_ev.md",
+        plan_ref="docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
         hypotheses=HYPOTHESES,
         wide_ticket_count=len(wide_df),
         wide_race_count=as_int(as_dict(baseline.get("ticket_level")).get("n_races"), default=0),

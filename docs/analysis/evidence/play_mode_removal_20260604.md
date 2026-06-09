@@ -34,7 +34,7 @@ P17 で導入した PRO/PLAY 2 vessel は、統計分離と心理規律のため
 
 ## Doctrine との関係
 
-Vol.VI §06 の「器分離」思想は **PRO 単一 vessel + 戦術プリセット（`gamble` 含む）** に集約する。Doctrine 素材（`work/materials/vanguard_doctrine_vol6_treasury.html`）の PLAY 記述は **設計史**として残し、製品仕様正本からは外す。
+Vol.VI §06 の「器分離」思想は **PRO 単一 vessel + 戦術プリセット（`gamble` 含む）** に集約する。Doctrine 素材（`docs/doctrine/vanguard_doctrine_vol6_treasury.html`）の PLAY 記述は **設計史**として残し、製品仕様正本からは外す。
 
 ## 残務完走（2026-06-04）
 

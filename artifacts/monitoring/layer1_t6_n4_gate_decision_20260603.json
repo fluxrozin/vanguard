@@ -5,7 +5,7 @@
   "analysis_phase": "N4",
   "source_phase": "I5",
   "input_oof": "frozen_i5",
-  "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
   "references": {
     "i5_json": "artifacts/monitoring/layer1_t6_i5_preset_backtest_20260603.json",
     "n2_json": "artifacts/monitoring/layer1_t6_n2_basket_overlay_20260603.json",

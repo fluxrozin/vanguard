@@ -4,7 +4,7 @@
 
 2026-05-25〜2026-05-28 に分散実施した部分合議・延期項目のうち、**本日時点で未決の論点を 1 セッションに集約**する。Gate 正式判定（層 A forward 必須）は物理的ブロッカーがあるため **延期可決**のみ。§10 延期 4 件・P4 Hard/OPT・P17 legacy 等は **今回可決**する。
 
-**正本**: [checklist §3–§4](../../../work/plan/doctrine-integration-checklist.md)
+**正本**: [checklist §3–§4](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 
 ---
 
@@ -119,7 +119,7 @@
 
 ## 参照
 
-- [checklist](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [Gate1 forward](./doctrine_integration_gate1_forward_20260526.md)
 - [Gate2 formal prep](./doctrine_integration_gate2_formal_prep_20260527.md)
 - [Gate3 formal prep](./doctrine_integration_gate3_formal_prep_20260527.md)

@@ -92,4 +92,4 @@
 - [HAND-P5-1](./doctrine_integration_P5_P8_P11_handover_council_minutes_20260528.md)
 - [stage3 pack](./doctrine_integration_P5_stage3_council_pack_20260528.md)
 - [gate4 formal prep](./doctrine_integration_gate4_formal_prep_20260527.md)
-- [checklist §4.17i](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §4.17i](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

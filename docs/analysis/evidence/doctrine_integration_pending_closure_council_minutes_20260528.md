@@ -147,7 +147,7 @@
 
 ## 関連リンク
 
-- [checklist §3–§4](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3–§4](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [Gate1 session A minutes](./doctrine_integration_gate1_council_minutes_20260525.md)
 - [P5 stage3 minutes](./doctrine_integration_P5_stage3_council_minutes_20260528.md)
 - [P17 UI minutes](./doctrine_integration_P17_ui_council_minutes_20260528.md)

@@ -1,0 +1,40 @@
+# レビュー作業用ドラフト（非正本）
+
+## 要点
+
+- **この文書の目的**: 確定前のレビュー・BT 比較レポートの置き場を示す
+- **読者が取る判断**: 採否が決まったら [`docs/analysis/evidence/`](../analysis/evidence/) へ移す。guide からリンクするのは evidence のみ
+- **いま関係あること**: Phase Q 系 BT 比較の作業正本は [`pro_preset_quint_backtest_review_20260604.md`](pro_preset_quint_backtest_review_20260604.md)
+
+---
+
+## 1. 正本の保存先
+
+**総合レビュー・Phase 完了判定**の確定証跡は次に置く。
+
+- `docs/analysis/evidence/comprehensive_review_[topic]_YYYYMMDD.md`
+- 起票手順: [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §8
+
+---
+
+## 2. 本ディレクトリの用途
+
+| 種別          | 例                                              | 生成コマンド                                                                            |
+| ------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 実装進捗監査  | `plan_implementation_audit_YYYYMMDD.md`         | 手動 · 未完了は [`execution-backlog.md`](../guide/execution-backlog.md) §未完了キューへ |
+| 標準 vs v3 BT | `standard_v3_longterm_backtest_review_*.md`     | `uv run task analysis:build-standard-v3-backtest-review`                                |
+| 4 者統合 BT   | `standard_v3_unified_quad_backtest_review_*.md` | `uv run task analysis:build-standard-v3-unified-backtest-review`                        |
+| 5 preset 比較 | `pro_preset_quint_backtest_review_*.md`         | `uv run task analysis:build-pro-preset-quint-backtest-review`                           |
+
+---
+
+## 3. 関連正本
+
+- ドキュメントハブ: [`docs/README.md`](../README.md)
+- 外部レビュー zip: [`external-review-package-guide.md`](../guide/external-review-package-guide.md)
+
+---
+
+## 4. 移行（2026-06-09）
+
+2026-06-09 に `work/review/` から本ディレクトリへ移した。

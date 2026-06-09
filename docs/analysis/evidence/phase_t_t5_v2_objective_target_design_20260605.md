@@ -1,7 +1,7 @@
 # Phase T T5-v2 — Objective / Target 設計
 
 - generated_at: **2026-06-05**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 - T5 v1 eval: [`phase_t_t5_dual_metric_eval_20260605.md`](./phase_t_t5_dual_metric_eval_20260605.md)
 - T5-v1 診断: [`phase_t_t5_v1_failure_diagnostic_20260605.md`](./phase_t_t5_v1_failure_diagnostic_20260605.md)
 - T2/T3 正本: [`phase_t_t2_target_expansion_20260605.md`](./phase_t_t2_target_expansion_20260605.md) · [`phase_t_t3_objective_redesign_20260605.md`](./phase_t_t3_objective_redesign_20260605.md)

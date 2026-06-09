@@ -145,16 +145,16 @@
 
 ### 7.2 添付資料
 
-| #   | 資料             | パス                                                                                      |
-| --- | ---------------- | ----------------------------------------------------------------------------------------- |
-| 1   | 本パック         | 本ファイル                                                                                |
-| 2   | ablation 一括    | [P10 batch](./doctrine_integration_P10_prev_loss_ablation_batch_20260527.md)              |
-| 3   | pace 単独        | [P10 pace](./doctrine_integration_P10_prev_loss_pace_ablation_20260527.md)                |
-| 4   | merge_go         | [P10 merge_go](./doctrine_integration_P10_merge_go_20260525.md)                           |
-| 5   | Gate 2 準備      | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                 |
-| 6   | Gate 2 rehearsal | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                     |
-| 7   | checklist §3.2.1 | [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) |
-| 8   | runbook §10      | [doctrine-integration-runbook.md](../../../work/plan/doctrine-integration-runbook.md) §10 |
+| #   | 資料             | パス                                                                                                            |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | 本パック         | 本ファイル                                                                                                      |
+| 2   | ablation 一括    | [P10 batch](./doctrine_integration_P10_prev_loss_ablation_batch_20260527.md)                                    |
+| 3   | pace 単独        | [P10 pace](./doctrine_integration_P10_prev_loss_pace_ablation_20260527.md)                                      |
+| 4   | merge_go         | [P10 merge_go](./doctrine_integration_P10_merge_go_20260525.md)                                                 |
+| 5   | Gate 2 準備      | [gate2_formal_prep](./doctrine_integration_gate2_formal_prep_20260527.md)                                       |
+| 6   | Gate 2 rehearsal | [gate2_rehearsal](./doctrine_integration_gate2_rehearsal_20260527.md)                                           |
+| 7   | checklist §3.2.1 | [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) |
+| 8   | runbook §10      | [doctrine-integration-runbook.md](../../history/plans/doctrine-integration/doctrine-integration-runbook.md) §10 |
 
 ---
 

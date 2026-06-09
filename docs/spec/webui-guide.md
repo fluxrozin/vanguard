@@ -8,7 +8,7 @@
 
 ## 1.1 既存 UI 凍結・新設計移行予告（2026-05-25 追記）
 
-`work/plan/doctrine-integration-plan.md` v2.3 改訂で「**Web UI 全面新設計**」（P17）への方針転換が確定したため、本書 v2.x（§2〜§5）に記述されている既存 UI は v2.3 改訂以降 **全面凍結状態**である。新規機能追加は受け入れず、バグ修正のみを最小限で受け入れる。
+[`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) v2.3 改訂で「**Web UI 全面新設計**」（P17）への方針転換が確定したため、本書 v2.x（§2〜§5）に記述されている既存 UI は v2.3 改訂以降 **全面凍結状態**である。新規機能追加は受け入れず、バグ修正のみを最小限で受け入れる。
 
 ### 1.1.1 凍結対象と新設計への移行範囲
 
@@ -590,7 +590,7 @@ Status: **Frozen**（2026-05-26 三者合議可決 — [minutes](../analysis/evi
 
 合議パック: [`doctrine_integration_P17_stage0b_council_pack_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage0b_council_pack_20260526.md)
 
-Plan 正本: [`doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md) §5.17.1–§5.17.6.3
+Plan 正本: [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) §5.17.1–§5.17.6.3
 
 ### 9.1 新 UI ルート設計（凍結案）
 
@@ -860,7 +860,7 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 
 **②+③ の分担**: ② は §9.4.5 の数値束（予算・点数・ERI 等）。③ は上表に従い券種重み・EV 加算・単レース目的関数を切替える。8 券種の API キー・正本順序は [`system-design.md`](system-design.md) §5.3・[`glossary.md`](glossary.md) §2・[`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
 
-出典: [`work/materials/vanguard_doctrine_vol3_means.html`](../../work/materials/vanguard_doctrine_vol3_means.html) §07（Plan v2.7 同期・2026-05-28）。
+出典: [`docs/doctrine/vanguard_doctrine_vol3_means.html`](../doctrine/vanguard_doctrine_vol3_means.html) §07（Plan v2.7 同期・2026-05-28）。
 
 #### 9.4.5.3 推奨される使い方（戦術切替・Plan §10 #21）
 
@@ -1197,7 +1197,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 
 **試用中フォローアップ**（マージ前・同一ブランチ）: edge-to-edge 全幅（`(legacy)/layout.tsx` 分離）/ `RaceCardTable` 枠色セル全面背景 / **UX 第 2 弾**（§9.2.1a・§9.10.2 等）— evidence §2 / §6。
 
-詳細（対象ファイル単位・依存関係・ロールバック方針・段階リリース中の見た目混在・C-1〜C-5 技術調査結果）は evidence §6 / §13 / §14 / §15 を参照。roadmap 配置の正本は [`doctrine-integration-roadmap.md`](../../work/plan/doctrine-integration-roadmap.md) §1.1 加速トラック gantt である。
+詳細（対象ファイル単位・依存関係・ロールバック方針・段階リリース中の見た目混在・C-1〜C-5 技術調査結果）は evidence §6 / §13 / §14 / §15 を参照。roadmap 配置の正本は [`doctrine-integration-roadmap.md`](../history/plans/doctrine-integration/doctrine-integration-roadmap.md) §1.1 加速トラック gantt である。
 
 ##### 9.8.9.5 モード視覚差の二重保護 — **廃止済み 2026-06-04**
 

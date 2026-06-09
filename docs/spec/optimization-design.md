@@ -470,7 +470,7 @@ uv run task analysis:run-m3-flow -- --jobs 4 --trials 30
 
 ## 10. Doctrine Integration（Plan §5.1–§5.4 / §5.14 転記）
 
-正本計画: [`work/plan/doctrine-integration-plan.md`](../../work/plan/doctrine-integration-plan.md)。実装モジュール: `zone.py`・`portfolio_optimizer._doctrine_penalty`・`plackett_luce.py`（P14）。
+正本計画: [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md)。実装モジュール: `zone.py`・`portfolio_optimizer._doctrine_penalty`・`plackett_luce.py`（P14）。
 
 ### 10.1 ¼ Kelly 段階移行（P1・Vol.VI §03）
 

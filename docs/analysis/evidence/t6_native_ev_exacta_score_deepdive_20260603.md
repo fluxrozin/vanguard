@@ -1,7 +1,7 @@
 # Phase J3.3: exacta score deepdive
 
 - generated_at: `2026-06-03T03:08:44.621080+00:00`
-- plan: `work/plan/v31_phase_j3_bet_type_native_ev.md`
+- plan: `docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md`
 - exacta_tickets: 5908
 - exacta_races: 2741
 - tickets_per_race: 2.2

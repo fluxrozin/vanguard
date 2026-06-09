@@ -686,7 +686,7 @@ def render_phase_t6_markdown(artifact: PhaseT6Artifact) -> str:
 - generated_at: `{artifact.get("generated_at")}`
 - run_mode: **`{artifact.get("run_mode")}`**
 - bt_status: **`{artifact.get("bt_status")}`**
-- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../work/plan/v38_phase_t_strong_l1_rebuild.md)
+- plan: [`v38_phase_t_strong_l1_rebuild.md`](../../../docs/history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 ## 0. Verdict
 

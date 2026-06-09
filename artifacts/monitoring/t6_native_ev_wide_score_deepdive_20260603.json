@@ -3,7 +3,7 @@
   "approach": "t6_native_ev_wide_score_deepdive",
   "approach_version": "t6_native_ev_wide_score_deepdive_v1",
   "phase": "J3_2_wide_score_deepdive",
-  "plan_ref": "work/plan/v31_phase_j3_bet_type_native_ev.md",
+  "plan_ref": "docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
   "hypotheses": {
     "W1": "wide は候補数が多すぎて全体 EV を薄めている",
     "W2": "long+long が明確に悪く、default off 候補である",

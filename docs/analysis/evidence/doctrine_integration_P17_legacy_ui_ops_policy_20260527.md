@@ -134,5 +134,5 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/api/predictions/sin
 
 - [webui-guide.md §1.1.4](../../spec/webui-guide.md#114-レガシー-ui-運用削除方針stage-4-以降)
 - [operations-guide.md §5.2.0.3](../../guide/operations-guide.md#5203-p17-stage-4-以降の-web-ui-運用)（観察期間は §5.2.0.4）
-- [doctrine-integration-checklist.md](../../../work/plan/doctrine-integration-checklist.md) §3.4.1 / §5.14
-- [doctrine-integration-runbook.md](../../../work/plan/doctrine-integration-runbook.md) §17.3 Stage 4–5
+- [doctrine-integration-checklist.md](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §3.4.1 / §5.14
+- [doctrine-integration-runbook.md](../../history/plans/doctrine-integration/doctrine-integration-runbook.md) §17.3 Stage 4–5

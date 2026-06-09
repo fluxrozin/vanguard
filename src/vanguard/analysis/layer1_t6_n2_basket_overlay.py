@@ -521,7 +521,7 @@ def build_n2_basket_overlay_artifact(
         "analysis_phase": ANALYSIS_PHASE,
         "source_phase": SOURCE_PHASE,
         "input_oof": INPUT_OOF,
-        "plan_ref": "work/plan/v35_phase_n_strategy_layer_remediation.md",
+        "plan_ref": "docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md",
         "overlay_universe": overlay_meta,
         "d6_gate_reference": gate_ref,
         "v3_reference": v3_ref,

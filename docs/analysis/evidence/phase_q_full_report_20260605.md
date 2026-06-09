@@ -4,8 +4,8 @@
 
 - 作成日: **2026-06-05**
 - 対象読者: 競馬・機械学習・プログラミングに詳しくない方も含む
-- 正本計画: [`work/plan/v36_phase_q_execution_remediation.md`](../../../work/plan/v36_phase_q_execution_remediation.md)
-- 工程チェックリスト: [`work/plan/v36_phase_q_checklist.md`](../../../work/plan/v36_phase_q_checklist.md)
+- 正本計画: [`docs/history/plans/phase-remediation/v36_phase_q_execution_remediation.md`](../../history/plans/phase-remediation/v36_phase_q_execution_remediation.md)
+- 工程チェックリスト: [`docs/history/plans/phase-remediation/v36_phase_q_checklist.md`](../../history/plans/phase-remediation/v36_phase_q_checklist.md)
 - **最終判定（Q6）**: **採用 NO-GO** — 本番への載せ替えは見送り
 
 ---
@@ -385,15 +385,15 @@ Q2  予測確率の補正 ┘→ Q3 券種候補 → Q4 戦術再設計 → Q5 �
 
 ## 11. 成果物一覧（主要）
 
-| 種別             | パス                                                             |
-| ---------------- | ---------------------------------------------------------------- |
-| 計画書           | `work/plan/v36_phase_q_execution_remediation.md`                 |
-| チェックリスト   | `work/plan/v36_phase_q_checklist.md`                             |
-| 正本 BT レビュー | `work/review/pro_preset_quint_backtest_review_20260604.md`       |
-| Q0〜Q6 evidence  | `docs/analysis/evidence/phase_q_q*.md`                           |
-| c8 校正 OOF      | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/` |
-| holdout OOF      | `.../oof_predictions_sealed_2026Q1.csv`                          |
-| Q6 JSON          | `artifacts/monitoring/phase_q_q6_holdout_gate_20260604.json`     |
+| 種別             | パス                                                                        |
+| ---------------- | --------------------------------------------------------------------------- |
+| 計画書           | `docs/history/plans/phase-remediation/v36_phase_q_execution_remediation.md` |
+| チェックリスト   | `docs/history/plans/phase-remediation/v36_phase_q_checklist.md`             |
+| 正本 BT レビュー | `docs/review/pro_preset_quint_backtest_review_20260604.md`                  |
+| Q0〜Q6 evidence  | `docs/analysis/evidence/phase_q_q*.md`                                      |
+| c8 校正 OOF      | `artifacts/baseline_q2_calibrated/c8_race_wise_popularity_band/`            |
+| holdout OOF      | `.../oof_predictions_sealed_2026Q1.csv`                                     |
+| Q6 JSON          | `artifacts/monitoring/phase_q_q6_holdout_gate_20260604.json`                |
 
 再現コマンド例:
 
@@ -466,4 +466,4 @@ Q6 NO-GO を **正式承認** し、次を文書化する。
 
 ---
 
-_本レポートは Phase Q Q0〜Q6 の evidence を統合した平易解説である。数値の正本は各 JSON artifact および `work/review/pro_preset_quint_backtest_review_20260604.md` を参照すること。_
+_本レポートは Phase Q Q0〜Q6 の evidence を統合した平易解説である。数値の正本は各 JSON artifact および `docs/review/pro_preset_quint_backtest_review_20260604.md` を参照すること。_

@@ -65,7 +65,7 @@
 2. **採用ゲート数値** — BT / holdout での ROI · DD · n_bets（[`strategy-and-roadmap.md`](strategy-and-roadmap.md)）
 3. **品質サイクル** — [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)
 4. **機密情報** — `.env` · コミット禁止（[`security.mdc`](../../.cursor/rules/security.mdc)）
-5. **Phase T 禁止** — holdout 適応チューニング · c8 本番候補扱い · 緊急本番載せ替え（[`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md)）
+5. **Phase T 禁止** — holdout 適応チューニング · c8 本番候補扱い · 緊急本番載せ替え（[`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)）
 
 ---
 
@@ -73,14 +73,14 @@
 
 本番運用前提で書かれた節は、**手順の保管庫**として残し、**現行の開発キュー**は次を正本とする。
 
-| 読みたいこと         | 正本（開発モード）                                                                                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| いま何を進めるか     | [`execution-backlog.md`](execution-backlog.md) 冒頭 · 本書 §2                                                                                                                                      |
-| 中長期方針           | [`strategy-and-roadmap.md`](strategy-and-roadmap.md)                                                                                                                                               |
-| Phase T 手順         | [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · [`phase_t_strong_l1_rebuild_checklist.md`](../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md) |
-| 週次運用（将来用）   | [`operations-guide.md`](operations-guide.md) — **本番再開時に有効化**                                                                                                                              |
-| Doctrine Gate / 層 A | [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) — **§0.0 保留** · 本文は参照用                                                                            |
-| 過去の運用記録       | `docs/analysis/evidence/` · [`results-history.md`](../history/results-history.md) §6 — **履歴**                                                                                                    |
+| 読みたいこと         | 正本（開発モード）                                                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| いま何を進めるか     | [`execution-backlog.md`](execution-backlog.md) 冒頭 · 本書 §2                                                                                                                                                         |
+| 中長期方針           | [`strategy-and-roadmap.md`](strategy-and-roadmap.md)                                                                                                                                                                  |
+| Phase T 手順         | [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · [`phase_t_strong_l1_rebuild_checklist.md`](../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md) |
+| 週次運用（将来用）   | [`operations-guide.md`](operations-guide.md) — **本番再開時に有効化**                                                                                                                                                 |
+| Doctrine Gate / 層 A | [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) — **§0.0 保留** · 本文は参照用                                                                         |
+| 過去の運用記録       | `docs/analysis/evidence/` · [`results-history.md`](../history/results-history.md) §6 — **履歴**                                                                                                                       |
 
 ### 3.1 用語の読み替え（一覧）
 
@@ -101,7 +101,7 @@
 1. 本書の **§1 現状** を「本番運用あり」に更新する（日付を明記）
 2. [`strategy-and-roadmap.md`](strategy-and-roadmap.md) · [`execution-backlog.md`](execution-backlog.md) の開発モード注記を同期解除する
 3. [`operations-guide.md`](operations-guide.md) §3 を **必須ゲート**として再有効化する
-4. [`doctrine-integration-checklist.md`](../../work/plan/doctrine-integration-checklist.md) §0.0 保留を解除し、層 A / Gate の未消化項目を再開する
+4. [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) §0.0 保留を解除し、層 A / Gate の未消化項目を再開する
 5. `forward_week_probe_latest.json` · P0-B.1 プレースホルダ週を現行 ISO 週に合わせる
 6. [`docs-sync.md`](docs-sync.md) トリガー表どおり、P0 完走 · prod GO 時に §6 · evidence を追記する
 
@@ -119,19 +119,19 @@
 | **任意** | sealed_2026Q3 · **正式 T-G6** · Release C · R5-final audit                  | **オプション** — DB/OOF 到着時のみ                                                                                                              |
 | **—**    | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                             | **保留**（§2.2）                                                                                                                                |
 
-詳細 ID: [`execution-backlog.md`](execution-backlog.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../../work/plan/v38_phase_t_strong_l1_rebuild.md) · 横断同期: [`doc_cross_sync_post_closure_20260609.md`](../analysis/evidence/doc_cross_sync_post_closure_20260609.md)。
+詳細 ID: [`execution-backlog.md`](execution-backlog.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · 横断同期: [`doc_cross_sync_post_closure_20260609.md`](../analysis/evidence/doc_cross_sync_post_closure_20260609.md)。
 
 ---
 
 ## 5.1 次四半期開発計画（2026-06-09 起票）
 
-正本: [`v39_quarterly_development_plan_2026q3.md`](../../work/plan/v39_quarterly_development_plan_2026q3.md) · チェックリスト: [`v39_quarterly_checklist.md`](../../work/plan/v39_quarterly_checklist.md)
+正本: [`v39_quarterly_development_plan_2026q3.md`](../plan/active/v39_quarterly_development_plan_2026q3.md) · チェックリスト: [`v39_quarterly_checklist.md`](../plan/active/v39_quarterly_checklist.md)
 
-| 子計画 | 内容                                                                                                                   | 状態             |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../../work/plan/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | **即時着手可**   |
-| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../../work/plan/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **データ待ち**   |
-| **U3** | 四半期レビュー（本計画 §4）                                                                                            | **2026-09 以降** |
+| 子計画 | 内容                                                                                                                  | 状態             |
+| ------ | --------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../plan/active/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | **即時着手可**   |
+| **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../plan/active/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **データ待ち**   |
+| **U3** | 四半期レビュー（本計画 §4）                                                                                           | **2026-09 以降** |
 
 **本番 TOML 自動反映なし** — 開発 Shadow · evidence のみ。
 
@@ -147,7 +147,7 @@
 - [`operations-guide.md`](operations-guide.md) §1
 - [`docs/README.md`](../README.md)
 - [`docs/overview/10-safety-limits-and-roadmap.md`](../overview/10-safety-limits-and-roadmap.md)
-- [`work/plan/README.md`](../../work/plan/README.md)
+- [`docs/plan/README.md`](../../docs/plan/README.md)
 - [`.cursor/rules/docs-sync.mdc`](../../.cursor/rules/docs-sync.mdc)
 
 トリガー定義: [`docs-sync.md`](docs-sync.md) §2「開発姿勢の変更」。

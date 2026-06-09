@@ -67,6 +67,6 @@ uv run task quality:frontend
 
 - [`webui-guide.md`](../../spec/webui-guide.md) §9.1 / §9.11.3 / §9.12.7
 - [`performance-dashboard-design.md`](../../spec/performance-dashboard-design.md) 冒頭追補
-- [`doctrine-integration-plan.md`](../../../work/plan/doctrine-integration-plan.md) §5.13.4
-- [`doctrine-integration-checklist.md`](../../../work/plan/doctrine-integration-checklist.md) P13 UI 行
+- [`doctrine-integration-plan.md`](../../history/plans/doctrine-integration/doctrine-integration-plan.md) §5.13.4
+- [`doctrine-integration-checklist.md`](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) P13 UI 行
 - [`execution-backlog.md`](../../guide/execution-backlog.md) 層 B follow-up 行

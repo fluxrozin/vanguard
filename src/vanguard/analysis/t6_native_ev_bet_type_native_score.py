@@ -718,7 +718,7 @@ def build_j3_native_score_artifact(
         approach=APPROACH,
         approach_version=APPROACH_VERSION,
         phase="J3_0_bet_type_native_ev_score_framework",
-        plan_ref="work/plan/v31_phase_j3_bet_type_native_ev.md",
+        plan_ref="docs/history/plans/phase-remediation/v31_phase_j3_bet_type_native_ev.md",
         score_registry={bet_type: list(scores) for bet_type, scores in NATIVE_SCORE_REGISTRY.items()},
         score_metadata=build_score_metadata(),
         bet_type_share=bet_type_share,

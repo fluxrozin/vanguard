@@ -462,27 +462,27 @@
 
 ### 6.34 戦術 v3 O2 フォロー M6（2026-06-04）
 
-| 項目     | 内容                                                                                                                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| コミット | `2c97c50`                                                                                                                                                                                          |
-| 目的     | Post-O2 残務 **M6** — v2 baseline 再 BT と v3 artifact 同期後 **H2 historical PASS**                                                                                                               |
-| CLI      | `uv run task analysis:build-tactic-preset-v3-o2-followup` · `analysis:build-tactic-preset-v2-baseline`                                                                                             |
-| artifact | `preset_backtest_milp_v2_baseline_rerun_20260604.json` · `preset_backtest_milp.json`（再生成）                                                                                                     |
-| 凍結継続 | 本番 flag ON · TP-O5 · 層 C — O3 条件付き staging GO のまま · staging 観察 1〜2 週継続                                                                                                             |
-| 証跡     | [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · [`tactic-preset-v3-design-plan.md`](../../work/plan/tactic-preset-v3-design-plan.md) |
+| 項目     | 内容                                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| コミット | `2c97c50`                                                                                                                                                                                              |
+| 目的     | Post-O2 残務 **M6** — v2 baseline 再 BT と v3 artifact 同期後 **H2 historical PASS**                                                                                                                   |
+| CLI      | `uv run task analysis:build-tactic-preset-v3-o2-followup` · `analysis:build-tactic-preset-v2-baseline`                                                                                                 |
+| artifact | `preset_backtest_milp_v2_baseline_rerun_20260604.json` · `preset_backtest_milp.json`（再生成）                                                                                                         |
+| 凍結継続 | 本番 flag ON · TP-O5 · 層 C — O3 条件付き staging GO のまま · staging 観察 1〜2 週継続                                                                                                                 |
+| 証跡     | [`tactic_preset_v3_o2_followup_20260604.md`](../analysis/evidence/tactic_preset_v3_o2_followup_20260604.md) · [`tactic-preset-v3-design-plan.md`](plans/tactic-preset/tactic-preset-v3-design-plan.md) |
 
 ### 6.35 Phase Q G-Q6 NO-GO（2026-06-05）
 
-| 項目         | 内容                                                                                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 工程         | **Phase Q Q6** — 封印窓（2026 Q1）BT · DSR/PBO · 採用 GO/NO-GO                                                                                                                                          |
-| 封印窓       | 2026-01-01 〜 2026-03-31 · **858 レース** · 窓キー `sealed_2026Q1` · c8 校正 OOF（eval fit）                                                                                                            |
-| holdout      | 標準 ROI **68.0%** · 五束最高 **85.4%**（分散）— 全系 100% 未達                                                                                                                                         |
-| 選択バイアス | eval 窓 DSR **0.61** · PBO **0.20**（警告閾値未満）                                                                                                                                                     |
-| Q5 連鎖      | eval 窓資金制約 **4/5 破産** — G-Q6 precheck NG                                                                                                                                                         |
-| **G-Q6**     | **`proceed: False`** — v3 staging 再開・本番 flag 解凍は **Q7 合議で NO-GO 前提**                                                                                                                       |
-| CLI          | `uv run task analysis:run-phase-q6-holdout-batch` · `analysis:build-pro-preset-quint-backtest-review`                                                                                                   |
-| 証跡         | [`phase_q_q6_holdout_gate_20260604.md`](../analysis/evidence/phase_q_q6_holdout_gate_20260604.md) · 計画 [`v36_phase_q_execution_remediation.md`](../../work/plan/v36_phase_q_execution_remediation.md) |
+| 項目         | 内容                                                                                                                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程         | **Phase Q Q6** — 封印窓（2026 Q1）BT · DSR/PBO · 採用 GO/NO-GO                                                                                                                                                  |
+| 封印窓       | 2026-01-01 〜 2026-03-31 · **858 レース** · 窓キー `sealed_2026Q1` · c8 校正 OOF（eval fit）                                                                                                                    |
+| holdout      | 標準 ROI **68.0%** · 五束最高 **85.4%**（分散）— 全系 100% 未達                                                                                                                                                 |
+| 選択バイアス | eval 窓 DSR **0.61** · PBO **0.20**（警告閾値未満）                                                                                                                                                             |
+| Q5 連鎖      | eval 窓資金制約 **4/5 破産** — G-Q6 precheck NG                                                                                                                                                                 |
+| **G-Q6**     | **`proceed: False`** — v3 staging 再開・本番 flag 解凍は **Q7 合議で NO-GO 前提**                                                                                                                               |
+| CLI          | `uv run task analysis:run-phase-q6-holdout-batch` · `analysis:build-pro-preset-quint-backtest-review`                                                                                                           |
+| 証跡         | [`phase_q_q6_holdout_gate_20260604.md`](../analysis/evidence/phase_q_q6_holdout_gate_20260604.md) · 計画 [`v36_phase_q_execution_remediation.md`](plans/phase-remediation/v36_phase_q_execution_remediation.md) |
 
 ### 6.36 Phase Q Q7 NO-GO クローズ（2026-06-05）
 
@@ -492,20 +492,20 @@
 | verdict  | **`phase_q_closed_no_go`** · Phase Q = **棄却実験として成功**                                                                                                       |
 | 本番     | 層 C **据置** · AUD-7 **本番 OFF** · AUD-26 **pause**（→ **§6.44** Operator 試用 GO）                                                                               |
 | 2026 Q1  | **採用判定から除外** — 失敗分解 · 診断のみ可                                                                                                                        |
-| 次 Phase | **Phase R**（L1 · t6-native 管線再設計）— [`v37_phase_r_l1_pipeline_rebuild.md`](../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) · backlog **AUD-28**           |
+| 次 Phase | **Phase R**（L1 · t6-native 管線再設計）— [`v37_phase_r_l1_pipeline_rebuild.md`](plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md) · backlog **AUD-28**   |
 | 証跡     | [`phase_q_q7_no_go_closure_20260605.md`](../analysis/evidence/phase_q_q7_no_go_closure_20260605.md) · `artifacts/monitoring/phase_q_q7_no_go_closure_20260605.json` |
 
 ### 6.37 Phase R R0 新 holdout 封印（2026-06-05）
 
-| 項目        | 内容                                                                                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 工程        | **Phase R R0** — 新 holdout 封印 · 母数確認                                                                                                                                                            |
-| 窓キー      | **`sealed_2026Q2`** · 2026-04-01 〜 2026-06-30（OOF 現状: 4–5 月 **600 レース** · 6 月 pending）                                                                                                       |
-| 決済        | DB export **600/600**                                                                                                                                                                                  |
-| **verdict** | **`holdout_sealed_ok`** · `proceed: True`                                                                                                                                                              |
-| 次工程      | **R1** 管線監査 · **R2/R3** 失敗分解 · 市場 baseline                                                                                                                                                   |
-| CLI         | `uv run task analysis:run-phase-r0-new-holdout-seal`                                                                                                                                                   |
-| 証跡        | [`phase_r_r0_new_holdout_seal_20260605.md`](../analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](../../work/plan/v37_phase_r_l1_pipeline_rebuild.md) |
+| 項目        | 内容                                                                                                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工程        | **Phase R R0** — 新 holdout 封印 · 母数確認                                                                                                                                                                    |
+| 窓キー      | **`sealed_2026Q2`** · 2026-04-01 〜 2026-06-30（OOF 現状: 4–5 月 **600 レース** · 6 月 pending）                                                                                                               |
+| 決済        | DB export **600/600**                                                                                                                                                                                          |
+| **verdict** | **`holdout_sealed_ok`** · `proceed: True`                                                                                                                                                                      |
+| 次工程      | **R1** 管線監査 · **R2/R3** 失敗分解 · 市場 baseline                                                                                                                                                           |
+| CLI         | `uv run task analysis:run-phase-r0-new-holdout-seal`                                                                                                                                                           |
+| 証跡        | [`phase_r_r0_new_holdout_seal_20260605.md`](../analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md) |
 
 ### 6.38 Phase R R2 2026 Q1 失敗分解（2026-06-05）
 

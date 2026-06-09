@@ -54,4 +54,4 @@ checklist §3.3 の Gate 3 通過条件について、**§B（層 B 完了）** 
 ## 参照
 
 - [formal prep 20260527](./doctrine_integration_gate3_formal_prep_20260527.md)
-- [checklist §3.3](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §3.3](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)

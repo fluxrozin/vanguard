@@ -1,6 +1,6 @@
 # 即時実行可能タスク一括 — 2026-06-02（セッション）
 
-[`comprehensive_review_repo_head_20260602.md`](../../work/review/comprehensive_review_repo_head_20260602.md) follow-up のうち **DB 待ち（w23）以外**を順次実行した。
+[`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md) follow-up のうち **DB 待ち（w23）以外**を順次実行した。
 
 ## 1. 日次プローブ + P17 Stage 5 監視
 

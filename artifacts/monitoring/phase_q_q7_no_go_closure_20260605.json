@@ -51,8 +51,8 @@
   ],
   "next_phase": {
     "id": "phase_r",
-    "plan": "work/plan/v37_phase_r_l1_pipeline_rebuild.md",
-    "checklist": "work/plan/v37_phase_r_checklist.md",
+    "plan": "docs/history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md",
+    "checklist": "docs/history/plans/phase-remediation/v37_phase_r_checklist.md",
     "first_steps": ["R0_new_holdout_seal", "R2_holdout_failure_decomposition", "R3_market_baseline"]
   },
   "evidence_refs": {

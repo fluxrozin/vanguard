@@ -4,7 +4,7 @@
 - source_phase: `I5`
 - analysis_phase: `N2`
 - input_oof: `frozen_i5`
-- plan: `work/plan/v35_phase_n_strategy_layer_remediation.md`
+- plan: `docs/history/plans/phase-remediation/v35_phase_n_strategy_layer_remediation.md`
 - n2_verdict: `overlay_insufficient_for_d6_gate`
 - diagnostic_only: `True`
 

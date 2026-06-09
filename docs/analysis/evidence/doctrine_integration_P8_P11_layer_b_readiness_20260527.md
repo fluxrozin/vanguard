@@ -53,6 +53,6 @@ Plan §5.8 / §5.11 の **本番着手判定** は P3 Prod GO が前提であっ
 
 ## 参照
 
-- [checklist §2](../../../work/plan/doctrine-integration-checklist.md)
+- [checklist §2](../../history/plans/doctrine-integration/doctrine-integration-checklist.md)
 - [gate3 formal prep](./doctrine_integration_gate3_formal_prep_20260527.md)
 - [P3 prod go](./doctrine_integration_P3_prod_go_20260527.md)
