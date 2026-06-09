@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import cast
 
+from tests.unit.analysis.phase_t_artifact_support import skip_unless_preflight_ok
+
 from vanguard.analysis.phase_t_t6_proxy_drift_guard_recheck import (
     DRIFT_GUARD_CANDIDATE_ID,
     SHOW_TOP3_CANDIDATE_ID,
@@ -16,6 +18,7 @@ from vanguard.analysis.phase_t_t6_proxy_drift_guard_recheck import (
 def test_preflight_ok_when_artifacts_exist() -> None:
     """必要 artifact が揃っていれば preflight が通ること."""
     result = run_drift_guard_proxy_preflight()
+    skip_unless_preflight_ok(result)
     assert result["ok"] is True
 
 

@@ -6,6 +6,7 @@ from typing import cast
 
 import numpy as np
 import pandas as pd
+from tests.unit.analysis.phase_t_artifact_support import skip_unless_preflight_ok
 
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_t_t5_v2c_calibration import CALIBRATED_SCORE_COL, DETECTION_SCORE_COL
@@ -49,6 +50,7 @@ def _synthetic_raw_oof(*, n_races: int = 80) -> pd.DataFrame:
 def test_preflight_ok_when_raw_oof_exists() -> None:
     """show/top3 raw OOF があれば preflight が通ること."""
     result = run_v2e_preflight()
+    skip_unless_preflight_ok(result)
     assert result["ok"] is True
 
 

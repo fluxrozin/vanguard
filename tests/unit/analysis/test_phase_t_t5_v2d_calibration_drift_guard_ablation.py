@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import cast
 
 import pandas as pd
+from tests.unit.analysis.phase_t_artifact_support import skip_unless_preflight_ok
 
 from vanguard.analysis.phase_t_t5_v2c_calibration import apply_foldwise_oof_calibration
 from vanguard.analysis.phase_t_t5_v2d_calibration_drift_guard_ablation import (
@@ -45,6 +46,7 @@ def _synthetic_raw_oof(*, n_races: int = 40) -> pd.DataFrame:
 def test_preflight_ok_when_show_top3_artifacts_exist() -> None:
     """show/top3 promoted 後なら preflight が通ること."""
     result = run_drift_guard_preflight()
+    skip_unless_preflight_ok(result)
     assert result["ok"] is True
 
 

@@ -5,9 +5,12 @@ from __future__ import annotations
 from typing import cast
 
 import pandas as pd
+import pytest
+from tests.unit.analysis.phase_t_artifact_support import run_with_db_skip, skip_unless_oof_csv
 
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_t_t0_proxy_holdout_design import (
+    PROMOTED_FULL_OOF,
     PROXY_END,
     PROXY_START,
     PROXY_WINDOW_KEY,
@@ -29,9 +32,11 @@ def test_proxy_window_constants() -> None:
     assert PROXY_END == "2024-07-19"
 
 
+@pytest.mark.integration
 def test_build_proxy_holdout_design_non_overlap() -> None:
     """T0-proxy 設計が eval 非重複 OK であること."""
-    artifact = build_proxy_holdout_design_artifact()
+    skip_unless_oof_csv(PROMOTED_FULL_OOF)
+    artifact = run_with_db_skip(build_proxy_holdout_design_artifact)
     overlap = artifact.get("overlap_checks")
     assert isinstance(overlap, dict)
     assert overlap.get("non_overlap_ok") is True
@@ -41,6 +46,7 @@ def test_build_proxy_holdout_design_non_overlap() -> None:
 
 def test_build_proxy_holdout_oof_race_count() -> None:
     """proxy OOF が最低レース数を満たすこと."""
+    skip_unless_oof_csv(PROMOTED_FULL_OOF)
     path, coverage = build_proxy_holdout_promoted_oof()
     assert path.is_file()
     race_count = coverage.get("holdout_race_count", 0)
@@ -48,9 +54,11 @@ def test_build_proxy_holdout_oof_race_count() -> None:
     assert race_count >= 500
 
 
+@pytest.mark.integration
 def test_render_proxy_design_markdown() -> None:
     """T0-proxy Markdown に窓キーが含まれること."""
-    md = render_proxy_holdout_design_markdown(build_proxy_holdout_design_artifact())
+    skip_unless_oof_csv(PROMOTED_FULL_OOF)
+    md = render_proxy_holdout_design_markdown(run_with_db_skip(build_proxy_holdout_design_artifact))
     assert "proxy_gap_2024H1" in md
     assert "T-G6-proxy" in md
 
@@ -141,6 +149,7 @@ def test_build_doctrine_reference_includes_standard_and_conservative() -> None:
 
 def test_proxy_oof_csv_has_odds_column() -> None:
     """書き出した proxy OOF に odds 列があること."""
+    skip_unless_oof_csv(PROMOTED_FULL_OOF)
     path, _ = build_proxy_holdout_promoted_oof()
     cols = pd.read_csv(path, nrows=0).columns.tolist()
     assert "odds" in cols or "pred_proba" in cols
