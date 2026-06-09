@@ -45,9 +45,9 @@ def test_resolve_budget(b_0: int, ratio: float, expected: int) -> None:
     ("tactic", "b_disp", "expected_tickets"),
     [
         ("conservative", 1900, 3),
-        ("diversify", 5000, 40),
+        ("diversify", 5000, 38),
         ("diversify", 2400, 24),
-        ("aggressive", 5000, 14),
+        ("aggressive", 5000, 19),
         ("gamble", 5000, 15),
     ],
 )
@@ -84,9 +84,9 @@ def test_apply_diversify_writes_v2_objective_weights() -> None:
     assert merged.single_race_cover_pass_enabled is False
     assert merged.single_race_cover_pass_extra_budget_jpy == 0
     assert merged.single_race_max_bet_per_race == 5000
-    assert merged.single_race_max_tickets_total == 40
-    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.55)
-    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.45)
+    assert merged.single_race_max_tickets_total == 38
+    assert merged.single_race_objective_or_hit_weight == pytest.approx(0.56)
+    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.46)
     assert merged.w_wide == pytest.approx(0.39)
     assert merged.single_race_min_distinct_horses == 3
     assert merged.single_race_stake_scaling_mode == "none"
@@ -94,13 +94,21 @@ def test_apply_diversify_writes_v2_objective_weights() -> None:
 
 
 def test_apply_conservative_scales_budget_and_tickets() -> None:
-    base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_min_expected_return_index=1.03,
+        ev_threshold_show=0.025,
+        ev_threshold_wide=0.097,
+    )
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
     assert merged.single_race_max_bet_per_race == 1900
     assert merged.single_race_max_tickets_total == 3
     assert merged.w_win == 0.0
     assert merged.w_show == pytest.approx(0.72)
-    assert merged.single_race_min_expected_return_index == pytest.approx(1.23)
+    assert merged.single_race_min_expected_return_index == pytest.approx(1.18)
+    assert merged.ev_threshold_show == pytest.approx(0.075)
+    assert merged.ev_threshold_wide == pytest.approx(0.147)
+    assert merged.single_race_min_total_expected_profit_jpy == 45
     assert merged.single_race_stake_scaling_mode == "moderate"
 
 
@@ -118,14 +126,16 @@ def test_apply_aggressive_uses_greedy_max_participation() -> None:
     """v3 積極は greedy + max_participation 重み."""
     base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
     merged = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="aggressive")
-    assert merged.single_race_max_tickets_total == 14
+    assert merged.single_race_max_tickets_total == 19
     assert merged.single_race_selector_mode == "greedy"
-    assert merged.w_win == pytest.approx(0.42)
-    assert merged.w_quinella == pytest.approx(0.38)
-    assert merged.w_wide == 0.0
-    assert merged.single_race_min_distinct_horses == 2
-    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.30)
-    assert merged.single_race_min_expected_return_index == pytest.approx(1.01)
+    assert merged.w_win == pytest.approx(0.28)
+    assert merged.w_show == pytest.approx(0.22)
+    assert merged.w_wide == pytest.approx(0.18)
+    assert merged.w_quinella == pytest.approx(0.18)
+    assert merged.single_race_min_distinct_horses == 1
+    assert merged.single_race_objective_ticket_count_weight == pytest.approx(0.48)
+    assert merged.single_race_min_expected_return_index == pytest.approx(0.97)
+    assert merged.single_race_min_total_expected_profit_jpy == 0
 
 
 def test_gamble_differs_from_new_aggressive() -> None:
@@ -165,6 +175,16 @@ def test_apply_conservative_b0_100_ac10() -> None:
     assert merged.single_race_max_tickets_total >= 1
 
 
+def test_conservative_entry_gates_stricter_than_aggressive() -> None:
+    """保守は積極より参戦しきい値が厳しく、四戦術中の最少参戦を狙う."""
+    base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
+    conservative = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="conservative")
+    aggressive = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="aggressive")
+    assert conservative.single_race_min_expected_return_index > aggressive.single_race_min_expected_return_index
+    assert conservative.ev_threshold_show > aggressive.ev_threshold_win
+    assert conservative.single_race_min_total_expected_profit_jpy > aggressive.single_race_min_total_expected_profit_jpy
+
+
 def test_q4_diversify_sealed() -> None:
     assert is_tactic_sealed_for_q4("diversify") is True
     assert is_tactic_sealed_for_q4("conservative") is False
@@ -176,7 +196,7 @@ def test_build_tactic_profile_snapshot() -> None:
     snap = build_tactic_profile_snapshot(profile=profile, b_0=5000)
     assert snap["tactic_profile_version"] == "v3"
     assert snap["b_disp"] == 5000
-    assert snap["max_tickets"] == 40
+    assert snap["max_tickets"] == 38
     assert snap["cover_pass_enabled"] is False
 
 

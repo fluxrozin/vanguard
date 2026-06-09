@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-06-09T08:39:16.543932+00:00",
+  "approach": "tactic_profile_optuna",
+  "mode": "baseline",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "predictions": {
+    "2023_2024": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv",
+    "2024_2025": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv"
+  },
+  "normalize_budget_jpy": 3000,
+  "peer_purchase_rates": null,
+  "runs": [
+    {
+      "mode": "baseline",
+      "tactic": "aggressive",
+      "score": 1847.5488102219947,
+      "tuning": {
+        "tactic": "aggressive",
+        "min_eri_add": -0.06,
+        "min_tickets_gate": 1,
+        "ticket_slot_jpy": 260,
+        "max_tickets_ceiling": 24,
+        "gate_max_concentration": 0.82,
+        "min_total_expected_profit_jpy": 0,
+        "objective_ticket_count_weight": 0.48,
+        "objective_profit_sum_weight": 0.35,
+        "objective_concentration_penalty_weight": 0.12,
+        "ev_primary_adopt_shift": 0.0,
+        "show_ev_threshold_add": 0.0,
+        "wide_ev_threshold_add": 0.0,
+        "frame_quinella_ev_threshold_add": null,
+        "min_distinct_horses": 1,
+        "show_bet_weight": 0.22,
+        "wide_bet_weight": 0.18
+      },
+      "metrics": {
+        "key": "tactic_tune_aggressive",
+        "label": "戦術チューニング aggressive",
+        "available": true,
+        "roi": 1.0813242898395004,
+        "hit_rate": 0.2338354886015198,
+        "max_drawdown": -0.18953928021285535,
+        "monthly_positive_rate": 0.6875,
+        "n_bets": 7501,
+        "n_races": 3622,
+        "total_bet": 1489100,
+        "total_return": 1610200,
+        "total_profit": 121100,
+        "max_losing_streak_bets": 26,
+        "max_losing_streak_races": 21,
+        "longest_slump_days": 41,
+        "race_budget_jpy": 3000,
+        "mean_tickets_per_bet_race": 2.0709552733296523,
+        "median_tickets_per_bet_race": 2.0,
+        "mean_stake_per_bet_race_jpy": 411.12644947542793,
+        "mean_budget_utilization": 0.13704214982514265,
+        "pct_races_in_target_tickets": 0.009110988404196576,
+        "selector_mode": "greedy",
+        "experiment_flags": {
+          "enforce_tactic_gates": false,
+          "scale_stakes_to_budget": false,
+          "force_milp": false
+        },
+        "n_bet_races": 3622,
+        "oof_race_count": 4198,
+        "purchase_rate": 0.8627918056217246
+      }
+    }
+  ]
+}

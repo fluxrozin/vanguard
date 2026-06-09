@@ -15,6 +15,12 @@ from vanguard.models.prediction import BetType, ProRaceTactic
 _BET_UNIT_JPY = 100
 _EXCLUDED_EV_THRESHOLD_ADD = 5.0
 _AUXILIARY_EV_THRESHOLD_ADD = 0.05
+# 保守: 複勝・ワイドは母数が多く EV 閾値 0 だと参戦過多になるため、券種別に厳格化する
+_CONSERVATIVE_SHOW_EV_THRESHOLD_ADD = 0.05
+_CONSERVATIVE_WIDE_EV_THRESHOLD_ADD = 0.05
+_CONSERVATIVE_FRAME_QUINELLA_EV_THRESHOLD_ADD = 0.14
+_CONSERVATIVE_MIN_ERI_ADD = 0.15
+_CONSERVATIVE_MIN_TOTAL_EXPECTED_PROFIT_JPY = 45
 
 TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit", "max_participation"]
 TacticSelectorMode = Literal["greedy_marginal", "milp"]
@@ -202,6 +208,20 @@ def _ev_add_from_levels(
     return out
 
 
+def _conservative_ev_threshold_add() -> dict[BetType, float]:
+    """保守専用: 複勝・ワイドの参戦しきい値を標準より厳しくする."""
+    return {
+        "win": _EXCLUDED_EV_THRESHOLD_ADD,
+        "show": _CONSERVATIVE_SHOW_EV_THRESHOLD_ADD,
+        "wide": _CONSERVATIVE_WIDE_EV_THRESHOLD_ADD,
+        "frame_quinella": _CONSERVATIVE_FRAME_QUINELLA_EV_THRESHOLD_ADD,
+        "quinella": _EXCLUDED_EV_THRESHOLD_ADD,
+        "exacta": _EXCLUDED_EV_THRESHOLD_ADD,
+        "trio": _EXCLUDED_EV_THRESHOLD_ADD,
+        "trifecta": _EXCLUDED_EV_THRESHOLD_ADD,
+    }
+
+
 def _tactic_delta_from_profile(profile: TacticProfile) -> TacticDelta:
     return TacticDelta(
         tactic=profile.tactic,
@@ -232,8 +252,8 @@ _CONSERVATIVE = TacticProfile(
     tactic="conservative",
     objective_mode="min_drawdown",
     budget_ratio=0.38,
-    ticket_slot_jpy=500,
-    max_tickets_ceiling=4,
+    ticket_slot_jpy=570,
+    max_tickets_ceiling=5,
     max_tickets_per_bet_type_ceiling=2,
     min_tickets_gate=1,
     min_distinct_horses=1,
@@ -241,8 +261,8 @@ _CONSERVATIVE = TacticProfile(
     max_share_per_bet_type=0.35,
     max_share_per_horse=0.42,
     max_single_ticket_ratio=0.32,
-    min_eri_add=0.20,
-    gate_max_concentration=0.62,
+    min_eri_add=_CONSERVATIVE_MIN_ERI_ADD,
+    gate_max_concentration=0.70,
     stake_scaling_mode="moderate",
     cover_pass_enabled=False,
     selector_mode="greedy_marginal",
@@ -256,11 +276,7 @@ _CONSERVATIVE = TacticProfile(
         "trio": 0.00,
         "trifecta": 0.00,
     },
-    ev_threshold_add=_ev_add_from_levels(
-        primary=frozenset({"show"}),
-        adopt=frozenset({"wide"}),
-        auxiliary=frozenset({"frame_quinella"}),
-    ),
+    ev_threshold_add=_conservative_ev_threshold_add(),
     objective_weights=ObjectiveWeights(
         profit_sum_weight=0.95,
         or_hit_weight=0.15,
@@ -268,7 +284,7 @@ _CONSERVATIVE = TacticProfile(
         concentration_penalty_weight=0.70,
         profit_p10_weight=0.35,
     ),
-    min_total_expected_profit_jpy=0,
+    min_total_expected_profit_jpy=_CONSERVATIVE_MIN_TOTAL_EXPECTED_PROFIT_JPY,
 )
 
 _DIVERSIFY = TacticProfile(
@@ -276,7 +292,7 @@ _DIVERSIFY = TacticProfile(
     objective_mode="max_hit_frequency",
     budget_ratio=1.00,
     ticket_slot_jpy=100,
-    max_tickets_ceiling=40,
+    max_tickets_ceiling=38,
     max_tickets_per_bet_type_ceiling=12,
     min_tickets_gate=2,
     min_distinct_horses=3,
@@ -284,8 +300,8 @@ _DIVERSIFY = TacticProfile(
     max_share_per_bet_type=0.35,
     max_share_per_horse=0.25,
     max_single_ticket_ratio=0.10,
-    min_eri_add=0.0,
-    gate_max_concentration=0.50,
+    min_eri_add=0.01,
+    gate_max_concentration=0.52,
     stake_scaling_mode="none",
     cover_pass_enabled=False,
     selector_mode="greedy_marginal",
@@ -305,10 +321,10 @@ _DIVERSIFY = TacticProfile(
         auxiliary=frozenset({"frame_quinella"}),
     ),
     objective_weights=ObjectiveWeights(
-        profit_sum_weight=0.50,
-        or_hit_weight=0.55,
-        ticket_count_weight=0.45,
-        concentration_penalty_weight=0.55,
+        profit_sum_weight=0.48,
+        or_hit_weight=0.56,
+        ticket_count_weight=0.46,
+        concentration_penalty_weight=0.52,
         profit_p10_weight=0.00,
     ),
 )
@@ -339,12 +355,12 @@ _AGGRESSIVE_V2_GAMBLE = TacticProfile(
         "quinella": 0.09,
         "exacta": 0.32,
         "trio": 0.09,
-        "trifecta": 0.05,
+        "trifecta": 0.00,
     },
     ev_threshold_add=_ev_add_from_levels(
         primary=frozenset({"win"}),
         adopt=frozenset({"exacta"}),
-        auxiliary=frozenset({"quinella", "trio", "trifecta"}),
+        auxiliary=frozenset({"quinella", "trio"}),
     ),
     objective_weights=ObjectiveWeights(
         profit_sum_weight=1.00,
@@ -361,41 +377,41 @@ _AGGRESSIVE = TacticProfile(
     tactic="aggressive",
     objective_mode="max_participation",
     budget_ratio=1.00,
-    ticket_slot_jpy=300,
-    max_tickets_ceiling=14,
-    max_tickets_per_bet_type_ceiling=5,
-    min_tickets_gate=2,
-    min_distinct_horses=2,
-    max_distinct_horses=5,
-    max_share_per_bet_type=0.45,
-    max_share_per_horse=0.50,
+    ticket_slot_jpy=260,
+    max_tickets_ceiling=24,
+    max_tickets_per_bet_type_ceiling=8,
+    min_tickets_gate=1,
+    min_distinct_horses=1,
+    max_distinct_horses=6,
+    max_share_per_bet_type=0.50,
+    max_share_per_horse=0.55,
     max_single_ticket_ratio=0.32,
-    min_eri_add=-0.02,
-    gate_max_concentration=0.50,
+    min_eri_add=-0.06,
+    gate_max_concentration=0.82,
     stake_scaling_mode="none",
     cover_pass_enabled=False,
     selector_mode="greedy_marginal",
     bet_type_weights={
-        "win": 0.42,
-        "show": 0.00,
-        "wide": 0.00,
+        "win": 0.28,
+        "show": 0.22,
+        "wide": 0.18,
         "frame_quinella": 0.00,
-        "quinella": 0.38,
-        "exacta": 0.12,
-        "trio": 0.08,
+        "quinella": 0.18,
+        "exacta": 0.08,
+        "trio": 0.06,
         "trifecta": 0.00,
     },
     ev_threshold_add=_ev_add_from_levels(
-        primary=frozenset({"win", "quinella"}),
-        adopt=frozenset({"exacta"}),
+        primary=frozenset({"win", "show", "wide"}),
+        adopt=frozenset({"quinella", "exacta"}),
         auxiliary=frozenset({"trio"}),
     ),
     objective_weights=ObjectiveWeights(
-        profit_sum_weight=0.55,
-        or_hit_weight=0.10,
-        ticket_count_weight=0.30,
-        concentration_penalty_weight=0.25,
-        profit_p10_weight=0.08,
+        profit_sum_weight=0.35,
+        or_hit_weight=0.15,
+        ticket_count_weight=0.48,
+        concentration_penalty_weight=0.12,
+        profit_p10_weight=0.05,
     ),
     min_total_expected_profit_jpy=0,
 )
