@@ -22,6 +22,7 @@ var/predictions/
 var/play_mode/
 var/portfolio_runtime/
 var/portfolio_mutation_previews/
+var/discretionary_budget/
 var/exports/
 # Release B experimental ランタイム状態・dry-run ログ（Git 管理外）
 var/release_b/
