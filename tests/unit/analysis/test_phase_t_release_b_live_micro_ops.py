@@ -5,6 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
+from pytest_mock import MockerFixture
+from tests.unit.release_b.toml_sha_support import (
+    DRY_RUN_ACTIVATION_JSON,
+    dry_run_activation_json_with_current_toml,
+)
+
+import vanguard.analysis.phase_t_release_b_live_micro_ops as live_micro_ops_module
 from vanguard.analysis.phase_t_release_b_live_micro_ops import (
     evaluate_live_micro_ops_gate,
     infer_ops_race_date,
@@ -14,6 +21,17 @@ from vanguard.analysis.phase_t_release_b_live_micro_ops import (
     run_phase_t_release_b_live_micro_ops,
     verify_live_micro_ops_prerequisites,
 )
+
+
+def _patch_activation_toml_sha(mocker: MockerFixture) -> None:
+    original_load = live_micro_ops_module._load_json
+
+    def _patched_load(path: Path) -> dict[str, object]:
+        if path == DRY_RUN_ACTIVATION_JSON:
+            return dry_run_activation_json_with_current_toml()
+        return original_load(path)
+
+    mocker.patch.object(live_micro_ops_module, "_load_json", side_effect=_patched_load)
 
 
 def test_verify_live_micro_ops_prerequisites_ok() -> None:
@@ -37,8 +55,9 @@ def test_run_live_micro_ops_drill_writes_events(tmp_path: Path) -> None:
     assert activation_path.is_file()
 
 
-def test_run_phase_t_release_b_live_micro_ops_full_writes_artifact(tmp_path: Path) -> None:
+def test_run_phase_t_release_b_live_micro_ops_full_writes_artifact(tmp_path: Path, mocker: MockerFixture) -> None:
     """full モードで evidence が生成されること."""
+    _patch_activation_toml_sha(mocker)
     log_path = tmp_path / "events.jsonl"
     state_path = tmp_path / "state.json"
     activation_path = tmp_path / "live_micro.json"
@@ -86,8 +105,12 @@ def test_resolve_ops_review_window_filters_explicit_date() -> None:
     assert len(window) == 1
 
 
-def test_run_phase_t_release_b_live_micro_ops_review_writes_dated_artifact(tmp_path: Path) -> None:
+def test_run_phase_t_release_b_live_micro_ops_review_writes_dated_artifact(
+    tmp_path: Path,
+    mocker: MockerFixture,
+) -> None:
     """review モードで開催日別 evidence が生成されること."""
+    _patch_activation_toml_sha(mocker)
     log_path = tmp_path / "events.jsonl"
     state_path = tmp_path / "state.json"
     activation_path = tmp_path / "live_micro.json"

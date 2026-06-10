@@ -6,6 +6,8 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from tests.unit.release_b.toml_sha_support import production_toml_sha256
+
 from vanguard.analysis.object_coercion import as_dict, as_list
 from vanguard.release_b.contract import CANDIDATE_ID, DEFAULT_CONTRACT, POLICY_ID, RELEASE_SCOPE
 from vanguard.release_b.log_review import LogReviewThresholds, run_log_review
@@ -84,7 +86,7 @@ def test_run_log_review_passes_with_clean_fixture(tmp_path: Path) -> None:
     _write_log(log_path, events)
     result = run_log_review(
         log_path=log_path,
-        baseline_production_toml_sha256="a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+        baseline_production_toml_sha256=production_toml_sha256(),
         thresholds=LogReviewThresholds(
             min_observation_hours=24.0,
             max_synthetic_race_fraction=0.2,
@@ -101,7 +103,7 @@ def test_run_log_review_fails_on_dry_run_violation(tmp_path: Path) -> None:
     _write_log(log_path, events)
     result = run_log_review(
         log_path=log_path,
-        baseline_production_toml_sha256="a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+        baseline_production_toml_sha256=production_toml_sha256(),
         thresholds=LogReviewThresholds(min_observation_hours=0, max_synthetic_race_fraction=1.0),
     )
     assert result["verdict"] == "NG"
@@ -121,7 +123,7 @@ def test_run_log_review_fails_on_budget_violation(tmp_path: Path) -> None:
     _write_log(log_path, events)
     result = run_log_review(
         log_path=log_path,
-        baseline_production_toml_sha256="a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+        baseline_production_toml_sha256=production_toml_sha256(),
         thresholds=LogReviewThresholds(min_observation_hours=0, max_synthetic_race_fraction=1.0),
     )
     checks = {str(as_dict(c).get("check_id")): as_dict(c) for c in as_list(result["checks"])}

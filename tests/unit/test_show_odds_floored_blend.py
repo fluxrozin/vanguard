@@ -50,11 +50,20 @@ def test_build_show_candidates_replaces_floored_odds_with_linear(mocker: MockerF
     assert float(out["odds_raw"].iloc[1]) > 3.0
 
 
-def test_best_toml_enables_use_linear_show_odds_when_floored() -> None:
-    """同梱 best TOML が複勝一次式差し替えを有効にする."""
+def test_best_toml_use_linear_show_odds_when_floored_matches_reopt() -> None:
+    """Phase T U v2c 再最適化後の best TOML が複勝一次式差し替え設定を読めること."""
     path = Path("artifacts/portfolio_opt/best_portfolio_config.toml")
     if not path.is_file():
         pytest.skip("best_portfolio_config.toml が無い")
+    p = load_params_from_toml(path)
+    assert p.use_linear_show_odds_when_floored is False
+
+
+def test_legacy_toml_had_use_linear_show_odds_when_floored_enabled() -> None:
+    """昇格前 TOML (.bak) は複勝一次式差し替えを有効にしていた."""
+    path = Path("artifacts/portfolio_opt/best_portfolio_config.toml.pre_phase_t_u_promotion.bak")
+    if not path.is_file():
+        pytest.skip("pre_phase_t_u_promotion.bak が無い")
     p = load_params_from_toml(path)
     assert p.use_linear_show_odds_when_floored is True
 

@@ -6,6 +6,12 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from pytest_mock import MockerFixture
+from tests.unit.release_b.toml_sha_support import (
+    DRY_RUN_ACTIVATION_JSON,
+    dry_run_activation_json_with_current_toml,
+)
+
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.phase_t_release_b_dry_run_log_review import (
     evaluate_log_review_gate,
@@ -63,8 +69,22 @@ def test_evaluate_log_review_gate_blocked_on_ng() -> None:
     assert gate["live_micro_experiment_readiness"] == "blocked"
 
 
-def test_run_phase_t_release_b_dry_run_log_review_writes_artifact(tmp_path: Path) -> None:
+def test_run_phase_t_release_b_dry_run_log_review_writes_artifact(tmp_path: Path, mocker: MockerFixture) -> None:
     """evidence が生成されること."""
+    original_load = __import__(
+        "vanguard.analysis.phase_t_release_b_dry_run_log_review",
+        fromlist=["_load_json"],
+    )._load_json
+
+    def _patched_load(path: Path) -> dict[str, object]:
+        if path == DRY_RUN_ACTIVATION_JSON:
+            return dry_run_activation_json_with_current_toml()
+        return original_load(path)
+
+    mocker.patch(
+        "vanguard.analysis.phase_t_release_b_dry_run_log_review._load_json",
+        side_effect=_patched_load,
+    )
     start = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
     events = [
         _event(

@@ -10,46 +10,46 @@
 
 ## 1. 方針 (合意)
 
-| 項目 | 選択 |
-| --- | --- |
-| 標準ベース | `reopt_on_u0_window_v2c_oof` |
-| L1 | `v2c_all` |
-| 自動予測 | `standard_only` |
-| 本番 TOML | `artifacts/portfolio_opt/best_portfolio_config.toml` |
+| 項目       | 選択                                                 |
+| ---------- | ---------------------------------------------------- |
+| 標準ベース | `reopt_on_u0_window_v2c_oof`                         |
+| L1         | `v2c_all`                                            |
+| 自動予測   | `standard_only`                                      |
+| 本番 TOML  | `artifacts/portfolio_opt/best_portfolio_config.toml` |
 
 ## 2. L1 (v2c 統一)
 
-| 項目 | 値 |
-| --- | --- |
-| candidate_id | `t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c` |
-| OOF root | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c` |
-| live models | `artifacts/models (VANGUARD_MODELS_DIR)` |
+| 項目         | 値                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| candidate_id | `t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c`                            |
+| OOF root     | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c` |
+| live models  | `artifacts/models (VANGUARD_MODELS_DIR)`                                                     |
 
 OOF は v2c 正本。live 推論は v2c 学習済み stage1 成果物を models へ配置すること
 
 ## 3. 標準 TOML 再最適化
 
-| 項目 | 値 |
-| --- | --- |
+| 項目       | 値                                                              |
+| ---------- | --------------------------------------------------------------- |
 | reopt_root | `artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610` |
-| U0 split | `2025-08-01` |
-| reopt 完了 | **True** |
-| 本番昇格済 | **True** |
+| U0 split   | `2025-08-01`                                                    |
+| reopt 完了 | **True**                                                        |
+| 本番昇格済 | **True**                                                        |
 
 ## 4. 戦術プリセット (コード正本 · TOML 外)
 
-| 項目 | 値 |
-| --- | --- |
-| conservative_v1 | `{'min_odds_wide': 3.0, 'wide_min_odds_exclude_enabled': True}` |
-| diversified_v1 | `{'min_odds_wide': 2.5, 'wide_min_odds_exclude_enabled': True}` + EV +0.1 |
-| Q4 sealed | `[]` |
+| 項目            | 値                                                                        |
+| --------------- | ------------------------------------------------------------------------- |
+| conservative_v1 | `{'min_odds_wide': 3.0, 'wide_min_odds_exclude_enabled': True}`           |
+| diversified_v1  | `{'min_odds_wide': 2.5, 'wide_min_odds_exclude_enabled': True}` + EV +0.1 |
+| Q4 sealed       | `[]`                                                                      |
 
 ## 5. 自動予測
 
-| 項目 | 値 |
-| --- | --- |
-| mode | `standard_only` |
-| pro_race_tactic | `null` |
+| 項目            | 値              |
+| --------------- | --------------- |
+| mode            | `standard_only` |
+| pro_race_tactic | `null`          |
 
 ## 6. Checks
 
