@@ -93,6 +93,11 @@ artifacts/backtest/**/*.log
 artifacts/backtest/*_run.log
 artifacts/backtest/*smoke*.json
 
+# analysis バッチ実行ログ（再現は task / 手順 · 正本は monitoring JSON + evidence MD）
+artifacts/logs/**/*.log
+artifacts/logs/**/*_run.log
+artifacts/logs/**/*.pid
+
 # monitoring テスト出力 JSON（pytest が書き出す・正本は日付付き JSON + evidence MD）
 artifacts/monitoring/*_test.json
 # Release B live micro review 最新ポインタ（正本は日付付き JSON + evidence MD）
