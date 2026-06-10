@@ -1,0 +1,197 @@
+{
+  "generated_at": "2026-06-10T14:00:00+00:00",
+  "experiment_id": "phase_t_u4_preset_lineup_redesign",
+  "approach": "phase_t_u4_preset_lineup_redesign_entry",
+  "approach_version": "u4_entry_v1",
+  "status": "active",
+  "supersedes": {
+    "experiment_id": "phase_t_u3_remaining_preset_redesign_entry",
+    "prior_status": "shelved_on_demand",
+    "new_status": "superseded_by_u4"
+  },
+  "audit_reference": {
+    "review_id": "20260610_five_presets_performance_audit_fpa001",
+    "review_path": "docs/review/20260610_five_presets_performance_audit_fpa001/review.md",
+    "verdict": "continue_review",
+    "audit_data_gap_note": "fpa001 data_gap_after は v2c OOF 終端 2026-02-28 を指す。DB 実データ欠損ではない。"
+  },
+  "model_lock": {
+    "model_id": "v2c_baseline",
+    "model_version": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "calibrator_id": "bet_type_calibrators_v2c",
+    "l1_retrain_scope": "out_of_scope"
+  },
+  "data_availability": {
+    "db_actual_data_end": "2026-06-07",
+    "db_w23_probe": {
+      "week_label": "2026w23",
+      "week_start": "2026-06-01",
+      "week_end": "2026-06-07",
+      "db_entry_rows": 687,
+      "db_ready": true,
+      "race_dates_in_week": ["2026-06-06", "2026-06-07"],
+      "unique_races_in_week": 48,
+      "source": "artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json"
+    },
+    "v2c_oof_artifact_end_before_extension": "2026-02-28",
+    "v2c_oof_artifact_end_after_extension": "2026-06-07",
+    "t6_oof_reference_end": "2026-05-31",
+    "oof_extension_required": false,
+    "oof_extension_status": "extension_complete",
+    "oof_extension_evidence": "docs/analysis/evidence/phase_t_u4_v2c_oof_extension_20260610.md",
+    "oof_extension_json": "artifacts/monitoring/phase_t_u4_v2c_oof_extension_20260610.json",
+    "extension_race_count": 948,
+    "validation_race_count": 564,
+    "sealed_race_count": 384,
+    "new_fold_ids": [14, 15]
+  },
+  "periods": {
+    "design_material": "2025-01-01--2026-02-28",
+    "design_material_race_count": 4013,
+    "design_material_contaminated": true,
+    "standard_reopt_same_window": true,
+    "validation": "2026-03-01--2026-04-30",
+    "validation_race_count_expected": 564,
+    "validation_race_count_actual": 564,
+    "sealed_test": "2026-05-01--2026-06-07",
+    "db_actual_data_end": "2026-06-07",
+    "sealed_race_count_expected": 384,
+    "sealed_race_count_actual": 384,
+    "sealed_race_count_may": 336,
+    "sealed_race_count_june_partial": 48,
+    "proceed_without_june_end_of_month_oof": true
+  },
+  "r0_holdout_reconciliation": {
+    "r0_evidence": "docs/analysis/evidence/phase_r_r0_new_holdout_seal_20260605.md",
+    "r0_sealed_window": "2026-04-01--2026-06-30",
+    "u4_preset_lane_april_validation": true,
+    "l1_r_g5_uses_r0_seal": true,
+    "r0_evidence_update_required": true
+  },
+  "target_lineup": [
+    {
+      "ui_label": "標準",
+      "key": "standard",
+      "pro_race_tactic": "standard",
+      "role": "デフォルト・バランス型",
+      "lane_status": "maintain_with_ablation",
+      "successor_of": null
+    },
+    {
+      "ui_label": "集中",
+      "key": "focus",
+      "pro_race_tactic": "focus",
+      "role": "高期待値・高配当寄り",
+      "lane_status": "redesign",
+      "successor_of": "gamble",
+      "selector_mode": "milp"
+    },
+    {
+      "ui_label": "中穴",
+      "key": "mid_range",
+      "pro_race_tactic": "mid_range",
+      "role": "10〜20倍帯・中オッズ候補",
+      "lane_status": "redesign",
+      "successor_of": "diversify",
+      "selector_mode": "greedy_marginal",
+      "odds_band_target": "10-20"
+    },
+    {
+      "ui_label": "守備",
+      "key": "defensive",
+      "pro_race_tactic": "defensive",
+      "role": "低DD・無駄買い抑制",
+      "lane_status": "zero_base_redesign",
+      "successor_of": "conservative",
+      "purchase_rate_target_pct": [3, 8]
+    }
+  ],
+  "excluded_from_lineup": [
+    {
+      "key": "aggressive",
+      "ui_label": "積極",
+      "reason": "購入率過多・低オッズ損失。分析素材として維持",
+      "analysis_use": "mid_range_10_20_band_reference"
+    }
+  ],
+  "deprecated_keys_after_u4": ["gamble", "diversify", "conservative", "aggressive"],
+  "cross_preset_evidence_10_20_band": [
+    {"preset": "standard", "roi_pct": 178.2, "n_bets": 132},
+    {"preset": "aggressive", "roi_pct": 231.9, "n_bets": 220},
+    {"preset": "gamble", "roi_pct": 240.2, "n_bets": 205}
+  ],
+  "validation_rules": {
+    "design_window_max_interpretation": "in_sample_upper_bound_for_standard_reopt",
+    "validation_rounds_max": 1,
+    "sealed_open_once": true,
+    "post_sealed_adjustment": "exploration_requires_new_sealed_window"
+  },
+  "standard_failure_step1": {
+    "status": "closed",
+    "evidence": "docs/analysis/evidence/phase_t_u4_standard_failure_dissection_20260610.md",
+    "interpretation": "通期強・悪化月は全面崩壊。ワイドは一貫無価値。",
+    "standard_micro_adjust_adopt": ["wide_exclusion_or_ev_raise_ab"],
+    "standard_micro_adjust_deferred": [
+      "exacta_always_suppress",
+      "standard_10_20_odds_band_gate",
+      "ev_125_threshold_tweak"
+    ],
+    "standard_micro_adjust_deferred_reason": "馬単は通期黒字。10-20倍帯は通期最強帯で中穴と矛盾。高EV帯0%はモデル優位消失の症状。",
+    "followup_evidence": "docs/analysis/evidence/phase_t_u4_standard_failure_followup_20260610.md",
+    "followup_summary": {
+      "z_below_minus2_months": [],
+      "oct_2025_z": -1.47,
+      "oct_2025_expected_hits": 2.07,
+      "oct_2025_actual_hits": 0,
+      "bad_month_venue_concentration": ["京都38%", "東京24%", "小倉17%"],
+      "circuit_breaker_note": "z単独では不十分。ROI併用の参戦縮小を設計する。"
+    },
+    "next_decomposition": [
+      "participation_circuit_breaker_design"
+    ],
+    "mid_range_design_memo": {
+      "10_20_band_strong_overall": "mid_range_primary_arena",
+      "q4_10_20_collapse": "require_monthly_regime_resilience",
+      "ev_125_jan_feb_wipeout": "do_not_select_by_ev_only"
+    }
+  },
+  "work_order_status": {
+    "extend_v2c_oof_through_2026_06_07": "complete",
+    "sync_settlement_supplement_for_extended_oof": "complete",
+    "standard_failure_dissection_2025q4_2026_h1_partial": "closed",
+    "standard_failure_followup_a_b": "complete",
+    "standard_circuit_breaker_design": "next",
+    "mid_range_10_20_band_design": "next",
+    "standard_wide_exclusion_ab": "reserved_validation_window"
+  },
+  "work_order": [
+    "extend_v2c_oof_through_2026_06_07",
+    "sync_settlement_supplement_for_extended_oof",
+    "standard_failure_dissection_2025q4_2026_h1_partial",
+    "standard_failure_followup_expected_hits_and_venue_slices",
+    "mid_range_10_20_band_design",
+    "standard_wide_exclusion_ab_validation_window",
+    "defensive_zero_base_design",
+    "focus_ev_lower_band_sensitivity",
+    "ablation_bt_design_and_validation_windows",
+    "sealed_window_open_final_verdict"
+  ],
+  "prerequisites": [
+    "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+    "artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json",
+    "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610/"
+  ],
+  "u_lane_context": {
+    "u1_conservative_v1_applied": "2026-06-10",
+    "u2_diversified_v1_applied": "2026-06-10",
+    "u3_status": "superseded_by_u4",
+    "u_closure": "docs/analysis/evidence/phase_t_u_lane_closure_20260610.md"
+  },
+  "notes": [
+    "標準 ROI 127.7% は reopt 同窓の上限値。封印なしで微調整しない。",
+    "2026年YTDの悪化は実質2026年1〜2月（97買い目）。3月以降はOOF延伸後に検証。",
+    "勝負 S04 0% は全買いではなく未採用12点全外れ。見送り率59.7%。",
+    "v2c OOFは2026-06-07まで延伸済み（948レース・fold14-15）。",
+    "封印窓は2026-06-07で切る（5月336+6/6-7約48レース）。6月末OOF待ちは不要。"
+  ]
+}

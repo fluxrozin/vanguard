@@ -1,0 +1,4035 @@
+{
+  "generated_at": "2026-06-10T14:09:12.128015+00:00",
+  "experiment_id": "phase_t_u4_focus_design_v31",
+  "approach": "phase_t_u4_focus_design_v31",
+  "approach_version": "u4_focus_design_v31",
+  "status": "focus_closed",
+  "metadata": {
+    "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+    "model_fixed": "v2c_calibrated",
+    "sealed_window_used": false,
+    "validation_window_used": false
+  },
+  "window_definition": {
+    "design_material": {
+      "start": "2025-01-01",
+      "end": "2026-02-28",
+      "used": true
+    },
+    "consumed_validation": {
+      "used": false
+    },
+    "sealed": {
+      "used": false
+    }
+  },
+  "stake_rule": {
+    "mode": "equal_allocation_with_race_budget_normalization",
+    "race_budget_yen": 3000,
+    "per_ticket_amount_yen": "3000 / selected_ticket_count_in_race"
+  },
+  "accounting_policy": {
+    "ticket_quality_accounting": "flat_100_yen_per_ticket",
+    "portfolio_accounting": "equal_allocation_with_3000_yen_race_budget"
+  },
+  "focus_definition": {
+    "internal_name": "focus",
+    "display_name": "集中",
+    "base_reference": "gamble",
+    "meaning": "参戦レース内で買い目を高品質候補へ集中"
+  },
+  "selector_proxy_rank_definition": {
+    "preferred": [
+      "milp_weight",
+      "objective_contribution_score"
+    ],
+    "fallback": "ev_proxy"
+  },
+  "anchor_horse_definition": "モデル予測勝率最大の構成馬",
+  "anchor_group_definition": "同一race_id内でanchor_horseが同じ買い目群",
+  "fallback_rule": {
+    "if_all_fail": "focus_equals_gamble_v1"
+  },
+  "baseline_gamble_metrics": {
+    "available": true,
+    "n_bets": 2684,
+    "n_bet_races": 1618,
+    "total_bet": 4844000,
+    "total_profit": 1229470,
+    "roi": 1.2538129644921552,
+    "roi_pct": 125.38129644921551,
+    "hit_rate": 0.12369597615499255,
+    "max_drawdown": -0.49033007585594207,
+    "risk_advanced": {
+      "available": true,
+      "n_races": 1618,
+      "sortino_ratio": 0.2571733093986663,
+      "calmar_ratio": 25.07433381184669,
+      "var_95_pct": -100.0,
+      "cvar_95_pct": -100.0,
+      "mean_race_return": 0.25460857025133915
+    },
+    "mean_tickets_per_bet_race": 1.6588380716934488,
+    "purchase_rate": 0.40318963369050587
+  },
+  "baseline_recompute_check": {
+    "audit_reference_roi_pct": 133.13,
+    "recomputed_roi_pct": 125.38129644921551,
+    "delta_pct": -7.748703550784484,
+    "note": "設計窓のみ · 均等3000円正規化 · 監査全体窓との差は期間差で説明可能"
+  },
+  "gamble_decomposition": {
+    "counters": {
+      "n_candidates_total": 6368,
+      "n_below_ev_threshold": 3672,
+      "n_executable": 2696,
+      "n_executable_skipped": 12,
+      "n_purchased_bets": 2684,
+      "n_executable_not_selected": 12,
+      "n_skipped_bets_total": 3684
+    },
+    "purchased_n": 2684,
+    "skipped_n": 3684,
+    "monthly": [
+      {
+        "month": "2025-01",
+        "n_bets": 125,
+        "roi_pct": 120.64616755793227,
+        "total_profit": 46330
+      },
+      {
+        "month": "2025-02",
+        "n_bets": 164,
+        "roi_pct": 136.37137452711224,
+        "total_profit": 115370
+      },
+      {
+        "month": "2025-03",
+        "n_bets": 229,
+        "roi_pct": 84.16458852867831,
+        "total_profit": -63500
+      },
+      {
+        "month": "2025-04",
+        "n_bets": 164,
+        "roi_pct": 154.76536682088567,
+        "total_profit": 165720
+      },
+      {
+        "month": "2025-05",
+        "n_bets": 201,
+        "roi_pct": 132.2986146741919,
+        "total_profit": 125900
+      },
+      {
+        "month": "2025-06",
+        "n_bets": 207,
+        "roi_pct": 158.1767955801105,
+        "total_profit": 210600
+      },
+      {
+        "month": "2025-07",
+        "n_bets": 267,
+        "roi_pct": 208.58921161825728,
+        "total_profit": 471060
+      },
+      {
+        "month": "2025-08",
+        "n_bets": 262,
+        "roi_pct": 115.52788420604512,
+        "total_profit": 72950
+      },
+      {
+        "month": "2025-09",
+        "n_bets": 197,
+        "roi_pct": 79.26851294400963,
+        "total_profit": -68870
+      },
+      {
+        "month": "2025-10",
+        "n_bets": 188,
+        "roi_pct": 93.36975782634377,
+        "total_profit": -22450
+      },
+      {
+        "month": "2025-11",
+        "n_bets": 228,
+        "roi_pct": 131.17690417690417,
+        "total_profit": 126890
+      },
+      {
+        "month": "2025-12",
+        "n_bets": 133,
+        "roi_pct": 134.1123330714847,
+        "total_profit": 86850
+      },
+      {
+        "month": "2026-01",
+        "n_bets": 166,
+        "roi_pct": 113.53812224322621,
+        "total_profit": 42970
+      },
+      {
+        "month": "2026-02",
+        "n_bets": 153,
+        "roi_pct": 72.63283378746594,
+        "total_profit": -80350
+      }
+    ]
+  },
+  "optuna_objective_weights": {
+    "profit_score": 0.3,
+    "roi_score": 0.2,
+    "drawdown_score": 0.2,
+    "concentration_score": 0.2,
+    "removed_ticket_quality_score": 0.1
+  },
+  "optuna_search": {
+    "optuna_objective_weights": {
+      "profit_score": 0.3,
+      "roi_score": 0.2,
+      "drawdown_score": 0.2,
+      "concentration_score": 0.2,
+      "removed_ticket_quality_score": 0.1
+    },
+    "n_trials": 60,
+    "seed": 42,
+    "study_name": "phase_t_u4_focus_design_v31",
+    "best_trial_number": 55,
+    "best_trial_score": 0.5749323462558594,
+    "plateau_metrics": {
+      "n_trials_complete": 60,
+      "best_trial": {
+        "number": 55,
+        "value": 0.5749323462558594,
+        "params": {
+          "min_quality_pctile_keep": 0.09696788773500956,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        },
+        "user_attrs": {
+          "acceptance": {
+            "roi_relative": 0.9990717397648836,
+            "profit_relative": 0.4382782825119767,
+            "passes_roi_min_0_90": true,
+            "passes_profit_min_0_80": false,
+            "passes_dd_not_worse": true,
+            "passes_removed_lower_roi_flat100": true,
+            "passes_concentration_improved": true,
+            "passes_all": false
+          },
+          "objective_components": {
+            "profit_score": 0.4382782825119767,
+            "roi_score": 0.9990717397648836,
+            "drawdown_score": 0.34389650141808914,
+            "concentration_score": 0.37427606632835936,
+            "removed_ticket_quality_score": 1.0
+          },
+          "portfolio_roi_pct": 125.26490997749437,
+          "portfolio_profit": 538850
+        }
+      },
+      "top_10_trials": [
+        {
+          "number": 55,
+          "value": 0.5749323462558594,
+          "params": {
+            "min_quality_pctile_keep": 0.09696788773500956,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9990717397648836,
+              "profit_relative": 0.4382782825119767,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4382782825119767,
+              "roi_score": 0.9990717397648836,
+              "drawdown_score": 0.34389650141808914,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.26490997749437,
+            "portfolio_profit": 538850
+          }
+        },
+        {
+          "number": 22,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04038199112450505,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 36,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.028852695247416325,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 43,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.049904420514636366,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 44,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04693252494729189,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 45,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04784480991230545,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 50,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.06280311191082621,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 51,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.07071524601545616,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 52,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.045868471423925694,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 53,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.029666097281598153,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        }
+      ],
+      "top_50_trials": [
+        {
+          "number": 55,
+          "value": 0.5749323462558594,
+          "params": {
+            "min_quality_pctile_keep": 0.09696788773500956,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9990717397648836,
+              "profit_relative": 0.4382782825119767,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4382782825119767,
+              "roi_score": 0.9990717397648836,
+              "drawdown_score": 0.34389650141808914,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.26490997749437,
+            "portfolio_profit": 538850
+          }
+        },
+        {
+          "number": 22,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04038199112450505,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 36,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.028852695247416325,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 43,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.049904420514636366,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 44,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04693252494729189,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 45,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.04784480991230545,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 50,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.06280311191082621,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 51,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.07071524601545616,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 52,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.045868471423925694,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 53,
+          "value": 0.5742778121558586,
+          "params": {
+            "min_quality_pctile_keep": 0.029666097281598153,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9986602318402381,
+              "profit_relative": 0.4374242559802191,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4374242559802191,
+              "roi_score": 0.9986602318402381,
+              "drawdown_score": 0.34316424304913606,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 125.21331458040319,
+            "portfolio_profit": 537800
+          }
+        },
+        {
+          "number": 4,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.054917205680150474,
+            "max_tickets_per_race": 5,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 23,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.05577854114803382,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 28,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.010293467447368532,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 31,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.0017379188664236392,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 32,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.029754725526342393,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 33,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.07644643376693658,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 35,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.06465700569468895,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 41,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.022993330505284428,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 42,
+          "value": 0.5627685151748762,
+          "params": {
+            "min_quality_pctile_keep": 0.0012640489636534871,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.989349673291181,
+              "profit_relative": 0.4171716267985392,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.4171716267985392,
+              "roi_score": 0.989349673291181,
+              "drawdown_score": 0.32530726046580105,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 124.04594467885607,
+            "portfolio_profit": 512900
+          }
+        },
+        {
+          "number": 14,
+          "value": 0.5610512199272251,
+          "params": {
+            "min_quality_pctile_keep": 0.10557066183928607,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9878531474369416,
+              "profit_relative": 0.41387752446175996,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.41387752446175996,
+              "roi_score": 0.9878531474369416,
+              "drawdown_score": 0.3223105991781841,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 123.85830832708177,
+            "portfolio_profit": 508850
+          }
+        },
+        {
+          "number": 19,
+          "value": 0.5610512199272251,
+          "params": {
+            "min_quality_pctile_keep": 0.13581197196117506,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9878531474369416,
+              "profit_relative": 0.41387752446175996,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.41387752446175996,
+              "roi_score": 0.9878531474369416,
+              "drawdown_score": 0.3223105991781841,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 123.85830832708177,
+            "portfolio_profit": 508850
+          }
+        },
+        {
+          "number": 21,
+          "value": 0.5610512199272251,
+          "params": {
+            "min_quality_pctile_keep": 0.13512157975181377,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9878531474369416,
+              "profit_relative": 0.41387752446175996,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.41387752446175996,
+              "roi_score": 0.9878531474369416,
+              "drawdown_score": 0.3223105991781841,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 123.85830832708177,
+            "portfolio_profit": 508850
+          }
+        },
+        {
+          "number": 48,
+          "value": 0.5610512199272251,
+          "params": {
+            "min_quality_pctile_keep": 0.11696433938088252,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9878531474369416,
+              "profit_relative": 0.41387752446175996,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.41387752446175996,
+              "roi_score": 0.9878531474369416,
+              "drawdown_score": 0.3223105991781841,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 123.85830832708177,
+            "portfolio_profit": 508850
+          }
+        },
+        {
+          "number": 56,
+          "value": 0.5610512199272251,
+          "params": {
+            "min_quality_pctile_keep": 0.14908384660275548,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9878531474369416,
+              "profit_relative": 0.41387752446175996,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.41387752446175996,
+              "roi_score": 0.9878531474369416,
+              "drawdown_score": 0.3223105991781841,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 123.85830832708177,
+            "portfolio_profit": 508850
+          }
+        },
+        {
+          "number": 25,
+          "value": 0.5486352386019848,
+          "params": {
+            "min_quality_pctile_keep": 0.058935855234840316,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 5,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9781321328706301,
+              "profit_relative": 0.39277086874832245,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.39277086874832245,
+              "roi_score": 0.9781321328706301,
+              "drawdown_score": 0.30245955509722006,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 122.63947491795592,
+            "portfolio_profit": 482900
+          }
+        },
+        {
+          "number": 34,
+          "value": 0.5486352386019848,
+          "params": {
+            "min_quality_pctile_keep": 0.00868970673849157,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 5,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9781321328706301,
+              "profit_relative": 0.39277086874832245,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.39277086874832245,
+              "roi_score": 0.9781321328706301,
+              "drawdown_score": 0.30245955509722006,
+              "concentration_score": 0.3734282019195902,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 122.63947491795592,
+            "portfolio_profit": 482900
+          }
+        },
+        {
+          "number": 12,
+          "value": 0.5470093875344145,
+          "params": {
+            "min_quality_pctile_keep": 0.2903126108338019,
+            "max_tickets_per_race": 6,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9759427419154431,
+              "profit_relative": 0.3879720529984465,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3879720529984465,
+              "roi_score": 0.9759427419154431,
+              "drawdown_score": 0.2977828634779855,
+              "concentration_score": 0.37936325278097427,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 122.3649662415604,
+            "portfolio_profit": 477000
+          }
+        },
+        {
+          "number": 13,
+          "value": 0.5470093875344145,
+          "params": {
+            "min_quality_pctile_keep": 0.25573183831253393,
+            "max_tickets_per_race": 5,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9759427419154431,
+              "profit_relative": 0.3879720529984465,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3879720529984465,
+              "roi_score": 0.9759427419154431,
+              "drawdown_score": 0.2977828634779855,
+              "concentration_score": 0.37936325278097427,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 122.3649662415604,
+            "portfolio_profit": 477000
+          }
+        },
+        {
+          "number": 8,
+          "value": 0.49137739462407104,
+          "params": {
+            "min_quality_pctile_keep": 0.3883965416440171,
+            "max_tickets_per_race": 6,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "exclude",
+            "wide_max": 2,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9549305201007908,
+              "profit_relative": 0.34230196751445746,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.34230196751445746,
+              "roi_score": 0.9549305201007908,
+              "drawdown_score": 0.3134755714802716,
+              "concentration_score": 0.17502793026760657,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 119.7304266291608,
+            "portfolio_profit": 420850
+          }
+        },
+        {
+          "number": 11,
+          "value": 0.49137739462407104,
+          "params": {
+            "min_quality_pctile_keep": 0.4276644780548464,
+            "max_tickets_per_race": 6,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "exclude",
+            "wide_max": 2,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9549305201007908,
+              "profit_relative": 0.34230196751445746,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.34230196751445746,
+              "roi_score": 0.9549305201007908,
+              "drawdown_score": 0.3134755714802716,
+              "concentration_score": 0.17502793026760657,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 119.7304266291608,
+            "portfolio_profit": 420850
+          }
+        },
+        {
+          "number": 5,
+          "value": 0.47479584103594263,
+          "params": {
+            "min_quality_pctile_keep": 0.4363130824940514,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 4,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 2,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9433464158781462,
+              "profit_relative": 0.31701464858841616,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.31701464858841616,
+              "roi_score": 0.9433464158781462,
+              "drawdown_score": 0.28517007260395083,
+              "concentration_score": 0.16994074381499166,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 118.27799662352278,
+            "portfolio_profit": 389760
+          }
+        },
+        {
+          "number": 10,
+          "value": 0.46860597589793807,
+          "params": {
+            "min_quality_pctile_keep": 0.11986038567288776,
+            "max_tickets_per_race": 5,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 6,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.939778729037668,
+              "profit_relative": 0.30919827242633,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.30919827242633,
+              "roi_score": 0.939778729037668,
+              "drawdown_score": 0.27629591326768876,
+              "concentration_score": 0.16315782854483837,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 117.83067542213882,
+            "portfolio_profit": 380150
+          }
+        },
+        {
+          "number": 0,
+          "value": 0.39670612612396955,
+          "params": {
+            "min_quality_pctile_keep": 0.16854305348131313,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 3,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 6,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.8990239230700361,
+              "profit_relative": 0.2203713795375243,
+              "passes_roi_min_0_90": false,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": true,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.2203713795375243,
+              "roi_score": 0.8990239230700361,
+              "drawdown_score": 0.15183804713006643,
+              "concentration_score": 0.10211159111345874,
+              "removed_ticket_quality_score": 1.0
+            },
+            "portfolio_roi_pct": 112.72078501338092,
+            "portfolio_profit": 270940
+          }
+        },
+        {
+          "number": 15,
+          "value": 0.2637910974270283,
+          "params": {
+            "min_quality_pctile_keep": 0.10078817665710824,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 2,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9641258246633442,
+              "profit_relative": 0.3622699211855515,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3622699211855515,
+              "roi_score": 0.9641258246633442,
+              "drawdown_score": 0.25813980778745316,
+              "concentration_score": 0.3751239307371286,
+              "removed_ticket_quality_score": 0.9942330586080588
+            },
+            "portfolio_roi_pct": 120.88334583645913,
+            "portfolio_profit": 445400
+          }
+        },
+        {
+          "number": 17,
+          "value": 0.25675005777548293,
+          "params": {
+            "min_quality_pctile_keep": 0.08599828570297027,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 2,
+            "exacta_max": 2,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9529072323354019,
+              "profit_relative": 0.3378691631353347,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3378691631353347,
+              "roi_score": 0.9529072323354019,
+              "drawdown_score": 0.2449278101913822,
+              "concentration_score": 0.3751239307371286,
+              "removed_ticket_quality_score": 0.9754757195758289
+            },
+            "portfolio_roi_pct": 119.4767441860465,
+            "portfolio_profit": 415400
+          }
+        },
+        {
+          "number": 46,
+          "value": 0.25675005777548293,
+          "params": {
+            "min_quality_pctile_keep": 0.0792592735848287,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 2,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9529072323354019,
+              "profit_relative": 0.3378691631353347,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3378691631353347,
+              "roi_score": 0.9529072323354019,
+              "drawdown_score": 0.2449278101913822,
+              "concentration_score": 0.3751239307371286,
+              "removed_ticket_quality_score": 0.9754757195758289
+            },
+            "portfolio_roi_pct": 119.4767441860465,
+            "portfolio_profit": 415400
+          }
+        },
+        {
+          "number": 54,
+          "value": 0.25628057319929165,
+          "params": {
+            "min_quality_pctile_keep": 0.024247963702327575,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 2,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9525000530096716,
+              "profit_relative": 0.3370151366035771,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.3370151366035771,
+              "roi_score": 0.9525000530096716,
+              "drawdown_score": 0.24395781471906428,
+              "concentration_score": 0.37427606632835936,
+              "removed_ticket_quality_score": 0.973098186060911
+            },
+            "portfolio_roi_pct": 119.42569151429912,
+            "portfolio_profit": 414350
+          }
+        },
+        {
+          "number": 18,
+          "value": 0.23183570293162162,
+          "params": {
+            "min_quality_pctile_keep": 0.17191355266146516,
+            "max_tickets_per_race": 2,
+            "max_tickets_per_anchor_group": 3,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 5,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9370011513286105,
+              "profit_relative": 0.30330142256419435,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.30330142256419435,
+              "roi_score": 0.9370011513286105,
+              "drawdown_score": 0.26882168332573964,
+              "concentration_score": 0.18096298112899067,
+              "removed_ticket_quality_score": 0.9532381593731677
+            },
+            "portfolio_roi_pct": 117.48241912798876,
+            "portfolio_profit": 372900
+          }
+        },
+        {
+          "number": 29,
+          "value": 0.23183570293162162,
+          "params": {
+            "min_quality_pctile_keep": 0.035842902215779064,
+            "max_tickets_per_race": 2,
+            "max_tickets_per_anchor_group": 3,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 6,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9370011513286105,
+              "profit_relative": 0.30330142256419435,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.30330142256419435,
+              "roi_score": 0.9370011513286105,
+              "drawdown_score": 0.26882168332573964,
+              "concentration_score": 0.18096298112899067,
+              "removed_ticket_quality_score": 0.9532381593731677
+            },
+            "portfolio_roi_pct": 117.48241912798876,
+            "portfolio_profit": 372900
+          }
+        },
+        {
+          "number": 16,
+          "value": 0.2280609350576599,
+          "params": {
+            "min_quality_pctile_keep": 0.013236235547234222,
+            "max_tickets_per_race": 5,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "keep",
+            "wide_max": 1,
+            "exacta_max": 5,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9314289644009542,
+              "profit_relative": 0.29104410843696876,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.29104410843696876,
+              "roi_score": 0.9314289644009542,
+              "drawdown_score": 0.253921063606551,
+              "concentration_score": 0.16315782854483837,
+              "removed_ticket_quality_score": 0.991070662737604
+            },
+            "portfolio_roi_pct": 116.78377110694184,
+            "portfolio_profit": 357830
+          }
+        },
+        {
+          "number": 24,
+          "value": 0.22763758770481854,
+          "params": {
+            "min_quality_pctile_keep": 0.052687058928836406,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9311109850129073,
+              "profit_relative": 0.29035275362554597,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.29035275362554597,
+              "roi_score": 0.9311109850129073,
+              "drawdown_score": 0.2530415951759546,
+              "concentration_score": 0.16230996413606918,
+              "removed_ticket_quality_score": 0.9887684045698706
+            },
+            "portfolio_roi_pct": 116.7439024390244,
+            "portfolio_profit": 356980
+          }
+        },
+        {
+          "number": 27,
+          "value": 0.22763758770481854,
+          "params": {
+            "min_quality_pctile_keep": 0.07585887042161782,
+            "max_tickets_per_race": 6,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 5,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9311109850129073,
+              "profit_relative": 0.29035275362554597,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.29035275362554597,
+              "roi_score": 0.9311109850129073,
+              "drawdown_score": 0.2530415951759546,
+              "concentration_score": 0.16230996413606918,
+              "removed_ticket_quality_score": 0.9887684045698706
+            },
+            "portfolio_roi_pct": 116.7439024390244,
+            "portfolio_profit": 356980
+          }
+        },
+        {
+          "number": 38,
+          "value": 0.22673838978984612,
+          "params": {
+            "min_quality_pctile_keep": 0.03756516945085383,
+            "max_tickets_per_race": 4,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9297579447511486,
+              "profit_relative": 0.28738399472943627,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.28738399472943627,
+              "roi_score": 0.9297579447511486,
+              "drawdown_score": 0.24924136633466318,
+              "concentration_score": 0.16400569295360745,
+              "removed_ticket_quality_score": 0.9866058035297748
+            },
+            "portfolio_roi_pct": 116.5742564968571,
+            "portfolio_profit": 353330
+          }
+        },
+        {
+          "number": 30,
+          "value": 0.22625934753252633,
+          "params": {
+            "min_quality_pctile_keep": 0.14779125936734405,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "keep",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9293527460437068,
+              "profit_relative": 0.2865299681976787,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.2865299681976787,
+              "roi_score": 0.9293527460437068,
+              "drawdown_score": 0.24814097748328737,
+              "concentration_score": 0.16315782854483837,
+              "removed_ticket_quality_score": 0.9842939419138254
+            },
+            "portfolio_roi_pct": 116.5234521575985,
+            "portfolio_profit": 352280
+          }
+        },
+        {
+          "number": 59,
+          "value": 0.22625934753252633,
+          "params": {
+            "min_quality_pctile_keep": 0.08571937387332175,
+            "max_tickets_per_race": 8,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9293527460437068,
+              "profit_relative": 0.2865299681976787,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.2865299681976787,
+              "roi_score": 0.9293527460437068,
+              "drawdown_score": 0.24814097748328737,
+              "concentration_score": 0.16315782854483837,
+              "removed_ticket_quality_score": 0.9842939419138254
+            },
+            "portfolio_roi_pct": 116.5234521575985,
+            "portfolio_profit": 352280
+          }
+        },
+        {
+          "number": 47,
+          "value": 0.2258338582028803,
+          "params": {
+            "min_quality_pctile_keep": 0.040856608073819335,
+            "max_tickets_per_race": 9,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "decay",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9290347666556598,
+              "profit_relative": 0.2858386133862559,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.2858386133862559,
+              "roi_score": 0.9290347666556598,
+              "drawdown_score": 0.24724782112486876,
+              "concentration_score": 0.16230996413606918,
+              "removed_ticket_quality_score": 0.9819762200656429
+            },
+            "portfolio_roi_pct": 116.48358348968104,
+            "portfolio_profit": 351430
+          }
+        },
+        {
+          "number": 2,
+          "value": 0.22328151254728215,
+          "params": {
+            "min_quality_pctile_keep": 0.2753338026250708,
+            "max_tickets_per_race": 3,
+            "max_tickets_per_anchor_group": 2,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 4,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.9249235994758175,
+              "profit_relative": 0.27702993973012763,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.27702993973012763,
+              "roi_score": 0.9249235994758175,
+              "drawdown_score": 0.23531755560751197,
+              "concentration_score": 0.17248433704129912,
+              "removed_ticket_quality_score": 0.9690894475060029
+            },
+            "portfolio_roi_pct": 115.96812001875294,
+            "portfolio_profit": 340600
+          }
+        },
+        {
+          "number": 7,
+          "value": 0.20448727867942573,
+          "params": {
+            "min_quality_pctile_keep": 0.34751014618349585,
+            "max_tickets_per_race": 3,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "keep",
+            "wide_max": 2,
+            "exacta_max": 1,
+            "cut_correlated_in_anchor": true
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.901535027698969,
+              "profit_relative": 0.22615435919542567,
+              "passes_roi_min_0_90": true,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.22615435919542567,
+              "roi_score": 0.901535027698969,
+              "drawdown_score": 0.0,
+              "concentration_score": 0.38360257482482013,
+              "removed_ticket_quality_score": 0.8410072909546592
+            },
+            "portfolio_roi_pct": 113.03563056727614,
+            "portfolio_profit": 278050
+          }
+        },
+        {
+          "number": 40,
+          "value": 0.1902996924836175,
+          "params": {
+            "min_quality_pctile_keep": 0.1138082750963496,
+            "max_tickets_per_race": 5,
+            "max_tickets_per_anchor_group": 1,
+            "wide_policy": "exclude",
+            "wide_max": 0,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.8948171668267753,
+              "profit_relative": 0.2113430990589441,
+              "passes_roi_min_0_90": false,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.2113430990589441,
+              "roi_score": 0.8948171668267753,
+              "drawdown_score": 0.13712624162506734,
+              "concentration_score": 0.10889450638361203,
+              "removed_ticket_quality_score": 0.890288722824608
+            },
+            "portfolio_roi_pct": 112.19333646175504,
+            "portfolio_profit": 259840
+          }
+        },
+        {
+          "number": 9,
+          "value": 0.189424719898825,
+          "params": {
+            "min_quality_pctile_keep": 0.05381741067223577,
+            "max_tickets_per_race": 7,
+            "max_tickets_per_anchor_group": 4,
+            "wide_policy": "decay",
+            "wide_max": 1,
+            "exacta_max": 3,
+            "cut_correlated_in_anchor": false
+          },
+          "user_attrs": {
+            "acceptance": {
+              "roi_relative": 0.8942648387447092,
+              "profit_relative": 0.21012306115643326,
+              "passes_roi_min_0_90": false,
+              "passes_profit_min_0_80": false,
+              "passes_dd_not_worse": true,
+              "passes_removed_lower_roi_flat100": false,
+              "passes_concentration_improved": true,
+              "passes_all": false
+            },
+            "objective_components": {
+              "profit_score": 0.21012306115643326,
+              "roi_score": 0.8942648387447092,
+              "drawdown_score": 0.13504615895991823,
+              "concentration_score": 0.10719877756607378,
+              "removed_ticket_quality_score": 0.8851056639657976
+            },
+            "portfolio_roi_pct": 112.12408485076028,
+            "portfolio_profit": 258340
+          }
+        }
+      ],
+      "top_50_param_distributions": {
+        "min_quality_pctile_keep": {
+          "mean": 0.10754028500958414,
+          "median": 0.06768612585507255,
+          "std": 0.10905366070115372
+        },
+        "max_tickets_per_race": {
+          "mean": 7.16,
+          "median": 8.0,
+          "std": 1.9415962294893723
+        },
+        "max_tickets_per_anchor_group": {
+          "mean": 1.46,
+          "median": 1.0,
+          "std": 0.7879189847507244
+        },
+        "wide_policy": {
+          "mode": "keep"
+        },
+        "wide_max": {
+          "mean": 0.32,
+          "median": 0.0,
+          "std": 0.6207303137828694
+        },
+        "exacta_max": {
+          "mean": 3.5,
+          "median": 3.0,
+          "std": 1.0738068841694934
+        },
+        "cut_correlated_in_anchor": {
+          "mode": true
+        }
+      },
+      "best_isolated_spike": false,
+      "best_vs_top50_median_ratio": 1.0479318603757282,
+      "plateau_interpretation": "broad_plateau_or_gradual"
+    },
+    "plateau_center_spec": {
+      "key": "focus_v0_d_optuna_plateau",
+      "label": "Optuna plateau center",
+      "max_tickets_per_race": 8,
+      "min_quality_pctile_keep": 0.06768612585507255,
+      "wide_policy": "exclude",
+      "max_tickets_per_anchor_group": 1,
+      "max_per_bet_type": {
+        "exacta": 3,
+        "wide": 0
+      },
+      "cut_correlated_in_anchor": true
+    },
+    "plateau_center_candidate": {
+      "key": "focus_v0_d_optuna_plateau",
+      "label": "Optuna plateau center",
+      "config": {
+        "max_tickets_per_race": 8,
+        "min_ev_pctile_keep": 0.06768612585507255,
+        "min_proxy_rank_pctile_keep": 0.06768612585507255,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "max_per_bet_type": {
+          "exacta": 3,
+          "wide": 0
+        },
+        "cut_correlated_in_anchor": true
+      },
+      "selector_proxy_rank_source": "ev_proxy",
+      "portfolio_metrics": {
+        "available": true,
+        "n_bets": 739,
+        "n_bet_races": 711,
+        "total_bet": 2133000,
+        "total_profit": 537800,
+        "roi": 1.252133145804032,
+        "roi_pct": 125.21331458040319,
+        "hit_rate": 0.11231393775372124,
+        "max_drawdown": -0.32206632653061223,
+        "risk_advanced": {
+          "available": true,
+          "n_races": 711,
+          "sortino_ratio": 0.25232928871487464,
+          "calmar_ratio": 16.698423762376237,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": 0.25213314580403184
+        },
+        "purchase_rate": 0.17717418390231746
+      },
+      "concentration_metrics": {
+        "available": true,
+        "mean_tickets_per_bet_race": 1.039381153305204,
+        "median_tickets_per_bet_race": 1.0,
+        "max_tickets_per_race": 5,
+        "low_selector_proxy_rank_share": 0.9634641407307172,
+        "correlated_ticket_ratio": 0.0
+      },
+      "removed_ticket_metrics_flat100": {
+        "removed_n": 1038,
+        "kept_n": 739,
+        "removed_roi_pct_flat100": 123.25626204238922,
+        "kept_roi_pct_flat100": 129.36400541271988,
+        "removed_profit_flat100": 24140,
+        "kept_profit_flat100": 21700
+      },
+      "monthly_metrics": [
+        {
+          "month": "2025-01",
+          "n_bets": 34,
+          "roi_pct": 257.65625,
+          "total_profit": 151350
+        },
+        {
+          "month": "2025-02",
+          "n_bets": 45,
+          "roi_pct": 159.02439024390245,
+          "total_profit": 72600
+        },
+        {
+          "month": "2025-03",
+          "n_bets": 62,
+          "roi_pct": 109.27272727272728,
+          "total_profit": 15300
+        },
+        {
+          "month": "2025-04",
+          "n_bets": 42,
+          "roi_pct": 222.5,
+          "total_profit": 147000
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 45,
+          "roi_pct": 218.8888888888889,
+          "total_profit": 160500
+        },
+        {
+          "month": "2025-06",
+          "n_bets": 58,
+          "roi_pct": 166.8421052631579,
+          "total_profit": 114300
+        },
+        {
+          "month": "2025-07",
+          "n_bets": 82,
+          "roi_pct": 60.19480519480519,
+          "total_profit": -91950
+        },
+        {
+          "month": "2025-08",
+          "n_bets": 70,
+          "roi_pct": 132.46376811594203,
+          "total_profit": 67200
+        },
+        {
+          "month": "2025-09",
+          "n_bets": 56,
+          "roi_pct": 112.5,
+          "total_profit": 21000
+        },
+        {
+          "month": "2025-10",
+          "n_bets": 56,
+          "roi_pct": 113.57142857142857,
+          "total_profit": 22800
+        },
+        {
+          "month": "2025-11",
+          "n_bets": 67,
+          "roi_pct": 161.82291666666666,
+          "total_profit": 118700
+        },
+        {
+          "month": "2025-12",
+          "n_bets": 36,
+          "roi_pct": 20.285714285714285,
+          "total_profit": -83700
+        },
+        {
+          "month": "2026-01",
+          "n_bets": 46,
+          "roi_pct": 15.65217391304348,
+          "total_profit": -116400
+        },
+        {
+          "month": "2026-02",
+          "n_bets": 40,
+          "roi_pct": 46.578947368421055,
+          "total_profit": -60900
+        }
+      ],
+      "acceptance": {
+        "roi_relative": 0.9986602318402381,
+        "profit_relative": 0.4374242559802191,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": true,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.5742778121558586,
+        "components": {
+          "profit_score": 0.4374242559802191,
+          "roi_score": 0.9986602318402381,
+          "drawdown_score": 0.34316424304913606,
+          "concentration_score": 0.3734282019195902,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    "trial_log": [
+      {
+        "trial": 0,
+        "score": 0.39670612612396955,
+        "params": {
+          "min_quality_pctile_keep": 0.16854305348131313,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 3,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 6,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 1,
+        "score": 0.18564782398325352,
+        "params": {
+          "min_quality_pctile_keep": 0.009263022433111102,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 4,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 2,
+        "score": 0.22328151254728215,
+        "params": {
+          "min_quality_pctile_keep": 0.2753338026250708,
+          "max_tickets_per_race": 3,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 3,
+        "score": 0.1802018706285975,
+        "params": {
+          "min_quality_pctile_keep": 0.2733951833556473,
+          "max_tickets_per_race": 3,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 1,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 4,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.054917205680150474,
+          "max_tickets_per_race": 5,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 5,
+        "score": 0.47479584103594263,
+        "params": {
+          "min_quality_pctile_keep": 0.4363130824940514,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 4,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 6,
+        "score": 0.18695192322938814,
+        "params": {
+          "min_quality_pctile_keep": 0.1749047803602669,
+          "max_tickets_per_race": 4,
+          "max_tickets_per_anchor_group": 4,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 7,
+        "score": 0.20448727867942573,
+        "params": {
+          "min_quality_pctile_keep": 0.34751014618349585,
+          "max_tickets_per_race": 3,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 2,
+          "exacta_max": 1,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 8,
+        "score": 0.49137739462407104,
+        "params": {
+          "min_quality_pctile_keep": 0.3883965416440171,
+          "max_tickets_per_race": 6,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "exclude",
+          "wide_max": 2,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 9,
+        "score": 0.189424719898825,
+        "params": {
+          "min_quality_pctile_keep": 0.05381741067223577,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 4,
+          "wide_policy": "decay",
+          "wide_max": 1,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 10,
+        "score": 0.46860597589793807,
+        "params": {
+          "min_quality_pctile_keep": 0.11986038567288776,
+          "max_tickets_per_race": 5,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 6,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 11,
+        "score": 0.49137739462407104,
+        "params": {
+          "min_quality_pctile_keep": 0.4276644780548464,
+          "max_tickets_per_race": 6,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "exclude",
+          "wide_max": 2,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 12,
+        "score": 0.5470093875344145,
+        "params": {
+          "min_quality_pctile_keep": 0.2903126108338019,
+          "max_tickets_per_race": 6,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 13,
+        "score": 0.5470093875344145,
+        "params": {
+          "min_quality_pctile_keep": 0.25573183831253393,
+          "max_tickets_per_race": 5,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 14,
+        "score": 0.5610512199272251,
+        "params": {
+          "min_quality_pctile_keep": 0.10557066183928607,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 15,
+        "score": 0.2637910974270283,
+        "params": {
+          "min_quality_pctile_keep": 0.10078817665710824,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 16,
+        "score": 0.2280609350576599,
+        "params": {
+          "min_quality_pctile_keep": 0.013236235547234222,
+          "max_tickets_per_race": 5,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 17,
+        "score": 0.25675005777548293,
+        "params": {
+          "min_quality_pctile_keep": 0.08599828570297027,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 2,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 18,
+        "score": 0.23183570293162162,
+        "params": {
+          "min_quality_pctile_keep": 0.17191355266146516,
+          "max_tickets_per_race": 2,
+          "max_tickets_per_anchor_group": 3,
+          "wide_policy": "keep",
+          "wide_max": 1,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 19,
+        "score": 0.5610512199272251,
+        "params": {
+          "min_quality_pctile_keep": 0.13581197196117506,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 20,
+        "score": 0.1863704422160428,
+        "params": {
+          "min_quality_pctile_keep": 0.2171796930287479,
+          "max_tickets_per_race": 4,
+          "max_tickets_per_anchor_group": 3,
+          "wide_policy": "decay",
+          "wide_max": 1,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 21,
+        "score": 0.5610512199272251,
+        "params": {
+          "min_quality_pctile_keep": 0.13512157975181377,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 22,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.04038199112450505,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 23,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.05577854114803382,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 24,
+        "score": 0.22763758770481854,
+        "params": {
+          "min_quality_pctile_keep": 0.052687058928836406,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 25,
+        "score": 0.5486352386019848,
+        "params": {
+          "min_quality_pctile_keep": 0.058935855234840316,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 26,
+        "score": 0.18506205949615975,
+        "params": {
+          "min_quality_pctile_keep": 0.03468070413211506,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 27,
+        "score": 0.22763758770481854,
+        "params": {
+          "min_quality_pctile_keep": 0.07585887042161782,
+          "max_tickets_per_race": 6,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 28,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.010293467447368532,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 29,
+        "score": 0.23183570293162162,
+        "params": {
+          "min_quality_pctile_keep": 0.035842902215779064,
+          "max_tickets_per_race": 2,
+          "max_tickets_per_anchor_group": 3,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 6,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 30,
+        "score": 0.22625934753252633,
+        "params": {
+          "min_quality_pctile_keep": 0.14779125936734405,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 31,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.0017379188664236392,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 32,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.029754725526342393,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 33,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.07644643376693658,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 34,
+        "score": 0.5486352386019848,
+        "params": {
+          "min_quality_pctile_keep": 0.00868970673849157,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 5,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 35,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.06465700569468895,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "keep",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 36,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.028852695247416325,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 37,
+        "score": 0.18060453304583954,
+        "params": {
+          "min_quality_pctile_keep": 0.09372942573809684,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 38,
+        "score": 0.22673838978984612,
+        "params": {
+          "min_quality_pctile_keep": 0.03756516945085383,
+          "max_tickets_per_race": 4,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 39,
+        "score": 0.1821627532586056,
+        "params": {
+          "min_quality_pctile_keep": 0.1910078311931181,
+          "max_tickets_per_race": 6,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 1,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 40,
+        "score": 0.1902996924836175,
+        "params": {
+          "min_quality_pctile_keep": 0.1138082750963496,
+          "max_tickets_per_race": 5,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 41,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.022993330505284428,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 42,
+        "score": 0.5627685151748762,
+        "params": {
+          "min_quality_pctile_keep": 0.0012640489636534871,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "exclude",
+          "wide_max": 0,
+          "exacta_max": 4,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 43,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.049904420514636366,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 44,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.04693252494729189,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 45,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.04784480991230545,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 46,
+        "score": 0.25675005777548293,
+        "params": {
+          "min_quality_pctile_keep": 0.0792592735848287,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 47,
+        "score": 0.2258338582028803,
+        "params": {
+          "min_quality_pctile_keep": 0.040856608073819335,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 48,
+        "score": 0.5610512199272251,
+        "params": {
+          "min_quality_pctile_keep": 0.11696433938088252,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 49,
+        "score": 0.18863031944223824,
+        "params": {
+          "min_quality_pctile_keep": 0.09247693843423993,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 50,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.06280311191082621,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 51,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.07071524601545616,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 52,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.045868471423925694,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 53,
+        "score": 0.5742778121558586,
+        "params": {
+          "min_quality_pctile_keep": 0.029666097281598153,
+          "max_tickets_per_race": 9,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 54,
+        "score": 0.25628057319929165,
+        "params": {
+          "min_quality_pctile_keep": 0.024247963702327575,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 55,
+        "score": 0.5749323462558594,
+        "params": {
+          "min_quality_pctile_keep": 0.09696788773500956,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 56,
+        "score": 0.5610512199272251,
+        "params": {
+          "min_quality_pctile_keep": 0.14908384660275548,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 57,
+        "score": 0.18060453304583954,
+        "params": {
+          "min_quality_pctile_keep": 0.09934385490881735,
+          "max_tickets_per_race": 7,
+          "max_tickets_per_anchor_group": 4,
+          "wide_policy": "decay",
+          "wide_max": 1,
+          "exacta_max": 2,
+          "cut_correlated_in_anchor": true
+        }
+      },
+      {
+        "trial": 58,
+        "score": 0.18907728817098687,
+        "params": {
+          "min_quality_pctile_keep": 0.05232188459447807,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 1,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": false
+        }
+      },
+      {
+        "trial": 59,
+        "score": 0.22625934753252633,
+        "params": {
+          "min_quality_pctile_keep": 0.08571937387332175,
+          "max_tickets_per_race": 8,
+          "max_tickets_per_anchor_group": 2,
+          "wide_policy": "decay",
+          "wide_max": 0,
+          "exacta_max": 3,
+          "cut_correlated_in_anchor": true
+        }
+      }
+    ]
+  },
+  "candidate_summary_metrics": [
+    {
+      "key": "focus_v0_a_light",
+      "label": "Light Concentration",
+      "config": {
+        "max_tickets_per_race": 8,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "max_per_bet_type": null,
+        "cut_correlated_in_anchor": true
+      },
+      "selector_proxy_rank_source": "ev_proxy",
+      "portfolio_metrics": {
+        "available": true,
+        "n_bets": 1049,
+        "n_bet_races": 711,
+        "total_bet": 2131000,
+        "total_profit": 301890,
+        "roi": 1.1416658845612389,
+        "roi_pct": 114.16658845612389,
+        "hit_rate": 0.11630123927550047,
+        "max_drawdown": -0.396371228165037,
+        "risk_advanced": {
+          "available": true,
+          "n_races": 711,
+          "sortino_ratio": 0.1449533587898097,
+          "calmar_ratio": 7.616344945054945,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": 0.14426511954992968
+        },
+        "purchase_rate": 0.17717418390231746
+      },
+      "concentration_metrics": {
+        "available": true,
+        "mean_tickets_per_bet_race": 1.4753867791842474,
+        "median_tickets_per_bet_race": 1.0,
+        "max_tickets_per_race": 8,
+        "low_selector_proxy_rank_share": 0.6825548141086749,
+        "correlated_ticket_ratio": 0.0
+      },
+      "removed_ticket_metrics_flat100": {
+        "removed_n": 728,
+        "kept_n": 1049,
+        "removed_roi_pct_flat100": 123.37912087912089,
+        "kept_roi_pct_flat100": 127.47378455672069,
+        "removed_profit_flat100": 17020,
+        "kept_profit_flat100": 28820
+      },
+      "monthly_metrics": [
+        {
+          "month": "2025-01",
+          "n_bets": 49,
+          "roi_pct": 231.92708333333334,
+          "total_profit": 126650
+        },
+        {
+          "month": "2025-02",
+          "n_bets": 58,
+          "roi_pct": 113.43648208469055,
+          "total_profit": 16500
+        },
+        {
+          "month": "2025-03",
+          "n_bets": 89,
+          "roi_pct": 87.41169305724726,
+          "total_profit": -20670
+        },
+        {
+          "month": "2025-04",
+          "n_bets": 59,
+          "roi_pct": 160.28380634390652,
+          "total_profit": 72220
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 67,
+          "roi_pct": 187.11111111111111,
+          "total_profit": 117600
+        },
+        {
+          "month": "2025-06",
+          "n_bets": 86,
+          "roi_pct": 182.01754385964912,
+          "total_profit": 140250
+        },
+        {
+          "month": "2025-07",
+          "n_bets": 121,
+          "roi_pct": 66.69991326973114,
+          "total_profit": -76790
+        },
+        {
+          "month": "2025-08",
+          "n_bets": 104,
+          "roi_pct": 138.88888888888889,
+          "total_profit": 80500
+        },
+        {
+          "month": "2025-09",
+          "n_bets": 85,
+          "roi_pct": 105.98214285714285,
+          "total_profit": 10050
+        },
+        {
+          "month": "2025-10",
+          "n_bets": 74,
+          "roi_pct": 81.01190476190476,
+          "total_profit": -31900
+        },
+        {
+          "month": "2025-11",
+          "n_bets": 92,
+          "roi_pct": 146.55208333333334,
+          "total_profit": 89380
+        },
+        {
+          "month": "2025-12",
+          "n_bets": 49,
+          "roi_pct": 29.627862595419845,
+          "total_profit": -73750
+        },
+        {
+          "month": "2026-01",
+          "n_bets": 60,
+          "roi_pct": 36.630434782608695,
+          "total_profit": -87450
+        },
+        {
+          "month": "2026-02",
+          "n_bets": 56,
+          "roi_pct": 46.660808435852374,
+          "total_profit": -60700
+        }
+      ],
+      "acceptance": {
+        "roi_relative": 0.9105551760055852,
+        "profit_relative": 0.24554482825933124,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": true,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.41621726432920964,
+        "components": {
+          "profit_score": 0.24554482825933124,
+          "roi_score": 0.9105551760055852,
+          "drawdown_score": 0.1916236680503155,
+          "concentration_score": 0.11059023520115042,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "key": "focus_v0_b_balanced",
+      "label": "Balanced Concentration",
+      "config": {
+        "max_tickets_per_race": 6,
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "cut_correlated_in_anchor": true
+      },
+      "selector_proxy_rank_source": "ev_proxy",
+      "portfolio_metrics": {
+        "available": true,
+        "n_bets": 984,
+        "n_bet_races": 711,
+        "total_bet": 2132400,
+        "total_profit": 375330,
+        "roi": 1.1760129431626336,
+        "roi_pct": 117.60129431626336,
+        "hit_rate": 0.11788617886178862,
+        "max_drawdown": -0.3573408325784514,
+        "risk_advanced": {
+          "available": true,
+          "n_races": 711,
+          "sortino_ratio": 0.1771835784155372,
+          "calmar_ratio": 10.5034176276958,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": 0.17634786685419598
+        },
+        "purchase_rate": 0.17717418390231746
+      },
+      "concentration_metrics": {
+        "available": true,
+        "mean_tickets_per_bet_race": 1.3839662447257384,
+        "median_tickets_per_bet_race": 1.0,
+        "max_tickets_per_race": 6,
+        "low_selector_proxy_rank_share": 0.7225609756097561,
+        "correlated_ticket_ratio": 0.0
+      },
+      "removed_ticket_metrics_flat100": {
+        "removed_n": 793,
+        "kept_n": 984,
+        "removed_roi_pct_flat100": 119.35687263556116,
+        "kept_roi_pct_flat100": 130.98577235772356,
+        "removed_profit_flat100": 15350,
+        "kept_profit_flat100": 30490
+      },
+      "monthly_metrics": [
+        {
+          "month": "2025-01",
+          "n_bets": 46,
+          "roi_pct": 237.39583333333334,
+          "total_profit": 131900
+        },
+        {
+          "month": "2025-02",
+          "n_bets": 55,
+          "roi_pct": 121.41693811074919,
+          "total_profit": 26300
+        },
+        {
+          "month": "2025-03",
+          "n_bets": 83,
+          "roi_pct": 100.07281553398057,
+          "total_profit": 120
+        },
+        {
+          "month": "2025-04",
+          "n_bets": 54,
+          "roi_pct": 163.875,
+          "total_profit": 76650
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 63,
+          "roi_pct": 195.22222222222223,
+          "total_profit": 128550
+        },
+        {
+          "month": "2025-06",
+          "n_bets": 81,
+          "roi_pct": 190.43859649122808,
+          "total_profit": 154650
+        },
+        {
+          "month": "2025-07",
+          "n_bets": 111,
+          "roi_pct": 64.74025974025975,
+          "total_profit": -81450
+        },
+        {
+          "month": "2025-08",
+          "n_bets": 97,
+          "roi_pct": 140.79710144927535,
+          "total_profit": 84450
+        },
+        {
+          "month": "2025-09",
+          "n_bets": 80,
+          "roi_pct": 109.28571428571428,
+          "total_profit": 15600
+        },
+        {
+          "month": "2025-10",
+          "n_bets": 71,
+          "roi_pct": 81.96428571428571,
+          "total_profit": -30300
+        },
+        {
+          "month": "2025-11",
+          "n_bets": 87,
+          "roi_pct": 147.5286757038582,
+          "total_profit": 91160
+        },
+        {
+          "month": "2025-12",
+          "n_bets": 46,
+          "roi_pct": 29.57142857142857,
+          "total_profit": -73950
+        },
+        {
+          "month": "2026-01",
+          "n_bets": 57,
+          "roi_pct": 36.630434782608695,
+          "total_profit": -87450
+        },
+        {
+          "month": "2026-02",
+          "n_bets": 53,
+          "roi_pct": 46.578947368421055,
+          "total_profit": -60900
+        }
+      ],
+      "acceptance": {
+        "roi_relative": 0.9379492607487644,
+        "profit_relative": 0.3052778839662619,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": true,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.46655828488213996,
+        "components": {
+          "profit_score": 0.3052778839662619,
+          "roi_score": 0.9379492607487644,
+          "drawdown_score": 0.27122391594139666,
+          "concentration_score": 0.16570142177114583,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "key": "focus_v0_c_strict",
+      "label": "Strict Concentration",
+      "config": {
+        "max_tickets_per_race": 4,
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "cut_correlated_in_anchor": true
+      },
+      "selector_proxy_rank_source": "ev_proxy",
+      "portfolio_metrics": {
+        "available": true,
+        "n_bets": 728,
+        "n_bet_races": 711,
+        "total_bet": 2132800,
+        "total_profit": 533400,
+        "roi": 1.2500937734433608,
+        "roi_pct": 125.00937734433609,
+        "hit_rate": 0.11126373626373626,
+        "max_drawdown": -0.323579666809056,
+        "risk_advanced": {
+          "available": true,
+          "n_races": 711,
+          "sortino_ratio": 0.2501758087201125,
+          "calmar_ratio": 16.484348514851483,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": 0.2501758087201125
+        },
+        "purchase_rate": 0.17717418390231746
+      },
+      "concentration_metrics": {
+        "available": true,
+        "mean_tickets_per_bet_race": 1.0239099859353025,
+        "median_tickets_per_bet_race": 1.0,
+        "max_tickets_per_race": 4,
+        "low_selector_proxy_rank_share": 0.9766483516483516,
+        "correlated_ticket_ratio": 0.0
+      },
+      "removed_ticket_metrics_flat100": {
+        "removed_n": 1049,
+        "kept_n": 728,
+        "removed_roi_pct_flat100": 125.21448999046711,
+        "kept_roi_pct_flat100": 126.63461538461537,
+        "removed_profit_flat100": 26450,
+        "kept_profit_flat100": 19390
+      },
+      "monthly_metrics": [
+        {
+          "month": "2025-01",
+          "n_bets": 34,
+          "roi_pct": 257.65625,
+          "total_profit": 151350
+        },
+        {
+          "month": "2025-02",
+          "n_bets": 45,
+          "roi_pct": 159.02439024390245,
+          "total_profit": 72600
+        },
+        {
+          "month": "2025-03",
+          "n_bets": 59,
+          "roi_pct": 113.74393203883496,
+          "total_profit": 22650
+        },
+        {
+          "month": "2025-04",
+          "n_bets": 41,
+          "roi_pct": 152.75,
+          "total_profit": 63300
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 45,
+          "roi_pct": 218.8888888888889,
+          "total_profit": 160500
+        },
+        {
+          "month": "2025-06",
+          "n_bets": 58,
+          "roi_pct": 166.8421052631579,
+          "total_profit": 114300
+        },
+        {
+          "month": "2025-07",
+          "n_bets": 78,
+          "roi_pct": 73.76623376623377,
+          "total_profit": -60600
+        },
+        {
+          "month": "2025-08",
+          "n_bets": 70,
+          "roi_pct": 132.46376811594203,
+          "total_profit": 67200
+        },
+        {
+          "month": "2025-09",
+          "n_bets": 56,
+          "roi_pct": 112.5,
+          "total_profit": 21000
+        },
+        {
+          "month": "2025-10",
+          "n_bets": 56,
+          "roi_pct": 113.57142857142857,
+          "total_profit": 22800
+        },
+        {
+          "month": "2025-11",
+          "n_bets": 65,
+          "roi_pct": 182.96875,
+          "total_profit": 159300
+        },
+        {
+          "month": "2025-12",
+          "n_bets": 36,
+          "roi_pct": 20.285714285714285,
+          "total_profit": -83700
+        },
+        {
+          "month": "2026-01",
+          "n_bets": 46,
+          "roi_pct": 15.65217391304348,
+          "total_profit": -116400
+        },
+        {
+          "month": "2026-02",
+          "n_bets": 39,
+          "roi_pct": 46.578947368421055,
+          "total_profit": -60900
+        }
+      ],
+      "acceptance": {
+        "roi_relative": 0.9970336954919742,
+        "profit_relative": 0.433845478132854,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": true,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.5741268991324879,
+        "components": {
+          "profit_score": 0.433845478132854,
+          "roi_score": 0.9970336954919742,
+          "drawdown_score": 0.34007787255513366,
+          "concentration_score": 0.3827547104160509,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "key": "focus_v0_d_optuna_plateau",
+      "label": "Optuna plateau center",
+      "config": {
+        "max_tickets_per_race": 8,
+        "min_ev_pctile_keep": 0.06768612585507255,
+        "min_proxy_rank_pctile_keep": 0.06768612585507255,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "max_per_bet_type": {
+          "exacta": 3,
+          "wide": 0
+        },
+        "cut_correlated_in_anchor": true
+      },
+      "selector_proxy_rank_source": "ev_proxy",
+      "portfolio_metrics": {
+        "available": true,
+        "n_bets": 739,
+        "n_bet_races": 711,
+        "total_bet": 2133000,
+        "total_profit": 537800,
+        "roi": 1.252133145804032,
+        "roi_pct": 125.21331458040319,
+        "hit_rate": 0.11231393775372124,
+        "max_drawdown": -0.32206632653061223,
+        "risk_advanced": {
+          "available": true,
+          "n_races": 711,
+          "sortino_ratio": 0.25232928871487464,
+          "calmar_ratio": 16.698423762376237,
+          "var_95_pct": -100.0,
+          "cvar_95_pct": -100.0,
+          "mean_race_return": 0.25213314580403184
+        },
+        "purchase_rate": 0.17717418390231746
+      },
+      "concentration_metrics": {
+        "available": true,
+        "mean_tickets_per_bet_race": 1.039381153305204,
+        "median_tickets_per_bet_race": 1.0,
+        "max_tickets_per_race": 5,
+        "low_selector_proxy_rank_share": 0.9634641407307172,
+        "correlated_ticket_ratio": 0.0
+      },
+      "removed_ticket_metrics_flat100": {
+        "removed_n": 1038,
+        "kept_n": 739,
+        "removed_roi_pct_flat100": 123.25626204238922,
+        "kept_roi_pct_flat100": 129.36400541271988,
+        "removed_profit_flat100": 24140,
+        "kept_profit_flat100": 21700
+      },
+      "monthly_metrics": [
+        {
+          "month": "2025-01",
+          "n_bets": 34,
+          "roi_pct": 257.65625,
+          "total_profit": 151350
+        },
+        {
+          "month": "2025-02",
+          "n_bets": 45,
+          "roi_pct": 159.02439024390245,
+          "total_profit": 72600
+        },
+        {
+          "month": "2025-03",
+          "n_bets": 62,
+          "roi_pct": 109.27272727272728,
+          "total_profit": 15300
+        },
+        {
+          "month": "2025-04",
+          "n_bets": 42,
+          "roi_pct": 222.5,
+          "total_profit": 147000
+        },
+        {
+          "month": "2025-05",
+          "n_bets": 45,
+          "roi_pct": 218.8888888888889,
+          "total_profit": 160500
+        },
+        {
+          "month": "2025-06",
+          "n_bets": 58,
+          "roi_pct": 166.8421052631579,
+          "total_profit": 114300
+        },
+        {
+          "month": "2025-07",
+          "n_bets": 82,
+          "roi_pct": 60.19480519480519,
+          "total_profit": -91950
+        },
+        {
+          "month": "2025-08",
+          "n_bets": 70,
+          "roi_pct": 132.46376811594203,
+          "total_profit": 67200
+        },
+        {
+          "month": "2025-09",
+          "n_bets": 56,
+          "roi_pct": 112.5,
+          "total_profit": 21000
+        },
+        {
+          "month": "2025-10",
+          "n_bets": 56,
+          "roi_pct": 113.57142857142857,
+          "total_profit": 22800
+        },
+        {
+          "month": "2025-11",
+          "n_bets": 67,
+          "roi_pct": 161.82291666666666,
+          "total_profit": 118700
+        },
+        {
+          "month": "2025-12",
+          "n_bets": 36,
+          "roi_pct": 20.285714285714285,
+          "total_profit": -83700
+        },
+        {
+          "month": "2026-01",
+          "n_bets": 46,
+          "roi_pct": 15.65217391304348,
+          "total_profit": -116400
+        },
+        {
+          "month": "2026-02",
+          "n_bets": 40,
+          "roi_pct": 46.578947368421055,
+          "total_profit": -60900
+        }
+      ],
+      "acceptance": {
+        "roi_relative": 0.9986602318402381,
+        "profit_relative": 0.4374242559802191,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": true,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.5742778121558586,
+        "components": {
+          "profit_score": 0.4374242559802191,
+          "roi_score": 0.9986602318402381,
+          "drawdown_score": 0.34316424304913606,
+          "concentration_score": 0.3734282019195902,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    }
+  ],
+  "closeout": {
+    "focus_final_decision": "focus_equals_gamble_v1",
+    "failure_mechanism": "already_sparse_intra_race_ticket_set",
+    "mean_tickets_per_bet_race": 1.6588380716934488,
+    "ticket_count_distribution": {
+      "available": true,
+      "n_bet_races": 1618,
+      "races_with_1_ticket": 907,
+      "races_with_2_tickets": 457,
+      "races_with_3plus_tickets": 254,
+      "races_with_3plus_ratio": 0.15698393077873918,
+      "mean_tickets_per_bet_race": 1.6588380716934488,
+      "median_tickets_per_bet_race": 1.0,
+      "max_tickets_per_race": 14
+    },
+    "optuna_used": true,
+    "toml_parse_checked": true,
+    "stake_accounting_unification_required": true,
+    "next_before_defensive": "stake_accounting_unification",
+    "decision": {
+      "status": "accepted_by_fallback",
+      "selected": "fallback_focus_gamble_v1",
+      "focus_equals": "gamble_v1",
+      "display_name": "集中",
+      "internal_key": "focus",
+      "legacy_alias": [
+        "gamble",
+        "勝負"
+      ]
+    },
+    "rename_policy": {
+      "canonical_key": "focus",
+      "display_name": "集中",
+      "source": "gamble_v1",
+      "legacy_alias": [
+        "gamble",
+        "勝負"
+      ],
+      "config_hash_lineage": "preserve",
+      "monitoring_history": "preserve"
+    },
+    "focus_breaker_baseline": {
+      "inherited_from": "gamble_v1",
+      "design_window_hit_rate": 0.12369597615499255,
+      "note": "基準的中率は勝負実績を focus へ継承。DD/rolling 閾値はステーク会計統一後に確定。"
+    },
+    "stake_accounting_compare": {
+      "fpa001_audit_accounting": "監査レポートで使われた会計",
+      "focus_v31_accounting": "1レース3000円を選定買い目数で等分",
+      "production_accounting": "本番想定のMILP重み + fixed_bet_amount + 上限制約",
+      "required_metrics": [
+        "roi",
+        "profit",
+        "total_bet",
+        "mean_stake_per_ticket",
+        "mean_stake_per_race",
+        "max_drawdown",
+        "monthly_roi",
+        "monthly_profit",
+        "race_level_pl_distribution"
+      ]
+    },
+    "candidate_purchase_deltas": [
+      {
+        "key": "focus_v0_a_light",
+        "n_bet_races": 711,
+        "total_bet": 2131000,
+        "total_profit": 301890,
+        "profit_ratio_vs_gamble": 0.24554482825933124,
+        "purchase_rate": 0.17717418390231746,
+        "bet_race_reduction_vs_gamble": 907
+      },
+      {
+        "key": "focus_v0_b_balanced",
+        "n_bet_races": 711,
+        "total_bet": 2132400,
+        "total_profit": 375330,
+        "profit_ratio_vs_gamble": 0.3052778839662619,
+        "purchase_rate": 0.17717418390231746,
+        "bet_race_reduction_vs_gamble": 907
+      },
+      {
+        "key": "focus_v0_c_strict",
+        "n_bet_races": 711,
+        "total_bet": 2132800,
+        "total_profit": 533400,
+        "profit_ratio_vs_gamble": 0.433845478132854,
+        "purchase_rate": 0.17717418390231746,
+        "bet_race_reduction_vs_gamble": 907
+      },
+      {
+        "key": "focus_v0_d_optuna_plateau",
+        "n_bet_races": 711,
+        "total_bet": 2133000,
+        "total_profit": 537800,
+        "profit_ratio_vs_gamble": 0.4374242559802191,
+        "purchase_rate": 0.17717418390231746,
+        "bet_race_reduction_vs_gamble": 907
+      }
+    ],
+    "next_task_order": [
+      "focusレポート修正",
+      "TOML構文修正・tomllibパースチェック",
+      "UI/APIで gamble → focus 改名、legacy alias維持",
+      "ステーク会計統一タスク",
+      "本番ステーク会計で標準・集中を再計測",
+      "守備 defensive ゼロベース設計",
+      "サーキットブレーカー設計",
+      "標準ワイド除外ABを2026-06-08以降フォワードで確認"
+    ],
+    "defensive_carryover": {
+      "zero_based_true_pool": true,
+      "do_not_base_on_old_conservative_only": true,
+      "avoid_thin_pool_percentile_gates": true,
+      "evaluate_dd_after_stake_accounting_fixed": true
+    }
+  },
+  "recommendation": {
+    "status": "accepted_by_fallback",
+    "selected_candidate": "fallback_focus_gamble_v1",
+    "focus_equals": "gamble_v1",
+    "next_action": "現行勝負を focus として改名採用。ステーク会計統一後に守備設計へ。",
+    "fallback_focus_gamble_v1": true
+  }
+}

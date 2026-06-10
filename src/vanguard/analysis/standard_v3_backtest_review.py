@@ -48,7 +48,7 @@ from vanguard.analysis.standard_v3_longterm_comparison import (
 logger = structlog.get_logger()
 
 REVIEW_APPROACH_VERSION = "standard_v3_backtest_review_v4"
-GUIDE_PATH = "docs/guide/ai_keiba_backtest_guide.md"
+GUIDE_PATH = "docs/guide/backtest_reporting_guide.md"
 
 
 class BacktestReviewArtifact(TypedDict, total=False):

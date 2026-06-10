@@ -125,7 +125,7 @@ def _render_cross_model_sections(
     lines = [
         "# Phase T U0 — L1-1 / v2c / v2e 三モデル PRO 五束 BT 比較レビュー (完全版)",
         "",
-        "本レポートは `docs/guide/backtest_reporting_guide.md` §7.3 (複数系比較) に沿う。",
+        "本レポートは `docs/guide/backtest_reporting_guide.md` §9・§10.3 (複数系比較) に沿う。",
         "三モデルは **同一 race_id 集合** で PRO 五束 BT を実行した。",
         "数値正本は各モデル付録の JSON artifact および比較 JSON を参照する。",
         "",

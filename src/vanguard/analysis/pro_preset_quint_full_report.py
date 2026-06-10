@@ -570,7 +570,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
     lines: list[str] = [
         "# 現行標準 + 四戦術 長期バックテスト比較レビュー (完全版)",
         "",
-        "本レポートは `docs/guide/backtest_reporting_guide.md` §7.3 (複数系比較) に沿う。"
+        "本レポートは `docs/guide/backtest_reporting_guide.md` §9・§10.3 (複数系比較) に沿う。"
         "数値正本は JSON artifact を参照する。",
         "",
         "## 0. メタデータ (指南書 §3)",
@@ -640,7 +640,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             "",
             "---",
             "",
-            "## 1. 比較サマリー (指南書 §7.3)",
+            "## 1. 比較サマリー (指南書 §10.3)",
             "",
             _md_table_row(
                 [
@@ -1192,7 +1192,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             for row in _tier_eval_row(preset_m, sk, pay_all, tier=tier, win_auc_f=win_auc_f):
                 lines.append(_md_table_row(row))
 
-    lines.extend(["", "---", "", "## 14. 系別フルレポート (指南書 §7.3-2)", ""])
+    lines.extend(["", "---", "", "## 14. 系別フルレポート (指南書 §10.1)", ""])
     for col in columns:
         key = col["key"]
         preset_m = m(key)

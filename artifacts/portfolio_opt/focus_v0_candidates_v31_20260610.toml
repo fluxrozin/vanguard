@@ -1,0 +1,38 @@
+# Phase T U4 focus v0 candidates v3.1 (design reference)
+# generated_at: 2026-06-10T14:09:12.126556+00:00
+
+[focus_v0_a_light]
+label = "Light Concentration"
+max_tickets_per_race = 8
+min_ev_pctile_keep = 0.0
+min_proxy_rank_pctile_keep = 0.1
+wide_policy = "decay"
+max_tickets_per_anchor_group = 3
+
+[focus_v0_b_balanced]
+label = "Balanced Concentration"
+max_tickets_per_race = 6
+min_ev_pctile_keep = 0.15
+min_proxy_rank_pctile_keep = 0.2
+wide_policy = "exclude"
+max_tickets_per_anchor_group = 2
+
+[focus_v0_c_strict]
+label = "Strict Concentration"
+max_tickets_per_race = 4
+min_ev_pctile_keep = 0.25
+min_proxy_rank_pctile_keep = 0.35
+wide_policy = "exclude"
+max_tickets_per_anchor_group = 1
+
+[focus_v0_d_optuna_plateau]
+label = "Optuna plateau center"
+max_tickets_per_race = 8
+min_ev_pctile_keep = 0.06768612585507255
+min_proxy_rank_pctile_keep = 0.06768612585507255
+wide_policy = "exclude"
+max_tickets_per_anchor_group = 1
+
+[fallback_focus_gamble_v1]
+label = "現行勝負改名採用"
+base_preset = "gamble"

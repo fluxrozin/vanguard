@@ -1859,10 +1859,14 @@ def _build_ticket_candidates(
     runtime_minute_bucket: str = "default",
     runtime_correction_profile: dict[str, float] | None = None,
     bracket_by_horse: dict[int, int] | None = None,
+    max_single_runners: int | None = 5,
+    max_pair_runners: int | None = None,
 ) -> list[PredictionTicket]:
     """券種別EVに基づいて候補チケット群を組み立てる(portfolio_simulator 準拠).
 
     runners は (horse_number, horse_name, win_probability, win_odds, popularity) のタプルリストである。
+    max_single_runners が None のときは全出走馬を単勝・複勝候補に使う (分析プール用)。
+    max_pair_runners が None のときは wide_pair_topk / quinella_pair_topk に従う。
     """
     if not runners:
         return []
@@ -1888,8 +1892,10 @@ def _build_ticket_candidates(
 
     candidates: list[PredictionTicket] = []
     sorted_runners = sorted(runners, key=lambda x: x[2], reverse=True)
-    top_for_single = sorted_runners[:5]
-    top_for_pair = sorted_runners[: max(params.wide_pair_topk, params.quinella_pair_topk)]
+    top_for_single = sorted_runners if max_single_runners is None else sorted_runners[:max_single_runners]
+    default_pair_topk = max(params.wide_pair_topk, params.quinella_pair_topk)
+    pair_topk = max_pair_runners if max_pair_runners is not None else default_pair_topk
+    top_for_pair = sorted_runners[:pair_topk]
 
     def append_candidate(
         *,
@@ -2002,8 +2008,9 @@ def _build_ticket_candidates(
             reason=f"ワイド{pair_label} EV={wide_eri:.3f}(推定ペア確率x調整後オッズ)/{reason_suffix}",
         )
 
+    quinella_pair_limit = params.quinella_pair_topk if max_pair_runners is None else pair_topk
     for (hn_1, name_1, wp_1, odds_1, _pop_1), (hn_2, name_2, wp_2, odds_2, _pop_2) in combinations(
-        top_for_pair[: params.quinella_pair_topk], 2
+        top_for_pair[:quinella_pair_limit], 2
     ):
         pair_label = f"{hn_1}-{hn_2}"
 

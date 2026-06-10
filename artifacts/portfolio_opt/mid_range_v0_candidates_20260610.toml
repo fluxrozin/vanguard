@@ -1,0 +1,38 @@
+# Phase T U4 mid_range v0 candidates (design reference — not production)
+# generated_at: 2026-06-10T08:25:44.064927+00:00
+
+[mid_range_v0_a]
+label = "Conservative Race-Rank Gate"
+odds_band = "10-20"
+ev_pctile_min = 0.7
+conf_pctile_exclude_below = 0.3
+wide_policy = "exclude"
+purchase_rate_target_min = 0.05
+purchase_rate_target_max = 0.08
+allowed_bet_types = ['exacta', 'win', 'quinella']
+selector = "greedy_marginal"
+base_tactic_reference = "diversify"
+
+[mid_range_v0_b]
+label = "Balanced Race-Rank Gate"
+odds_band = "10-20"
+ev_pctile_min = 0.5
+conf_pctile_exclude_below = 0.15
+wide_policy = "exclude"
+purchase_rate_target_min = 0.08
+purchase_rate_target_max = 0.12
+allowed_bet_types = ['exacta', 'quinella', 'win', 'wide']
+selector = "greedy_marginal"
+base_tactic_reference = "diversify"
+
+[mid_range_v0_c]
+label = "Coverage Race-Rank Gate"
+odds_band = "10-20"
+ev_pctile_min = 0.35
+conf_pctile_exclude_below = 0.0
+wide_policy = "decay"
+purchase_rate_target_min = 0.12
+purchase_rate_target_max = 0.15
+allowed_bet_types = ['wide', 'exacta', 'trio', 'win', 'quinella']
+selector = "greedy_marginal"
+base_tactic_reference = "diversify"

@@ -1,0 +1,29 @@
+{
+  "experiment_id": "phase_t_u4_mid_range_pool_rebuild",
+  "n_oof_races": 4013,
+  "pool_n_rows": 133886,
+  "pool_n_primary_rows": 105733,
+  "sanity": {
+    "passed": true,
+    "failures": [],
+    "metrics": {
+      "n_rows": 133886,
+      "n_races_with_candidates": 4013,
+      "n_oof_races": 4013,
+      "race_coverage_pct": 100.0,
+      "median_candidates_per_race": 33.0,
+      "n_unique_ticket_key": 4822,
+      "n_unique_ticket_key_with_race": 133886,
+      "ev_pctile_describe": {
+        "count": 105733.0,
+        "mean": 0.5014454835035999,
+        "std": 0.29876781911634964,
+        "min": 0.0,
+        "25%": 0.24074074074074073,
+        "50%": 0.5,
+        "75%": 0.76,
+        "max": 1.0
+      }
+    }
+  }
+}

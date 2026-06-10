@@ -44,7 +44,7 @@ Vanguard を **信頼する／使い続ける／見送る** 判断に必要な *
 
 > L1〜L2 は「予測が正直か」、L3〜L6 は「馬券として勝てるか」、L7 は「偶然じゃないか」。
 
-詳細: [`docs/guide/backtest_reporting_guide.md`](../guide/backtest_reporting_guide.md) §4
+詳細: [`docs/guide/backtest_reporting_guide.md`](../guide/backtest_reporting_guide.md) §6
 
 ---
 

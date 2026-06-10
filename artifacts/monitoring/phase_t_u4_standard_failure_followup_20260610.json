@@ -1,0 +1,987 @@
+{
+  "generated_at": "2026-06-10T06:25:09.144144+00:00",
+  "experiment_id": "phase_t_u4_standard_failure_followup",
+  "approach": "phase_t_u4_standard_failure_followup",
+  "approach_version": "u4_standard_failure_followup_v1",
+  "status": "followup_complete",
+  "design_window": {
+    "start": "2025-01-01",
+    "end": "2026-02-28",
+    "race_count": "4013"
+  },
+  "focus_months": [
+    "2025-10",
+    "2026-01",
+    "2026-02"
+  ],
+  "monthly_expected_vs_actual": [
+    {
+      "month": "2025-01",
+      "n_bets": 37,
+      "expected_hits": 1.8579999999999999,
+      "actual_hits": 1,
+      "hit_gap": -0.8579999999999999,
+      "variance_sum": 1.7529346600000002,
+      "z_score": -0.6480438951510384,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-02",
+      "n_bets": 45,
+      "expected_hits": 2.1753,
+      "actual_hits": 3,
+      "hit_gap": 0.8247,
+      "variance_sum": 2.05859339,
+      "z_score": 0.5747919902418793,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-03",
+      "n_bets": 53,
+      "expected_hits": 2.3879999999999995,
+      "actual_hits": 5,
+      "hit_gap": 2.6120000000000005,
+      "variance_sum": 2.2751661600000004,
+      "z_score": 1.7316758999065667,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-04",
+      "n_bets": 46,
+      "expected_hits": 2.2183999999999995,
+      "actual_hits": 7,
+      "hit_gap": 4.781600000000001,
+      "variance_sum": 2.10335946,
+      "z_score": 3.296981371204213,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-05",
+      "n_bets": 59,
+      "expected_hits": 2.9538,
+      "actual_hits": 4,
+      "hit_gap": 1.0461999999999998,
+      "variance_sum": 2.7916686800000003,
+      "z_score": 0.6261563346714187,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-06",
+      "n_bets": 54,
+      "expected_hits": 2.5732,
+      "actual_hits": 6,
+      "hit_gap": 3.4268,
+      "variance_sum": 2.43977834,
+      "z_score": 2.1938835539000276,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-07",
+      "n_bets": 63,
+      "expected_hits": 3.0668999999999995,
+      "actual_hits": 10,
+      "hit_gap": 6.9331000000000005,
+      "variance_sum": 2.9000048900000004,
+      "z_score": 4.071253071431334,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-08",
+      "n_bets": 64,
+      "expected_hits": 3.1506,
+      "actual_hits": 8,
+      "hit_gap": 4.8494,
+      "variance_sum": 2.97968704,
+      "z_score": 2.8093295161498535,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-09",
+      "n_bets": 44,
+      "expected_hits": 1.9406000000000003,
+      "actual_hits": 3,
+      "hit_gap": 1.0593999999999997,
+      "variance_sum": 1.8495881399999998,
+      "z_score": 0.7789730857038294,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-10",
+      "n_bets": 47,
+      "expected_hits": 2.0713,
+      "actual_hits": 0,
+      "hit_gap": -2.0713,
+      "variance_sum": 1.97562081,
+      "z_score": -1.4736393476959835,
+      "is_focus_month": true,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-11",
+      "n_bets": 65,
+      "expected_hits": 3.0286,
+      "actual_hits": 5,
+      "hit_gap": 1.9714,
+      "variance_sum": 2.8739511,
+      "z_score": 1.1628804384226286,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2025-12",
+      "n_bets": 48,
+      "expected_hits": 2.2794999999999996,
+      "actual_hits": 3,
+      "hit_gap": 0.7205000000000004,
+      "variance_sum": 2.15829895,
+      "z_score": 0.49043130650379824,
+      "is_focus_month": false,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2026-01",
+      "n_bets": 51,
+      "expected_hits": 2.4477,
+      "actual_hits": 1,
+      "hit_gap": -1.4477000000000002,
+      "variance_sum": 2.32184983,
+      "z_score": -0.950082919923747,
+      "is_focus_month": true,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    },
+    {
+      "month": "2026-02",
+      "n_bets": 46,
+      "expected_hits": 2.3160000000000003,
+      "actual_hits": 1,
+      "hit_gap": -1.3160000000000003,
+      "variance_sum": 2.1839531400000003,
+      "z_score": -0.8905006307870446,
+      "is_focus_month": true,
+      "calibration_alert": false,
+      "calibration_alert_strong": false
+    }
+  ],
+  "focus_month_verdict": {
+    "focus_months": [
+      "2025-10",
+      "2026-01",
+      "2026-02"
+    ],
+    "focus_rows": [
+      {
+        "month": "2025-10",
+        "n_bets": 47,
+        "expected_hits": 2.0713,
+        "actual_hits": 0,
+        "hit_gap": -2.0713,
+        "variance_sum": 1.97562081,
+        "z_score": -1.4736393476959835,
+        "is_focus_month": true,
+        "calibration_alert": false,
+        "calibration_alert_strong": false
+      },
+      {
+        "month": "2026-01",
+        "n_bets": 51,
+        "expected_hits": 2.4477,
+        "actual_hits": 1,
+        "hit_gap": -1.4477000000000002,
+        "variance_sum": 2.32184983,
+        "z_score": -0.950082919923747,
+        "is_focus_month": true,
+        "calibration_alert": false,
+        "calibration_alert_strong": false
+      },
+      {
+        "month": "2026-02",
+        "n_bets": 46,
+        "expected_hits": 2.3160000000000003,
+        "actual_hits": 1,
+        "hit_gap": -1.3160000000000003,
+        "variance_sum": 2.1839531400000003,
+        "z_score": -0.8905006307870446,
+        "is_focus_month": true,
+        "calibration_alert": false,
+        "calibration_alert_strong": false
+      }
+    ],
+    "calibration_alert_months": [],
+    "calibration_alert_strong_months": [],
+    "zero_hit_despite_material_expectation_months": [
+      "2025-10"
+    ],
+    "interpretation": "z < -2 は未満だが、期待的中≧1.5で実的中0の月あり (2025-10)。的中ゼロの損失は大きい。ROIベースのサーキットブレーカーも併用する。"
+  },
+  "condition_slices": {
+    "bad_months": [
+      "2025-10",
+      "2026-01",
+      "2026-02"
+    ],
+    "bad_month_summary": [
+      {
+        "group": "2025-10",
+        "n_bets": 47,
+        "n_hits": 0,
+        "total_bet_jpy": 60300,
+        "total_profit_jpy": -60300,
+        "roi": 0.0,
+        "roi_pct": 0.0
+      },
+      {
+        "group": "2026-01",
+        "n_bets": 51,
+        "n_hits": 1,
+        "total_bet_jpy": 61100,
+        "total_profit_jpy": -49600,
+        "roi": 0.18821603927986907,
+        "roi_pct": 18.821603927986907
+      },
+      {
+        "group": "2026-02",
+        "n_bets": 46,
+        "n_hits": 1,
+        "total_bet_jpy": 51500,
+        "total_profit_jpy": -47100,
+        "roi": 0.0854368932038835,
+        "roi_pct": 8.54368932038835
+      }
+    ],
+    "by_dimension": {
+      "venue_label": {
+        "bad_months": [
+          {
+            "group": "中山",
+            "n_bets": 17,
+            "n_hits": 1,
+            "total_bet_jpy": 20800,
+            "total_profit_jpy": -9300,
+            "roi": 0.5528846153846154,
+            "roi_pct": 55.28846153846154
+          },
+          {
+            "group": "京都",
+            "n_bets": 55,
+            "n_hits": 0,
+            "total_bet_jpy": 63300,
+            "total_profit_jpy": -63300,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "小倉",
+            "n_bets": 25,
+            "n_hits": 1,
+            "total_bet_jpy": 29900,
+            "total_profit_jpy": -25500,
+            "roi": 0.14715719063545152,
+            "roi_pct": 14.715719063545151
+          },
+          {
+            "group": "新潟",
+            "n_bets": 9,
+            "n_hits": 0,
+            "total_bet_jpy": 11500,
+            "total_profit_jpy": -11500,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "東京",
+            "n_bets": 34,
+            "n_hits": 0,
+            "total_bet_jpy": 44200,
+            "total_profit_jpy": -44200,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "阪神",
+            "n_bets": 4,
+            "n_hits": 0,
+            "total_bet_jpy": 3200,
+            "total_profit_jpy": -3200,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ],
+        "other_months": [
+          {
+            "group": "中京",
+            "n_bets": 68,
+            "n_hits": 3,
+            "total_bet_jpy": 80200,
+            "total_profit_jpy": -21410,
+            "roi": 0.7330423940149626,
+            "roi_pct": 73.30423940149626
+          },
+          {
+            "group": "中山",
+            "n_bets": 85,
+            "n_hits": 6,
+            "total_bet_jpy": 110200,
+            "total_profit_jpy": 29980,
+            "roi": 1.2720508166969147,
+            "roi_pct": 127.20508166969147
+          },
+          {
+            "group": "京都",
+            "n_bets": 68,
+            "n_hits": 6,
+            "total_bet_jpy": 87600,
+            "total_profit_jpy": 12650,
+            "roi": 1.144406392694064,
+            "roi_pct": 114.4406392694064
+          },
+          {
+            "group": "函館",
+            "n_bets": 35,
+            "n_hits": 4,
+            "total_bet_jpy": 46000,
+            "total_profit_jpy": 44050,
+            "roi": 1.9576086956521739,
+            "roi_pct": 195.76086956521738
+          },
+          {
+            "group": "小倉",
+            "n_bets": 46,
+            "n_hits": 6,
+            "total_bet_jpy": 53100,
+            "total_profit_jpy": 58330,
+            "roi": 2.0984934086629004,
+            "roi_pct": 209.84934086629005
+          },
+          {
+            "group": "新潟",
+            "n_bets": 41,
+            "n_hits": 3,
+            "total_bet_jpy": 52800,
+            "total_profit_jpy": -1760,
+            "roi": 0.9666666666666667,
+            "roi_pct": 96.66666666666667
+          },
+          {
+            "group": "札幌",
+            "n_bets": 35,
+            "n_hits": 8,
+            "total_bet_jpy": 40900,
+            "total_profit_jpy": 153030,
+            "roi": 4.741564792176039,
+            "roi_pct": 474.1564792176039
+          },
+          {
+            "group": "東京",
+            "n_bets": 79,
+            "n_hits": 8,
+            "total_bet_jpy": 96400,
+            "total_profit_jpy": 109210,
+            "roi": 2.132883817427386,
+            "roi_pct": 213.28838174273858
+          },
+          {
+            "group": "福島",
+            "n_bets": 41,
+            "n_hits": 2,
+            "total_bet_jpy": 50500,
+            "total_profit_jpy": -9820,
+            "roi": 0.8055445544554456,
+            "roi_pct": 80.55445544554456
+          },
+          {
+            "group": "阪神",
+            "n_bets": 80,
+            "n_hits": 9,
+            "total_bet_jpy": 104900,
+            "total_profit_jpy": 31090,
+            "roi": 1.296377502383222,
+            "roi_pct": 129.6377502383222
+          }
+        ]
+      },
+      "surface": {
+        "bad_months": [
+          {
+            "group": "turf",
+            "n_bets": 144,
+            "n_hits": 2,
+            "total_bet_jpy": 172900,
+            "total_profit_jpy": -157000,
+            "roi": 0.09196067090803933,
+            "roi_pct": 9.196067090803933
+          }
+        ],
+        "other_months": [
+          {
+            "group": "turf",
+            "n_bets": 578,
+            "n_hits": 55,
+            "total_bet_jpy": 722600,
+            "total_profit_jpy": 405350,
+            "roi": 1.560960420703017,
+            "roi_pct": 156.0960420703017
+          }
+        ]
+      },
+      "distance_category": {
+        "bad_months": [
+          {
+            "group": "long_gt2200",
+            "n_bets": 15,
+            "n_hits": 2,
+            "total_bet_jpy": 15700,
+            "total_profit_jpy": 200,
+            "roi": 1.0127388535031847,
+            "roi_pct": 101.27388535031847
+          },
+          {
+            "group": "middle_1801_2200",
+            "n_bets": 28,
+            "n_hits": 0,
+            "total_bet_jpy": 33700,
+            "total_profit_jpy": -33700,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "mile_1401_1800",
+            "n_bets": 60,
+            "n_hits": 0,
+            "total_bet_jpy": 76100,
+            "total_profit_jpy": -76100,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "sprint_lte1400",
+            "n_bets": 41,
+            "n_hits": 0,
+            "total_bet_jpy": 47400,
+            "total_profit_jpy": -47400,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ],
+        "other_months": [
+          {
+            "group": "long_gt2200",
+            "n_bets": 66,
+            "n_hits": 12,
+            "total_bet_jpy": 84000,
+            "total_profit_jpy": 130010,
+            "roi": 2.547738095238095,
+            "roi_pct": 254.7738095238095
+          },
+          {
+            "group": "middle_1801_2200",
+            "n_bets": 79,
+            "n_hits": 7,
+            "total_bet_jpy": 104000,
+            "total_profit_jpy": 7630,
+            "roi": 1.0733653846153846,
+            "roi_pct": 107.33653846153845
+          },
+          {
+            "group": "mile_1401_1800",
+            "n_bets": 241,
+            "n_hits": 19,
+            "total_bet_jpy": 299000,
+            "total_profit_jpy": 163200,
+            "roi": 1.545819397993311,
+            "roi_pct": 154.5819397993311
+          },
+          {
+            "group": "sprint_lte1400",
+            "n_bets": 192,
+            "n_hits": 17,
+            "total_bet_jpy": 235600,
+            "total_profit_jpy": 104510,
+            "roi": 1.443590831918506,
+            "roi_pct": 144.3590831918506
+          }
+        ]
+      },
+      "starter_count_band": {
+        "bad_months": [
+          {
+            "group": "13_16",
+            "n_bets": 75,
+            "n_hits": 1,
+            "total_bet_jpy": 88300,
+            "total_profit_jpy": -76800,
+            "roi": 0.13023782559456398,
+            "roi_pct": 13.023782559456398
+          },
+          {
+            "group": "17_20",
+            "n_bets": 10,
+            "n_hits": 0,
+            "total_bet_jpy": 11200,
+            "total_profit_jpy": -11200,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "le_12",
+            "n_bets": 59,
+            "n_hits": 1,
+            "total_bet_jpy": 73400,
+            "total_profit_jpy": -69000,
+            "roi": 0.05994550408719346,
+            "roi_pct": 5.994550408719346
+          }
+        ],
+        "other_months": [
+          {
+            "group": "13_16",
+            "n_bets": 324,
+            "n_hits": 34,
+            "total_bet_jpy": 404800,
+            "total_profit_jpy": 354210,
+            "roi": 1.8750247035573122,
+            "roi_pct": 187.50247035573122
+          },
+          {
+            "group": "17_20",
+            "n_bets": 21,
+            "n_hits": 1,
+            "total_bet_jpy": 23500,
+            "total_profit_jpy": -15420,
+            "roi": 0.34382978723404256,
+            "roi_pct": 34.38297872340426
+          },
+          {
+            "group": "le_12",
+            "n_bets": 233,
+            "n_hits": 20,
+            "total_bet_jpy": 294300,
+            "total_profit_jpy": 66560,
+            "roi": 1.2261637784573565,
+            "roi_pct": 122.61637784573564
+          }
+        ]
+      },
+      "grade_cd": {
+        "bad_months": [
+          {
+            "group": "E",
+            "n_bets": 26,
+            "n_hits": 0,
+            "total_bet_jpy": 32500,
+            "total_profit_jpy": -32500,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          },
+          {
+            "group": "L",
+            "n_bets": 8,
+            "n_hits": 0,
+            "total_bet_jpy": 9900,
+            "total_profit_jpy": -9900,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ],
+        "other_months": [
+          {
+            "group": "C",
+            "n_bets": 8,
+            "n_hits": 1,
+            "total_bet_jpy": 9900,
+            "total_profit_jpy": 9600,
+            "roi": 1.9696969696969697,
+            "roi_pct": 196.96969696969697
+          },
+          {
+            "group": "E",
+            "n_bets": 141,
+            "n_hits": 17,
+            "total_bet_jpy": 177900,
+            "total_profit_jpy": 182090,
+            "roi": 2.0235525576166387,
+            "roi_pct": 202.35525576166387
+          },
+          {
+            "group": "L",
+            "n_bets": 9,
+            "n_hits": 0,
+            "total_bet_jpy": 9300,
+            "total_profit_jpy": -9300,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ]
+      },
+      "track_condition_label": {
+        "bad_months": [
+          {
+            "group": "0",
+            "n_bets": 69,
+            "n_hits": 1,
+            "total_bet_jpy": 84100,
+            "total_profit_jpy": -72600,
+            "roi": 0.1367419738406659,
+            "roi_pct": 13.674197384066588
+          },
+          {
+            "group": "稍重",
+            "n_bets": 11,
+            "n_hits": 1,
+            "total_bet_jpy": 14500,
+            "total_profit_jpy": -10100,
+            "roi": 0.30344827586206896,
+            "roi_pct": 30.344827586206897
+          },
+          {
+            "group": "良",
+            "n_bets": 64,
+            "n_hits": 0,
+            "total_bet_jpy": 74300,
+            "total_profit_jpy": -74300,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ],
+        "other_months": [
+          {
+            "group": "0",
+            "n_bets": 277,
+            "n_hits": 24,
+            "total_bet_jpy": 355500,
+            "total_profit_jpy": 193110,
+            "roi": 1.5432067510548524,
+            "roi_pct": 154.32067510548524
+          },
+          {
+            "group": "稍重",
+            "n_bets": 59,
+            "n_hits": 8,
+            "total_bet_jpy": 73800,
+            "total_profit_jpy": 58260,
+            "roi": 1.7894308943089432,
+            "roi_pct": 178.94308943089433
+          },
+          {
+            "group": "良",
+            "n_bets": 234,
+            "n_hits": 22,
+            "total_bet_jpy": 284100,
+            "total_profit_jpy": 142980,
+            "roi": 1.5032734952481521,
+            "roi_pct": 150.32734952481522
+          },
+          {
+            "group": "重",
+            "n_bets": 6,
+            "n_hits": 1,
+            "total_bet_jpy": 6800,
+            "total_profit_jpy": 13400,
+            "roi": 2.9705882352941178,
+            "roi_pct": 297.05882352941177
+          }
+        ]
+      },
+      "is_local_venue": {
+        "bad_months": [
+          {
+            "group": "False",
+            "n_bets": 110,
+            "n_hits": 1,
+            "total_bet_jpy": 131500,
+            "total_profit_jpy": -120000,
+            "roi": 0.08745247148288973,
+            "roi_pct": 8.745247148288973
+          },
+          {
+            "group": "True",
+            "n_bets": 34,
+            "n_hits": 1,
+            "total_bet_jpy": 41400,
+            "total_profit_jpy": -37000,
+            "roi": 0.10628019323671498,
+            "roi_pct": 10.628019323671497
+          }
+        ],
+        "other_months": [
+          {
+            "group": "False",
+            "n_bets": 380,
+            "n_hits": 32,
+            "total_bet_jpy": 479300,
+            "total_profit_jpy": 161520,
+            "roi": 1.3369914458585437,
+            "roi_pct": 133.69914458585436
+          },
+          {
+            "group": "True",
+            "n_bets": 198,
+            "n_hits": 23,
+            "total_bet_jpy": 243300,
+            "total_profit_jpy": 243830,
+            "roi": 2.0021783806000824,
+            "roi_pct": 200.21783806000823
+          }
+        ]
+      },
+      "is_winter_season": {
+        "bad_months": [
+          {
+            "group": "True",
+            "n_bets": 144,
+            "n_hits": 2,
+            "total_bet_jpy": 172900,
+            "total_profit_jpy": -157000,
+            "roi": 0.09196067090803933,
+            "roi_pct": 9.196067090803933
+          }
+        ],
+        "other_months": [
+          {
+            "group": "False",
+            "n_bets": 383,
+            "n_hits": 43,
+            "total_bet_jpy": 483500,
+            "total_profit_jpy": 360650,
+            "roi": 1.7459152016546018,
+            "roi_pct": 174.59152016546017
+          },
+          {
+            "group": "True",
+            "n_bets": 195,
+            "n_hits": 12,
+            "total_bet_jpy": 239100,
+            "total_profit_jpy": 44700,
+            "roi": 1.1869510664993725,
+            "roi_pct": 118.69510664993726
+          }
+        ]
+      },
+      "popularity_band": {
+        "bad_months": [
+          {
+            "group": "fav1_3",
+            "n_bets": 91,
+            "n_hits": 1,
+            "total_bet_jpy": 124800,
+            "total_profit_jpy": -113300,
+            "roi": 0.0921474358974359,
+            "roi_pct": 9.214743589743591
+          },
+          {
+            "group": "pop4_6",
+            "n_bets": 18,
+            "n_hits": 1,
+            "total_bet_jpy": 14200,
+            "total_profit_jpy": -9800,
+            "roi": 0.30985915492957744,
+            "roi_pct": 30.985915492957744
+          },
+          {
+            "group": "pop7_9",
+            "n_bets": 35,
+            "n_hits": 0,
+            "total_bet_jpy": 33900,
+            "total_profit_jpy": -33900,
+            "roi": 0.0,
+            "roi_pct": 0.0
+          }
+        ],
+        "other_months": [
+          {
+            "group": "fav1_3",
+            "n_bets": 391,
+            "n_hits": 33,
+            "total_bet_jpy": 552000,
+            "total_profit_jpy": 236350,
+            "roi": 1.4281702898550726,
+            "roi_pct": 142.81702898550725
+          },
+          {
+            "group": "pop10_12",
+            "n_bets": 6,
+            "n_hits": 1,
+            "total_bet_jpy": 7500,
+            "total_profit_jpy": 12000,
+            "roi": 2.6,
+            "roi_pct": 260.0
+          },
+          {
+            "group": "pop4_6",
+            "n_bets": 52,
+            "n_hits": 8,
+            "total_bet_jpy": 42800,
+            "total_profit_jpy": 35520,
+            "roi": 1.8299065420560747,
+            "roi_pct": 182.99065420560748
+          },
+          {
+            "group": "pop7_9",
+            "n_bets": 129,
+            "n_hits": 13,
+            "total_bet_jpy": 120300,
+            "total_profit_jpy": 121480,
+            "roi": 2.0098088113050707,
+            "roi_pct": 200.98088113050707
+          }
+        ]
+      },
+      "is_top_popularity": {
+        "bad_months": [
+          {
+            "group": "False",
+            "n_bets": 53,
+            "n_hits": 1,
+            "total_bet_jpy": 48100,
+            "total_profit_jpy": -43700,
+            "roi": 0.09147609147609148,
+            "roi_pct": 9.147609147609149
+          },
+          {
+            "group": "True",
+            "n_bets": 91,
+            "n_hits": 1,
+            "total_bet_jpy": 124800,
+            "total_profit_jpy": -113300,
+            "roi": 0.0921474358974359,
+            "roi_pct": 9.214743589743591
+          }
+        ],
+        "other_months": [
+          {
+            "group": "False",
+            "n_bets": 187,
+            "n_hits": 22,
+            "total_bet_jpy": 170600,
+            "total_profit_jpy": 169000,
+            "roi": 1.9906213364595544,
+            "roi_pct": 199.06213364595544
+          },
+          {
+            "group": "True",
+            "n_bets": 391,
+            "n_hits": 33,
+            "total_bet_jpy": 552000,
+            "total_profit_jpy": 236350,
+            "roi": 1.4281702898550726,
+            "roi_pct": 142.81702898550725
+          }
+        ]
+      }
+    },
+    "bad_month_concentration": [
+      {
+        "dimension": "surface",
+        "group": "turf",
+        "n_bets_bad_months": 144,
+        "share_of_bad_month_bets_pct": 100.0
+      },
+      {
+        "dimension": "is_winter_season",
+        "group": "True",
+        "n_bets_bad_months": 144,
+        "share_of_bad_month_bets_pct": 100.0
+      },
+      {
+        "dimension": "is_local_venue",
+        "group": "False",
+        "n_bets_bad_months": 110,
+        "share_of_bad_month_bets_pct": 76.38888888888889
+      },
+      {
+        "dimension": "venue_label",
+        "group": "京都",
+        "n_bets_bad_months": 55,
+        "share_of_bad_month_bets_pct": 38.19444444444444
+      },
+      {
+        "dimension": "venue_label",
+        "group": "東京",
+        "n_bets_bad_months": 34,
+        "share_of_bad_month_bets_pct": 23.61111111111111
+      },
+      {
+        "dimension": "is_local_venue",
+        "group": "True",
+        "n_bets_bad_months": 34,
+        "share_of_bad_month_bets_pct": 23.61111111111111
+      },
+      {
+        "dimension": "grade_cd",
+        "group": "E",
+        "n_bets_bad_months": 26,
+        "share_of_bad_month_bets_pct": 18.055555555555554
+      },
+      {
+        "dimension": "venue_label",
+        "group": "小倉",
+        "n_bets_bad_months": 25,
+        "share_of_bad_month_bets_pct": 17.36111111111111
+      },
+      {
+        "dimension": "venue_label",
+        "group": "中山",
+        "n_bets_bad_months": 17,
+        "share_of_bad_month_bets_pct": 11.805555555555555
+      },
+      {
+        "dimension": "venue_label",
+        "group": "新潟",
+        "n_bets_bad_months": 9,
+        "share_of_bad_month_bets_pct": 6.25
+      },
+      {
+        "dimension": "grade_cd",
+        "group": "L",
+        "n_bets_bad_months": 8,
+        "share_of_bad_month_bets_pct": 5.555555555555555
+      },
+      {
+        "dimension": "venue_label",
+        "group": "阪神",
+        "n_bets_bad_months": 4,
+        "share_of_bad_month_bets_pct": 2.7777777777777777
+      },
+      {
+        "dimension": "grade_cd",
+        "group": "B",
+        "n_bets_bad_months": 1,
+        "share_of_bad_month_bets_pct": 0.6944444444444444
+      },
+      {
+        "dimension": "grade_cd",
+        "group": "C",
+        "n_bets_bad_months": 1,
+        "share_of_bad_month_bets_pct": 0.6944444444444444
+      }
+    ]
+  },
+  "circuit_breaker_implication": [
+    "悪化月の買い目集中: surface=turf(100.0%), is_winter_season=True(100.0%), is_local_venue=False(76.4%), venue_label=京都(38.2%), venue_label=東京(23.6%)。開催条件ゲートの候補を検討する。"
+  ],
+  "notes": [
+    "predicted_probability は購入時 ticket.confidence を使用。",
+    "z = (actual - expected) / sqrt(sum p(1-p))。"
+  ]
+}

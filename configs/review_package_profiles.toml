@@ -127,7 +127,7 @@ exclude_prefixes = [
 exclude_files = [
   "docs/history/archived-logs.md",
   "docs/guide/backtest_reporting_guide.md",
-  "docs/guide/ai_keiba_backtest_guide.md",
+  "docs/guide/archives/ai_keiba_backtest_guide.md",
   "docs/guide/vol1_backtest_guide.html",
 ]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]

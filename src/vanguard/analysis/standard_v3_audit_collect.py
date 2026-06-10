@@ -111,6 +111,7 @@ def _enrich_ticket_rows(
         enriched.append(
             {
                 **row,
+                "predicted_probability": float(ticket.confidence),
                 "expected_return_index": float(ticket.expected_return_index),
                 "implied_odds": implied,
                 "ev_band": assign_ev_band(float(ticket.expected_return_index)),

@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-06-10T05:54:36.369441+00:00",
+  "experiment_id": "phase_t_u4_v2c_oof_extension",
+  "approach": "phase_t_u4_v2c_oof_extension",
+  "approach_version": "u4_oof_extension_v1",
+  "status": "extension_complete",
+  "extension_start": "2026-03-01",
+  "extension_end": "2026-06-07",
+  "prior_oof_end": "2026-02-28",
+  "json_path": "artifacts/monitoring/phase_t_u4_v2c_oof_extension_20260610.json",
+  "notes": [
+    "DB 実データは 2026-06-07 まで到着済み。延伸対象は v2c OOF アーティファクトのみ。",
+    "既存 2026-02-28 以前の校正済み行は変更しない。"
+  ],
+  "coverage": {
+    "requested_extension_start": "2026-03-01",
+    "requested_extension_end": "2026-06-07",
+    "actual_data_end": "2026-06-07",
+    "extension_race_count": 948,
+    "extension_row_count": 13380,
+    "full_race_count": 9999,
+    "validation_race_count": 564,
+    "sealed_race_count": 384,
+    "data_gap_after": null
+  },
+  "oof_paths": {
+    "full": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+    "u4_validation_202603_20260430": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_validation_202603_20260430.csv",
+    "u4_sealed_202605_20260607": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_sealed_202605_20260607.csv",
+    "u4_extension_202603_20260607": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_extension_202603_20260607.csv"
+  },
+  "settlement_supplements": {
+    "u4_validation_202603_20260430": "artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_validation_202603_20260430.csv",
+    "u4_sealed_202605_20260607": "artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_sealed_202605_20260607.csv",
+    "u4_extension_202603_20260607": "artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_extension_202603_20260607.csv"
+  },
+  "extension_raw_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline/oof_predictions_u4_extension_202603_20260607.csv",
+  "new_fold_ids": [
+    14,
+    15
+  ]
+}
