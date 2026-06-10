@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-06-10T00:11:28.920808+00:00",
+  "approach": "phase_t_u_production_promotion",
+  "approach_version": "u_prod_promotion_v1",
+  "status": "promoted",
+  "policy": {
+    "standard_baseline": "reopt_on_u0_window_v2c_oof",
+    "l1_model": "v2c_all",
+    "auto_predict": "standard_only",
+    "production_toml_target": "artifacts/portfolio_opt/best_portfolio_config.toml"
+  },
+  "l1_model": {
+    "candidate_id": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "oof_root": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "live_models_dir": "artifacts/models (VANGUARD_MODELS_DIR)",
+    "note": "OOF は v2c 正本。live 推論は v2c 学習済み stage1 成果物を models へ配置すること"
+  },
+  "standard_toml": {
+    "reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610",
+    "reopt_result": {
+      "available": true,
+      "path": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610/best_portfolio_config.toml",
+      "size_bytes": 5472
+    },
+    "production_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "promoted": true,
+    "u0_split_date": "2025-08-01"
+  },
+  "tactic_presets": {
+    "conservative_v1": {
+      "min_odds_wide": 3.0,
+      "wide_min_odds_exclude_enabled": true
+    },
+    "diversified_v1_base": {
+      "min_odds_wide": 2.5,
+      "wide_min_odds_exclude_enabled": true
+    },
+    "diversified_v1_wide_ev_add": 0.1,
+    "q4_sealed_tactics": []
+  },
+  "auto_predict": {
+    "mode": "standard_only",
+    "pro_race_tactic": "null",
+    "strategy_mode": "long_horizon"
+  },
+  "checks": {
+    "tactic_v1_in_code": true,
+    "diversify_unsealed": true,
+    "reopt_toml_present": true,
+    "production_toml_promoted": true
+  },
+  "violations": [],
+  "notes": [
+    "U レーン v1 (保守 3.0 / 分散 compound) は tactic_profile コード正本。TOML には書かない。",
+    "標準 TOML のみ portfolio_optimizer 再最適化で差し替える。",
+    "v2c へ統一するには artifacts/models を v2c 学習成果物で上書きする運用作業が別途必要。",
+    "自動予測は標準固定のまま — 新 TOML と v2c L1 のみ反映される。"
+  ],
+  "next_actions": [
+    "uv run task analysis:run-phase-t-u-production-portfolio-reopt",
+    "v2c stage1 モデルを VANGUARD_MODELS_DIR に配置",
+    "uv run task analysis:run-phase-t-u-production-promotion --promote",
+    "prediction_service キャッシュ再起動 · 手動/自動予測スモーク",
+    "分散 v1 accumulate 監視を継続"
+  ]
+}

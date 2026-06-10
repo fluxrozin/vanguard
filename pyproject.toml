@@ -108,6 +108,10 @@ known-first-party = ["vanguard"]
 "src/vanguard/analysis/phase_t_u2_diversified_preset_ablation.py" = ["RUF001", "E501"]  # 日本語 evidence MD
 "src/vanguard/analysis/phase_t_u2_diversified_preset_adoption_review.py" = ["RUF001", "E501"]  # 日本語 evidence MD
 "src/vanguard/analysis/phase_t_u2_diversified_preset_unseal_review.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u2_diversified_v1_accumulate_monitor.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u3_remaining_preset_redesign_entry.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u_lane_closure.py" = ["RUF001", "E501"]  # 日本語 evidence MD
+"src/vanguard/analysis/phase_t_u_production_promotion.py" = ["RUF001", "E501"]  # 日本語 evidence MD
 
 # ==============================================================================
 # pytest
@@ -304,6 +308,11 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:run-phase-t-u2-diversified-preset-ablation" = "uv run python scripts/run_phase_t_u2_diversified_preset_ablation.py"
 "analysis:run-phase-t-u2-diversified-preset-adoption-review" = "uv run python scripts/run_phase_t_u2_diversified_preset_adoption_review.py"
 "analysis:run-phase-t-u2-diversified-preset-unseal-review" = "uv run python scripts/run_phase_t_u2_diversified_preset_unseal_review.py"
+"analysis:run-phase-t-u2-diversified-v1-accumulate-monitor" = "uv run python scripts/run_phase_t_u2_diversified_v1_accumulate_monitor.py"
+"analysis:run-phase-t-u3-remaining-preset-redesign-entry" = "uv run python scripts/run_phase_t_u3_remaining_preset_redesign_entry.py"
+"analysis:run-phase-t-u-lane-closure" = "uv run python scripts/run_phase_t_u_lane_closure.py"
+"analysis:run-phase-t-u-production-portfolio-reopt" = "uv run python scripts/run_phase_t_u_production_portfolio_reopt.py"
+"analysis:run-phase-t-u-production-promotion" = "uv run python scripts/run_phase_t_u_production_promotion.py"
 "analysis:run-phase-t-t5-proxy-ng-month-l1-diagnostic" = "uv run python scripts/run_phase_t_t5_proxy_ng_month_l1_diagnostic.py"
 "analysis:run-phase-t-p0-research-l1-candidate-closure" = "uv run python scripts/run_phase_t_p0_research_l1_candidate_closure.py"
 "analysis:run-dev-lane-followup-verification" = "uv run python scripts/run_dev_lane_followup_verification.py"

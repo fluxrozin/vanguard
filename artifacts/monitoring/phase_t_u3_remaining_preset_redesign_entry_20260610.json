@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-06-09T19:26:42.353043+00:00",
+  "experiment_id": "phase_t_u3_remaining_preset_redesign_entry",
+  "approach": "phase_t_u3_remaining_preset_redesign_entry",
+  "approach_version": "u3_entry_v1",
+  "status": "shelved_on_demand",
+  "evaluation_set": "full_202501_202602",
+  "race_count": 4013,
+  "u_lane_context": {
+    "u0_complete": "artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json",
+    "u1_conservative_v1_applied": "2026-06-10",
+    "u2_diversified_v1_applied": "2026-06-10",
+    "closure_lane": "phase_t_u_lane_closure"
+  },
+  "preset_assessment": [
+    {
+      "preset_key": "standard",
+      "ui_label": "標準",
+      "best_model": "v2e_baseline",
+      "best_roi_pct": 172.16,
+      "priority": "low",
+      "lane_status": "maintain_baseline",
+      "rationale": "U0 正本で v2e が 172% 前後と強く、U1/U2 再設計の緊急度より低い。"
+    },
+    {
+      "preset_key": "aggressive",
+      "ui_label": "積極",
+      "best_model": "v2e_baseline",
+      "best_roi_pct": 104.44,
+      "priority": "optional",
+      "lane_status": "shelved_on_demand",
+      "rationale": "ROI 102〜104% で黒字圏。参戦最大化の v3 設計は O1/O2 済み。L3-L4 追加 ablation は任意。"
+    },
+    {
+      "preset_key": "gamble",
+      "ui_label": "勝負",
+      "best_model": "v2e_baseline",
+      "best_roi_pct": 141.89,
+      "priority": "optional",
+      "lane_status": "shelved_on_demand",
+      "rationale": "ROI 134〜142% と強い。v2 aggressive 移行済み。再設計より live 監視・L1 切替時の再判定が主。"
+    }
+  ],
+  "reopen_triggers": [
+    "standard_roi_sustained_below_120pct_in_live",
+    "aggressive_purchase_rate_or_roi_degrades_vs_u0_baseline",
+    "gamble_s04_margin_turns_negative_in_live",
+    "l1_model_promoted_to_v2e_or_new_candidate",
+    "operator_requests_preset_tuning_session"
+  ],
+  "shelved_presets": [
+    "aggressive",
+    "gamble"
+  ],
+  "notes": [
+    "U0 で保守・分散が主問題だったため U1/U2 を優先完走した。",
+    "標準は維持。積極・勝負は U0 正本 BT が黒字のため即時 ablation は不要。",
+    "本起票は execution-backlog P1 任意項の証跡である。"
+  ],
+  "next_actions": [
+    "分散 v1 accumulate 監視を優先 (U2 monitor)",
+    "L1 切替時は standard/aggressive/gamble の S04 を再確認",
+    "再設計再開時は U0 正本 4013 レース窓を踏襲"
+  ]
+}

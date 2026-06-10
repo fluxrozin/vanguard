@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-06-09T19:26:42.349508+00:00",
+  "experiment_id": "phase_t_u2_diversified_v1_accumulate_monitor",
+  "approach": "phase_t_u2_diversified_v1_accumulate_monitor",
+  "approach_version": "u2_monitor_v1",
+  "status": "monitoring_registered_pending_live_data",
+  "preset_key": "diversify",
+  "candidate_id": "compound_mow_2_5_ev_0_10",
+  "candidate_params": {
+    "min_odds_wide": 2.5,
+    "wide_ev_threshold_add": 0.1
+  },
+  "evaluation_set": "full_202501_202602",
+  "bt_baseline": {
+    "roi_pct": 105.22172567892747,
+    "net_profit_jpy": 15190,
+    "purchase_rate": 0.09743334163967107,
+    "n_bet_races": 391,
+    "max_drawdown": -0.23041432130663467,
+    "monthly_positive_rate": 0.5714285714285714,
+    "s04_purchased_roi_pct": 105.22172567892747,
+    "s04_skipped_virtual_roi_pct": 97.5800193986421,
+    "standard_profit_correlation": 0.017036793825416337,
+    "ten_to_twenty_band_roi_pct": 137.30848861283644
+  },
+  "monitoring_plan": {
+    "required": true,
+    "metrics": [
+      "live_or_shadow_roi",
+      "cumulative_profit_jpy",
+      "purchase_count",
+      "purchase_rate",
+      "avg_tickets_per_purchase_race",
+      "rolling_max_drawdown",
+      "monthly_positive_rate",
+      "worst_month_roi",
+      "max_losing_streak",
+      "purchased_roi",
+      "skipped_virtual_roi",
+      "s04_margin",
+      "10_to_20_band_roi",
+      "low_odds_wide_share",
+      "standard_profit_correlation",
+      "exact_ticket_overlap_with_standard",
+      "v2c_s04_margin_if_available",
+      "L1_model_key"
+    ],
+    "alert_conditions": [
+      "cumulative_purchase_races >= 100 and live_roi < 90%",
+      "cumulative_purchase_races >= 200 and live_roi < 95%",
+      "cumulative_purchase_races >= 300 and live_roi < 100%",
+      "s04_margin <= 0",
+      "rolling_max_drawdown_worse_than_baseline_candidate (-0.2304)",
+      "standard_profit_correlation > 0.30",
+      "10_to_20_band_roi < 95%",
+      "L1_model_changed_without_re_review"
+    ],
+    "accumulate_checkpoints": [
+      100,
+      200,
+      300,
+      500
+    ],
+    "final_confirmation_target": 1000,
+    "source": "artifacts/monitoring/phase_t_u2_diversified_preset_unseal_review_20260610.json"
+  },
+  "live_state": {
+    "cumulative_purchase_races": 0,
+    "cumulative_profit_jpy": 0,
+    "live_or_shadow_roi_pct": null,
+    "last_updated_at": null,
+    "data_source": "pending_shadow_or_prod"
+  },
+  "checkpoints": [
+    {
+      "purchase_races_target": 100,
+      "status": "pending",
+      "evaluated_at": null,
+      "live_roi_pct": null,
+      "alert_triggered": null
+    },
+    {
+      "purchase_races_target": 200,
+      "status": "pending",
+      "evaluated_at": null,
+      "live_roi_pct": null,
+      "alert_triggered": null
+    },
+    {
+      "purchase_races_target": 300,
+      "status": "pending",
+      "evaluated_at": null,
+      "live_roi_pct": null,
+      "alert_triggered": null
+    },
+    {
+      "purchase_races_target": 500,
+      "status": "pending",
+      "evaluated_at": null,
+      "live_roi_pct": null,
+      "alert_triggered": null
+    },
+    {
+      "purchase_races_target": 1000,
+      "status": "pending_final",
+      "evaluated_at": null,
+      "live_roi_pct": null,
+      "alert_triggered": null
+    }
+  ],
+  "unseal_review_ref": "artifacts/monitoring/phase_t_u2_diversified_preset_unseal_review_20260610.json",
+  "notes": [
+    "BT baseline は U2 unseal 正本 (compound_mow_2_5_ev_0_10) から固定。",
+    "live/shadow データ到着後、checkpoint ごとに live_state を更新する。",
+    "bootstrap CI 下限 < 1.0 のため accumulate 監視は必須である。"
+  ],
+  "next_actions": [
+    "shadow または本番運用で購入レースが蓄積されたら checkpoint 100 で初回評価",
+    "alert_conditions 発火時は U2 adoption / unseal evidence を再参照",
+    "fallback: e_favorite_penalty_0_95 (unseal review §8)"
+  ]
+}

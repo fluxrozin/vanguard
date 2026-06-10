@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-06-09T19:26:42.356596+00:00",
+  "approach": "phase_t_u_lane_closure",
+  "approach_version": "u_lane_closure_v1",
+  "verdict": "phase_t_u_lane_complete_monitoring_active",
+  "phase_t_u_status": "u_lane_closed",
+  "proceed_u_lane": true,
+  "u0_lane": {
+    "race_count": 4013,
+    "recommendation": "v2e_standard_research_only",
+    "next_phase": "conservative_preset_redesign"
+  },
+  "u1_lane": {
+    "primary_candidate": "min_odds_wide_3_0",
+    "status": "adopted_v1",
+    "code_applied_at": "2026-06-10"
+  },
+  "u2_lane": {
+    "candidate": "compound_mow_2_5_ev_0_10",
+    "unseal_decision": "unseal_with_monitoring",
+    "monitoring_required": true
+  },
+  "code_state": {
+    "conservative_v1": {
+      "min_odds_wide": 3.0,
+      "wide_min_odds_exclude_enabled": true
+    },
+    "diversified_v1_overrides": {
+      "min_odds_wide": 2.5,
+      "wide_min_odds_exclude_enabled": true
+    },
+    "diversified_wide_ev_threshold_add": 0.1,
+    "q4_sealed_tactics": [],
+    "diversify_unsealed": true
+  },
+  "accumulate_monitor": {
+    "status": "monitoring_registered_pending_live_data",
+    "json": "artifacts/monitoring/phase_t_u2_diversified_v1_accumulate_monitor_20260610.json",
+    "md": "docs/analysis/evidence/phase_t_u2_diversified_v1_accumulate_monitor_20260610.md",
+    "checkpoints": [
+      100,
+      200,
+      300,
+      500
+    ]
+  },
+  "u3_remaining_presets": {
+    "status": "shelved_on_demand",
+    "json": "artifacts/monitoring/phase_t_u3_remaining_preset_redesign_entry_20260610.json",
+    "md": "docs/analysis/evidence/phase_t_u3_remaining_preset_redesign_entry_20260610.md",
+    "shelved_presets": [
+      "aggressive",
+      "gamble"
+    ]
+  },
+  "checks": {
+    "u0_complete": true,
+    "u1_adopted_v1": true,
+    "u2_unsealed_with_monitoring": true,
+    "code_v1_applied": true,
+    "accumulate_monitor_registered": true,
+    "u3_entry_shelved": true,
+    "production_toml_unchanged": true
+  },
+  "violations": [],
+  "notes": [
+    "U0 三モデル比較 (4013 レース) 完走 → U1 保守 v1 · U2 分散 v1 へ接続した。",
+    "U1: min_odds_wide=3.0 を adopt_with_warning でコード反映済み。",
+    "U2: compound_mow_2_5_ev_0_10 を unseal_with_monitoring で Q4 封印解除済み。",
+    "分散 v1 accumulate 監視: monitoring_registered_pending_live_data。",
+    "標準・積極・勝負は U3 起票で shelved_on_demand。",
+    "本番 TOML 自動反映は対象外 (開発姿勢 2026-06-08)。"
+  ],
+  "next_actions": [
+    "分散 v1: shadow/live で checkpoint 100 到達時に accumulate 評価",
+    "U1 compound (3.0 + favorite EV penalty) は第2優先 ablation",
+    "L1 切替時は U2 S04 / bootstrap 警告を再確認",
+    "積極/勝負/標準再設計は U3 reopen_triggers 満たすまで保留"
+  ]
+}
