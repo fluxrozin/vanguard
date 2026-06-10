@@ -55,6 +55,7 @@ artifacts/**/*.joblib
 
 # L1 切替前のローカル models スナップショット（正本は cutover evidence・手順から復元可）
 artifacts/models_backup_*/
+artifacts/models.pre_*/
 
 # stepe shadow meta 更新の一時ステージング（`stepe_meta_w23_update.sh` · 正本は artifacts/meta_model/ の Run）
 artifacts/models_stepe_staging/
