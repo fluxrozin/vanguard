@@ -6,7 +6,7 @@ import json
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Literal, TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ import structlog
 from vanguard.analysis.features import build_features, compute_target_encoding
 from vanguard.analysis.layer1_pure_guard import assert_layer1_training_columns_pure
 from vanguard.analysis.model import MIN_TRAIN_DAYS
-from vanguard.analysis.object_coercion import as_dict
+from vanguard.analysis.object_coercion import as_dict, as_int, as_list
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import resolve_settlement_supplements
 from vanguard.analysis.phase_t_t5_dual_metric import UNDERPRICED_R_THRESHOLD, _resolve_feature_columns
 from vanguard.analysis.phase_t_t5_v2a_positive_residual_pilot import (
@@ -76,6 +76,10 @@ class U4ExtensionArtifact(TypedDict, total=False):
     oof_paths: dict[str, str]
     settlement_supplements: dict[str, str]
     notes: list[str]
+    json_path: str
+    extension_raw_path: str
+    new_fold_ids: list[int]
+    backup_paths: dict[str, str]
 
 
 def _parse_race_dates(series: pd.Series) -> pd.Series:
@@ -117,7 +121,7 @@ def _write_u4_extension_artifact(
         encoding="utf-8",
     )
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    md_path.write_text(render_u4_extension_markdown(artifact), encoding="utf-8")
+    md_path.write_text(render_u4_extension_markdown(cast(dict[str, object], artifact)), encoding="utf-8")
 
 
 def _date_mask(frame: pd.DataFrame, start: str, end: str) -> pd.Series:
@@ -352,7 +356,7 @@ def render_u4_extension_markdown(artifact: dict[str, object]) -> str:
     coverage = as_dict(artifact.get("coverage"))
     oof_paths = as_dict(artifact.get("oof_paths"))
     settlements = as_dict(artifact.get("settlement_supplements"))
-    notes = artifact.get("notes") or []
+    notes = as_list(artifact.get("notes"))
     note_lines = "\n".join(f"- {n}" for n in notes)
     return f"""# Phase T U4 — v2c OOF 延伸
 
@@ -425,7 +429,7 @@ def run_phase_t_u4_v2c_oof_extension(
     existing_raw = pd.read_csv(raw_full_path)
     existing_cal = pd.read_csv(cal_full_path)
     prior_max = _parse_race_dates(existing_raw["race_date"]).max()
-    start_fold_id = int(pd.to_numeric(existing_raw["fold_id"], errors="coerce").max()) + 1
+    start_fold_id = as_int(pd.to_numeric(existing_raw["fold_id"], errors="coerce").max()) + 1
 
     artifact: U4ExtensionArtifact = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
@@ -472,9 +476,7 @@ def run_phase_t_u4_v2c_oof_extension(
         artifact["coverage"] = coverage
         artifact["oof_paths"] = {k: str(v) for k, v in oof_paths.items()}
         artifact["settlement_supplements"] = {k: str(v) for k, v in supplements.items()}
-        artifact["extension_raw_path"] = str(
-            raw_oof_root / "oof_predictions_u4_extension_202603_20260607.csv"
-        )
+        artifact["extension_raw_path"] = str(raw_oof_root / "oof_predictions_u4_extension_202603_20260607.csv")
         artifact["new_fold_ids"] = ext_fold_ids
         artifact["status"] = "extension_complete"
         _write_u4_extension_artifact(artifact, json_path=json_path, md_path=md_path)

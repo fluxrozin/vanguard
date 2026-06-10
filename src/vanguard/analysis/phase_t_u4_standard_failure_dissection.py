@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, cast
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     _metrics_row_from_tickets,
     _slice_tickets,
 )
-from vanguard.analysis.object_coercion import as_dict, as_float, as_int, as_list
+from vanguard.analysis.object_coercion import as_dict, as_dict_list, as_float, as_int, as_list
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import resolve_settlement_supplements
 from vanguard.analysis.phase_t_u0_three_model_full_comparison import prepare_pro_quint_oof, write_eval_set_oof_window
@@ -157,22 +157,25 @@ def analyze_failure_slice(
         oof_race_count=oof_race_count,
     )
     guide = _preset_guide_analysis(purchased=sliced_purchased, skipped=sliced_skipped)
-    return {
-        "slice_id": slice_def["slice_id"],
-        "label": slice_def["label"],
-        "start": slice_def["start"],
-        "end": slice_def["end"],
-        "kind": slice_def["kind"],
-        "summary": summary,
-        "monthly": monthly_breakdown(sliced_purchased),
-        "by_bet_type": _bet_type_metrics(sliced_purchased),
-        "ev_band_purchased": as_list(guide.get("ev_band_purchased")),
-        "odds_band_purchased": as_list(guide.get("odds_band_purchased")),
-    }
+    return cast(
+        FailureSliceAnalysis,
+        {
+            "slice_id": slice_def["slice_id"],
+            "label": slice_def["label"],
+            "start": slice_def["start"],
+            "end": slice_def["end"],
+            "kind": slice_def["kind"],
+            "summary": summary,
+            "monthly": monthly_breakdown(sliced_purchased),
+            "by_bet_type": _bet_type_metrics(sliced_purchased),
+            "ev_band_purchased": as_dict_list(guide.get("ev_band_purchased")),
+            "odds_band_purchased": as_dict_list(guide.get("odds_band_purchased")),
+        },
+    )
 
 
 def _worst_rows(
-    rows: list[dict[str, object]],
+    rows: list[object],
     *,
     key: str,
     label_key: str,
@@ -293,9 +296,9 @@ def render_failure_dissection_markdown(artifact: U4StandardFailureArtifact) -> s
             slice_sections.append(
                 "**月次**\n\n| 月 | 買い目 | 回収率% | 損益円 |\n| --- | ---: | ---: | ---: |\n"
                 + "\n".join(
-                    f"| {m.get('month')} | {m.get('n_bets')} | {m.get('roi_pct', '—')} | {m.get('total_profit_jpy', '—')} |"
-                    for m in monthly
-                    if isinstance(m, dict)
+                    f"| {row.get('month')} | {row.get('n_bets')} | {row.get('roi_pct', '—')} | {row.get('total_profit_jpy', '—')} |"
+                    for row_obj in monthly
+                    if (row := as_dict(row_obj))
                 )
             )
         bet_cols = [
@@ -310,8 +313,7 @@ def render_failure_dissection_markdown(artifact: U4StandardFailureArtifact) -> s
         if bt_rows:
             slice_sections.append(
                 "**券種別**\n\n| 券種 | 買い目 | 的中 | 回収% | 損益 | 損益寄与% |\n"
-                "| --- | ---: | ---: | ---: | ---: | ---: |\n"
-                + "\n".join(_format_table_rows(bt_rows, bet_cols))
+                "| --- | ---: | ---: | ---: | ---: | ---: |\n" + "\n".join(_format_table_rows(bt_rows, bet_cols))
             )
         ev_cols = [("band", "EV帯"), ("n_bets", "買い目"), ("recovery_rate_pct", "回収%"), ("total_profit", "損益")]
         ev_rows = [as_dict(r) for r in as_list(block.get("ev_band_purchased")) if isinstance(r, dict)]
@@ -320,7 +322,12 @@ def render_failure_dissection_markdown(artifact: U4StandardFailureArtifact) -> s
                 "**EV帯（購入）**\n\n| EV帯 | 買い目 | 回収% | 損益 |\n| --- | ---: | ---: | ---: |\n"
                 + "\n".join(_format_table_rows(ev_rows, ev_cols))
             )
-        odds_cols = [("band", "オッズ帯"), ("n_bets", "買い目"), ("recovery_rate_pct", "回収%"), ("total_profit", "損益")]
+        odds_cols = [
+            ("band", "オッズ帯"),
+            ("n_bets", "買い目"),
+            ("recovery_rate_pct", "回収%"),
+            ("total_profit", "損益"),
+        ]
         odds_rows = [as_dict(r) for r in as_list(block.get("odds_band_purchased")) if isinstance(r, dict)]
         if odds_rows:
             slice_sections.append(

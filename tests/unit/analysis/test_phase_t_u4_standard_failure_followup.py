@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_float
 from vanguard.analysis.phase_t_u4_standard_failure_followup import (
     build_focus_month_verdict,
     build_monthly_expected_vs_actual,
@@ -21,10 +22,10 @@ def test_monthly_expected_vs_actual_z_score_underperformance() -> None:
     rows = build_monthly_expected_vs_actual(tickets)
     assert len(rows) == 1
     row = rows[0]
-    assert abs(float(row["expected_hits"]) - 4.0) < 1e-9
+    assert abs(as_float(row["expected_hits"]) - 4.0) < 1e-9
     assert row["actual_hits"] == 0
     assert row["z_score"] is not None
-    assert float(row["z_score"]) < -2.0
+    assert as_float(row["z_score"]) < -2.0
     assert row["calibration_alert"] is True
 
 

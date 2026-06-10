@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_int
 from vanguard.analysis.phase_t_u4_standard_failure_dissection import (
     analyze_failure_slice,
     build_failure_hypotheses,
@@ -42,7 +43,7 @@ def test_analyze_failure_slice_q4_wide_loss() -> None:
     assert summary["n_bets"] == 2
     wide_rows = [r for r in result["by_bet_type"] if r["bet_type"] == "wide"]
     assert wide_rows
-    assert wide_rows[0]["total_profit"] < 0
+    assert as_int(wide_rows[0]["total_profit"]) < 0
 
 
 def test_build_failure_hypotheses_and_markdown() -> None:

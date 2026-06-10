@@ -45,9 +45,6 @@ def test_describe_primary_rows() -> None:
 
 
 def test_assess_monotonicity_supports() -> None:
-    rows = [
-        {"group": f"D{i}", "hit_rate_edge": 0.1 - i * 0.01}
-        for i in range(1, 11)
-    ]
+    rows = [{"group": f"D{i}", "hit_rate_edge": 0.1 - i * 0.01} for i in range(1, 11)]
     result = assess_monotonicity(rows, "hit_rate_edge")
     assert result["assessment"] in {"supports_monotonicity", "weak_or_unstable", "rejects_monotonicity"}

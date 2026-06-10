@@ -38,7 +38,7 @@ from vanguard.analysis.phase_t_u0_three_model_full_comparison import prepare_pro
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
 from vanguard.analysis.phase_t_u1_conservative_preset_adoption_review import aggregate_roi_table
 from vanguard.analysis.phase_t_u4_v2c_oof_extension import _parse_race_dates, _to_json_safe
-from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, load_params_from_toml
+from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, PortfolioParams, load_params_from_toml
 from vanguard.analysis.preset_experiment_pipeline import (
     _apply_normalize_budget,
     _select_for_experiment,
@@ -227,7 +227,7 @@ def filter_mid_range_v0_candidates(
     return kept
 
 
-def _resolve_mid_range_params(base: object, spec: MidRangeV0Spec) -> object:
+def _resolve_mid_range_params(base: PortfolioParams, spec: MidRangeV0Spec) -> PortfolioParams:
     """分散プリセットの予算・stake を借りつつ、中穴券種を greedy で選べるよう上書きする."""
     params = portfolio_params_for_preset_milp(base, "diversified")
     updates: dict[str, object] = {
@@ -691,9 +691,7 @@ def render_mid_range_design_markdown(artifact: dict[str, object]) -> str:
     overlap = as_dict(artifact.get("overlap_metrics"))
     design = as_dict(artifact.get("design_metrics"))
     validation = as_dict(artifact.get("validation_metrics"))
-    design_lines = "\n".join(
-        _fmt_candidate_block(design.get(spec.key), label=spec.key) for spec in MID_RANGE_V0_SPECS
-    )
+    design_lines = "\n".join(_fmt_candidate_block(design.get(spec.key), label=spec.key) for spec in MID_RANGE_V0_SPECS)
     val_lines = "\n".join(_fmt_candidate_block(validation.get(spec.key), label=spec.key) for spec in MID_RANGE_V0_SPECS)
     return f"""# Phase T U4 — 中穴 (mid_range) 設計
 
@@ -731,7 +729,7 @@ def render_mid_range_design_markdown(artifact: dict[str, object]) -> str:
 ## 既存プリセット横断（重複排除・参考）
 
 - ユニークチケット {overlap.get("unique_ticket_count")} · 重複排除後 10〜20倍 ROI {overlap.get("deduped_10_20_roi_pct")}%
-- 標準×積極 Jaccard {as_dict(overlap.get("overlap_jaccard_matrix")).get("selected_by_standard", {}).get("selected_by_aggressive")}
+- 標準×積極 Jaccard {as_dict(as_dict(overlap.get("overlap_jaccard_matrix")).get("selected_by_standard")).get("selected_by_aggressive")}
 
 ## v0 設計案
 

@@ -2,7 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import cast
+
+
+def _scalar_item(value: object) -> object | None:
+    item_fn = getattr(value, "item", None)
+    if callable(item_fn):
+        try:
+            return item_fn()
+        except (AttributeError, TypeError, ValueError):
+            return None
+    return None
 
 
 def as_float(value: object, default: float = 0.0) -> float:
@@ -11,6 +22,9 @@ def as_float(value: object, default: float = 0.0) -> float:
         return default
     if isinstance(value, (int, float)):
         return float(value)
+    scalar = _scalar_item(value)
+    if scalar is not None:
+        return as_float(scalar, default)
     try:
         return float(str(value).strip())
     except ValueError:
@@ -25,6 +39,9 @@ def as_int(value: object, default: int = 0) -> int:
         return value
     if isinstance(value, float):
         return int(value)
+    scalar = _scalar_item(value)
+    if scalar is not None:
+        return as_int(scalar, default)
     try:
         return int(str(value).strip())
     except ValueError:
@@ -38,6 +55,13 @@ def as_dict(value: object) -> dict[str, object]:
     return {}
 
 
+def as_mapping(value: object) -> Mapping[str, object]:
+    """object を Mapping[str, object] に変換する."""
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
 def as_list(value: object) -> list[object]:
     """object を list[object] に変換する."""
     if isinstance(value, list):
@@ -45,11 +69,26 @@ def as_list(value: object) -> list[object]:
     return []
 
 
+def as_dict_list(value: object) -> list[dict[str, object]]:
+    """object を dict 行の list に変換する."""
+    return [cast(dict[str, object], item) for item in as_list(value) if isinstance(item, dict)]
+
+
 def as_str(value: object, default: str = "") -> str:
     """object を str に変換する."""
     if value is None:
         return default
     return str(value)
+
+
+def pandas_scalar_float(value: object, default: float = 0.0) -> float:
+    """pandas / numpy 集約結果を float に変換する."""
+    return as_float(value, default)
+
+
+def pandas_scalar_int(value: object, default: int = 0) -> int:
+    """pandas / numpy 集約結果を int に変換する."""
+    return as_int(value, default)
 
 
 def screening_effective_from_inversion(excluded_beats_remaining: object) -> bool | None:

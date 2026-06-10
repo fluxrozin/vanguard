@@ -8,6 +8,7 @@ from typing import TypedDict
 import pandas as pd
 import structlog
 
+from vanguard.analysis.object_coercion import pandas_scalar_float
 from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     _bracket_by_horse_for_race,
@@ -269,7 +270,7 @@ def evaluate_candidate_pool_sanity(
     n_races_with_candidates = int(pool["race_id"].nunique())
     race_coverage_pct = (n_races_with_candidates / n_oof_races * 100.0) if n_oof_races > 0 else 0.0
     per_race = pool.groupby("race_id", observed=True).size()
-    median_per_race = float(per_race.median()) if len(per_race) else 0.0
+    median_per_race = pandas_scalar_float(per_race.median()) if len(per_race) else 0.0
 
     primary = pool.loc[
         pool["in_primary_band"] if "in_primary_band" in pool.columns else pool["odds_band"] == ODDS_BAND_PRIMARY

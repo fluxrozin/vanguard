@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypedDict
@@ -274,8 +275,8 @@ def build_condition_slice_analysis(enriched: pd.DataFrame) -> dict[str, object]:
     return slices
 
 
-def build_focus_month_verdict(monthly_rows: list[dict[str, object]]) -> dict[str, object]:
-    focus = [as_dict(r) for r in monthly_rows if r.get("is_focus_month")]
+def build_focus_month_verdict(monthly_rows: Sequence[object]) -> dict[str, object]:
+    focus = [as_dict(r) for r in monthly_rows if as_dict(r).get("is_focus_month")]
     alerts = [r for r in focus if r.get("calibration_alert")]
     strong = [r for r in focus if r.get("calibration_alert_strong")]
     zero_hit_focus = [
@@ -319,17 +320,13 @@ def build_circuit_breaker_implications(
         )
     elif alert:
         notes.append(
-            f"z < -2 の月: {', '.join(str(m) for m in alert)}。"
-            "較正ドリフトの疑い。参戦縮小ルールの設計対象とする。"
+            f"z < -2 の月: {', '.join(str(m) for m in alert)}。較正ドリフトの疑い。参戦縮小ルールの設計対象とする。"
         )
 
     conc = as_list(condition_slices.get("bad_month_concentration"))
     top = [as_dict(c) for c in conc[:5] if isinstance(c, dict)]
     if top:
-        parts = [
-            f"{c.get('dimension')}={c.get('group')}({c.get('share_of_bad_month_bets_pct'):.1f}%)"
-            for c in top
-        ]
+        parts = [f"{c.get('dimension')}={c.get('group')}({c.get('share_of_bad_month_bets_pct'):.1f}%)" for c in top]
         notes.append(f"悪化月の買い目集中: {', '.join(parts)}。開催条件ゲートの候補を検討する。")
     if not notes:
         notes.append("追加分解では明確な較正アラート・開催偏りは限定的。引き続き監視層で設計する。")
@@ -343,13 +340,13 @@ def render_followup_markdown(artifact: FollowupArtifact) -> str:
     implications = artifact.get("circuit_breaker_implication") or []
 
     monthly_table = "\n".join(
-        f"| {r.get('month')} | {r.get('n_bets')} | {r.get('expected_hits', '—'):.2f} "
-        f"| {r.get('actual_hits')} | {r.get('hit_gap', '—'):.2f} "
-        f"| {r.get('z_score', '—')} | {'✓' if r.get('calibration_alert') else ''} |"
-        for r in monthly
-        if isinstance(r, dict) and r.get("expected_hits") is not None
+        f"| {row.get('month')} | {row.get('n_bets')} | {as_float(row.get('expected_hits')):.2f} "
+        f"| {row.get('actual_hits')} | {as_float(row.get('hit_gap')):.2f} "
+        f"| {as_float(row.get('z_score')):.2f} | {'✓' if row.get('calibration_alert') else ''} |"
+        for row_obj in monthly
+        if (row := as_dict(row_obj)) and row.get("expected_hits") is not None
     )
-    implication_lines = "\n".join(f"- {line}" for line in implications)
+    implication_lines = "\n".join(f"- {line}" for line in as_list(implications))
 
     return f"""# Phase T U4 — 標準失敗解剖 追加分解
 
@@ -377,7 +374,7 @@ def render_followup_markdown(artifact: FollowupArtifact) -> str:
 
 **買い目集中（悪化月内シェア上位）**
 
-{json.dumps(conditions.get("bad_month_concentration", [])[:12], ensure_ascii=False, indent=2)}
+{json.dumps(as_list(conditions.get("bad_month_concentration"))[:12], ensure_ascii=False, indent=2)}
 
 ## 3. サーキットブレーカー含意
 

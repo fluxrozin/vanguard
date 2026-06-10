@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import pandas as pd
 
+from vanguard.analysis.object_coercion import as_float
 from vanguard.analysis.phase_t_u4_focus_design_v31 import (
     FocusConcentrationSpec,
     _apply_flat_stake_rows,
@@ -18,7 +20,7 @@ from vanguard.analysis.phase_t_u4_focus_design_v31 import (
     resolve_anchor_horse,
     write_focus_candidates_toml,
 )
-from vanguard.models.prediction import PredictionTicket
+from vanguard.models.prediction import BetType, PredictionTicket
 
 
 def _ticket(
@@ -35,7 +37,7 @@ def _ticket(
         horse_number=hn,
         horse_name=f"{hn}番",
         horse_number_2=hn2,
-        bet_type=bet_type,
+        bet_type=cast(BetType, bet_type),
         confidence=conf,
         expected_return_index=eri,
         recommended_bet_unit=stake,
@@ -96,7 +98,7 @@ def test_compute_focus_objective_score_bounded() -> None:
     flat = {"removed_roi_pct_flat100": 80.0, "kept_roi_pct_flat100": 100.0}
     conc = {"mean_tickets_per_bet_race": 1.5}
     out = compute_focus_objective_score(gamble, port, flat, conc)
-    assert 0.0 <= out["composite_score"] <= 1.0
+    assert 0.0 <= as_float(out["composite_score"]) <= 1.0
 
 
 def test_ticket_count_distribution() -> None:

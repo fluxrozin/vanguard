@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from vanguard.analysis.phase_t_u4_mid_range_design import (
     MID_RANGE_V0_SPECS,
     WINDOWS,
     assert_window_allowed,
     filter_mid_range_v0_candidates,
 )
-from vanguard.models.prediction import PredictionTicket
+from vanguard.models.prediction import BetType, PredictionTicket
 
 
 def _ticket(
@@ -20,7 +22,7 @@ def _ticket(
 ) -> PredictionTicket:
     return PredictionTicket(
         race_id="202601010101",
-        bet_type=bet_type,
+        bet_type=cast(BetType, bet_type),
         horse_number=horse,
         horse_name=f"H{horse}",
         horse_number_2=0,

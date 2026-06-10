@@ -286,7 +286,7 @@ def _append_yaml_mapping(lines: list[str], prefix: str, payload: Mapping[str, ob
     for key, value in payload.items():
         if isinstance(value, Mapping):
             lines.append(f"{prefix}{key}:")
-            _append_yaml_mapping(lines, f"{prefix}  ", value)
+            _append_yaml_mapping(lines, f"{prefix}  ", cast(Mapping[str, object], value))
             continue
         lines.append(f"{prefix}{key}: {_yaml_scalar(value)}")
 
@@ -645,7 +645,7 @@ def _build_frontmatter(
         "model:",
     ]
     for key in ("model_id", "model_version", "feature_set_id", "artifact_path", "artifact_hash", "oof_path"):
-        lines.append(f'  {key}: {_yaml_scalar(lineage["model"].get(key))}')
+        lines.append(f"  {key}: {_yaml_scalar(lineage['model'].get(key))}")
     lines.extend(
         [
             "",
@@ -657,8 +657,8 @@ def _build_frontmatter(
         [
             "",
             "preset:",
-            f'  package_version: {_yaml_scalar(lineage["preset_package"]["package_version"])}',
-            f'  promotion_reference: {_yaml_scalar(lineage["preset_package"]["promotion_reference"])}',
+            f"  package_version: {_yaml_scalar(lineage['preset_package']['package_version'])}",
+            f"  promotion_reference: {_yaml_scalar(lineage['preset_package']['promotion_reference'])}",
             "",
             "periods:",
             "  train: null",

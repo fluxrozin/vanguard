@@ -12,28 +12,28 @@
 
 ## 1. カバレッジ
 
-| 項目 | 値 |
-| --- | --- |
-| 延伸レース数 | 948 |
-| 検証窓レース数 (3〜4月) | 564 |
-| 封印窓レース数 (5/1〜6/7) | 384 |
-| 実データ終端 | 2026-06-07 |
-| ギャップ | None |
+| 項目                      | 値         |
+| ------------------------- | ---------- |
+| 延伸レース数              | 948        |
+| 検証窓レース数 (3〜4月)   | 564        |
+| 封印窓レース数 (5/1〜6/7) | 384        |
+| 実データ終端              | 2026-06-07 |
+| ギャップ                  | None       |
 
 ## 2. 出力パス
 
-| キー | パス |
-| --- | --- |
-| full | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv` |
+| キー       | パス                                                                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| full       | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv`                          |
 | validation | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_validation_202603_20260430.csv` |
-| sealed | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_sealed_202605_20260607.csv` |
+| sealed     | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_u4_sealed_202605_20260607.csv`     |
 
 ## 3. 決済サプリ
 
-| 窓 | パス |
-| --- | --- |
+| 窓         | パス                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
 | validation | `artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_validation_202603_20260430.csv` |
-| sealed | `artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_sealed_202605_20260607.csv` |
+| sealed     | `artifacts/monitoring/phase_t_u4_v2c_oof_extension_settlement/settlement_supplement_u4_sealed_202605_20260607.csv`     |
 
 ## 4. 注記
 

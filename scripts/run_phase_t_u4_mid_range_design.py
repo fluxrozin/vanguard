@@ -7,6 +7,7 @@ from pathlib import Path
 
 import structlog
 
+from vanguard.analysis.object_coercion import as_dict
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
 from vanguard.analysis.phase_t_u4_mid_range_design import (
@@ -40,7 +41,7 @@ def main() -> None:
         toml_path=args.toml_path,
         include_validation=not args.no_validation,
     )
-    rec = artifact.get("recommendation") or {}
+    rec = as_dict(artifact.get("recommendation"))
     logger.info(
         "phase_t_u4_mid_range_design_script_complete",
         status=artifact.get("status"),

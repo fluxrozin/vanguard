@@ -55,6 +55,7 @@ class BacktestReviewArtifact(TypedDict, total=False):
     generated_at: str
     approach_version: str
     guide_reference: str
+    presets: list[dict[str, object]]
     longterm: dict[str, object]
     model_metrics: dict[str, object]
     skip_metrics: dict[str, dict[str, object]]

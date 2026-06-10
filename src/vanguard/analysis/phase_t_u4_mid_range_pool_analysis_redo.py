@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,7 +14,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.data_loader import load_race_entries
-from vanguard.analysis.object_coercion import as_float, as_int
+from vanguard.analysis.object_coercion import as_dict, as_dict_list, as_float, as_int, as_list, pandas_scalar_float
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     BACKTEST_PRESET_KEYS,
     DEFAULT_PARAMS_TOML,
@@ -301,16 +302,16 @@ def annotate_preset_selection(pool: pd.DataFrame, preset_keys: dict[str, set[str
     return out
 
 
-def assess_monotonicity(decile_rows: list[dict[str, object]], metric: str) -> dict[str, object]:
+def assess_monotonicity(decile_rows: Sequence[object], metric: str) -> dict[str, object]:
     """上位デシルから下位へ metric が概ね低下するか判定する."""
-    ordered = [r for r in decile_rows if str(r.get("group", "")).startswith("D")]
+    ordered = [as_dict(r) for r in decile_rows if str(as_dict(r).get("group", "")).startswith("D")]
     ordered.sort(key=lambda r: str(r.get("group", "")))
     values = [as_float(r.get(metric)) for r in ordered]
     clean = [v for v in values if v is not None]
     if len(clean) < 3:
         return {"metric": metric, "assessment": "insufficient_data", "values": values}
-    top_half = clean[:len(clean) // 2]
-    bottom_half = clean[len(clean) // 2:]
+    top_half = clean[: len(clean) // 2]
+    bottom_half = clean[len(clean) // 2 :]
     top_mean = float(np.mean(top_half))
     bottom_mean = float(np.mean(bottom_half))
     diffs = [clean[i] - clean[i + 1] for i in range(len(clean) - 1)]
@@ -341,8 +342,8 @@ def build_pool_summary(pool: pd.DataFrame, primary_def: PrimaryRowsDefinition) -
         "extended_only_breakdown": primary_def.extended_only_breakdown,
         "n_races": int(pool["race_id"].nunique()),
         "race_coverage_pct": 100.0,
-        "candidates_per_race_median": float(per_race.median()),
-        "candidates_per_race_mean": float(per_race.mean()),
+        "candidates_per_race_median": pandas_scalar_float(per_race.median()),
+        "candidates_per_race_mean": pandas_scalar_float(per_race.mean()),
         "n_unique_ticket_key": int(pool["ticket_key"].nunique()),
         "n_unique_ticket_key_with_race": int(pool["ticket_key_with_race"].nunique()),
         "bet_type_counts": pool["bet_type"].value_counts().to_dict(),
@@ -367,15 +368,11 @@ def build_monthly_metrics(primary: pd.DataFrame) -> dict[str, object]:
         metrics["month"] = str(month)
         monthly_rows.append(metrics)
     bad_months = sorted(
-        [r["month"] for r in monthly_rows if as_float(r.get("hit_rate_edge")) is not None and r["hit_rate_edge"] < 0],
+        [r["month"] for r in monthly_rows if (edge := as_float(r.get("hit_rate_edge"))) is not None and edge < 0],
         key=lambda m: str(m),
     )
     good_months = sorted(
-        [
-            r["month"]
-            for r in monthly_rows
-            if as_float(r.get("hit_rate_edge")) is not None and r["hit_rate_edge"] > 0.01
-        ],
+        [r["month"] for r in monthly_rows if (edge := as_float(r.get("hit_rate_edge"))) is not None and edge > 0.01],
         key=lambda m: str(m),
         reverse=True,
     )[:5]
@@ -426,7 +423,7 @@ def build_venue_lift_metrics(primary: pd.DataFrame) -> list[dict[str, object]]:
         logger.warning("venue_lift_meta_failed", error=str(exc))
         return []
     enriched = primary.merge(meta, on="race_id", how="left")
-    bad_months = set(build_monthly_metrics(primary).get("mid_range_bad_months", []))
+    bad_months = set(as_list(build_monthly_metrics(primary).get("mid_range_bad_months")))
     enriched["is_mid_bad_month"] = enriched["month"].isin(bad_months)
     dims = [
         "venue_label",
@@ -473,12 +470,14 @@ def build_venue_lift_metrics(primary: pd.DataFrame) -> list[dict[str, object]]:
 def evaluate_kill_criteria(primary: pd.DataFrame) -> dict[str, object]:
     top_decile = primary.loc[primary["ev_decile"] == "D10"]
     metrics = compute_cell_metrics(top_decile)
+    roi_pct = as_float(metrics.get("roi_pct"))
+    hit_edge = as_float(metrics.get("hit_rate_edge"))
     passes = (
-        metrics.get("primary_region_eligible")
-        and as_float(metrics.get("roi_pct")) is not None
-        and metrics["roi_pct"] >= KILL_MIN_ROI_PCT
-        and as_float(metrics.get("hit_rate_edge")) is not None
-        and metrics["hit_rate_edge"] >= KILL_MIN_HIT_RATE_EDGE
+        bool(metrics.get("primary_region_eligible"))
+        and roi_pct is not None
+        and roi_pct >= KILL_MIN_ROI_PCT
+        and hit_edge is not None
+        and hit_edge >= KILL_MIN_HIT_RATE_EDGE
     )
     return {
         "primary_region_definition": {
@@ -496,11 +495,12 @@ def evaluate_kill_criteria(primary: pd.DataFrame) -> dict[str, object]:
 def build_recommendation(
     *,
     kill_result: dict[str, object],
-    monotonicity: dict[str, object],
+    monotonicity: Mapping[str, object],
     overlap: dict[str, object],
     kill_passes: bool,
 ) -> dict[str, object]:
-    mono_ok = monotonicity.get("hit_rate_edge", {}).get("assessment") in {
+    mono_hit = as_dict(monotonicity.get("hit_rate_edge"))
+    mono_ok = mono_hit.get("assessment") in {
         "supports_monotonicity",
         "weak_or_unstable",
     }
@@ -727,16 +727,17 @@ def _md_metrics_table(rows: list[dict[str, object]], columns: list[tuple[str, st
 
 
 def render_pool_analysis_markdown(artifact: PoolAnalysisArtifact) -> str:
-    rec = artifact.get("recommendation", {})
-    primary_def = artifact.get("primary_rows_definition", {})
-    kill = artifact.get("kill_criteria_result", {})
-    kill_metrics = kill.get("metrics", {})
-    mono = artifact.get("ev_rank_metrics", {}).get("monotonicity", {})
-    pool_summary = artifact.get("pool_summary", {})
-    overlap = artifact.get("overlap_metrics", {})
-    monthly = artifact.get("monthly_metrics", {})
+    rec = as_dict(artifact.get("recommendation"))
+    primary_def = as_dict(artifact.get("primary_rows_definition"))
+    kill = as_dict(artifact.get("kill_criteria_result"))
+    kill_metrics = as_dict(kill.get("metrics"))
+    ev_rank = as_dict(artifact.get("ev_rank_metrics"))
+    mono = as_dict(ev_rank.get("monotonicity"))
+    pool_summary = as_dict(artifact.get("pool_summary"))
+    overlap = as_dict(artifact.get("overlap_metrics"))
+    monthly = as_dict(artifact.get("monthly_metrics"))
     ev_deciles = sorted(
-        artifact.get("ev_rank_metrics", {}).get("by_ev_decile", []),
+        as_dict_list(ev_rank.get("by_ev_decile")),
         key=lambda r: str(r.get("group", "")),
     )
     decile_cols = [
@@ -824,9 +825,9 @@ def render_pool_analysis_markdown(artifact: PoolAnalysisArtifact) -> str:
         "",
         "### 単調性判定",
         "",
-        f"- hit_rate_edge: {mono.get('hit_rate_edge', {}).get('assessment')}",
-        f"- roi_pct: {mono.get('roi_pct', {}).get('assessment')}",
-        f"- actual_over_expected: {mono.get('actual_over_expected', {}).get('assessment')}",
+        f"- hit_rate_edge: {as_dict(mono.get('hit_rate_edge')).get('assessment')}",
+        f"- roi_pct: {as_dict(mono.get('roi_pct')).get('assessment')}",
+        f"- actual_over_expected: {as_dict(mono.get('actual_over_expected')).get('assessment')}",
         "",
         "解釈: hit_rate_edge は上位デシルが概ね良好だが、ROI は単調ではない (高配当のばらつき)。",
         "",
@@ -849,7 +850,7 @@ def render_pool_analysis_markdown(artifact: PoolAnalysisArtifact) -> str:
         "| 条件 | 結果 |",
         "| --- | --- |",
         f"| キル基準 (D10) | {'合格' if kill.get('passes') else '不合格'} |",
-        f"| EV ランク単調性 (hit_rate_edge) | {mono.get('hit_rate_edge', {}).get('assessment')} |",
+        f"| EV ランク単調性 (hit_rate_edge) | {as_dict(mono.get('hit_rate_edge')).get('assessment')} |",
         f"| 非重複利益源泉 | マイナス ({overlap.get('unique_profit_after_overlap_exclude')} 円) |",
         f"| v0 再設計 | {rec.get('v0_redesign')} |",
         f"| TacticProfile 新設 | {rec.get('tactic_profile_new')} |",

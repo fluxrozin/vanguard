@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,7 +14,14 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.guide_backtest_metrics import compute_advanced_risk_metrics
-from vanguard.analysis.object_coercion import as_dict, as_float, as_int
+from vanguard.analysis.object_coercion import (
+    as_dict,
+    as_float,
+    as_int,
+    as_list,
+    pandas_scalar_float,
+    pandas_scalar_int,
+)
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     DEFAULT_PARAMS_TOML,
     _summarize_simulation_tickets,
@@ -33,7 +41,7 @@ from vanguard.analysis.phase_t_u4_v2c_oof_extension import _parse_race_dates, _t
 from vanguard.analysis.portfolio_simulator import load_params_from_toml
 from vanguard.analysis.preset_experiment_pipeline import ExperimentPresetRunSpec, build_experiment_preset_specs
 from vanguard.analysis.standard_v3_audit_collect import _ticket_identity, collect_preset_audit_frames
-from vanguard.models.prediction import PredictionTicket
+from vanguard.models.prediction import BetType, PredictionTicket
 
 logger = structlog.get_logger()
 
@@ -124,6 +132,21 @@ class FocusDesignArtifact(TypedDict, total=False):
     approach_version: str
     status: str
     metadata: dict[str, object]
+    window_definition: dict[str, object]
+    stake_rule: dict[str, object]
+    accounting_policy: dict[str, object]
+    focus_definition: dict[str, object]
+    selector_proxy_rank_definition: dict[str, object]
+    anchor_horse_definition: str
+    anchor_group_definition: str
+    fallback_rule: dict[str, object]
+    baseline_gamble_metrics: dict[str, object]
+    baseline_recompute_check: dict[str, object]
+    gamble_decomposition: dict[str, object]
+    optuna_objective_weights: dict[str, float]
+    optuna_search: dict[str, object] | None
+    candidate_summary_metrics: list[dict[str, object]]
+    closeout: dict[str, object]
     recommendation: dict[str, object]
 
 
@@ -258,9 +281,9 @@ def _apply_flat_stake_rows(rows: list[dict[str, object]]) -> list[dict[str, obje
     out: list[dict[str, object]] = []
     for row in rows:
         bet = FLAT_TICKET_JPY
-        payout = int(row.get("payout", 0))
-        is_hit = int(row.get("is_hit", 0))
-        orig_bet = max(int(row.get("bet_amount", bet)), 1)
+        payout = as_int(row.get("payout", 0))
+        is_hit = as_int(row.get("is_hit", 0))
+        orig_bet = max(as_int(row.get("bet_amount", bet)), 1)
         scaled_payout = int(payout * bet / orig_bet) if is_hit else 0
         profit = scaled_payout - bet
         out.append({**row, "bet_amount": bet, "payout": scaled_payout, "profit": profit})
@@ -306,9 +329,9 @@ def _ticket_count_distribution(frame: pd.DataFrame) -> dict[str, object]:
         "races_with_2_tickets": n_2,
         "races_with_3plus_tickets": n_3plus,
         "races_with_3plus_ratio": float(n_3plus / n_races) if n_races else 0.0,
-        "mean_tickets_per_bet_race": float(per_race.mean()),
-        "median_tickets_per_bet_race": float(per_race.median()),
-        "max_tickets_per_race": int(per_race.max()),
+        "mean_tickets_per_bet_race": pandas_scalar_float(per_race.mean()),
+        "median_tickets_per_bet_race": pandas_scalar_float(per_race.median()),
+        "max_tickets_per_race": pandas_scalar_int(per_race.max()),
     }
 
 
@@ -417,9 +440,9 @@ def _concentration_metrics(frame: pd.DataFrame) -> dict[str, object]:
         corr_ratio = float(frame["is_correlated_ticket"].sum() / len(frame))
     return {
         "available": True,
-        "mean_tickets_per_bet_race": float(per_race.mean()),
-        "median_tickets_per_bet_race": float(per_race.median()),
-        "max_tickets_per_race": int(per_race.max()),
+        "mean_tickets_per_bet_race": pandas_scalar_float(per_race.mean()),
+        "median_tickets_per_bet_race": pandas_scalar_float(per_race.median()),
+        "max_tickets_per_race": pandas_scalar_int(per_race.max()),
         "low_selector_proxy_rank_share": proxy_low,
         "correlated_ticket_ratio": corr_ratio,
     }
@@ -484,7 +507,7 @@ def simulate_focus_from_gamble_purchased(
                     horse_name=str(row.get("horse_name") or ""),
                     horse_number_2=int(row.get("horse_number_2") or 0) or None,
                     horse_number_3=int(row.get("horse_number_3") or 0) or None,
-                    bet_type=str(row["bet_type"]),
+                    bet_type=cast(BetType, str(row["bet_type"])),
                     confidence=float(row.get("predicted_probability", 0.0)),
                     expected_return_index=float(row.get("expected_return_index", 0.0)),
                     recommended_bet_unit=int(row.get("bet_amount", FLAT_TICKET_JPY)),
@@ -505,10 +528,10 @@ def simulate_focus_from_gamble_purchased(
             if row_match.empty:
                 continue
             base = row_match.iloc[0].to_dict()
-            payout = int(base.get("payout", 0))
-            is_hit = int(base.get("is_hit", 0))
+            payout = as_int(base.get("payout", 0))
+            is_hit = as_int(base.get("is_hit", 0))
             bet = int(ticket.recommended_bet_unit)
-            profit = int(payout * bet / max(int(base.get("bet_amount", bet)), 1)) - bet if is_hit else -bet
+            profit = int(payout * bet / max(as_int(base.get("bet_amount", bet)), 1)) - bet if is_hit else -bet
             proxy_list, _ = resolve_selector_proxy_rank(kept)
             idx = next(i for i, t in enumerate(kept) if _ticket_identity(t) == _ticket_identity(ticket))
             portfolio_rows.append(
@@ -634,7 +657,7 @@ def focus_spec_from_optuna_trial(trial: object, *, key: str, label: str) -> Focu
         min_quality_pctile_keep=min_quality,
         max_tickets_per_race=max_tickets,
         max_tickets_per_anchor_group=max_anchor,
-        wide_policy=wide_policy,
+        wide_policy=cast(WidePolicy, wide_policy),
         wide_max=wide_max,
         exacta_max=exacta_max,
         cut_correlated_in_anchor=cut_corr,
@@ -642,10 +665,10 @@ def focus_spec_from_optuna_trial(trial: object, *, key: str, label: str) -> Focu
 
 
 def compute_focus_objective_score(
-    gamble_summary: dict[str, object],
-    port_summary: dict[str, object],
-    flat_cmp: dict[str, object],
-    concentration: dict[str, object],
+    gamble_summary: Mapping[str, object],
+    port_summary: Mapping[str, object],
+    flat_cmp: Mapping[str, object],
+    concentration: Mapping[str, object],
     *,
     weights: dict[str, float] = OPTUNA_OBJECTIVE_WEIGHTS,
 ) -> dict[str, object]:
@@ -754,12 +777,13 @@ def _summarize_optuna_plateau(study: object, *, top_n: int = 50) -> dict[str, ob
         else:
             param_stats[name] = {"mode": max(set(vals), key=vals.count)}
 
-    def _trial_row(t: optuna.Trial) -> dict[str, object]:
+    def _trial_row(t: object) -> dict[str, object]:
+        trial = cast("optuna.trial.FrozenTrial", t)
         return {
-            "number": t.number,
-            "value": t.value,
-            "params": dict(t.params),
-            "user_attrs": dict(t.user_attrs),
+            "number": trial.number,
+            "value": trial.value,
+            "params": dict(trial.params),
+            "user_attrs": dict(trial.user_attrs),
         }
 
     return {
@@ -770,9 +794,7 @@ def _summarize_optuna_plateau(study: object, *, top_n: int = 50) -> dict[str, ob
         "top_50_param_distributions": param_stats,
         "best_isolated_spike": isolated,
         "best_vs_top50_median_ratio": best_val / median_top if median_top > 0 else None,
-        "plateau_interpretation": (
-            "isolated_spike" if isolated else "broad_plateau_or_gradual"
-        ),
+        "plateau_interpretation": ("isolated_spike" if isolated else "broad_plateau_or_gradual"),
     }
 
 
@@ -924,7 +946,7 @@ def run_focus_design_v31(
                 horse_name="",
                 horse_number_2=int(r.get("horse_number_2") or 0) or None,
                 horse_number_3=int(r.get("horse_number_3") or 0) or None,
-                bet_type=str(r["bet_type"]),
+                bet_type=cast(BetType, str(r["bet_type"])),
                 confidence=float(r.get("predicted_probability", 0.0)),
                 expected_return_index=float(r.get("expected_return_index", 0.0)),
                 recommended_bet_unit=int(r.get("bet_amount", FLAT_TICKET_JPY)),
@@ -935,10 +957,10 @@ def run_focus_design_v31(
         staked = assign_equal_race_budget_stakes(tickets, budget_jpy=RACE_BUDGET_JPY)
         for ticket, (_, row) in zip(staked, grp.iterrows(), strict=True):
             base = row.to_dict()
-            payout = int(base.get("payout", 0))
-            is_hit = int(base.get("is_hit", 0))
+            payout = as_int(base.get("payout", 0))
+            is_hit = as_int(base.get("is_hit", 0))
             bet = int(ticket.recommended_bet_unit)
-            orig_bet = max(int(base.get("bet_amount", bet)), 1)
+            orig_bet = max(as_int(base.get("bet_amount", bet)), 1)
             scaled_payout = int(payout * bet / orig_bet) if is_hit else 0
             portfolio_gamble_rows.append(
                 {
@@ -951,7 +973,7 @@ def run_focus_design_v31(
     gamble_portfolio = pd.DataFrame(portfolio_gamble_rows)
     gamble_summary = _portfolio_summary(gamble_portfolio)
     gamble_summary["mean_tickets_per_bet_race"] = (
-        float(gamble_portfolio.groupby("race_id").size().mean()) if not gamble_portfolio.empty else 0.0
+        pandas_scalar_float(gamble_portfolio.groupby("race_id").size().mean()) if not gamble_portfolio.empty else 0.0
     )
     n_oof_races = int(oof["race_id"].nunique())
     gamble_summary["purchase_rate"] = float(gamble_portfolio["race_id"].nunique() / n_oof_races) if n_oof_races else 0.0
@@ -988,10 +1010,10 @@ def run_focus_design_v31(
         if isinstance(prev_optuna, dict):
             optuna_result = prev_optuna
     if optuna_result:
-        plateau_candidate = optuna_result.get("plateau_center_candidate")
-        if isinstance(plateau_candidate, dict):
+        plateau_candidate = as_dict(optuna_result.get("plateau_center_candidate"))
+        if plateau_candidate:
             plateau_key = plateau_candidate.get("key")
-            if not any(c.get("key") == plateau_key for c in candidate_results):
+            if not any(as_dict(c).get("key") == plateau_key for c in candidate_results):
                 candidate_results.append(plateau_candidate)
 
     best = max(
@@ -1028,11 +1050,11 @@ def run_focus_design_v31(
                     key=str(ps.get("key", "focus_v0_d_optuna_plateau")),
                     label=str(ps.get("label", "Optuna plateau center")),
                     min_quality_pctile_keep=as_float(ps.get("min_quality_pctile_keep")) or 0.0,
-                    max_tickets_per_race=int(ps.get("max_tickets_per_race") or 6),
-                    max_tickets_per_anchor_group=int(ps.get("max_tickets_per_anchor_group") or 2),
+                    max_tickets_per_race=as_int(ps.get("max_tickets_per_race"), 6),
+                    max_tickets_per_anchor_group=as_int(ps.get("max_tickets_per_anchor_group"), 2),
                     wide_policy=cast(WidePolicy, ps.get("wide_policy") or "keep"),
-                    wide_max=int(mpt.get("wide", 1) or 0),
-                    exacta_max=int(mpt.get("exacta", 4) or 4),
+                    wide_max=as_int(mpt.get("wide", 1), 0),
+                    exacta_max=as_int(mpt.get("exacta", 4), 4),
                     cut_correlated_in_anchor=bool(ps.get("cut_correlated_in_anchor")),
                 ),
             )
@@ -1099,7 +1121,7 @@ def run_focus_design_v31(
         "optuna_search": optuna_result,
         "candidate_summary_metrics": candidate_results,
         "closeout": closeout,
-        "recommendation": recommendation,
+        "recommendation": cast(dict[str, object], recommendation),
     }
 
     json_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1177,8 +1199,9 @@ def render_focus_design_markdown(artifact: FocusDesignArtifact) -> str:
         "### 勝負分解 (月次)",
         "",
     ]
-    for row in decomp.get("monthly", []):
-        if isinstance(row, dict):
+    for row_obj in as_list(decomp.get("monthly")):
+        if isinstance(row_obj, dict):
+            row = as_dict(row_obj)
             month = row.get("month")
             roi = row.get("roi_pct")
             profit = row.get("total_profit")
@@ -1264,8 +1287,9 @@ def render_focus_design_markdown(artifact: FocusDesignArtifact) -> str:
                 "",
             ]
         )
-    for delta in closeout.get("candidate_purchase_deltas", []):
-        if isinstance(delta, dict) and delta.get("key") in ("focus_v0_c_strict", "focus_v0_d_optuna_plateau"):
+    for delta_obj in as_list(closeout.get("candidate_purchase_deltas")):
+        delta = as_dict(delta_obj)
+        if delta.get("key") in ("focus_v0_c_strict", "focus_v0_d_optuna_plateau"):
             lines.append(
                 f"- {delta.get('key')}: 購入レース {delta.get('n_bet_races')} "
                 f"(勝負より -{delta.get('bet_race_reduction_vs_gamble')} レース) · "
@@ -1313,7 +1337,7 @@ def render_focus_design_markdown(artifact: FocusDesignArtifact) -> str:
             "",
         ]
     )
-    for i, task in enumerate(closeout.get("next_task_order", []), start=1):
+    for i, task in enumerate(as_list(closeout.get("next_task_order")), start=1):
         if isinstance(task, str):
             lines.append(f"{i}. {task}")
     carry = as_dict(closeout.get("defensive_carryover"))

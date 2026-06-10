@@ -74,12 +74,12 @@
 
 ## focus 候補と評価
 
-| 候補 | ROI% | 純利益 | Max DD | 平均点数 | 削除flat100 ROI | 残flat100 ROI | サニティ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| focus_v0_a_light | 114.17 | 301890 | -0.396 | 1.48 | 123.38 | 127.47 | FAIL |
-| focus_v0_b_balanced | 117.6 | 375330 | -0.357 | 1.38 | 119.36 | 130.99 | FAIL |
-| focus_v0_c_strict | 125.01 | 533400 | -0.324 | 1.02 | 125.21 | 126.63 | FAIL |
-| focus_v0_d_optuna_plateau | 125.21 | 537800 | -0.322 | 1.04 | 123.26 | 129.36 | FAIL |
+| 候補                      |   ROI% | 純利益 | Max DD | 平均点数 | 削除flat100 ROI | 残flat100 ROI | サニティ |
+| ------------------------- | -----: | -----: | -----: | -------: | --------------: | ------------: | -------- |
+| focus_v0_a_light          | 114.17 | 301890 | -0.396 |     1.48 |          123.38 |        127.47 | FAIL     |
+| focus_v0_b_balanced       |  117.6 | 375330 | -0.357 |     1.38 |          119.36 |        130.99 | FAIL     |
+| focus_v0_c_strict         | 125.01 | 533400 | -0.324 |     1.02 |          125.21 |        126.63 | FAIL     |
+| focus_v0_d_optuna_plateau | 125.21 | 537800 | -0.322 |     1.04 |          123.26 |        129.36 | FAIL     |
 
 ### 全候補が不合格となった機構的理由
 
@@ -166,4 +166,3 @@ Phase T/U昇格・守備設計・サーキットブレーカー設計の前に�
 - JSON: `artifacts/monitoring/phase_t_u4_focus_design_v31_20260610.json`
 - TOML: `artifacts/portfolio_opt/focus_v0_candidates_v31_20260610.toml`
 - 再実行: `uv run task analysis:run-phase-t-u4-focus-design-v31`
-
