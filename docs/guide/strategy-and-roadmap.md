@@ -95,13 +95,14 @@
 
 ### 残タスク（戦略レベル · 開発モード · 2026-06-09 改定）
 
-**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**v39 Q3 計画は 2026-06-09 に closed**（[U3 minutes](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）。
+**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**v39 Q3 計画は 2026-06-09 に closed**（[U3 minutes](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）。**Phase T U4 プリセットラインアップは 2026-06-11 完走**（[U4 closure](../analysis/evidence/phase_t_u4_lane_closure_20260611.md) · 開発反映済）。
 
 | 優先     | 内容                                                            | 種別                   | トリガ / 備考                                                                                                                                                 |
 | -------- | --------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **—**    | **Phase T 能動レーン** — show/top3 v2c · T6-proxy · P0 ablation | ✅ **完走**            | 2026-06-09 計画改定                                                                                                                                           |
 | **P1**   | **研究・記録レーン** — AUD-6〜10 BT · Phase M · OTP-E · P5-1    | ✅ **complete**        | [`phase_p1_research_record_closure_20260609.md`](../analysis/evidence/phase_p1_research_record_closure_20260609.md) **2026-06-09**                            |
 | **P2**   | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI    | ✅ **2026-06-09 完走** | [`phase_p1_unreflected_impl_closure_20260609.md`](../analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md) · COMBO-87106 推奨 · 本番 TOML 変更なし |
+| **—**    | **Phase T U4** — プリセットラインアップ · CB monitor_only       | ✅ **2026-06-11 完走** | [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md) · 標準ワイド除外 · 守備 UI 反映済                           |
 | **P2**   | **rank_ratio · P7 shrink · P4-OPT · 裁量予算**                  | ✅ **PASS**            | [`dev_lane_followup_verification_20260609.md`](../analysis/evidence/dev_lane_followup_verification_20260609.md) **2026-06-09**                                |
 | **—**    | ~~正式 T-G6~~ · Release C · R5-final audit                      | **waived**             | [`v39_u2_lanes_waived_20260609.md`](../analysis/evidence/v39_u2_lanes_waived_20260609.md)                                                                     |
 | P2       | **C#19** — 最大連敗 UI                                          | ✅ **2026-06-09**      | PRO 戦術 UI 実装済                                                                                                                                            |
@@ -120,11 +121,11 @@
 
 ## 次担当への最短導線
 
-**開発モード（本番運用なし · 2026-06-09 計画キュー完走）:**
+**開発モード（本番運用なし · 2026-06-11 U4 完走）:**
 
-1. [`development-posture.md`](development-posture.md) — 読み替え · §5.1 次四半期計画
-2. [`v39_quarterly_development_plan_2026q3.md`](../plan/active/v39_quarterly_development_plan_2026q3.md) — **U1/U2/U3** 正本
-3. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション（計画キュー完走後）」**
+1. [`development-posture.md`](development-posture.md) — 読み替え · §5.1 次四半期計画 · U4 完走
+2. [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md) — **U4 採用ラインアップ正本**
+3. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション（v39 Q3 closed）」**
 4. 変更後: `uv run task quality:backend`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
 
 **本番運用再開時**は [`development-posture.md`](development-posture.md) §4 に従い、週次導線（P0-A · 層 A · Gate）を再有効化する。

@@ -319,6 +319,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v2/dashboard/breaker-state": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Breaker State
+     * @description サーキットブレーカー運用状態 (monitor_only · 自動切替 OFF).
+     */
+    get: operations["get_breaker_state_api_v2_dashboard_breaker_state_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/races/dates/default": {
     parameters: {
       query?: never;
@@ -1341,6 +1361,159 @@ export interface components {
       stars?: number | null;
     };
     /**
+     * BreakerStatePayload
+     * @description breaker_state JSON 正本.
+     */
+    BreakerStatePayload: {
+      /**
+       * Status
+       * @default design_adopted_monitor_only_auto_switch_deferred
+       * @constant
+       */
+      status: "design_adopted_monitor_only_auto_switch_deferred";
+      /**
+       * Recommended Implementation Mode
+       * @default monitor_only
+       * @constant
+       */
+      recommended_implementation_mode: "monitor_only";
+      /**
+       * Auto Switch Enabled
+       * @default false
+       * @constant
+       */
+      auto_switch_enabled: false;
+      /**
+       * Current State
+       * @enum {string}
+       */
+      current_state:
+        | "NORMAL"
+        | "WATCH"
+        | "DEFENSIVE"
+        | "DEEP"
+        | "RECOVERY_PENDING";
+      /** Previous State */
+      previous_state?:
+        | ("NORMAL" | "WATCH" | "DEFENSIVE" | "DEEP" | "RECOVERY_PENDING")
+        | null;
+      /** Transition Reason */
+      transition_reason?: string | null;
+      /** Trigger Id */
+      trigger_id?: string | null;
+      /** Trigger Values */
+      trigger_values?: {
+        [key: string]: number | null;
+      };
+      /** Thresholds */
+      thresholds?: {
+        [key: string]: components["schemas"]["RegisteredTriggerSpec"];
+      };
+      /** Cause Type */
+      cause_type?: string | null;
+      /** Selected Fallback */
+      selected_fallback?: string | null;
+      /** Fallback Candidates */
+      fallback_candidates?: string[];
+      /** Original Requested Preset */
+      original_requested_preset?: string | null;
+      /** Effective Preset */
+      effective_preset?: string | null;
+      /** Suppressed Presets */
+      suppressed_presets?: string[];
+      /** Applied Caps */
+      applied_caps?: {
+        [key: string]: unknown;
+      };
+      post_recovery_cooldown: components["schemas"]["PostRecoveryCooldownSpec"];
+      /** Recovery Conditions */
+      recovery_conditions?: components["schemas"]["RecoveryChecklistItem"][];
+      /** Recovery Condition Status */
+      recovery_condition_status?: components["schemas"]["RecoveryChecklistItem"][];
+      manual_override?: components["schemas"]["ManualOverrideStatus"] | null;
+      /** Manual Override Reason */
+      manual_override_reason?: string | null;
+      shadow_results?: components["schemas"]["ShadowResults"];
+      /** Audit Log Id */
+      audit_log_id?: string | null;
+      /**
+       * Registered Threshold Version
+       * @default u4_cb_thresholds_v2
+       * @constant
+       */
+      registered_threshold_version: "u4_cb_thresholds_v2";
+      daily_loss_jpy_scale_note: components["schemas"]["DailyLossScaleNote"];
+      /** Config Hash */
+      config_hash: string;
+      /**
+       * Flapping Count
+       * @default 0
+       */
+      flapping_count: number;
+      /**
+       * Post Recovery Flapping Count
+       * @default 0
+       */
+      post_recovery_flapping_count: number;
+      /**
+       * Monitor Only Note
+       * @description monitor_only では effective_preset を自動変更しない旨
+       */
+      monitor_only_note?: string | null;
+    };
+    /**
+     * BreakerStateResponse
+     * @description GET /api/v2/dashboard/breaker-state レスポンス.
+     */
+    BreakerStateResponse: {
+      breaker_state: components["schemas"]["BreakerStatePayload"];
+      /** State Label Ja */
+      state_label_ja: string;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "info" | "watch" | "defensive" | "deep" | "recovery";
+      /** Reason Summary */
+      reason_summary: string;
+      /** Trigger Distance Gauges */
+      trigger_distance_gauges: components["schemas"]["TriggerDistanceGauge"][];
+      /** Original Requested Preset */
+      original_requested_preset?: string | null;
+      /** Effective Preset */
+      effective_preset?: string | null;
+      /**
+       * Fallback Mode
+       * @enum {string}
+       */
+      fallback_mode: "defensive" | "deep" | "stop" | "none";
+      /** Recovery Checklist */
+      recovery_checklist: components["schemas"]["RecoveryChecklistItem"][];
+      shadow_comparison_summary: components["schemas"]["ShadowComparisonSummary"];
+      manual_override_status?:
+        | components["schemas"]["ManualOverrideStatus"]
+        | null;
+      /**
+       * Auto Switch Enabled
+       * @default false
+       * @constant
+       */
+      auto_switch_enabled: false;
+      /**
+       * Recommended Implementation Mode
+       * @default monitor_only
+       * @constant
+       */
+      recommended_implementation_mode: "monitor_only";
+      /**
+       * Registered Threshold Version
+       * @default u4_cb_thresholds_v2
+       * @constant
+       */
+      registered_threshold_version: "u4_cb_thresholds_v2";
+      post_recovery_cooldown: components["schemas"]["PostRecoveryCooldownSpec"];
+    };
+    /**
      * ClearProAdoptedPredictionResponse
      * @description PRO 採用予測の手動解除レスポンス.
      */
@@ -1351,6 +1524,20 @@ export interface components {
        * @default true
        */
       cleared: boolean;
+    };
+    /**
+     * DailyLossScaleNote
+     * @description daily_loss_jpy スケール根拠.
+     */
+    DailyLossScaleNote: {
+      /** Fire Threshold Jpy */
+      fire_threshold_jpy: number;
+      /** Assumed Daily Exposure Jpy */
+      assumed_daily_exposure_jpy: number;
+      /** Holdout Note */
+      holdout_note: string;
+      /** Production Rationale */
+      production_rationale: string;
     };
     /**
      * DayDevInvestigationReportResponse
@@ -1877,7 +2064,15 @@ export interface components {
        * @description 単体レース最適化実行時の UI プリセット。long_horizon または旧データ時は null
        */
       single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
       single_race_applied_options?:
@@ -1900,7 +2095,15 @@ export interface components {
        * @description PRO 1 レース戦術プリセット (v3.0)
        */
       pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /**
        * Tactic Profile Version
@@ -1943,6 +2146,29 @@ export interface components {
       entry_snapshot?: components["schemas"]["RaceEntry"][] | null;
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PredictionDevDebug"] | null;
+    };
+    /**
+     * ManualOverrideStatus
+     * @description 手動解除状態 (土台).
+     */
+    ManualOverrideStatus: {
+      /**
+       * Active
+       * @default false
+       */
+      active: boolean;
+      /** Scope */
+      scope?: ("today_only" | "meeting_only" | "until_next_evaluation") | null;
+      /**
+       * Reason Required
+       * @default true
+       * @constant
+       */
+      reason_required: true;
+      /** Reason */
+      reason?: string | null;
+      /** Audit Log Id */
+      audit_log_id?: string | null;
     };
     /**
      * MePatchRequest
@@ -2182,6 +2408,43 @@ export interface components {
       expires_at: string;
     };
     /**
+     * PostRecoveryCooldownSpec
+     * @description 復帰直後クールダウン仕様.
+     */
+    PostRecoveryCooldownSpec: {
+      /**
+       * Enabled
+       * @default true
+       */
+      enabled: boolean;
+      /**
+       * Unit
+       * @default tickets
+       * @constant
+       */
+      unit: "tickets";
+      /**
+       * Duration
+       * @default 10
+       */
+      duration: number;
+      /**
+       * Blocks Same Ticket Refire
+       * @default true
+       */
+      blocks_same_ticket_refire: boolean;
+      /**
+       * Blocks Same Race Refire
+       * @default true
+       */
+      blocks_same_race_refire: boolean;
+      /**
+       * Counts As Flapping If Refire Attempted
+       * @default true
+       */
+      counts_as_flapping_if_refire_attempted: boolean;
+    };
+    /**
      * PredictRaceAccepted
      * @description 予測ジョブ起動レスポンス.
      */
@@ -2225,10 +2488,18 @@ export interface components {
       strategy_mode: "long_horizon" | "single_race_opt";
       /**
        * Pro Race Tactic
-       * @description PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt
+       * @description PRO 1 レース戦術 (conservative/diversify/aggressive/focus)。gamble=legacy。指定時 single_race_opt
        */
       pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       single_race_overrides?:
         | components["schemas"]["SingleRaceOverrides"]
@@ -2238,7 +2509,15 @@ export interface components {
        * @description 単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)
        */
       single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /** Idempotency Key */
       idempotency_key?: string | null;
@@ -2543,7 +2822,15 @@ export interface components {
        * @description 単体レース最適化実行時の UI プリセット。long_horizon または未送信時は null
        */
       single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
       single_race_applied_options?:
@@ -2566,7 +2853,15 @@ export interface components {
        * @description PRO 1 レース戦術プリセット (v3.0)
        */
       pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /**
        * Tactic Profile Version
@@ -2645,7 +2940,15 @@ export interface components {
       strategy_mode: "long_horizon" | "single_race_opt";
       /** Single Race Preset */
       single_race_preset?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /**
        * Session Mode
@@ -2659,7 +2962,15 @@ export interface components {
        * @description PRO 1 レース戦術プリセット
        */
       pro_race_tactic?:
-        | ("conservative" | "standard" | "diversify" | "aggressive" | "gamble")
+        | (
+            | "conservative"
+            | "standard"
+            | "diversify"
+            | "aggressive"
+            | "gamble"
+            | "focus"
+            | "defensive"
+          )
         | null;
       /**
        * Tactic Profile Version
@@ -3264,6 +3575,50 @@ export interface components {
       failure_detail_message?: string | null;
     };
     /**
+     * RecoveryChecklistItem
+     * @description 復帰チェックリスト項目.
+     */
+    RecoveryChecklistItem: {
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /**
+       * Measured On
+       * @enum {string}
+       */
+      measured_on:
+        | "shadow_standard"
+        | "shadow_standard_equity"
+        | "actual_fallback_stream"
+        | "model_input_stream"
+        | "registered_trigger_streams";
+      /** Threshold */
+      threshold?: number | boolean | null;
+      /** Current */
+      current?: number | boolean | null;
+      /** Required */
+      required?: number | boolean | null;
+      /**
+       * Eligible
+       * @default true
+       */
+      eligible: boolean;
+      /** Met */
+      met: boolean;
+      /**
+       * Status
+       * @default not_met
+       * @enum {string}
+       */
+      status: "met" | "not_met" | "insufficient_observation" | "not_available";
+      /**
+       * Display Label
+       * @default 未充足
+       */
+      display_label: string;
+    };
+    /**
      * RefreshRaceResponse
      * @description 最新データ再同期レスポンス.
      */
@@ -3283,6 +3638,37 @@ export interface components {
       updated_fields?: string[];
       /** Warnings */
       warnings?: string[];
+    };
+    /**
+     * RegisteredTriggerSpec
+     * @description 登録済みトリガー閾値 (v2).
+     */
+    RegisteredTriggerSpec: {
+      /** Trigger Id */
+      trigger_id: string;
+      /** Metric */
+      metric: string;
+      /** Window */
+      window?: number | null;
+      /** Watch Threshold */
+      watch_threshold: number;
+      /** Fire Threshold */
+      fire_threshold: number;
+      /** Recovery Threshold */
+      recovery_threshold: number;
+      /** Minimum Observation Count */
+      minimum_observation_count: number;
+      /** Cooldown */
+      cooldown: number;
+      /** Cooldown Unit */
+      cooldown_unit: string;
+      /** Rationale */
+      rationale: string;
+      /**
+       * Registered Before Evaluation
+       * @default true
+       */
+      registered_before_evaluation: boolean;
     };
     /** ReleaseBEvaluateRequest */
     ReleaseBEvaluateRequest: {
@@ -3511,6 +3897,213 @@ export interface components {
       signal_labels_forbidden: string[];
     };
     /**
+     * ShadowAccountingBasis
+     * @description シャドウ比較の会計基盤.
+     */
+    ShadowAccountingBasis: {
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "scaled_fractional" | "production_ticket_ledger";
+      /** Is Production Stake Ledger Equivalent */
+      is_production_stake_ledger_equivalent: boolean;
+      /** Jra Ticket Unit Compliant */
+      jra_ticket_unit_compliant: boolean;
+      /** Rounding */
+      rounding: string;
+      /** Note */
+      note?: string | null;
+    };
+    /**
+     * ShadowComparisonCandidate
+     * @description 退避候補ごとのシャドウ損益.
+     */
+    ShadowComparisonCandidate: {
+      /** Policy Key */
+      policy_key: string;
+      /** Profit Jpy */
+      profit_jpy?: number | null;
+      /** Available */
+      available: boolean;
+      /** Reason */
+      reason?: string | null;
+    };
+    /**
+     * ShadowComparisonSummary
+     * @description シャドウ比較サマリ.
+     */
+    ShadowComparisonSummary: {
+      /** Actual Jpy */
+      actual_jpy?: number | null;
+      /** Standard Continue Jpy */
+      standard_continue_jpy?: number | null;
+      /** Delta Vs Standard Jpy */
+      delta_vs_standard_jpy?: number | null;
+      /** S2 Continue Jpy */
+      s2_continue_jpy?: number | null;
+      /** C1 Deep Jpy */
+      c1_deep_jpy?: number | null;
+      /** Focus Cap Jpy */
+      focus_cap_jpy?: number | null;
+      /** Candidates */
+      candidates?: components["schemas"]["ShadowComparisonCandidate"][];
+      shadow_filter_diagnostics?:
+        | components["schemas"]["ShadowFilterDiagnostics"]
+        | null;
+      shadow_accounting_basis?:
+        | components["schemas"]["ShadowAccountingBasis"]
+        | null;
+    };
+    /**
+     * ShadowFilterDiagnostics
+     * @description シャドウ候補のフィルタ適用診断.
+     */
+    ShadowFilterDiagnostics: {
+      standard?: components["schemas"]["ShadowStreamDiagnostic"];
+      def_s2_wide_exclude?: components["schemas"]["ShadowFilterStreamDiagnostic"];
+      def_c1_half_budget?: components["schemas"]["ShadowFilterStreamDiagnostic"];
+    };
+    /**
+     * ShadowFilterStreamDiagnostic
+     * @description フィルタ適用候補の診断.
+     */
+    ShadowFilterStreamDiagnostic: {
+      /**
+       * Available
+       * @default true
+       */
+      available: boolean;
+      /**
+       * N Tickets Before Filter
+       * @default 0
+       */
+      n_tickets_before_filter: number;
+      /**
+       * N Tickets After Filter
+       * @default 0
+       */
+      n_tickets_after_filter: number;
+      /** Filter Pass Rate */
+      filter_pass_rate?: number | null;
+      /**
+       * Stake Before Filter Jpy
+       * @default 0
+       */
+      stake_before_filter_jpy: number;
+      /**
+       * Stake After Filter Jpy
+       * @default 0
+       */
+      stake_after_filter_jpy: number;
+      /** Profit Jpy */
+      profit_jpy?: number | null;
+      /**
+       * Excluded By Ticket Type
+       * @default 0
+       */
+      excluded_by_ticket_type: number;
+      /**
+       * Excluded By Ev Threshold
+       * @default 0
+       */
+      excluded_by_ev_threshold: number;
+      /**
+       * Excluded By Other
+       * @default 0
+       */
+      excluded_by_other: number;
+      /**
+       * Eligible For Ticket Type Exclusion
+       * @default 0
+       */
+      eligible_for_ticket_type_exclusion: number;
+      /**
+       * Eligible For Ev Exclusion
+       * @default 0
+       */
+      eligible_for_ev_exclusion: number;
+      /**
+       * Filter Applied
+       * @default false
+       */
+      filter_applied: boolean;
+      /** Budget Cap Applied */
+      budget_cap_applied?: boolean | null;
+      /** N Races Before */
+      n_races_before?: number | null;
+      /** N Races After */
+      n_races_after?: number | null;
+      /** Stake Ratio After Filter */
+      stake_ratio_after_filter?: number | null;
+      /** Filter Action Verified By Synthetic Test */
+      filter_action_verified_by_synthetic_test?: boolean | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
+     * ShadowResults
+     * @description breaker_state 内シャドウ損益.
+     */
+    ShadowResults: {
+      /** Actual Jpy */
+      actual_jpy?: number | null;
+      /** Standard Continue Jpy */
+      standard_continue_jpy?: number | null;
+      /** Delta Vs Standard Jpy */
+      delta_vs_standard_jpy?: number | null;
+      /** S2 Continue Jpy */
+      s2_continue_jpy?: number | null;
+      /** C1 Deep Jpy */
+      c1_deep_jpy?: number | null;
+      /** Focus Cap Jpy */
+      focus_cap_jpy?: number | null;
+    };
+    /**
+     * ShadowStreamDiagnostic
+     * @description 標準ストリーム診断.
+     */
+    ShadowStreamDiagnostic: {
+      /**
+       * Available
+       * @default true
+       */
+      available: boolean;
+      /**
+       * N Tickets
+       * @default 0
+       */
+      n_tickets: number;
+      /** N By Ticket Type */
+      n_by_ticket_type?: {
+        [key: string]: number;
+      };
+      /**
+       * Unknown Ticket Type Count
+       * @default 0
+       */
+      unknown_ticket_type_count: number;
+      /**
+       * Missing Ticket Type Count
+       * @default 0
+       */
+      missing_ticket_type_count: number;
+      /**
+       * Stake Jpy
+       * @default 0
+       */
+      stake_jpy: number;
+      /** Profit Jpy */
+      profit_jpy?: number | null;
+      /**
+       * Accounting Basis
+       * @default scaled_fractional
+       */
+      accounting_basis: string | null;
+      /** Unavailable Reason */
+      unavailable_reason?: string | null;
+    };
+    /**
      * SingleRaceOptionPreset
      * @description 単体レース最適化モードのオプション値.
      */
@@ -3606,6 +4199,67 @@ export interface components {
       realtime_win_probs?: {
         [key: string]: number;
       };
+    };
+    /**
+     * TriggerDistanceGauge
+     * @description WATCH 距離ゲージ.
+     */
+    TriggerDistanceGauge: {
+      /** Trigger Id */
+      trigger_id: string;
+      /** Metric */
+      metric: string;
+      /** Value */
+      value?: number | null;
+      /** Watch Threshold */
+      watch_threshold?: number | null;
+      /** Fire Threshold */
+      fire_threshold: number;
+      /** Recovery Threshold */
+      recovery_threshold?: number | null;
+      /**
+       * Distance Pct
+       * @description 1=余裕、0=発火
+       */
+      distance_pct?: number | null;
+      /** Eligible */
+      eligible: boolean;
+      /** Reason If Ineligible */
+      reason_if_ineligible?: string | null;
+      /**
+       * Status
+       * @default not_available
+       * @enum {string}
+       */
+      status:
+        | "met"
+        | "insufficient_observation"
+        | "missing_required_inputs"
+        | "cooldown_active"
+        | "not_applicable"
+        | "no_tickets_in_window"
+        | "not_available";
+      /**
+       * Display Label
+       * @default 計測中
+       */
+      display_label: string;
+      /** Minimum Observation Count */
+      minimum_observation_count: number;
+      /** Current Observation Count */
+      current_observation_count: number;
+      /** Valid Input Count */
+      valid_input_count?: number | null;
+      /** Required Input Fields */
+      required_input_fields?: string[];
+      /** Missing Input Fields */
+      missing_input_fields?: string[];
+      /** Baseline Hit Rate */
+      baseline_hit_rate?: number | null;
+      /** Uses Predicted Probability */
+      uses_predicted_probability?: boolean | null;
+      /** Cooldown Remaining */
+      cooldown_remaining?: number | null;
     };
     /**
      * UpsertOnLoginRequest
@@ -4156,6 +4810,37 @@ export interface operations {
           "application/json": {
             [key: string]: unknown;
           };
+        };
+      };
+    };
+  };
+  get_breaker_state_api_v2_dashboard_breaker_state_get: {
+    parameters: {
+      query?: {
+        debug_snapshot?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BreakerStateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

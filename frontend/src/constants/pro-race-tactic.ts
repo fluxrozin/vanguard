@@ -6,6 +6,8 @@ export const PRO_RACE_TACTIC_KEYS = [
   "diversify",
   "aggressive",
   "gamble",
+  "focus",
+  "defensive",
 ] as const;
 
 export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
@@ -17,7 +19,8 @@ export const PRO_RACE_TACTIC_UI_KEYS = [
   "conservative",
   "diversify",
   "aggressive",
-  "gamble",
+  "focus",
+  "defensive",
 ] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
@@ -28,6 +31,8 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   diversify: "分散",
   aggressive: "積極",
   gamble: "勝負",
+  focus: "集中",
+  defensive: "守備",
 };
 
 /** 戦術セグメント選択時・見出し用のラベル（短い `PRO_RACE_TACTIC_LABELS` とは別） */
@@ -39,10 +44,12 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   conservative: "保守（下落抑制・低オッズワイド除外）",
   diversify: "分散（中オッズ以上の候補選択型）",
   aggressive: "積極（参戦機会の最大化）",
-  gamble: "勝負（回収期待幅の最大化）",
+  focus: "集中（回収期待幅の最大化）",
+  defensive: "守備（4.0倍未満ワイド除外・期待値厳格化）",
 };
 
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
+export const LEGACY_GAMBLE_LABEL = "集中（旧: 勝負）";
 
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
@@ -52,7 +59,8 @@ export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   { value: "conservative", label: "保守" },
   { value: "diversify", label: "分散" },
   { value: "aggressive", label: "積極" },
-  { value: "gamble", label: "勝負" },
+  { value: "focus", label: "集中" },
+  { value: "defensive", label: "守備" },
 ];
 
 /** v3 PRO 戦術ボタン用ツールチップ（一般ユーザー向けの平易な説明） */
@@ -60,13 +68,15 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "いつもどおりの標準的な運用",
+  standard: "ワイド券種を使わない標準運用（U4 採用）",
   conservative:
     "購入頻度を抑え、期待値の低い低オッズワイド（3.0倍未満）を避ける慎重型",
   diversify:
     "2.5倍未満の低オッズワイドを避け、期待値の高い候補に絞って複数券種に分散購入",
   aggressive: "参戦機会を広げる。単勝・馬連・ワイドなどで買い目の幅を確保する",
-  gamble: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
+  focus: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
+  defensive:
+    "4.0倍未満のワイドを避け、期待値しきい値を上げた守り型（def_s2_wide_exclude）",
 };
 
 export function getProRaceTacticUiChoices(): typeof PRO_RACE_TACTIC_UI_CHOICES {
@@ -96,7 +106,7 @@ export function isLegacyV2AggressiveSnapshot(
   );
 }
 
-/** UI ボタン用に正規化する（legacy v2 `aggressive` は `gamble` 表示） */
+/** UI ボタン用に正規化する（legacy v2 `aggressive` は `gamble` 表示 → focus） */
 export function normalizeProRaceTacticForUi(
   value: ProRaceTacticKey | null | undefined,
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
@@ -107,7 +117,10 @@ export function normalizeProRaceTacticForUi(
   if (
     isLegacyV2AggressiveSnapshot(value, options?.tacticProfileVersion ?? null)
   ) {
-    return "gamble";
+    return "focus";
+  }
+  if (value === "gamble") {
+    return "focus";
   }
   if (isProRaceTacticUiKey(value)) {
     return value;
@@ -137,13 +150,16 @@ export function resolveProRaceTacticDisplayLabel(
     return PRO_RACE_TACTIC_SELECTED_LABELS.standard;
   }
   if (
-    uiValue === "gamble" &&
+    uiValue === "focus" &&
     isLegacyV2AggressiveSnapshot(
       rawValue ?? null,
       options?.tacticProfileVersion ?? null,
     )
   ) {
     return LEGACY_V2_AGGRESSIVE_LABEL;
+  }
+  if (uiValue === "focus" && rawValue === "gamble") {
+    return LEGACY_GAMBLE_LABEL;
   }
   return PRO_RACE_TACTIC_SELECTED_LABELS[uiValue];
 }

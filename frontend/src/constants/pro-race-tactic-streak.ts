@@ -81,7 +81,14 @@ export function resolveProRaceTacticStreakRow(
   if (!reference?.available) {
     return null;
   }
-  return reference.rows.find((row) => row.key === tacticKey) ?? null;
+  const direct = reference.rows.find((row) => row.key === tacticKey);
+  if (direct) {
+    return direct;
+  }
+  if (tacticKey === "focus") {
+    return reference.rows.find((row) => row.key === "gamble") ?? null;
+  }
+  return null;
 }
 
 export function formatProRaceTacticStreakSummary(

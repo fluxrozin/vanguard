@@ -1,7 +1,6 @@
 import {
-  PRO_RACE_TACTIC_LABELS,
   isProRaceTacticKey,
-  isLegacyV2AggressiveSnapshot,
+  normalizeProRaceTacticForUi,
   resolveProRaceTacticDisplayLabel,
   type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
@@ -26,19 +25,13 @@ const PURCHASE_STATUS_LABELS = {
 function strategyLabel(row: PredictionSnapshotListItem): string {
   if (row.pro_race_tactic && isProRaceTacticKey(row.pro_race_tactic)) {
     const version = row.tactic_profile_version ?? null;
-    if (
-      isLegacyV2AggressiveSnapshot(
-        row.pro_race_tactic as ProRaceTacticKey,
-        version,
-      )
-    ) {
-      return resolveProRaceTacticDisplayLabel(
-        row.pro_race_tactic as ProRaceTacticKey,
-        "gamble",
-        { tacticProfileVersion: version },
-      );
-    }
-    return PRO_RACE_TACTIC_LABELS[row.pro_race_tactic as ProRaceTacticKey];
+    const raw = row.pro_race_tactic as ProRaceTacticKey;
+    const uiKey = normalizeProRaceTacticForUi(raw, {
+      tacticProfileVersion: version,
+    });
+    return resolveProRaceTacticDisplayLabel(raw, uiKey, {
+      tacticProfileVersion: version,
+    });
   }
   if (row.strategy_mode === "single_race_opt") {
     return "単体最適化";

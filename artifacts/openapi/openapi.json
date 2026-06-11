@@ -602,6 +602,50 @@
         }
       }
     },
+    "/api/v2/dashboard/breaker-state": {
+      "get": {
+        "tags": [
+          "dashboard-v2"
+        ],
+        "summary": "Get Breaker State",
+        "description": "サーキットブレーカー運用状態 (monitor_only · 自動切替 OFF).",
+        "operationId": "get_breaker_state_api_v2_dashboard_breaker_state_get",
+        "parameters": [
+          {
+            "name": "debug_snapshot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Debug Snapshot"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakerStateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/races/dates/default": {
       "get": {
         "tags": [
@@ -2868,6 +2912,379 @@
         "title": "BetRecommendationDecomposition",
         "description": "bet_recommendation_score の内訳."
       },
+      "BreakerStatePayload": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "design_adopted_monitor_only_auto_switch_deferred",
+            "title": "Status",
+            "default": "design_adopted_monitor_only_auto_switch_deferred"
+          },
+          "recommended_implementation_mode": {
+            "type": "string",
+            "const": "monitor_only",
+            "title": "Recommended Implementation Mode",
+            "default": "monitor_only"
+          },
+          "auto_switch_enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Auto Switch Enabled",
+            "default": false
+          },
+          "current_state": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "WATCH",
+              "DEFENSIVE",
+              "DEEP",
+              "RECOVERY_PENDING"
+            ],
+            "title": "Current State"
+          },
+          "previous_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "NORMAL",
+                  "WATCH",
+                  "DEFENSIVE",
+                  "DEEP",
+                  "RECOVERY_PENDING"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous State"
+          },
+          "transition_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transition Reason"
+          },
+          "trigger_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Id"
+          },
+          "trigger_values": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Trigger Values"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RegisteredTriggerSpec"
+            },
+            "type": "object",
+            "title": "Thresholds"
+          },
+          "cause_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cause Type"
+          },
+          "selected_fallback": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Fallback"
+          },
+          "fallback_candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fallback Candidates"
+          },
+          "original_requested_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Requested Preset"
+          },
+          "effective_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Preset"
+          },
+          "suppressed_presets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suppressed Presets"
+          },
+          "applied_caps": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Applied Caps"
+          },
+          "post_recovery_cooldown": {
+            "$ref": "#/components/schemas/PostRecoveryCooldownSpec"
+          },
+          "recovery_conditions": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryChecklistItem"
+            },
+            "type": "array",
+            "title": "Recovery Conditions"
+          },
+          "recovery_condition_status": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryChecklistItem"
+            },
+            "type": "array",
+            "title": "Recovery Condition Status"
+          },
+          "manual_override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManualOverrideStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manual_override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manual Override Reason"
+          },
+          "shadow_results": {
+            "$ref": "#/components/schemas/ShadowResults"
+          },
+          "audit_log_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Log Id"
+          },
+          "registered_threshold_version": {
+            "type": "string",
+            "const": "u4_cb_thresholds_v2",
+            "title": "Registered Threshold Version",
+            "default": "u4_cb_thresholds_v2"
+          },
+          "daily_loss_jpy_scale_note": {
+            "$ref": "#/components/schemas/DailyLossScaleNote"
+          },
+          "config_hash": {
+            "type": "string",
+            "title": "Config Hash"
+          },
+          "flapping_count": {
+            "type": "integer",
+            "title": "Flapping Count",
+            "default": 0
+          },
+          "post_recovery_flapping_count": {
+            "type": "integer",
+            "title": "Post Recovery Flapping Count",
+            "default": 0
+          },
+          "monitor_only_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Only Note",
+            "description": "monitor_only では effective_preset を自動変更しない旨"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_state",
+          "post_recovery_cooldown",
+          "daily_loss_jpy_scale_note",
+          "config_hash"
+        ],
+        "title": "BreakerStatePayload",
+        "description": "breaker_state JSON 正本."
+      },
+      "BreakerStateResponse": {
+        "properties": {
+          "breaker_state": {
+            "$ref": "#/components/schemas/BreakerStatePayload"
+          },
+          "state_label_ja": {
+            "type": "string",
+            "title": "State Label Ja"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "watch",
+              "defensive",
+              "deep",
+              "recovery"
+            ],
+            "title": "Severity"
+          },
+          "reason_summary": {
+            "type": "string",
+            "title": "Reason Summary"
+          },
+          "trigger_distance_gauges": {
+            "items": {
+              "$ref": "#/components/schemas/TriggerDistanceGauge"
+            },
+            "type": "array",
+            "title": "Trigger Distance Gauges"
+          },
+          "original_requested_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Requested Preset"
+          },
+          "effective_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Preset"
+          },
+          "fallback_mode": {
+            "type": "string",
+            "enum": [
+              "defensive",
+              "deep",
+              "stop",
+              "none"
+            ],
+            "title": "Fallback Mode"
+          },
+          "recovery_checklist": {
+            "items": {
+              "$ref": "#/components/schemas/RecoveryChecklistItem"
+            },
+            "type": "array",
+            "title": "Recovery Checklist"
+          },
+          "shadow_comparison_summary": {
+            "$ref": "#/components/schemas/ShadowComparisonSummary"
+          },
+          "manual_override_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManualOverrideStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "auto_switch_enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Auto Switch Enabled",
+            "default": false
+          },
+          "recommended_implementation_mode": {
+            "type": "string",
+            "const": "monitor_only",
+            "title": "Recommended Implementation Mode",
+            "default": "monitor_only"
+          },
+          "registered_threshold_version": {
+            "type": "string",
+            "const": "u4_cb_thresholds_v2",
+            "title": "Registered Threshold Version",
+            "default": "u4_cb_thresholds_v2"
+          },
+          "post_recovery_cooldown": {
+            "$ref": "#/components/schemas/PostRecoveryCooldownSpec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "breaker_state",
+          "state_label_ja",
+          "severity",
+          "reason_summary",
+          "trigger_distance_gauges",
+          "fallback_mode",
+          "recovery_checklist",
+          "shadow_comparison_summary",
+          "post_recovery_cooldown"
+        ],
+        "title": "BreakerStateResponse",
+        "description": "GET /api/v2/dashboard/breaker-state レスポンス."
+      },
       "ClearProAdoptedPredictionResponse": {
         "properties": {
           "cleared": {
@@ -2880,6 +3297,35 @@
         "type": "object",
         "title": "ClearProAdoptedPredictionResponse",
         "description": "PRO 採用予測の手動解除レスポンス."
+      },
+      "DailyLossScaleNote": {
+        "properties": {
+          "fire_threshold_jpy": {
+            "type": "integer",
+            "title": "Fire Threshold Jpy"
+          },
+          "assumed_daily_exposure_jpy": {
+            "type": "integer",
+            "title": "Assumed Daily Exposure Jpy"
+          },
+          "holdout_note": {
+            "type": "string",
+            "title": "Holdout Note"
+          },
+          "production_rationale": {
+            "type": "string",
+            "title": "Production Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fire_threshold_jpy",
+          "assumed_daily_exposure_jpy",
+          "holdout_note",
+          "production_rationale"
+        ],
+        "title": "DailyLossScaleNote",
+        "description": "daily_loss_jpy スケール根拠."
       },
       "DayDevInvestigationReportResponse": {
         "properties": {
@@ -4062,7 +4508,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -4114,7 +4562,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -4264,6 +4714,62 @@
         ],
         "title": "LatestPredictionResponse",
         "description": "直近予測の取得レスポンス."
+      },
+      "ManualOverrideStatus": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": false
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "today_only",
+                  "meeting_only",
+                  "until_next_evaluation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "reason_required": {
+            "type": "boolean",
+            "const": true,
+            "title": "Reason Required",
+            "default": true
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "audit_log_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Log Id"
+          }
+        },
+        "type": "object",
+        "title": "ManualOverrideStatus",
+        "description": "手動解除状態 (土台)."
       },
       "MePatchRequest": {
         "properties": {
@@ -4753,6 +5259,44 @@
         "title": "PortfolioMutationPreviewResponse",
         "description": "影響プレビュー応答 (必須開示 3 項目)."
       },
+      "PostRecoveryCooldownSpec": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true
+          },
+          "unit": {
+            "type": "string",
+            "const": "tickets",
+            "title": "Unit",
+            "default": "tickets"
+          },
+          "duration": {
+            "type": "integer",
+            "title": "Duration",
+            "default": 10
+          },
+          "blocks_same_ticket_refire": {
+            "type": "boolean",
+            "title": "Blocks Same Ticket Refire",
+            "default": true
+          },
+          "blocks_same_race_refire": {
+            "type": "boolean",
+            "title": "Blocks Same Race Refire",
+            "default": true
+          },
+          "counts_as_flapping_if_refire_attempted": {
+            "type": "boolean",
+            "title": "Counts As Flapping If Refire Attempted",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "PostRecoveryCooldownSpec",
+        "description": "復帰直後クールダウン仕様."
+      },
       "PredictRaceAccepted": {
         "properties": {
           "job_id": {
@@ -4826,7 +5370,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -4834,7 +5380,7 @@
               }
             ],
             "title": "Pro Race Tactic",
-            "description": "PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt"
+            "description": "PRO 1 レース戦術 (conservative/diversify/aggressive/focus)。gamble=legacy。指定時 single_race_opt"
           },
           "single_race_overrides": {
             "anyOf": [
@@ -4855,7 +5401,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -5593,7 +6141,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -5645,7 +6195,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -5856,7 +6408,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -5884,7 +6438,9 @@
                   "standard",
                   "diversify",
                   "aggressive",
-                  "gamble"
+                  "gamble",
+                  "focus",
+                  "defensive"
                 ]
               },
               {
@@ -7090,6 +7646,111 @@
         "title": "RealtimeMlDiagnostics",
         "description": "リアルタイム ML 推論の試行結果. UI 向け診断."
       },
+      "RecoveryChecklistItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "measured_on": {
+            "type": "string",
+            "enum": [
+              "shadow_standard",
+              "shadow_standard_equity",
+              "actual_fallback_stream",
+              "model_input_stream",
+              "registered_trigger_streams"
+            ],
+            "title": "Measured On"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible",
+            "default": true
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "not_met",
+              "insufficient_observation",
+              "not_available"
+            ],
+            "title": "Status",
+            "default": "not_met"
+          },
+          "display_label": {
+            "type": "string",
+            "title": "Display Label",
+            "default": "未充足"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "measured_on",
+          "met"
+        ],
+        "title": "RecoveryChecklistItem",
+        "description": "復帰チェックリスト項目."
+      },
       "RefreshRaceResponse": {
         "properties": {
           "race_id": {
@@ -7137,6 +7798,76 @@
         ],
         "title": "RefreshRaceResponse",
         "description": "最新データ再同期レスポンス."
+      },
+      "RegisteredTriggerSpec": {
+        "properties": {
+          "trigger_id": {
+            "type": "string",
+            "title": "Trigger Id"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          },
+          "watch_threshold": {
+            "type": "number",
+            "title": "Watch Threshold"
+          },
+          "fire_threshold": {
+            "type": "number",
+            "title": "Fire Threshold"
+          },
+          "recovery_threshold": {
+            "type": "number",
+            "title": "Recovery Threshold"
+          },
+          "minimum_observation_count": {
+            "type": "integer",
+            "title": "Minimum Observation Count"
+          },
+          "cooldown": {
+            "type": "integer",
+            "title": "Cooldown"
+          },
+          "cooldown_unit": {
+            "type": "string",
+            "title": "Cooldown Unit"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "registered_before_evaluation": {
+            "type": "boolean",
+            "title": "Registered Before Evaluation",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id",
+          "metric",
+          "watch_threshold",
+          "fire_threshold",
+          "recovery_threshold",
+          "minimum_observation_count",
+          "cooldown",
+          "cooldown_unit",
+          "rationale"
+        ],
+        "title": "RegisteredTriggerSpec",
+        "description": "登録済みトリガー閾値 (v2)."
       },
       "ReleaseBEvaluateRequest": {
         "properties": {
@@ -7755,6 +8486,503 @@
         ],
         "title": "ReleaseBUiLabelsResponse"
       },
+      "ShadowAccountingBasis": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "scaled_fractional",
+              "production_ticket_ledger"
+            ],
+            "title": "Mode"
+          },
+          "is_production_stake_ledger_equivalent": {
+            "type": "boolean",
+            "title": "Is Production Stake Ledger Equivalent"
+          },
+          "jra_ticket_unit_compliant": {
+            "type": "boolean",
+            "title": "Jra Ticket Unit Compliant"
+          },
+          "rounding": {
+            "type": "string",
+            "title": "Rounding"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "is_production_stake_ledger_equivalent",
+          "jra_ticket_unit_compliant",
+          "rounding"
+        ],
+        "title": "ShadowAccountingBasis",
+        "description": "シャドウ比較の会計基盤."
+      },
+      "ShadowComparisonCandidate": {
+        "properties": {
+          "policy_key": {
+            "type": "string",
+            "title": "Policy Key"
+          },
+          "profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Jpy"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy_key",
+          "available"
+        ],
+        "title": "ShadowComparisonCandidate",
+        "description": "退避候補ごとのシャドウ損益."
+      },
+      "ShadowComparisonSummary": {
+        "properties": {
+          "actual_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Jpy"
+          },
+          "standard_continue_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Continue Jpy"
+          },
+          "delta_vs_standard_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Vs Standard Jpy"
+          },
+          "s2_continue_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S2 Continue Jpy"
+          },
+          "c1_deep_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "C1 Deep Jpy"
+          },
+          "focus_cap_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Cap Jpy"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ShadowComparisonCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "shadow_filter_diagnostics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShadowFilterDiagnostics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shadow_accounting_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShadowAccountingBasis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ShadowComparisonSummary",
+        "description": "シャドウ比較サマリ."
+      },
+      "ShadowFilterDiagnostics": {
+        "properties": {
+          "standard": {
+            "$ref": "#/components/schemas/ShadowStreamDiagnostic"
+          },
+          "def_s2_wide_exclude": {
+            "$ref": "#/components/schemas/ShadowFilterStreamDiagnostic"
+          },
+          "def_c1_half_budget": {
+            "$ref": "#/components/schemas/ShadowFilterStreamDiagnostic"
+          }
+        },
+        "type": "object",
+        "title": "ShadowFilterDiagnostics",
+        "description": "シャドウ候補のフィルタ適用診断."
+      },
+      "ShadowFilterStreamDiagnostic": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": true
+          },
+          "n_tickets_before_filter": {
+            "type": "integer",
+            "title": "N Tickets Before Filter",
+            "default": 0
+          },
+          "n_tickets_after_filter": {
+            "type": "integer",
+            "title": "N Tickets After Filter",
+            "default": 0
+          },
+          "filter_pass_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Pass Rate"
+          },
+          "stake_before_filter_jpy": {
+            "type": "integer",
+            "title": "Stake Before Filter Jpy",
+            "default": 0
+          },
+          "stake_after_filter_jpy": {
+            "type": "integer",
+            "title": "Stake After Filter Jpy",
+            "default": 0
+          },
+          "profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Jpy"
+          },
+          "excluded_by_ticket_type": {
+            "type": "integer",
+            "title": "Excluded By Ticket Type",
+            "default": 0
+          },
+          "excluded_by_ev_threshold": {
+            "type": "integer",
+            "title": "Excluded By Ev Threshold",
+            "default": 0
+          },
+          "excluded_by_other": {
+            "type": "integer",
+            "title": "Excluded By Other",
+            "default": 0
+          },
+          "eligible_for_ticket_type_exclusion": {
+            "type": "integer",
+            "title": "Eligible For Ticket Type Exclusion",
+            "default": 0
+          },
+          "eligible_for_ev_exclusion": {
+            "type": "integer",
+            "title": "Eligible For Ev Exclusion",
+            "default": 0
+          },
+          "filter_applied": {
+            "type": "boolean",
+            "title": "Filter Applied",
+            "default": false
+          },
+          "budget_cap_applied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Cap Applied"
+          },
+          "n_races_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Races Before"
+          },
+          "n_races_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Races After"
+          },
+          "stake_ratio_after_filter": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stake Ratio After Filter"
+          },
+          "filter_action_verified_by_synthetic_test": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Action Verified By Synthetic Test"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "type": "object",
+        "title": "ShadowFilterStreamDiagnostic",
+        "description": "フィルタ適用候補の診断."
+      },
+      "ShadowResults": {
+        "properties": {
+          "actual_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Jpy"
+          },
+          "standard_continue_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Continue Jpy"
+          },
+          "delta_vs_standard_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Vs Standard Jpy"
+          },
+          "s2_continue_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S2 Continue Jpy"
+          },
+          "c1_deep_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "C1 Deep Jpy"
+          },
+          "focus_cap_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Cap Jpy"
+          }
+        },
+        "type": "object",
+        "title": "ShadowResults",
+        "description": "breaker_state 内シャドウ損益."
+      },
+      "ShadowStreamDiagnostic": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available",
+            "default": true
+          },
+          "n_tickets": {
+            "type": "integer",
+            "title": "N Tickets",
+            "default": 0
+          },
+          "n_by_ticket_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "N By Ticket Type"
+          },
+          "unknown_ticket_type_count": {
+            "type": "integer",
+            "title": "Unknown Ticket Type Count",
+            "default": 0
+          },
+          "missing_ticket_type_count": {
+            "type": "integer",
+            "title": "Missing Ticket Type Count",
+            "default": 0
+          },
+          "stake_jpy": {
+            "type": "integer",
+            "title": "Stake Jpy",
+            "default": 0
+          },
+          "profit_jpy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profit Jpy"
+          },
+          "accounting_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accounting Basis",
+            "default": "scaled_fractional"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          }
+        },
+        "type": "object",
+        "title": "ShadowStreamDiagnostic",
+        "description": "標準ストリーム診断."
+      },
       "SingleRaceOptionPreset": {
         "properties": {
           "max_bet_per_race": {
@@ -8020,6 +9248,178 @@
         ],
         "title": "SourceDivergenceDebug",
         "description": "リアルタイム ML とパイプライン CSV の勝率ベクトル乖離."
+      },
+      "TriggerDistanceGauge": {
+        "properties": {
+          "trigger_id": {
+            "type": "string",
+            "title": "Trigger Id"
+          },
+          "metric": {
+            "type": "string",
+            "title": "Metric"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "watch_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Threshold"
+          },
+          "fire_threshold": {
+            "type": "number",
+            "title": "Fire Threshold"
+          },
+          "recovery_threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Threshold"
+          },
+          "distance_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Pct",
+            "description": "1=余裕、0=発火"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "reason_if_ineligible": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason If Ineligible"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "met",
+              "insufficient_observation",
+              "missing_required_inputs",
+              "cooldown_active",
+              "not_applicable",
+              "no_tickets_in_window",
+              "not_available"
+            ],
+            "title": "Status",
+            "default": "not_available"
+          },
+          "display_label": {
+            "type": "string",
+            "title": "Display Label",
+            "default": "計測中"
+          },
+          "minimum_observation_count": {
+            "type": "integer",
+            "title": "Minimum Observation Count"
+          },
+          "current_observation_count": {
+            "type": "integer",
+            "title": "Current Observation Count"
+          },
+          "valid_input_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Input Count"
+          },
+          "required_input_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Input Fields"
+          },
+          "missing_input_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Input Fields"
+          },
+          "baseline_hit_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Hit Rate"
+          },
+          "uses_predicted_probability": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uses Predicted Probability"
+          },
+          "cooldown_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooldown Remaining"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id",
+          "metric",
+          "fire_threshold",
+          "eligible",
+          "minimum_observation_count",
+          "current_observation_count"
+        ],
+        "title": "TriggerDistanceGauge",
+        "description": "WATCH 距離ゲージ."
       },
       "UpsertOnLoginRequest": {
         "properties": {

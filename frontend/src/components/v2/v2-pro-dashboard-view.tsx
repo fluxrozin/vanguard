@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { DevInternalMetricsPanel } from "@/components/v2/dev-internal-metrics-panel";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
+import { V2BreakerStateBanner } from "@/components/v2/v2-breaker-state-banner";
+import { V2BreakerStatePanel } from "@/components/v2/v2-breaker-state-panel";
 import { V2DiscretionaryBudgetCard } from "@/components/v2/v2-discretionary-budget-card";
 import { V2DoctrineAlignmentPanel } from "@/components/v2/v2-doctrine-alignment-panel";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
@@ -22,6 +24,7 @@ import { DASHBOARD_COPY } from "@/constants/dashboard-ui-labels";
 import { resolveRollbackStatusLabel } from "@/constants/no-bet-labels";
 import { formatRecommendedAction } from "@/lib/v2-weekly-monitoring-display";
 import {
+  fetchBreakerState,
   fetchDiscretionaryBudget,
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
@@ -37,6 +40,10 @@ import {
   parseAutoHaltFromLatest,
   parseHitRateContextFromLatest,
 } from "@/lib/v2-monitoring";
+import {
+  monitorOnlyBreakerPlaceholder,
+  type BreakerStateResponse,
+} from "@/lib/v2-circuit-breaker-state";
 import { syncProSessionForRoute } from "@/lib/v2-route-guards";
 
 function toStringField(
@@ -120,6 +127,9 @@ export function V2ProDashboardView({
     useState<ReturnType<typeof parsePerformanceDashboard>>(null);
   const [discretionaryBudget, setDiscretionaryBudget] =
     useState<DiscretionaryBudgetSnapshot | null>(null);
+  const [breakerState, setBreakerState] = useState<BreakerStateResponse | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -137,11 +147,13 @@ export function V2ProDashboardView({
       fetchWeeklyLatest(),
       fetchWeeklyRecentActions(),
       fetchPerformanceDashboard().catch(() => null),
+      fetchBreakerState().catch(() => null),
     ])
-      .then(async ([p, l, actions, performanceRaw]) => {
+      .then(async ([p, l, actions, performanceRaw, breakerRaw]) => {
         setProgress(p);
         setLatest(l);
         setRecentRow(actions.rows?.[0] ?? null);
+        setBreakerState(breakerRaw);
         setPerformanceProSummary(
           performanceRaw ? parsePerformanceDashboard(performanceRaw) : null,
         );
@@ -163,6 +175,7 @@ export function V2ProDashboardView({
         setRecentRow(null);
         setPerformanceProSummary(null);
         setDiscretionaryBudget(null);
+        setBreakerState(null);
       })
       .finally(() => {
         setLoading(false);
@@ -176,14 +189,16 @@ export function V2ProDashboardView({
       fetchWeeklyLatest(),
       fetchWeeklyRecentActions(),
       fetchPerformanceDashboard().catch(() => null),
+      fetchBreakerState().catch(() => null),
     ])
-      .then(async ([p, l, actions, performanceRaw]) => {
+      .then(async ([p, l, actions, performanceRaw, breakerRaw]) => {
         if (canceled) {
           return;
         }
         setProgress(p);
         setLatest(l);
         setRecentRow(actions.rows?.[0] ?? null);
+        setBreakerState(breakerRaw);
         setPerformanceProSummary(
           performanceRaw ? parsePerformanceDashboard(performanceRaw) : null,
         );
@@ -254,6 +269,20 @@ export function V2ProDashboardView({
           <p className="text-muted-foreground text-sm">{description}</p>
         </div>
         <ShrinkPhaseIndicator input={shrinkInput} className="text-sm" />
+      </div>
+
+      <div className="space-y-4 px-4 md:px-0">
+        <V2BreakerStateBanner
+          snapshot={
+            breakerState ??
+            monitorOnlyBreakerPlaceholder(
+              error
+                ? "ブレーカー状態の取得に失敗しました（monitor_only 表示を継続）"
+                : "ブレーカー状態を読み込み中です",
+            )
+          }
+        />
+        {breakerState ? <V2BreakerStatePanel snapshot={breakerState} /> : null}
       </div>
 
       {error && (

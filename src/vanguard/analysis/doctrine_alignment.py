@@ -205,6 +205,8 @@ def _normalize_pro_race_tactic(raw: str) -> str:
     tactic = raw.strip().lower()
     if tactic in {"", "null", "none"}:
         return "standard"
+    if tactic == "gamble":
+        return "focus"
     return tactic
 
 

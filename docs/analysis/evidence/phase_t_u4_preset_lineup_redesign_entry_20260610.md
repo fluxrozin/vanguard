@@ -7,7 +7,7 @@
 - **いま関係あること**: DB 実データは 2026-06-07 まで到着済み。先に **v2c OOF を 2026-06-07 まで延伸** する。調整は検証窓のみ。
 
 - generated_at: `2026-06-10`
-- status: **`active`**
+- status: **`closed`**（2026-06-11 — [U4 総合クローズ](./phase_t_u4_lane_closure_20260611.md)）
 - supersedes: **U3** (`shelved_on_demand` → **`superseded_by_u4`**)
 - experiment_id: `phase_t_u4_preset_lineup_redesign`
 
@@ -172,23 +172,23 @@ U1 微調整では直らない。参戦率目標 3〜8%。合格条件に回収 
 
 ## 7. 作業順序
 
-| 優先 | 作業                                                     | 出力                                                                                              |
-| ---: | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-|    0 | v2c 較正 OOF 延伸（〜2026-06-07）+ 決済サプリ同期        | **完了** — [延伸 evidence](./phase_t_u4_v2c_oof_extension_20260610.md) · 948 レース · fold 14–15  |
-|   0b | 監査の `data_gap` 注記（OOF 欠損であり DB 欠損ではない） | review メタデータ                                                                                 |
-|    1 | 標準失敗解剖（2025Q4 · 2026-01〜02）                     | **完了** — [失敗解剖](./phase_t_u4_standard_failure_dissection_20260610.md) · Q4 93% · 1〜2月 14% |
-|   1a | 標準追加分解 (a) 期待的中 vs 実際 (b) 開催条件           | **完了** — [追加分解](./phase_t_u4_standard_failure_followup_20260610.md)                         |
-|    2 | 中穴 v0 構築バグ診断                                     | **完了（invalid）** — [診断](./phase_t_u4_mid_range_design_20260610.md)                           |
-|   2a | 中穴候補プール再構築                                     | **着手** — [起票](./phase_t_u4_mid_range_pool_rebuild_entry_20260610.md)                          |
-|   2b | 中穴プール分析やり直し                                   | **研究保留・本線外** — [プール分析](./phase_t_u4_mid_range_pool_analysis_redo_20260610.md)        |
-|    3 | **集中 focus 設計 v3.1**                                 | **クローズ** — [focus v3.1](./phase_t_u4_focus_design_v31_20260610.md) · `focus=gamble_v1`        |
-|   3a | ステーク会計統一                                         | FPA001 / focus v31 / 本番 MILP の3系統比較 · **守備設計前必須**                                   |
-|   3b | UI/API `gamble`→`focus` 改名                             | legacy alias 維持                                                                                 |
-|    4 | 標準ワイド除外 AB（フォワード）                          | 2026-06-08 以降で確認                                                                             |
-|    5 | 守備ゼロベース設計                                       | 真プール · ステーク会計確定後                                                                     |
-|    6 | サーキットブレーカー設計                                 | 的中率は勝負12.4%継承 · DD閾値は会計統一後                                                        |
-|    7 | 設計材料窓 BT + 検証窓比較                               | U4 ablation evidence                                                                              |
-|    8 | 封印窓開封・最終判定                                     | adoption / continue_review                                                                        |
+| 優先 | 作業                                                     | 出力                                                                                                                         |
+| ---: | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+|    0 | v2c 較正 OOF 延伸（〜2026-06-07）+ 決済サプリ同期        | **完了** — [延伸 evidence](./phase_t_u4_v2c_oof_extension_20260610.md) · 948 レース · fold 14–15                             |
+|   0b | 監査の `data_gap` 注記（OOF 欠損であり DB 欠損ではない） | review メタデータ                                                                                                            |
+|    1 | 標準失敗解剖（2025Q4 · 2026-01〜02）                     | **完了** — [失敗解剖](./phase_t_u4_standard_failure_dissection_20260610.md) · Q4 93% · 1〜2月 14%                            |
+|   1a | 標準追加分解 (a) 期待的中 vs 実際 (b) 開催条件           | **完了** — [追加分解](./phase_t_u4_standard_failure_followup_20260610.md)                                                    |
+|    2 | 中穴 v0 構築バグ診断                                     | **完了（invalid）** — [診断](./phase_t_u4_mid_range_design_20260610.md)                                                      |
+|   2a | 中穴候補プール再構築                                     | **着手** — [起票](./phase_t_u4_mid_range_pool_rebuild_entry_20260610.md)                                                     |
+|   2b | 中穴プール分析やり直し                                   | **研究保留・本線外** — [プール分析](./phase_t_u4_mid_range_pool_analysis_redo_20260610.md)                                   |
+|    3 | **集中 focus 設計 v3.1**                                 | **クローズ** — [focus v3.1](./phase_t_u4_focus_design_v31_20260610.md) · `focus=gamble_v1`                                   |
+|   3a | ステーク会計統一                                         | **完了** — [会計統一](./phase_t_u4_stake_accounting_unification_20260610.md)                                                 |
+|   3b | UI/API `gamble`→`focus` 改名                             | **完了** — legacy alias 維持 · API `focus` 受付 · UI「集中」                                                                 |
+|    4 | 標準ワイド除外 AB（フォワード）                          | **完了** — [AB evidence](./phase_t_u4_standard_wide_exclude_ab_20260611.md) · adopted                                        |
+|    5 | 守備ゼロベース設計                                       | **adopted** — [守備設計](./phase_t_u4_defensive_zerobase_design_20260610.md) · def_s2_wide_exclude                           |
+|    6 | サーキットブレーカー設計                                 | **monitor_only 完了** — [CB close](./phase_t_u4_circuit_breaker_monitor_only_close_20260611.md)                              |
+|    7 | 設計材料窓 BT + 検証窓比較                               | **完了** — [ablation](./phase_t_u4_preset_lineup_ablation_20260611.md)                                                       |
+|    8 | 封印窓開封・最終判定                                     | **adopted** — [sealed](./phase_t_u4_sealed_final_judgment_20260611.md) · [U4 closure](./phase_t_u4_lane_closure_20260611.md) |
 
 ## 8. U3 クローズ
 

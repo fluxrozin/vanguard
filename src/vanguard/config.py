@@ -271,6 +271,11 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_AUTO_HALT_RELEASE_LOG_PATH",
         description="auto-halt 手動解除記録 (JSONL)。監査・運用正本。",
     )
+    circuit_breaker_audit_log_path: Path = Field(
+        default_factory=lambda: Path("var/monitoring/circuit_breaker_audit.jsonl"),
+        alias="VANGUARD_CIRCUIT_BREAKER_AUDIT_LOG_PATH",
+        description="サーキットブレーカー monitor_only 監査ログ (JSONL)。",
+    )
     discretionary_budget_dir: Path = Field(
         default_factory=lambda: Path("var/discretionary_budget"),
         alias="VANGUARD_DISCRETIONARY_BUDGET_DIR",

@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-06-11T00:00:00+00:00",
+  "patch_id": "phase_t_u4_circuit_breaker_monitor_only_runtime_audit_patch",
+  "status": "applied",
+  "auto_switch_enabled": false,
+  "fixes": [
+    "recovery_checklist_null_not_met",
+    "recovery_pending_full_checklist_gate",
+    "null_not_coerced_to_zero",
+    "shadow_comparison_candidates",
+    "audit_event_log_not_read_snapshot",
+    "jpy_integer_rounding"
+  ],
+  "audit_event_types": [
+    "transition",
+    "flapping",
+    "manual_override",
+    "config_change",
+    "heartbeat",
+    "debug_snapshot"
+  ],
+  "invariants": {
+    "auto_switch_enabled": false,
+    "effective_preset_auto_change": false,
+    "auto_switch_change_path": "I5 preview→commit"
+  }
+}

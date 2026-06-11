@@ -1,0 +1,267 @@
+{
+  "generated_at": "2026-06-11T06:10:34.692637+00:00",
+  "experiment_id": "phase_t_u4_sealed_final_judgment",
+  "approach": "phase_t_u4_sealed_final_judgment",
+  "approach_version": "u4_sealed_final_judgment_v1",
+  "status": "closed",
+  "verdict": "adopted",
+  "window": {
+    "kind": "sealed_test",
+    "label": "封印窓",
+    "start": "2026-05-01",
+    "end": "2026-06-07",
+    "oof_race_count": 384
+  },
+  "lineup": [
+    {
+      "key": "standard",
+      "label": "標準 (ワイド除外)"
+    },
+    {
+      "key": "focus",
+      "label": "集中"
+    },
+    {
+      "key": "defensive",
+      "label": "守備 (def_s2_wide_exclude)"
+    }
+  ],
+  "per_preset": [
+    {
+      "preset_key": "standard",
+      "preset_label": "標準 (ワイド除外)",
+      "window_kind": "sealed_test",
+      "window_label": "封印窓",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "accounting_mode": "production_pipeline",
+      "n_bets": 52,
+      "n_bet_races": 49,
+      "purchase_rate": 0.12760416666666666,
+      "total_bet_jpy": 60100,
+      "total_return_jpy": 110370,
+      "total_profit_jpy": 50270,
+      "roi": 1.8364392678868553,
+      "roi_pct": 183.6439,
+      "max_drawdown": -0.13900125027579613,
+      "monthly_dd": [
+        {
+          "month": "2026-05",
+          "monthly_dd": -0.13900125027579613
+        },
+        {
+          "month": "2026-06",
+          "monthly_dd": -0.030309153364316024
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2026-05",
+          "n_bets": 42,
+          "n_bet_races": 39,
+          "total_bet_jpy": 48000,
+          "total_profit_jpy": 54290,
+          "roi": 2.1310416666666665,
+          "roi_pct": 213.10416666666666
+        },
+        {
+          "month": "2026-06",
+          "n_bets": 10,
+          "n_bet_races": 10,
+          "total_bet_jpy": 12100,
+          "total_profit_jpy": -4020,
+          "roi": 0.6677685950413224,
+          "roi_pct": 66.77685950413223
+        }
+      ],
+      "monthly_negative_count": 1,
+      "worst_month": "2026-06",
+      "worst_month_profit_jpy": -4020,
+      "hit_rate_ticket": 0.1346153846153846,
+      "hit_rate_race": 0.14285714285714285,
+      "mean_stake_per_ticket_jpy": 1155.7692307692307,
+      "mean_stake_per_race_jpy": 1226.530612244898,
+      "max_losing_streak_bets": 22,
+      "max_losing_streak_races": 21,
+      "longest_slump_days": 4,
+      "risk_advanced": {
+        "available": true,
+        "n_races": 49,
+        "sortino_ratio": 1.2173469387755103,
+        "calmar_ratio": 3.6165142328042332,
+        "var_95_pct": -100.0,
+        "cvar_95_pct": -100.0,
+        "mean_race_return": 1.2173469387755103
+      },
+      "viability": {
+        "passes_sealed_gate": true,
+        "roi_pct": 183.6439,
+        "total_profit_jpy": 50270,
+        "n_bets": 52
+      }
+    },
+    {
+      "preset_key": "focus",
+      "preset_label": "集中",
+      "window_kind": "sealed_test",
+      "window_label": "封印窓",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "accounting_mode": "production_pipeline",
+      "n_bets": 201,
+      "n_bet_races": 128,
+      "purchase_rate": 0.3333333333333333,
+      "total_bet_jpy": 96200,
+      "total_return_jpy": 173370,
+      "total_profit_jpy": 77170,
+      "roi": 1.8021829521829522,
+      "roi_pct": 180.2183,
+      "max_drawdown": -0.1035901573215006,
+      "monthly_dd": [
+        {
+          "month": "2026-05",
+          "monthly_dd": -0.1035901573215006
+        },
+        {
+          "month": "2026-06",
+          "monthly_dd": 0.0
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2026-05",
+          "n_bets": 167,
+          "n_bet_races": 107,
+          "total_bet_jpy": 80300,
+          "total_profit_jpy": 70930,
+          "roi": 1.883312577833126,
+          "roi_pct": 188.3312577833126
+        },
+        {
+          "month": "2026-06",
+          "n_bets": 34,
+          "n_bet_races": 21,
+          "total_bet_jpy": 15900,
+          "total_profit_jpy": 6240,
+          "roi": 1.3924528301886792,
+          "roi_pct": 139.24528301886792
+        }
+      ],
+      "monthly_negative_count": 0,
+      "worst_month": "2026-06",
+      "worst_month_profit_jpy": 6240,
+      "hit_rate_ticket": 0.15422885572139303,
+      "hit_rate_race": 0.234375,
+      "mean_stake_per_ticket_jpy": 478.60696517412936,
+      "mean_stake_per_race_jpy": 751.5625,
+      "max_losing_streak_bets": 23,
+      "max_losing_streak_races": 13,
+      "longest_slump_days": 3,
+      "risk_advanced": {
+        "available": true,
+        "n_races": 128,
+        "sortino_ratio": 0.8971524688504994,
+        "calmar_ratio": 7.449549454828661,
+        "var_95_pct": -100.0,
+        "cvar_95_pct": -100.0,
+        "mean_race_return": 0.8889508928571429
+      },
+      "delta_vs_standard_roi_pt": -3.4256,
+      "delta_vs_standard_profit_jpy": 26900,
+      "delta_vs_standard_max_dd": 0.0354,
+      "viability": {
+        "passes_sealed_gate": true,
+        "roi_pct": 180.2183,
+        "total_profit_jpy": 77170,
+        "n_bets": 201
+      }
+    },
+    {
+      "preset_key": "defensive",
+      "preset_label": "守備",
+      "window_kind": "sealed_test",
+      "window_label": "封印窓",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "accounting_mode": "production_pipeline",
+      "n_bets": 16,
+      "n_bet_races": 16,
+      "purchase_rate": 0.041666666666666664,
+      "total_bet_jpy": 20400,
+      "total_return_jpy": 51660,
+      "total_profit_jpy": 31260,
+      "roi": 2.5323529411764705,
+      "roi_pct": 253.2353,
+      "max_drawdown": -0.08786610878661087,
+      "monthly_dd": [
+        {
+          "month": "2026-05",
+          "monthly_dd": -0.08786610878661087
+        },
+        {
+          "month": "2026-06",
+          "monthly_dd": -0.016716196136701337
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2026-05",
+          "n_bets": 14,
+          "n_bet_races": 14,
+          "total_bet_jpy": 18200,
+          "total_profit_jpy": 25380,
+          "roi": 2.3945054945054944,
+          "roi_pct": 239.45054945054943
+        },
+        {
+          "month": "2026-06",
+          "n_bets": 2,
+          "n_bet_races": 2,
+          "total_bet_jpy": 2200,
+          "total_profit_jpy": 5880,
+          "roi": 3.672727272727273,
+          "roi_pct": 367.2727272727273
+        }
+      ],
+      "monthly_negative_count": 0,
+      "worst_month": "2026-06",
+      "worst_month_profit_jpy": 5880,
+      "hit_rate_ticket": 0.1875,
+      "hit_rate_race": 0.1875,
+      "mean_stake_per_ticket_jpy": 1275.0,
+      "mean_stake_per_race_jpy": 1275.0,
+      "max_losing_streak_bets": 11,
+      "max_losing_streak_races": 11,
+      "longest_slump_days": 5,
+      "risk_advanced": {
+        "available": true,
+        "n_races": 16,
+        "sortino_ratio": 2.50625,
+        "calmar_ratio": 3.5576857142857143,
+        "var_95_pct": -100.0,
+        "cvar_95_pct": -100.0,
+        "mean_race_return": 2.50625
+      },
+      "delta_vs_standard_roi_pt": 69.5914,
+      "delta_vs_standard_profit_jpy": -19010,
+      "delta_vs_standard_max_dd": 0.0511,
+      "viability": {
+        "passes_sealed_gate": true,
+        "roi_pct": 253.2353,
+        "total_profit_jpy": 31260,
+        "n_bets": 16
+      }
+    }
+  ],
+  "adoption_decision": {
+    "lineup_adopted": true,
+    "verdict": "adopted",
+    "standard_wide_exclude": true,
+    "mid_range_in_lineup": false,
+    "production_toml_auto_apply": false
+  },
+  "notes": [
+    "封印窓は 1 回のみ開封。再調整は探索扱い。",
+    "ゲート: ROI>=90.0% · 利益>=-80000 · n_bets>=5"
+  ]
+}

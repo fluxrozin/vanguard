@@ -16,7 +16,15 @@ PredictionDecision = Literal["BET", "NO_BET", "ERROR"]
 RaceEvaluationOutcome = Literal["hit", "miss"]
 SettlementOutcome = Literal["settled", "full_refund", "race_cancelled", "horse_scratched"]
 StrategyMode = Literal["long_horizon", "single_race_opt"]
-ProRaceTactic = Literal["conservative", "standard", "diversify", "aggressive", "gamble"]
+ProRaceTactic = Literal[
+    "conservative",
+    "standard",
+    "diversify",
+    "aggressive",
+    "gamble",
+    "focus",
+    "defensive",
+]
 TacticProfileVersion = Literal["v2", "v3"]
 SingleRacePresetKey = ProRaceTactic
 NoBetStatus = Literal["warn", "stop"]
@@ -288,7 +296,7 @@ class PredictRaceRequest(BaseModel):
     strategy_mode: StrategyMode = "long_horizon"
     pro_race_tactic: ProRaceTactic | None = Field(
         default=None,
-        description="PRO 1 レース戦術 (conservative/diversify/aggressive/gamble)。指定時 single_race_opt",
+        description="PRO 1 レース戦術 (conservative/diversify/aggressive/focus)。gamble=legacy。指定時 single_race_opt",
     )
     single_race_overrides: SingleRaceOverrides | None = None
     single_race_preset: SingleRacePresetKey | None = Field(

@@ -26,6 +26,11 @@ _CONSERVATIVE_MIN_ODDS_WIDE_V1 = 3.0
 # Phase T U2 分散 v1: compound min_odds_wide=2.5 + wide_ev_add=+0.10 (unseal_with_monitoring · 2026-06-10)
 _DIVERSIFY_MIN_ODDS_WIDE_V1 = 2.5
 _DIVERSIFY_WIDE_EV_THRESHOLD_ADD_V1 = 0.10
+# Phase T U4 標準: ワイド券種を MILP から除外 (adopted · 2026-06-11)
+_U4_STANDARD_WIDE_WEIGHT = 0.0
+# Phase T U4 守備 def_s2_wide_exclude (adopted · 2026-06-11)
+_DEFENSIVE_MIN_ODDS_WIDE_V1 = 4.0
+_DEFENSIVE_MIN_ERI_V1 = 1.06
 
 TacticObjectiveMode = Literal["min_drawdown", "max_hit_frequency", "max_expected_profit", "max_participation"]
 TacticSelectorMode = Literal["greedy_marginal", "milp"]
@@ -35,6 +40,9 @@ TacticProfileVersion = Literal["v2", "v3"]
 ProTacticKey = Literal["conservative", "diversify", "aggressive", "gamble"]
 
 PRO_TACTIC_KEYS: tuple[ProTacticKey, ...] = ("conservative", "diversify", "aggressive", "gamble")
+
+# Phase T U4: UI/API 正本キー focus は実行時 gamble_v1 へ解決する (legacy: gamble)
+PRO_RACE_TACTIC_LEGACY_ALIASES: frozenset[str] = frozenset({"gamble"})
 
 # Phase Q4: 見送り逆転等の理由で本番参戦を停止していた戦術 (BT 参照用プロファイルは維持)
 # Phase T U2 (2026-06-10): diversify は compound v1 採用・監視付き封印解除済み
@@ -241,6 +249,42 @@ def apply_diversified_compound_v1(params: PortfolioParams) -> PortfolioParams:
     return updated.model_copy(
         update={"ev_threshold_wide": updated.ev_threshold_wide + _DIVERSIFY_WIDE_EV_THRESHOLD_ADD_V1},
     )
+
+
+def standard_wide_exclude_u4_overrides() -> dict[str, float]:
+    """標準プリセット U4: ワイド券種を MILP 配分から除外する."""
+    return {"w_wide": _U4_STANDARD_WIDE_WEIGHT}
+
+
+def apply_standard_wide_exclude_u4(params: PortfolioParams) -> PortfolioParams:
+    """標準戦術に Phase T U4 採用のワイド除外を適用する."""
+    return params.model_copy(update=standard_wide_exclude_u4_overrides())
+
+
+def defensive_s2_wide_exclude_overrides(*, base_eri: float) -> dict[str, float | bool]:
+    """守備 def_s2_wide_exclude: 4.0倍未満ワイド除外 + ERI 厳格化."""
+    return {
+        "min_odds_wide": _DEFENSIVE_MIN_ODDS_WIDE_V1,
+        "wide_min_odds_exclude_enabled": True,
+        "single_race_min_expected_return_index": max(base_eri, _DEFENSIVE_MIN_ERI_V1),
+    }
+
+
+def apply_defensive_s2_u4(params: PortfolioParams) -> PortfolioParams:
+    """守備戦術に Phase T U4 採用の def_s2_wide_exclude を適用する."""
+    base_eri = float(params.single_race_min_expected_return_index)
+    return params.model_copy(update=defensive_s2_wide_exclude_overrides(base_eri=base_eri))
+
+
+def resolve_defensive_base_params(base: PortfolioParams) -> PortfolioParams:
+    """守備 BT 正本: 標準 doctrine 面. U4 ワイド全除外は含めない."""
+    from vanguard.services.tactical_policy import apply_standard_bt_doctrine_policy
+
+    standard = extract_standard_surface(base)
+    pro_cap = max(base.max_bet_per_race, 0)
+    if pro_cap > 0:
+        standard = standard.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    return apply_standard_bt_doctrine_policy(params=standard)
 
 
 def _conservative_ev_threshold_add() -> dict[BetType, float]:
@@ -463,23 +507,35 @@ TACTIC_DELTAS: dict[ProTacticKey, TacticDelta] = {
 }
 
 
+def resolve_pro_race_tactic_canonical(pro_race_tactic: ProRaceTactic | None) -> ProRaceTactic | None:
+    """API/UI 正本キー (focus) を実行キーへ解決する。gamble は legacy alias として gamble へ。"""
+    if pro_race_tactic is None:
+        return None
+    if pro_race_tactic == "focus":
+        return "gamble"
+    return pro_race_tactic
+
+
 def get_tactic_delta(pro_race_tactic: ProRaceTactic) -> TacticDelta | None:
     """PRO 四戦術の TacticDelta を返す。standard は None."""
-    if pro_race_tactic in PRO_TACTIC_KEYS:
-        return TACTIC_DELTAS[pro_race_tactic]
+    execution_tactic = resolve_pro_race_tactic_canonical(pro_race_tactic)
+    if execution_tactic is not None and execution_tactic in PRO_TACTIC_KEYS:
+        return TACTIC_DELTAS[execution_tactic]
     return None
 
 
 def get_tactic_profile(pro_race_tactic: ProRaceTactic) -> TacticProfile | None:
     """PRO 四戦術の TacticProfile を返す。standard は None."""
-    if pro_race_tactic in PRO_TACTIC_KEYS:
-        return TACTIC_PROFILES[pro_race_tactic]
+    execution_tactic = resolve_pro_race_tactic_canonical(pro_race_tactic)
+    if execution_tactic is not None and execution_tactic in PRO_TACTIC_KEYS:
+        return TACTIC_PROFILES[execution_tactic]
     return None
 
 
 def is_pro_tactic_profile_key(pro_race_tactic: ProRaceTactic | None) -> bool:
     """v3 Delta 正本の PRO 四戦術かどうか (standard / legacy preset 以外)."""
-    return pro_race_tactic is not None and pro_race_tactic in PRO_TACTIC_KEYS
+    execution_tactic = resolve_pro_race_tactic_canonical(pro_race_tactic)
+    return execution_tactic is not None and execution_tactic in PRO_TACTIC_KEYS
 
 
 def resolve_legacy_pro_race_tactic(
@@ -498,7 +554,10 @@ def resolve_pro_race_tactic_for_execution(
     *,
     tactic_profile_version: TacticProfileVersion | None = None,
 ) -> ProRaceTactic | None:
-    """実行解決: v2 snapshot の aggressive は gamble、v3 API の aggressive は新積極."""
+    """実行解決: focus→gamble · v2 snapshot の aggressive は gamble、v3 API の aggressive は新積極."""
+    canonical = resolve_pro_race_tactic_canonical(pro_race_tactic)
+    if canonical != pro_race_tactic:
+        return canonical
     if pro_race_tactic != "aggressive":
         return pro_race_tactic
     if tactic_profile_version == "v2":

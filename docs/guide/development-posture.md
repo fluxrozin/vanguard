@@ -132,8 +132,9 @@
 | **U1** | [`v39_combo87106_shadow_deepening_plan.md`](../plan/active/v39_combo87106_shadow_deepening_plan.md) — COMBO 追加 BT   | ✅ **2026-06-09 完走**                                                                                       |
 | **U2** | [`v39_data_triggered_optional_lanes_plan.md`](../plan/active/v39_data_triggered_optional_lanes_plan.md) — OOF / Q3 DB | **waived**（[evidence](../analysis/evidence/v39_u2_lanes_waived_20260609.md)）                               |
 | **U3** | 四半期レビュー（本計画 §4）                                                                                           | ✅ **2026-06-09 完走** — [minutes](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) |
+| **U4** | Phase T プリセットラインアップ再設計 · CB monitor_only                                                                | ✅ **2026-06-11 完走** — [U4 closure](../analysis/evidence/phase_t_u4_lane_closure_20260611.md) · 開発反映済 |
 
-**本番 TOML 自動反映なし** — 開発 Shadow · evidence のみ。
+**本番 TOML 自動反映なし** — 開発 Shadow · evidence · API/UI 開発反映のみ。
 
 ---
 

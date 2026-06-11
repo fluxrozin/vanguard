@@ -35,13 +35,14 @@
 
 ## 3. 進行中計画（active）
 
-| 計画                        | ファイル                                                                                                                          | 状態                           |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **v39 次四半期（2026 Q3）** | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)                                     | ✅ **closed**（U3 2026-06-09） |
-| U1 COMBO 深掘り             | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)                                       | ✅ 完走                        |
-| U2 データ待ちレーン         | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md)                                   | **waived**                     |
-| U3 合議                     | [`v39_u3_quarterly_review_council_minutes_20260609.md`](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) | ✅ 完走                        |
-| v39 チェックリスト          | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                                                                 | U1–U3 追跡                     |
+| 計画                        | ファイル                                                                                                                          | 状態                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **v39 次四半期（2026 Q3）** | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)                                     | ✅ **closed**（U3 2026-06-09）    |
+| U1 COMBO 深掘り             | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)                                       | ✅ 完走                           |
+| U2 データ待ちレーン         | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md)                                   | **waived**                        |
+| U3 合議                     | [`v39_u3_quarterly_review_council_minutes_20260609.md`](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) | ✅ 完走                           |
+| v39 チェックリスト          | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                                                                 | U1–U3 追跡                        |
+| **Phase T U4**              | [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                                 | ✅ **2026-06-11 完走** · 開発反映 |
 
 ---
 

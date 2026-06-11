@@ -8,6 +8,8 @@ import { LabeledJsonBlock } from "@/components/v2/labeled-json-view";
 import { ShrinkPhaseIndicator } from "@/components/v2/shrink-phase-indicator";
 import { V2DevDashboardOpsSection } from "@/components/v2/v2-dev-dashboard-ops-section";
 import { V2AutoHaltCard } from "@/components/v2/v2-auto-halt-card";
+import { V2BreakerStateBanner } from "@/components/v2/v2-breaker-state-banner";
+import { V2BreakerStatePanel } from "@/components/v2/v2-breaker-state-panel";
 import { V2BetTypeMetricsCard } from "@/components/v2/v2-bet-type-metrics-card";
 import { V2DoctrineAlignmentPanel } from "@/components/v2/v2-doctrine-alignment-panel";
 import { V2HitRateContextCard } from "@/components/v2/v2-hit-rate-context-card";
@@ -40,6 +42,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  fetchBreakerState,
   fetchPerformanceDashboard,
   fetchWeeklyLatest,
   fetchWeeklyProgress,
@@ -55,6 +58,10 @@ import {
   parseHitRateContextFromLatest,
 } from "@/lib/v2-monitoring";
 import { parseDoctrineAlignmentFromLatest } from "@/lib/v2-doctrine-alignment";
+import {
+  monitorOnlyBreakerPlaceholder,
+  type BreakerStateResponse,
+} from "@/lib/v2-circuit-breaker-state";
 import { parsePerformanceDashboard } from "@/lib/v2-performance-dashboard";
 import {
   parseWeeklyTraceabilityFromLatest,
@@ -152,6 +159,9 @@ export function V2ProPerformanceDashboardView({
   const [rollingCards, setRollingCards] =
     useState<WeeklyRollingHistoryCards | null>(null);
   const [rollingRows, setRollingRows] = useState<WeeklyRollingHistoryRow[]>([]);
+  const [breakerState, setBreakerState] = useState<BreakerStateResponse | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [section, setSection] = useState<DashboardSectionId>(initialSection);
@@ -162,58 +172,8 @@ export function V2ProPerformanceDashboardView({
     setPerformanceError(null);
 
     try {
-      const [p, l, rh, actions, performanceResult] = await Promise.all([
-        fetchWeeklyProgress(),
-        fetchWeeklyLatest(),
-        fetchWeeklyRollingHistory(),
-        showDevOpsPanels
-          ? fetchWeeklyRecentActions()
-          : Promise.resolve({ rows: [] as WeeklyRecentActionRow[] }),
-        fetchPerformanceDashboard().then(
-          (data) => ({ ok: true as const, data }),
-          (e: unknown) => ({
-            ok: false as const,
-            message:
-              e instanceof Error
-                ? e.message
-                : DASHBOARD_COPY.performanceLoadFailed,
-          }),
-        ),
-      ]);
-
-      setProgress(p);
-      setLatest(l);
-      setRecentActions(actions.rows ?? []);
-      setRollingCards(rh.cards ?? null);
-      setRollingRows(rh.rows ?? []);
-
-      if (performanceResult.ok) {
-        setPerformanceRaw(performanceResult.data);
-      } else {
-        setPerformanceRaw(null);
-        setPerformanceError(performanceResult.message);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "データの取得に失敗した");
-      setProgress(null);
-      setLatest(null);
-      setRecentActions([]);
-      setRollingCards(null);
-      setRollingRows([]);
-      setPerformanceRaw(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [showDevOpsPanels]);
-
-  useEffect(() => {
-    let canceled = false;
-    void (async () => {
-      setLoading(true);
-      setError(null);
-      setPerformanceError(null);
-      try {
-        const [p, l, rh, actions, performanceResult] = await Promise.all([
+      const [p, l, rh, actions, performanceResult, breakerRaw] =
+        await Promise.all([
           fetchWeeklyProgress(),
           fetchWeeklyLatest(),
           fetchWeeklyRollingHistory(),
@@ -230,7 +190,63 @@ export function V2ProPerformanceDashboardView({
                   : DASHBOARD_COPY.performanceLoadFailed,
             }),
           ),
+          fetchBreakerState().catch(() => null),
         ]);
+
+      setProgress(p);
+      setLatest(l);
+      setRecentActions(actions.rows ?? []);
+      setRollingCards(rh.cards ?? null);
+      setRollingRows(rh.rows ?? []);
+      setBreakerState(breakerRaw);
+
+      if (performanceResult.ok) {
+        setPerformanceRaw(performanceResult.data);
+      } else {
+        setPerformanceRaw(null);
+        setPerformanceError(performanceResult.message);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "データの取得に失敗した");
+      setProgress(null);
+      setLatest(null);
+      setRecentActions([]);
+      setRollingCards(null);
+      setRollingRows([]);
+      setPerformanceRaw(null);
+      setBreakerState(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [showDevOpsPanels]);
+
+  useEffect(() => {
+    let canceled = false;
+    void (async () => {
+      setLoading(true);
+      setError(null);
+      setPerformanceError(null);
+      try {
+        const [p, l, rh, actions, performanceResult, breakerRaw] =
+          await Promise.all([
+            fetchWeeklyProgress(),
+            fetchWeeklyLatest(),
+            fetchWeeklyRollingHistory(),
+            showDevOpsPanels
+              ? fetchWeeklyRecentActions()
+              : Promise.resolve({ rows: [] as WeeklyRecentActionRow[] }),
+            fetchPerformanceDashboard().then(
+              (data) => ({ ok: true as const, data }),
+              (e: unknown) => ({
+                ok: false as const,
+                message:
+                  e instanceof Error
+                    ? e.message
+                    : DASHBOARD_COPY.performanceLoadFailed,
+              }),
+            ),
+            fetchBreakerState().catch(() => null),
+          ]);
         if (canceled) {
           return;
         }
@@ -239,6 +255,7 @@ export function V2ProPerformanceDashboardView({
         setRecentActions(actions.rows ?? []);
         setRollingCards(rh.cards ?? null);
         setRollingRows(rh.rows ?? []);
+        setBreakerState(breakerRaw);
         if (performanceResult.ok) {
           setPerformanceRaw(performanceResult.data);
         } else {
@@ -326,6 +343,20 @@ export function V2ProPerformanceDashboardView({
             {DASHBOARD_COPY.reload}
           </Button>
         </div>
+      </div>
+
+      <div className="space-y-4 px-4 md:px-0">
+        <V2BreakerStateBanner
+          snapshot={
+            breakerState ??
+            monitorOnlyBreakerPlaceholder(
+              error
+                ? "ブレーカー状態の取得に失敗しました（monitor_only 表示を継続）"
+                : "ブレーカー状態を読み込み中です",
+            )
+          }
+        />
+        {breakerState ? <V2BreakerStatePanel snapshot={breakerState} /> : null}
       </div>
 
       <div className="flex flex-wrap gap-2 px-4 md:px-0">

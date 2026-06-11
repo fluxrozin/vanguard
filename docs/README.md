@@ -96,9 +96,9 @@
 16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
 17. **開発計画**: [`docs/plan/README.md`](plan/README.md) — 進行中は `active/`、履歴は `history/plans/`
 18. **思想原稿**: [`docs/doctrine/README.md`](doctrine/README.md) — Vol.I–VI HTML（overview は実装一致部分の要約）
-19. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1 COMBO · U2 データ待ち · U3 合議
-20. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走**）
-21. 横断同期: [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+19. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1–U3 **closed** · **Phase T U4 完走**（2026-06-11）
+20. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
+21. 横断同期: [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
 22. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
 23. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 

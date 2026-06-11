@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-09T05:32:28.853693+00:00",
+  "generated_at": "2026-06-11T06:43:20.455036+00:00",
   "approach": "phase_p1_unreflected_impl_bt",
   "approach_version": "p1_aud6_10_eval_v1",
   "bt_status": "COMPLETE",
@@ -9,14 +9,14 @@
   },
   "baseline": {
     "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/baseline_pro_quint_bt.json",
-    "standard_combined_roi": 1.2122708855874975,
-    "standard_combined_roi_pct": 121.22708855874976,
+    "standard_combined_roi": 1.3783104293171407,
+    "standard_combined_roi_pct": 137.83104293171405,
     "preset_rois": {
-      "standard": 1.2122708855874975,
-      "conservative": 0.9507784214337437,
-      "diversified": 1.0930841322848217,
-      "aggressive": 1.3620803522289489,
-      "gamble": 1.2495135860449513
+      "standard": 1.3783104293171407,
+      "conservative": 0.20512820512820512,
+      "diversified": 4.312048192771084,
+      "aggressive": 1.0504050596930075,
+      "gamble": 1.3853335914311524
     },
     "window_keys": [
       "eval_2023_2024",
@@ -52,21 +52,21 @@
       "verdict": "BT_COMPLETE",
       "bt": {
         "output_path": "artifacts/monitoring/p1_unreflected_impl_bt_runs/aud6_variant_bt.json",
-        "standard_combined_roi": 1.3448473282442748,
-        "standard_combined_roi_pct": 134.48473282442748,
+        "standard_combined_roi": 1.058567662565905,
+        "standard_combined_roi_pct": 105.8567662565905,
         "preset_rois": {
-          "standard": 1.3448473282442748,
-          "conservative": 0.9507784214337437,
-          "diversified": 1.0930841322848217,
-          "aggressive": 1.356109589041096,
-          "gamble": 1.190949135638298
+          "standard": 1.058567662565905,
+          "conservative": 0.20512820512820512,
+          "diversified": 4.312048192771084,
+          "aggressive": 1.0459358739980311,
+          "gamble": 1.360362739919
         },
         "window_keys": [
           "eval_2023_2024",
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 13.257644265677726
+      "delta_vs_baseline_std_roi_pp": -31.97427667512356
     },
     {
       "aud_id": "AUD-7",
@@ -90,17 +90,17 @@
         "standard_combined_roi_pct": 152.10777978805893,
         "preset_rois": {
           "standard": 1.5210777978805894,
-          "conservative": 0.9402177994742771,
-          "diversified": 1.0296696872259574,
-          "aggressive": 1.7301967038809145,
-          "gamble": 1.7512443727172344
+          "conservative": 0.3427710843373494,
+          "diversified": 1.673529411764706,
+          "aggressive": 1.1075871386111862,
+          "gamble": 1.7130908508251883
         },
         "window_keys": [
           "eval_2023_2024",
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 30.880691229309186
+      "delta_vs_baseline_std_roi_pp": 14.276736856344874
     },
     {
       "aud_id": "AUD-8",
@@ -124,17 +124,17 @@
         "standard_combined_roi_pct": 162.20472440944883,
         "preset_rois": {
           "standard": 1.6220472440944882,
-          "conservative": 0.9144515162860352,
-          "diversified": 1.0317430080526453,
-          "aggressive": 1.3209,
-          "gamble": 1.1463716018872163
+          "conservative": 1.321688500727802,
+          "diversified": 1.0047225284821757,
+          "aggressive": 0.9871521210483654,
+          "gamble": 1.1540182270091135
         },
         "window_keys": [
           "eval_2023_2024",
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 40.977635850699066
+      "delta_vs_baseline_std_roi_pp": 24.373681477734756
     },
     {
       "aud_id": "AUD-9",
@@ -165,7 +165,7 @@
         ],
         "simulation_path": "milp_simulate_window"
       },
-      "delta_vs_baseline_std_roi_pp": -13.76695492846023
+      "delta_vs_baseline_std_roi_pp": -30.370909301424543
     },
     {
       "aud_id": "AUD-10",
@@ -189,17 +189,17 @@
         "standard_combined_roi_pct": 152.10777978805893,
         "preset_rois": {
           "standard": 1.5210777978805894,
-          "conservative": 0.9402177994742771,
-          "diversified": 1.0296696872259574,
-          "aggressive": 1.7301967038809145,
-          "gamble": 1.7512443727172344
+          "conservative": 0.3427710843373494,
+          "diversified": 1.673529411764706,
+          "aggressive": 1.1075871386111862,
+          "gamble": 1.7130908508251883
         },
         "window_keys": [
           "eval_2023_2024",
           "eval_2024_2025"
         ]
       },
-      "delta_vs_baseline_std_roi_pp": 30.880691229309186
+      "delta_vs_baseline_std_roi_pp": 14.276736856344874
     }
   ],
   "notes": [

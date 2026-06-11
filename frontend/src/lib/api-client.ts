@@ -469,6 +469,13 @@ export function fetchPerformanceDashboard(): Promise<Record<string, unknown>> {
   return fetchJson<Record<string, unknown>>("/monitoring/performance");
 }
 
+/** サーキットブレーカー monitor_only 運用状態 */
+export function fetchBreakerState(): Promise<
+  import("./v2-circuit-breaker-state").BreakerStateResponse
+> {
+  return fetchJson("/v2/dashboard/breaker-state");
+}
+
 export function fetchPortfolioBudget(): Promise<PortfolioBudgetSnapshot> {
   return fetchWithReadCache(
     "portfolio:budget",

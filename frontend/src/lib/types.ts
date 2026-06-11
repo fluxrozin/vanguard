@@ -92,3 +92,5 @@ export interface RaceOperationalStatusItem {
   purchase_prediction_version?: string | null;
   evaluation_outcome?: "hit" | "miss" | null;
 }
+
+export type BreakerStateResponse = Schemas["BreakerStateResponse"];

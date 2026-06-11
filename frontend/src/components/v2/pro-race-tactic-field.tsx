@@ -44,7 +44,7 @@ function fromProRaceTacticSegmentValue(
 }
 
 export type ProRaceTacticBudgetCaps = Partial<
-  Record<ProRaceTacticUiKey | "standard", number>
+  Record<ProRaceTacticUiKey | "standard" | "gamble", number>
 >;
 
 interface ProRaceTacticFieldProps {
@@ -73,6 +73,9 @@ function resolveTacticBudgetCap(
     return undefined;
   }
   const key = choiceValue ?? "standard";
+  if (choiceValue === "focus") {
+    return caps.focus ?? caps.gamble;
+  }
   return caps[key];
 }
 

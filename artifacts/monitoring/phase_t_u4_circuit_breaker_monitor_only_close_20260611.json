@@ -1,0 +1,71 @@
+{
+  "experiment_id": "phase_t_u4_circuit_breaker_monitor_only_close",
+  "closed_at": "2026-06-11",
+  "scope": "monitor_only",
+  "status": "closed",
+  "operational_verdict": "operationally_accepted",
+  "auto_switch_enabled": false,
+  "auto_switch_phase": "deferred_separate_phase",
+  "closure_statement": "Phase T U4 Circuit Breaker は monitor_only として完了。運用判定は operationally_accepted。自動切替は未採用・OFF維持。残課題は monitor_only 運用期間バックログとして管理し、自動切替判断は別フェーズで扱う。",
+  "completion_checklist": {
+    "design": "complete",
+    "simulation_audit": "complete",
+    "pre_implementation_spec": "complete",
+    "monitor_only_api_ui": "complete",
+    "runtime_audit": "complete",
+    "evidence_quality_patch_v2": "complete",
+    "sensor_shadow_verification": "complete",
+    "operational_verdict": "operationally_accepted",
+    "auto_switch": "off_deferred"
+  },
+  "final_verification_summary": {
+    "hit_z": {
+      "implementation_basis": "fixed_baseline_hit_rate_0.079",
+      "uses_predicted_probability": false,
+      "required_input_fields": ["actual_hit"],
+      "runtime_eligible": true,
+      "runtime_value": 1.0747946553531977,
+      "observation_count": 393
+    },
+    "s2_shadow_filter": {
+      "real_window_before_after": [344, 138],
+      "excluded_by_ev_threshold": 206,
+      "missing_ticket_type_count": 0,
+      "synthetic_test_passed": true,
+      "copy_suspicion_closed": true
+    },
+    "c1_shadow_filter": {
+      "stake_before_after_jpy": [237800, 225400],
+      "budget_cap_applied": true,
+      "synthetic_test_passed": true,
+      "copy_suspicion_closed": true
+    }
+  },
+  "non_blocking_backlog": [
+    "focus_shadow_stream",
+    "heartbeat_policy",
+    "shared_audit_emitter_state",
+    "production_ticket_ledger_reaggregation",
+    "dd_recovery_v3",
+    "daily_loss_calibration"
+  ],
+  "auto_switch_entry_conditions": [
+    "production_pipeline_100yen_ticket_ledger_reaggregation",
+    "auto_halt_reference_exceedance_review"
+  ],
+  "shadow_accounting_basis": {
+    "mode": "scaled_fractional",
+    "note": "monitor_only 完了条件。自動切替採用判断には production_pipeline 再集計が必要。"
+  },
+  "evidence_chain": {
+    "design": "docs/analysis/evidence/phase_t_u4_circuit_breaker_design_20260611.md",
+    "simulation_audit": "docs/analysis/evidence/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.md",
+    "pre_implementation_spec": "docs/analysis/evidence/phase_t_u4_circuit_breaker_pre_implementation_spec_patch_20260611.md",
+    "runtime_audit": "docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_runtime_audit_patch_20260611.md",
+    "evidence_quality_v2": "docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_v2_20260611.md",
+    "sensor_shadow_verification": "docs/analysis/evidence/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.md",
+    "sensor_shadow_json": "artifacts/monitoring/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.json",
+    "operational_backlog": "docs/design/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md"
+  },
+  "next_phase": "phase_t_u4_comprehensive_close_record"
+}

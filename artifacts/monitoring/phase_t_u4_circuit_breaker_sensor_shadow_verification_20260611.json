@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-06-11T04:05:02.876738+00:00",
+  "experiment_id": "phase_t_u4_circuit_breaker_sensor_shadow_verification",
+  "status": "operationally_accepted",
+  "auto_switch_enabled": false,
+  "effective_preset_auto_change": false,
+  "hit_z_formula_audit": {
+    "registered_rationale": "actual hit-rate based z, not predicted probability based",
+    "implementation_basis": "fixed_baseline_hit_rate",
+    "uses_predicted_probability": false,
+    "baseline_hit_rate": 0.079,
+    "formula_matches_registered_spec": true,
+    "required_input_fields": [
+      "actual_hit"
+    ],
+    "optional_input_fields": []
+  },
+  "hit_z_runtime_sample": {
+    "trigger_id": "rolling_50_hit_z",
+    "metric": "hit_z",
+    "value": 1.0747946553531977,
+    "watch_threshold": -1.5,
+    "fire_threshold": -2.0,
+    "recovery_threshold": -1.0,
+    "distance_pct": 1.0,
+    "eligible": true,
+    "reason_if_ineligible": null,
+    "status": "met",
+    "display_label": "—",
+    "minimum_observation_count": 50,
+    "current_observation_count": 393,
+    "valid_input_count": 50,
+    "required_input_fields": [
+      "actual_hit"
+    ],
+    "missing_input_fields": [],
+    "baseline_hit_rate": 0.079,
+    "uses_predicted_probability": false,
+    "cooldown_remaining": null
+  },
+  "shadow_filter_action_verification": {
+    "s2_synthetic_test_passed": true,
+    "c1_synthetic_test_passed": true,
+    "s2_filter_action_verified": true,
+    "c1_filter_action_verified": true,
+    "s2_copy_suspicion_closed": true,
+    "c1_copy_suspicion_closed": true,
+    "s2_match_reason": null
+  },
+  "shadow_filter_diagnostics": {
+    "standard": {
+      "available": true,
+      "n_tickets": 344,
+      "n_by_ticket_type": {
+        "exacta": 70,
+        "trio": 69,
+        "show": 59,
+        "wide": 58,
+        "win": 37,
+        "frame_quinella": 27,
+        "trifecta": 24
+      },
+      "unknown_ticket_type_count": 0,
+      "missing_ticket_type_count": 0,
+      "stake_jpy": 237800,
+      "profit_jpy": -92979,
+      "accounting_basis": "scaled_fractional",
+      "unavailable_reason": null
+    },
+    "def_s2_wide_exclude": {
+      "available": true,
+      "n_tickets_before_filter": 344,
+      "n_tickets_after_filter": 138,
+      "filter_pass_rate": 0.4011627906976744,
+      "stake_before_filter_jpy": 237800,
+      "stake_after_filter_jpy": 102700,
+      "profit_jpy": -18540,
+      "excluded_by_ticket_type": 0,
+      "excluded_by_ev_threshold": 206,
+      "excluded_by_other": 0,
+      "eligible_for_ticket_type_exclusion": 0,
+      "eligible_for_ev_exclusion": 206,
+      "filter_applied": true,
+      "budget_cap_applied": null,
+      "n_races_before": null,
+      "n_races_after": null,
+      "stake_ratio_after_filter": null,
+      "filter_action_verified_by_synthetic_test": true,
+      "unavailable_reason": null
+    },
+    "def_c1_half_budget": {
+      "available": true,
+      "n_tickets_before_filter": 344,
+      "n_tickets_after_filter": 344,
+      "filter_pass_rate": 1.0,
+      "stake_before_filter_jpy": 237800,
+      "stake_after_filter_jpy": 225400,
+      "profit_jpy": -80594,
+      "excluded_by_ticket_type": 0,
+      "excluded_by_ev_threshold": 0,
+      "excluded_by_other": 0,
+      "eligible_for_ticket_type_exclusion": 0,
+      "eligible_for_ev_exclusion": 0,
+      "filter_applied": true,
+      "budget_cap_applied": true,
+      "n_races_before": 80,
+      "n_races_after": 80,
+      "stake_ratio_after_filter": 0.9478553406223718,
+      "filter_action_verified_by_synthetic_test": true,
+      "unavailable_reason": null
+    }
+  },
+  "ticket_type_diagnostics": {
+    "n_by_ticket_type": {
+      "exacta": 70,
+      "trio": 69,
+      "show": 59,
+      "wide": 58,
+      "win": 37,
+      "frame_quinella": 27,
+      "trifecta": 24
+    },
+    "unknown_ticket_type_count": 0,
+    "missing_ticket_type_count": 0
+  },
+  "acceptance_self_check": {
+    "standard_n_tickets_gt_zero": true,
+    "standard_stake_jpy_gt_zero": true,
+    "shadow_filter_diagnostics_non_empty": true,
+    "ticket_type_diagnostics_present": true,
+    "hit_z_runtime_eligible_or_valid_reason": true,
+    "acceptance_evidence_valid": true
+  },
+  "backlog_updates": {
+    "predicted_probability_mapping": "mid_priority_non_hit_z_prerequisite",
+    "focus_shadow_stream": "high_priority"
+  },
+  "audit_jsonl_path": "artifacts/monitoring/circuit_breaker_audit_after_sensor_shadow_verification_20260611.jsonl",
+  "rerun_command": "uv run task analysis:run-phase-t-u4-circuit-breaker-sensor-shadow-verification"
+}

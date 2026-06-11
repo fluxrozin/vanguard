@@ -45,10 +45,12 @@ def test_get_pro_race_tactic_budget_caps() -> None:
     )
     assert caps == {
         "standard": 5000,
+        "defensive": 5000,
         "conservative": 1900,
         "diversify": 5000,
         "aggressive": 5000,
         "gamble": 5000,
+        "focus": 5000,
     }
 
 

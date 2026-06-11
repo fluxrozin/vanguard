@@ -1,0 +1,87 @@
+{
+  "generated_at": "2026-06-11T03:15:00+00:00",
+  "experiment_id": "phase_t_u4_circuit_breaker_monitor_only_acceptance_log_review",
+  "status": "accepted_with_backlog",
+  "verdict_ja": "monitor_only 運用開始を条件付きで承認する。ゲージ欠測表示の追加修正を推奨する。",
+  "auto_switch_enabled": false,
+  "effective_preset_auto_change": false,
+  "log_review": {
+    "jsonl_present": true,
+    "post_patch_jsonl_path": "artifacts/monitoring/circuit_breaker_audit_after_runtime_patch_20260611.jsonl",
+    "pre_patch_archive_path": "artifacts/monitoring/circuit_breaker_audit_pre_runtime_patch_20260611.jsonl",
+    "pre_patch_entry_count": 9,
+    "post_patch_entry_count": 2,
+    "post_patch_has_event_type": true,
+    "normal_get_appends_log": false,
+    "normal_get_trials": 3,
+    "debug_snapshot_event_present": true,
+    "transition_event_present": true,
+    "transition_from": "RECOVERY_PENDING",
+    "transition_to": "DEEP"
+  },
+  "acceptance_checks": {
+    "state_is_deep_when_recovery_conditions_unmet": true,
+    "current_state": "DEEP",
+    "recovery_checklist_met_count": 1,
+    "missing_metrics_preserve_null_in_trigger_values": true,
+    "missing_recovery_conditions_not_met": true,
+    "gauge_null_coercion_fixed": false,
+    "shadow_s2_c1_available": true,
+    "shadow_s2_continue_jpy": -72201,
+    "shadow_c1_deep_jpy": -59813,
+    "focus_available_false_with_reason": true,
+    "jpy_fields_integer": true,
+    "auto_switch_still_false": true,
+    "effective_preset_not_auto_changed": true
+  },
+  "api_snapshot": {
+    "state_label_ja": "深退避中",
+    "reason_summary": "復帰条件未充足",
+    "original_requested_preset": "standard",
+    "effective_preset": "standard"
+  },
+  "backlog": {
+    "gauge_null_coercion_fix": {
+      "priority": "high",
+      "reason": "trigger_values は null だが距離ゲージが 0.0 / distance_pct=1.0 になる"
+    },
+    "focus_shadow_stream": {
+      "backlog_item": "focus_shadow_stream",
+      "priority": "high",
+      "reason": "calibration_drift の primary fallback が focus_with_budget_cap であり、較正劣化分岐の証拠蓄積に必要"
+    },
+    "heartbeat_policy": {
+      "enabled": true,
+      "frequency": "daily_or_race_day",
+      "writes_when": "scheduled_job_only",
+      "fields": [
+        "current_state",
+        "auto_switch_enabled",
+        "config_hash",
+        "registered_threshold_version",
+        "shadow_availability",
+        "last_transition_at"
+      ],
+      "reason": "ログの空白が健全な無変化なのか監視停止なのか区別するため"
+    },
+    "shared_audit_emitter_state": {
+      "backlog_item": "shared_audit_emitter_state",
+      "priority": "medium",
+      "trigger": "before_multi_worker_deployment",
+      "candidate_backends": ["SQLite", "Postgres", "Redis"],
+      "note": "現行 emitter state は単一ワーカー前提（ローカル JSON ファイル）"
+    },
+    "dd_recovery_v3": {
+      "priority": "medium",
+      "note": "post-fire segment shadow_standard_equity_dd を復帰判定候補として比較"
+    },
+    "daily_loss_jpy_recalibration": {
+      "priority": "medium",
+      "note": "本番日次露出に応じて fire 閾値を再校正"
+    },
+    "future_auto_switch_criteria": {
+      "priority": "ongoing",
+      "note": "no_breaker だけでなく auto_halt_reference 超えが必要"
+    }
+  }
+}

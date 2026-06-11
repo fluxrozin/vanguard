@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-06-11T06:10:34.693606+00:00",
+  "experiment_id": "phase_t_u4_lane_closure",
+  "approach": "phase_t_u4_lane_closure",
+  "approach_version": "u4_lane_closure_v1",
+  "status": "closed",
+  "verdict": "adopted",
+  "lineup": [
+    {
+      "key": "standard",
+      "label": "標準 (ワイド除外)",
+      "status": "adopted"
+    },
+    {
+      "key": "focus",
+      "label": "集中 (gamble_v1)",
+      "status": "adopted"
+    },
+    {
+      "key": "defensive",
+      "label": "守備 (def_s2_wide_exclude)",
+      "status": "adopted"
+    }
+  ],
+  "milestones": [
+    {
+      "stage": "設計材料・解剖",
+      "status": "complete"
+    },
+    {
+      "stage": "focus / 守備 / 会計 / CB",
+      "status": "complete"
+    },
+    {
+      "stage": "ワイド除外 AB",
+      "status": "adopted"
+    },
+    {
+      "stage": "ablation",
+      "status": "validation_pass"
+    },
+    {
+      "stage": "封印窓",
+      "status": "closed"
+    }
+  ],
+  "forward_validation": {
+    "wide_exclude_status": "adopted",
+    "wide_exclude_adopted": true,
+    "ablation_status": "validation_pass"
+  },
+  "sealed_judgment": {
+    "verdict": "adopted",
+    "lineup_adopted": true
+  },
+  "evidence_chain": [
+    {
+      "stage": "起票",
+      "path": "docs/analysis/evidence/phase_t_u4_preset_lineup_redesign_entry_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "v2c OOF 延伸",
+      "path": "docs/analysis/evidence/phase_t_u4_v2c_oof_extension_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "標準失敗解剖",
+      "path": "docs/analysis/evidence/phase_t_u4_standard_failure_dissection_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "標準追加分解",
+      "path": "docs/analysis/evidence/phase_t_u4_standard_failure_followup_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "focus v3.1",
+      "path": "docs/analysis/evidence/phase_t_u4_focus_design_v31_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "ステーク会計統一",
+      "path": "docs/analysis/evidence/phase_t_u4_stake_accounting_unification_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "守備設計",
+      "path": "docs/analysis/evidence/phase_t_u4_defensive_zerobase_design_20260610.md",
+      "exists": true
+    },
+    {
+      "stage": "守備監査",
+      "path": "docs/analysis/evidence/phase_t_u4_defensive_zerobase_design_audit_patch_20260611.md",
+      "exists": true
+    },
+    {
+      "stage": "CB monitor_only 完了",
+      "path": "docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_close_20260611.md",
+      "exists": true
+    },
+    {
+      "stage": "ワイド除外 AB",
+      "path": "docs/analysis/evidence/phase_t_u4_standard_wide_exclude_ab_20260611.md",
+      "exists": true
+    },
+    {
+      "stage": "ablation",
+      "path": "docs/analysis/evidence/phase_t_u4_preset_lineup_ablation_20260611.md",
+      "exists": true
+    },
+    {
+      "stage": "封印窓最終判定",
+      "path": "docs/analysis/evidence/phase_t_u4_sealed_final_judgment_20260611.md",
+      "exists": true
+    }
+  ],
+  "checks": {
+    "design_evidence_complete": true,
+    "wide_ab_complete": true,
+    "ablation_complete": true,
+    "sealed_judgment_complete": true,
+    "cb_monitor_only_closed": true,
+    "production_toml_unchanged": true
+  },
+  "notes": [
+    "本番 TOML 自動反映なし（開発姿勢 2026-06-08）。",
+    "CB 自動切替は別フェーズ。monitor_only 完了済み。",
+    "中穴 (mid_range) は研究保留・本線外。"
+  ]
+}

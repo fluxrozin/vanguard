@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-06-11T03:48:09.423565+00:00",
+  "experiment_id": "phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_v2",
+  "status": "operationally_accepted",
+  "auto_switch_enabled": false,
+  "effective_preset_auto_change": false,
+  "closed_items": {
+    "transition_order_reason": true,
+    "shadow_accounting_basis": true
+  },
+  "fixed_items": {
+    "gauge_reason_codes_split": true,
+    "empty_window_null_semantics": true,
+    "filter_pass_rate_null_on_zero_denominator": true,
+    "snapshot_previous_state_semantics": true
+  },
+  "non_empty_acceptance": {
+    "acceptance_evidence_valid": true,
+    "acceptance_self_check": {
+      "standard_n_tickets_gt_zero": true,
+      "standard_stake_jpy_gt_zero": true,
+      "shadow_filter_diagnostics_non_empty": true,
+      "acceptance_evidence_valid": true
+    },
+    "standard_n_tickets": 300,
+    "standard_stake_jpy": 210000,
+    "shadow_filter_diagnostics_non_empty": true,
+    "s2_filter_applied": true,
+    "s2_n_tickets_before_filter": 300,
+    "s2_n_tickets_after_filter": 300,
+    "s2_excluded_by_ticket_type": 0,
+    "s2_excluded_by_ev_threshold": 0,
+    "s2_copy_suspicion_closed": true,
+    "s2_match_reason": "legitimate_full_pass_no_wide_low_odds_exclusions",
+    "audit_jsonl_path": "artifacts/monitoring/circuit_breaker_audit_after_evidence_quality_patch_v2_non_empty_20260611.jsonl"
+  },
+  "empty_window_semantics": {
+    "standard_profit_jpy_null": true,
+    "all_candidates_available_false": true,
+    "filter_pass_rate_null": true,
+    "audit_jsonl_path": "artifacts/monitoring/circuit_breaker_audit_after_evidence_quality_patch_v2_empty_window_20260611.jsonl",
+    "audit_record_count": 1
+  },
+  "gauge_eligibility_sample": {
+    "trigger_id": "rolling_50_hit_z",
+    "metric": "hit_z",
+    "value": null,
+    "watch_threshold": -1.5,
+    "fire_threshold": -2.0,
+    "recovery_threshold": -1.0,
+    "distance_pct": null,
+    "eligible": false,
+    "reason_if_ineligible": "missing_required_inputs",
+    "status": "missing_required_inputs",
+    "display_label": "計測不可",
+    "minimum_observation_count": 50,
+    "current_observation_count": 393,
+    "valid_input_count": 0,
+    "required_input_fields": [
+      "predicted_probability",
+      "actual_hit"
+    ],
+    "missing_input_fields": [
+      "predicted_probability"
+    ],
+    "cooldown_remaining": null
+  },
+  "audit_event_semantics": {
+    "transition_from_to_consistent": true,
+    "snapshot_previous_state_removed_or_renamed": true,
+    "emitter_state_reset_represented_explicitly": true
+  },
+  "rerun_command": "uv run task analysis:run-phase-t-u4-circuit-breaker-monitor-only-evidence-quality-patch-v2"
+}

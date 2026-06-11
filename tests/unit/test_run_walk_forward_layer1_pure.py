@@ -39,6 +39,16 @@ def _minimal_wf_frame(*, n_days: int, rows_per_day: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# MIN_TRAIN_DAYS=30 超の最小日数。fold 1 回に抑えて CPU 競合下でも 30s 以内に収める。
+_LAYER1_PURE_WF_DAYS = 35
+_FAST_LGBM_PARAMS: dict[str, int | float] = {
+    "n_estimators": 8,
+    "num_leaves": 8,
+    "verbosity": -1,
+    "min_data_in_leaf": 1,
+}
+
+
 class TestRunWalkForwardLayer1Pure:
     def test_layer1_pure_rejects_include_odds(self, tmp_path: Path, mocker: MockerFixture) -> None:
         df = _minimal_wf_frame(n_days=40, rows_per_day=4)
@@ -92,8 +102,10 @@ class TestRunWalkForwardLayer1Pure:
                 layer1_banned_features_json=ban,
             )
 
+    @pytest.mark.slow
+    @pytest.mark.timeout(120)
     def test_layer1_pure_completes_when_clean(self, tmp_path: Path, mocker: MockerFixture) -> None:
-        df = _minimal_wf_frame(n_days=40, rows_per_day=4)
+        df = _minimal_wf_frame(n_days=_LAYER1_PURE_WF_DAYS, rows_per_day=4)
         ban = tmp_path / "b.json"
         ban.write_text(json.dumps({"exact": ["log_odds"], "prefixes": ["implied_"]}), encoding="utf-8")
         mocker.patch("vanguard.analysis.model.get_feature_columns", return_value=["f1", "f2"])
@@ -107,17 +119,19 @@ class TestRunWalkForwardLayer1Pure:
             include_odds=False,
             layer1_pure=True,
             layer1_banned_features_json=ban,
-            lgbm_params={"n_estimators": 16, "verbosity": -1},
+            lgbm_params=_FAST_LGBM_PARAMS,
         )
         assert not wf.predictions.empty
 
+    @pytest.mark.slow
+    @pytest.mark.timeout(120)
     def test_ranking_aux_fit_receives_same_columns_as_classifier_under_layer1_pure(
         self,
         tmp_path: Path,
         mocker: MockerFixture,
     ) -> None:
         """補助 LambdaRank は主分類器と同一 all_feature_cols (純粋レーン) を使う."""
-        df = _minimal_wf_frame(n_days=40, rows_per_day=4)
+        df = _minimal_wf_frame(n_days=_LAYER1_PURE_WF_DAYS, rows_per_day=4)
         ban = tmp_path / "b.json"
         ban.write_text(json.dumps({"exact": ["log_odds"], "prefixes": ["implied_"]}), encoding="utf-8")
         ranker_fit_columns: list[list[str]] = []
@@ -144,7 +158,7 @@ class TestRunWalkForwardLayer1Pure:
             include_odds=False,
             layer1_pure=True,
             layer1_banned_features_json=ban,
-            lgbm_params={"n_estimators": 16, "verbosity": -1},
+            lgbm_params=_FAST_LGBM_PARAMS,
             ranking_aux_mode="blend",
             ranking_aux_weight=0.5,
         )

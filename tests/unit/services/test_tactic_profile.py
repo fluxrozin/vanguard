@@ -11,7 +11,9 @@ from vanguard.services.tactic_profile import (
     TACTIC_PROFILES,
     ProTacticKey,
     apply_conservative_wide_odds_v1,
+    apply_defensive_s2_u4,
     apply_diversified_compound_v1,
+    apply_standard_wide_exclude_u4,
     apply_tactic_delta,
     apply_tactic_profile_to_portfolio_params,
     build_tactic_profile_snapshot,
@@ -23,6 +25,7 @@ from vanguard.services.tactic_profile import (
     resolve_max_tickets,
     resolve_max_tickets_from_delta,
     resolve_per_ticket_cap_jpy,
+    resolve_pro_race_tactic_canonical,
     resolve_pro_race_tactic_for_execution,
     resolve_tactic_portfolio_params,
     resolve_tactic_portfolio_params_for_snapshot,
@@ -176,6 +179,20 @@ def test_gamble_differs_from_new_aggressive() -> None:
     assert aggressive.bet_type_weights["quinella"] > gamble.bet_type_weights["quinella"]
 
 
+def test_resolve_pro_race_tactic_canonical_maps_focus_to_gamble() -> None:
+    """U4 正本キー focus は実行時 gamble_v1 へ解決する."""
+    assert resolve_pro_race_tactic_canonical("focus") == "gamble"
+    assert resolve_pro_race_tactic_canonical("gamble") == "gamble"
+    assert resolve_pro_race_tactic_for_execution("focus", tactic_profile_version="v3") == "gamble"
+
+
+def test_apply_focus_equals_gamble_profile() -> None:
+    base = PortfolioParams(max_bet_per_race=5000, single_race_min_expected_return_index=1.03)
+    via_focus = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="focus")  # type: ignore[arg-type]
+    via_gamble = apply_tactic_profile_to_portfolio_params(params=base, pro_race_tactic="gamble")
+    assert via_focus.model_dump() == via_gamble.model_dump()
+
+
 def test_resolve_pro_race_tactic_for_execution_v2_snapshot_maps_aggressive_to_gamble() -> None:
     assert resolve_pro_race_tactic_for_execution("aggressive", tactic_profile_version="v2") == "gamble"
     assert resolve_pro_race_tactic_for_execution("aggressive", tactic_profile_version="v3") == "aggressive"
@@ -256,8 +273,46 @@ def test_extract_standard_surface_skips_overlay_when_b0_zero() -> None:
 
 
 def test_resolve_tactic_portfolio_params_null_unchanged() -> None:
-    base = PortfolioParams(max_bet_per_race=5000)
+    base = PortfolioParams(max_bet_per_race=5000, w_wide=0.2)
     assert resolve_tactic_portfolio_params(params=base, pro_race_tactic=None) is base
+
+
+def test_apply_standard_wide_exclude_u4_sets_w_wide_zero() -> None:
+    base = PortfolioParams(max_bet_per_race=5000, w_wide=0.2)
+    resolved = apply_standard_wide_exclude_u4(base)
+    assert resolved.w_wide == 0.0
+
+
+def test_apply_defensive_s2_u4_overrides() -> None:
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_min_expected_return_index=1.03,
+        min_odds_wide=2.0,
+        wide_min_odds_exclude_enabled=False,
+    )
+    resolved = apply_defensive_s2_u4(base)
+    assert resolved.min_odds_wide == 4.0
+    assert resolved.wide_min_odds_exclude_enabled is True
+    assert resolved.single_race_min_expected_return_index == pytest.approx(1.06)
+
+
+def test_apply_pro_race_tactic_preset_defensive() -> None:
+    from vanguard.services.prediction_service import _apply_pro_race_tactic_preset
+
+    base = PortfolioParams(max_bet_per_race=5000, w_wide=0.2)
+    resolved = _apply_pro_race_tactic_preset(params=base, pro_race_tactic="defensive")
+    assert resolved.wide_min_odds_exclude_enabled is True
+    assert resolved.min_odds_wide == 4.0
+    assert resolved.w_wide > 0.0
+
+
+def test_apply_pro_race_tactic_preset_standard_excludes_wide() -> None:
+    from vanguard.services.prediction_service import _apply_pro_race_tactic_preset
+
+    base = PortfolioParams(max_bet_per_race=5000, w_wide=0.2)
+    resolved = _apply_pro_race_tactic_preset(params=base, pro_race_tactic="standard")
+    assert resolved.w_wide == 0.0
+    assert resolved.single_race_max_bet_per_race == 5000
 
 
 @pytest.mark.parametrize("tactic", ["conservative", "diversify", "aggressive", "gamble"])

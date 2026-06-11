@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-06-11T12:00:00+00:00",
+  "experiment_id": "phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch",
+  "status": "accepted_with_backlog",
+  "auto_switch_enabled": false,
+  "effective_preset_auto_change": false,
+  "patches": {
+    "gauge_null_coercion_fixed": true,
+    "shadow_filter_diagnostics_added": true,
+    "transition_log_order_and_fields_fixed": true,
+    "shadow_accounting_basis_added": true
+  },
+  "gauge_sample": {
+    "trigger_id": "rolling_50_hit_z",
+    "metric": "hit_z",
+    "value": null,
+    "watch_threshold": -1.5,
+    "fire_threshold": -2.0,
+    "recovery_threshold": -1.0,
+    "distance_pct": null,
+    "eligible": false,
+    "reason_if_ineligible": "insufficient_observation",
+    "status": "insufficient_observation",
+    "display_label": "計測中",
+    "minimum_observation_count": 50,
+    "current_observation_count": 393,
+    "cooldown_remaining": null
+  },
+  "shadow_filter_diagnostics": {
+    "standard": {
+      "n_tickets": 0,
+      "stake_jpy": 0,
+      "profit_jpy": 0
+    },
+    "def_s2_wide_exclude": {
+      "n_tickets_before_filter": 0,
+      "n_tickets_after_filter": 0,
+      "filter_pass_rate": 0.0,
+      "stake_before_filter_jpy": 0,
+      "stake_after_filter_jpy": 0,
+      "profit_jpy": 0,
+      "excluded_by_ticket_type": 0,
+      "excluded_by_ev_threshold": 0,
+      "filter_applied": true
+    },
+    "def_c1_half_budget": {
+      "n_tickets_before_filter": 0,
+      "n_tickets_after_filter": 0,
+      "filter_pass_rate": 0.0,
+      "stake_before_filter_jpy": 0,
+      "stake_after_filter_jpy": 0,
+      "profit_jpy": 0,
+      "excluded_by_ticket_type": 0,
+      "excluded_by_ev_threshold": 0,
+      "filter_applied": true
+    }
+  },
+  "shadow_accounting_basis": {
+    "mode": "scaled_fractional",
+    "is_production_stake_ledger_equivalent": false,
+    "jra_ticket_unit_compliant": false,
+    "rounding": "ROUND_HALF_UP integer yen",
+    "note": "monitor_only 初期の候補比較用スケール計算。自動切替採用判定では production_pipeline の100円単位チケット会計で再評価する。"
+  },
+  "audit_jsonl_path": "artifacts/monitoring/circuit_breaker_audit_after_evidence_quality_patch_20260611.jsonl",
+  "audit_event_order": [
+    "transition",
+    "debug_snapshot"
+  ]
+}

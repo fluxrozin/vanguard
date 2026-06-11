@@ -1660,10 +1660,12 @@ def test_get_pro_race_tactic_budget_caps_respects_pro_ceiling(monkeypatch) -> No
     caps = prediction_service.get_pro_race_tactic_budget_caps()
     assert caps == {
         "standard": 5000,
+        "defensive": 5000,
         "conservative": 1900,
         "diversify": 5000,
         "aggressive": 5000,
         "gamble": 5000,
+        "focus": 5000,
     }
 
 

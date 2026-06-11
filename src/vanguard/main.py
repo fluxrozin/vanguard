@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from vanguard.api.routes.admin_prediction_history import router as admin_prediction_history_router
 from vanguard.api.routes.admin_users import router as admin_users_router
+from vanguard.api.routes.dashboard_v2 import router as dashboard_v2_router
 from vanguard.api.routes.dev import router as dev_router
 from vanguard.api.routes.internal_auth import router as internal_auth_router
 from vanguard.api.routes.me import router as me_router
@@ -99,6 +100,7 @@ app.include_router(admin_users_router, prefix="/api")
 app.include_router(admin_prediction_history_router, prefix="/api")
 app.include_router(me_router, prefix="/api")
 app.include_router(monitoring_router, prefix="/api")
+app.include_router(dashboard_v2_router, prefix="/api")
 app.include_router(races_router, prefix="/api")
 app.include_router(predictions_router, prefix="/api")
 app.include_router(portfolio_router, prefix="/api")

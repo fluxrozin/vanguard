@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-06-11T06:43:51+00:00",
+  "approach": "combo87106_continue_observation",
+  "approach_version": "observation_v2",
+  "observation_round": 2,
+  "reference_u1_json": "artifacts/monitoring/combo87106_shadow_deepening_20260609.json",
+  "combo87106_standard_roi_pct": 222.55813953488374,
+  "reference_standard_roi_pct": 222.6,
+  "delta_vs_reference_pp": -0.04186046511625818,
+  "within_5pp": true,
+  "baseline_standard_roi_pct": 137.83104293171405,
+  "n_bets_pro_quint": 16,
+  "verdict": {
+    "reproduction": "PASS",
+    "n_bets": "WARN",
+    "overall": "CONTINUE_OBSERVATION",
+    "production_toml_change": false
+  },
+  "commands": [
+    "uv run task analysis:run-phase-p1-unreflected-impl-bt",
+    "uv run task analysis:run-phase-p1-unreflected-impl-closure --from-runs"
+  ],
+  "notes": [
+    "COMBO BT 数値は 2026-06-09 U1 完走時と同一（combo87106_combo_bt.json 未変）。",
+    "単体 AUD BT（phase_p1_unreflected_impl_bt_20260608.json）は baseline 137.8% を更新したが COMBO 経路には影響なし。",
+    "本番 TOML 自動反映なし。"
+  ]
+}

@@ -1,0 +1,1217 @@
+{
+  "generated_at": "2026-06-11T02:08:54.294795+00:00",
+  "experiment_id": "phase_t_u4_circuit_breaker_pre_implementation_spec_patch",
+  "approach": "phase_t_u4_circuit_breaker_pre_implementation_spec_patch",
+  "approach_version": "u4_cb_pre_impl_spec_patch_v1",
+  "status": "design_adopted_monitor_only_auto_switch_deferred",
+  "status_meaning": "設計は採用済み。monitor_only 実装は承認。自動プリセット切替は保留。",
+  "recommended_implementation_mode": "monitor_only",
+  "auto_switch_enabled": false,
+  "simulation_engine_version": "u4_cb_sim_v2",
+  "simulation_recovery_approval_model": "auto_approve_when_checklist_met",
+  "threshold_version": "u4_cb_thresholds_v2",
+  "registered_triggers": [
+    {
+      "trigger_id": "rolling_50_hit_z",
+      "metric": "hit_z",
+      "window": 50,
+      "watch_threshold": -1.5,
+      "fire_threshold": -2.0,
+      "recovery_threshold": -1.0,
+      "minimum_observation_count": 50,
+      "cooldown": 10,
+      "cooldown_unit": "tickets",
+      "rationale": "実績的中率ベースの較正 z。予測確率ではなく買い目実績から算出する。",
+      "registered_before_evaluation": true
+    },
+    {
+      "trigger_id": "rolling_50_roi",
+      "metric": "rolling_roi",
+      "window": 50,
+      "watch_threshold": 0.9,
+      "fire_threshold": 0.75,
+      "recovery_threshold": 0.85,
+      "minimum_observation_count": 50,
+      "cooldown": 10,
+      "cooldown_unit": "tickets",
+      "rationale": "直近50買い目の ROI 平均。単独ではなく DD と併用する。",
+      "registered_before_evaluation": true
+    },
+    {
+      "trigger_id": "rolling_100_dd",
+      "metric": "rolling_dd",
+      "window": 100,
+      "watch_threshold": -0.06,
+      "fire_threshold": -0.08,
+      "recovery_threshold": -0.04,
+      "minimum_observation_count": 100,
+      "cooldown": 20,
+      "cooldown_unit": "tickets",
+      "rationale": "直近100買い目窓のトレーリング DD（負値）。",
+      "registered_before_evaluation": true
+    },
+    {
+      "trigger_id": "daily_loss_jpy",
+      "metric": "daily_loss_jpy",
+      "window": null,
+      "watch_threshold": -30000.0,
+      "fire_threshold": -50000.0,
+      "recovery_threshold": -20000.0,
+      "minimum_observation_count": 1,
+      "cooldown": 0,
+      "cooldown_unit": "tickets",
+      "rationale": "当日累積損失。本番想定日次露出100,000円規模を前提に -50,000円を fire とする。ホールドアウト上の実投下額では発火頻度が低いため、monitor_only で実測校正する。",
+      "registered_before_evaluation": true
+    },
+    {
+      "trigger_id": "consecutive_losses",
+      "metric": "consecutive_losses",
+      "window": null,
+      "watch_threshold": 12.0,
+      "fire_threshold": 18.0,
+      "recovery_threshold": 6.0,
+      "minimum_observation_count": 18,
+      "cooldown": 5,
+      "cooldown_unit": "races",
+      "rationale": "レース単位連敗（買い目単位ではない）。深DD型の補助。",
+      "registered_before_evaluation": true
+    },
+    {
+      "trigger_id": "hit_z_drift_proxy",
+      "metric": "hit_z_drift_proxy",
+      "window": 50,
+      "watch_threshold": 0.14,
+      "fire_threshold": 0.2,
+      "recovery_threshold": 0.1,
+      "minimum_observation_count": 50,
+      "cooldown": 15,
+      "cooldown_unit": "tickets",
+      "rationale": "hit-z の短期変化に基づく独自ドリフト代理指標。特徴量分布 PSI ではない。v1 閾値は monitor_only 蓄積後に再校正する。",
+      "registered_before_evaluation": true
+    }
+  ],
+  "post_recovery_cooldown": {
+    "enabled": true,
+    "unit": "tickets",
+    "duration": 10,
+    "blocks_same_ticket_refire": true,
+    "blocks_same_race_refire": true,
+    "counts_as_flapping_if_refire_attempted": true
+  },
+  "recovery_additional_conditions": [
+    {
+      "id": "all_triggers_below_fire_threshold",
+      "label": "すべての発火トリガーが fire_threshold を再超過していない",
+      "measured_on": "registered_trigger_streams",
+      "required": true
+    }
+  ],
+  "flapping_definition": {
+    "counts": [
+      "RECOVERY_PENDING → NORMAL 後、同一 ticket での再発火試行",
+      "RECOVERY_PENDING → NORMAL 後、同一 race での再発火試行",
+      "post_recovery_cooldown 中の再発火試行",
+      "NORMAL → DEFENSIVE → RECOVERY_PENDING → NORMAL → DEFENSIVE の短距離往復"
+    ],
+    "post_recovery_cooldown": {
+      "enabled": true,
+      "unit": "tickets",
+      "duration": 10,
+      "blocks_same_ticket_refire": true,
+      "blocks_same_race_refire": true,
+      "counts_as_flapping_if_refire_attempted": true
+    }
+  },
+  "flapping_count": 0,
+  "flapping_count_zero_explanation": "ホールドアウト窓内で RECOVERY_PENDING→NORMAL が未成立（all_triggers_below_fire_threshold 未充足）のため、復帰直後再発火・post_recovery_cooldown 違反は観測されなかった。",
+  "state_machine": {
+    "states": [
+      "NORMAL",
+      "WATCH",
+      "DEFENSIVE",
+      "DEEP",
+      "RECOVERY_PENDING"
+    ],
+    "auto_transitions": [
+      "NORMAL → WATCH",
+      "WATCH → DEFENSIVE",
+      "DEFENSIVE → DEEP",
+      "any → RECOVERY_PENDING (条件充足時のみ、NORMAL へは自動不可)"
+    ],
+    "manual_transitions": [
+      "RECOVERY_PENDING → NORMAL (preview → commit 必須)",
+      "DEFENSIVE / DEEP → NORMAL (条件未充足の手動解除: 理由必須・監査ログ)"
+    ],
+    "asymmetric_principle": "守る方向は自動・即時。戻す方向は人間承認のみ。"
+  },
+  "cause_fallback_map": {
+    "exposure_excess": {
+      "primary": "def_s2_wide_exclude",
+      "secondary": "def_c1_half_budget",
+      "alternatives": [
+        "standard_with_budget_cap"
+      ]
+    },
+    "selection_degradation": {
+      "primary": "def_s2_wide_exclude",
+      "secondary": "def_c1_half_budget",
+      "alternatives": []
+    },
+    "calibration_drift": {
+      "primary": "focus_with_budget_cap",
+      "secondary": "all_stop",
+      "alternatives": [
+        "def_c1_half_budget"
+      ],
+      "note": "def_s2 / c1 は標準の部分集合フィルタのため較正劣化に弱い"
+    },
+    "deep_drawdown": {
+      "primary": "def_c1_half_budget",
+      "secondary": "all_stop",
+      "alternatives": [
+        "def_s2_wide_exclude"
+      ]
+    },
+    "data_anomaly": {
+      "primary": "all_stop",
+      "secondary": "def_c1_half_budget",
+      "alternatives": []
+    }
+  },
+  "state_transition_log": [
+    {
+      "ticket_index": 29,
+      "from_state": "WATCH",
+      "to_state": "DEFENSIVE",
+      "trigger_ids": [
+        "consecutive_losses"
+      ],
+      "cause_type": "deep_drawdown"
+    },
+    {
+      "ticket_index": 100,
+      "from_state": "DEFENSIVE",
+      "to_state": "DEEP",
+      "trigger_ids": [
+        "rolling_100_dd"
+      ]
+    },
+    {
+      "ticket_index": 153,
+      "from_state": "DEEP",
+      "to_state": "RECOVERY_PENDING",
+      "recovery_model": "auto_approve_when_checklist_met"
+    }
+  ],
+  "trigger_episodes": [
+    {
+      "start_ticket_index": 29,
+      "end_ticket_index": 301,
+      "start_date": "2025-09-20",
+      "end_date": "2026-02-28",
+      "trigger_ids": [
+        "consecutive_losses"
+      ],
+      "cause_type": "deep_drawdown",
+      "state_progression": [
+        "WATCH",
+        "DEFENSIVE",
+        "DEEP",
+        "RECOVERY_PENDING"
+      ],
+      "open_at_window_end": true
+    }
+  ],
+  "policy_comparison": [
+    {
+      "policy_key": "monitor_only",
+      "policy_label": "monitor_only（自動切替なし）",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -118910,
+      "total_bet_jpy": 372500,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 68.0779,
+      "max_drawdown": -1.1867,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.985,
+      "max_losing_streak_races": 52,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -98140,
+      "avoided_loss_vs_standard_jpy": 0,
+      "foregone_gain_vs_standard_jpy": 0,
+      "false_positive_loss_jpy": 0,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "no_breaker",
+      "policy_label": "ブレーカーなし",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -118910,
+      "total_bet_jpy": 372500,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 68.0779,
+      "max_drawdown": -1.1867,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.985,
+      "max_losing_streak_races": 52,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -98140,
+      "avoided_loss_vs_standard_jpy": 0,
+      "foregone_gain_vs_standard_jpy": 0,
+      "false_positive_loss_jpy": 0,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_s2",
+      "policy_label": "標準→def_s2",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -17620,
+      "total_bet_jpy": 175500,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 89.9601,
+      "max_drawdown": -0.4867,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.3611,
+      "max_losing_streak_races": 18,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": 3150,
+      "avoided_loss_vs_standard_jpy": 101290,
+      "foregone_gain_vs_standard_jpy": 86910,
+      "false_positive_loss_jpy": 86910,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_c1",
+      "policy_label": "標準→c1深退避",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": 8800,
+      "total_bet_jpy": 63400,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 113.8801,
+      "max_drawdown": -0.2067,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.0796,
+      "max_losing_streak_races": 18,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": 29570,
+      "avoided_loss_vs_standard_jpy": 127710,
+      "foregone_gain_vs_standard_jpy": 169790,
+      "false_positive_loss_jpy": 169790,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_focus_cap",
+      "policy_label": "標準→focus+cap",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -33090,
+      "total_bet_jpy": 263800,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 87.4564,
+      "max_drawdown": -0.4257,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.3613,
+      "max_losing_streak_races": 32,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -12320,
+      "avoided_loss_vs_standard_jpy": 85820,
+      "foregone_gain_vs_standard_jpy": 114460,
+      "false_positive_loss_jpy": 119060,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_s2_to_c1",
+      "policy_label": "標準→s2→c1",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -55480,
+      "total_bet_jpy": 153200,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 63.7859,
+      "max_drawdown": -0.567,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.4717,
+      "max_losing_streak_races": 18,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -34710,
+      "avoided_loss_vs_standard_jpy": 63430,
+      "foregone_gain_vs_standard_jpy": 145470,
+      "false_positive_loss_jpy": 145470,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_focus_cap_to_c1",
+      "policy_label": "標準→focus+cap→c1",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -34440,
+      "total_bet_jpy": 226900,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 84.8215,
+      "max_drawdown": -0.4307,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.3649,
+      "max_losing_streak_races": 32,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -13670,
+      "avoided_loss_vs_standard_jpy": 84470,
+      "foregone_gain_vs_standard_jpy": 131260,
+      "false_positive_loss_jpy": 135660,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "std_to_all_stop",
+      "policy_label": "標準→全停止",
+      "available": true,
+      "activation_count": 1,
+      "episode_count": 1,
+      "total_profit_jpy": -51480,
+      "total_bet_jpy": 149200,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 65.496,
+      "max_drawdown": -0.5458,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": -0.4569,
+      "max_losing_streak_races": 18,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 3,
+      "recovery_pending_count": 1,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [
+        {
+          "start_ticket_index": 29,
+          "end_ticket_index": 301,
+          "start_date": "2025-09-20",
+          "end_date": "2026-02-28",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown",
+          "state_progression": [
+            "WATCH",
+            "DEFENSIVE",
+            "DEEP",
+            "RECOVERY_PENDING"
+          ],
+          "open_at_window_end": true
+        }
+      ],
+      "state_transition_log": [
+        {
+          "ticket_index": 29,
+          "from_state": "WATCH",
+          "to_state": "DEFENSIVE",
+          "trigger_ids": [
+            "consecutive_losses"
+          ],
+          "cause_type": "deep_drawdown"
+        },
+        {
+          "ticket_index": 100,
+          "from_state": "DEFENSIVE",
+          "to_state": "DEEP",
+          "trigger_ids": [
+            "rolling_100_dd"
+          ]
+        },
+        {
+          "ticket_index": 153,
+          "from_state": "DEEP",
+          "to_state": "RECOVERY_PENDING",
+          "recovery_model": "auto_approve_when_checklist_met"
+        }
+      ],
+      "episode_profit_jpy": -30710,
+      "avoided_loss_vs_standard_jpy": 67430,
+      "foregone_gain_vs_standard_jpy": 145170,
+      "false_positive_loss_jpy": 145170,
+      "shadow_standard_jpy": -98140,
+      "shadow_s2_jpy": 3150,
+      "shadow_c1_jpy": 29570,
+      "shadow_focus_cap_jpy": -12320
+    },
+    {
+      "policy_key": "auto_halt_reference",
+      "policy_label": "auto_halt参考",
+      "available": true,
+      "activation_count": 6,
+      "episode_count": 0,
+      "total_profit_jpy": 15290,
+      "total_bet_jpy": 238300,
+      "standard_total_profit_jpy": -118910,
+      "roi_pct": 106.4163,
+      "max_drawdown": -0.3242,
+      "standard_max_drawdown": -1.1867,
+      "worst_episode_drawdown": 0.0,
+      "max_losing_streak_races": 19,
+      "flapping_count": 0,
+      "post_recovery_flapping_count": 0,
+      "cooldown_suppressed_count": 0,
+      "recovery_pending_count": 0,
+      "manual_approval_modeled_count": 0,
+      "trigger_episodes": [],
+      "state_transition_log": [
+        {
+          "ticket_index": 30,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        },
+        {
+          "ticket_index": 59,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        },
+        {
+          "ticket_index": 128,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        },
+        {
+          "ticket_index": 211,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        },
+        {
+          "ticket_index": 232,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        },
+        {
+          "ticket_index": 287,
+          "from_state": "NORMAL",
+          "to_state": "AUTO_HALT",
+          "trigger_ids": [
+            "auto_halt_consecutive_losses"
+          ]
+        }
+      ],
+      "episode_profit_jpy": null,
+      "avoided_loss_vs_standard_jpy": null,
+      "foregone_gain_vs_standard_jpy": null,
+      "false_positive_loss_jpy": null,
+      "shadow_standard_jpy": null,
+      "shadow_s2_jpy": null,
+      "shadow_c1_jpy": null,
+      "shadow_focus_cap_jpy": null,
+      "metric_applicability": {
+        "episode_metrics": "not_applicable",
+        "reason": "auto_halt_reference はサーキットブレーカー状態機械とは別系統の参考停止機構であるため"
+      }
+    }
+  ],
+  "metric_definitions": {
+    "sign_convention": "正値はユーザーにとっての量の大きさ。avoided_loss の正値=損失回避、foregone_gain の正値=利益逸失、false_positive_loss の正値=誤発動による不利。",
+    "avoided_loss_vs_standard_jpy": {
+      "definition": "エピソード期間中の max(0, tested_policy_profit_jpy - standard_policy_profit_jpy)。標準が損失のとき、テストポリシーが軽減した分を正値で表す（案A）。",
+      "formula": "max(0, episode_profit_tested - episode_profit_standard)",
+      "sign_convention": "正値=損失回避"
+    },
+    "foregone_gain_vs_standard_jpy": {
+      "definition": "エピソード内で標準が正利益だった区間のうち、退避により取り逃した利益合計。全期間差分とは分離する。",
+      "formula": "sum(max(0, std_race_profit) - max(0, tested_race_profit)) over episode races where std_race_profit > 0",
+      "sign_convention": "正値=利益逸失"
+    },
+    "false_positive_loss_jpy": {
+      "definition": "ブレーカー発動区間で標準継続の方が良かった区間の相対損失合計。",
+      "formula": "sum(max(0, std_race_profit - tested_race_profit)) over episode races where std_race_profit > tested_race_profit",
+      "sign_convention": "正値=誤発動による不利"
+    }
+  },
+  "monitor_only_definition": {
+    "mode": "monitor_only",
+    "computes_breaker_state": true,
+    "shows_watch_gauges": true,
+    "records_shadow_comparison": true,
+    "writes_audit_log": true,
+    "auto_switches_effective_preset": false,
+    "feature_flag_auto_switch": "OFF",
+    "rationale": [
+      "現行 v1 シミュレーション欠陥修正後も、ホールドアウト窓での循環論法リスクがある。",
+      "実効発動数が少なく、発動ポリシー比較の標本が不足している。",
+      "閾値 v2 は monitor_only 蓄積後に本番校正する。",
+      "初期実装は状態表示・シャドウ比較・監査ログのみとする。"
+    ]
+  },
+  "auto_halt_reference_findings": {
+    "auto_halt_total_profit_jpy": 15290,
+    "monitor_only_total_profit_jpy": -118910,
+    "beats_all_circuit_breaker_policies_on_profit": true,
+    "activation_count": 6,
+    "max_drawdown": -0.3242,
+    "metric_applicability": {
+      "episode_metrics": "not_applicable",
+      "reason": "auto_halt_reference はサーキットブレーカー状態機械とは別系統の参考停止機構であるため"
+    },
+    "interpretation": "v2シミュレーションでは、既存の auto_halt_reference が利益面で全ブレーカーポリシーを上回った。精緻な段階ブレーカーが既存の単純停止機構を上回ることをまだ示せていない。したがって初期実装は monitor_only とし、自動切替は有効化しない。"
+  },
+  "future_auto_switch_adoption_criteria": {
+    "must_beat_no_breaker": true,
+    "must_beat_auto_halt_reference": true,
+    "metrics": [
+      "total_profit_jpy",
+      "max_drawdown",
+      "flapping_count",
+      "false_positive_loss_jpy",
+      "foregone_gain_vs_standard_jpy",
+      "operator_ux_risk"
+    ],
+    "rationale": "no_breaker に勝つだけでは不十分。auto_halt_reference に対して損益・DD・フラッピング・誤発動・逸失利益の総合で優位であること。"
+  },
+  "daily_loss_jpy_scale_note": {
+    "fire_threshold_jpy": -50000,
+    "assumed_daily_exposure_jpy": 100000,
+    "holdout_note": "daily_loss_jpy はホールドアウト実額に対しては発火しにくい。本番想定資金スケールに依存するため、monitor_only 期間で再校正する。",
+    "production_rationale": "本番想定日次露出100,000円規模を前提に -50,000円を fire とする。"
+  },
+  "simulation_limitations": [
+    "ホールドアウト窓で守備候補を選び、同じ窓で退避先を評価する循環論法リスクがある。",
+    "v2シミュレーションでは、既存の auto_halt_reference が利益面で全ブレーカーポリシーを上回った。精緻な段階ブレーカーが既存の単純停止機構を上回ることをまだ示せていない。したがって初期実装は monitor_only とし、自動切替は有効化しない。",
+    "閾値 v2 は monitor_only 蓄積後に本番校正が必要である。",
+    "自動プリセット切替は feature flag OFF のまま維持する。"
+  ],
+  "ui_api_spec_updates": {
+    "threshold_version": "u4_cb_thresholds_v2",
+    "drift_metric_renamed_to": "hit_z_drift_proxy",
+    "removed_legacy_names": [
+      "psi_proxy",
+      "psi_proxy_hit_z_drift",
+      "u4_cb_thresholds_v1"
+    ],
+    "added_fields": [
+      "measured_on",
+      "all_triggers_below_fire_threshold",
+      "post_recovery_cooldown",
+      "auto_switch_enabled"
+    ],
+    "active_preset": "deprecated"
+  },
+  "breaker_state_example": {
+    "status": "design_adopted_monitor_only_auto_switch_deferred",
+    "recommended_implementation_mode": "monitor_only",
+    "auto_switch_enabled": false,
+    "current_state": "DEFENSIVE",
+    "previous_state": "WATCH",
+    "transition_reason": "rolling_50_hit_z fire",
+    "trigger_id": "rolling_50_hit_z",
+    "trigger_values": {
+      "hit_z_50": -2.1,
+      "rolling_roi_50": 0.72,
+      "rolling_dd_100": -0.065,
+      "hit_z_drift_proxy": 0.14
+    },
+    "thresholds": {
+      "rolling_50_hit_z": {
+        "trigger_id": "rolling_50_hit_z",
+        "metric": "hit_z",
+        "window": 50,
+        "watch_threshold": -1.5,
+        "fire_threshold": -2.0,
+        "recovery_threshold": -1.0,
+        "minimum_observation_count": 50,
+        "cooldown": 10,
+        "cooldown_unit": "tickets",
+        "rationale": "実績的中率ベースの較正 z。予測確率ではなく買い目実績から算出する。",
+        "registered_before_evaluation": true
+      },
+      "rolling_50_roi": {
+        "trigger_id": "rolling_50_roi",
+        "metric": "rolling_roi",
+        "window": 50,
+        "watch_threshold": 0.9,
+        "fire_threshold": 0.75,
+        "recovery_threshold": 0.85,
+        "minimum_observation_count": 50,
+        "cooldown": 10,
+        "cooldown_unit": "tickets",
+        "rationale": "直近50買い目の ROI 平均。単独ではなく DD と併用する。",
+        "registered_before_evaluation": true
+      },
+      "rolling_100_dd": {
+        "trigger_id": "rolling_100_dd",
+        "metric": "rolling_dd",
+        "window": 100,
+        "watch_threshold": -0.06,
+        "fire_threshold": -0.08,
+        "recovery_threshold": -0.04,
+        "minimum_observation_count": 100,
+        "cooldown": 20,
+        "cooldown_unit": "tickets",
+        "rationale": "直近100買い目窓のトレーリング DD（負値）。",
+        "registered_before_evaluation": true
+      },
+      "daily_loss_jpy": {
+        "trigger_id": "daily_loss_jpy",
+        "metric": "daily_loss_jpy",
+        "window": null,
+        "watch_threshold": -30000.0,
+        "fire_threshold": -50000.0,
+        "recovery_threshold": -20000.0,
+        "minimum_observation_count": 1,
+        "cooldown": 0,
+        "cooldown_unit": "tickets",
+        "rationale": "当日累積損失。本番想定日次露出100,000円規模を前提に -50,000円を fire とする。ホールドアウト上の実投下額では発火頻度が低いため、monitor_only で実測校正する。",
+        "registered_before_evaluation": true
+      },
+      "consecutive_losses": {
+        "trigger_id": "consecutive_losses",
+        "metric": "consecutive_losses",
+        "window": null,
+        "watch_threshold": 12.0,
+        "fire_threshold": 18.0,
+        "recovery_threshold": 6.0,
+        "minimum_observation_count": 18,
+        "cooldown": 5,
+        "cooldown_unit": "races",
+        "rationale": "レース単位連敗（買い目単位ではない）。深DD型の補助。",
+        "registered_before_evaluation": true
+      },
+      "hit_z_drift_proxy": {
+        "trigger_id": "hit_z_drift_proxy",
+        "metric": "hit_z_drift_proxy",
+        "window": 50,
+        "watch_threshold": 0.14,
+        "fire_threshold": 0.2,
+        "recovery_threshold": 0.1,
+        "minimum_observation_count": 50,
+        "cooldown": 15,
+        "cooldown_unit": "tickets",
+        "rationale": "hit-z の短期変化に基づく独自ドリフト代理指標。特徴量分布 PSI ではない。v1 閾値は monitor_only 蓄積後に再校正する。",
+        "registered_before_evaluation": true
+      }
+    },
+    "cause_type": "selection_degradation",
+    "selected_fallback": "def_s2_wide_exclude",
+    "fallback_candidates": [
+      "def_s2_wide_exclude",
+      "def_c1_half_budget",
+      "focus_cap"
+    ],
+    "original_requested_preset": "standard",
+    "effective_preset": "def_s2_wide_exclude",
+    "suppressed_presets": [
+      "standard",
+      "focus"
+    ],
+    "applied_caps": {
+      "per_race_max_jpy": 1500,
+      "wide_excluded": true
+    },
+    "post_recovery_cooldown": {
+      "enabled": true,
+      "unit": "tickets",
+      "duration": 10,
+      "blocks_same_ticket_refire": true,
+      "blocks_same_race_refire": true,
+      "counts_as_flapping_if_refire_attempted": true
+    },
+    "recovery_conditions": [
+      {
+        "id": "hit_z_recovery",
+        "label": "シャドウ標準のローリング50点 hit-z > -1.0",
+        "measured_on": "shadow_standard",
+        "threshold": -1.0
+      },
+      {
+        "id": "roi_recovery",
+        "label": "シャドウ標準のローリング50点 ROI > 0.85",
+        "measured_on": "shadow_standard",
+        "threshold": 0.85
+      },
+      {
+        "id": "dd_recovery",
+        "label": "シャドウ標準エクイティの DD > -4%",
+        "measured_on": "shadow_standard_equity",
+        "threshold": -0.04
+      },
+      {
+        "id": "hit_z_drift_recovery",
+        "label": "hit-z ドリフト代理 < 0.10",
+        "measured_on": "shadow_standard",
+        "threshold": 0.1
+      },
+      {
+        "id": "defensive_observation",
+        "label": "退避運用で30買い目経過",
+        "measured_on": "actual_fallback_stream",
+        "threshold": 30
+      },
+      {
+        "id": "all_triggers_below_fire_threshold",
+        "label": "すべての発火トリガーが fire_threshold を再超過していない",
+        "measured_on": "registered_trigger_streams",
+        "required": true
+      }
+    ],
+    "recovery_condition_status": [
+      {
+        "id": "hit_z_recovery",
+        "measured_on": "shadow_standard",
+        "met": true,
+        "current": -0.6
+      },
+      {
+        "id": "roi_recovery",
+        "measured_on": "shadow_standard",
+        "met": false,
+        "current": 0.82
+      },
+      {
+        "id": "defensive_observation",
+        "measured_on": "actual_fallback_stream",
+        "met": false,
+        "current": 18,
+        "required": 30
+      },
+      {
+        "id": "hit_z_drift_recovery",
+        "measured_on": "shadow_standard",
+        "met": false,
+        "current": 0.14
+      },
+      {
+        "id": "dd_recovery",
+        "measured_on": "shadow_standard_equity",
+        "met": false,
+        "current": -0.052
+      },
+      {
+        "id": "all_triggers_below_fire_threshold",
+        "measured_on": "registered_trigger_streams",
+        "met": false,
+        "current": null
+      }
+    ],
+    "manual_override": null,
+    "manual_override_reason": null,
+    "shadow_results": {
+      "actual_jpy": -3200,
+      "standard_continue_jpy": -18400,
+      "delta_vs_standard_jpy": 15200,
+      "s2_continue_jpy": -3200,
+      "c1_deep_jpy": -1100,
+      "focus_cap_jpy": -8900
+    },
+    "audit_log_id": "cb-audit-20260611-001",
+    "registered_threshold_version": "u4_cb_thresholds_v2",
+    "daily_loss_jpy_scale_note": {
+      "fire_threshold_jpy": -50000,
+      "assumed_daily_exposure_jpy": 100000,
+      "holdout_note": "daily_loss_jpy はホールドアウト実額に対しては発火しにくい。本番想定資金スケールに依存するため、monitor_only 期間で再校正する。",
+      "production_rationale": "本番想定日次露出100,000円規模を前提に -50,000円を fire とする。"
+    },
+    "config_hash": "sha256:pending"
+  },
+  "quality_checks": {
+    "minimum_observation_respected": true,
+    "minimum_observation_violations": [],
+    "same_ticket_recovery_refire_unexplained": false,
+    "auto_halt_ledger_consistent": true,
+    "monitor_only_flapping_count": 0,
+    "flapping_count_zero_explanation": "ホールドアウト窓内で RECOVERY_PENDING→NORMAL が未成立（all_triggers_below_fire_threshold 未充足）のため、復帰直後再発火・post_recovery_cooldown 違反は観測されなかった。",
+    "activation_matches_episodes": true,
+    "first_episode_start_ticket_index": 29,
+    "auto_halt_episode_metrics_null": true
+  },
+  "next_implementation_recommendation": [
+    "/api/v2/dashboard/breaker-state の monitor_only 実装",
+    "ダッシュボード最上部 breaker_state 常時表示",
+    "WATCH 距離ゲージ",
+    "復帰チェックリスト（measured_on 表示）",
+    "シャドウ比較表示",
+    "監査ログ",
+    "手動解除 UI",
+    "auto_switch feature flag OFF 維持"
+  ],
+  "ui_api_spec_path": "docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md",
+  "ui_api_spec_pre_impl_patch_path": "docs/design/phase_t_u4_circuit_breaker_ui_api_spec_pre_impl_patch_20260611.md",
+  "audit_patch_json_path": "artifacts/monitoring/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.json",
+  "notes": [
+    "v2 シミュレーション修正完了を前提とした実装前最終パッチ。",
+    "ticket 154 復帰即再発火は all_triggers_below_fire_threshold + post_recovery_cooldown で処理。",
+    "auto_halt_reference の派生指標は null（N/A）とする。"
+  ]
+}
