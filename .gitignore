@@ -26,6 +26,8 @@ var/discretionary_budget/
 var/exports/
 # Release B experimental ランタイム状態・dry-run ログ（Git 管理外）
 var/release_b/
+# 監査・運用ログの実行時正本（証拠写しは artifacts/monitoring/）
+var/monitoring/
 
 # PLAY セッションの誤配置残骸（正本は var/play_mode/）
 artifacts/play_mode/
