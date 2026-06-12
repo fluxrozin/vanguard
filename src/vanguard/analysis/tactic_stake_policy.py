@@ -26,6 +26,12 @@ def _round_down_bet_unit(unit: int) -> int:
     return max(_BET_UNIT_JPY, int(unit // _BET_UNIT_JPY) * _BET_UNIT_JPY)
 
 
+def _round_down_bet_unit_for_scale(unit: int) -> int:
+    """縮小文脈: 100 円未満はドロップ (0)。prediction_service._scale_prediction_tickets_to_cap と同方針."""
+    floored = int(unit // _BET_UNIT_JPY) * _BET_UNIT_JPY
+    return floored if floored >= _BET_UNIT_JPY else 0
+
+
 def _apply_per_ticket_caps(
     tickets: list[PredictionTicket],
     *,
@@ -56,7 +62,7 @@ def _scale_down_to_budget(
     scaled: list[PredictionTicket] = []
     for ticket in tickets:
         unit = int(ticket.recommended_bet_unit * scale)
-        unit = _round_down_bet_unit(unit)
+        unit = _round_down_bet_unit_for_scale(unit)
         unit = min(unit, per_ticket_cap if per_ticket_cap > 0 else kelly_max, kelly_max)
         if unit >= _BET_UNIT_JPY:
             scaled.append(ticket.model_copy(update={"recommended_bet_unit": unit}))
@@ -69,7 +75,7 @@ def _scale_down_to_budget(
         next_scaled: list[PredictionTicket] = []
         for ticket in scaled:
             unit = int(ticket.recommended_bet_unit * scale)
-            unit = _round_down_bet_unit(unit)
+            unit = _round_down_bet_unit_for_scale(unit)
             if unit >= _BET_UNIT_JPY:
                 next_scaled.append(ticket.model_copy(update={"recommended_bet_unit": unit}))
         if len(next_scaled) == len(scaled) and all(
@@ -78,7 +84,32 @@ def _scale_down_to_budget(
         ):
             break
         scaled = next_scaled
+    scaled = _drop_tickets_until_within_budget(scaled, b_disp=b_disp)
+    total_after = sum(ticket.recommended_bet_unit for ticket in scaled)
+    if total_after > b_disp:
+        msg = f"_scale_down_to_budget: invariant violated total={total_after} b_disp={b_disp}"
+        raise ValueError(msg)
     return scaled, True
+
+
+def _drop_tickets_until_within_budget(
+    tickets: list[PredictionTicket],
+    *,
+    b_disp: int,
+) -> list[PredictionTicket]:
+    """合計が b_disp を超えるとき EV 昇順で券をドロップする."""
+    remaining = list(tickets)
+    while remaining and sum(ticket.recommended_bet_unit for ticket in remaining) > b_disp:
+        drop_idx = min(
+            range(len(remaining)),
+            key=lambda i: (
+                remaining[i].expected_return_index,
+                remaining[i].recommended_bet_unit,
+                remaining[i].horse_number,
+            ),
+        )
+        remaining.pop(drop_idx)
+    return remaining
 
 
 def apply_tactic_stake_policy(
