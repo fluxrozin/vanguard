@@ -13,12 +13,8 @@ alwaysApply: false
 ## レイヤ（1 行）
 
 - **guide** = 現在地/キュー · **plan** = 進行中計画 · **doctrine** = 思想原稿 HTML · **review** = 作業用ドラフト · **spec** = 契約 · **history §6** = 節目要約 · **evidence** = 詳細
-- **開発姿勢** = [`development-posture.md`](../../docs/guide/development-posture.md) — **本番運用なし（2026-06-09）** · **計画キュー完走** の正本
+- **開発姿勢** = [`development-posture.md`](../../docs/guide/development-posture.md)（正本 · 本文は rules に重複記載しない）
 - **`archived-logs.md` へ新規追記禁止**
-
-## 開発姿勢（本番運用なし）
-
-**2026-06-09 時点で本番運用なし。** Phase T 能動 · P1 · P2 開発は **2026-06-09 完走**。P0-A · 層 A · Gate · Release B 実運用は **開発ブロッカーにしない**。evidence の過去運用記録は **遡及改訂しない**。本番再開時は `development-posture.md` §4。
 
 ## 必須トリガー
 
