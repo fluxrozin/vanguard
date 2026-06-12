@@ -23,3 +23,4 @@ head -1 artifacts/monitoring/mvp_weekly/2026w22_predictions_meta_week.csv | tr '
 
 - `meta_model_runner._build_feature_columns` · `meta_model_optimizer._build_feature_columns` の exclude に `popularity` を追加。
 - テスト: `tests/unit/test_meta_model_runner_popularity_exclude.py` (§G-7)。
+- 再学習要否: [`meta_popularity_retrain_decision_20260612.md`](./meta_popularity_retrain_decision_20260612.md) — **即時再学習不要** · 次回 meta 再学習は exclude 済みコードで実行。
