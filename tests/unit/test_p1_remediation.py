@@ -72,3 +72,13 @@ def test_pytest_skip_baseline_script() -> None:
     script = repo / "scripts/ci/check_pytest_skip_baseline.py"
     result = subprocess.run(["uv", "run", "python", str(script)], cwd=repo, check=False, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+def test_nas_scheduled_run_script_exists_and_syntax_ok() -> None:
+    import subprocess
+
+    repo = Path(__file__).resolve().parents[2]
+    script = repo / "scripts/ci/nas_scheduled_run.sh"
+    assert script.is_file()
+    result = subprocess.run(["bash", "-n", str(script)], cwd=repo, check=False, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr or result.stdout

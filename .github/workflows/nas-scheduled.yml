@@ -1,0 +1,82 @@
+name: NAS Scheduled Quality
+
+on:
+  schedule:
+    # 日曜 03:00 JST = 土曜 18:00 UTC
+    - cron: "0 18 * * 6"
+  workflow_dispatch:
+    inputs:
+      run_pit_audit:
+        description: "PiT 監査を実行 (auto|1|0)"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nas-scheduled-quality
+  cancel-in-progress: false
+
+jobs:
+  nas-scheduled:
+    name: NAS Scheduled Run
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate NAS secrets
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          NAS_KNOWN_HOSTS: ${{ secrets.NAS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          required_vars=(NAS_HOST NAS_PORT NAS_USER NAS_PROJECT_PATH NAS_SSH_KEY NAS_KNOWN_HOSTS)
+          missing=0
+          for var_name in "${required_vars[@]}"; do
+            if [ -z "${!var_name}" ]; then
+              echo "::error::Required secret ${var_name} is not set."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Setup SSH private key
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf "%b" "$NAS_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if ! ssh-keygen -yf ~/.ssh/id_ed25519 > /dev/null 2>&1; then
+            echo "::error::NAS_SSH_KEY is invalid or malformed."
+            exit 1
+          fi
+
+      - name: Add NAS host key
+        env:
+          NAS_KNOWN_HOSTS: ${{ secrets.NAS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          touch ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          printf "%s\n" "$NAS_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      - name: Run NAS scheduled quality gate
+        env:
+          NAS_HOST: ${{ secrets.NAS_HOST }}
+          NAS_PORT: ${{ secrets.NAS_PORT }}
+          NAS_USER: ${{ secrets.NAS_USER }}
+          NAS_PROJECT_PATH: ${{ secrets.NAS_PROJECT_PATH }}
+          RUN_PIT_AUDIT: ${{ github.event.inputs.run_pit_audit || 'auto' }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+            "${NAS_USER}@${NAS_HOST}" \
+            "cd '${NAS_PROJECT_PATH}' && RUN_PIT_AUDIT='${RUN_PIT_AUDIT}' bash scripts/ci/nas_scheduled_run.sh"

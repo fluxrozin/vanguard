@@ -48,6 +48,9 @@ jobs:
       - name: Layer1 pure guard check (PR-P2-5)
         run: uv run task ci:layer1-pure-guard
 
+      - name: Critical module coverage floor (TC-n1)
+        run: uv run task ci:coverage
+
   strategy-gate-check:
     name: Strategy Gate Check
     runs-on: ubuntu-latest

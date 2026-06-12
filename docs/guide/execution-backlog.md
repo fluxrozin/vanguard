@@ -59,6 +59,8 @@
 
 **follow-up（P1 残）**: PiT 監査 260 違反 — [`pit_race_entry_stats_audit_20260612.md`](../analysis/evidence/pit_race_entry_stats_audit_20260612.md) · [`pit_etl_remediation_entry_20260612.md`](../analysis/evidence/pit_etl_remediation_entry_20260612.md) · 上流依頼 [`upstream_etl_pit_race_entry_stats_remediation_request_20260612.md`](../analysis/evidence/upstream_etl_pit_race_entry_stats_remediation_request_20260612.md) · M-10 コード分離はバッチ G（v41 以降）。
 
+**P2 残（ETL 不要 · 2026-06-12 完走）**: NAS scheduled 実装 · EV-m1 · TC-n1 · [`p2_closure_report_20260612_draft.md`](../analysis/evidence/p2_closure_report_20260612_draft.md)。
+
 **完了条件**: `p2_fix_plan` §3 — P2-code-complete（A〜C）→ P2-full（D〜F + 合議）。
 
 ---

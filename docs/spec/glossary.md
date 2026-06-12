@@ -38,6 +38,7 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 | 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly（Doctrine 目標 `0.25`・**現行本番**は ⅛ Kelly 半移行 `0.125` — `optimization-design.md` §10.1）・ガードレール・Layer1 純粋契約 | プリセット UI から変更不可（Plan §8.1）                                                                       |
 | 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                                                                                      | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`                                     |
 | EV 二系統（分析 vs 執行）                                | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.6                                                                                   | 分析 `ev_strategy` · 執行 `optimization-design.md` §9.3 — **混同禁止**                                        |
+| 採用ゲート二系統（Stage1 vs 層 A）                       | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.7                                                                                   | Stage1 `AcceptanceConfig` · 層 A `doctrine_gate1_forward` — **閾値混同禁止**                                  |
 
 ### 3.1 戦術プリセット正本表（M-5 · 2026-06-12 凍結）
 

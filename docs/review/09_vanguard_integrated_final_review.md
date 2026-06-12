@@ -307,7 +307,9 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
 
-**P2-full 条件**: §3.2 + [`p2_closure_report_*`](../analysis/evidence/) 起票（未作成）。
+**P2-full 条件**: §3.2 + [`p2_closure_report_*`](../analysis/evidence/) 起票 — **下書き** [`p2_closure_report_20260612_draft.md`](../analysis/evidence/p2_closure_report_20260612_draft.md)（ETL 待ち）。
+
+**P2 残（ETL 不要 · 2026-06-12）**: NAS scheduled · EV-m1 · TC-n1 — ✅ 完走（下書き報告 §参照）。
 
 ---
 

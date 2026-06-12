@@ -63,6 +63,8 @@ echo $?   # 0=違反なし · 2=違反あり · 1=DB/実行エラー
 
 実装（cron / self-hosted runner）は **上流 ETL 修正確認後**に別 PR とする。
 
+**2026-06-12 追記（PR-P2-9）**: NAS scheduled **実装済み** — [`.github/workflows/nas-scheduled.yml`](../../../.github/workflows/nas-scheduled.yml) · [`scripts/ci/nas_scheduled_run.sh`](../../../scripts/ci/nas_scheduled_run.sh) · `uv run task ci:nas-scheduled`。週次 cron（日曜 03:00 JST）+ `workflow_dispatch`。PiT 監査は `RUN_PIT_AUDIT=auto` で毎月第 1 週。
+
 ## 6. P2-full への位置づけ
 
 | 観点                      | 状態                           |
