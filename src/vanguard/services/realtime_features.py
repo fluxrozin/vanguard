@@ -13,6 +13,7 @@ import structlog
 
 from vanguard.analysis.features import build_features
 from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
+from vanguard.analysis.realtime_batch_feature_defaults import REALTIME_SUPPLEMENT_DEFAULTS
 from vanguard.repositories.race_repository import (
     diagnose_race_feature_query_gap,
     fetch_discourse_eval_single,
@@ -128,36 +129,7 @@ def build_single_race_features(
 def _supplement_missing_columns(df: pd.DataFrame) -> pd.DataFrame:
     """build_features が期待する必須列で欠損しているものを補完する."""
     out = df.copy()
-    defaults: dict[str, float | int | str] = {
-        "horse_win_rate": 0.0,
-        "horse_show_rate": 0.0,
-        "horse_total_starts": 0,
-        "horse_front_runner_prob": 0.0,
-        "horse_course_show_rate": 0.0,
-        "horse_course_starts": 0,
-        "horse_race_count": 1,
-        "horse_condition_show_rate": 0.0,
-        "horse_condition_starts": 0,
-        "horse_distance_show_rate": 0.0,
-        "horse_distance_starts": 0,
-        "horse_distance_win_rate": 0.0,
-        "horse_turn_show_rate": 0.0,
-        "horse_turn_starts": 0,
-        "jockey_career_win_rate": 0.0,
-        "jockey_career_starts": 0,
-        "jockey_year_win_rate": 0.0,
-        "jockey_year_starts": 0,
-        "jockey_course_win_rate": 0.0,
-        "jockey_course_starts": 0,
-        "trainer_career_win_rate": 0.0,
-        "trainer_career_starts": 0,
-        "grade_cd": "",
-        "track_condition_cd": "0",
-        "horse_sex_cd": "0",
-        "course_cd": "00",
-        "track_cd": "00",
-    }
-    for col, default_value in defaults.items():
+    for col, default_value in REALTIME_SUPPLEMENT_DEFAULTS.items():
         if col not in out.columns:
             out[col] = default_value
 

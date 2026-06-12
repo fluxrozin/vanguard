@@ -387,6 +387,38 @@ def _store_preview(*, preview_hash: str, payload: dict[str, Any], response: Port
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def _preview_record_expired(record: dict[str, Any], *, now: datetime | None = None) -> bool:
+    stored_at = record.get("stored_at")
+    if not isinstance(stored_at, str):
+        return True
+    try:
+        stored_dt = datetime.fromisoformat(stored_at)
+    except ValueError:
+        return True
+    ts = now or datetime.now(tz=UTC)
+    return ts - stored_dt > PREVIEW_TTL
+
+
+def purge_expired_preview_files(*, now: datetime | None = None) -> int:
+    """期限切れ preview JSON を削除し、削除件数を返す."""
+    preview_dir = _preview_store_dir()
+    if not preview_dir.is_dir():
+        return 0
+    ts = now or datetime.now(tz=UTC)
+    removed = 0
+    for path in preview_dir.glob("*.json"):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            path.unlink(missing_ok=True)
+            removed += 1
+            continue
+        if not isinstance(record, dict) or _preview_record_expired(record, now=ts):
+            path.unlink(missing_ok=True)
+            removed += 1
+    return removed
+
+
 def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
     safe_hash = validate_preview_hash(preview_hash)
     path = _preview_store_dir() / f"{safe_hash}.json"
@@ -396,14 +428,12 @@ def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    stored_at = record.get("stored_at")
-    if isinstance(stored_at, str):
-        try:
-            stored_dt = datetime.fromisoformat(stored_at)
-            if datetime.now(tz=UTC) - stored_dt > PREVIEW_TTL:
-                return None
-        except ValueError:
-            return None
+    if not isinstance(record, dict):
+        path.unlink(missing_ok=True)
+        return None
+    if _preview_record_expired(record):
+        path.unlink(missing_ok=True)
+        return None
     return record
 
 
@@ -422,6 +452,7 @@ def preview_portfolio_mutation(
     user_id: str | None = None,
 ) -> PortfolioMutationPreviewResponse:
     """mutation の影響プレビューを計算し preview_hash を返す."""
+    purge_expired_preview_files()
     current = _resolve_current_budget(user_id)
     before_max = current.max_bet_per_race
     before_kelly = current.kelly_bankroll

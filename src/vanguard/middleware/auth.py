@@ -30,6 +30,19 @@ def _is_public_path(path: str) -> bool:
     return path.startswith("/docs/")
 
 
+def _is_internal_api_path(path: str) -> bool:
+    return path.startswith("/api/internal/")
+
+
+def _is_unlisted_path(path: str) -> bool:
+    """許可リスト外のパス (deny-by-default). ``/api/*`` と公開パス以外を拒否する."""
+    if _is_public_path(path):
+        return False
+    if _is_internal_api_path(path):
+        return False
+    return not path.startswith("/api/")
+
+
 def _auth_not_configured() -> bool:
     return not settings_app_auth.internal_auth_secret.strip() and not settings_app_auth.auth_bypass_enabled
 
@@ -46,11 +59,11 @@ class AuthMiddleware(BaseHTTPMiddleware):
         # /api/internal/ は HMAC ミドルウェアをバイパスする。
         # 各ルートハンドラが X-Vanguard-Internal-Secret ヘッダを
         # _verify_internal_secret() で独自検証すること (internal_auth.py 参照)。
-        if path.startswith("/api/internal/"):
+        if _is_internal_api_path(path):
             return await call_next(request)
 
-        if not path.startswith("/api/"):
-            return await call_next(request)
+        if _is_unlisted_path(path):
+            return _json_error(404, "NOT_FOUND", "Not Found")
 
         if _auth_not_configured():
             logger.error("認証 secret 未設定のため API を拒否", path=path)

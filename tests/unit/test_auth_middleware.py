@@ -192,6 +192,25 @@ def test_db_connection_error_returns_service_unavailable(mocker: MockerFixture) 
     assert resp.json()["code"] == "SERVICE_UNAVAILABLE"
 
 
+def test_non_api_path_denied_by_default(mocker: MockerFixture) -> None:
+    """許可リスト外パスは deny-by-default で 404 となること (OS-m2 / PR-P2-6)."""
+    mocker.patch(
+        "vanguard.middleware.auth.settings_app_auth",
+        AppAuthSettings.model_validate({"VANGUARD_INTERNAL_AUTH_SECRET": "secret", "VANGUARD_AUTH_BYPASS": False}),
+    )
+    app = FastAPI()
+    app.add_middleware(AuthMiddleware)  # type: ignore[arg-type]
+
+    @app.get("/metrics")
+    def metrics() -> dict[str, str]:
+        return {"ok": "true"}
+
+    client = TestClient(app)
+    resp = client.get("/metrics")
+    assert resp.status_code == 404
+    assert resp.json()["code"] == "NOT_FOUND"
+
+
 def test_missing_user_returns_auth_invalid(mocker: MockerFixture) -> None:
     """ユーザー不在時は 401 AUTH_INVALID を返すこと."""
     mocker.patch(

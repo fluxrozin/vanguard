@@ -104,8 +104,10 @@ def verify_auth_token(
         raise AuthTokenError(msg)
 
     jti = payload.get("jti")
-    if isinstance(jti, str) and jti:
-        consume_jti(jti, exp, store_path=jti_store_path)
+    if not isinstance(jti, str) or not jti.strip():
+        msg = "jti が必須"
+        raise AuthTokenError(msg)
+    consume_jti(jti.strip(), exp, store_path=jti_store_path)
 
     user_id = payload.get("user_id")
     email = payload.get("email")

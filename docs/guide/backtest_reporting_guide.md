@@ -28,6 +28,17 @@
 
 本書は、これらを長期 BT・実験レビュー・本番昇格判断に適用するための上位運用規約である。
 
+### 1.1 正本の優先順位（本書の位置づけ）
+
+本書は **レポート様式の正本** であり、指標の定義・採用ゲートの数値の正本ではない。衝突した場合は次の優先順位に従い、本書側を改訂する。
+
+| 対象                                                                                                                              | 正本                                                                                           | 本書の役割                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 指標の定義（ROI 系 · drawdown · roi_proxy_corrected · 2 種類の「3%」の峻別）                                                      | `../spec/methodology-and-metrics.md`                                                           | ID 体系と表形式を与える                                  |
+| 採用ゲートの数値（`roi_proxy_corrected ≥ 1.00` · `max_drawdown ≥ −0.20`（複合 −0.30）· `n_bets ≥ 150` · `p20_weekly_bets ≥ 2.0`） | `doctrine_layer_a_config.py`（system-design §9.8）                                             | §11.3 G00 として参照する。**本書で別の数値を定義しない** |
+| 判断オッズの時点                                                                                                                  | `../spec/odds-time-pipeline-design.md`（週次・学習の正本は t6 = T-30。本番購入判断は実行時 τ） | frontmatter `odds` ブロックで宣言させる                  |
+| Layer1 純粋契約・banned feature guard                                                                                             | `../spec/layer1-decision-layer-spec.md` + `configs/layer1_pure/banned_feature_columns.json`    | DQ05 / DQ10 として証跡化する                             |
+
 ---
 
 ## 2. 成果物配置ポリシー
@@ -105,16 +116,16 @@ docs/review/<review_id>/
 
 ### 2.3 必須ファイル
 
-| ファイル               | 必須 | 内容                                                 |
-| ---------------------- | ---: | ---------------------------------------------------- |
-| `review.md`            | 必須 | 人間が読む主レポート。判断・根拠・次アクションを含む |
-| `summary.json`         | 必須 | 機械可読サマリー。横断集計・ダッシュボード用         |
-| `run_metadata.json`    | 必須 | 実行条件、コード、データ、モデル、期間、乱数seed     |
-| `config_snapshot.yaml` | 必須 | 使用設定の固定保存。元TOML/YAMLの内容hashも記録      |
-| `reproduction.md`      | 必須 | 再現コマンド、入力、出力、環境、注意点               |
-| `metrics/`             | 必須 | 指標CSV一式。算出不能項目は `N/A`                    |
-| `figures/`             | 必須 | 必須可視化。算出不能なら `review.md` に理由を書く    |
-| `logs/`                | 必須 | 実行コマンド。stdout/stderr は §2.6 に従う           |
+| ファイル               | 必須 | 内容                                                                                                                           |
+| ---------------------- | ---: | ------------------------------------------------------------------------------------------------------------------------------ |
+| `review.md`            | 必須 | 人間が読む主レポート。判断・根拠・次アクションを含む                                                                           |
+| `summary.json`         | 必須 | 機械可読サマリー。横断集計・ダッシュボード用                                                                                   |
+| `run_metadata.json`    | 必須 | 実行条件、コード、データ、モデル、期間、乱数seed。**機械可読の正本**（frontmatter と同一ソースから生成し、差分があれば不合格） |
+| `config_snapshot.yaml` | 必須 | 使用設定の固定保存。元TOML/YAMLの内容hashも記録                                                                                |
+| `reproduction.md`      | 必須 | 再現コマンド、入力、出力、環境、注意点                                                                                         |
+| `metrics/`             | 必須 | 指標CSV一式。算出不能項目は `N/A`                                                                                              |
+| `figures/`             | 必須 | 必須可視化。算出不能なら `review.md` に理由を書く                                                                              |
+| `logs/`                | 必須 | 実行コマンド。stdout/stderr は §2.6 に従う                                                                                     |
 
 ### 2.4 `docs/review` と `docs/analysis/evidence` の役割分担
 
@@ -172,17 +183,17 @@ CLV: N/A
 
 ## 3. 適用範囲
 
-| 対象             | 例                                                 | レビュー種別（§3.1）            |
-| ---------------- | -------------------------------------------------- | ------------------------------- |
-| セレクタ比較     | `milp_portfolio_selector` vs `greedy_marginal`     | 採用レビュー                    |
-| プリセット比較   | `standard` / `conservative` / `attack` / `dense`   | 採用レビュー                    |
-| 完成品性能監査   | 五プリセット長期 OOF 再シミュレーション            | **性能監査**                    |
-| モデル系比較     | `lgbm_l1_v2c` vs `ensemble_v3` / primary vs shadow | 採用レビュー                    |
-| 較正比較         | raw probability vs calibrated probability          | 採用レビュー                    |
-| 資金配分比較     | 均等買い vs fractional Kelly vs EV比例             | 採用レビュー                    |
-| 閾値・ゲート比較 | EV閾値、オッズ下限、点数上限、予算上限             | 採用レビュー（探索は evidence） |
-| 長期BT           | 1年以上、複数eval window、walk-forward含む         | 種別に応じる                    |
-| 本番昇格判断     | 採用・不採用・条件付き採用・継続検証               | 採用レビュー                    |
+| 対象             | 例                                                                                            | レビュー種別（§3.1）            |
+| ---------------- | --------------------------------------------------------------------------------------------- | ------------------------------- |
+| セレクタ比較     | `milp_portfolio_selector` vs `greedy_marginal`                                                | 採用レビュー                    |
+| プリセット比較   | `conservative` / `standard` / `diversify` / `aggressive` / `gamble`（正準 enum。glossary §3） | 採用レビュー                    |
+| 完成品性能監査   | 五プリセット長期 OOF 再シミュレーション                                                       | **性能監査**                    |
+| モデル系比較     | `lgbm_l1_v2c` vs `ensemble_v3` / primary vs shadow                                            | 採用レビュー                    |
+| 較正比較         | raw probability vs calibrated probability                                                     | 採用レビュー                    |
+| 資金配分比較     | 均等買い vs fractional Kelly vs EV比例                                                        | 採用レビュー                    |
+| 閾値・ゲート比較 | EV閾値、オッズ下限、点数上限、予算上限                                                        | 採用レビュー（探索は evidence） |
+| 長期BT           | 1年以上、複数eval window、walk-forward含む                                                    | 種別に応じる                    |
+| 本番昇格判断     | 採用・不採用・条件付き採用・継続検証                                                          | 採用レビュー                    |
 
 ### 3.1 レビュー種別（契約の二系統）
 
@@ -267,7 +278,7 @@ walk-forward を使う場合、以下を全系で統一し、メタデータに�
 
 ```yaml
 ---
-schema_version: "backtest-report-vNext-2"
+schema_version: "backtest-report-vNext-2.2"
 review_id: "20260610_milp_vs_greedy_bt001"
 generated_at: "2026-06-10T10:00:00+09:00"
 review_type: "full_backtest_review"
@@ -295,6 +306,7 @@ data:
   odds_source: "<source>"
   payout_source: "<source>"
   jvdata_snapshot: "<snapshot_or_null>"
+  banned_features_json_hash: "<sha256>" # configs/layer1_pure/banned_feature_columns.json（DQ10 と対）
 
 scope:
   racing_body: "JRA"
@@ -320,9 +332,14 @@ scope:
     - "trifecta"
 
 odds:
-  odds_at_decision_rule: "締切5分前"
+  odds_at_decision_rule: "t6 (T-30)" # 週次・学習の正本。本番購入判断系は実行時 τ を明記（odds-time-pipeline-design）
   final_odds_rule: "確定オッズ"
   payout_rule: "確定払戻"
+  settlement_basis: "confirmed_payout" # confirmed_payout（実払戻） / t6_proxy_odds（近似オッズ決済）。proxy の場合は correction を必須化
+  correction:
+    roi_proxy_corrected_used: false # t6_proxy_odds のとき true 必須
+    correction_factor: null # 使用した保守係数
+    correction_evidence: null # 係数推定 evidence への相対パス
   odds_source: "<source>"
   payout_source: "<source>"
   odds_leakage_check: true
@@ -369,6 +386,7 @@ preset:
   preset_id: "<preset_id>"
   preset_name: "<display_name>"
   preset_version: "<version>"
+  tactic_profile_version: "<version>" # 数値正本 tactic_profile.py の版（v2/v3 改称の取り違え防止）
   config_path: "<toml_or_yaml_path>"
   config_hash: "<sha256>"
 
@@ -393,7 +411,7 @@ stake_rule:
   comparison_stake_mode: "flat"
   production_stake_mode: "fractional_kelly"
   flat_stake_per_bet: 100
-  kelly_fraction: 0.25
+  kelly_fraction: 0.25 # 例。現行本番は 1/8 (0.125) 半移行 — glossary「不変要素 4 項目」参照
   max_fraction_of_bankroll_per_race: 0.01
 
 comparison:
@@ -470,8 +488,11 @@ confidence_score, odds_at_decision, final_odds,
 expected_value_raw, expected_value_calibrated,
 buy_flag, skip_reason, selector_rank,
 stake, payout, profit, result,
+odds_at_decision_source, settlement_basis, prediction_version,
 model_id, calibrator_id, selector_id, preset_id, config_hash
 ```
+
+`odds_at_decision_source` は判断オッズの出所（t6 スナップショット / 実行時 τ / fallback 代用）を行単位で残す。旧形式 CSV（出所列なし）はリーク除外フィルタが機能しないため、比較対象に入れる場合は N/A 理由と除外件数を明記する。
 
 ---
 
@@ -536,37 +557,42 @@ L7 再現性・頑健性 → 年度別・月別・eval window別・条件別ROI�
 
 ### 8.1 データ健全性指標
 
-| ID   | 指標                      | 内容                                   | 必須 |
-| ---- | ------------------------- | -------------------------------------- | ---: |
-| DQ01 | 対象レース数              | BT対象レース総数                       | 必須 |
-| DQ02 | 対象買い目候補数          | 生成候補の総数                         | 必須 |
-| DQ03 | 除外レース数              | 条件により除外したレース数             | 必須 |
-| DQ04 | 欠損率                    | 主要特徴量・オッズ・結果の欠損率       | 必須 |
-| DQ05 | future_info_pass          | 未来情報混入チェックの合否             | 必須 |
-| DQ06 | odds_timestamp_valid      | 判定用オッズ取得時刻の妥当性           | 必須 |
-| DQ07 | payout_consistency        | 払戻計算の整合性                       | 必須 |
-| DQ08 | intermediate_log_complete | 必須カラムの充足                       | 必須 |
-| DQ09 | period_split_valid        | 期間分割が時系列・レース単位で正しいか | 必須 |
+| ID   | 指標                      | 内容                                                          |            必須 |
+| ---- | ------------------------- | ------------------------------------------------------------- | --------------: |
+| DQ01 | 対象レース数              | BT対象レース総数                                              |            必須 |
+| DQ02 | 対象買い目候補数          | 生成候補の総数                                                |            必須 |
+| DQ03 | 除外レース数              | 条件により除外したレース数                                    |            必須 |
+| DQ04 | 欠損率                    | 主要特徴量・オッズ・結果の欠損率                              |            必須 |
+| DQ05 | future_info_pass          | 未来情報混入チェックの合否                                    |            必須 |
+| DQ06 | odds_timestamp_valid      | 判定用オッズ取得時刻の妥当性                                  |            必須 |
+| DQ07 | payout_consistency        | 払戻計算の整合性                                              |            必須 |
+| DQ08 | intermediate_log_complete | 必須カラムの充足                                              |            必須 |
+| DQ09 | period_split_valid        | 期間分割が時系列・レース単位で正しいか                        |            必須 |
+| DQ10 | banned_feature_guard_pass | banned feature guard の実行有無・違反 0 件・使用 JSON の hash | Layer1 系は必須 |
 
 ### 8.2 収益性指標（L3〜L4成果）
 
-| ID  | 指標                   | 計算式・内容                      | 目安                         |
-| --- | ---------------------- | --------------------------------- | ---------------------------- |
-| R01 | 総購入額               | 全購入買い目の購入額合計          | —                            |
-| R02 | 総払戻額               | 的中買い目の払戻額合計            | —                            |
-| R03 | 純利益                 | 総払戻 − 総購入                   | プラスで最低条件             |
-| R04 | 回収率                 | 総払戻 / 総購入 × 100             | 100%+ / 105%+ / 110%+        |
-| R05 | ROI                    | 純利益 / 総購入 × 100             | 0%+ / +5%+ / +10%+           |
-| R06 | 券種別ROI              | 券種別純利益 / 券種別購入額 × 100 | 主力券種100%+                |
-| R07 | 期待値帯別回収率       | EV帯ごとの実績回収率              | EV上昇に対して単調増加が理想 |
-| R08 | オッズ帯別回収率       | オッズ帯ごとの実績回収率          | 複数帯プラスが望ましい       |
-| R09 | 利益寄与率             | カテゴリ純利益 / 全体純利益 × 100 | 特定条件集中を確認           |
-| R10 | 一撃依存度             | 上位5払戻 / 総払戻 × 100          | 40%未満推奨                  |
-| R11 | 最大払戻寄与率         | 最大的中1件 / 総払戻 × 100        | 一撃除外後ROIとセット        |
-| R12 | プロフィットファクター | 総利益 / 総損失                   | 1.05+ / 1.10+ / 1.20+        |
-| R13 | ペイオフレシオ         | 平均利益額 / 平均損失額           | 戦略依存                     |
-| R14 | 一撃除外後ROI          | 最大払戻または上位1%利益除外後ROI | 再現性確認                   |
-| R15 | ROI 95% CI             | ブロックBootstrap推定             | サマリー必須                 |
+> **「EV」表記の定義（必読）**: 本書の EV 帯・EV 閾値（例: `1.10 <= EV < 1.25`）は **expected_return_index（ERI = p × odds_adj）** を指す。spec 正本（optimization-design §9.3）の `ev = p × o_adj − 1` とは **+1 の差** がある（ERI 1.10 = ev 0.10）。レポート内では一貫して **ERI 表記** とし、spec の `ev` と併記する場合は単位を明示する。混在は §14.3 で不合格とする。
+
+| ID  | 指標                   | 計算式・内容                                                      | 目安                                                                                                  |
+| --- | ---------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| R01 | 総購入額               | 全購入買い目の購入額合計                                          | —                                                                                                     |
+| R02 | 総払戻額               | 的中買い目の払戻額合計                                            | —                                                                                                     |
+| R03 | 純利益                 | 総払戻 − 総購入                                                   | プラスで最低条件                                                                                      |
+| R04 | 回収率                 | 総払戻 / 総購入 × 100                                             | 100%+ / 105%+ / 110%+                                                                                 |
+| R05 | ROI                    | 純利益 / 総購入 × 100                                             | 0%+ / +5%+ / +10%+                                                                                    |
+| R06 | 券種別ROI              | 券種別純利益 / 券種別購入額 × 100                                 | 主力券種100%+                                                                                         |
+| R07 | 期待値帯別回収率       | EV帯ごとの実績回収率                                              | EV上昇に対して単調増加が理想                                                                          |
+| R08 | オッズ帯別回収率       | オッズ帯ごとの実績回収率                                          | 複数帯プラスが望ましい                                                                                |
+| R09 | 利益寄与率             | カテゴリ純利益 / 全体純利益 × 100                                 | 特定条件集中を確認                                                                                    |
+| R10 | 一撃依存度             | 上位5払戻 / 総払戻 × 100                                          | 40%未満推奨                                                                                           |
+| R11 | 最大払戻寄与率         | 最大的中1件 / 総払戻 × 100                                        | 一撃除外後ROIとセット                                                                                 |
+| R12 | プロフィットファクター | 総利益 / 総損失                                                   | 1.05+ / 1.10+ / 1.20+                                                                                 |
+| R13 | ペイオフレシオ         | 平均利益額 / 平均損失額                                           | 戦略依存                                                                                              |
+| R14 | 一撃除外後ROI          | 最大払戻または上位1%利益除外後ROI                                 | 再現性確認                                                                                            |
+| R15 | ROI 95% CI             | ブロックBootstrap推定                                             | サマリー必須                                                                                          |
+| R16 | roi_slippage_3pct      | 約定後 3% ストレス ROI（methodology の「2 つの 3%」を混同しない） | Vanguard レーンは必須                                                                                 |
+| R17 | roi_proxy_corrected    | 近似オッズ決済時の補正後 ROI（保守係数 × 確定長期 ROI）           | `settlement_basis: t6_proxy_odds` のとき必須。係数と evidence を frontmatter `odds.correction` に記録 |
 
 必須表:
 
@@ -906,13 +932,15 @@ bootstrap:
 
 ### 9.5 選択バイアス対策
 
-| ID   | 手法                  | 用途                                           |
-| ---- | --------------------- | ---------------------------------------------- |
-| SB01 | Deflated Sharpe Ratio | K系から最良を選んだ場合のSR補正                |
-| SB02 | PBSR（CSCV）          | バックテスト過学習確率。50%+は運による選択疑い |
-| SB03 | 封印テスト期間        | 全比較完了後にのみ開けるOOS期間                |
-| SB04 | Walk-forward比較      | 各期間の順位安定性                             |
-| SB05 | 開封ログ              | 開封日時・開封者・候補系hashの記録             |
+| ID   | 手法                  | 用途                                           | 必須度                                         |
+| ---- | --------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| SB01 | Deflated Sharpe Ratio | K系から最良を選んだ場合のSR補正                | 推奨（算出不能は N/A + 試行数 K の記録で代替） |
+| SB02 | PBSR（CSCV）          | バックテスト過学習確率。50%+は運による選択疑い | 推奨（同上）                                   |
+| SB03 | 封印テスト期間        | 全比較完了後にのみ開けるOOS期間                | **必須**                                       |
+| SB04 | Walk-forward比較      | 各期間の順位安定性                             | 必須                                           |
+| SB05 | 開封ログ              | 開封日時・開封者・候補系hashの記録             | **必須**                                       |
+
+SB01/SB02 が N/A の場合でも、**試行した系・グリッドセル・run の総数 K** を `run_metadata.json` に必ず記録する（多重比較の規模を後から監査可能にする最低条件）。
 
 封印テストは、開封日時・開封者・候補系・設定hashを必ず記録する。  
 開封後に再調整した場合、その期間は封印テストではなく探索扱いに変更する。
@@ -1077,20 +1105,23 @@ Calmar・ECE は算出可能なら追加する。算出不能は `N/A` と理由
 サンプル不足の系は、ROIが高くても原則として本採用の比較結論から除外する。  
 ただし、探索段階では「継続検証」または「条件付き候補」として扱ってよい。
 
+> **doctrine ゲートの `n_bets ≥ 150` との関係**: 150 は採用ゲート（G00）の下限であり、本表の 500/200 は**レポートとして層別分解が成立する**ための実務最低線である。両者を取り違えない（feature-selection-protocol §5.3.2 の取り違え禁止と同旨）。150 ≤ n < 500 の系は G00 は通過しうるが、本書では「条件付き候補」止まりとする。
+
 ### 11.3 本番昇格ゲート
 
-本番昇格には、最低限以下を満たすこと。
+本番昇格には、最低限以下を満たすこと。**G00 が数値正本であり、G01 以降は本書のレポート水準チェックである（G00 を G01〜G08 で代替してはならない）。**
 
-| ゲート | 条件                                                             |
-| ------ | ---------------------------------------------------------------- |
-| G01    | comparison_testで回収率100%超、可能なら105%超                    |
-| G02    | ROI 95%CI の下限が極端に悪くない                                 |
-| G03    | 最大DDが許容範囲                                                 |
-| G04    | ECEが悪化していない                                              |
-| G05    | 見送り群ROIが購入群より低い                                      |
-| G06    | 一撃除外後ROIが崩壊しない                                        |
-| G07    | 市場ベースラインよりLog Loss / Brier / ROIのいずれかで明確な優位 |
-| G08    | 封印テストを開封済みの場合、開封ログが残っている                 |
+| ゲート | 条件                                                                                                                                                                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G00    | **doctrine 採用ゲート PASS**: `roi_proxy_corrected ≥ 1.00` · `max_drawdown ≥ −0.20`（複合 −0.30）· `n_bets ≥ 150` · `p20_weekly_bets ≥ 2.0`（正本: `doctrine_layer_a_config.py`。昇格ツール側の機械検査 = P0 計画 B-2 と同一入力 summary を参照） |
+| G01    | comparison_testで回収率100%超、可能なら105%超                                                                                                                                                                                                     |
+| G02    | ROI 95%CI の下限が極端に悪くない                                                                                                                                                                                                                  |
+| G03    | 最大DDが許容範囲                                                                                                                                                                                                                                  |
+| G04    | ECEが悪化していない                                                                                                                                                                                                                               |
+| G05    | 見送り群ROIが購入群より低い                                                                                                                                                                                                                       |
+| G06    | 一撃除外後ROIが崩壊しない                                                                                                                                                                                                                         |
+| G07    | 市場ベースラインよりLog Loss / Brier / ROIのいずれかで明確な優位                                                                                                                                                                                  |
+| G08    | 封印テストを開封済みの場合、開封ログが残っている                                                                                                                                                                                                  |
 
 ### 11.4 多目的意思決定とパレート評価
 
@@ -1181,7 +1212,7 @@ adoption_decision:
 
 ```json
 {
-  "schema_version": "backtest-report-vNext-2",
+  "schema_version": "backtest-report-vNext-2.2",
   "review_id": "20260610_milp_vs_greedy_bt001",
   "verdict": "conditional_adopt",
   "comparison_type": "selector_only",
@@ -1219,6 +1250,9 @@ adoption_decision:
 - [ ] `model_id` / `calibrator_id` / `selector_id` / `preset_id` が構造化されている
 - [ ] 対象レース・対象券種・オッズ・払戻ルールが記録されている
 - [ ] 期間分割とwalk-forward窓定義が記録されている
+- [ ] `settlement_basis`（実払戻 / 近似オッズ）と、proxy の場合の補正係数・evidence が記録されている
+- [ ] `banned_features_json_hash` と試行総数 K が `run_metadata.json` にある
+- [ ] frontmatter と `run_metadata.json` が同一ソース生成で差分なし
 
 ### 14.2 データ・リーケージ
 
@@ -1227,6 +1261,9 @@ adoption_decision:
 - [ ] final_odds と odds_at_decision が区別されている
 - [ ] payout計算が整合している
 - [ ] テスト期間の汚染有無が記録されている
+- [ ] banned feature guard が実行され違反 0 件（DQ10）である
+- [ ] `odds_at_decision` の時点が宣言（t6 = T-30 / 実行時 τ）と一致している
+- [ ] EV/ERI の表記が本書定義（§8.2 冒頭）に統一されている
 
 ### 14.3 指標
 
@@ -1281,33 +1318,11 @@ adoption_decision:
 | [`archives/backtest_reporting_guide_v1.md`](archives/backtest_reporting_guide_v1.md) | 旧レポーティング指南（アーカイブ） |
 | `vol1_backtest_guide.html`                                                           | 単体BTの前提・指標                 |
 | `vol2_backtest_guide.html`                                                           | 複数系比較・多重比較               |
-| `docs-sync.md`                                                                       | ドキュメント更新手順               |
+| `../guide/docs-sync.md`（または `.cursor/rules/docs-sync.mdc`）                      | ドキュメント更新手順               |
 | `../spec/methodology-and-metrics.md`                                                 | 実装側指標定義                     |
 | `docs/history/results-history.md`                                                    | 採用済み結論の転記                 |
 
-相対パスは、リポジトリ内の実際の配置に合わせて定期的に検証する。
+相対パスは、リポジトリ内の実際の配置に合わせて定期的に検証する。  
+**推奨**: CI に markdown リンク検査（または `rg` ベースの参照存在チェック）を追加し、本書と spec 群のパス切れを機械検知する（外部レビュー 08 §H の提案と同一）。
 
 ---
-
-## 16. vNext-2 変更要約
-
-vNext-2では、vNextから以下を強化した。
-
-1. `scope` / `odds` / `bet_generation` / `stake_rule` / `comparison.targets` をfrontmatterに追加
-2. バックテスト期間設計を独立節化
-3. `docs/review` と `docs/analysis/evidence` の役割分担を明確化
-4. 閾値感度分析・探索ログを `THxx` 指標として復活
-5. 多目的意思決定・パレート評価を追加
-6. White's Reality Check のブロック長1〜4週目安を明記
-7. サンプル不足系は原則本採用から除外する方針を明記
-8. 複数系比較前の各系独立フルレビュー完了を明記
-9. `三水準` の誤記を修正
-10. `summary.json` 契約を明確化
-
-### 16.1 vNext-2.1 追記（性能監査プロファイル）
-
-1. レビュー種別を **採用レビュー** と **性能監査** に分離（§3.1）
-2. `preset_performance_audit` を正式な `comparison_type` として追加（§5.3 G, §10.4）
-3. 性能監査用の短縮節構成・N/A 節ルール・判定（§11.6）を定義
-4. 図表 SVG 代替・ログ stdout N/A・券種 CSV 代替を §2.6 に明記
-5. チェックリスト §14.6 を追加

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 export const VANGUARD_AUTH_HEADER = "X-Vanguard-Auth";
 export const VANGUARD_INTERNAL_SECRET_HEADER = "X-Vanguard-Internal-Secret";
 
@@ -7,6 +9,7 @@ export type VanguardAuthPayload = {
   role: "admin" | "member";
   status: "pending" | "active" | "disabled";
   exp: number;
+  jti: string;
 };
 
 export function buildVanguardAuthPayload(input: {
@@ -23,5 +26,6 @@ export function buildVanguardAuthPayload(input: {
     role: input.role,
     status: input.status,
     exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+    jti: randomUUID().replace(/-/g, ""),
   };
 }

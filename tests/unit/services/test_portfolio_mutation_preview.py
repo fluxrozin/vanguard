@@ -22,6 +22,7 @@ from vanguard.services.portfolio_mutation_service import (
     _build_adoption_gate_relation,
     commit_portfolio_mutation,
     preview_portfolio_mutation,
+    purge_expired_preview_files,
 )
 
 
@@ -126,6 +127,55 @@ def test_commit_requires_matching_preview_hash(tmp_path: Path, monkeypatch: pyte
     )
     assert committed.preview_hash == preview.preview_hash
     assert Path(committed.runtime_override_path).is_file()
+
+
+def test_expired_preview_purged_on_load_and_commit_rejected(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """期限切れ preview は読込時に削除され commit できないこと (OS-m3 / PR-P2-6)."""
+    monkeypatch.chdir(tmp_path)
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=5500,
+        )
+    )
+    preview_path = tmp_path / "portfolio_mutation_previews" / f"{preview.preview_hash}.json"
+    record = json.loads(preview_path.read_text(encoding="utf-8"))
+    record["stored_at"] = (datetime.now(tz=UTC) - timedelta(hours=2)).isoformat()
+    preview_path.write_text(json.dumps(record), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="期限切れ"):
+        commit_portfolio_mutation(
+            PortfolioMutationCommitRequest(
+                preview_hash=preview.preview_hash,
+                mutation_kind="parameter_change",
+            )
+        )
+    assert not preview_path.is_file()
+
+
+def test_purge_expired_preview_files_removes_stale_entries(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """purge_expired_preview_files が期限切れ JSON を削除すること."""
+    monkeypatch.chdir(tmp_path)
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="parameter_change",
+            max_bet_per_race=5500,
+        )
+    )
+    preview_path = tmp_path / "portfolio_mutation_previews" / f"{preview.preview_hash}.json"
+    record = json.loads(preview_path.read_text(encoding="utf-8"))
+    record["stored_at"] = (datetime.now(tz=UTC) - timedelta(hours=2)).isoformat()
+    preview_path.write_text(json.dumps(record), encoding="utf-8")
+
+    removed = purge_expired_preview_files()
+    assert removed == 1
+    assert not preview_path.is_file()
 
 
 def test_commit_writes_runtime_override_delta_only(

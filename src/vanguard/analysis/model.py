@@ -435,6 +435,30 @@ def _iter_walk_forward_inner_date_splits(
     return splits
 
 
+def _iter_walk_forward_outer_date_splits[DateT](
+    unique_dates: list[DateT],
+    *,
+    fold_size_days: int,
+    min_train_days: int = MIN_TRAIN_DAYS,
+) -> list[tuple[list[DateT], list[DateT]]]:
+    """外側 walk-forward の (train_dates, test_dates) を返す.
+
+    train は常に ``unique_dates[:test_start_idx]`` (拡張窓).
+    test は ``fold_size_days`` 日ずつ ``min_train_days`` 以降を順に進める.
+    """
+    n_dates = len(unique_dates)
+    splits: list[tuple[list[DateT], list[DateT]]] = []
+    test_start_idx = min_train_days
+    while test_start_idx < n_dates:
+        test_end_idx = min(test_start_idx + fold_size_days, n_dates)
+        train_dates = unique_dates[:test_start_idx]
+        test_dates = unique_dates[test_start_idx:test_end_idx]
+        if test_dates:
+            splits.append((train_dates, test_dates))
+        test_start_idx = test_end_idx
+    return splits
+
+
 def _fit_ensemble_oof_stack_logistic(
     *,
     raw_fit_aligned: pd.DataFrame,
