@@ -7,24 +7,29 @@ from collections.abc import Sequence
 from pathlib import Path
 
 
-def load_layer1_banned_spec(path: Path) -> tuple[frozenset[str], tuple[str, ...], frozenset[str]]:
-    """JSON から禁止列 (完全一致・接頭辞) と例外許可列を読み込む.
+def load_layer1_banned_spec(
+    path: Path,
+) -> tuple[frozenset[str], tuple[str, ...], frozenset[str], tuple[str, ...]]:
+    """JSON から禁止列 (完全一致・接頭辞・接尾辞) と例外許可列を読み込む.
 
     スキーマ::
         {
           "exact": ["odds", ...],
           "prefixes": ["implied_", ...],
+          "suffixes": ["_t6", ...],
           "allowed_exact": ["implied_prob_delta_t2_t6", ...]
         }
     """
     raw = json.loads(path.read_text(encoding="utf-8"))
     exact_list = raw.get("exact", [])
     prefix_list = raw.get("prefixes", [])
+    suffix_list = raw.get("suffixes", [])
     allowed_list = raw.get("allowed_exact", [])
     exact = frozenset(str(x).strip() for x in exact_list if str(x).strip())
     prefixes = tuple(str(p).strip() for p in prefix_list if str(p).strip())
+    suffixes = tuple(str(s).strip() for s in suffix_list if str(s).strip())
     allowed = frozenset(str(x).strip() for x in allowed_list if str(x).strip())
-    return exact, prefixes, allowed
+    return exact, prefixes, allowed, suffixes
 
 
 def collect_layer1_pure_violations(
@@ -33,7 +38,7 @@ def collect_layer1_pure_violations(
     banned_path: Path,
 ) -> list[str]:
     """学習に使う列名 ``feature_cols`` のうち禁止に該当するものを列挙する."""
-    exact, prefixes, allowed = load_layer1_banned_spec(banned_path)
+    exact, prefixes, allowed, suffixes = load_layer1_banned_spec(banned_path)
     bad: list[str] = []
     for c in feature_cols:
         if c in allowed:
@@ -44,6 +49,10 @@ def collect_layer1_pure_violations(
         hit = next((p for p in prefixes if c.startswith(p)), None)
         if hit is not None:
             bad.append(f"{c} (prefix={hit})")
+            continue
+        suffix_hit = next((s for s in suffixes if c.endswith(s)), None)
+        if suffix_hit is not None:
+            bad.append(f"{c} (suffix={suffix_hit})")
     return bad
 
 

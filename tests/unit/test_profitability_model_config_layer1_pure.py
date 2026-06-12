@@ -48,3 +48,24 @@ def test_db_pre_race_odds_snapshot_key_validated() -> None:
     with pytest.raises(ValidationError, match=r"不正な snapshot_key|snapshot_key"):
         ModelConfig(db_pre_race_odds_snapshot_key="bad")
     ModelConfig(db_pre_race_odds_snapshot_key="t12", bundle_db_pre_race_odds_in_predictions=True)
+
+
+def test_layer1_pure_rejects_market_trajectory_flag() -> None:
+    with pytest.raises(ValueError, match="market stage i2_\\*"):
+        ModelConfig(
+            layer1_pure=True,
+            include_odds=False,
+            layer1_banned_features_json="configs/layer1_pure/banned_feature_columns.json",
+            include_odds_trajectory_t2_to_t6=True,
+        )
+
+
+def test_layer1_pure_rejects_non_i2_0_market_stage() -> None:
+    with pytest.raises(ValueError, match="market stage i2_\\*"):
+        ModelConfig(
+            layer1_pure=True,
+            include_odds=False,
+            layer1_banned_features_json="configs/layer1_pure/banned_feature_columns.json",
+            layer1_t6_market_stage="i2_2",
+            use_pre_race_odds_t6_for_layer1=True,
+        )

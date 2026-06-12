@@ -242,6 +242,22 @@ class ModelConfig(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _validate_layer1_pure_no_market_features(self) -> ModelConfig:
+        """layer1_pure 時は市場由来オッズ列・軌道列を TOML フラグで混在させない."""
+        if not self.layer1_pure:
+            return self
+        market_stage_active = self.layer1_t6_market_stage != "i2_0"
+        if self.include_odds_trajectory_t2_to_t6 or market_stage_active:
+            msg = (
+                "layer1_pure=true のとき市場由来特徴は同時指定不可。"
+                " include_odds_trajectory_t2_to_t6=true または "
+                f"layer1_t6_market_stage の market stage i2_* != i2_0 (現値={self.layer1_t6_market_stage!r})。"
+                " 合成特徴フェーズ I2 (H16 等) の i2 とは無関係。"
+            )
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
     def _validate_layer1_t6_market_stage(self) -> ModelConfig:
         if self.layer1_t6_market_stage != "i2_0" and not self.use_pre_race_odds_t6_for_layer1:
             msg = (
