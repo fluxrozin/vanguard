@@ -47,7 +47,7 @@ Related: [`p2_fix_plan_20260612.md`](../../analysis/plans/p2_fix_plan_20260612.m
 | 2    | **V1-B** | P2 バッチ B〜C（同着 · normalize · fold テスト） | ✅ **2026-06-12**                                                                                                                                                                                                               |
 | 3    | **V1-D** | 認証硬化（jti 必須）                             | ✅ **2026-06-12**（PR-P2-6）                                                                                                                                                                                                    |
 | 4    | **V1-E** | M-9 ETL follow-up（上流待ち · evidence）         | 🔄 **2026-06-12**（PR-P2-8 Vanguard 側 · [remediation](../../analysis/evidence/pit_etl_remediation_entry_20260612.md) · [上流依頼](../../analysis/evidence/upstream_etl_pit_race_entry_stats_remediation_request_20260612.md)） |
-| 並行 | **V2**   | COMBO-87106 round 3+ 観察                        | 継続中                                                                                                                                                                                                                          |
+| 並行 | **V2**   | COMBO-87106 round 3+ 観察                        | ✅ **round 3 2026-06-12** — [observation](../../analysis/evidence/combo87106_observation_20260612.md) · 定期観察継続                                                                                                            |
 | 中期 | **M-10** | Meta スコアコード分離                            | **v41 以降**（合議可決）                                                                                                                                                                                                        |
 | 保留 | **V4**   | 本番再開                                         | 別合議まで                                                                                                                                                                                                                      |
 
@@ -92,3 +92,4 @@ Related: [`p2_fix_plan_20260612.md`](../../analysis/plans/p2_fix_plan_20260612.m
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-06-12 | 草案起票（合議待ち · P2 メタ完走に伴う v40 再起票）                                                                               |
 | 2026-06-12 | **合議可決** — 推奨案一括 · Status **active** · [minutes](../../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) |
+| 2026-06-12 | **V2 round 3 完走** — [combo87106_observation_20260612.md](../../analysis/evidence/combo87106_observation_20260612.md)            |

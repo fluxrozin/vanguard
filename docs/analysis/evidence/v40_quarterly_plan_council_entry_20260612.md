@@ -35,7 +35,7 @@
 | **B（棚上げ）**               | evidence 固定のみ。追加 BT 停止                           |
 | **C（本番再開時 Gate 候補）** | 本番再開合議とセットで再評価                              |
 
-**現状**: round 2（2026-06-11）— [`combo87106_observation_20260611.md`](./combo87106_observation_20260611.md) · **A 継続を暫定推奨**。
+**現状**: round 3（2026-06-12）— [`combo87106_observation_20260612.md`](./combo87106_observation_20260612.md) · **A 継続 · round 3 完走**。
 
 ### 2.3 本番運用再開
 

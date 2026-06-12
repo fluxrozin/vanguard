@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-06-12T17:30:20+00:00",
+  "approach": "combo87106_continue_observation",
+  "approach_version": "observation_v3",
+  "observation_round": 3,
+  "reference_u1_json": "artifacts/monitoring/combo87106_shadow_deepening_20260609.json",
+  "previous_observation_json": "artifacts/monitoring/combo87106_observation_20260611.json",
+  "combo87106_standard_roi_pct": 222.55813953488374,
+  "reference_standard_roi_pct": 222.6,
+  "delta_vs_reference_pp": -0.04186046511625818,
+  "within_5pp": true,
+  "baseline_standard_roi_pct": 121.22708855874976,
+  "delta_vs_baseline_pp": 101.33105097613398,
+  "n_bets_pro_quint": 16,
+  "verdict": {
+    "reproduction": "PASS",
+    "n_bets": "WARN",
+    "overall": "CONTINUE_OBSERVATION",
+    "production_toml_change": false
+  },
+  "commands": [
+    "COMBO-87106 combo BT re-run (phase_p1_unreflected_impl_closure._run_combo_bt)",
+    "combo artifact: artifacts/monitoring/p1_unreflected_impl_closure_runs/combo87106_combo_bt.json"
+  ],
+  "notes": [
+    "v40 V2 round 3 — post P2-7/8 コード状態で COMBO 経路を再実行。",
+    "U1 / round 2 と同一（222.6% · n_bets=16 · ±5pp 以内）。",
+    "本番 TOML 自動反映なし。次回観察は定期（月次目安）。"
+  ]
+}
