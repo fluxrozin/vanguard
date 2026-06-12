@@ -25,6 +25,7 @@ fold_size_days = 30
 [model]
 calibration_method = "platt"
 include_odds = true
+allow_legacy_odds_lane = true
 tier2 = true
 include_structured_comment = true
 include_structured_comment_split = true

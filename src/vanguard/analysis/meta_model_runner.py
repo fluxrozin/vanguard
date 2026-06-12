@@ -12,7 +12,7 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Literal, NotRequired, TypedDict
+from typing import Literal, NotRequired, TypedDict, cast
 
 import lightgbm as lgb
 import numpy as np
@@ -25,6 +25,7 @@ from sklearn.metrics import average_precision_score, mean_absolute_error
 from vanguard.analysis.meta_deployment import persist_meta_deployment_artifacts
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
+from vanguard.analysis.run_reproducibility_meta import build_run_reproducibility_meta, merge_run_meta
 from vanguard.db.connection import get_connection
 
 logger = structlog.get_logger()
@@ -205,9 +206,16 @@ def _filter_period(df: pd.DataFrame, period: PeriodConfig) -> pd.DataFrame:
     return out.sort_values(["race_date", "race_id", "horse_number"]).reset_index(drop=True)
 
 
-def _exclude_confirmed_odds_leak_rows(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+def _exclude_confirmed_odds_leak_rows(
+    df: pd.DataFrame,
+    *,
+    strict_odds_t30_source: bool = True,
+) -> tuple[pd.DataFrame, int]:
     """``odds_t30_source=predictions_odds`` (確定オッズ proxy) 行を学習母集団から除外する."""
     if "odds_t30_source" not in df.columns:
+        if strict_odds_t30_source:
+            msg = "odds_t30_source 列が無い meta CSV は strict モードでは使用できない"
+            raise ValueError(msg)
         return df, 0
     leak_mask = df["odds_t30_source"] == "predictions_odds"
     n_excluded = int(leak_mask.sum())
@@ -1340,6 +1348,13 @@ def run(config_path: Path, output_root: Path, *, overrides: RunnerOverrides | No
             "weekly_recommendation": weekly_scale_info,
         },
     }
+    repro = build_run_reproducibility_meta(
+        config_path=config_path,
+        config_dict=cfg.model_dump(mode="json"),
+        run_dir=run_dir,
+        input_row_counts_by_period={"rows_scoped": len(scoped_df)},
+    )
+    run_meta = merge_run_meta(cast("dict[str, object]", run_meta), repro)
     (run_dir / "run_meta.json").write_text(json.dumps(run_meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     persist_meta_deployment_artifacts(scoped_df=scoped_with_embeddings, cfg=cfg)

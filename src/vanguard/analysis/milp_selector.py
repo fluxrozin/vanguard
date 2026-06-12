@@ -40,6 +40,22 @@ if TYPE_CHECKING:
 logger = structlog.get_logger()
 
 _MinpFloor = Literal["hard", "soft"]
+_BET_UNIT_JPY = 100
+
+
+def _floor_bet_amounts_jra_unit(amounts):
+    """100 円単位に切り捨てる (JRA 最小購入単位)."""
+    return (amounts.astype(int) // _BET_UNIT_JPY * _BET_UNIT_JPY).clip(lower=0)
+
+
+def _apply_milp_post_guardrails(result: pd.DataFrame, params: PortfolioParams) -> pd.DataFrame:
+    """MILP 解後: guardrail 乗数を bet_amount に適用する (M-13)."""
+    if result.empty or params.guardrail_multiplier >= 1.0:
+        return result
+    out = result.copy()
+    scaled = (out["bet_amount"].astype(float) * params.guardrail_multiplier).astype(int).clip(lower=0)
+    out["bet_amount"] = _floor_bet_amounts_jra_unit(scaled)
+    return out[out["bet_amount"] > 0].copy()
 
 
 def _cbc_time_limit_sec(params: PortfolioParams) -> int:
@@ -73,17 +89,19 @@ def select_tickets_milp(
     """
     if candidates.empty:
         return candidates
+    if params.staking_mode == "halt":
+        return candidates.iloc[0:0].copy()
 
     try:
         mode: _MinpFloor = params.milp_min_spend_mode
         result = _solve_milp_dataframe(candidates, params, min_floor_mode=mode)
         if result is not None:
-            return result
+            return _apply_milp_post_guardrails(result, params)
         if mode == "hard" and params.milp_on_hard_infeasible_try_soft and _any_milp_floor_configured(params):
             logger.info("MILP 最適化が不可、ソフト下限で再試行")
             result = _solve_milp_dataframe(candidates, params, min_floor_mode="soft")
             if result is not None:
-                return result
+                return _apply_milp_post_guardrails(result, params)
     except Exception:
         logger.warning("MILP ソルバが失敗、貪欲法にフォールバック", exc_info=True)
 
@@ -203,7 +221,10 @@ def _solve_milp_dataframe(
 
     for i in idx:
         prob += y[i] >= x[i]
-        prob += y[i] * 100 <= type_cap_by_idx[i] * x[i]
+        per_ticket_cap = type_cap_by_idx[i]
+        if params.kelly_max_bet_per_ticket > 0:
+            per_ticket_cap = min(per_ticket_cap, int(params.kelly_max_bet_per_ticket))
+        prob += y[i] * 100 <= per_ticket_cap * x[i]
 
     tlim = _cbc_time_limit_sec(params)
     status = prob.solve(pulp.PULP_CBC_CMD(msg=0, timeLimit=tlim))

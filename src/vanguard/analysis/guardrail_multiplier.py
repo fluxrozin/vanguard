@@ -108,6 +108,52 @@ def load_prior_operation_recommendation(
     return op_rec if isinstance(op_rec, dict) else None
 
 
+def load_latest_operation_recommendation(*, monitoring_dir: Path = MVP_WEEKLY_DIR) -> dict[str, object] | None:
+    """最新週次 JSON から operation_recommendation を読む (live shrink 配線 · M-14)."""
+    progress_path = monitoring_dir / "progress.json"
+    if not progress_path.is_file():
+        return None
+    try:
+        progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    entries = progress.get("entries", [])
+    if not isinstance(entries, list):
+        return None
+    latest_week: str | None = None
+    for entry in sorted(
+        [e for e in entries if isinstance(e, dict)],
+        key=lambda e: str(e.get("week_label", "")),
+    ):
+        week = str(entry.get("week_label", "")).strip()
+        if week:
+            latest_week = week
+    if latest_week is None:
+        return None
+    weekly_path = monitoring_dir / f"{latest_week}.json"
+    if not weekly_path.is_file():
+        return None
+    try:
+        payload = json.loads(weekly_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    op_rec = payload.get("operation_recommendation")
+    return op_rec if isinstance(op_rec, dict) else None
+
+
+def load_latest_auto_halt_status(*, monitoring_dir: Path = MVP_WEEKLY_DIR) -> str | None:
+    """直近 auto_halt precheck の status を返す (live shrink 配線 · M-14)."""
+    from vanguard.analysis.auto_halt import load_latest_auto_halt_precheck_audit
+
+    audit = load_latest_auto_halt_precheck_audit(monitoring_dir=monitoring_dir)
+    if audit is None:
+        return None
+    status = audit.get("status")
+    return str(status) if status is not None else None
+
+
 def apply_combined_guardrail_multiplier(
     params: PortfolioParams,
     *,

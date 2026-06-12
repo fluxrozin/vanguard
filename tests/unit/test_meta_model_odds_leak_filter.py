@@ -25,8 +25,8 @@ def test_exclude_confirmed_odds_leak_rows_drops_predictions_odds() -> None:
 
 
 def test_exclude_confirmed_odds_leak_rows_noop_without_column() -> None:
-    """odds_t30_source 列が無いときは変更しないこと."""
+    """strict=false のとき odds_t30_source 列が無くても通過すること."""
     df = pd.DataFrame({"race_id": ["r1"], "pred_proba": [0.1]})
-    filtered, n_excluded = _exclude_confirmed_odds_leak_rows(df)
+    filtered, n_excluded = _exclude_confirmed_odds_leak_rows(df, strict_odds_t30_source=False)
     assert n_excluded == 0
     assert len(filtered) == 1

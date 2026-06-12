@@ -474,12 +474,19 @@ def _load_portfolio_params() -> PortfolioParams:
         _portfolio_params_cache,
         override_path=override_path,
     )
-    from vanguard.analysis.guardrail_multiplier import apply_combined_guardrail_multiplier
+    from vanguard.analysis.guardrail_multiplier import (
+        MVP_WEEKLY_DIR,
+        apply_combined_guardrail_multiplier,
+        load_latest_auto_halt_status,
+        load_latest_operation_recommendation,
+    )
     from vanguard.analysis.portfolio_toml import load_effective_budget_dict
 
     runtime_effective = load_effective_budget_dict(override_path=override_path) if override_path.is_file() else None
     _portfolio_params_cache = apply_combined_guardrail_multiplier(
         _portfolio_params_cache,
+        operation_recommendation=load_latest_operation_recommendation(monitoring_dir=MVP_WEEKLY_DIR),
+        auto_halt_status=load_latest_auto_halt_status(monitoring_dir=MVP_WEEKLY_DIR),
         runtime_effective=runtime_effective,
     )
     _portfolio_params_cache_key = mtime_key
@@ -925,11 +932,20 @@ def _compute_bet_amount(
         if odds_adj >= params.high_odds_threshold:
             base = int(base * params.high_odds_decay)
         base = max(100, (base // 100) * 100)
-    return apply_bet_type_spec_if_enabled(
+    amount = apply_bet_type_spec_if_enabled(
         base,
         bet_type,
         max_cap_jpy=params.kelly_max_bet_per_ticket,
     )
+    return _apply_live_guardrail_multiplier(amount, params=params)
+
+
+def _apply_live_guardrail_multiplier(amount: int, *, params: PortfolioParams) -> int:
+    """live 推奨額に guardrail_multiplier を適用する (M-14)."""
+    if amount <= 0 or params.guardrail_multiplier >= 1.0:
+        return amount
+    scaled = int(amount * params.guardrail_multiplier)
+    return (scaled // _BET_UNIT_JPY * _BET_UNIT_JPY) if scaled >= _BET_UNIT_JPY else 0
 
 
 def _resolve_recommended_bet_unit(
@@ -970,7 +986,8 @@ def _parse_csv_env(name: str) -> set[str]:
 
 
 def _fallback_circuit_config() -> tuple[bool, int, int, int]:
-    enabled = _parse_bool_env(_FALLBACK_CIRCUIT_ENABLED_ENV_KEY, default=False)
+    # M-20: live 主レーンの fallback 異常検知は既定 ON (明示 0/false でのみ無効化)
+    enabled = _parse_bool_env(_FALLBACK_CIRCUIT_ENABLED_ENV_KEY, default=True)
     window = max(_parse_int_env(_FALLBACK_CIRCUIT_WINDOW_ENV_KEY, default=10), 1)
     max_events = max(_parse_int_env(_FALLBACK_CIRCUIT_MAX_EVENTS_ENV_KEY, default=3), 1)
     max_consecutive = max(_parse_int_env(_FALLBACK_CIRCUIT_MAX_CONSECUTIVE_ENV_KEY, default=2), 1)
