@@ -73,7 +73,7 @@
 | 回復速度 | 高値更新までの週数 | DD 発生から **3 倍**超で手続開始検討 |
 | 閾値     | 設計限界           | 採用ゲート緩和提案＝設計超過サイン   |
 
-**本番 TOML 昇格（Phase T U）**: `phase_t_u_production_promotion(promote=True)` は、再最適化後期窓 summary（`adoption_gate_late_window_summary.json`）に対し `adoption_gate_pass(composite_portfolio=True)` を必須とする。未達時は `blocked` とし TOML を書き込まない。
+**本番 TOML 昇格（Phase T U）**: `phase_t_u_production_promotion(promote=True)` は、再最適化後期窓 summary（`adoption_gate_late_window_summary.json`）に対し `adoption_gate_pass(composite_portfolio=True)` を必須とする。未達時は `blocked` とし TOML を書き込まない。`p20_weekly_bets` 欠損時は週次 forward と同様 **fail-open**（[合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)）。
 
 `max_drawdown` 単体ではなく四側面を併読する。閾値の正式確定は合議 #15（Gate 2 前 WF、暫定 8 週 / 3 倍）。
 

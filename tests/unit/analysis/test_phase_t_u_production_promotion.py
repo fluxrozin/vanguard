@@ -72,6 +72,15 @@ def test_verify_adoption_gate_pass_and_fail(tmp_path: Path) -> None:
     assert violations == []
     assert state.get("passed") is True
 
+    no_p20 = tmp_path / "reopt_no_p20"
+    _write_min_reopt(
+        no_p20,
+        summary={"roi_proxy_corrected": 1.05, "max_drawdown": -0.25, "n_bets": 200},
+    )
+    no_p20_violations, no_p20_state = verify_adoption_gate(no_p20)
+    assert no_p20_violations == []
+    assert no_p20_state.get("passed") is True
+
     fail_root = tmp_path / "reopt_fail"
     _write_min_reopt(
         fail_root,

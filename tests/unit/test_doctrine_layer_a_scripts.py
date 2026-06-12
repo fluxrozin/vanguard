@@ -74,6 +74,12 @@ def test_adoption_gate_pass_and_p1_shadow_pass() -> None:
     assert not adoption_gate_pass(
         {"roi_proxy_corrected": 1.05, "max_drawdown": -0.01, "n_bets": 200, "p20_weekly_bets": 1.0}
     )
+    # §G-4 · B-2 合議 fail-open: p20 欠損は週次 forward と同様に通過
+    assert adoption_gate_pass({"roi_proxy_corrected": 1.05, "max_drawdown": -0.01, "n_bets": 200})
+    assert adoption_gate_pass(
+        {"roi_proxy_corrected": 1.05, "max_drawdown": -0.25, "n_bets": 200},
+        composite_portfolio=True,
+    )
     assert p1_shadow_pass({"roi_proxy_diff_pct": 3.0, "n_bets_diff_pct": 5.0, "max_drawdown_diff": -0.01})
     assert not p1_shadow_pass({"roi_proxy_diff_pct": 8.0, "n_bets_diff_pct": 5.0, "max_drawdown_diff": 0.0})
 

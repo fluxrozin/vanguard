@@ -167,7 +167,7 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 
 **戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは v2 正本 [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) および [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを参照する。
 
-**BetTypeSpec（C#25 · 2026-06-02 Prod GO）**: 券種別 **1 点あたり相対掛け金比**の正本は [`bet_type_spec.py`](../../src/vanguard/analysis/bet_type_spec.py)（**実装済** · env `VANGUARD_BET_TYPE_SPEC=1` + `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1` で本番 ON · 案 C）。Kelly / `fixed_bet_amount` が絶対額の正本であり、multiplier は形状のみ付与する。TOML / Kelly / MILP は C#25 合議どおり変更しない。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 · [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [`results-history.md`](../history/results-history.md) §6.28。
+**BetTypeSpec（C#25 · 2026-06-02 Prod GO）**: 券種別 **1 点あたり相対掛け金比**の正本は [`bet_type_spec.py`](../../src/vanguard/analysis/bet_type_spec.py)（**実装済** · env `VANGUARD_BET_TYPE_SPEC=1` + `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1` で本番 ON · 案 C）。Kelly / `fixed_bet_amount` が絶対額の正本であり、multiplier は形状のみ付与する。TOML / Kelly / MILP は C#25 合議どおり変更しない。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 · [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [P0 合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md) · [`results-history.md`](../history/results-history.md) §6.28。
 
 DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。用語翻訳は [`glossary.md`](glossary.md) §3–§5。
 

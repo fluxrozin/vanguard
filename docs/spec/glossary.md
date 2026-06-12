@@ -62,6 +62,6 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 | **1 点あたり相対比**      | `apply_stake_unit_multiplier(base_jpy, bet_type)`      | Kelly 出力 × multiplier → 100 円丸め                                                |
 | **券種別厚張り/薄張り**   | 複勝/ワイド 3.0 · 三連系 1.0（v1 暫定表）              | 典型点数は **定数化しない**（Plan §11.6）                                           |
 
-**フラグ**: `VANGUARD_BET_TYPE_SPEC=1`（既定 OFF · 層 B PASS 後 staging）。**R#21 完全整合**は実装 + 層 B 後。
+**フラグ**: `VANGUARD_BET_TYPE_SPEC=1` + `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**2026-06-02 Prod GO · 案 C**）。正本は [`system-design.md`](system-design.md) §5.3 · [合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)。`.env.example` / `.env.production.example` は **1/1** · compose 未設定時は `${…:-0}` で OFF。
 
 完全一覧は [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) §11.4 を参照する。

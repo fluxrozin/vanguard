@@ -1343,23 +1343,23 @@ Operator が PAT パネルから読み取るべき関係は次のとおりであ
 - UI は §08 の典型点数（例: 馬連 5〜15 点）を**定数表示しない** — 実際の点数は MILP 出力が正本である。
 - 「回収密度」（的中時 1 点 × 倍率 ≧ 投資総額）は Kelly が自動化する。Operator は合計と 1 点金額の整合のみ確認する。
 - 戦術プリセット切替は **セッション開始時／週の区切りを推奨**（レース毎変更は許容 — Plan C#21 中間案）。
-- BetTypeSpec **OFF**（既定）時は券種間 1 点差は Kelly + 戦術束 + MILP の間接表現のみ — UI に multiplier 表は出さない。
+- BetTypeSpec **OFF**（`SPEC=0` または env 未設定）時は券種間 1 点差は Kelly + 戦術束 + MILP の間接表現のみ — UI に multiplier 表は出さない。
 
 詳細: [`optimization-design.md`](optimization-design.md) §10.8。
 
 #### 9.9.6.2 BetTypeSpec — 券種別 1 点あたり相対比（C#25 · v2.8.1）
 
-Status: **Frozen supplement**（2026-06-02 — v1.1 案 B 可決 · **実装済** · 層 B v1/v1.1 とも **FAIL** · OFF 維持）。
+Status: **Prod GO**（2026-06-02 — 案 C · **実装済** · env `SPEC=1` + `BUDGET_NEUTRAL=1` · [合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)）。
 
 **正本**: [`optimization-design.md`](optimization-design.md) §10.8.2 · Plan §5.1.6 · [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md)
 
-| 項目           | 内容                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| モジュール     | `src/vanguard/analysis/bet_type_spec.py`                                                      |
-| 有効化         | `VANGUARD_BET_TYPE_SPEC=1`（**既定 OFF** · 層 B PASS 後 staging）                             |
-| UI 影響        | PAT `amount_jpy` が券種別 multiplier 反映（フラグ ON 時のみ）                                 |
-| 表示義務       | **multiplier 数値の UI 開示は不要** — Operator は 1 点金額・合計の整合のみ確認                |
-| 戦術プリセット | multiplier は **券種不変** — 保守/積極差は `TacticProfile`（`w_*` / `ticket_slot_jpy`）が担う |
+| 項目           | 内容                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| モジュール     | `src/vanguard/analysis/bet_type_spec.py`                                                          |
+| 有効化         | `VANGUARD_BET_TYPE_SPEC=1` + `BUDGET_NEUTRAL=1`（**Prod GO · 案 C** · 詳細は system-design §5.3） |
+| UI 影響        | PAT `amount_jpy` が券種別 multiplier 反映（フラグ ON 時のみ）                                     |
+| 表示義務       | **multiplier 数値の UI 開示は不要** — Operator は 1 点金額・合計の整合のみ確認                    |
+| 戦術プリセット | multiplier は **券種不変** — 保守/積極差は `TacticProfile`（`w_*` / `ticket_slot_jpy`）が担う     |
 
 **v1.1 multiplier 正本**（2026-06-02 合議 · 参考 — Operator 教育用。本番 UI 定数表示はしない）:
 
