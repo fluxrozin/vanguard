@@ -121,3 +121,17 @@ def test_g8_scale_down_to_budget_does_not_exceed_b_disp() -> None:
     )
     assert applied is True
     assert sum(ticket.recommended_bet_unit for ticket in scaled) <= 300
+
+
+def test_g8_scale_down_drops_tickets_below_100_yen() -> None:
+    """§G-8 / M-12: 縮小後 100 円未満の券は除外され、合計が b_disp を超えない."""
+    tickets = [_ticket(horse_number=1, bet=1000), _ticket(horse_number=2, bet=1000)]
+    scaled, applied = _scale_down_to_budget(
+        tickets,
+        b_disp=150,
+        per_ticket_cap=1000,
+        kelly_max=1000,
+    )
+    assert applied is True
+    assert all(ticket.recommended_bet_unit >= 100 for ticket in scaled)
+    assert sum(ticket.recommended_bet_unit for ticket in scaled) <= 150

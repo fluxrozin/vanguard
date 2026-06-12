@@ -42,6 +42,12 @@ jobs:
       - name: Pytest skip baseline (M-22)
         run: uv run task ci:pytest-skip-baseline
 
+      - name: CD workflow CI gate check (B-4)
+        run: uv run task ci:cd-workflow-gate
+
+      - name: Pro-race tactic v2/v3 mapper contract (M-21)
+        run: node scripts/ci/check_pro_race_tactic_mapper.mjs
+
       - name: docs/spec PRO / PLAY residual check (PR-P2-2)
         run: uv run task ci:docs-spec-pro-play-residual
 

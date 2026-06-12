@@ -61,6 +61,8 @@
 
 **P2 残（ETL 不要 · 2026-06-12 完走）**: NAS scheduled 実装 · EV-m1 · TC-n1 · [`p2_closure_report_20260612_draft.md`](../analysis/evidence/p2_closure_report_20260612_draft.md)。
 
+**P2 外 follow-up 深掘り（2026-06-12 完走）**: M-12 · M-14 · M-20 · M-21 · B-4 — 09 §N 参照。
+
 **完了条件**: `p2_fix_plan` §3 — P2-code-complete（A〜C）→ P2-full（D〜F + 合議）。
 
 ---

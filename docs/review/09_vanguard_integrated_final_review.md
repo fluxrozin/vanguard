@@ -311,6 +311,22 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **P2 残（ETL 不要 · 2026-06-12）**: NAS scheduled · EV-m1 · TC-n1 — ✅ 完走（下書き報告 §参照）。
 
+## N. P2 外 follow-up 深掘り（2026-06-12 完走）
+
+P0/P1 で解消済みだった項目について、09 §G · 個別レビュー BS-M3 / OS-M2 の **残テストギャップ** を埋めた。
+
+| ID   | 深掘り内容                      | 主な追加                                                                                   |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| M-12 | 予算超過縮小 · 100 円未満除外   | `test_tactic_stake_policy.py` — `test_g8_scale_down_drops_tickets_below_100_yen`           |
+| M-14 | live 推奨額への shrink 到達     | `test_prediction_service_guardrail.py` — `_compute_bet_amount` end-to-end                  |
+| M-20 | 自動防衛一覧 · fallback 既定 ON | 既存 `operations-guide.md` §4.2.4 · `test_prediction_api` circuit — 追加は gate 境界テスト |
+| M-21 | v2/v3 mapper · 表示ラベル       | `check_pro_race_tactic_mapper.mjs` 拡充 · **CI 常時実行**                                  |
+| B-4  | CD × CI ゲート構成              | `check_cd_workflow_ci_gate.py` · **CI 常時実行**                                           |
+
+**採用ゲート境界（§G-4 付随）**: `test_doctrine_gate1_boundaries.py` — roi 1.00 · dd −0.20/−0.30 · n_bets 150 · p20 2.0 / 欠損 fail-open。
+
+**検証**: `quality:backend` · `ci:cd-workflow-gate` · `node scripts/ci/check_pro_race_tactic_mapper.mjs` 緑。
+
 ---
 
 **矛盾解消メモ**: (a) 「auto_halt は乗数としてのみ作用」というレビュー依頼側の不変条件文は、現行正本（auto_halt=監視のみ・乗数は guardrail shrink）と語が乖離している — 実装・spec は相互一致しており、不変条件リスト側の文言更新を推奨（02 §C・05 §G）。(b) 05 で「sim は常に MILP」とした件と 07 の greedy 記述は「MILP 失敗時のみ greedy フォールバック」で整合。(c) `ev_strategy`（capped×alpha）は分析専用で執行系に未流入であることを 04/05 で確認済み — 02 SP-M2 は「文書化不足」であり「実装誤り」ではない。

@@ -82,3 +82,12 @@ def test_nas_scheduled_run_script_exists_and_syntax_ok() -> None:
     assert script.is_file()
     result = subprocess.run(["bash", "-n", str(script)], cwd=repo, check=False, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+def test_cd_workflow_ci_gate_script() -> None:
+    import subprocess
+
+    repo = Path(__file__).resolve().parents[2]
+    script = repo / "scripts/ci/check_cd_workflow_ci_gate.py"
+    result = subprocess.run(["uv", "run", "python", str(script)], cwd=repo, check=False, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr or result.stdout
