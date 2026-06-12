@@ -643,6 +643,9 @@ def _build_feature_columns(df: pd.DataFrame, *, target_col: str, aux_target_col:
         "race_date",
         "target_win",
         "raw_return",
+        "odds_confirmed",
+        "odds_t30_source",
+        "popularity",
         target_col,
         aux_target_col,
     }

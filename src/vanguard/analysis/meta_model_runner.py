@@ -231,6 +231,8 @@ def _build_feature_columns(df: pd.DataFrame, *, target_col: str, aux_target_col:
         # 確定オッズは事後情報であるため、特徴量としては常に除外する。
         "odds_confirmed",
         "odds_t30_source",
+        # 確定人気 (data_division=7) は T-30 Meta 契約に反するため除外する。
+        "popularity",
         target_col,
         aux_target_col,
     }
