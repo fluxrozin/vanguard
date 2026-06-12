@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
-from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES, PortfolioParams
 from vanguard.models.prediction import BetType
+
+if TYPE_CHECKING:
+    from vanguard.analysis.portfolio_simulator import PortfolioParams
 
 
 def portfolio_bet_type_weights(params: PortfolioParams) -> dict[BetType, float]:
@@ -22,6 +25,21 @@ def portfolio_bet_type_weights(params: PortfolioParams) -> dict[BetType, float]:
     }
 
 
+def normalize_portfolio_weights(params: PortfolioParams) -> dict[BetType, float]:
+    """PortfolioParams の w_* を合計 1 に正規化して返す (MILP / シミュレータ / API 共通)."""
+    raw = portfolio_bet_type_weights(params)
+    total = sum(raw.values())
+    if total <= 0:
+        return {bet_type: (1.0 if bet_type == "win" else 0.0) for bet_type in raw}
+    return {bet_type: weight / total for bet_type, weight in raw.items()}
+
+
+def _all_bet_types() -> tuple[BetType, ...]:
+    from vanguard.analysis.portfolio_simulator import ALL_BET_TYPES
+
+    return ALL_BET_TYPES
+
+
 def compute_effective_bet_type_caps(
     budget_exec: int,
     weights: Mapping[BetType, float],
@@ -29,8 +47,9 @@ def compute_effective_bet_type_caps(
     uniform_share: float | None,
 ) -> dict[BetType, int]:
     """design §2.6: effective_cap[bt] = min(floor(B*w), floor(B*uniform_share))."""
+    all_bet_types = _all_bet_types()
     if budget_exec <= 0:
-        return dict.fromkeys(ALL_BET_TYPES, 0)
+        return dict.fromkeys(all_bet_types, 0)
 
     uniform_ceiling: int | None = None
     if uniform_share is not None:
@@ -38,7 +57,7 @@ def compute_effective_bet_type_caps(
         uniform_ceiling = max(0, int(budget_exec * clamped))
 
     caps: dict[BetType, int] = {}
-    for bet_type in ALL_BET_TYPES:
+    for bet_type in all_bet_types:
         weight = max(float(weights.get(bet_type, 0.0)), 0.0)
         type_cap = max(0, int(budget_exec * weight))
         if uniform_ceiling is not None:

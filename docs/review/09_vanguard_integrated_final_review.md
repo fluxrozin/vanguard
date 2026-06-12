@@ -280,7 +280,7 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 | M-18                                | `roi_proxy_corrected` 定義未凍結 | A         | ✅ PR-P2-2 |
 | PLAY 残骸 · grep CI                 | docs 3 箇所 · CI 未追加          | A         | ✅ PR-P2-2 |
 | 同着 fixture                        | テストなし                       | B         | ✅ PR-P2-3 |
-| TC-m2                               | `_normalize_weights` 二重        | B         |
+| TC-m2                               | `_normalize_weights` 二重        | B         | ✅ PR-P2-4 |
 | DL-m4 · 外側 fold                   | テスト不足                       | C         |
 | OS-m1〜m3                           | jti 任意 · auth 範囲 · preview   | D（合議） |
 | M-9 ETL                             | PiT 260 違反 — 上流 follow-up    | E         |
@@ -294,6 +294,8 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 **PR-P2-2（M-4 · M-5 · M-18 · PLAY · grep CI）**: ✅ 2026-06-12 — `methodology-and-metrics.md` §3.1.1 / §3.6 · `glossary.md` §3.1 正本表 · PLAY obsolete 注記 · `ci:docs-spec-pro-play-residual`。
 
 **PR-P2-3（同着 fixture · 枠順 spec）**: ✅ 2026-06-12 — `test_settlement_dead_heat.py` 4 件 · `optimization-design.md` §6.3 同着・枠連注記。
+
+**PR-P2-4（`_normalize_weights` · TC-m3）**: ✅ 2026-06-12 — `bet_type_budget_caps.normalize_portfolio_weights` 一本化 · `test_milp_per_ticket_cap` 空解 PASS 修正。
 
 **P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
 

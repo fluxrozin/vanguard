@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from vanguard.analysis.portfolio_simulator import _normalize_weights, load_params_from_toml
+from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
+from vanguard.analysis.portfolio_simulator import load_params_from_toml
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="`load_params_from_toml` 後の `_normalize_weights` に基づき券別 type_cap を表示する。",
+        description="`load_params_from_toml` 後の `normalize_portfolio_weights` に基づき券別 type_cap を表示する。",
     )
     parser.add_argument(
         "--params",
@@ -20,7 +21,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     params = load_params_from_toml(args.params)
-    weights = _normalize_weights(params)
+    weights = normalize_portfolio_weights(params)
     max_bet = int(params.max_bet_per_race)
     print("max_bet_per_race", max_bet)
     for bt, wt in weights.items():

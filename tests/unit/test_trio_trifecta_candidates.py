@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 from vanguard.analysis.portfolio_simulator import (
     PortfolioParams,
     _build_trio_trifecta_candidates,
-    _normalize_weights,
 )
 
 
@@ -188,7 +188,7 @@ class TestBuildTrioTrifectaCandidates:
 
 
 class TestNormalizeWeights8BetTypes:
-    """_normalize_weights が 8 券種で動作することを検証する."""
+    """normalize_portfolio_weights が 8 券種で動作することを検証する."""
 
     def test_all_zero_defaults_to_win(self) -> None:
         """全重み 0 のとき win=1.0 になること."""
@@ -202,7 +202,7 @@ class TestNormalizeWeights8BetTypes:
             w_trio=0,
             w_trifecta=0,
         )
-        w = _normalize_weights(params)
+        w = normalize_portfolio_weights(params)
         assert w["win"] == 1.0
         assert w["trio"] == 0.0
         assert w["trifecta"] == 0.0
@@ -219,7 +219,7 @@ class TestNormalizeWeights8BetTypes:
             w_trio=0.1,
             w_trifecta=0.05,
         )
-        w = _normalize_weights(params)
+        w = normalize_portfolio_weights(params)
         assert len(w) == 8
         assert abs(sum(w.values()) - 1.0) < 1e-9
         assert "trio" in w

@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import structlog
 
+from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 from vanguard.analysis.bet_type_calibrator import (
     get_wide_cooccurrence,
     predict_exacta_odds,
@@ -532,24 +533,6 @@ def _parse_portfolio_config(config_path: Path) -> dict[str, object]:
         except json.JSONDecodeError:
             raw[key] = value
     return raw
-
-
-def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
-    """券種重みを正規化する(portfolio_simulator と同一)."""
-    raw = {
-        "win": max(params.w_win, 0.0),
-        "show": max(params.w_show, 0.0),
-        "wide": max(params.w_wide, 0.0),
-        "frame_quinella": max(params.w_frame_quinella, 0.0),
-        "quinella": max(params.w_quinella, 0.0),
-        "exacta": max(params.w_exacta, 0.0),
-        "trio": max(params.w_trio, 0.0),
-        "trifecta": max(params.w_trifecta, 0.0),
-    }
-    total = sum(raw.values())
-    if total <= 0:
-        return {bt: (1.0 if bt == "win" else 0.0) for bt in raw}
-    return {k: v / total for k, v in raw.items()}
 
 
 def _ev_threshold_eri(params: PortfolioParams) -> dict[BetType, float]:
@@ -1519,7 +1502,7 @@ def _select_tickets_with_risk_control(
     """券種重み・上限・予算で候補を選抜する(portfolio_simulator 準拠)."""
     if not candidates:
         return []
-    weights = _normalize_weights(params)
+    weights = normalize_portfolio_weights(params)
     budget = params.max_bet_per_race if total_budget_override is None else total_budget_override
     max_per_type = params.max_tickets_per_race_per_type
     selected: list[PredictionTicket] = []

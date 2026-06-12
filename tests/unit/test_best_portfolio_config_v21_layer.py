@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from vanguard.analysis.portfolio_simulator import _normalize_weights, load_params_from_toml
+from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
+from vanguard.analysis.portfolio_simulator import load_params_from_toml
 
 _PRIMARY_FOUR: tuple[str, str, str, str] = ("exacta", "show", "trio", "wide")
 _NON_FOUR: tuple[str, str, str, str] = ("win", "quinella", "frame_quinella", "trifecta")
@@ -18,7 +19,7 @@ def test_best_portfolio_toml_normalized_weights_sum_to_one() -> None:
     if not path.is_file():
         pytest.skip("best_portfolio_config.toml が無い")
     p = load_params_from_toml(path, use_default_budget_profile=True)
-    normalized = _normalize_weights(p)
+    normalized = normalize_portfolio_weights(p)
     assert sum(normalized.values()) == pytest.approx(1.0, rel=0.0, abs=1e-6)
 
 

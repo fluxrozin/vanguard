@@ -406,9 +406,9 @@ class TestMilpSelectorDataFrame:
             w_trifecta=1.0,
             max_tickets_per_race_per_type=2,
         )
-        from vanguard.analysis.portfolio_simulator import _normalize_weights
+        from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 
-        w = _normalize_weights(params)
+        w = normalize_portfolio_weights(params)
         type_cap = int(50 * w["trifecta"])
         assert type_cap < 100
 

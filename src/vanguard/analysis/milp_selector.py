@@ -172,9 +172,9 @@ def _solve_milp_dataframe(
     if n == 0:
         return candidates.iloc[0:0].copy()
 
-    from vanguard.analysis.portfolio_simulator import _normalize_weights
+    from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 
-    weights = _normalize_weights(params)
+    weights = normalize_portfolio_weights(params)
     idx = list(range(n))
     ev_vals = candidates["ev_adj"].tolist()
 
@@ -256,7 +256,7 @@ def _solve_milp_tickets(
     """PredictionTicket リストベースの MILP ソルバ (API 用)."""
     import pulp
 
-    from vanguard.services.prediction_service import _normalize_weights
+    from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 
     n = len(candidates)
     if n == 0:
@@ -264,7 +264,7 @@ def _solve_milp_tickets(
 
     budget = params.max_bet_per_race if total_budget_override is None else total_budget_override
     max_per_type_base = params.max_tickets_per_race_per_type
-    weights = _normalize_weights(params)
+    weights = normalize_portfolio_weights(params)
     idx = list(range(n))
     use_soft = min_floor_mode == "soft"
     penalty = float(params.milp_min_spend_soft_penalty_per_yen)

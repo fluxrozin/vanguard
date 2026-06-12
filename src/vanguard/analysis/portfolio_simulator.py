@@ -14,6 +14,7 @@ import pandas as pd
 import structlog
 from pydantic import BaseModel, Field, field_validator
 
+from vanguard.analysis.bet_type_budget_caps import normalize_portfolio_weights
 from vanguard.analysis.bet_type_spec import apply_bet_type_spec_race_stake_profile
 from vanguard.analysis.metrics_utils import compute_drawdown, compute_sharpe_ratio
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
@@ -296,23 +297,6 @@ class WindowSimulationResult:
     race_decision: pd.DataFrame
     tickets: pd.DataFrame
     daily_summary: pd.DataFrame
-
-
-def _normalize_weights(params: PortfolioParams) -> dict[str, float]:
-    raw = {
-        "win": max(params.w_win, 0.0),
-        "show": max(params.w_show, 0.0),
-        "wide": max(params.w_wide, 0.0),
-        "frame_quinella": max(params.w_frame_quinella, 0.0),
-        "quinella": max(params.w_quinella, 0.0),
-        "exacta": max(params.w_exacta, 0.0),
-        "trio": max(params.w_trio, 0.0),
-        "trifecta": max(params.w_trifecta, 0.0),
-    }
-    total = sum(raw.values())
-    if total <= 0:
-        return {bt: (1.0 if bt == "win" else 0.0) for bt in raw}
-    return {k: v / total for k, v in raw.items()}
 
 
 def _cooccurrence_factor(pop_i: float, pop_j: float, params: PortfolioParams) -> float:
@@ -1267,10 +1251,10 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
         return race_candidates
     if params.staking_mode == "halt":
         return race_candidates.iloc[0:0].copy()
-    weights = _normalize_weights(params)
+    weights = normalize_portfolio_weights(params)
     selected_chunks: list[pd.DataFrame] = []
     for bet_type, type_df in race_candidates.groupby("bet_type", sort=False):
-        w = weights.get(str(bet_type), 0.0)
+        w = weights.get(cast(BetType, str(bet_type)), 0.0)
         type_cap = int(params.max_bet_per_race * w)
         if type_cap <= 0:
             continue

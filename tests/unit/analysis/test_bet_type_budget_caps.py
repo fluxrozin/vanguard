@@ -7,7 +7,9 @@ import pytest
 from vanguard.analysis.bet_type_budget_caps import (
     compute_effective_bet_type_caps,
     compute_effective_bet_type_caps_from_params,
+    normalize_portfolio_weights,
     per_bet_type_cap_for_ticket,
+    portfolio_bet_type_weights,
 )
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.models.prediction import BetType
@@ -78,3 +80,35 @@ def test_zero_weight_excluded() -> None:
     caps = compute_effective_bet_type_caps(5000, weights, uniform_share=0.5)
     assert caps["win"] == 0
     assert caps["show"] == pytest.approx(2500)
+
+
+def test_normalize_portfolio_weights_sums_to_one() -> None:
+    """正規化後の券種重み合計が 1 であること."""
+    params = PortfolioParams(w_win=0.4, w_show=0.3, w_wide=0.2, w_trifecta=0.1)
+    weights = normalize_portfolio_weights(params)
+    assert sum(weights.values()) == pytest.approx(1.0)
+
+
+def test_normalize_portfolio_weights_uses_raw_weights() -> None:
+    """portfolio_bet_type_weights の生重みを正規化元とすること."""
+    params = PortfolioParams(w_win=0.5, w_show=0.5)
+    raw = portfolio_bet_type_weights(params)
+    normalized = normalize_portfolio_weights(params)
+    assert normalized["win"] == pytest.approx(raw["win"] / sum(raw.values()))
+
+
+def test_normalize_portfolio_weights_zero_total_fallback_to_win() -> None:
+    """全 w_* が 0 のとき win のみ 1.0 となること."""
+    params = PortfolioParams(
+        w_win=0.0,
+        w_show=0.0,
+        w_wide=0.0,
+        w_frame_quinella=0.0,
+        w_quinella=0.0,
+        w_exacta=0.0,
+        w_trio=0.0,
+        w_trifecta=0.0,
+    )
+    weights = normalize_portfolio_weights(params)
+    assert weights["win"] == 1.0
+    assert weights["show"] == 0.0
