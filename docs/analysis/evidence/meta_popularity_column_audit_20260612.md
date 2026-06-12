@@ -14,10 +14,10 @@ head -1 artifacts/monitoring/mvp_weekly/2026w22_predictions_meta_week.csv | tr '
 
 ## 結果
 
-| 週 | ファイル | `popularity` 列 |
-| --- | --- | --- |
-| 2026w23 | `artifacts/monitoring/mvp_weekly/2026w23_predictions_meta_week.csv` | **あり** |
-| 2026w22 | `artifacts/monitoring/mvp_weekly/2026w22_predictions_meta_week.csv` | なし |
+| 週      | ファイル                                                            | `popularity` 列 |
+| ------- | ------------------------------------------------------------------- | --------------- |
+| 2026w23 | `artifacts/monitoring/mvp_weekly/2026w23_predictions_meta_week.csv` | **あり**        |
+| 2026w22 | `artifacts/monitoring/mvp_weekly/2026w22_predictions_meta_week.csv` | なし            |
 
 ## コード対応
 
