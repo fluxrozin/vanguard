@@ -42,6 +42,9 @@ jobs:
       - name: Pytest skip baseline (M-22)
         run: uv run task ci:pytest-skip-baseline
 
+      - name: docs/spec PRO / PLAY residual check (PR-P2-2)
+        run: uv run task ci:docs-spec-pro-play-residual
+
   strategy-gate-check:
     name: Strategy Gate Check
     runs-on: ubuntu-latest

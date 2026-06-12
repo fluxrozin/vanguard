@@ -57,7 +57,7 @@
 ### 2.5 plan（進行中 + アーカイブ索引）
 
 - [`docs/plan/README.md`](plan/README.md) — plan レイヤの索引
-- [`docs/plan/active/`](plan/active/) — **v39 次四半期**（2026 Q3）等、起票中の計画
+- [`docs/plan/active/`](plan/active/) — **v40 post-review 草案** · v39 Q3（closed）等
 - [`docs/history/plans/README.md`](history/plans/README.md) — クローズ済み計画（思想統合 · Phase Q/R/T 等）
 
 ### 2.6 doctrine（思想原稿 HTML）
@@ -81,7 +81,7 @@
 1. **開発姿勢**: `docs/guide/development-posture.md`（**本番運用なし** · 読み替えの正本）
 2. 直近作業: `docs/guide/execution-backlog.md`（開発優先キュー）
 3. 運用手順: `docs/guide/operations-guide.md`（**本番再開時に有効化**）
-4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-09**）
+4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-06-12** · 外部レビュー P2 着手）
 5. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
 6. 設計仕様: `docs/spec/system-design.md`
 7. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`
@@ -96,11 +96,13 @@
 16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
 17. **開発計画**: [`docs/plan/README.md`](plan/README.md) — 進行中は `active/`、履歴は `history/plans/`
 18. **思想原稿**: [`docs/doctrine/README.md`](doctrine/README.md) — Vol.I–VI HTML（overview は実装一致部分の要約）
-19. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1–U3 **closed** · **Phase T U4 完走**（2026-06-11）
-20. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
-21. 横断同期: [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
-22. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
-23. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
+19. **v40 post-review 草案**（2026 Q4）: [`v40_post_external_review_plan_2026q4.md`](plan/active/v40_post_external_review_plan_2026q4.md) — **合議待ち** · P2 [`p2_fix_plan_20260612.md`](analysis/plans/p2_fix_plan_20260612.md)
+20. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1–U3 **closed** · **Phase T U4 完走**（2026-06-11）
+21. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
+22. 横断同期: [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+23. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
+24. **外部段階レビュー**: [`09_vanguard_integrated_final_review.md`](review/09_vanguard_integrated_final_review.md) — P0/P1 **完走**（2026-06-12）· P2 **§M 待ち**
+25. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 

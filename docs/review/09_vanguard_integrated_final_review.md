@@ -265,6 +265,40 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **残課題（P2 へ）**: 09 §F P2 — M-2/M-3/M-4/M-5 文書統一から。M-10 コード分離 · M-9 ETL は follow-up。
 
+## M. P2 対応待ち（2026-06-12 追記）
+
+**対象レビュー時点**: `8557b64`（§A' PASS with follow-ups は P0/P1 完了後の再判定）。
+
+**P2 未完了**: 09 §F P2 · §D · §E' follow-up — 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 草案 [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md)。
+
+| 09 ID / テーマ                      | P2 前の状態（2026-06-12）        | バッチ    |
+| ----------------------------------- | -------------------------------- | --------- | ---------- |
+| M-2                                 | plain-language と spec 衝突      | A         | ✅ PR-P2-1 |
+| M-3                                 | 開発姿勢日付 drift               | A         | ✅ PR-P2-1 |
+| M-4                                 | EV 式二系統未定義                | A         | ✅ PR-P2-2 |
+| M-5                                 | 戦術プリセット個数揺れ           | A         | ✅ PR-P2-2 |
+| M-18                                | `roi_proxy_corrected` 定義未凍結 | A         | ✅ PR-P2-2 |
+| PLAY 残骸 · grep CI                 | docs 3 箇所 · CI 未追加          | A         | ✅ PR-P2-2 |
+| 同着 fixture                        | テストなし                       | B         | ✅ PR-P2-3 |
+| TC-m2                               | `_normalize_weights` 二重        | B         |
+| DL-m4 · 外側 fold                   | テスト不足                       | C         |
+| OS-m1〜m3                           | jti 任意 · auth 範囲 · preview   | D（合議） |
+| M-9 ETL                             | PiT 260 違反 — 上流 follow-up    | E         |
+| M-10 コード分離                     | spec のみ完了                    | F（中期） |
+| auto_halt レガシー · 封印 tactic UI | 未着手                           | B/C       |
+
+**メタ（PR-P2-0）**: ✅ 2026-06-12 — 本計画 · guide 同期 · 本 §M · v40 合議起票。
+
+**PR-P2-1（M-2 · M-3）**: ✅ 2026-06-12 — `plain-language-docs.mdc` / `plain-language-responses.mdc` 適用除外 · `development-posture.md` §1.1 時系列表 · guide 参照整理。
+
+**PR-P2-2（M-4 · M-5 · M-18 · PLAY · grep CI）**: ✅ 2026-06-12 — `methodology-and-metrics.md` §3.1.1 / §3.6 · `glossary.md` §3.1 正本表 · PLAY obsolete 注記 · `ci:docs-spec-pro-play-residual`。
+
+**PR-P2-3（同着 fixture · 枠順 spec）**: ✅ 2026-06-12 — `test_settlement_dead_heat.py` 4 件 · `optimization-design.md` §6.3 同着・枠連注記。
+
+**P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
+
+**P2-full 条件**: §3.2 + [`p2_closure_report_*`](../analysis/evidence/) 起票（未作成）。
+
 ---
 
 **矛盾解消メモ**: (a) 「auto_halt は乗数としてのみ作用」というレビュー依頼側の不変条件文は、現行正本（auto_halt=監視のみ・乗数は guardrail shrink）と語が乖離している — 実装・spec は相互一致しており、不変条件リスト側の文言更新を推奨（02 §C・05 §G）。(b) 05 で「sim は常に MILP」とした件と 07 の greedy 記述は「MILP 失敗時のみ greedy フォールバック」で整合。(c) `ev_strategy`（capped×alpha）は分析専用で執行系に未流入であることを 04/05 で確認済み — 02 SP-M2 は「文書化不足」であり「実装誤り」ではない。

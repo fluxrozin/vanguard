@@ -131,40 +131,40 @@ print(f"{len(bad)}/{len(cols)} detected:", bad)  # 実測: detected=1/27 (implie
 EOF
 ```
 
-2. **pure×市場フラグ併用 config の検知（即時）**:
+1. **pure×市場フラグ併用 config の検知（即時）**:
 
 ```bash
 rg -l "layer1_pure\s*=\s*true" configs/backtest | xargs rg -l "include_odds_trajectory_t2_to_t6\s*=\s*true|layer1_t6_market_stage\s*=\s*\"i2_[1-4]\"" || echo "併用なし(現状)"
 ```
 
-3. **DL-M1 静的確認（即時）**:
+1. **DL-M1 静的確認（即時）**:
 
 ```bash
 rg -n "popularity" src/vanguard/analysis/meta_model_runner.py   # exclude 集合に無いこと
 rg -n -A12 "drop_columns" configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml
 ```
 
-4. **DL-M1 動的確認（任意・要 artifacts）**: 週次 primary の meta CSV ヘッダ確認:
+1. **DL-M1 動的確認（任意・要 artifacts）**: 週次 primary の meta CSV ヘッダ確認:
 
 ```bash
 head -1 <meta_dataset_csv> | tr ',' '\n' | rg -x "popularity"
 ```
 
-5. **DL-M4 PiT 監査（任意・要DB・読み取りのみ）**: 同一 `horse_cd` を `race_date` 昇順で並べ、`horse_total_starts` が非減少かつ直前走比 +1 以内であることをサンプル 1,000 頭で検査する SQL を新規作成して実行する。
+1. **DL-M4 PiT 監査（任意・要DB・読み取りのみ）**: 同一 `horse_cd` を `race_date` 昇順で並べ、`horse_total_starts` が非減少かつ直前走比 +1 以内であることをサンプル 1,000 頭で検査する SQL を新規作成して実行する。
 
-6. **DL-M3 現挙動の確認（即時）**:
+1. **DL-M3 現挙動の確認（即時）**:
 
 ```bash
 uv run pytest tests/unit/test_meta_model_odds_leak_filter.py -q
 ```
 
-7. **分割・ガードの既存回帰（即時）**:
+1. **分割・ガードの既存回帰（即時）**:
 
 ```bash
 uv run pytest tests/unit/test_model_oof_inner_splits.py tests/unit/test_layer1_pure_guard.py -q
 ```
 
-8. **バッチ vs リアルタイム突合（任意・要DB + 要 artifacts）**:
+1. **バッチ vs リアルタイム突合（任意・要DB + 要 artifacts）**:
 
 ```bash
 uv run pytest -m integration tests/integration/test_batch_vs_realtime_regression.py -q

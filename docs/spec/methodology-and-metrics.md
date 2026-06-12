@@ -7,6 +7,7 @@
 - [3. 評価指標](#3-評価指標)
   - [3.3 ポートフォリオの 3% ストレスと Stage1 のスリッページ](#33-ポートフォリオの-3-ストレスと-stage1-のスリッページ)
   - [3.5 戦術別期待レンジと心理的下限（Plan §5.13.4・Vol.IV §07 拡張）](#35-戦術別期待レンジと心理的下限plan-5134voliv-07-拡張)
+  - [3.6 EV 算出の二系統（分析 vs 執行）](#36-ev-算出の二系統分析-vs-執行)
 - [4. 特徴量辞書](#4-特徴量辞書)
 - [5. テキスト特徴量規約](#5-テキスト特徴量規約)
 - [6. 研究トラック管理](#6-研究トラック管理)
@@ -43,11 +44,27 @@
 
 ### 3.1 採用判定指標
 
-- `roi_proxy_corrected`
 - `max_drawdown`
 - `n_bets`
 - 下位分位指標（p10 系）
 - 安定性（seed / 期間差分）
+
+#### 3.1.1 `roi_proxy_corrected`（採用ゲート第一級指標 · M-18 凍結）
+
+**意味**: 採用判定・週次監視で比較する **補正済み回収率代理**。summary JSON のフィールド名は `roi_proxy_corrected`。閾値 `≥ 1.00` の正本は [`system-design.md`](system-design.md) §9.8 · `doctrine_layer_a_config.py` · `adoption_gate_pass`（`doctrine_gate1_forward.py`）。
+
+**算出経路（用途別 · 混同禁止）**:
+
+| 経路                           | 式                                                                           | 実装                                                                                                      | 主な出力先                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **ポートフォリオ 3% ストレス** | `roi_proxy_corrected := roi_slippage_3pct`                                   | `portfolio_simulator` → `payout_slip_3pct` 合計 ÷ 総賭け金（§3.3）                                        | Phase T U 昇格 summary（`adoption_gate_late_window_summary.json`）· `portfolio_metrics.csv` 後期窓 |
+| **確定オッズ補正**             | `roi_proxy_corrected := roi_confirmed_long × correction_factor_conservative` | `correction_factor_estimator.py` — 日次 `roi_t30 / roi_confirmed` 比のブートストラップ CI **下限**を clip | 週次 MVP JSON（`artifacts/monitoring/mvp_weekly/*.json`）· 補正係数監査                            |
+
+`correction_factor_conservative` の clip 範囲・ブートストラップ設定・`slippage_rate` は `correction_factor_estimator` CLI 引数が正本である。
+
+**summary 必須フィールド**（採用ゲート入力）: `roi_proxy_corrected` · `max_drawdown` · `n_bets`。週次 forward では任意 `p20_weekly_bets`（欠損時 fail-open — [合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)）。
+
+**更新凍結**: 上記式・clip 範囲・3% ストレス定義（§3.3）の変更は **合議 + evidence 起票** 必須。gate 閾値（1.00 / −0.20 / −0.30 / 150 / p20 2.0）自体は緩和禁止。
 
 ### 3.2 運用監査指標
 
@@ -105,6 +122,25 @@
 | `aggressive`          | artifact 参照            | artifact 参照             | artifact 参照        |
 
 正本 artifact: `artifacts/monitoring/preset_backtest_milp.json`（`performance_dashboard.json` 再生成で UI に反映）。
+
+### 3.6 EV 算出の二系統（分析 vs 執行）
+
+**M-4 凍結（2026-06-12）**。
+
+**混同禁止**。閾値・オッズ前処理は系統ごとの正本 spec を参照すること。数値を突き合わせるときは系統名を明示する。
+
+| 系統     | 正本                                                    | EV 式（概略）                                                                                                   | 主な使用先                                                      |
+| -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **分析** | `src/vanguard/analysis/ev_strategy.py` `compute_ev`     | `ev = p × min(odds, cap_bet_type) × effective_alpha − 1` — `effective_alpha` は `odds_slippage_alpha`（券種別） | Stage1 グリッド · `profitability_runner` · オフライン探索       |
+| **執行** | [`optimization-design.md`](optimization-design.md) §9.3 | `ev_* = p_* × o_*_adj − 1` — `o_*_adj = o_* × (1 − odds_slippage_rate)` · 合成確率近似あり                      | `prediction_service.py` · `portfolio_simulator.py` · MILP · API |
+
+**差分の要点**:
+
+1. 分析系は `_ANALYSIS_ODDS_CAP_BY_BET_TYPE` による **券種別オッズキャップ** を EV 前に適用する（本番 `max_odds_*` とは別枠）。
+2. 執行系は §9.3 の **券種別確率近似**（複勝・ワイド・馬連等）と `PortfolioParams.odds_slippage_rate` を用いる。
+3. `ev_strategy` モジュール docstring のとおり、分析 alpha と執行 slippage の **定義は整合** しうるが、前処理パイプラインは同一ではない。
+
+執行順序（Kelly → MILP → 100 円丸め等）は `optimization-design.md` §9 固定表を正本とする。
 
 **2026-05-30 v2 再生成**: `VANGUARD_TACTIC_PROFILE_V2=1` 下で per-tactic `selector_mode`（保守・分散=greedy / 積極=milp）を用いた OOF BT に更新。証跡: [`tactic_preset_redesign_oof_20260530.md`](../analysis/evidence/tactic_preset_redesign_oof_20260530.md)。層 O は係数決定に使わない（§10 #24）。
 

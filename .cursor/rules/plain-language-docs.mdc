@@ -1,8 +1,13 @@
 ---
-description: Markdown/.mdc は一般人にも要点が伝わる平易な記述にする（plan も例外なし）
+description: Markdown/.mdc は一般人にも要点が伝わる平易な記述にする（spec · evidence · 監査は除外）
 globs:
   - "**/*.md"
   - "**/*.mdc"
+  - "!docs/spec/**"
+  - "!docs/review/**"
+  - "!docs/analysis/evidence/**"
+  - "!docs/analysis/plans/**"
+  - "!.cursor/rules/**"
 alwaysApply: false
 ---
 
@@ -10,6 +15,20 @@ alwaysApply: false
 
 > 対象ファイルを編集するとき、および **チャットでドキュメントの作成・編集を依頼されたとき** は、本規約に従う。  
 > **plan / evidence も「開発者向けだから難しくてよい」は禁止** である。専門用語は **付録・表・括弧** に退ける。
+
+## 適用除外（M-2 · 正確性優先）
+
+次のパスは **本規約の glob 対象外** とする。編集時は **契約の正確性 · 監査根拠の精密性** を [`plain-language-responses.mdc`](plain-language-responses.mdc) の監査例外節と同様に優先する。
+
+| 除外パス | 理由 |
+| --- | --- |
+| `docs/spec/**` | API · 指標 · 停止条件など **契約正本**。平易化より型 · フィールド · 数値定義を優先 |
+| `docs/review/**` | 外部段階レビュー。根拠ファイル · 関数名 · 行番号が必須 |
+| `docs/analysis/evidence/**` | 実行記録 · 合議議事録。要点ブロックは推奨だが **35 字制限は適用しない** |
+| `docs/analysis/plans/**` | P0/P1/P2 修正計画。表 · ID · Done 条件の精密性を優先 |
+| `.cursor/rules/**` · `**/*.mdc` | ルール定義そのもの。要点ブロック必須の **自己適用矛盾を避ける** |
+
+監査 · evidence 起票で **出力形式の正本** が指定されている場合は、本規約より **根拠の精密性を優先** する（[`plain-language-responses.mdc`](plain-language-responses.mdc) §監査例外と整合）。
 
 ## 全ドキュメント共通 — 冒頭 30 秒要点（必須）
 
@@ -29,10 +48,11 @@ alwaysApply: false
 
 | 種別 | 読者 | 平易さ |
 | --- | --- | --- |
-| guide / spec | 運用者・一般利用者 | **最優先** — 中学生でも要点が分かる（`dashboard-ui-copy.mdc` と整合） |
-| `docs/overview/` | 競馬・投資・ML 初心者 | **最優先** — [`overview-docs.mdc`](overview-docs.mdc) |
-| history / evidence | 関係者・将来の自分 | 正確 + **要点ブロック + 平易な背景**。ログは表・付録へ |
-| plan / review / design | 開発関係者 | **要点・目的・判断理由は一般人向け**。内部 ID は表・付録 |
+| guide / overview | 運用者・一般利用者 · ML 初心者 | **最優先** — 中学生でも要点が分かる（`dashboard-ui-copy.mdc` · `overview-docs.mdc` と整合） |
+| `docs/spec/` | 実装者 · 監査者 | **正確性最優先** — **本規約 glob 外**。要点ブロック任意 · 用語言い換えは冒頭 1 回まで |
+| `docs/review/` · `docs/analysis/evidence/` · `docs/analysis/plans/` | 監査 · 将来の自分 | **正確性優先** — **本規約 glob 外**（上表「適用除外」） |
+| history | 関係者 · 将来の自分 | 正確 + **要点ブロック + 平易な背景**。ログは表 · 付録へ |
+| plan（`docs/plan/` 等 · 除外パス以外） | 開発関係者 | **要点 · 目的 · 判断理由は一般人向け**。内部 ID は表 · 付録 |
 | prompts | LLM 実行正本 | 出力形式で **平易解説を明示的に要求** する |
 
 ## 見出し・段落・表

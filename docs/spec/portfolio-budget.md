@@ -29,7 +29,9 @@
 - 環境変数: `VANGUARD_PORTFOLIO_RUNTIME_OVERRIDE_PATH` /
   `VANGUARD_PORTFOLIO_MUTATION_PREVIEW_DIR`（[`docker-compose.yml`](../../docker-compose.yml) 参照）。
 
-### v2 ライブ予測（PRO / PLAY Web UI）
+### v2 ライブ予測（**廃止 2026-06-04** — 旧 PRO / PLAY Web UI · 歴史資料）
+
+> PLAY モード廃止済み。現行は v3 PRO のみ — [`webui-guide.md`](webui-guide.md) §1.1.6 · [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
 
 `session_mode=pro|play` のライブ予測では次を正とする（詳細: [`webui-guide.md`](webui-guide.md) §9.4.5）。
 

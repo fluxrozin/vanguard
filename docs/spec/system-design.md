@@ -165,7 +165,7 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 
 **WIN5（補遺・特別運用券種）**: 通常 8 券種に **含めない**。Doctrine Vol.III §01 末尾「補遺：特別運用券種」として位置づけ、現行実装も **WIN5 非対応**である。Vol.II §02 / Vol.V §03 の歴史的言及は維持する（Plan v2.7 合議方針）。
 
-**戦術プリセットとの関係**: PRO 4 戦術（保守・分散・積極）が各券種をどう扱うかは v2 正本 [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) および [`webui-guide.md`](webui-guide.md) §9.4.5.2a 採用券種マトリクスを参照する。
+**戦術プリセットとの関係**: v3 PRO **4 戦術**（保守・分散・攻め・勝負）の券種扱いは [`glossary.md`](glossary.md) §3.1 正本表 · [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) · [`webui-guide.md`](webui-guide.md) §9.4.5.2a を参照する。
 
 **BetTypeSpec（C#25 · 2026-06-02 Prod GO）**: 券種別 **1 点あたり相対掛け金比**の正本は [`bet_type_spec.py`](../../src/vanguard/analysis/bet_type_spec.py)（**実装済** · env `VANGUARD_BET_TYPE_SPEC=1` + `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1` で本番 ON · 案 C）。Kelly / `fixed_bet_amount` が絶対額の正本であり、multiplier は形状のみ付与する。TOML / Kelly / MILP は C#25 合議どおり変更しない。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 · [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [P0 合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md) · [`results-history.md`](../history/results-history.md) §6.28。
 
@@ -546,6 +546,8 @@ R3（`meta_model_runner`）完了時に `persist_meta_deployment_artifacts` が 
 4. 運用監査: 再現性、時点整合、採用判定を成果物と文書で監査する
 
 ### 9.8 採用判定ゲート（固定）
+
+指標定義（`roi_proxy_corrected` 含む）: [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.1.1。
 
 - `roi_proxy_corrected >= 1.00`
 - `max_drawdown >= -0.20`（週次・**複合ポートフォリオ（8 `BetType`）**では `-0.30` 許容を別途適用）

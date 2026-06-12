@@ -139,7 +139,8 @@ known-first-party = ["vanguard"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = [
-    "-n", "auto",
+    "-n",
+    "4",
     "--strict-markers",
     "--timeout=30",
     "-ra",
@@ -204,6 +205,7 @@ docs = "mkdocs serve"
 "html:format:check" = "npm run format:html:check"
 "quality:backend" = "ruff check . && ruff format --check . && ty check . && pytest"
 "ci:pytest-skip-baseline" = "python scripts/ci/check_pytest_skip_baseline.py"
+"ci:docs-spec-pro-play-residual" = "python scripts/ci/check_docs_spec_pro_play_residual.py"
 "quality:frontend" = "task web:lint && task web:format:check && task web:typecheck"
 "quality:web" = "task quality:frontend && task docs:lint && task docs:format:check && task html:lint && task html:format:check"
 quality = "task quality:backend && task quality:web"

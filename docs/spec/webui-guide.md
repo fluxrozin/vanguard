@@ -137,7 +137,7 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 
 #### 3.2.1 予測種別・参照時点の必須表示（P17・予測正本ポリシー）
 
-v3 PRO/PLAY 1 レース結果では、`decision`（**購入推奨** / **見送り** — `prediction-decision-labels.ts`）と**独立して**次を常時表示する（`PredictionSourceAudit` / `operations-guide.md` §5.0 参照）。
+v3 PRO 1 レース結果では、`decision`（**購入推奨** / **見送り** — `prediction-decision-labels.ts`）と**独立して**次を常時表示する（`PredictionSourceAudit` / `operations-guide.md` §5.0 参照）。
 
 | フィールド                                           | ユーザー向け表示                                                                               |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -273,8 +273,8 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 `single_race_opt` の運用ルール:
 
 1. **オッズスナップショット**: 予測 API は `odds_anomaly` の分前別オッズを出走表に適用する。実運用で**発走約 30 分前**付近の表示を多用する前提とし、バックテスト・メタ構築の t6（T-30）経路と整合させる（詳細は `optimization-design.md` §6.4）。
-2. **legacy UI のみ**: 詳細オプションは `single_race_opt` 選択時のみ表示する（`/race/[raceId]`）。v3 PRO 1 レースでは §9.4.5 の戦術 4 択に集約する
-3. **legacy UI プリセット**: 5 プリセット（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `aggressive` が攻め・`gamble` が勝負・`diversify` が分散）
+2. **legacy UI のみ**: 詳細オプションは `single_race_opt` 選択時のみ表示する（`/race/[raceId]`）。v3 PRO 1 レースでは §9.4.5 の **4 戦術**（[`glossary.md`](glossary.md) §3.1）に集約する
+3. **legacy UI プリセット**: legacy のみ **5 キー**（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `aggressive` が攻め・`gamble` が勝負・`diversify` が分散）
 4. カバー通過（第2段）は **legacy `/race/*` UI の `single_race_opt` 詳細オプション**（`cover_pass_enabled`）でのみ有効化する。v2 PRO 戦術（保守 / 分散 / 積極）は **常 OFF**（§9.4.5）。`long_horizon` では当該ロジックを使わない
 5. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
 
@@ -1055,7 +1055,7 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定 — [evidenc
 
 本節は §9.8.1〜§9.8.7 を**変更しない**。v3.0 ビジュアルリフレッシュ PR（PR ①〜④）の**デザイントークン正本**を凍結追記する。詳細（HEX 候補・採用理由・代替案）は evidence §3 を参照。
 
-##### 9.8.8.1 ブランド色（PRO / PLAY 視覚対比） — 2026-05-26 ユーザー合議で確定
+##### 9.8.8.1 ブランド色（PRO / PLAY 視覚対比 · **PLAY 廃止 2026-06-04** · トークン互換のみ） — 2026-05-26 ユーザー合議で確定
 
 | トークン                  | HEX       | Tailwind 既定相当 | 用途・運用                                                                                  |
 | ------------------------- | --------- | ----------------- | ------------------------------------------------------------------------------------------- |
@@ -1448,13 +1448,13 @@ PRO レース一覧（`/races`）の各行右端に **1 レース 1 記号** を
 | 予   | 予測済み（スナップショット 1 件以上） | 低     |
 
 - API: `GET /api/races/operational-status?date=&session_mode=&play_session_id=`
-- PRO の評価対象: **採用版**（`adopted.json`）。PLAY の評価対象: **購入確定版**（`race_decisions`）
+- PRO の評価対象: **採用版**（`adopted.json`）。~~PLAY~~ は **廃止 2026-06-04**（旧: 購入確定版 `race_decisions`）
 
 #### 9.10.2 出馬表「予想」列 — 予算後印（legacy・フォールバック）
 
 Status: **Frozen supplement**（2026-05-26 UX follow-up）。**正本は §9.10.3**（EV 印・実装済）。本節は API に `entry_marks` が無い旧スナップショット向けフォールバックロジック（`buildLegacyVanguardPredictionMarksByHorse`）の記録である。
 
-v3 PRO / PLAY 1 レース画面の `RaceCardTable` に、**表示中の予測 run** があるときのみ **「予想」列** を挿入する（馬名ブロックとオッズの間）。netkeiba の予想印・ML 勝率・confidence / ERI 数値は **表示しない**（§9.3 内部数値非表示と整合）。印は **Vanguard 独自体系**であり netkeiba 予想印ではない。
+v3 PRO 1 レース画面の `RaceCardTable` に、**表示中の予測 run** があるときのみ **「予想」列** を挿入する（馬名ブロックとオッズの間）。netkeiba の予想印・ML 勝率・confidence / ERI 数値は **表示しない**（§9.3 内部数値非表示と整合）。印は **Vanguard 独自体系**であり netkeiba 予想印ではない。
 
 | 印  | 意味         | 導出（`mark_basis=budget_tickets`・`race-prediction-marks.ts`）                     |
 | --- | ------------ | ----------------------------------------------------------------------------------- |
