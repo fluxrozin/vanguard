@@ -41,13 +41,13 @@
 
 ## P2 外 follow-up 深掘り（2026-06-12 完走）
 
-| ID   | 内容                         | 主な追加                                                          |
-| ---- | ---------------------------- | ----------------------------------------------------------------- |
-| M-12 | 予算縮小 · 100 円未満除外    | `test_tactic_stake_policy.py`                                     |
-| M-14 | live shrink 到達             | `test_prediction_service_guardrail.py`                            |
-| M-20 | 防衛一覧 · gate 境界         | `operations-guide.md` §4.2.4 · `test_doctrine_gate1_boundaries.py` |
-| M-21 | v2/v3 mapper · 表示ラベル    | `check_pro_race_tactic_mapper.mjs` · CI                           |
-| B-4  | CD × CI ゲート               | `check_cd_workflow_ci_gate.py` · CI                               |
+| ID   | 内容                      | 主な追加                                                           |
+| ---- | ------------------------- | ------------------------------------------------------------------ |
+| M-12 | 予算縮小 · 100 円未満除外 | `test_tactic_stake_policy.py`                                      |
+| M-14 | live shrink 到達          | `test_prediction_service_guardrail.py`                             |
+| M-20 | 防衛一覧 · gate 境界      | `operations-guide.md` §4.2.4 · `test_doctrine_gate1_boundaries.py` |
+| M-21 | v2/v3 mapper · 表示ラベル | `check_pro_race_tactic_mapper.mjs` · CI                            |
+| B-4  | CD × CI ゲート            | `check_cd_workflow_ci_gate.py` · CI                                |
 
 ---
 
@@ -64,14 +64,14 @@
 
 ## 検証 — 状態
 
-| コマンド                              | 状態 | 備考                              |
-| ------------------------------------- | ---- | --------------------------------- |
-| `uv run task quality:backend`         | ✅   | 2026-06-12 緑                     |
-| `uv run task ci:coverage`             | ✅   | TC-n1 · 下限 55% · 実測 58%       |
-| `uv run task ci:pytest-skip-baseline` | ✅   | M-22 維持                         |
-| `uv run task ci:cd-workflow-gate`     | ✅   | B-4                               |
-| `node scripts/ci/check_pro_race_tactic_mapper.mjs` | ✅ | M-21                              |
-| NAS scheduled（初回）                 | ⏳   | secrets 設定後 · 手動 dispatch 可 |
+| コマンド                                           | 状態 | 備考                              |
+| -------------------------------------------------- | ---- | --------------------------------- |
+| `uv run task quality:backend`                      | ✅   | 2026-06-12 緑                     |
+| `uv run task ci:coverage`                          | ✅   | TC-n1 · 下限 55% · 実測 58%       |
+| `uv run task ci:pytest-skip-baseline`              | ✅   | M-22 維持                         |
+| `uv run task ci:cd-workflow-gate`                  | ✅   | B-4                               |
+| `node scripts/ci/check_pro_race_tactic_mapper.mjs` | ✅   | M-21                              |
+| NAS scheduled（初回）                              | ⏳   | secrets 設定後 · 手動 dispatch 可 |
 
 ---
 
