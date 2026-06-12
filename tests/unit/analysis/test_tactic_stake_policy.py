@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
-from vanguard.analysis.tactic_stake_policy import apply_tactic_stake_policy
+from vanguard.analysis.tactic_stake_policy import _scale_down_to_budget, apply_tactic_stake_policy
 from vanguard.models.prediction import PredictionTicket
 from vanguard.services.tactic_profile import (
     apply_tactic_profile_to_portfolio_params,
@@ -108,3 +108,16 @@ def test_stake_policy_uses_b_disp_not_cover_extra() -> None:
     result = apply_tactic_stake_policy(tickets=tickets, params=params, profile=profile)
     assert result.b_disp == 5000
     assert sum(ticket.recommended_bet_unit for ticket in result.tickets) <= 5000
+
+
+def test_g8_scale_down_to_budget_does_not_exceed_b_disp() -> None:
+    """§G-8 / M-12: 1000 円 x 5 券 · b_disp=300 → 合計 ≤ 300 (100 円下駄で超過しない)."""
+    tickets = [_ticket(horse_number=i, bet=1000) for i in range(1, 6)]
+    scaled, applied = _scale_down_to_budget(
+        tickets,
+        b_disp=300,
+        per_ticket_cap=1000,
+        kelly_max=1000,
+    )
+    assert applied is True
+    assert sum(ticket.recommended_bet_unit for ticket in scaled) <= 300
