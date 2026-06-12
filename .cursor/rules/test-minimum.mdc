@@ -1,0 +1,29 @@
+---
+description: テスト最低規律 — 仕様固定・等値アサーション・リーク回帰保護
+globs:
+  - "tests/**"
+alwaysApply: false
+---
+
+# テスト最低規律
+
+## 順序
+
+仕様変更を伴う修正は **「テストで仕様を固定 → 実装」** の順（`quality-cycle.mdc` 根本療法と同旨）。
+
+## アサーション
+
+金額 · 確率 · 払戻のテストは**値の等値アサーション**を基本とする。型レベル検証だけで済ませない。
+
+## skip / xfail
+
+理由と issue / evidence 参照を必須とする。
+
+## 削除・弱体化禁止
+
+次のリーク・精算回帰テストを削除・弱体化しない。
+
+- `test_layer1_pure_guard.py`
+- `test_meta_model_odds_leak_filter.py`
+- `test_model_oof_inner_splits.py`
+- 精算系（`settlement_refund` 等）

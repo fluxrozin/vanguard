@@ -1,0 +1,26 @@
+---
+description: データリーク禁止 — Layer1 純粋性・banned feature guard・時点整合の不変条件
+globs:
+  - "src/vanguard/analysis/**/*.py"
+  - "src/vanguard/services/realtime_features.py"
+  - "src/vanguard/services/meta_live_features.py"
+  - "configs/layer1_pure/**"
+alwaysApply: false
+---
+
+# データリークガード
+
+## 不変条件
+
+- Layer1 に**市場由来列**（オッズ・人気・implied_prob 系）・**確定結果・払戻由来**の特徴を追加しない。
+- `configs/layer1_pure/banned_feature_columns.json` への列追加は可。**削除・allowed_exact 追加は明示承認必須**。
+- `layer1_pure_guard` · `oof_odds_contract` · `text_leak_auditor` の呼び出しを迂回・無効化する変更を禁止する。
+
+## 実装時
+
+特徴量追加時は「レース発走前にその値が確定しているか」を docstring に明記する。
+
+## 正本
+
+- `docs/spec/layer1-decision-layer-spec.md` §2.2
+- `docs/spec/odds-time-pipeline-design.md`

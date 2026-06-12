@@ -1,0 +1,16 @@
+---
+description: 禁止操作 — 本番DB書込・migration適用・長時間ジョブ・デプロイ発火・.env
+alwaysApply: true
+---
+
+# 運用安全（禁止操作）
+
+明示指示なしに以下を行わない。
+
+1. **実 DB への書込** · `alembic upgrade` 実行
+2. **`analysis:*` 等の長時間タスク** · バックテスト · 学習 · Optuna
+3. **main への push / merge**（CD が NAS へ自動デプロイするため）
+4. **`.env` の読取・出力**（機密）
+5. **auto_halt / circuit breaker** の状態・閾値の直接変更（auto_halt は停止判定専用 · staking/tactic 切替に使わない）
+
+テストは既定で `-m "not integration"` を優先する。

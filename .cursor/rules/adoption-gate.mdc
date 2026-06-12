@@ -1,0 +1,22 @@
+---
+description: 採用ゲート — gate 未達成果物を本番候補・本番 TOML に昇格させない
+globs:
+  - "configs/portfolio/**"
+  - "src/vanguard/analysis/phase_*_promotion*.py"
+  - "src/vanguard/analysis/*gate*.py"
+  - "src/vanguard/analysis/v31_production_*.py"
+alwaysApply: false
+---
+
+# 採用ゲート
+
+## 禁止
+
+- gate 判定の**閾値緩和** · **スキップ** · 「とりあえず prod TOML へ反映」
+- `portfolio_prod_*.toml` と shadow 系 TOML の用途混同
+
+## 昇格系変更
+
+`phase_*_promotion*` 等の判定条件変更は **evidence 起票とセット**で行う。
+
+閾値の正本: `docs/spec/system-design.md` §9.8 · `docs/spec/methodology-and-metrics.md` §3 · `doctrine_layer_a_config.py` · `adoption_gate_pass`（rules に数値を複写しない）。

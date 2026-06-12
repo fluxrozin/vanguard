@@ -1,0 +1,17 @@
+---
+description: API 契約同期 — routes/schemas 変更時の OpenAPI export・frontend 型生成・spec 更新
+globs:
+  - "src/vanguard/api/**"
+  - "frontend/src/lib/*api*.ts"
+alwaysApply: false
+---
+
+# API 契約同期
+
+`routes` / `schemas` を変更したら次を **1 セット**で行う。
+
+1. `uv run task api:export-openapi`
+2. `npm --prefix frontend run types:generate:api`
+3. `docs/spec/api-and-data-contract.md` 更新
+
+CI の `api-schema-sync` job と同等である。型の不整合はフロントの **Kelly / EV 表示リーク**（古い契約の混在）につながるため、後方非互換変更は `api/deprecation.py` の手順に従う。
