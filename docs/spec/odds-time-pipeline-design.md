@@ -246,6 +246,8 @@
 | パイプライン CSV フォールバック | `predictions.csv` の `odds_t30`               | walk-forward 時点の **t6**                                             | **固定**                     |
 | 事後補正                        | `_resolve_runtime_adjustments`                | `applied_minutes_before` の **t30 / t60 バケット**                     | 区分的定数                   |
 
+**Meta オフライン特徴の禁止列**: 確定人気 `popularity`（`data_division=7`）は T-30 契約に反するため、`meta_model_runner` / `meta_model_optimizer` の `_build_feature_columns` exclude に含める（監査: `docs/analysis/evidence/meta_popularity_column_audit_20260612.md`）。
+
 ### 3.2 「昔 t6 固定だった」についての整理
 
 - **オフライン（週次・バックテスト・メタ）** は、文書・実装上とも **`snapshots.t6`（T-30）が正本**である（`optimization-design.md` §6.4）。
