@@ -33,6 +33,8 @@ var/monitoring/
 artifacts/play_mode/
 # PRO mutation preview の誤配置残骸（正本は var/portfolio_mutation_previews/）
 artifacts/portfolio_mutation_previews/
+# DB 監査の実行時 JSON（再現はスクリプト + DB · 正本は docs/analysis/evidence/）
+artifacts/audit/
 
 # Docker 実行時ログ（Vector がプロジェクトルートの logs/ に出力）
 logs/*
