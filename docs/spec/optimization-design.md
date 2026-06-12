@@ -570,21 +570,21 @@ uv run task analysis:build-preset-backtest-milp
 
 #### 10.8.1 核心恒等式とコード対応
 
-| Doctrine 概念（§08）         | Vanguard 具現                                                         | 優先順位                                                                   |
-| ---------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 配分総額 = 点数 × 1 点あたり | MILP `stake`（券種合計）・`stake_per_combination`（組合せ単位）       | **Kelly 出力が doctrine 指針を上書**                                       |
-| 的中時回収密度               | `ticket_slot_jpy`・`kelly_max_bet_per_ticket`・PAT 手順行の 1 点金額  | 同上                                                                       |
-| 予算 × 倍率 × 点数           | オッズ確認 → EV ゲート → Kelly が 1 レース上限を決定                  | 順序固定                                                                   |
-| EV 設計 vs 資金管理          | ③ 券種配分（MILP 選抜）⊥ ② 賭け金（`compute_fractional_kelly_stake`） | §10.6 4 層スタックと同型                                                   |
-| 券種別少点厚張り／多点薄張り | `bet_type_spec`（§10.8.2）+ `TacticProfile` + `tactic_stake_policy`   | **実装済**（`VANGUARD_BET_TYPE_SPEC` 既定 OFF · 層 B **FAIL** 2026-06-02） |
+| Doctrine 概念（§08）         | Vanguard 具現                                                         | 優先順位                                                                        |
+| ---------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 配分総額 = 点数 × 1 点あたり | MILP `stake`（券種合計）・`stake_per_combination`（組合せ単位）       | **Kelly 出力が doctrine 指針を上書**                                            |
+| 的中時回収密度               | `ticket_slot_jpy`・`kelly_max_bet_per_ticket`・PAT 手順行の 1 点金額  | 同上                                                                            |
+| 予算 × 倍率 × 点数           | オッズ確認 → EV ゲート → Kelly が 1 レース上限を決定                  | 順序固定                                                                        |
+| EV 設計 vs 資金管理          | ③ 券種配分（MILP 選抜）⊥ ② 賭け金（`compute_fractional_kelly_stake`） | §10.6 4 層スタックと同型                                                        |
+| 券種別少点厚張り／多点薄張り | `bet_type_spec`（§10.8.2）+ `TacticProfile` + `tactic_stake_policy`   | **実装済** · **2026-06-02 Prod GO**（案 C · env `SPEC=1` + `BUDGET_NEUTRAL=1`） |
 
 §08 の典型点数・1 点あたり感は **思想指針**として読み、コード定数にはしない（Plan §11.6）。
 
 #### 10.8.2 BetTypeSpec — 券種別相対1点掛け金（C#25 可決 · 2026-06-01）
 
-**Status**: **Spec 正本確定** · **実装未配線**（R#21 は実装 + 層 B PASS まで部分整合）。
+**Status**: **Spec 正本確定** · **実装済** · **2026-06-02 Prod GO**（案 C · env ON）。正本横断: [`system-design.md`](system-design.md) §5.3 · [合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)。
 
-**合議**: 案 A 可決 — [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · Plan §5.1.6
+**合議**: 案 A 可決（2026-06-01）— [minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_council_minutes_20260601.md) · 案 C 層 B PASS → Prod GO（2026-06-02）— [GO minutes](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_minutes_20260602.md) · Plan §5.1.6
 
 Vol.III §08 の「複勝/ワイドは少点厚張り・三連系は多点薄張り」を **② 賭け金計算層** に機械可読化する横断正本である。`TacticProfile.bet_type_weights`（③ 券種予算配分）や MILP `w_*` とは **別名前空間** — 混同禁止。
 
@@ -654,7 +654,7 @@ def apply_stake_unit_multiplier(
 
 ##### 10.8.2.3 適用パイプライン（順序固定）
 
-フラグ `VANGUARD_BET_TYPE_SPEC=1`（**既定 OFF**）のときのみ multiplier を適用する。OFF 時は現行挙動（券種非依存 `fixed_bet_amount`）を維持 — 後方互換。
+フラグ `VANGUARD_BET_TYPE_SPEC=1` **かつ** `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1`（**Prod GO · 案 C**）のとき multiplier + 予算中立化を適用する。OFF 時は現行挙動（券種非依存 `fixed_bet_amount`）を維持 — 後方互換。`.env.example` / `.env.production.example` は **1/1** · compose `${…:-0}` は env 未設定時 OFF。
 
 ```
 ① Kelly / MILP     → baseline bet_amount（OFF 相当）
@@ -664,7 +664,7 @@ def apply_stake_unit_multiplier(
 ④ grade_special / 日次・auto_halt guardrail
 ```
 
-配線先（実装時）:
+配線先（**配線済** · 2026-06-02）:
 
 | 呼び出し元    | 関数                                                        | 備考                  |
 | ------------- | ----------------------------------------------------------- | --------------------- |
@@ -684,11 +684,11 @@ def apply_stake_unit_multiplier(
 | `milp_min_spend_jpy_by_bet_type` | 券種合計下限（show/wide 200 円等） | **下位 clamp** — multiplier 後も尊重   |
 | `bet_type_budget_caps`           | 券種別予算 cap                     | **独立** — ③ 層                        |
 
-##### 10.8.2.5 現行ギャップ（2026-06-02 更新）
+##### 10.8.2.5 配線状態（2026-06-12 更新）
 
-`bet_type_spec.py` と `prediction_service._compute_bet_amount(..., bet_type=...)`・`portfolio_simulator._select_tickets`・`milp_selector._apply_bet_type_spec_to_milp_result` へ配線済み。**既定 OFF**（`VANGUARD_BET_TYPE_SPEC=0`）。
+`bet_type_spec.py` と `prediction_service._compute_bet_amount(..., bet_type=...)` · `portfolio_simulator._select_tickets` · `milp_selector._apply_bet_type_spec_to_milp_result` へ **配線済**。現行正本は **Prod GO**（`SPEC=1` + `BUDGET_NEUTRAL=1`）— [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [合議](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md)。
 
-**層 B replay**: v1 **FAIL** — [v1](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_20260602.md)。v1.1 **FAIL** — [v1.1](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_v1_1_20260602.md)。**案 C（予算中立）PASS** — [option C layer B](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_option_c_20260602.md)。**採用経路（合議 2026-06-02）**: SPEC=1 + BUDGET_NEUTRAL=1 — [option C minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)。v1.1 のみ（NEUTRAL=0）は **否決**。
+**層 B 履歴**: v1 **FAIL** — [v1](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_20260602.md)。v1.1 **FAIL** — [v1.1](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_v1_1_20260602.md)。**案 C（予算中立）PASS** — [option C layer B](../analysis/evidence/doctrine_integration_bet_type_spec_layer_b_option_c_20260602.md)。**採用経路**: SPEC=1 + BUDGET_NEUTRAL=1 — [option C minutes](../analysis/evidence/doctrine_integration_s10_25_bet_type_spec_option_c_council_minutes_20260602.md)。v1.1 のみ（NEUTRAL=0）は **否決**。
 
 ##### 10.8.2.6 案 C — 予算中立化（Budget Neutral · 2026-06-02 設計）
 
@@ -708,12 +708,12 @@ def apply_stake_unit_multiplier(
 
 #### 10.8.3 検証・本番投入・ロールバック（C#25）
 
-| 段階    | ゲート                  | 条件                                                                                                                                                 | 証跡命名                                                                               |
-| ------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 単体    | —                       | `bet_type_spec.py` 8 券種 × 丸め/clamp                                                                                                               | `tests/unit/test_bet_type_spec.py`                                                     |
-| 層 B    | **必須**（Gate 1 不要） | 層 B+ replay で ROI ±5% 以内・`max_drawdown` 非悪化 vs baseline（フラグ OFF 比）                                                                     | `doctrine_integration_bet_type_spec_layer_b_<yyyymmdd>.md`                             |
-| staging | 案 C 合議可決後         | `SPEC=1` + `BUDGET_NEUTRAL=1` を dev/staging で 1 週 PAT                                                                                             | compose / `.env` 証跡                                                                  |
-| prod    | P1 系と同型             | 三者合議 + NAS `.env`（`SPEC=1` + `NEUTRAL=1`）— [GO pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) | [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) |
+| 段階    | ゲート                  | 条件                                                                                                                                                 | 証跡命名                                                                                                                                                                |
+| ------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 単体    | —                       | `bet_type_spec.py` 8 券種 × 丸め/clamp                                                                                                               | `tests/unit/test_bet_type_spec.py`                                                                                                                                      |
+| 層 B    | **必須**（Gate 1 不要） | 層 B+ replay で ROI ±5% 以内・`max_drawdown` 非悪化 vs baseline（フラグ OFF 比）                                                                     | `doctrine_integration_bet_type_spec_layer_b_<yyyymmdd>.md`                                                                                                              |
+| staging | **推奨**（Prod GO 後）  | 新規 env / 再 ON 時 — `SPEC=1` + `BUDGET_NEUTRAL=1` · `app:verify-bet-type-spec-staging`                                                             | [staging](../analysis/evidence/doctrine_integration_bet_type_spec_staging_20260602.md) · [合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md) |
+| prod    | P1 系と同型             | 三者合議 + NAS `.env`（`SPEC=1` + `NEUTRAL=1`）— [GO pack](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_council_pack_20260602.md) | [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md)                                                                                  |
 
 **ロールバック**: `VANGUARD_BET_TYPE_SPEC=0`（または env 削除）で即時 OFF — Kelly 出力のみに復帰。TOML の `kelly_fraction` 等は触らない。
 
