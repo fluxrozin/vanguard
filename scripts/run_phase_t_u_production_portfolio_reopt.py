@@ -75,7 +75,14 @@ def main() -> None:
     logger.info("portfolio_reopt_start", cmd=cmd, window_mode=args.window_mode)
     subprocess.run(cmd, check=True)
     best = args.output_root / "best_portfolio_config.toml"
-    logger.info("portfolio_reopt_complete", best=str(best), exists=best.is_file())
+    summary = args.output_root / "adoption_gate_late_window_summary.json"
+    logger.info(
+        "portfolio_reopt_complete",
+        best=str(best),
+        exists=best.is_file(),
+        adoption_gate_summary=str(summary),
+        adoption_gate_summary_exists=summary.is_file(),
+    )
 
 
 if __name__ == "__main__":

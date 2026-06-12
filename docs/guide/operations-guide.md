@@ -864,8 +864,10 @@ uv run task analysis:audit-prediction-source-divergence -- \
 | 第1段・券種校正    | `VANGUARD_MODELS_DIR`（§5.1.1）                                                                                                                                                                    | リアルタイム ML の `stage1_*`・**Meta live** の `meta_*` と `load_calibrators` 用ファイル                                                                                    |
 | パイプライン予測   | 既定: `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME`（主レーン `[run].name` と一致）配下の `predictions_meta.csv` の **mtime 最新**。任意で `VANGUARD_PIPELINE_PREDICTIONS_PATH` によりファイル固定 | 第2段メタ由来のレース別予測（`portfolio_opt_pipeline`）。Run ディレクトリが増えても **通常は `.env` 変更不要**（主レーン run 名を変えたときだけ `META_RUN_NAME` を合わせる） |
 | 購入戦略パラメータ | `artifacts/portfolio_opt/best_portfolio_config.toml` または `VANGUARD_PORTFOLIO_CONFIG_PATH`                                                                                                       | `PortfolioParams`（閾値・Kelly・券種別挙動等）。モデルと独立に更新されうるため、変更時は回帰確認すること                                                                     |
-| 週次オプション     | `run_weekly_pipeline` の引数（例: `--dynamic-blend-report-path`）                                                                                                                                  | 動的ブレンド選定 JSON 等。利用時は当該週の成果物パスを記録すること                                                                                                           |
-| DB 接続・特徴量    | アプリ設定（`.env` / `BaseSettings`）                                                                                                                                                              | リアルタイム特徴量生成の前提                                                                                                                                                 |
+
+**Phase T U 本番昇格**: `uv run task analysis:run-phase-t-u-production-promotion --promote` は採用ゲート合格後のみ `best_portfolio_config.toml` を上書きする。gate 確認は evidence JSON の `checks.adoption_gate_pass` と `adoption_gate_late_window_summary.json` を参照する。
+| 週次オプション | `run_weekly_pipeline` の引数（例: `--dynamic-blend-report-path`） | 動的ブレンド選定 JSON 等。利用時は当該週の成果物パスを記録すること |
+| DB 接続・特徴量 | アプリ設定（`.env` / `BaseSettings`） | リアルタイム特徴量生成の前提 |
 
 #### 5.4.2 現行採用 TOML（参照用）
 

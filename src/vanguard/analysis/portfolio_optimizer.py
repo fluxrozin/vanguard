@@ -16,6 +16,7 @@ import structlog
 from vanguard.analysis.bet_type_calibrator import BetTypeCalibrators, load_calibrators
 from vanguard.analysis.data_loader import load_quinella_bracket_odds_for_prediction_csvs
 from vanguard.analysis.p4_holdout_window import HOLDOUT_WINDOW_LABEL, resolve_holdout_predictions_path
+from vanguard.analysis.phase_t_u_production_promotion import write_adoption_gate_late_window_summary
 from vanguard.analysis.portfolio_simulator import (
     ALL_BET_TYPES,
     NoBetConfig,
@@ -685,7 +686,13 @@ def run_optimization(
         encoding="utf-8",
     )
     best_value = float(best.value) if best.value is not None else float("-inf")
-    logger.info("ポートフォリオ最適化が完了", output=str(output_root), best_score=best_value)
+    summary_path = write_adoption_gate_late_window_summary(output_root)
+    logger.info(
+        "ポートフォリオ最適化が完了",
+        output=str(output_root),
+        best_score=best_value,
+        adoption_gate_summary=str(summary_path) if summary_path else None,
+    )
 
 
 def parse_args() -> argparse.Namespace:
