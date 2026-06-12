@@ -2794,6 +2794,8 @@ def run_walk_forward(
                     calib_for_save = w_lgb * lgbm_calib_for_save + w_cat * cb_calib_for_save
             else:
                 calib_for_save = lgbm_calib_for_save
+            if use_ranking_aux and ranking_calib_arr is not None:
+                calib_for_save = (1.0 - ranking_aux_weight) * calib_for_save + ranking_aux_weight * ranking_calib_arr
             last_calibrator = _fit_calibrator(calibration_method, calib_for_save, calib_df[target_col].values)
         else:
             last_calibrator = None

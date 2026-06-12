@@ -1306,7 +1306,7 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
                     type_df["bet_amount"] = type_df["bet_amount"].clip(lower=0).astype(int)
         if params.guardrail_multiplier < 1.0:
             scaled = (type_df["bet_amount"].astype(float) * params.guardrail_multiplier).astype(int).clip(lower=0)
-            type_df["bet_amount"] = scaled
+            type_df["bet_amount"] = (scaled // _BET_UNIT_JPY * _BET_UNIT_JPY).astype(int)
         type_df = type_df[type_df["bet_amount"] > 0]
         if type_df.empty:
             continue
@@ -1314,6 +1314,7 @@ def _select_tickets(race_candidates: pd.DataFrame, params: PortfolioParams) -> p
         if total > type_cap:
             scale = type_cap / max(total, 1)
             type_df["bet_amount"] = np.floor(type_df["bet_amount"] * scale).astype(int).clip(lower=0)
+            type_df["bet_amount"] = (type_df["bet_amount"] // _BET_UNIT_JPY * _BET_UNIT_JPY).astype(int)
             type_df = type_df[type_df["bet_amount"] > 0]
         selected_chunks.append(type_df)
 

@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
-from pytest_mock import MockerFixture
 
 from vanguard.analysis.profitability_runner import ModelConfig, load_config
 
@@ -27,12 +26,14 @@ def test_layer1_pure_requires_no_odds_and_json() -> None:
     )
 
 
-def test_layer1_pure_off_allows_odds_without_json(mocker: MockerFixture) -> None:
-    """レガシー別枠 (include_odds + layer1_pure=false) は許可するが警告を出す."""
-    warn = mocker.patch("vanguard.analysis.profitability_runner.logger.warning")
-    ModelConfig(layer1_pure=False, include_odds=True, layer1_banned_features_json=None)
-    warn.assert_called_once()
-    assert warn.call_args.args[0].startswith("layer1_pure 未指定")
+def test_layer1_pure_off_requires_legacy_odds_opt_in() -> None:
+    """レガシー別枠 (include_odds) は allow_legacy_odds_lane=true が必要."""
+    with pytest.raises(ValueError, match="allow_legacy_odds_lane"):
+        ModelConfig(layer1_pure=False, include_odds=True, allow_legacy_odds_lane=False)
+
+
+def test_layer1_pure_off_allows_odds_with_opt_in() -> None:
+    ModelConfig(layer1_pure=False, include_odds=True, allow_legacy_odds_lane=True)
 
 
 def test_layer1_pure_lane_backtest_tomls_explicitly_enabled() -> None:

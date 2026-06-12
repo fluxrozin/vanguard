@@ -367,6 +367,21 @@ uv run task analysis:check-weekly-operation-status -- \
 
 **M-S4（破産確率モンテカルロ）**: 週次 `mvp_weekly/<week>.json` の `ruin_probability_monitoring` と `*_auto_halt_precheck.json` の `ruin_probability_mc` は、上記と同様 **監視・合議用の参考信号**である。`ruin_risk_level: halt` や `ruin_probability_mc_high` は **自動停止機構ではない**（fac6a75 レビュー対応 · [`review_fac6a75_residual_design_notes_20260604.md`](../analysis/evidence/review_fac6a75_residual_design_notes_20260604.md)）。
 
+#### 4.2.4 live 主レーン自動防衛の一覧（M-20 · 2026-06-12）
+
+v2 PRO ライブ推論で **機械的に賭け金・経路を縮小/停止**する層を 1 表に固定する。
+
+| 層                  | 役割                                                                              | 既定                    | 環境変数 / 正本                                 |
+| ------------------- | --------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
+| 週次 shrink 乗数    | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存          | §4.2.3 · `guardrail_multiplier.py`              |
+| ライブ賭け金乗数    | 上記乗数を `_compute_bet_amount` / MILP 後処理へ配線                              | 有効（M-14）            | `prediction_service.py`                         |
+| MILP 安全柵         | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）            | `milp_selector.py`                              |
+| fallback サーキット | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）    | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
+| 予算上限            | レース/日次/券種 cap                                                              | TOML + runtime override | `PortfolioParams`                               |
+| auto-halt 直接停止  | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**       | §4.2.2                                          |
+
+fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET となる。手動点検完了まで `_fallback_circuit_open` をリセットすること（`invalidate_cache()` または API 再起動）。
+
 ### 4.3 復旧条件
 
 - 自動解除は行わないこと

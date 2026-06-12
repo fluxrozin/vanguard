@@ -72,3 +72,14 @@ def test_meta_scores_from_pred_return_is_non_negative() -> None:
     scores = meta_scores_from_pred_return(raw)
     assert (scores >= 0).all()
     assert scores.sum() > 0
+
+
+def test_meta_scores_from_pred_return_are_not_probabilities() -> None:
+    """M-10: 一様 pred_return でも正規化すると擬似一様だが校正勝率ではない."""
+    import numpy as np
+
+    raw = np.array([1.0, 1.0, 1.0])
+    scores = meta_scores_from_pred_return(raw)
+    normalized = scores / scores.sum()
+    assert np.allclose(normalized, np.array([1 / 3, 1 / 3, 1 / 3]))
+    assert not np.allclose(normalized, np.array([0.1, 0.2, 0.7]))

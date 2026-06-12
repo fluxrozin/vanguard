@@ -24,6 +24,7 @@ fold_size_days = 30
 [model]
 calibration_method = "platt"
 include_odds = true
+allow_legacy_odds_lane = true
 tier2 = true
 use_pre_race_odds_t6_for_layer1 = true
 db_pre_race_odds_snapshot_key = "t6"

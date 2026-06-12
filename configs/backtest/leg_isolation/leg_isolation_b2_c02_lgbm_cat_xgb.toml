@@ -30,6 +30,7 @@ fold_size_days = 21
 [model]
 calibration_method = "none"
 include_odds = true
+allow_legacy_odds_lane = true
 tier2 = true
 include_structured_comment = true
 structured_comment_ablation = "custom"

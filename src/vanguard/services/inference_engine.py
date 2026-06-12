@@ -28,6 +28,9 @@ from vanguard.services.realtime_features import build_single_race_features
 
 logger = structlog.get_logger()
 
+_FEATURE_MISSING_FAIL_RATIO = 0.05
+_FEATURE_MISSING_FAIL_RATIO_ENV = "VANGUARD_INFERENCE_MISSING_FEATURE_FAIL_RATIO"
+
 _MODELS_DIR_ENV_KEY = "VANGUARD_MODELS_DIR"
 
 
@@ -421,6 +424,24 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
     available_cols = [c for c in engine.feature_columns if c in feat_df.columns]
     missing_cols = [c for c in engine.feature_columns if c not in feat_df.columns]
     if missing_cols:
+        ratio = len(missing_cols) / max(len(engine.feature_columns), 1)
+        fail_ratio = float(os.getenv(_FEATURE_MISSING_FAIL_RATIO_ENV, str(_FEATURE_MISSING_FAIL_RATIO)))
+        logger.warning(
+            "推論に欠損特徴列がある",
+            race_id=race_id,
+            missing_count=len(missing_cols),
+            missing_ratio=round(ratio, 4),
+            missing_sample=missing_cols[:5],
+        )
+        if ratio > fail_ratio:
+            return RealtimeMlEngineResult(
+                predictions=None,
+                failure_code="missing_features",
+                failure_message=(
+                    f"必須特徴列の {len(missing_cols)}/{len(engine.feature_columns)} が欠損 "
+                    f"(比率 {ratio:.2%} > 閾値 {fail_ratio:.2%})"
+                ),
+            )
         for col in missing_cols:
             feat_df[col] = np.nan
         available_cols = engine.feature_columns

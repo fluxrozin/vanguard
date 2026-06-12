@@ -52,6 +52,7 @@ from vanguard.analysis.model import (
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
 from vanguard.analysis.regime_metrics import RegimeMetrics, RegimeThresholds
 from vanguard.analysis.regime_metrics import run as run_regime_metrics
+from vanguard.analysis.run_reproducibility_meta import build_run_reproducibility_meta, merge_run_meta
 from vanguard.exceptions import DbConnectionError
 
 logger = structlog.get_logger()
@@ -110,6 +111,7 @@ class PeriodConfig(BaseModel):
 class ModelConfig(BaseModel):
     calibration_method: CalibrationMethod = "isotonic"
     include_odds: bool = False
+    allow_legacy_odds_lane: bool = False
     tier2: bool = True
     include_structured_comment: bool = False
     include_structured_comment_split: bool = False
@@ -233,9 +235,14 @@ class ModelConfig(BaseModel):
                     )
                     raise ValueError(msg)
         if not self.layer1_pure and self.include_odds:
-            logger.warning(
-                "layer1_pure 未指定 (false) かつ include_odds=true — レガシー別枠レーンである。"
-                "新規 Walk-Forward は layer1_pure=true と layer1_banned_features_json を明示すること (I1)。",
+            if not self.allow_legacy_odds_lane:
+                msg = (
+                    "include_odds=true のレガシー別枠レーンは "
+                    "model.allow_legacy_odds_lane=true の明示 opt-in が必要である"
+                )
+                raise ValueError(msg)
+            logger.info(
+                "レガシー別枠レーン (include_odds=true · allow_legacy_odds_lane=true) を使用",
                 include_odds=self.include_odds,
                 layer1_pure=self.layer1_pure,
             )
@@ -427,6 +434,15 @@ def load_config(path: Path) -> ProfitabilityConfig:
 
     cfg_dict = tomllib.loads(path.read_text(encoding="utf-8"))
     return ProfitabilityConfig.model_validate(cfg_dict)
+
+
+def ensure_legacy_odds_run_name(cfg: ProfitabilityConfig) -> ProfitabilityConfig:
+    """レガシーオッズレーン実行時に run.name へ LEGACY_ODDS マーカーを付与する (M-7)."""
+    if not (cfg.model.include_odds and cfg.model.allow_legacy_odds_lane):
+        return cfg
+    if "LEGACY_ODDS" in cfg.run.name:
+        return cfg
+    return cfg.model_copy(update={"run": cfg.run.model_copy(update={"name": f"{cfg.run.name}_LEGACY_ODDS"})})
 
 
 @dataclass(frozen=True)
@@ -1942,6 +1958,7 @@ def run(
     cfg = load_config(config_path)
     if cli_overrides is not None:
         cfg = apply_profitability_cli_overrides(cfg, cli_overrides)
+    cfg = ensure_legacy_odds_run_name(cfg)
     started_at = datetime.now()
 
     logger.info(
@@ -2303,6 +2320,14 @@ def run(
             "odds_slippage_rates": [float(x) for x in cfg.strategy.odds_slippage_rates],
         },
     }
+    repro = build_run_reproducibility_meta(
+        config_path=config_path,
+        config_dict=cfg.model_dump(mode="json"),
+        run_dir=run_dir,
+        banned_features_json=cfg.model.layer1_banned_features_json,
+        input_row_counts_by_period={"predictions_rows": len(predictions)},
+    )
+    meta = merge_run_meta(cast("dict[str, object]", meta), repro)
     (run_dir / "run_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     logger.info("利益見積もりラン完了", run_dir=str(run_dir), decision=decision)
