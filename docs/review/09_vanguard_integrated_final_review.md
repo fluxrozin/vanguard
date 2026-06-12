@@ -271,7 +271,7 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **P2 未完了**: 09 §F P2 · §D · §E' follow-up — 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 草案 [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md)。
 
-| 09 ID / テーマ                      | P2 前の状態（2026-06-12）        | バッチ    |
+| 09 ID / テーマ                      | P2 前の状態（2026-06-12）        | バッチ    | 状態                       |
 | ----------------------------------- | -------------------------------- | --------- | -------------------------- |
 | M-2                                 | plain-language と spec 衝突      | A         | ✅ PR-P2-1                 |
 | M-3                                 | 開発姿勢日付 drift               | A         | ✅ PR-P2-1                 |
@@ -281,10 +281,10 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 | PLAY 残骸 · grep CI                 | docs 3 箇所 · CI 未追加          | A         | ✅ PR-P2-2                 |
 | 同着 fixture                        | テストなし                       | B         | ✅ PR-P2-3                 |
 | TC-m2                               | `_normalize_weights` 二重        | B         | ✅ PR-P2-4                 |
-| DL-m4 · 外側 fold                   | テスト不足                       | C         |
-| OS-m1〜m3                           | jti 任意 · auth 範囲 · preview   | D（合議） |
+| DL-m4 · 外側 fold                   | テスト不足                       | C         | ✅ PR-P2-5                 |
+| OS-m1〜m3                           | jti 任意 · auth 範囲 · preview   | D（合議） | ✅ PR-P2-6                 |
 | M-9 ETL                             | PiT 260 違反 — 上流 follow-up    | E         | 🔄 PR-P2-8 Vanguard 側完了 |
-| M-10 コード分離                     | spec のみ完了                    | G（中期） |
+| M-10 コード分離                     | spec のみ完了                    | G（中期） | v41 以降                   |
 | auto_halt レガシー · 封印 tactic UI | レガシー削除 · UI 無効化         | B/C       | ✅ PR-P2-7                 |
 
 **メタ（PR-P2-0）**: ✅ 2026-06-12 — 本計画 · guide 同期 · 本 §M · v40 合議起票。
@@ -297,9 +297,13 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **PR-P2-4（`_normalize_weights` · TC-m3）**: ✅ 2026-06-12 — `bet_type_budget_caps.normalize_portfolio_weights` 一本化 · `test_milp_per_ticket_cap` 空解 PASS 修正。
 
+**PR-P2-5（DL-m4 · 外側 fold · guard CI）**: ✅ 2026-06-12 — realtime defaults 対照表 · 外側 fold テスト · guard CI 組込 · NAS scheduled 設計。
+
+**PR-P2-6（OS-m1〜m3 · 認証硬化）**: ✅ 2026-06-12 — jti 必須 · deny-by-default auth · preview TTL 掃除（v40 合議可決）。
+
 **PR-P2-7（auto_halt レガシー · 封印 tactic UI）**: ✅ 2026-06-12 — `resolve_staking_mode_with_auto_halt` 削除 · `q4_sealed_pro_race_tactics` API/UI · 422 拒否。
 
-**PR-P2-8（M-9 ETL follow-up）**: 🔄 2026-06-12 — 違反分類 · `analysis:audit-pit-race-entry-stats` · [`pit_etl_remediation_entry_20260612.md`](../analysis/evidence/pit_etl_remediation_entry_20260612.md)（**上流 ETL 再監査待ち**）。
+**PR-P2-8（M-9 ETL follow-up）**: 🔄 2026-06-12 — 違反分類 · `analysis:audit-pit-race-entry-stats` · [`pit_etl_remediation_entry_20260612.md`](../analysis/evidence/pit_etl_remediation_entry_20260612.md) · 上流依頼 [`upstream_etl_pit_race_entry_stats_remediation_request_20260612.md`](../analysis/evidence/upstream_etl_pit_race_entry_stats_remediation_request_20260612.md)（**上流 ETL 再監査待ち**）。
 
 **P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
 
