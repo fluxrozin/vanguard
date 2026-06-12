@@ -13,11 +13,9 @@ from vanguard.analysis.auto_halt import (
     build_auto_halt_precheck_audit,
     count_consecutive_losses,
     load_auto_halt_history_from_mvp_weekly,
-    resolve_staking_mode_with_auto_halt,
     rolling_drawdown,
     rolling_roi,
 )
-from vanguard.analysis.portfolio_simulator import PortfolioParams
 
 
 class TestCountConsecutiveLosses:
@@ -87,24 +85,6 @@ class TestRollingDrawdown:
         dd = rolling_drawdown(curve, window=100)
         assert dd is not None
         assert dd <= -0.25
-
-
-class TestResolveStakingMode:
-    """resolve_staking_mode_with_auto_halt はレガシー (監視専用化後の週次経路では未使用)."""
-
-    def test_halt_overrides_fractional_kelly(self) -> None:
-        params = PortfolioParams(staking_mode="fractional_kelly")
-        history = AutoHaltHistory(bet_wins=[False] * 20)
-        resolved, result = resolve_staking_mode_with_auto_halt(params, history)
-        assert result.should_halt is True
-        assert resolved.staking_mode == "halt"
-
-    def test_active_keeps_mode(self) -> None:
-        params = PortfolioParams(staking_mode="fixed")
-        history = AutoHaltHistory(bet_wins=[True, False])
-        resolved, result = resolve_staking_mode_with_auto_halt(params, history)
-        assert resolved.staking_mode == "fixed"
-        assert result.status == "active"
 
 
 class TestBuildAutoHaltPrecheckAudit:

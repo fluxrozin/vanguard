@@ -2290,6 +2290,11 @@ export interface components {
       pro_race_tactic_streak_reference?:
         | components["schemas"]["ProRaceTacticStreakReference"]
         | null;
+      /**
+       * Q4 Sealed Pro Race Tactics
+       * @description Q4 封印中の PRO 戦術 UI キー (選択不可)
+       */
+      q4_sealed_pro_race_tactics?: string[];
       /** @description Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null */
       dev_debug?: components["schemas"]["PortfolioBudgetDevDebug"] | null;
     };

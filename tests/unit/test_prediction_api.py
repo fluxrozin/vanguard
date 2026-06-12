@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import patch_portfolio_params
@@ -281,6 +282,31 @@ def test_refresh_predict_and_latest_flow(monkeypatch) -> None:
     version_body = version_res.json()
     assert version_body["prediction_version"] == latest_body["prediction_version"]
     assert version_body["race_id"] == race_id
+
+
+def test_predict_rejects_sealed_pro_race_tactic(monkeypatch: pytest.MonkeyPatch) -> None:
+    """封印戦術指定時に predict API が 422 を返すこと."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_race_detail(),
+    )
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.Q4_SEALED_TACTICS",
+        frozenset({"diversify"}),
+    )
+    client = TestClient(app)
+    race_id = "202605010811"
+
+    response = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"allow_fallback": True, "pro_race_tactic": "diversify"},
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail"]["code"] == "PRO_RACE_TACTIC_SEALED"
+    assert body["detail"]["details"]["pro_race_tactic"] == "diversify"
 
 
 def test_apply_runtime_snapshot_odds_uses_pre_race_history_latest(monkeypatch) -> None:

@@ -111,6 +111,10 @@ class PortfolioBudgetSnapshot(BaseModel):
         default=None,
         description="UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない)",
     )
+    q4_sealed_pro_race_tactics: list[str] = Field(
+        default_factory=list,
+        description="Q4 封印中の PRO 戦術 UI キー (選択不可)",
+    )
     dev_debug: PortfolioBudgetDevDebug | None = Field(
         default=None,
         description="Dev UI 有効時のみ付与する内部数値 (§9.11.8 Dev-4)。通常クライアントには null",

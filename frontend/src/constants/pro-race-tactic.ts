@@ -63,7 +63,6 @@ export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   { value: "defensive", label: "守備" },
 ];
 
-/** v3 PRO 戦術ボタン用ツールチップ（一般ユーザー向けの平易な説明） */
 export const PRO_RACE_TACTIC_HINTS: Record<
   ProRaceTacticUiKey | "standard",
   string
@@ -78,6 +77,20 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   defensive:
     "4.0倍未満のワイドを避け、期待値しきい値を上げた守り型（def_s2_wide_exclude）",
 };
+
+/** Q4 封印戦術の UI 無効化理由（Operator 向け） */
+export const PRO_RACE_TACTIC_SEALED_REASON =
+  "この戦術は四半期レビューで封印中のため、いまは選択できない";
+
+export function isProRaceTacticSealedForUi(
+  uiKey: ProRaceTacticUiKey | null,
+  sealedTactics: ReadonlyArray<string> | null | undefined,
+): boolean {
+  if (uiKey == null || !sealedTactics?.length) {
+    return false;
+  }
+  return sealedTactics.includes(uiKey);
+}
 
 export function getProRaceTacticUiChoices(): typeof PRO_RACE_TACTIC_UI_CHOICES {
   return PRO_RACE_TACTIC_UI_CHOICES;

@@ -402,6 +402,9 @@ function V2ProRaceDetailViewContent({
                 tacticProfileVersion={
                   prediction?.tactic_profile_version ?? null
                 }
+                sealedTactics={
+                  portfolioBudget?.q4_sealed_pro_race_tactics ?? null
+                }
               />
               <Button
                 type="button"

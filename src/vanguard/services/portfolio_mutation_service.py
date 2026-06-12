@@ -216,6 +216,7 @@ def get_portfolio_budget_snapshot(*, user_id: str | None = None) -> PortfolioBud
     """UI 向けに有効予算を返す。per-user 予算を正本とする (D10)."""
     from vanguard.services.prediction_service import _load_portfolio_params, get_pro_race_tactic_budget_caps
     from vanguard.services.pro_race_tactic_streak_reference import load_pro_race_tactic_streak_reference
+    from vanguard.services.tactic_profile import get_q4_sealed_pro_race_tactics_for_ui
     from vanguard.services.user_budget_service import UserBudgetProfile, overlay_user_budget_on_params
 
     profile_path = budget_profile_toml_path()
@@ -251,6 +252,7 @@ def get_portfolio_budget_snapshot(*, user_id: str | None = None) -> PortfolioBud
         runtime_override_path=str(_runtime_override_path()) if (is_global and overrides) else None,
         pro_race_tactic_budget_caps=get_pro_race_tactic_budget_caps(params=user_params),
         pro_race_tactic_streak_reference=load_pro_race_tactic_streak_reference(),
+        q4_sealed_pro_race_tactics=list(get_q4_sealed_pro_race_tactics_for_ui()),
     )
 
 

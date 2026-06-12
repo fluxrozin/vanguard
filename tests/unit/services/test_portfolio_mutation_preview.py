@@ -333,6 +333,28 @@ def test_get_portfolio_budget_api_returns_defaults(
     assert body["max_bet_per_race_jpy"] == 5000
     assert body["max_bet_per_day_jpy"] == 180_000
     assert body["has_runtime_override"] is False
+    assert body["q4_sealed_pro_race_tactics"] == []
+
+
+def test_get_portfolio_budget_includes_sealed_tactics(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """GET /api/portfolio/budget が封印戦術一覧を返すこと."""
+    monkeypatch.chdir(tmp_path)
+    missing_profile = tmp_path / "missing_budget_profile.toml"
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: missing_profile,
+    )
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.Q4_SEALED_TACTICS",
+        frozenset({"diversify", "gamble"}),
+    )
+    response = client.get("/api/portfolio/budget")
+    assert response.status_code == 200
+    assert response.json()["q4_sealed_pro_race_tactics"] == ["diversify", "focus"]
 
 
 def test_preview_uses_runtime_override_as_base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

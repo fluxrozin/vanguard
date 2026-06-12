@@ -2991,6 +2991,9 @@ def start_prediction_job(
     pro_race_tactic: ProRaceTactic | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
+    from vanguard.services.tactic_profile import assert_pro_race_tactic_not_sealed
+
+    assert_pro_race_tactic_not_sealed(pro_race_tactic)
     detail = get_race_detail(race_id)
     if detail is None:
         msg = f"レースが見つからない: {race_id}"

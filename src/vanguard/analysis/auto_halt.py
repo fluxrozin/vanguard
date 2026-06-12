@@ -386,23 +386,6 @@ def load_latest_auto_halt_precheck_audit(*, monitoring_dir: Path) -> dict[str, o
     return None
 
 
-def resolve_staking_mode_with_auto_halt(
-    params: PortfolioParams,
-    history: AutoHaltHistory,
-) -> tuple[PortfolioParams, AutoHaltCheckResult]:
-    """auto-halt 判定に応じて staking_mode を上書きする (レガシー・研究用).
-
-    本番週次経路は 2026-06-02 以降 ``build_auto_halt_precheck_audit`` による監視専用。
-    """
-    result = auto_halt_check(history)
-    if result.should_halt:
-        logger.warning("auto_halt_triggered", triggers=list(result.triggered))
-        return params.model_copy(update={"staking_mode": "halt"}), result
-    if result.status == "warn":
-        logger.warning("auto_halt_warn", triggers=list(result.triggered))
-    return params, result
-
-
 def _simulate_synthetic(*, window_weeks: int) -> AutoHaltCheckResult:
     """単体検証用の合成履歴で境界値を確認する."""
     wins = [False] * 20

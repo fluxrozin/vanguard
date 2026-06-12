@@ -896,6 +896,7 @@ def run_dev_dry_run_prediction(
         _payload_to_latest_response,
     )
     from vanguard.services.race_service import get_race_detail
+    from vanguard.services.tactic_profile import assert_pro_race_tactic_not_sealed
 
     detail = get_race_detail(race_id)
     if detail is None:
@@ -911,6 +912,10 @@ def run_dev_dry_run_prediction(
         and pro_race_tactic in ("conservative", "diversify", "aggressive", "gamble")
     ):
         tactic = cast(ProRaceTactic, pro_race_tactic)
+    sealed_check_tactic: ProRaceTactic | None = None
+    if pro_race_tactic and pro_race_tactic not in ("standard", ""):
+        sealed_check_tactic = cast(ProRaceTactic, pro_race_tactic)
+    assert_pro_race_tactic_not_sealed(sealed_check_tactic)
 
     payload = _build_prediction_payload(
         detail=detail,

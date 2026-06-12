@@ -45,6 +45,7 @@ from vanguard.services.prediction_service import (
     set_pro_adopted_prediction,
     start_prediction_job,
 )
+from vanguard.services.tactic_profile import SealedProRaceTacticError
 
 router = APIRouter(tags=["predictions"])
 logger = structlog.get_logger(__name__)
@@ -89,6 +90,15 @@ def predict_race(
             single_race_preset=req.single_race_preset,
             pro_race_tactic=req.pro_race_tactic,
         )
+    except SealedProRaceTacticError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "PRO_RACE_TACTIC_SEALED",
+                "message": str(exc),
+                "details": {"pro_race_tactic": req.pro_race_tactic},
+            },
+        ) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=404,

@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/tooltip";
 import {
   PRO_RACE_TACTIC_HINTS,
+  PRO_RACE_TACTIC_SEALED_REASON,
   getProRaceTacticUiChoices,
+  isProRaceTacticSealedForUi,
   resolveProRaceTacticDisplayLabel,
   type ProRaceTacticKey,
   type ProRaceTacticUiKey,
@@ -56,6 +58,8 @@ interface ProRaceTacticFieldProps {
   /** 旧 v2 snapshot の aggressive 表示用 */
   rawProRaceTactic?: ProRaceTacticKey | null;
   tacticProfileVersion?: TacticProfileVersion | null;
+  /** Q4 封印中の UI キー（API 正本） */
+  sealedTactics?: ReadonlyArray<string> | null;
 }
 
 function formatTacticBudget(value: number | undefined): string | null {
@@ -87,6 +91,7 @@ export function ProRaceTacticField({
   tacticStreakReference = null,
   rawProRaceTactic = null,
   tacticProfileVersion = null,
+  sealedTactics = null,
 }: ProRaceTacticFieldProps) {
   const choices = getProRaceTacticUiChoices();
   const selectedLabel = resolveProRaceTacticDisplayLabel(
@@ -113,7 +118,11 @@ export function ProRaceTacticField({
             if (!next) {
               return;
             }
-            onChange(fromProRaceTacticSegmentValue(next));
+            const uiKey = fromProRaceTacticSegmentValue(next);
+            if (isProRaceTacticSealedForUi(uiKey, sealedTactics)) {
+              return;
+            }
+            onChange(uiKey);
           }}
           disabled={disabled}
           className="h-auto flex-wrap gap-1"
@@ -121,6 +130,10 @@ export function ProRaceTacticField({
           {choices.map((choice) => {
             const segmentValue = toProRaceTacticSegmentValue(choice.value);
             const hintKey = choice.value ?? "standard";
+            const sealed = isProRaceTacticSealedForUi(
+              choice.value,
+              sealedTactics,
+            );
             const budgetLabel = formatTacticBudget(
               resolveTacticBudgetCap(choice.value, tacticBudgetCaps),
             );
@@ -129,13 +142,19 @@ export function ProRaceTacticField({
                 key={segmentValue}
                 value={segmentValue}
                 aria-label={choice.label}
+                disabled={sealed}
                 className="min-w-[4.5rem] flex-1 px-2 py-1.5 text-xs"
               >
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="flex w-full flex-col items-center justify-center gap-0.5">
                       <span>{choice.label}</span>
-                      {budgetLabel && (
+                      {sealed ? (
+                        <span className="text-muted-foreground/60 text-[10px] font-normal">
+                          封印
+                        </span>
+                      ) : null}
+                      {budgetLabel && !sealed ? (
                         <span
                           className={cn(
                             "text-muted-foreground/60 hidden text-[10px] font-normal tabular-nums md:block",
@@ -144,11 +163,13 @@ export function ProRaceTacticField({
                         >
                           上限 {budgetLabel}
                         </span>
-                      )}
+                      ) : null}
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="max-w-xs text-xs">
-                    {PRO_RACE_TACTIC_HINTS[hintKey]}
+                    {sealed
+                      ? PRO_RACE_TACTIC_SEALED_REASON
+                      : PRO_RACE_TACTIC_HINTS[hintKey]}
                   </TooltipContent>
                 </Tooltip>
               </SegmentedControlItem>

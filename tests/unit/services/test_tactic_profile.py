@@ -10,14 +10,17 @@ from vanguard.services.tactic_profile import (
     TACTIC_DELTAS,
     TACTIC_PROFILES,
     ProTacticKey,
+    SealedProRaceTacticError,
     apply_conservative_wide_odds_v1,
     apply_defensive_s2_u4,
     apply_diversified_compound_v1,
     apply_standard_wide_exclude_u4,
     apply_tactic_delta,
     apply_tactic_profile_to_portfolio_params,
+    assert_pro_race_tactic_not_sealed,
     build_tactic_profile_snapshot,
     extract_standard_surface,
+    get_q4_sealed_pro_race_tactics_for_ui,
     get_tactic_delta,
     get_tactic_profile,
     is_tactic_sealed_for_q4,
@@ -232,6 +235,38 @@ def test_q4_diversify_unsealed() -> None:
     assert is_tactic_sealed_for_q4("diversify") is False
     assert is_tactic_sealed_for_q4("conservative") is False
     assert "diversify" not in Q4_SEALED_TACTICS
+
+
+def test_get_q4_sealed_pro_race_tactics_for_ui_maps_gamble_to_focus(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.Q4_SEALED_TACTICS",
+        frozenset({"diversify", "gamble"}),
+    )
+    assert get_q4_sealed_pro_race_tactics_for_ui() == ("diversify", "focus")
+
+
+def test_assert_pro_race_tactic_not_sealed_rejects_sealed_tactic(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.Q4_SEALED_TACTICS",
+        frozenset({"diversify"}),
+    )
+    with pytest.raises(SealedProRaceTacticError, match="diversify"):
+        assert_pro_race_tactic_not_sealed("diversify")
+
+
+def test_assert_pro_race_tactic_not_sealed_rejects_focus_when_gamble_sealed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.Q4_SEALED_TACTICS",
+        frozenset({"gamble"}),
+    )
+    with pytest.raises(SealedProRaceTacticError, match="focus"):
+        assert_pro_race_tactic_not_sealed("focus")
 
 
 def test_build_tactic_profile_snapshot() -> None:

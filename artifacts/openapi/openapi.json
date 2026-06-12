@@ -4979,6 +4979,14 @@
             ],
             "description": "UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない)"
           },
+          "q4_sealed_pro_race_tactics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Q4 Sealed Pro Race Tactics",
+            "description": "Q4 封印中の PRO 戦術 UI キー (選択不可)"
+          },
           "dev_debug": {
             "anyOf": [
               {

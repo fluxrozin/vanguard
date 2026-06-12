@@ -54,6 +54,31 @@ def is_tactic_sealed_for_q4(tactic: ProTacticKey) -> bool:
     return tactic in Q4_SEALED_TACTICS
 
 
+class SealedProRaceTacticError(ValueError):
+    """Q4 封印戦術が指定された."""
+
+
+def get_q4_sealed_pro_race_tactics_for_ui() -> tuple[str, ...]:
+    """UI 選択キーとして封印中の PRO 戦術を返す (focus は gamble 封印の表示正本)."""
+    ui_keys: list[str] = []
+    for tactic in sorted(Q4_SEALED_TACTICS):
+        if tactic == "gamble":
+            ui_keys.append("focus")
+        else:
+            ui_keys.append(tactic)
+    return tuple(ui_keys)
+
+
+def assert_pro_race_tactic_not_sealed(pro_race_tactic: ProRaceTactic | None) -> None:
+    """封印戦術の選択を拒否する (live / dry-run 共通)."""
+    if pro_race_tactic is None or pro_race_tactic == "standard":
+        return
+    canonical = resolve_pro_race_tactic_canonical(pro_race_tactic)
+    if canonical is not None and canonical in PRO_TACTIC_KEYS and is_tactic_sealed_for_q4(canonical):
+        msg = f"戦術 {pro_race_tactic} は Q4 封印のため選択不可"
+        raise SealedProRaceTacticError(msg)
+
+
 # Delta が触ってはならない PortfolioParams フィールド (design §5.2 · 不変 4 要素根幹)
 _FORBIDDEN_DELTA_PORTFOLIO_FIELDS: frozenset[str] = frozenset(
     {
