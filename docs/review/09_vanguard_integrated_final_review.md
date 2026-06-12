@@ -16,6 +16,17 @@
 
 ただし、本システムの土台（walk-forward 設計、t6 オッズ契約、封印 holdout、実払戻決済、認証、UI の誠実な見送り表示、L2a 凍結ゲート回帰）は高水準であり、**FAIL の大半は「柵の穴」であって「構造の腐り」ではない**。P0 修正は局所的で、修正可能性は高い。
 
+### A'. P0/P1 完了後の総合判定（`bb16a0f` · 2026-06-12 追記）
+
+**PASS with follow-ups**
+
+上記 §A の FAIL は **`8557b64` 外部レビュー当時のスナップショット**として維持する。P0-full（§K）· P1-full（§L）完了後の再判定は次のとおり。
+
+1. **Blocker B-1〜B-5** — P0 で解消済み。
+2. **P1 Major M-13〜M-22** — コード・文書・テスト上は解消済み（PR #15）。M-10 は spec 正本のみ · コード分離は中期 follow-up。
+3. **M-9 PiT 監査** — 定例実行完了。260 違反検出 · 上流 ETL データ品質は follow-up（[`pit_race_entry_stats_audit_20260612.md`](../analysis/evidence/pit_race_entry_stats_audit_20260612.md)）。
+4. **残キュー** — 09 §F **P2**（M-2〜M-5 文書統一 · 同着 fixture · 認証硬化等）。
+
 ## B. Blocker 統合一覧
 
 | ID  | 領域               | 問題名                                                                                                                                                                                                                                                              | 根拠フェーズ                                | 影響                                                                                                           | 修正方針                                                                                                                       | 最小確認テスト                                                   |
@@ -89,6 +100,29 @@
 | Cursor rules       | **FAIL**                                   | B-5 + M-1/M-2                                                                                    | 8 本の不変条件 .mdc 追加                                                     |
 | ドキュメント整合性 | PASS with follow-ups                       | docs-sync 規律・証跡相互参照は強い                                                               | PLAY 残骸・個数揺れ・リンク検査 CI                                           |
 | （未検証群）       | 未検証                                     | evidence/artifacts/scripts/operations-guide/DB 実体が ZIP 外                                     | M-6 確定・PiT 監査・promotion evidence の人的 gate 痕跡・実測 SLA            |
+
+### E'. P0/P1 完了後の再判定（`bb16a0f` · 2026-06-12）
+
+§E 上表は `8557b64` 当時の判定。P0（§K）· P1（§L）後の **残 FAIL 観点**のみ再掲する。
+
+| 観点               | P0/P1 後                 | 根拠（要約）               | 残 follow-up                 |
+| ------------------ | ------------------------ | -------------------------- | ---------------------------- |
+| データリーク       | **PASS with follow-ups** | B-1 · M-6 · M-7 · M-8 解消 | M-9 ETL 260 違反             |
+| 仕様正本           | **PASS with follow-ups** | B-3 Prod GO 一本化         | P2: M-2〜M-5 · M-18 定義凍結 |
+| 勝馬予測           | PASS with follow-ups     | M-11 · M-24 解消           | M-10 コード分離（中期）      |
+| 馬券購入戦略       | PASS with follow-ups     | M-13 · M-15 解消           | P2: 同着 fixture             |
+| 資金管理           | **PASS with follow-ups** | M-12〜M-15 · M-14 解消     | —                            |
+| 評価妥当性         | **PASS with follow-ups** | B-2 · M-16〜18 解消        | —                            |
+| 再現性             | PASS                     | M-17 解消                  | —                            |
+| adoption gate      | **PASS**                 | B-2 昇格 gate 必須化       | p20 fail-open は合議済み     |
+| auto_halt          | PASS with follow-ups     | M-14 解消                  | P2: レガシー関数削除         |
+| API/UI             | PASS with follow-ups     | M-21 解消                  | 封印 tactic UI               |
+| 運用安全性         | PASS with follow-ups     | M-20 · M-23 解消           | —                            |
+| セキュリティ       | PASS                     | （変更なし）               | P2: jti 必須等               |
+| テスト品質         | PASS with follow-ups     | M-22 解消                  | P2 · NAS scheduled           |
+| CI/CD              | **PASS with follow-ups** | B-4 · M-23 解消            | ブランチ保護は運用側         |
+| Cursor rules       | **PASS**                 | B-5 · M-1 解消             | P2: M-2 plain-language 除外  |
+| ドキュメント整合性 | PASS with follow-ups     | PLAY 残骸等は P2 キュー    | P2 grep CI                   |
 
 ## F. 修正優先順位
 
@@ -202,7 +236,34 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **§G 8 項目**: 完了報告 §G 表参照 — `quality:backend` · `t2-8-l2a-gate-check-ci` 緑。
 
-**残課題（P1 へ）**: 09 §F P1 推奨順 — **M-13**（MILP 柵）から。09 §A 総合 FAIL は **P1 資金管理・評価メタ等が未着手** のため当時どおり有効。
+**P1-full 完了**: §L 参照 — 09 §A **`bb16a0f` 追記**で PASS with follow-ups。
+
+## L. P1 対応完了（2026-06-12 追記）
+
+**対象レビュー時点**: `8557b64`（§A FAIL は当時スナップショット）。
+
+**P1-full 完了**: M-13〜M-22 — PR #15 · 完了報告 [`p1_closure_report_20260612.md`](../analysis/evidence/p1_closure_report_20260612.md) · PiT 監査 [`pit_race_entry_stats_audit_20260612.md`](../analysis/evidence/pit_race_entry_stats_audit_20260612.md)。
+
+| 09 ID    | P1 後の状態（2026-06-12）                                        |
+| -------- | ---------------------------------------------------------------- |
+| M-13     | ✅ MILP halt · kelly cap · guardrail 乗数                        |
+| M-14     | ✅ live `guardrail_multiplier` 配線                              |
+| M-15     | ✅ greedy 縮小後 floor_100                                       |
+| M-7      | ✅ legacy odds opt-in 必須                                       |
+| M-8      | ✅ strict `odds_t30_source`                                      |
+| M-9      | ✅ 監査スクリプト + 定例実行 — **260 違反** · ETL follow-up      |
+| M-10     | ✅ spec（`meta-score-semantics.md`）— コード分離は中期 follow-up |
+| M-11     | ✅ calib rank blend 合成一致                                     |
+| M-16〜18 | ✅ run_meta 再現性 · gate 中間状態                               |
+| M-20     | ✅ fallback circuit 既定 ON · 防衛一覧                           |
+| M-21     | ✅ v2/v3 tactic mapper CI                                        |
+| M-22     | ✅ pytest skip ベースライン                                      |
+| M-23     | ✅ deploy `--rollback`                                           |
+| M-24     | ✅ 推論欠損 fail-loud                                            |
+
+**検証**: `quality:backend` · `ci:pytest-skip-baseline` · `check_pro_race_tactic_mapper.mjs` · PiT 監査（要 DB）— 完了報告 §検証表参照。
+
+**残課題（P2 へ）**: 09 §F P2 — M-2/M-3/M-4/M-5 文書統一から。M-10 コード分離 · M-9 ETL は follow-up。
 
 ---
 

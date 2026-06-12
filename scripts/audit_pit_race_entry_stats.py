@@ -19,19 +19,30 @@ from vanguard.db.connection import get_connection
 
 logger = structlog.get_logger()
 
-_AUDIT_SQL = """
+_HORSE_TOTAL_STARTS_EXPR = """
+        COALESCE((res.horse_finish_total->>0)::int, 0)
+            + COALESCE((res.horse_finish_total->>1)::int, 0)
+            + COALESCE((res.horse_finish_total->>2)::int, 0)
+            + COALESCE((res.horse_finish_total->>3)::int, 0)
+            + COALESCE((res.horse_finish_total->>4)::int, 0)
+            + COALESCE((res.horse_finish_total->>5)::int, 0)
+"""
+
+_AUDIT_SQL = f"""
 WITH ordered AS (
     SELECT
         res.horse_cd,
-        r.race_date,
-        res.horse_total_starts,
-        LAG(res.horse_total_starts) OVER (
-            PARTITION BY res.horse_cd ORDER BY r.race_date, r.race_id
+        re.race_date,
+        ({_HORSE_TOTAL_STARTS_EXPR.strip()}) AS horse_total_starts,
+        LAG(({_HORSE_TOTAL_STARTS_EXPR.strip()})) OVER (
+            PARTITION BY res.horse_cd ORDER BY re.race_date, re.race_id
         ) AS prev_starts
     FROM race_entry_stats res
-    JOIN race_entries re ON re.race_entry_id = res.race_entry_id
-    JOIN races r ON r.race_id = re.race_id
-    WHERE res.horse_cd IS NOT NULL
+    JOIN race_entries re ON res.race_id = re.race_id AND res.horse_cd = re.horse_cd
+    WHERE re.data_division = '7'
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+      AND res.horse_cd IS NOT NULL
 ),
 sample_horses AS (
     SELECT horse_cd
