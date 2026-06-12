@@ -10,6 +10,7 @@ from typing import TypedDict
 
 import structlog
 
+from vanguard.analysis.doctrine_gate1_forward import adoption_gate_pass, compute_p20_weekly_bets
 from vanguard.analysis.object_coercion import as_dict
 from vanguard.services.tactic_profile import (
     Q4_SEALED_TACTICS,
@@ -37,6 +38,9 @@ DEFAULT_JSON = Path("artifacts/monitoring/phase_t_u_production_promotion_2026061
 DEFAULT_MD = Path("docs/analysis/evidence/phase_t_u_production_promotion_20260610.md")
 
 U0_SPLIT_DATE = "2025-08-01"
+
+ADOPTION_GATE_LATE_SUMMARY_FILENAME = "adoption_gate_late_window_summary.json"
+PORTFOLIO_LATE_WINDOW_LABEL = "2024_2025"
 
 
 class ProductionPromotionArtifact(TypedDict, total=False):
@@ -73,6 +77,96 @@ def verify_tactic_v1_code() -> tuple[list[str], dict[str, object]]:
         "diversified_v1_base": dict(diversified),
         "diversified_v1_wide_ev_add": 0.10,
         "q4_sealed_tactics": sorted(Q4_SEALED_TACTICS),
+    }
+
+
+def _p20_weekly_bets_from_daily_summary(daily_path: Path) -> float | None:
+    import pandas as pd
+
+    if not daily_path.is_file():
+        return None
+    frame = pd.read_csv(daily_path)
+    if frame.empty or "n_bets" not in frame.columns:
+        return None
+    frame["race_date"] = pd.to_datetime(frame["race_date"], errors="coerce")
+    frame = frame.dropna(subset=["race_date"])
+    if frame.empty:
+        return None
+    iso = frame["race_date"].dt.isocalendar()
+    frame["week_key"] = iso.year.astype(str) + "w" + iso.week.astype(str).str.zfill(2)
+    weekly = frame.groupby("week_key", sort=True)["n_bets"].sum().astype(int).tolist()
+    return compute_p20_weekly_bets(weekly)
+
+
+def build_adoption_gate_late_window_summary(
+    reopt_root: Path,
+    *,
+    late_window: str = PORTFOLIO_LATE_WINDOW_LABEL,
+) -> dict[str, object] | None:
+    """reopt 成果物の後期窓 metrics から採用ゲート用 summary を組み立てる."""
+    import pandas as pd
+
+    metrics_path = reopt_root / "portfolio_metrics.csv"
+    if not metrics_path.is_file():
+        return None
+    metrics = pd.read_csv(metrics_path)
+    late = metrics[metrics["window"].astype(str) == late_window]
+    if late.empty:
+        return None
+    row = late.iloc[0]
+    summary: dict[str, object] = {
+        "window": late_window,
+        "roi_proxy_corrected": float(row["roi_slippage_3pct"]),
+        "max_drawdown": float(row["max_drawdown"]),
+        "n_bets": int(row["n_bets"]),
+        "source": "portfolio_metrics.csv",
+    }
+    p20 = _p20_weekly_bets_from_daily_summary(reopt_root / f"daily_summary_{late_window}.csv")
+    if p20 is not None:
+        summary["p20_weekly_bets"] = p20
+    return summary
+
+
+def write_adoption_gate_late_window_summary(
+    reopt_root: Path,
+    *,
+    late_window: str = PORTFOLIO_LATE_WINDOW_LABEL,
+) -> Path | None:
+    """採用ゲート用 summary JSON を reopt_root に書き出す."""
+    summary = build_adoption_gate_late_window_summary(reopt_root, late_window=late_window)
+    if summary is None:
+        return None
+    out_path = reopt_root / ADOPTION_GATE_LATE_SUMMARY_FILENAME
+    out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    logger.info("adoption_gate_late_summary_written", path=str(out_path), window=late_window)
+    return out_path
+
+
+def load_adoption_gate_late_window_summary(reopt_root: Path) -> dict[str, object] | None:
+    """採用ゲート summary を読み込む (JSON 優先 · metrics から組み立て可)."""
+    path = reopt_root / ADOPTION_GATE_LATE_SUMMARY_FILENAME
+    if path.is_file():
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else None
+    return build_adoption_gate_late_window_summary(reopt_root)
+
+
+def verify_adoption_gate(reopt_root: Path) -> tuple[list[str], dict[str, object]]:
+    """後期窓 summary に対する採用ゲート (composite DD -0.30)."""
+    violations: list[str] = []
+    summary = load_adoption_gate_late_window_summary(reopt_root)
+    if summary is None:
+        violations.append("adoption_gate_summary_missing")
+        return violations, {"available": False, "passed": False}
+    passed = adoption_gate_pass(summary, composite_portfolio=True)
+    if not passed:
+        violations.append("adoption_gate_failed")
+    summary_path = reopt_root / ADOPTION_GATE_LATE_SUMMARY_FILENAME
+    return violations, {
+        "available": True,
+        "passed": passed,
+        "summary": summary,
+        "summary_path": str(summary_path) if summary_path.is_file() else None,
     }
 
 
@@ -162,7 +256,8 @@ def build_production_promotion_artifact(
     """本番昇格 evidence."""
     tactic_violations, tactic_state = verify_tactic_v1_code()
     reopt_violations, reopt_state = verify_reopt_output(reopt_root)
-    violations = tactic_violations + reopt_violations
+    gate_violations, gate_state = verify_adoption_gate(reopt_root)
+    violations = tactic_violations + reopt_violations + gate_violations
     if promoted and not reopt_state.get("available"):
         violations.append("promoted_flag_set_but_reopt_missing")
 
@@ -190,6 +285,7 @@ def build_production_promotion_artifact(
         standard_toml={
             "reopt_root": str(reopt_root),
             "reopt_result": reopt_state,
+            "adoption_gate": gate_state,
             "production_toml": str(PRODUCTION_TOML),
             "promoted": promoted,
             "u0_split_date": U0_SPLIT_DATE,
@@ -204,6 +300,7 @@ def build_production_promotion_artifact(
             "tactic_v1_in_code": not tactic_violations,
             "diversify_unsealed": not is_tactic_sealed_for_q4("diversify"),
             "reopt_toml_present": bool(reopt_state.get("available")),
+            "adoption_gate_pass": bool(gate_state.get("passed")) if gate_state.get("available") else False,
             "production_toml_promoted": promoted,
         },
         violations=violations,
@@ -293,6 +390,7 @@ def render_production_promotion_markdown(artifact: ProductionPromotionArtifact) 
 - tactic_v1_in_code: **{checks.get("tactic_v1_in_code")}**
 - diversify_unsealed: **{checks.get("diversify_unsealed")}**
 - reopt_toml_present: **{checks.get("reopt_toml_present")}**
+- adoption_gate_pass: **{checks.get("adoption_gate_pass")}**
 - production_toml_promoted: **{checks.get("production_toml_promoted")}**
 
 {"## 7. Violations" + chr(10) + chr(10) + chr(10).join(violation_lines) + chr(10) if violation_lines else ""}## 実行手順
@@ -310,15 +408,26 @@ def run_phase_t_u_production_promotion(
     json_path: Path = DEFAULT_JSON,
     md_path: Path = DEFAULT_MD,
     reopt_root: Path = DEFAULT_REOPT_ROOT,
+    production_toml: Path = PRODUCTION_TOML,
     promote: bool = False,
 ) -> ProductionPromotionArtifact:
-    """本番昇格 evidence を生成。promote=True で TOML 昇格."""
+    """本番昇格 evidence を生成。promote=True は gate 合格後のみ TOML 昇格."""
+    promoted = False
     if promote:
-        promote_standard_toml(reopt_root=reopt_root)
-    artifact = build_production_promotion_artifact(reopt_root=reopt_root, promoted=promote)
+        preview = build_production_promotion_artifact(reopt_root=reopt_root, promoted=False)
+        if preview.get("status") != "blocked":
+            promote_standard_toml(reopt_root=reopt_root, production_toml=production_toml)
+            promoted = True
+        else:
+            logger.warning(
+                "production_promotion_blocked",
+                violations=preview.get("violations"),
+                reopt_root=str(reopt_root),
+            )
+    artifact = build_production_promotion_artifact(reopt_root=reopt_root, promoted=promoted)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(artifact, ensure_ascii=False, indent=2), encoding="utf-8")
     md_path.write_text(render_production_promotion_markdown(artifact), encoding="utf-8")
-    logger.info("phase_t_u_production_promotion_complete", status=artifact.get("status"), promoted=promote)
+    logger.info("phase_t_u_production_promotion_complete", status=artifact.get("status"), promoted=promoted)
     return artifact
