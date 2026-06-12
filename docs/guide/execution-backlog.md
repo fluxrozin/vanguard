@@ -45,19 +45,19 @@
 
 正本: [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · 09 残キュー [`09_vanguard_integrated_final_review.md`](../review/09_vanguard_integrated_final_review.md) §M
 
-| バッチ | 内容                                              | PR 目安           | 状態                    |
-| ------ | ------------------------------------------------- | ----------------- | ----------------------- |
-| **—**  | メタ（本計画 · guide 同期 · 09 §M · v40 草案）    | PR-P2-0           | ✅ **2026-06-12**       |
-| **A**  | M-2 · M-3 · plain-language 除外 · 日付時系列      | PR-P2-1           | ✅ **2026-06-12**       |
-| **A**  | M-4 · M-5 · M-18 · PLAY · grep CI                 | PR-P2-2           | ✅ **2026-06-12**       |
-| **B**  | 同着 fixture · `_normalize_weights` · TC-m3       | PR-P2-3 · PR-P2-4 | ✅ PR-P2-3 · ✅ PR-P2-4 |
-| **C**  | DL-m4 · 外側 fold · guard CI · NAS scheduled 設計 | PR-P2-5           | ✅ **2026-06-12**       |
-| **D**  | jti 必須 · auth · preview（**合議可決**）         | PR-P2-6           | ✅ **2026-06-12**       |
-| **E**  | auto_halt レガシー · 封印 tactic UI               | PR-P2-7           | 未着手                  |
-| **F**  | M-9 ETL 260 違反 — 上流調査                       | PR-P2-8           | 未着手 · 要 ETL         |
-| **G**  | M-10 Meta スコアコード分離（中期）                | PR-P2-M           | v41 以降（合議可決）    |
+| バッチ | 内容                                              | PR 目安           | 状態                            |
+| ------ | ------------------------------------------------- | ----------------- | ------------------------------- |
+| **—**  | メタ（本計画 · guide 同期 · 09 §M · v40 草案）    | PR-P2-0           | ✅ **2026-06-12**               |
+| **A**  | M-2 · M-3 · plain-language 除外 · 日付時系列      | PR-P2-1           | ✅ **2026-06-12**               |
+| **A**  | M-4 · M-5 · M-18 · PLAY · grep CI                 | PR-P2-2           | ✅ **2026-06-12**               |
+| **B**  | 同着 fixture · `_normalize_weights` · TC-m3       | PR-P2-3 · PR-P2-4 | ✅ PR-P2-3 · ✅ PR-P2-4         |
+| **C**  | DL-m4 · 外側 fold · guard CI · NAS scheduled 設計 | PR-P2-5           | ✅ **2026-06-12**               |
+| **D**  | jti 必須 · auth · preview（**合議可決**）         | PR-P2-6           | ✅ **2026-06-12**               |
+| **E**  | auto_halt レガシー · 封印 tactic UI               | PR-P2-7           | ✅ **2026-06-12**               |
+| **F**  | M-9 ETL 260 違反 — 上流調査                       | PR-P2-8           | 🔄 Vanguard 側完了 · **要 ETL** |
+| **G**  | M-10 Meta スコアコード分離（中期）                | PR-P2-M           | v41 以降（合議可決）            |
 
-**follow-up（P1 残）**: PiT 監査 260 違反 — [`pit_race_entry_stats_audit_20260612.md`](../analysis/evidence/pit_race_entry_stats_audit_20260612.md) · M-10 spec のみ完了 · コード分離はバッチ F。
+**follow-up（P1 残）**: PiT 監査 260 違反 — [`pit_race_entry_stats_audit_20260612.md`](../analysis/evidence/pit_race_entry_stats_audit_20260612.md) · [`pit_etl_remediation_entry_20260612.md`](../analysis/evidence/pit_etl_remediation_entry_20260612.md) · M-10 コード分離はバッチ G（v41 以降）。
 
 **完了条件**: `p2_fix_plan` §3 — P2-code-complete（A〜C）→ P2-full（D〜F + 合議）。
 
@@ -75,7 +75,7 @@
 | **✅**   | **Phase T U4 サーキットブレーカー**         | **2026-06-11 monitor_only 完了** — operationally_accepted · 自動切替 OFF · [close](../analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_close_20260611.md) · [sensor/shadow](../analysis/evidence/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.md)                                                                   |
 | **✅**   | **Phase T U4 プリセットラインアップ再設計** | **2026-06-11 完走** — 開発反映済 — ワイド除外 AB adopted · ablation validation_pass · 封印窓 adopted · [U4 closure](../analysis/evidence/phase_t_u4_lane_closure_20260611.md) · [起票](../analysis/evidence/phase_t_u4_preset_lineup_redesign_entry_20260610.md) · [横断同期](../analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) |
 | **✅**   | **外部レビュー P0/P1**                      | **2026-06-12 完走** — PR #7〜#15 · [P0 closure](../analysis/evidence/p0_closure_report_20260612.md) · [P1 closure](../analysis/evidence/p1_closure_report_20260612.md) · 09 §A' PASS with follow-ups                                                                                                                                           |
-| **🔄**   | **外部レビュー P2**                         | **PR-P2-6 ✅** — 次は PR-P2-7（auto_halt · 封印 tactic UI）                                                                                                                                                                                                                                                                                    |
+| **🔄**   | **外部レビュー P2**                         | **PR-P2-7 ✅** · **PR-P2-8 🔄**（Vanguard 側完了 · ETL 再監査待ち） — [`pit_etl_remediation_entry_20260612.md`](../analysis/evidence/pit_etl_remediation_entry_20260612.md)                                                                                                                                                                    |
 | **✅**   | **v40 Q4 傘計画**                           | **2026-06-12 合議可決** — [minutes](../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) · [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md) **active**                                                                                                                      |
 | **継続** | COMBO-87106 開発 Shadow                     | **継続観察** — [`combo87106_shadow_deepening_20260609.md`](../analysis/evidence/combo87106_shadow_deepening_20260609.md) · [2026-06-11 観察](../analysis/evidence/combo87106_observation_20260611.md)                                                                                                                                          |
 | **常時** | 品質サイクル · spec 同期                    | ad hoc                                                                                                                                                                                                                                                                                                                                         |

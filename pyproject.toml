@@ -507,6 +507,7 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:otp-e-trajectory-ic-w19-w21" = "uv run python scripts/otp_e_trajectory_ic_batch.py"
 "analysis:otp-e-trajectory-sprint3" = "uv run python scripts/otp_e_trajectory_sprint3.py"
 "analysis:audit-prediction-source-divergence" = "uv run python scripts/audit_prediction_source_divergence.py"
+"analysis:audit-pit-race-entry-stats" = "uv run python scripts/audit_pit_race_entry_stats.py --sample-limit 1000 --output artifacts/audit/pit_race_entry_stats_latest.json"
 # A2 H35（Layer1・前走 ON・XGBoost 三脚）§8.1 行 30 スモーク。シェルが DB_*=127.0.0.1/ci を上書きしているときは `env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD` を前置して `.env` の LAN を使う
 "analysis:a2-h35-layer1-smoke" = "uv run python -m vanguard.analysis.profitability_runner --config configs/backtest/layer1_pure_lane_reference_prefer_full_dataset_prev_on_ranking_aux_blend_ensemble_lgbm_w085_calib_none_xgb_20260426.toml --output-root artifacts/backtest --run-name-suffix _smoke_h35_ensemble_xgb_20260426 --train-start 2024-01-01 --train-end 2024-08-31 --test-start 2024-09-01 --test-end 2025-03-31"
 # A2 H36（H35 同型 + `ranking_aux_mode=none`）§8.1 行 31 スモーク。DB 注意は a2-h35 と同じ

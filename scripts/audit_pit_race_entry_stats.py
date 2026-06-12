@@ -15,6 +15,11 @@ from pathlib import Path
 
 import structlog
 
+from vanguard.analysis.pit_race_entry_stats_audit import (
+    PitTransitionViolation,
+    build_pit_violation,
+    summarize_pit_violations,
+)
 from vanguard.db.connection import get_connection
 
 logger = structlog.get_logger()
@@ -61,7 +66,7 @@ ORDER BY o.horse_cd, o.race_date
 
 def run_audit(*, sample_limit: int = 1000) -> dict[str, object]:
     """PiT 監査を実行し、結果 dict を返す."""
-    violations: list[dict[str, object]] = []
+    violations: list[PitTransitionViolation] = []
     rows_checked = 0
     horses_checked = 0
     last_horse: str | None = None
@@ -77,22 +82,24 @@ def run_audit(*, sample_limit: int = 1000) -> dict[str, object]:
             rows_checked += 1
             prev = int(prev_starts)
             current = int(starts)
-            if current < prev or current - prev > 1:
-                violations.append(
-                    {
-                        "horse_cd": horse_cd,
-                        "race_date": race_date.isoformat() if hasattr(race_date, "isoformat") else str(race_date),
-                        "prev_starts": prev,
-                        "horse_total_starts": current,
-                    }
-                )
+            race_date_str = race_date.isoformat() if hasattr(race_date, "isoformat") else str(race_date)
+            violation = build_pit_violation(
+                horse_cd=str(horse_cd),
+                race_date=race_date_str,
+                prev_starts=prev,
+                horse_total_starts=current,
+            )
+            if violation is not None:
+                violations.append(violation)
 
+    summary = summarize_pit_violations(violations)
     return {
         "audited_at": datetime.now(UTC).isoformat(),
         "sample_limit": sample_limit,
         "horses_checked": horses_checked,
         "transitions_checked": rows_checked,
         "violation_count": len(violations),
+        "violation_summary": summary,
         "violations_sample": violations[:20],
         "passed": len(violations) == 0,
     }

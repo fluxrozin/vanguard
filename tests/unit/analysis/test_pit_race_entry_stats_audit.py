@@ -1,0 +1,57 @@
+"""PiT race_entry_stats 監査ロジックの単体テスト."""
+
+from __future__ import annotations
+
+from vanguard.analysis.pit_race_entry_stats_audit import (
+    build_pit_violation,
+    classify_pit_transition,
+    summarize_pit_violations,
+)
+
+
+def test_classify_pit_transition_ok() -> None:
+    assert classify_pit_transition(10, 10) is None
+    assert classify_pit_transition(10, 11) is None
+
+
+def test_classify_pit_transition_decrease() -> None:
+    assert classify_pit_transition(12, 11) == "decrease"
+
+
+def test_classify_pit_transition_gap_gt_1() -> None:
+    assert classify_pit_transition(37, 39) == "gap_gt_1"
+
+
+def test_build_pit_violation_includes_kind_and_delta() -> None:
+    row = build_pit_violation(
+        horse_cd="H001",
+        race_date="2026-01-01",
+        prev_starts=7,
+        horse_total_starts=11,
+    )
+    assert row is not None
+    assert row["violation_kind"] == "gap_gt_1"
+    assert row["delta"] == 4
+
+
+def test_summarize_pit_violations() -> None:
+    rows = [
+        build_pit_violation(
+            horse_cd="H001",
+            race_date="2026-01-01",
+            prev_starts=7,
+            horse_total_starts=11,
+        ),
+        build_pit_violation(
+            horse_cd="H002",
+            race_date="2026-02-01",
+            prev_starts=5,
+            horse_total_starts=4,
+        ),
+    ]
+    assert rows[0] is not None
+    assert rows[1] is not None
+    summary = summarize_pit_violations([rows[0], rows[1]])
+    assert summary["gap_gt_1"] == 1
+    assert summary["decrease"] == 1
+    assert summary["max_delta"] == 4
