@@ -19,8 +19,16 @@
   "prefixes": [
     "implied_",
     "pace_scenario_prob_",
-    "track_bias_pred_"
+    "track_bias_pred_",
+    "log_odds_",
+    "rank_delta_",
+    "num_odds_",
+    "max_log_odds_",
+    "odds_log_volatility_",
+    "field_relative_",
+    "t6_"
   ],
+  "suffixes": ["_t6"],
   "allowed_exact": [
     "implied_prob_delta_t2_t6",
     "implied_prob_delta_t5_t6"
