@@ -1,0 +1,15 @@
+---
+description: alembic_app マイグレーション規約（生成・命名・適用は指示時のみ）
+globs:
+  - "alembic_app/**"
+  - "src/vanguard/app_db/**"
+alwaysApply: false
+---
+
+# DB マイグレーション
+
+- migration の**自動適用禁止**（生成と適用を分離する）。
+- 既存 revision の**書き換え禁止** · 新 revision 追加のみ（過去状態の改変は監査リークになる）。
+- `docker/app-db/init.sql` と alembic の整合を変更時に確認する。
+
+適用（`alembic upgrade`）はユーザー明示指示時のみ。

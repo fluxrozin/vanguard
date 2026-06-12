@@ -1,0 +1,31 @@
+---
+description: EV・Kelly・MILP・100円丸め・払戻計算の固定仕様（変更は spec 改訂が先）
+globs:
+  - "src/vanguard/analysis/ev_strategy.py"
+  - "src/vanguard/analysis/milp_selector.py"
+  - "src/vanguard/analysis/portfolio_optimizer.py"
+  - "src/vanguard/analysis/portfolio_simulator.py"
+  - "src/vanguard/analysis/tactic_stake_policy.py"
+  - "src/vanguard/analysis/settlement_refund.py"
+  - "src/vanguard/analysis/single_race_backtest_settlement.py"
+  - "src/vanguard/analysis/bankroll_update.py"
+alwaysApply: false
+---
+
+# 賭け金・EV 不変条件
+
+## 順序固定
+
+オッズ確認 → EV ゲート → Kelly → MILP → 100 円丸め → 予算縮小 → 払戻の**順序は変更しない**。
+
+正本: `docs/spec/optimization-design.md` §9（順序固定表 · 券別上限と 100 円単位）。
+
+## 変更手順
+
+式・順序・丸め位置を変える必要がある場合は **spec 改訂 → テスト固定 → 実装** の順とする。
+
+## 既知挙動
+
+`type_cap < 100` 円で MILP が正の採択できない等、仕様上の構造挙動を「バグ修正」として変えない。
+
+数値閾値（採用ゲート等）は rules に書かず spec / `doctrine_layer_a_config.py` を参照する。

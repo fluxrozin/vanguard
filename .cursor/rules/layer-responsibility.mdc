@@ -1,0 +1,17 @@
+---
+description: Stage1 / Meta / Portfolio / Decision の責務分離
+globs:
+  - "src/vanguard/analysis/**/*.py"
+  - "src/vanguard/services/inference_engine.py"
+  - "src/vanguard/services/meta_inference_engine.py"
+  - "src/vanguard/services/tactical_policy.py"
+alwaysApply: false
+---
+
+# レイヤ責務分離
+
+- **勝馬予測**（確率）と**購入戦略**（何をいくら買うか）を同一関数・同一モジュールに混ぜない。
+- Stage1 出力に賭け金概念を持ち込まない。
+- Decision 層から Layer1 学習へ特徴を逆流させない（**未来リーク**の温床になる）。
+
+正本: `docs/spec/layer1-decision-layer-spec.md` §2.2（Layer1 学習禁止境界）。

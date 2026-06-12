@@ -19,56 +19,49 @@ docstring は**日本語**で記述すること。引数名・型名・ライブ
 各 `.py` ファイルの先頭にモジュールの概要を記述すること。
 
 ```python
-"""レース予測のコアロジック.
+"""ウォークフォワード予測の実行ランナー.
 
-過去の競走データと馬の特徴量をもとに、LLM を活用した
-レース結果の予測を行うモジュールである。
+日付分割に基づき学習・校正・推論を行うモジュールである。
 """
 ```
 
 ## クラス docstring
 
 ```python
-class RacePredictor:
-    """レース予測を実行するクラス.
+class Stage1Classifier:
+    """Stage1 分類器の学習・推論を担うクラス.
 
-    過去データの分析結果と LLM の推論を組み合わせ、
-    上位入線馬の予測を行う。
+    LightGBM 等のツリーモデルで勝率を推定する。
 
     Attributes:
-        model_name: 使用する LLM モデルの名称.
-        confidence_threshold: 予測の信頼度しきい値.
+        seed: 乱数シード.
+        calibration_method: 校正方式.
     """
-
-    model_name: str
-    confidence_threshold: float
 ```
 
 ## 関数・メソッド docstring
 
 ```python
-def predict_top_horses(
-    race_id: str,
-    past_results: list[RaceResult],
+def run_walk_forward(
+    df: pd.DataFrame,
     *,
-    top_n: int = 3,
-) -> list[Prediction]:
-    """指定レースの上位入線馬を予測する.
+    feature_cols: list[str],
+    n_splits: int = 5,
+) -> WalkForwardResult:
+    """ウォークフォワード検証を実行する.
 
-    過去の競走結果を分析し、LLM に推論を依頼して
-    上位入線が期待される馬のリストを返す。
+    時系列順に fold を分割し、各 fold で学習・推論する。
 
     Args:
-        race_id: 対象レースの ID（12 桁）.
-        past_results: 過去の競走結果リスト.
-        top_n: 返却する上位馬の数.
+        df: 学習・推論対象の DataFrame.
+        feature_cols: 学習に使う特徴量列名.
+        n_splits: fold 数.
 
     Returns:
-        予測結果のリスト（信頼度降順）.
+        各 fold の結果をまとめた WalkForwardResult.
 
     Raises:
-        DataError: 過去データの取得・パースに失敗した場合.
-        PredictionError: LLM の推論に失敗した場合.
+        ValueError: feature_cols が空の場合.
     """
 ```
 

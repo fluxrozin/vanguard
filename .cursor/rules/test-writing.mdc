@@ -114,14 +114,17 @@ races = RaceInfoFactory.batch(size=10)
 - **クラスベース**: 関連テストはクラスでグループ化する
 
 ```python
-class TestPrediction:
-    """レース予測のテスト."""
+class TestWalkForward:
+    """ウォークフォワードのテスト."""
 
-    def test_predict_returns_top3(self, mocker: MockerFixture) -> None:
-        """予測結果が上位3頭を含むこと."""
-        mocker.patch("vanguard.predictor.call_llm", return_value=mock_response)
-        result = predict(race_data)
-        assert len(result.top_horses) == 3
+    def test_run_walk_forward_returns_folds(self, mocker: MockerFixture) -> None:
+        """fold 結果が返ること."""
+        mocker.patch(
+            "vanguard.analysis.model.Stage1Classifier.fit",
+            return_value=None,
+        )
+        result = run_walk_forward(sample_df, feature_cols=["f1"])
+        assert len(result.folds) >= 1
 ```
 
 ## ヘルパー関数に mocker を渡すパターン
