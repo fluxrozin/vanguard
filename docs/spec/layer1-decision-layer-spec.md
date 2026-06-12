@@ -124,7 +124,7 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 - **`exact`**: 列名の完全一致で禁止する文字列の配列。
 - **`prefixes`**: 列名がこのいずれかで **始まる** 場合に禁止する接頭辞の配列（例: `implied_`）。
 - **`suffixes`**: 列名がこのいずれかで **終わる** 場合に禁止する接尾辞の配列（例: `_t6` — t6-native 市場列）。
-- **`allowed_exact`**: 上記禁止規則に該当しても **例外許可** する列名の配列。**追加・変更は合議 evidence 必須**（禁止列の削除と同級）。現行許可: `implied_prob_delta_t2_t6` · `implied_prob_delta_t5_t6`。
+- **`allowed_exact`**: 上記禁止規則に該当しても **例外許可** する列名の配列。**追加・変更は合議 evidence 必須**（禁止列の削除と同級）。現行許可: `implied_prob_delta_t2_t6` · `implied_prob_delta_t5_t6` — [合議 2026-06-12](../analysis/evidence/layer1_pure_allowed_exact_council_20260612.md)。
 
 **運用**: 禁止列は **増やすのみ**（`system-design.md` §3.1.1）。`prefixes` / `suffixes` 追加前は `get_feature_columns(layer1_pure=True, …)` 全列との衝突を確認する。
 

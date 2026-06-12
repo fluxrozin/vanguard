@@ -184,6 +184,26 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 > 制約: 採用ゲート閾値（1.00 / −0.20 / −0.30 / 150 / p20 2.0）と Layer1 純粋契約は変更しない。`allowed_exact` の扱いは「spec へ正式定義し合議必須とする」案を既定とする。BetTypeSpec の状態確定は人間の合議事項として「確認質問」をリスト化するに留めよ。
 > 出力: `docs/analysis/plans/p0_fix_plan_<date>.md`（読み取りのみ・コード変更なし）。
 
+## K. P0 対応完了（2026-06-12 追記）
+
+**対象レビュー時点**: `8557b64`（本書 §A の FAIL 判定は当時のスナップショット）。
+
+**P0-full 完了**: B-1〜B-5 · M-6 · M-12 · B-3 合議 — PR #7〜#13 · 完了報告 [`p0_closure_report_20260612.md`](../analysis/evidence/p0_closure_report_20260612.md)。
+
+| 09 ID | P0 後の状態（2026-06-12）                                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------- |
+| B-1   | ✅ guard · validator · [`allowed_exact` 合議](../analysis/evidence/layer1_pure_allowed_exact_council_20260612.md) |
+| B-2   | ✅ 昇格 gate · p20 fail-open 合議                                                                                 |
+| B-3   | ✅ Prod GO 文書一本化                                                                                             |
+| B-4   | ✅ CD × CI                                                                                                        |
+| B-5   | ✅ ドメイン `.mdc` 8 本                                                                                           |
+| M-6   | ✅ exclude · [再学習不要判断](../analysis/evidence/meta_popularity_retrain_decision_20260612.md)                  |
+| M-12  | ✅ 予算縮小修正                                                                                                   |
+
+**§G 8 項目**: 完了報告 §G 表参照 — `quality:backend` · `t2-8-l2a-gate-check-ci` 緑。
+
+**残課題（P1 へ）**: 09 §F P1 推奨順 — **M-13**（MILP 柵）から。09 §A 総合 FAIL は **P1 資金管理・評価メタ等が未着手** のため当時どおり有効。
+
 ---
 
 **矛盾解消メモ**: (a) 「auto_halt は乗数としてのみ作用」というレビュー依頼側の不変条件文は、現行正本（auto_halt=監視のみ・乗数は guardrail shrink）と語が乖離している — 実装・spec は相互一致しており、不変条件リスト側の文言更新を推奨（02 §C・05 §G）。(b) 05 で「sim は常に MILP」とした件と 07 の greedy 記述は「MILP 失敗時のみ greedy フォールバック」で整合。(c) `ev_strategy`（capped×alpha）は分析専用で執行系に未流入であることを 04/05 で確認済み — 02 SP-M2 は「文書化不足」であり「実装誤り」ではない。
