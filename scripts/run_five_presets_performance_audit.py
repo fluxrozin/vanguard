@@ -13,6 +13,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     PERFORMANCE_TEST_END,
     PERFORMANCE_TEST_START,
     PerformanceAuditConfig,
+    format_performance_audit_command,
     run_five_presets_performance_audit,
 )
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
@@ -60,7 +61,7 @@ def main() -> None:
     if args.review_id:
         review_id = str(args.review_id)
         review_dir = args.output_root / review_id
-        command = " ".join(sys.argv)
+        command = format_performance_audit_command(lineup_mode=cfg.lineup_mode, review_id=review_id)
         from vanguard.analysis.five_presets_performance_audit import (
             build_performance_audit_artifact,
             export_performance_audit_package,

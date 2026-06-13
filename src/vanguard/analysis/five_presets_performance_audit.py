@@ -442,11 +442,16 @@ def _inject_component_identity_section(body: str, lineage: PerformanceAuditLinea
     marker = "## 1. 比較サマリー"
     if marker not in body:
         return body
-    head, tail = body.split(marker, 1)
-    trimmed = head.rstrip()
-    if "### 0.4 コンポーネント識別子" in trimmed:
+    if "### 0.4 コンポーネント識別子" in body:
         return body
-    return "\n".join([trimmed, "", _render_component_identity_markdown(lineage), "", marker, tail.lstrip()])
+    idx = body.index(marker)
+    line_end = body.find("\n", idx)
+    if line_end == -1:
+        line_end = len(body)
+    section1_header = body[idx:line_end].strip()
+    head = body[:idx].rstrip()
+    tail = body[line_end:].lstrip()
+    return "\n".join([head, "", _render_component_identity_markdown(lineage), "", section1_header, "", tail])
 
 
 def _git_metadata() -> dict[str, object]:
@@ -477,6 +482,11 @@ def _resolve_review_id(cfg: PerformanceAuditConfig) -> str:
     date_part = cfg.review_date or datetime.now(tz=UTC).strftime("%Y%m%d")
     run_id = cfg.run_id or datetime.now(tz=UTC).strftime("%H%M%S")
     return f"{date_part}_{_audit_topic_slug(cfg)}_{run_id}"
+
+
+def format_performance_audit_command(*, lineup_mode: LineupMode, review_id: str) -> str:
+    """性能監査の再現コマンド正本を返す."""
+    return f"uv run python scripts/run_five_presets_performance_audit.py --lineup {lineup_mode} --review-id {review_id}"
 
 
 def load_performance_audit_oof(cfg: PerformanceAuditConfig) -> tuple[pd.DataFrame, dict[str, object]]:
@@ -919,10 +929,6 @@ def _build_audit_executive_summary(
             f"守備は {as_float(defensive.get('roi')) * 100:.2f}% である。"
         )
     else:
-        diversified = by_preset.get("diversified", {})
-        div_n = as_int(diversified.get("n_bets")) or 0
-        if div_n < 100:
-            small_sample_notes.append(f"分散は購入数 {div_n} と極小のため回収率は参考値である。")
         detail = (
             f"標準は {as_float(standard.get('roi')) * 100:.2f}%・"
             f"勝負は {as_float(focus.get('roi')) * 100:.2f}% である。"
@@ -950,6 +956,7 @@ def _replace_executive_summary_section(
         return body
     head, tail = body.split(marker, 1)
     tail_parts = tail.split("---", 1)
+    tail_remainder = tail_parts[1].lstrip("\n") if len(tail_parts) > 1 else ""
     new_section = "\n".join(
         [
             marker,
@@ -957,7 +964,8 @@ def _replace_executive_summary_section(
             _build_audit_executive_summary(artifact, coverage, cfg),
             "",
             "---",
-            tail_parts[1] if len(tail_parts) > 1 else "",
+            "",
+            tail_remainder,
         ]
     )
     return head + new_section
@@ -992,7 +1000,7 @@ def render_performance_audit_review_markdown(
         cfg=cfg,
         lineage=lineage,
     )
-    lines = [frontmatter, "", body]
+    lines = [frontmatter, "", body.rstrip()]
     _append_period_breakdown_section(lines, artifact)
     lines.extend(
         [
@@ -1486,10 +1494,7 @@ def run_five_presets_performance_audit(
     audit_cfg = cfg or PerformanceAuditConfig()
     review_id = _resolve_review_id(audit_cfg)
     review_dir = output_root / review_id
-    command = (
-        f"uv run python scripts/run_five_presets_performance_audit.py "
-        f"--lineup {audit_cfg.lineup_mode} --review-id {review_id}"
-    )
+    command = format_performance_audit_command(lineup_mode=audit_cfg.lineup_mode, review_id=review_id)
 
     stdout_buffer = io.StringIO()
     stderr_buffer = io.StringIO()

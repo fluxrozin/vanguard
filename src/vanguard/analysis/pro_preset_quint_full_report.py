@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import TypedDict
 
 from vanguard.analysis.bet_type_labels import bet_type_label_ja
@@ -57,6 +57,115 @@ def _columns_from_artifact(artifact: BacktestReviewArtifact) -> list[_Column]:
 
 def _header_labels(columns: Sequence[_Column]) -> list[str]:
     return [c["label"] for c in columns]
+
+
+def _lineup_mode_from_artifact(artifact: BacktestReviewArtifact) -> str:
+    return str(artifact.get("lineup_mode", "legacy_five"))
+
+
+def _selector_mode_cell(
+    m: Callable[[str], dict[str, object]],
+    key: str,
+    *,
+    default: str = "milp",
+) -> str:
+    mode = m(key).get("selector_mode", default)
+    if mode is None or mode == "":
+        return default if default else ""
+    return str(mode)
+
+
+def _strategy_rules_table_rows(
+    artifact: BacktestReviewArtifact,
+    m: Callable[[str], dict[str, object]],
+    lt: Mapping[str, object],
+) -> list[list[str]]:
+    target_row = [
+        "目標点数帯",
+        "—",
+        "—",
+        "—",
+        f"{lt.get('target_tickets_min', '')}〜{lt.get('target_tickets_max', '')} 点",
+    ]
+    if _lineup_mode_from_artifact(artifact) == "u4_production":
+        return [
+            [
+                "標準",
+                "standard",
+                "standard",
+                _selector_mode_cell(m, "standard"),
+                "MILP 正本 · U4 ワイド除外",
+            ],
+            [
+                "集中",
+                "focus",
+                "focus",
+                _selector_mode_cell(m, "focus"),
+                "gamble_v1 · EV最大化 (MILP)",
+            ],
+            [
+                "守備",
+                "defensive",
+                "defensive",
+                _selector_mode_cell(m, "defensive"),
+                "def_s2_wide_exclude · 低オッズワイド除外",
+            ],
+            target_row,
+        ]
+    return [
+        ["標準", "standard", "standard", _selector_mode_cell(m, "standard"), "MILP 正本"],
+        [
+            "保守",
+            "conservative",
+            "conservative",
+            _selector_mode_cell(m, "conservative", default=""),
+            "TacticDelta",
+        ],
+        [
+            "分散",
+            "diversified",
+            "diversify",
+            _selector_mode_cell(m, "diversified", default=""),
+            "TacticDelta",
+        ],
+        [
+            "積極",
+            "aggressive",
+            "aggressive",
+            _selector_mode_cell(m, "aggressive", default=""),
+            "TacticDelta",
+        ],
+        ["勝負", "gamble", "gamble", _selector_mode_cell(m, "gamble"), "MILP EV最大"],
+        target_row,
+    ]
+
+
+def _append_strategy_rules_section(
+    lines: list[str],
+    artifact: BacktestReviewArtifact,
+    m: Callable[[str], dict[str, object]],
+    lt: Mapping[str, object],
+) -> None:
+    lines.extend(
+        [
+            "",
+            "### 3.3 戦略別ルール",
+            "",
+            _md_table_row(["戦略", "key", "pro_race_tactic", "selector", "備考"]),
+            _md_table_row(["---", "---", "---", "---", "---"]),
+        ]
+    )
+    for row in _strategy_rules_table_rows(artifact, m, lt):
+        lines.append(_md_table_row(row))
+    lines.extend(
+        [
+            "",
+            "> 中間ログ: 購入 + 見送り候補 (audit) を全系で収集済み。",
+            "",
+            "---",
+            "",
+        ]
+    )
 
 
 def _fmt_optional_float(val: object, *, pct: bool = False) -> str:
@@ -216,7 +325,15 @@ def _stats_available(stats: Mapping[str, object]) -> bool:
     return bool(stats.get("roi_z_tests")) and bool(stats.get("pairwise"))
 
 
-def _section_10_statistical_comparison(stats: Mapping[str, object]) -> list[str]:
+def _diebold_mariano_display(stats: Mapping[str, object], *, n_systems: int) -> str:
+    dm = as_dict(stats.get("diebold_mariano"))
+    if dm.get("available"):
+        return str(dm.get("reason", dm.get("available", "—")))
+    count = as_int(stats.get("n_systems")) or n_systems
+    return f"{count}系で L1-L2 は同一 OOF モデルを共有。DM は Log Loss 差向けのため本比較では N/A"
+
+
+def _section_10_statistical_comparison(stats: Mapping[str, object], *, n_systems: int) -> list[str]:
     lines: list[str] = []
     if not _stats_available(stats):
         lines.extend(
@@ -232,14 +349,13 @@ def _section_10_statistical_comparison(stats: Mapping[str, object]) -> list[str]
         return lines
 
     alpha = stats.get("alpha", 0.05)
-    dm = as_dict(stats.get("diebold_mariano"))
     lines.extend(
         [
             _md_table_row(["項目", "値 / 状態"]),
             _md_table_row(["---", "---"]),
             _md_table_row(["有意水準 alpha", str(alpha)]),
             _md_table_row(
-                ["Diebold-Mariano (P01)", str(dm.get("reason", dm.get("available", "—")))],
+                ["Diebold-Mariano (P01)", _diebold_mariano_display(stats, n_systems=n_systems)],
             ),
             "",
             "### z 検定 (単系 ROI, 指南書 C06)",
@@ -607,39 +723,12 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             _md_table_row(["生成", str(artifact.get("generated_at", ""))]),
             _md_table_row(["approach", str(artifact.get("approach_version", ""))]),
             _md_table_row(["JSON 正本", f"`{DEFAULT_JSON}`"]),
-            _md_table_row(["偽発見リスク (alpha=0.05, K=5)", f"{false_discovery_risk * 100:.2f}%"]),
-            "",
-            "### 3.3 戦略別ルール",
-            "",
-            _md_table_row(["戦略", "key", "pro_race_tactic", "selector", "備考"]),
-            _md_table_row(["---", "---", "---", "---", "---"]),
-            _md_table_row(
-                ["標準", "standard", "standard", str(m("standard").get("selector_mode", "milp")), "MILP 正本"]
-            ),
-            _md_table_row(
-                ["保守", "conservative", "conservative", str(m("conservative").get("selector_mode", "")), "TacticDelta"]
-            ),
-            _md_table_row(
-                ["分散", "diversified", "diversify", str(m("diversified").get("selector_mode", "")), "TacticDelta"]
-            ),
-            _md_table_row(
-                ["積極", "aggressive", "aggressive", str(m("aggressive").get("selector_mode", "")), "TacticDelta"]
-            ),
-            _md_table_row(["勝負", "gamble", "gamble", str(m("gamble").get("selector_mode", "")), "MILP EV最大"]),
-            _md_table_row(
-                [
-                    "目標点数帯",
-                    "—",
-                    "—",
-                    "—",
-                    f"{lt.get('target_tickets_min', '')}〜{lt.get('target_tickets_max', '')} 点",
-                ]
-            ),
-            "",
-            "> 中間ログ: 購入 + 見送り候補 (audit) を全系で収集済み。",
-            "",
-            "---",
-            "",
+            _md_table_row([f"偽発見リスク (alpha=0.05, K={k_systems})", f"{false_discovery_risk * 100:.2f}%"]),
+        ]
+    )
+    _append_strategy_rules_section(lines, artifact, m, lt)
+    lines.extend(
+        [
             "## 1. 比較サマリー (指南書 §10.3)",
             "",
             _md_table_row(
@@ -1154,11 +1243,11 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
             "",
             "## 10. 統計的比較 (指南書 §6.1-6.2)",
             "",
-            _md_table_row(["参考: 偽発見リスク (alpha=0.05, K=5)", f"{false_discovery_risk * 100:.2f}%"]),
+            _md_table_row([f"参考: 偽発見リスク (alpha=0.05, K={k_systems})", f"{false_discovery_risk * 100:.2f}%"]),
             "",
         ]
     )
-    lines.extend(_section_10_statistical_comparison(stats))
+    lines.extend(_section_10_statistical_comparison(stats, n_systems=k_systems))
     lines.extend(["", "---", "", "## 11. 相関・被覆度 (指南書 §6.3)", ""])
     lines.extend(_section_11_correlation(stats))
     lines.extend(["", "---", "", "## 12. 選択バイアス・封印 (指南書 §6.4)", ""])
@@ -1247,7 +1336,7 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
     lines.append("")
     for item in (
         _checklist_line(True, "メタデータ・比較設計を記載した"),
-        _checklist_line(True, "5系比較サマリーを出した"),
+        _checklist_line(True, f"{n}系比較サマリーを出した"),
         _checklist_line(True, "収益・購入・リスク・見送りの主要表を出した"),
         _checklist_line(True, "月次・窓別・券種別・EV/オッズ帯を出した"),
         _checklist_line(True, "ECE ビン表・資金曲線を出した"),

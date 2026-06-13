@@ -9,6 +9,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     MODEL_ID,
     PRESET_VERSION_BY_KEY,
     PerformanceAuditConfig,
+    _build_audit_executive_summary,
     _build_frontmatter,
     _build_summary_json,
     build_performance_audit_lineage,
@@ -124,3 +125,29 @@ def test_build_u4_performance_audit_lineage_includes_focus_and_defensive(tmp_pat
     assert defensive["preset_version"] == U4_PRESET_VERSION_BY_KEY["defensive"]
     assert defensive["pro_race_tactic"] == "defensive"
     assert lineage["preset_package"]["lineup_mode"] == "u4_production"
+
+
+def test_build_audit_executive_summary_deduplicates_small_sample_notes() -> None:
+    """legacy_five で購入数が少ないプリセットの注記が重複しないこと."""
+    preset_rows = [
+        {"key": "standard", "label": "標準", "roi": 1.42, "n_bets": 835},
+        {"key": "conservative", "label": "保守", "roi": 0.76, "n_bets": 13},
+        {"key": "diversified", "label": "分散", "roi": 3.44, "n_bets": 16},
+        {"key": "aggressive", "label": "積極", "roi": 1.12, "n_bets": 331},
+        {"key": "gamble", "label": "勝負", "roi": 1.38, "n_bets": 3242},
+    ]
+    artifact = cast(
+        BacktestReviewArtifact,
+        {
+            "presets": preset_rows,
+            "longterm": {"presets": preset_rows},
+            "lineup_mode": "legacy_five",
+        },
+    )
+    cfg = PerformanceAuditConfig(lineup_mode="legacy_five")
+    coverage = {"race_count": 4961, "actual_data_end": "2026-06-07"}
+
+    summary = _build_audit_executive_summary(artifact, coverage, cfg)
+
+    assert summary.count("分散は購入数 16 と極小") == 1
+    assert summary.count("保守は購入数 13 と極小") == 1

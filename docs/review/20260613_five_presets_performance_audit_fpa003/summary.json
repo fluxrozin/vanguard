@@ -5,6 +5,7 @@
   "verdict": "continue_review",
   "comparison_type": "preset_performance_audit",
   "purpose": "completed_preset_performance_test",
+  "lineup_mode": "legacy_five",
   "primary_system_id": "diversified",
   "model": {
     "model_id": "v2c_baseline",
@@ -20,7 +21,8 @@
     "package_version": "pro_tactic_v1",
     "promotion_reference": "phase_t_u_production_promotion_20260610",
     "promotion_approach_version": "u_prod_promotion_v1",
-    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610"
+    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610",
+    "lineup_mode": "legacy_five"
   },
   "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d",
   "presets": [

@@ -1,1 +1,1 @@
-uv run python scripts/run_five_presets_performance_audit.py --review-id 20260613_five_presets_performance_audit_fpa003
+uv run python scripts/run_five_presets_performance_audit.py --lineup legacy_five --review-id 20260613_five_presets_performance_audit_fpa003

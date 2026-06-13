@@ -413,7 +413,7 @@ def build_guide_comparison_statistics(
         bonferroni=bonf,
         diebold_mariano={
             "available": False,
-            "reason": "5系で L1-L2 は同一 OOF モデルを共有。DM は Log Loss 差向けのため本比較では N/A",
+            "reason": (f"{n_systems}系で L1-L2 は同一 OOF モデルを共有。DM は Log Loss 差向けのため本比較では N/A"),
         },
         pairwise=pairwise,
         block_bootstrap_roi_diff=block_bs,

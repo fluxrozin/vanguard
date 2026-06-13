@@ -2,12 +2,12 @@
   "schema_version": "backtest-report-vNext-2",
   "review_id": "20260613_five_presets_performance_audit_fpa003",
   "review_type": "performance_audit",
-  "generated_at": "2026-06-13T03:30:59.225890+00:00",
+  "generated_at": "2026-06-13T04:58:28.109457+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
-  "command": "uv run python scripts/run_five_presets_performance_audit.py --review-id 20260613_five_presets_performance_audit_fpa003",
+  "command": "uv run python scripts/run_five_presets_performance_audit.py --lineup legacy_five --review-id 20260613_five_presets_performance_audit_fpa003",
   "git": {
-    "git_sha": "0d971ab68d8dbb598779638f17e84fa29b213ed1",
+    "git_sha": "0426ed517d9f7579db717873a50ba84df6bfee89",
     "branch": "main",
     "dirty": true
   },
@@ -17,6 +17,7 @@
   },
   "comparison_type": "preset_performance_audit",
   "purpose": "completed_preset_performance_test",
+  "lineup_mode": "legacy_five",
   "performance_test_period": "2025-01-01--2026-06-07",
   "sealed_test_period": null,
   "coverage": {
@@ -44,7 +45,8 @@
     "package_version": "pro_tactic_v1",
     "promotion_reference": "phase_t_u_production_promotion_20260610",
     "promotion_approach_version": "u_prod_promotion_v1",
-    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610"
+    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610",
+    "lineup_mode": "legacy_five"
   },
   "config": {
     "path": "artifacts/portfolio_opt/best_portfolio_config.toml",
