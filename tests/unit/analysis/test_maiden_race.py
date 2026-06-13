@@ -68,3 +68,16 @@ def test_append_race_exclusion_reasons_disabled() -> None:
         eligibility_codes=[MAIDEN_ELIGIBILITY_CODE],
     )
     assert reasons == []
+
+
+def test_append_race_exclusion_reasons_drops_feature_missing_for_maiden() -> None:
+    clear_maiden_flag_cache()
+    params = PortfolioParams(skip_maiden_races_enabled=True)
+    reasons = ["skip_if_feature_missing_rate_gt", "min_confidence_gap"]
+    append_race_exclusion_reasons(
+        reasons,
+        params=params,
+        race_id="dummy",
+        eligibility_codes=[MAIDEN_ELIGIBILITY_CODE],
+    )
+    assert reasons == ["min_confidence_gap", "race_type_skip"]

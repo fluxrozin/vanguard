@@ -185,3 +185,108 @@ def test_maiden_race_skip_when_enabled() -> None:
         params=params,
     )
     assert "race_type_skip" in reasons
+
+
+def test_maiden_race_skip_drops_feature_missing_reason() -> None:
+    detail = RaceDetail(
+        race_id="202601010105",
+        race_name="2歳新馬",
+        race_number=5,
+        race_date=datetime.date(2026, 1, 1),
+        course_name="東京",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        starter_count=2,
+        condition_line="サラ系2歳 新馬 馬齢",
+        eligibility_codes=["701"],
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="A",
+                sex="牡",
+                age=2,
+                jockey_name="J",
+                trainer_name="T",
+                impost_weight=55.0,
+                odds=5.0,
+                popularity=1,
+            ),
+            RaceEntry(
+                bracket_number=2,
+                horse_number=2,
+                horse_name="B",
+                sex="牡",
+                age=2,
+                jockey_name="K",
+                trainer_name="T",
+                impost_weight=55.0,
+                odds=8.0,
+                popularity=2,
+            ),
+        ],
+    )
+    params = PortfolioParams(
+        skip_maiden_races_enabled=True,
+        no_bet=NoBetConfig(min_confidence_gap=0.03, min_race_ev=-1.0, skip_if_feature_missing_rate_gt=0.10),
+    )
+    ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=0.2,
+        expected_return_index=1.2,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[ticket],
+        win_probs_by_horse={1: 0.70, 2: 0.20},
+        feature_missing_rate=0.171,
+        params=params,
+    )
+    assert reasons == ["race_type_skip"]
+
+
+def test_maiden_race_skip_without_win_probs() -> None:
+    detail = RaceDetail(
+        race_id="202601010106",
+        race_name="2歳新馬",
+        race_number=6,
+        race_date=datetime.date(2026, 1, 1),
+        course_name="東京",
+        track_type="芝",
+        distance=1600,
+        track_condition="良",
+        weather="晴",
+        starter_count=2,
+        condition_line="サラ系2歳 新馬 馬齢",
+        eligibility_codes=["701"],
+        entries=[
+            RaceEntry(
+                bracket_number=1,
+                horse_number=1,
+                horse_name="A",
+                sex="牡",
+                age=2,
+                jockey_name="J",
+                trainer_name="T",
+                impost_weight=55.0,
+                odds=5.0,
+                popularity=1,
+            ),
+        ],
+    )
+    params = PortfolioParams(skip_maiden_races_enabled=True)
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[],
+        win_probs_by_horse=None,
+        feature_missing_rate=0.171,
+        params=params,
+    )
+    assert reasons == ["race_type_skip"]

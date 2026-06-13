@@ -25,6 +25,18 @@ def evaluate_live_race_portfolio_no_bet_gates(
     grade_special_target: bool = False,
 ) -> list[str]:
     """batch sim と同様のレース単位 NO_BET ゲートを評価する."""
+    early_exclusion: list[str] = []
+    append_race_exclusion_reasons(
+        early_exclusion,
+        params=params,
+        race_id=detail.race_id,
+        eligibility_codes=detail.eligibility_codes or None,
+        condition_line=detail.condition_line,
+        race_name=detail.race_name,
+    )
+    if "race_type_skip" in early_exclusion:
+        return early_exclusion
+
     if not win_probs_by_horse:
         return []
 

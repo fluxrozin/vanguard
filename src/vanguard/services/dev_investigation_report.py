@@ -622,12 +622,42 @@ def _compact_bet_rating_line(bd: BetRecommendationDecomposition | None) -> str:
     )
 
 
+def _day_prediction_source_section(rows: list[DayInvestigationRow]) -> str:
+    """発走前 auto 予測と確定後手動再予測の区別を日次レポート先頭に明示する."""
+    auto_count = 0
+    manual_count = 0
+    none_count = 0
+    for _race_id, _race, _entries, latest, _inspection, _evaluation in rows:
+        if latest is None:
+            none_count += 1
+            continue
+        if latest.prediction_source == "auto":
+            auto_count += 1
+        else:
+            manual_count += 1
+
+    lines = [
+        "## 予測ソースと本番検証の注意",
+        "",
+        f"- **自動予測 (source=auto)**: {auto_count} 件 — 発走前ウィンドウで保存されたスナップショット",
+        f"- **手動再予測 (source=manual)**: {manual_count} 件 — UI から押下した時点のオッズ・区分で再評価",
+        f"- **予測なし**: {none_count} 件",
+        "",
+        "**本番相当の検証**は、次開催日の **発走前自動予測** (または発走前の手動予測) のみ有効である。",
+        "確定後の手動再予測は **デバッグ・修正確認用** とし、採用券の有無や損益を本番成績と混同しないこと。",
+        "古い `source=auto` が残ると見送り理由が修正前のまま表示されうる。"
+        " **発走前に再予測するか、手動で上書き**すること。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def _day_summary_table(rows: list[DayInvestigationRow]) -> str:
     lines = [
         "## レースサマリー一覧",
         "",
-        "| race_id | レース | decision | no_bet_reason | 欠損率 | ML | fallback | 採用券 | 評価 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| race_id | レース | decision | no_bet_reason | source | 欠損率 | ML | fallback | 採用券 | 評価 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for race_id, race, _entries, latest, inspection, evaluation in rows:
         dq = inspection.data_quality
@@ -635,14 +665,15 @@ def _day_summary_table(rows: list[DayInvestigationRow]) -> str:
         eval_cell = _evaluation_summary_cell(latest, evaluation)
         race_label = _race_list_label(race, race_id)
         if latest is None:
-            lines.append(f"| `{race_id}` | {race_label} | — | — | {missing} | — | — | — | {eval_cell} |")
+            lines.append(f"| `{race_id}` | {race_label} | — | — | — | {missing} | — | — | — | {eval_cell} |")
             continue
         diag = latest.realtime_ml_diagnostics
         ml = "OK" if diag.success else (diag.failure_code or "NG")
         n_tickets = len(latest.tickets)
+        source = latest.prediction_source or "—"
         lines.append(
             f"| `{race_id}` | {race_label} | `{latest.decision}` | `{latest.no_bet_reason_code or '—'}` | "
-            f"{missing} | {ml} | {latest.fallback_used} | {n_tickets} | {eval_cell} |"
+            f"`{source}` | {missing} | {ml} | {latest.fallback_used} | {n_tickets} | {eval_cell} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -712,11 +743,14 @@ def render_day_investigation_markdown(
             "## 原因究明チェックリスト",
             "",
             "1. **推論経路**: ML 成功か、pipeline / fallback か",
-            "2. **ライブゲート先頭行**: 保存された `no_bet_reason_code` (再判定ではない)",
-            "3. **特徴量欠損率ゲート**: 欠損率と `skip_if_feature_missing_rate_gt` の比較",
-            "4. **バッチ sim のレース最大 EV**: 参考券が渡っているか (空だと常に不通過表示になりうる)",
-            "5. **推論キャッシュ**: 古い `feature_missing_rate` が残っていないか (再予測で更新される)",
+            "2. **予測ソース**: `source=auto` は発走前、`manual` は押下時点 — 確定後再予測は本番検証にならない",
+            "3. **ライブゲート先頭行**: 保存された `no_bet_reason_code` (再判定ではない)",
+            "4. **特徴量欠損率ゲート**: 欠損率と `skip_if_feature_missing_rate_gt` の比較"
+            " (新馬戦は `RACE_TYPE_SKIP` を優先)",
+            "5. **バッチ sim のレース最大 EV**: 参考券が渡っているか (空だと常に不通過表示になりうる)",
+            "6. **推論キャッシュ**: 古い `feature_missing_rate` が残っていないか (再予測で更新される)",
             "",
+            _day_prediction_source_section(rows),
             _day_summary_table(rows),
             "## レース詳細",
             "",

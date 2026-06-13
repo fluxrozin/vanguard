@@ -158,6 +158,12 @@ def _lookup_maiden_flag_from_db(race_id: str) -> bool:
     return result
 
 
+def _drop_feature_missing_skip_for_maiden(reasons: list[str]) -> None:
+    """新馬戦は構造欠損ではなく種別除外。欠損率ゲート理由は保存表示から外す."""
+    while "skip_if_feature_missing_rate_gt" in reasons:
+        reasons.remove("skip_if_feature_missing_rate_gt")
+
+
 def append_race_exclusion_reasons(
     reasons: list[str],
     *,
@@ -171,16 +177,9 @@ def append_race_exclusion_reasons(
     race_df: pd.DataFrame | None = None,
 ) -> None:
     """race_type_skip (障害・地方・新馬) を reasons に追加する."""
-    if (
-        params.race_type_filter_enabled
-        and race_type_label
-        and race_type_label in params.race_type_skip_set
-        and "race_type_skip" not in reasons
-    ):
-        reasons.append("race_type_skip")
-    if (
+    maiden_skip = (
         params.skip_maiden_races_enabled
-        and race_id
+        and bool(race_id)
         and resolve_is_maiden_race(
             race_id=race_id,
             eligibility_codes=eligibility_codes,
@@ -189,6 +188,15 @@ def append_race_exclusion_reasons(
             eligibility_name=eligibility_name,
             race_df=race_df,
         )
+    )
+    if (
+        params.race_type_filter_enabled
+        and race_type_label
+        and race_type_label in params.race_type_skip_set
         and "race_type_skip" not in reasons
     ):
         reasons.append("race_type_skip")
+    if maiden_skip and "race_type_skip" not in reasons:
+        reasons.append("race_type_skip")
+    if maiden_skip:
+        _drop_feature_missing_skip_for_maiden(reasons)

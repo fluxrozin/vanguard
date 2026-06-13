@@ -18,6 +18,15 @@ def test_resolve_race_type_skip_priority() -> None:
     )
 
 
+def test_resolve_race_type_skip_over_feature_missing() -> None:
+    assert (
+        resolve_no_bet_reason_code(
+            gate_reasons=("skip_if_feature_missing_rate_gt", "race_type_skip"),
+        )
+        == "RACE_TYPE_SKIP"
+    )
+
+
 def test_resolve_single_race_profit_gate() -> None:
     assert resolve_no_bet_reason_code(gate_reasons=("min_total_expected_profit_jpy",)) == "SINGLE_RACE_PROFIT_GATE"
 

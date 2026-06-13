@@ -2590,6 +2590,8 @@ def _resolve_portfolio_gate_no_bet_detail(reason_code: NoBetReasonCode) -> str:
         return "1位と2位の勝率差が戦略閾値未満のため購入見送り(下記は分析参考)"
     if reason_code == "FEATURE_MISSING_SKIP":
         return "特徴量欠損率が戦略閾値を超過したため購入見送り(下記は分析参考)"
+    if reason_code == "RACE_TYPE_SKIP":
+        return "対象外レースのため購入見送り(下記は分析参考)"
     if reason_code == "EV_BELOW_THRESHOLD":
         return "レース最大期待値が戦略閾値未満のため購入見送り(下記は分析参考)"
     if reason_code == "SINGLE_RACE_CONCENTRATION_GATE":
