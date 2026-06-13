@@ -33,9 +33,13 @@
 - コードコメント・本 spec で「Meta 経路の win_probability は選抜重みであり真の勝率ではない」と明記する。
 - `meta_scores_from_pred_return` の docstring を正本とする。
 
-**中期（推奨改修 · 未実装）**
+**中期（案 A · 2026-06-13 実装）**
 
-- **案 A**: Stage1 確率を EV に使い、Meta スコアは MILP / 順位重みのみに限定する。
+- **live 経路**: Stage1 確率を EV / `confidence` に使い、Meta スコアは `selection_weight`（MILP/貪欲順位）のみ — [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md)
+- `PortfolioParams.meta_ev_separation_enabled` 既定 **true**（false でレガシー置換）
+
+**中期（未実装）**
+
 - **案 B**: Meta 出力専用の確率写像（温度付き softmax 等）を OOF で学習し、推論に載せる。
 
 ## テスト固定
@@ -45,6 +49,7 @@
 
 ## 改訂履歴
 
-| 日付       | 内容         |
-| ---------- | ------------ |
-| 2026-06-12 | P1 M-10 初版 |
+| 日付       | 内容                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-12 | P1 M-10 初版                                                                                                              |
+| 2026-06-13 | 案 A live 実装 — evidence [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md) |

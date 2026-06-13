@@ -163,6 +163,10 @@ class PortfolioParams(BaseModel):
     single_race_max_share_per_horse: float = 1.0
     single_race_min_total_expected_profit_jpy: int = 0
     single_race_selector_mode: Literal["greedy", "milp"] = "greedy"
+    meta_ev_separation_enabled: bool = Field(
+        default=True,
+        description="M-10 案 A: Stage1 確率を EV に使い Meta は selection_weight のみ",
+    )
     single_race_objective_profit_sum_weight: float = 1.0
     single_race_objective_profit_median_weight: float = 0.0
     single_race_objective_profit_p10_weight: float = 0.0

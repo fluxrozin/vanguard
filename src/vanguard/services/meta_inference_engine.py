@@ -90,6 +90,40 @@ def invalidate_cache() -> None:
         _cached_engine = None
 
 
+@dataclass(frozen=True, slots=True)
+class MetaEvSeparationResult:
+    """M-10 案 A: Stage1 確率 (EV) と Meta 順位重みの分離結果."""
+
+    stage1_predictions: list[tuple[int, float]]
+    meta_scores_by_horse: dict[int, float]
+
+
+def resolve_meta_ev_separation(
+    detail: RaceDetail,
+    stage1_predictions: list[tuple[int, float]],
+    *,
+    odds_observations: Sequence[OddsObservation] | None = None,
+    enabled: bool = True,
+) -> MetaEvSeparationResult | None:
+    """Stage1 を EV 用に保持し、Meta スコアを順位重みとして返す.
+
+    Meta 未配置・失敗・分離無効時は None。呼び出し元は Stage1 のみで EV を組み立てる。
+    """
+    if not enabled:
+        return None
+    meta_adjusted = apply_meta_to_stage1_predictions(
+        detail,
+        stage1_predictions,
+        odds_observations=odds_observations,
+    )
+    if meta_adjusted is None:
+        return None
+    return MetaEvSeparationResult(
+        stage1_predictions=list(stage1_predictions),
+        meta_scores_by_horse={int(hn): float(score) for hn, score in meta_adjusted},
+    )
+
+
 def apply_meta_to_stage1_predictions(
     detail: RaceDetail,
     stage1_predictions: list[tuple[int, float]],

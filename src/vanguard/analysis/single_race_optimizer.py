@@ -258,6 +258,13 @@ def _apply_selected_ticket(
     return st, ct, sh, total_spend + ticket.recommended_bet_unit
 
 
+def _ticket_selection_rank_weight(ticket: PredictionTicket) -> float:
+    """M-10 案 A: MILP/貪欲の順位重み (Meta)。未設定時は confidence にフォールバック."""
+    if ticket.selection_weight is not None:
+        return float(ticket.selection_weight)
+    return float(ticket.confidence)
+
+
 def optimize_single_race_tickets(
     *,
     candidates: list[PredictionTicket],
@@ -341,7 +348,7 @@ def optimize_single_race_tickets(
             key=lambda ticket: (
                 _ticket_expected_profit(ticket),
                 ticket.expected_return_index,
-                ticket.confidence,
+                _ticket_selection_rank_weight(ticket),
             ),
             reverse=True,
         )
@@ -719,7 +726,7 @@ def _reselect_gate_feasible_greedy(
             key=lambda ticket: (
                 _ticket_expected_profit(ticket),
                 ticket.expected_return_index,
-                ticket.confidence,
+                _ticket_selection_rank_weight(ticket),
             ),
             reverse=True,
         )

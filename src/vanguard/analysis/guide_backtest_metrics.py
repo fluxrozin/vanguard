@@ -220,6 +220,39 @@ def render_equity_curve_svg(
     )
 
 
+def render_equity_curve_png(
+    points: list[dict[str, object]],
+    *,
+    output_path: Path,
+    width: int = 800,
+    height: int = 220,
+) -> bool:
+    """matplotlib で資金曲線 PNG を出力する (指南書 W5)."""
+    if len(points) < 2:
+        return False
+    values = [
+        as_float(p.get("equity_jpy"))
+        for p in points
+        if isinstance(p, dict) and isinstance(p.get("equity_jpy"), (int, float))
+    ]
+    if len(values) < 2:
+        return False
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(width / 100.0, height / 100.0), dpi=100)
+    ax.plot(values, color="#2563eb", linewidth=2.0)
+    ax.set_ylabel("equity (JPY)")
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(output_path, format="png")
+    plt.close(fig)
+    return True
+
+
 def summarize_skip_reason_roi(skipped_df: pd.DataFrame) -> list[dict[str, object]]:
     """指南書 §5.6.8: 見送り理由別仮想回収率."""
     if skipped_df.empty or "skip_reason" not in skipped_df.columns:

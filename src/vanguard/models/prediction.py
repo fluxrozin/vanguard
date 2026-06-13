@@ -368,6 +368,11 @@ class PredictionTicket(BaseModel):
     expected_return_index: float = Field(description="相対期待値指標")
     recommended_bet_unit: int = Field(ge=100, description="推奨投資額(円)")
     reason: str = ""
+    selection_weight: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="M-10 案 A: MILP/順位重み用 Meta スコア。confidence (EV 確率) とは分離",
+    )
 
 
 class EvaluationResultPlace(BaseModel):

@@ -87,7 +87,10 @@ from vanguard.models.race_inference_cache import RaceInferenceCache
 from vanguard.services.feature_quality import compute_race_feature_missing_rate
 from vanguard.services.inference_engine import get_bet_type_calibrators
 from vanguard.services.inference_engine import predict_race as ml_predict_race
-from vanguard.services.meta_inference_engine import apply_meta_to_stage1_predictions
+from vanguard.services.meta_inference_engine import (
+    apply_meta_to_stage1_predictions,
+    resolve_meta_ev_separation,
+)
 from vanguard.services.odds_observation import build_odds_observations, odds_by_horse_number
 from vanguard.services.prediction_confidence import compute_prediction_confidence
 from vanguard.services.prediction_race_inference import (
@@ -1872,6 +1875,7 @@ def _build_ticket_candidates(
     bracket_by_horse: dict[int, int] | None = None,
     max_single_runners: int | None = 5,
     max_pair_runners: int | None = None,
+    meta_weight_by_horse: dict[int, float] | None = None,
 ) -> list[PredictionTicket]:
     """券種別EVに基づいて候補チケット群を組み立てる(portfolio_simulator 準拠).
 
@@ -1903,6 +1907,15 @@ def _build_ticket_candidates(
 
     candidates: list[PredictionTicket] = []
     sorted_runners = sorted(runners, key=lambda x: x[2], reverse=True)
+
+    def _selection_weight_for_horses(*horse_numbers: int) -> float | None:
+        if not meta_weight_by_horse:
+            return None
+        weights = [meta_weight_by_horse[h] for h in horse_numbers if h in meta_weight_by_horse]
+        if not weights:
+            return None
+        return max(weights)
+
     top_for_single = sorted_runners if max_single_runners is None else sorted_runners[:max_single_runners]
     default_pair_topk = max(params.wide_pair_topk, params.quinella_pair_topk)
     pair_topk = max_pair_runners if max_pair_runners is not None else default_pair_topk
@@ -1922,7 +1935,15 @@ def _build_ticket_candidates(
         horse_name_2: str | None = None,
         horse_number_3: int | None = None,
         horse_name_3: str | None = None,
+        selection_weight: float | None = None,
     ) -> None:
+        if selection_weight is None:
+            involved = [horse_number]
+            if horse_number_2 is not None and horse_number_2 > 0:
+                involved.append(horse_number_2)
+            if horse_number_3 is not None and horse_number_3 > 0:
+                involved.append(horse_number_3)
+            selection_weight = _selection_weight_for_horses(*involved)
         bet_unit = _resolve_recommended_bet_unit(odds_adj, params=params, p_hit=p_hit, bet_type=bet_type)
         if bet_unit is None:
             return
@@ -1940,6 +1961,7 @@ def _build_ticket_candidates(
                 expected_return_index=round(expected_return_index, 4),
                 recommended_bet_unit=bet_unit,
                 reason=reason,
+                selection_weight=selection_weight,
             )
         )
 
@@ -4262,14 +4284,25 @@ def _build_realtime_candidates(
             None,
         )
 
-    predictions = outcome.predictions
-    meta_adjusted = apply_meta_to_stage1_predictions(
-        detail,
-        predictions,
-        odds_observations=odds_observations,
-    )
-    if meta_adjusted is not None:
-        predictions = meta_adjusted
+    stage1_predictions = list(outcome.predictions)
+    meta_weight_by_horse: dict[int, float] | None = None
+    if params.meta_ev_separation_enabled:
+        meta_separation = resolve_meta_ev_separation(
+            detail,
+            stage1_predictions,
+            odds_observations=odds_observations,
+            enabled=True,
+        )
+        predictions = stage1_predictions
+        if meta_separation is not None:
+            meta_weight_by_horse = meta_separation.meta_scores_by_horse
+    else:
+        meta_adjusted = apply_meta_to_stage1_predictions(
+            detail,
+            stage1_predictions,
+            odds_observations=odds_observations,
+        )
+        predictions = meta_adjusted if meta_adjusted is not None else stage1_predictions
 
     name_by_hn = {entry.horse_number: entry.horse_name for entry in detail.entries}
     pop_by_hn: dict[int, float | None] = {
@@ -4297,7 +4330,7 @@ def _build_realtime_candidates(
             None,
         )
 
-    ml_win_probs_for_rating = _normalize_ml_win_probabilities(predictions)
+    ml_win_probs_for_rating = _normalize_ml_win_probabilities(stage1_predictions)
 
     runners: list[tuple[int, str, float, float, float | None]] = []
     sorted_preds = sorted(predictions, key=lambda x: x[1], reverse=True)[:10]
@@ -4337,6 +4370,7 @@ def _build_realtime_candidates(
         runtime_slippage_rate=runtime_slippage_rate,
         runtime_minute_bucket=runtime_minute_bucket,
         runtime_correction_profile=runtime_correction_profile,
+        meta_weight_by_horse=meta_weight_by_horse,
     )
     if not tickets:
         return (

@@ -19,6 +19,7 @@ import pandas as pd
 import structlog
 
 from vanguard.analysis.guide_backtest_metrics import (
+    render_equity_curve_png,
     render_equity_curve_svg,
 )
 from vanguard.analysis.object_coercion import as_dict, as_float, as_int, as_list
@@ -1015,14 +1016,14 @@ def render_performance_audit_review_markdown(
             "- `config_snapshot.yaml` — 設定スナップショット",
             "- `reproduction.md` — 再現手順",
             "- `metrics/` — 指標 CSV 一式",
-            "- `figures/` — 可視化 (SVG。PNG は matplotlib 未導入のため N/A)",
+            "- `figures/` — 可視化 (SVG + PNG 資金曲線)",
             "- `logs/` — 実行ログ",
             "",
             "### 図表 N/A (PNG)",
             "",
             "| ファイル | 状態 | 理由 | 改善策 |",
             "| --- | --- | --- | --- |",
-            "| figures/*.png | N/A | matplotlib 未導入 | SVG 代替を同ディレクトリに配置 |",
+            "| figures/*.png | OK | matplotlib 導入済 | equity_curve_*.png を同ディレクトリに配置 |",
             clv_line,
             "",
         ]
@@ -1291,6 +1292,7 @@ def _write_figures(review_dir: Path, artifact: BacktestReviewArtifact) -> None:
             overlay_points.append((slot.label, points))
             svg_path = figures_dir / f"equity_curve_{slot.key}.svg"
             svg_path.write_text(render_equity_curve_svg(points), encoding="utf-8")
+            render_equity_curve_png(points, output_path=figures_dir / f"equity_curve_{slot.key}.png")
         rolling = as_dict(ext.get("rolling_roi"))
         series = as_list(rolling.get("race_rolling_series"))
         if series:
@@ -1329,7 +1331,7 @@ def _write_figures(review_dir: Path, artifact: BacktestReviewArtifact) -> None:
 
     readme = figures_dir / "README.txt"
     readme.write_text(
-        "PNG 必須図は matplotlib 未導入のため N/A。SVG 代替を配置。詳細は review.md §29。\n",
+        "PNG 資金曲線 (equity_curve_*.png) を matplotlib で配置。rolling ROI は SVG 代替。\n",
         encoding="utf-8",
     )
 
