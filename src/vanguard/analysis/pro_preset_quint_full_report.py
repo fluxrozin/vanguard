@@ -480,7 +480,21 @@ def _section_12_sealed(stats: Mapping[str, object]) -> list[str]:
         lines.append(f"- **封印評価窓**: `{sealed.get('window_keys', [])}`")
     else:
         lines.append(f"- **封印テスト期間**: 未設定 — {sealed.get('note', '')}")
-    lines.append("- DSR / PBSR: **未計算** (別途)")
+    bias = as_dict(stats.get("selection_bias"))
+    if bias.get("available"):
+        dsr = as_float(bias.get("deflated_sharpe_ratio"))
+        pbo = as_float(bias.get("pbo_cscv"))
+        best_key = str(bias.get("best_preset_key", "—"))
+        dsr_text = f"{dsr:.3f}" if dsr is not None else "—"
+        pbo_text = f"{pbo:.3f}" if pbo is not None else "—"
+        pbo_warn = " ⚠ 50%以上(過学習警告)" if bias.get("pbo_warning") else ""
+        lines.append(
+            f"- **DSR (SB01)**: {dsr_text} — 最良 Sharpe 系 `{best_key}` "
+            f"(n_trials={bias.get('n_trials')}, n_obs={bias.get('n_observations')})"
+        )
+        lines.append(f"- **PBSR / PBO (SB02)**: {pbo_text}{pbo_warn}")
+    else:
+        lines.append("- DSR / PBSR: **未計算** (日次損益系列が空)")
     lines.extend(["", "### 後半窓参考 (封印代替ではない)", ""])
     lines.append(str(holdout.get("note", "")))
     lines.append("")

@@ -12,6 +12,7 @@ from scipy import stats
 
 from vanguard.analysis.guide_backtest_metrics import _race_level_returns
 from vanguard.analysis.object_coercion import as_dict, as_float
+from vanguard.analysis.selection_bias_metrics import compute_selection_bias_metrics
 from vanguard.analysis.t6_native_ev_shadow_run_execution import format_ticket_selection
 
 DEFAULT_ALPHA = 0.05
@@ -31,6 +32,8 @@ class GuideComparisonStats(TypedDict, total=False):
     profit_top5_overlap: list[dict[str, object]]
     sealed_test: dict[str, object]
     holdout_proxy: dict[str, object]
+    selection_bias: dict[str, object]
+    clv_summary: dict[str, object]
 
 
 def benjamini_hochberg_q(p_values: list[float | None]) -> list[float | None]:
@@ -323,6 +326,53 @@ def _build_sealed_and_holdout(
     return sealed, holdout
 
 
+def _daily_profits_by_preset(purchased_by_key: dict[str, pd.DataFrame]) -> dict[str, pd.Series]:
+    out: dict[str, pd.Series] = {}
+    for key, frame in purchased_by_key.items():
+        if frame.empty or "race_date" not in frame.columns or "profit" not in frame.columns:
+            continue
+        daily = frame.groupby("race_date", observed=True)["profit"].sum().sort_index()
+        out[key] = pd.to_numeric(daily, errors="coerce").fillna(0.0)
+    return out
+
+
+def compute_clv_summary(purchased_by_key: dict[str, pd.DataFrame]) -> dict[str, object]:
+    """指南書 H07: プリセット別 CLV 集計 (odds_at_decision · final_odds 必須)."""
+    by_preset: dict[str, dict[str, object]] = {}
+    missing_columns = 0
+    valid_rows = 0
+    for key, frame in purchased_by_key.items():
+        if frame.empty:
+            by_preset[key] = {"available": False, "reason": "購入0件"}
+            continue
+        if "odds_at_decision" not in frame.columns or "final_odds" not in frame.columns:
+            missing_columns += 1
+            by_preset[key] = {"available": False, "reason": "odds_at_decision / final_odds 列なし"}
+            continue
+        decision = pd.to_numeric(frame["odds_at_decision"], errors="coerce")
+        final = pd.to_numeric(frame["final_odds"], errors="coerce")
+        mask = decision.notna() & final.notna() & (final > 0.0)
+        if not bool(mask.any()):
+            by_preset[key] = {"available": False, "reason": "CLV 算出可能行なし"}
+            continue
+        clv = ((decision[mask] - final[mask]) / final[mask]).astype(float)
+        valid_rows += int(mask.sum())
+        by_preset[key] = {
+            "available": True,
+            "n_bets": int(mask.sum()),
+            "mean_clv": float(clv.mean()),
+            "median_clv": float(clv.median()),
+            "positive_clv_rate": float((clv > 0.0).mean()),
+        }
+    available = valid_rows > 0
+    return {
+        "available": available,
+        "n_valid_rows": valid_rows,
+        "by_preset": by_preset,
+        "note": "CLV = (odds_at_decision - final_odds) / final_odds。正値が望ましい。",
+    }
+
+
 def build_guide_comparison_statistics(
     purchased_by_key: dict[str, pd.DataFrame],
     *,
@@ -405,6 +455,15 @@ def build_guide_comparison_statistics(
         slot_labels=slot_labels,
     )
 
+    daily = _daily_profits_by_preset(purchased_by_key)
+    selection_bias = dict(
+        compute_selection_bias_metrics(
+            daily,
+            n_trials=n_systems,
+        )
+    )
+    clv_summary = compute_clv_summary(purchased_by_key)
+
     return GuideComparisonStats(
         alpha=alpha,
         n_systems=n_systems,
@@ -420,6 +479,8 @@ def build_guide_comparison_statistics(
         profit_top5_overlap=top5,
         sealed_test=sealed,
         holdout_proxy=holdout,
+        selection_bias=selection_bias,
+        clv_summary=clv_summary,
     )
 
 

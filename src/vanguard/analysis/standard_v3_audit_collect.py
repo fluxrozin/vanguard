@@ -7,6 +7,11 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.oof_odds_contract import (
+    LEGACY_ODDS_COLUMN,
+    PRE_RACE_ODDS_T6_COLUMN,
+    SETTLEMENT_ODDS_COLUMN,
+)
 from vanguard.analysis.performance_dashboard_perf4 import _assign_odds_band
 from vanguard.analysis.performance_dashboard_preset_backtest_milp import (
     _apply_cover_pass_if_enabled,
@@ -99,21 +104,76 @@ def filter_skipped_executable_not_selected(skipped_df: pd.DataFrame) -> pd.DataF
     return skipped_df.iloc[0:0].copy()
 
 
+def _positive_odds(raw: object) -> float | None:
+    if raw is None or (isinstance(raw, float) and pd.isna(raw)):
+        return None
+    if pd.isna(raw):
+        return None
+    val = float(raw)  # ty: ignore[invalid-argument-type]
+    return val if val > 0.0 else None
+
+
+def _horse_odds_from_race_df(
+    race_df: pd.DataFrame,
+    horse_number: int,
+) -> tuple[float | None, float | None, str]:
+    """判断時オッズ · 確定オッズ · 出所を race_df から取得する."""
+    match = race_df.loc[race_df["horse_number"] == horse_number]
+    if match.empty:
+        return None, None, "unavailable"
+    row = match.iloc[0]
+    decision: float | None = None
+    source = "unavailable"
+    if PRE_RACE_ODDS_T6_COLUMN in race_df.columns:
+        decision = _positive_odds(row.get(PRE_RACE_ODDS_T6_COLUMN))
+        if decision is not None:
+            source = "t6"
+    if decision is None and "_purchase_odds" in race_df.columns:
+        decision = _positive_odds(row.get("_purchase_odds"))
+        if decision is not None:
+            source = "legacy"
+    if decision is None and LEGACY_ODDS_COLUMN in race_df.columns:
+        decision = _positive_odds(row.get(LEGACY_ODDS_COLUMN))
+        if decision is not None:
+            source = "legacy"
+    final: float | None = None
+    if SETTLEMENT_ODDS_COLUMN in race_df.columns:
+        final = _positive_odds(row.get(SETTLEMENT_ODDS_COLUMN))
+    if final is None and LEGACY_ODDS_COLUMN in race_df.columns:
+        final = _positive_odds(row.get(LEGACY_ODDS_COLUMN))
+    return decision, final, source
+
+
+def _compute_clv(*, odds_at_decision: float | None, final_odds: float | None) -> float | None:
+    if odds_at_decision is None or final_odds is None or final_odds <= 0.0:
+        return None
+    return (odds_at_decision - final_odds) / final_odds
+
+
 def _enrich_ticket_rows(
     rows: list[dict[str, object]],
     *,
     tickets: list[PredictionTicket],
     purchase_status: str,
+    race_df: pd.DataFrame,
 ) -> list[dict[str, object]]:
     enriched: list[dict[str, object]] = []
     for row, ticket in zip(rows, tickets, strict=True):
         implied = _implied_odds(ticket)
+        odds_at_decision, final_odds, odds_source = _horse_odds_from_race_df(race_df, int(ticket.horse_number))
+        if odds_at_decision is None and implied > 0.0:
+            odds_at_decision = implied
+            odds_source = "implied_eri"
         enriched.append(
             {
                 **row,
                 "predicted_probability": float(ticket.confidence),
                 "expected_return_index": float(ticket.expected_return_index),
                 "implied_odds": implied,
+                "odds_at_decision": odds_at_decision,
+                "final_odds": final_odds,
+                "odds_at_decision_source": odds_source,
+                "clv": _compute_clv(odds_at_decision=odds_at_decision, final_odds=final_odds),
                 "ev_band": assign_ev_band(float(ticket.expected_return_index)),
                 "odds_band": _assign_odds_band(implied),
                 "purchase_status": purchase_status,
@@ -252,7 +312,12 @@ def collect_preset_audit_frames(
                     race_df=race_df,
                     supplement_payout_rows=supplement_rows,
                 )
-                for row in _enrich_ticket_rows(settled, tickets=list(final.tickets), purchase_status="purchased"):
+                for row in _enrich_ticket_rows(
+                    settled,
+                    tickets=list(final.tickets),
+                    purchase_status="purchased",
+                    race_df=race_df,
+                ):
                     row["window"] = window_key
                     purchased_rows.append(row)
                 counters["n_purchased_bets"] += len(final.tickets)
@@ -268,6 +333,7 @@ def collect_preset_audit_frames(
                     settled_below,
                     tickets=below_ev,
                     purchase_status="skipped_below_ev",
+                    race_df=race_df,
                 ):
                     row["window"] = window_key
                     row["skip_reason"] = "期待値不足"
@@ -284,7 +350,10 @@ def collect_preset_audit_frames(
                     supplement_payout_rows=supplement_rows,
                 )
                 for row in _enrich_ticket_rows(
-                    settled_skip, tickets=skipped_tickets, purchase_status="skipped_executable"
+                    settled_skip,
+                    tickets=skipped_tickets,
+                    purchase_status="skipped_executable",
+                    race_df=race_df,
                 ):
                     row["window"] = window_key
                     row["skip_reason"] = "選抜未採用"

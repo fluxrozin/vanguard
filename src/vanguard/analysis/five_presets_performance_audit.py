@@ -1002,6 +1002,8 @@ def render_performance_audit_review_markdown(
     )
     lines = [frontmatter, "", body.rstrip()]
     _append_period_breakdown_section(lines, artifact)
+    stats = as_dict(artifact.get("guide_comparison_stats"))
+    clv_line = _format_clv_review_line(stats)
     lines.extend(
         [
             "",
@@ -1021,11 +1023,31 @@ def render_performance_audit_review_markdown(
             "| ファイル | 状態 | 理由 | 改善策 |",
             "| --- | --- | --- | --- |",
             "| figures/*.png | N/A | matplotlib 未導入 | SVG 代替を同ディレクトリに配置 |",
-            "| CLV (H07) | N/A | odds_at_decision 未保存 | 次回 BT から必須カラム化 |",
+            clv_line,
             "",
         ]
     )
     return "\n".join(lines)
+
+
+def _format_clv_review_line(stats: Mapping[str, object]) -> str:
+    """review.md §29 用 CLV 行を生成する."""
+    clv = as_dict(stats.get("clv_summary"))
+    if not clv.get("available"):
+        reason = str(clv.get("note", "odds_at_decision / final_odds 未保存"))
+        return f"| CLV (H07) | N/A | {reason} | 監査フレームに odds_at_decision を保存 |"
+    n_rows = as_int(clv.get("n_valid_rows")) or 0
+    by_preset = as_dict(clv.get("by_preset"))
+    means: list[str] = []
+    for key, block_obj in by_preset.items():
+        block = as_dict(block_obj)
+        if not block.get("available"):
+            continue
+        mean_clv = as_float(block.get("mean_clv"))
+        if mean_clv is not None:
+            means.append(f"{key}={mean_clv * 100:.2f}%")
+    detail = ", ".join(means) if means else "—"
+    return f"| CLV (H07) | OK (n={n_rows}) | 平均 CLV: {detail} | metrics/clv_metrics.csv 参照 |"
 
 
 def _write_metrics_bundle(review_dir: Path, artifact: BacktestReviewArtifact) -> None:
@@ -1173,6 +1195,54 @@ def _write_metrics_bundle(review_dir: Path, artifact: BacktestReviewArtifact) ->
         pairwise_rows,
     )
 
+    bias = as_dict(stats.get("selection_bias"))
+    if bias.get("available"):
+        _write_csv(
+            metrics_dir / "selection_bias_metrics.csv",
+            ["metric_id", "value", "reason", "improvement"],
+            [
+                {
+                    "metric_id": "SB01",
+                    "value": as_float(bias.get("deflated_sharpe_ratio")),
+                    "reason": f"best={bias.get('best_preset_key')} n_trials={bias.get('n_trials')}",
+                    "improvement": "—",
+                },
+                {
+                    "metric_id": "SB02",
+                    "value": as_float(bias.get("pbo_cscv")),
+                    "reason": "PBO warning" if bias.get("pbo_warning") else "PBO OK",
+                    "improvement": "—",
+                },
+            ],
+        )
+    else:
+        _write_csv(
+            metrics_dir / "selection_bias_metrics.csv",
+            ["metric_id", "value", "reason", "improvement"],
+            [_na_row("SB03", "日次損益系列が空", "購入フレームを収集")],
+        )
+
+    clv = as_dict(stats.get("clv_summary"))
+    clv_rows: list[dict[str, object]] = []
+    for preset_key, block_obj in as_dict(clv.get("by_preset")).items():
+        block = as_dict(block_obj)
+        if block.get("available"):
+            clv_rows.append(
+                {
+                    "system_id": preset_key,
+                    "n_bets": block.get("n_bets"),
+                    "mean_clv": block.get("mean_clv"),
+                    "median_clv": block.get("median_clv"),
+                    "positive_clv_rate": block.get("positive_clv_rate"),
+                }
+            )
+    if clv_rows:
+        _write_csv(
+            metrics_dir / "clv_metrics.csv",
+            ["system_id", "n_bets", "mean_clv", "median_clv", "positive_clv_rate"],
+            clv_rows,
+        )
+
     na_templates = [
         ("data_quality_metrics.csv", "DQ08", "中間ログの完全エクスポート未実装", "ticket ログ CSV を metrics に追加"),
         ("model_metrics.csv", "M01", "artifact JSON 参照", "summary.json の M* を参照"),
@@ -1181,7 +1251,6 @@ def _write_metrics_bundle(review_dir: Path, artifact: BacktestReviewArtifact) ->
         ("selector_quality_metrics.csv", "SQ01", "プリセット横断で selector 差は設計上固定", "selector 比較時に算出"),
         ("stake_metrics.csv", "ST01", "均等買い固定", "—"),
         ("threshold_sensitivity_metrics.csv", "TH01", "性能監査では閾値探索禁止", "探索 evidence へ分離"),
-        ("selection_bias_metrics.csv", "SB03", "封印テスト null", "封印期間確保後に実施"),
         ("pareto_metrics.csv", "DC01", "review.md 比較サマリー参照", "—"),
     ]
     for filename, metric_id, reason, fix in na_templates:

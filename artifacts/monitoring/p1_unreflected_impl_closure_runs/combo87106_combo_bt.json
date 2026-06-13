@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-06-12T17:30:20.201968+00:00",
+  "generated_at": "2026-06-13T05:27:18.598592+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "longterm": {
-    "generated_at": "2026-06-12T17:30:15.363090+00:00",
+    "generated_at": "2026-06-13T05:27:13.706792+00:00",
     "approach": "pro_preset_quint",
     "approach_version": "pro_preset_quint_longterm_v1",
     "note": "現行 PRO 正本: 標準 (MILP) + 保守/分散/積極/勝負 (v3 TacticProfile)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 B: 系全体 (モデル + プリセット + ゲート) として比較。",
@@ -12701,9 +12701,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.31711787012838827,
-        "ci_95_low": -0.5268794480622999,
-        "ci_95_high": -0.11690349057440144,
+        "mean_roi_diff": -0.3147741562370014,
+        "ci_95_low": -0.5148889090990025,
+        "ci_95_high": -0.1182857452086626,
         "excludes_zero": true
       },
       {
@@ -12713,9 +12713,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.03237913883635565,
-        "ci_95_low": -0.17227268249956929,
-        "ci_95_high": 0.09552540473243172,
+        "mean_roi_diff": -0.03419890271185996,
+        "ci_95_low": -0.16569031450602822,
+        "ci_95_high": 0.09470923975747922,
         "excludes_zero": false
       },
       {
@@ -12725,9 +12725,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.2178116635058085,
-        "ci_95_low": -0.3928941677585087,
-        "ci_95_high": -0.02969256666793947,
+        "mean_roi_diff": -0.2210040562453711,
+        "ci_95_low": -0.3927513083791288,
+        "ci_95_high": -0.034880962550632694,
         "excludes_zero": true
       },
       {
@@ -12737,9 +12737,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 11,
-        "mean_roi_diff": -1.0458594480614605,
-        "ci_95_low": -4.4459895777685405,
-        "ci_95_high": 1.0534297972047153,
+        "mean_roi_diff": -1.106389113003473,
+        "ci_95_low": -4.4472826852515865,
+        "ci_95_high": 1.057734266860011,
         "excludes_zero": false
       },
       {
@@ -12749,9 +12749,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.2888828513081328,
-        "ci_95_low": -0.00414009427115756,
-        "ci_95_high": 0.5723252752981118,
+        "mean_roi_diff": 0.28609356978887457,
+        "ci_95_low": -0.0073493134491805145,
+        "ci_95_high": 0.5787351867285598,
         "excludes_zero": false
       },
       {
@@ -12761,9 +12761,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.10295304045472385,
-        "ci_95_low": -0.20762990853123311,
-        "ci_95_high": 0.3841545222158726,
+        "mean_roi_diff": 0.10187519560200298,
+        "ci_95_low": -0.20092592330050696,
+        "ci_95_high": 0.40519143700584304,
         "excludes_zero": false
       },
       {
@@ -12773,9 +12773,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 11,
-        "mean_roi_diff": -0.6707317067698841,
-        "ci_95_low": -4.2728187941164135,
-        "ci_95_high": 1.5516970455090007,
+        "mean_roi_diff": -0.6614682958173254,
+        "ci_95_low": -4.2275383558547315,
+        "ci_95_high": 1.589982021585422,
         "excludes_zero": false
       },
       {
@@ -12785,10 +12785,10 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.19086467621069814,
-        "ci_95_low": -0.3643025385288382,
-        "ci_95_high": -0.001981947039834092,
-        "excludes_zero": true
+        "mean_roi_diff": -0.1862250552614763,
+        "ci_95_low": -0.3551590714586521,
+        "ci_95_high": 0.008317204245902462,
+        "excludes_zero": false
       },
       {
         "a": "diversified",
@@ -12797,9 +12797,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 11,
-        "mean_roi_diff": -1.0808345394905277,
-        "ci_95_low": -4.5335356186428575,
-        "ci_95_high": 1.1405533216994173,
+        "mean_roi_diff": -1.0793502487570754,
+        "ci_95_low": -4.517223150224038,
+        "ci_95_high": 1.1567667497572511,
         "excludes_zero": false
       },
       {
@@ -12809,9 +12809,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 11,
-        "mean_roi_diff": -1.0294572920737506,
-        "ci_95_low": -4.687044170674045,
-        "ci_95_high": 1.2620320034640982,
+        "mean_roi_diff": -0.9795563229481602,
+        "ci_95_low": -4.67147141902104,
+        "ci_95_high": 1.2581002763189029,
         "excludes_zero": false
       }
     ],
@@ -12938,6 +12938,69 @@
       "is_sealed_substitute": false,
       "rows": [],
       "note": "本比較は OOF eval 窓合算のみ。真の封印テスト用の未使用期間は別途確保が必要。以下は後半窓 `2024_2025` の感度参考 (封印代替ではない)。"
+    },
+    "selection_bias": {
+      "available": true,
+      "n_trials": 5,
+      "n_observations": 15,
+      "sharpe_by_preset": {
+        "standard": 4.222667375681898,
+        "conservative": 3.731476072796948,
+        "diversified": 0.1447091838342637,
+        "aggressive": -0.8758263590798956,
+        "gamble": 2.497453605465118
+      },
+      "best_preset_key": "standard",
+      "best_sharpe": 4.222667375681898,
+      "deflated_sharpe_ratio": 0.9999346107138191,
+      "pbo_cscv": 0.0,
+      "pbo_warning": false,
+      "notes": [
+        "DSR: eval 窓日次損益 · 最良 Sharpe プリセットに対する Bailey 近似",
+        "PBO: CSCV 簡易版 · 50% 以上は過学習警告 (指南書 §6.4 B02)"
+      ]
+    },
+    "clv_summary": {
+      "available": true,
+      "n_valid_rows": 13082,
+      "by_preset": {
+        "standard": {
+          "available": true,
+          "n_bets": 16,
+          "mean_clv": 0.0,
+          "median_clv": 0.0,
+          "positive_clv_rate": 0.0
+        },
+        "conservative": {
+          "available": true,
+          "n_bets": 1164,
+          "mean_clv": 0.0,
+          "median_clv": 0.0,
+          "positive_clv_rate": 0.0
+        },
+        "diversified": {
+          "available": true,
+          "n_bets": 2000,
+          "mean_clv": 0.0,
+          "median_clv": 0.0,
+          "positive_clv_rate": 0.0
+        },
+        "aggressive": {
+          "available": true,
+          "n_bets": 8174,
+          "mean_clv": 0.0,
+          "median_clv": 0.0,
+          "positive_clv_rate": 0.0
+        },
+        "gamble": {
+          "available": true,
+          "n_bets": 1728,
+          "mean_clv": 0.0,
+          "median_clv": 0.0,
+          "positive_clv_rate": 0.0
+        }
+      },
+      "note": "CLV = (odds_at_decision − final_odds) / final_odds。正値が望ましい。"
     }
   },
   "guide_coverage": {
