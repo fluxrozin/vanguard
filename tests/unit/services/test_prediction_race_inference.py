@@ -269,6 +269,10 @@ def test_ensure_race_inference_cache_db_hit(mocker: MockerFixture) -> None:
         "vanguard.services.prediction_race_inference.get_race_inference_cache",
         return_value=cached,
     )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._load_portfolio_params",
+        return_value=cached.base_params,
+    )
     rehydrated = cached.model_copy(
         update={
             "computed_minutes_before": 45,
@@ -528,3 +532,89 @@ def test_build_race_inference_cache_returns_cache(mocker: MockerFixture) -> None
     assert cache.race_id == detail.race_id
     assert cache.race_date == detail.race_date
     assert cache.circuit_open is False
+
+
+def test_ensure_race_inference_cache_refreshes_stale_base_params(mocker: MockerFixture) -> None:
+    """DB ヒット時に base_params を現行 TOML へ同期すること."""
+    detail = _minimal_race_detail()
+    stale = PortfolioParams(skip_maiden_races_enabled=False)
+    fresh = PortfolioParams(skip_maiden_races_enabled=True)
+    cached = _sample_cache(detail=detail).model_copy(update={"base_params": stale})
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.get_race_inference_cache",
+        return_value=cached,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._load_portfolio_params",
+        return_value=fresh,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.build_race_inference_cache",
+    )
+    rehydrate_mock = mocker.patch(
+        "vanguard.services.prediction_race_inference._rehydrate_inference_cache_for_run",
+        side_effect=lambda cache, **kwargs: cache,
+    )
+
+    result = ensure_race_inference_cache(
+        detail=detail,
+        data_version="dv2",
+        snapshot_at="2026-05-29T01:00:00Z",
+        allow_fallback=True,
+    )
+
+    assert result.base_params.skip_maiden_races_enabled is True
+    passed_cache = rehydrate_mock.call_args.args[0]
+    assert passed_cache.base_params.skip_maiden_races_enabled is True
+
+
+def test_apply_execution_for_user_uses_fresh_portfolio_params_not_stale_cache(mocker: MockerFixture) -> None:
+    """執行層ゲートは cache.base_params ではなく現行 TOML を正本とすること."""
+    stale = PortfolioParams(skip_maiden_races_enabled=False, kelly_bankroll=1)
+    fresh = PortfolioParams(skip_maiden_races_enabled=True, kelly_bankroll=2)
+    cache = _sample_cache().model_copy(update={"base_params": stale})
+    captured: dict[str, PortfolioParams] = {}
+
+    def _fake_from_candidates(*, params: PortfolioParams, **kwargs: object) -> PredictionResultPayload:
+        captured["params"] = params
+        return PredictionResultPayload(
+            race_id=cache.race_id,
+            prediction_version="pred_test01",
+            generated_at="2026-05-29T00:00:00Z",
+            data_version=cache.data_version,
+            snapshot_at=cache.snapshot_at,
+            fallback_used=False,
+            decision="BET",
+            tickets=cache.candidate_tickets,
+            strategy_summary=PredictionStrategySummary(
+                strategy_name="test",
+                n_tickets=1,
+                total_recommended_bet=1000,
+                budget_per_race=5000,
+                budget_per_day=180_000,
+                caution_message="test",
+            ),
+        )
+
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._load_portfolio_params",
+        return_value=fresh,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._build_prediction_payload_from_resolved_candidates",
+        side_effect=_fake_from_candidates,
+    )
+    mocker.patch(
+        "vanguard.services.prediction_race_inference.ps._attach_session_metadata",
+        side_effect=lambda payload, **kwargs: payload,
+    )
+
+    apply_execution_for_user(
+        cache=cache,
+        user_budget=UserBudgetProfile(100_000, 5000, 180_000),
+        daily_spent_jpy=0,
+        allow_fallback=True,
+    )
+
+    assert captured["params"].skip_maiden_races_enabled is True
+    assert captured["params"].kelly_bankroll == 100_000

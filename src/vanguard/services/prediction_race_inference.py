@@ -43,6 +43,15 @@ def _feature_missing_rate_for_ml_diagnostics(
     return None
 
 
+def _refresh_cache_base_params(cache: RaceInferenceCache) -> RaceInferenceCache:
+    """DB 推論キャッシュの base_params を現行 TOML に同期する.
+
+    候補生成時点の params が DB に残り、TOML 更新後も skip_maiden 等のゲートフラグが
+    古いまま執行層に渡る問題を防ぐ。
+    """
+    return cache.model_copy(update={"base_params": ps._load_portfolio_params()})
+
+
 def build_race_inference_cache(
     *,
     detail: RaceDetail,
@@ -229,7 +238,7 @@ def ensure_race_inference_cache(
                 race_date=str(detail.race_date),
             )
             return _rehydrate_inference_cache_for_run(
-                cached,
+                _refresh_cache_base_params(cached),
                 detail=detail,
                 data_version=data_version,
                 snapshot_at=snapshot_at,
@@ -300,7 +309,7 @@ def apply_execution_for_user(
     single_race_preset_for_response: SingleRacePresetKey | None = (
         single_race_preset if strategy_mode == "single_race_opt" else None
     )
-    params = overlay_user_budget_on_params(params=cache.base_params, budget=user_budget)
+    params = overlay_user_budget_on_params(params=ps._load_portfolio_params(), budget=user_budget)
     if strategy_mode == "single_race_opt":
         params = ps._apply_single_race_overrides(params=params, overrides=single_race_overrides)
     if pro_race_tactic is not None and ps._uses_v2_simple_budget():
