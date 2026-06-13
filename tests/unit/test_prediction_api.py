@@ -309,6 +309,27 @@ def test_predict_rejects_sealed_pro_race_tactic(monkeypatch: pytest.MonkeyPatch)
     assert body["detail"]["details"]["pro_race_tactic"] == "diversify"
 
 
+def test_predict_rejects_u4_offline_pro_race_tactic(monkeypatch: pytest.MonkeyPatch) -> None:
+    """U4 本線外戦術指定時に predict API が 422 を返すこと."""
+    monkeypatch.setattr(prediction_service, "_portfolio_params_cache", PortfolioParams())
+    monkeypatch.setattr(
+        prediction_service,
+        "get_race_detail",
+        lambda _race_id: _sample_race_detail(),
+    )
+    client = TestClient(app)
+    race_id = "202605010811"
+
+    response = client.post(
+        f"/api/races/{race_id}/predict",
+        json={"allow_fallback": True, "pro_race_tactic": "conservative"},
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert body["detail"]["code"] == "PRO_RACE_TACTIC_SEALED"
+    assert body["detail"]["details"]["pro_race_tactic"] == "conservative"
+
+
 def test_apply_runtime_snapshot_odds_uses_pre_race_history_latest(monkeypatch) -> None:
     """odds_win_history の pre-race 最新オッズを優先適用できること."""
     detail = _sample_no_odds_race_detail().model_copy(update={"start_time": "15:40"})

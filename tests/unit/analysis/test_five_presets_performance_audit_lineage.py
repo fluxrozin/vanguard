@@ -14,6 +14,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     build_performance_audit_lineage,
 )
 from vanguard.analysis.standard_v3_backtest_review import BacktestReviewArtifact
+from vanguard.analysis.u4_production_lineup_audit import U4_PRESET_VERSION_BY_KEY
 
 
 def _minimal_artifact() -> BacktestReviewArtifact:
@@ -36,7 +37,7 @@ def test_build_performance_audit_lineage_includes_model_and_preset_versions(tmp_
     params_toml.write_text("w_win = 1.0\n", encoding="utf-8")
     oof_path = tmp_path / "oof_predictions_full.csv"
     oof_path.write_text("race_id,race_date\n", encoding="utf-8")
-    cfg = PerformanceAuditConfig(params_toml=params_toml, oof_path=oof_path)
+    cfg = PerformanceAuditConfig(params_toml=params_toml, oof_path=oof_path, lineup_mode="legacy_five")
     artifact = _minimal_artifact()
 
     lineage = build_performance_audit_lineage(cfg=cfg, artifact=artifact)
@@ -58,7 +59,7 @@ def test_frontmatter_and_summary_json_include_structured_components(tmp_path: Pa
     params_toml.write_text("w_win = 1.0\n", encoding="utf-8")
     oof_path = tmp_path / "oof_predictions_full.csv"
     oof_path.write_text("race_id,race_date\n", encoding="utf-8")
-    cfg = PerformanceAuditConfig(params_toml=params_toml, oof_path=oof_path)
+    cfg = PerformanceAuditConfig(params_toml=params_toml, oof_path=oof_path, lineup_mode="legacy_five")
     artifact = cast(
         BacktestReviewArtifact,
         {
@@ -92,3 +93,34 @@ def test_frontmatter_and_summary_json_include_structured_components(tmp_path: Pa
     presets = cast(list[dict[str, object]], summary["presets"])
     assert model["model_id"] == MODEL_ID
     assert presets[0]["preset_version"] == PRESET_VERSION_BY_KEY["standard"]
+
+
+def test_build_u4_performance_audit_lineage_includes_focus_and_defensive(tmp_path: Path) -> None:
+    """U4 本番ラインアップでは集中・守備が lineage に含まれること."""
+    params_toml = tmp_path / "best_portfolio_config.toml"
+    params_toml.write_text("w_win = 1.0\n", encoding="utf-8")
+    oof_path = tmp_path / "oof_predictions_full.csv"
+    oof_path.write_text("race_id,race_date\n", encoding="utf-8")
+    cfg = PerformanceAuditConfig(params_toml=params_toml, oof_path=oof_path, lineup_mode="u4_production")
+    artifact = cast(
+        BacktestReviewArtifact,
+        {
+            "presets": [
+                {"key": "standard", "label": "標準", "selector_mode": "milp"},
+                {"key": "focus", "label": "集中", "selector_mode": "milp"},
+                {"key": "defensive", "label": "守備", "selector_mode": "milp"},
+            ],
+            "lineup_mode": "u4_production",
+        },
+    )
+
+    lineage = build_performance_audit_lineage(cfg=cfg, artifact=artifact)
+
+    assert len(lineage["comparison_targets"]) == 3
+    focus = next(row for row in lineage["comparison_targets"] if row["preset_id"] == "focus")
+    assert focus["preset_version"] == U4_PRESET_VERSION_BY_KEY["focus"]
+    assert focus["pro_race_tactic"] == "focus"
+    defensive = next(row for row in lineage["comparison_targets"] if row["preset_id"] == "defensive")
+    assert defensive["preset_version"] == U4_PRESET_VERSION_BY_KEY["defensive"]
+    assert defensive["pro_race_tactic"] == "defensive"
+    assert lineage["preset_package"]["lineup_mode"] == "u4_production"

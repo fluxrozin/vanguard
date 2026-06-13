@@ -13,12 +13,12 @@
 
 ## 1. 背景
 
-| 項目     | 内容                                                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 監査正本 | [`20260610_five_presets_performance_audit_fpa001`](../../review/20260610_five_presets_performance_audit_fpa001/review.md) |
-| 監査判定 | `continue_review`（性能監査。採用テストではない）                                                                         |
-| U1/U2    | 保守 v1 · 分散 v1 は **2026-06-10 適用済み**                                                                              |
-| U3       | 標準維持・積極/勝負棚上げ — **本起票で方針変更**                                                                          |
+| 項目     | 内容                                                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 監査正本 | [`20260610_five_presets_performance_audit_fpa001`](../../review/archives/20260610_five_presets_performance_audit_fpa001/review.md) |
+| 監査判定 | `continue_review`（性能監査。採用テストではない）                                                                                  |
+| U1/U2    | 保守 v1 · 分散 v1 は **2026-06-10 適用済み**                                                                                       |
+| U3       | 標準維持・積極/勝負棚上げ — **本起票で方針変更**                                                                                   |
 
 **監査からの主要所見（設計材料窓・汚染済み）**
 
@@ -200,11 +200,11 @@ U1 微調整では直らない。参戦率目標 3〜8%。合格条件に回収 
 
 ## 9. 参照
 
-| 種別       | パス                                                                                                                          |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 性能監査   | [`docs/review/20260610_five_presets_performance_audit_fpa001/`](../../review/20260610_five_presets_performance_audit_fpa001/) |
-| U0 正本    | `artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json`                                              |
-| 標準 reopt | `artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610/`                                                              |
-| 指南書     | [`backtest_reporting_guide.md`](../../guide/backtest_reporting_guide.md) §4                                                   |
+| 種別       | パス                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 性能監査   | [`docs/review/archives/20260610_five_presets_performance_audit_fpa001/`](../../review/archives/20260610_five_presets_performance_audit_fpa001/) |
+| U0 正本    | `artifacts/monitoring/phase_t_u0_three_model_full_comparison_202501_202602.json`                                                                |
+| 標準 reopt | `artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610/`                                                                                |
+| 指南書     | [`backtest_reporting_guide.md`](../../guide/backtest_reporting_guide.md) §4                                                                     |
 
 JSON 正本: `artifacts/monitoring/phase_t_u4_preset_lineup_redesign_entry_20260610.json`

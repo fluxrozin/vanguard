@@ -1,0 +1,6 @@
+metric_id,system_id,hit_rate_pct
+H01,standard,8.554913294797688
+H01,conservative,7.6923076923076925
+H01,diversified,25.0
+H01,aggressive,27.794117647058826
+H01,gamble,12.70820481184454

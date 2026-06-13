@@ -14,14 +14,8 @@ export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
 
 export type TacticProfileVersion = "v2" | "v3";
 
-/** v3 PRO UI で選択可能な戦術（`null` = 正本どおり・戦術なし） */
-export const PRO_RACE_TACTIC_UI_KEYS = [
-  "conservative",
-  "diversify",
-  "aggressive",
-  "focus",
-  "defensive",
-] as const;
+/** v3 PRO UI で選択可能な戦術（Phase T U4: 集中・守備のみ。`null` = 標準） */
+export const PRO_RACE_TACTIC_UI_KEYS = ["focus", "defensive"] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
 
@@ -35,15 +29,22 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   defensive: "守備",
 };
 
-/** 戦術セグメント選択時・見出し用のラベル（短い `PRO_RACE_TACTIC_LABELS` とは別） */
+/** U4 本線外・履歴表示用の長ラベル（UI 選択肢には出さない） */
+export const PRO_RACE_TACTIC_LEGACY_SELECTED_LABELS: Record<
+  "conservative" | "diversify" | "aggressive",
+  string
+> = {
+  conservative: "保守（下落抑制・低オッズワイド除外）",
+  diversify: "分散（中オッズ以上の候補選択型）",
+  aggressive: "積極（参戦機会の最大化）",
+};
+
+/** 戦術セグメント選択時・見出し用のラベル（U4 採用ラインアップ） */
 export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
   standard: "標準（システム推奨の戦術）",
-  conservative: "保守（下落抑制・低オッズワイド除外）",
-  diversify: "分散（中オッズ以上の候補選択型）",
-  aggressive: "積極（参戦機会の最大化）",
   focus: "集中（回収期待幅の最大化）",
   defensive: "守備（4.0倍未満ワイド除外・期待値厳格化）",
 };
@@ -51,14 +52,12 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
 export const LEGACY_GAMBLE_LABEL = "集中（旧: 勝負）";
 
+/** U4 採用ラインアップ: 標準 + 集中 + 守備 */
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
 }> = [
   { value: null, label: "標準" },
-  { value: "conservative", label: "保守" },
-  { value: "diversify", label: "分散" },
-  { value: "aggressive", label: "積極" },
   { value: "focus", label: "集中" },
   { value: "defensive", label: "守備" },
 ];
@@ -68,11 +67,6 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   string
 > = {
   standard: "ワイド券種を使わない標準運用（U4 採用）",
-  conservative:
-    "購入頻度を抑え、期待値の低い低オッズワイド（3.0倍未満）を避ける慎重型",
-  diversify:
-    "2.5倍未満の低オッズワイドを避け、期待値の高い候補に絞って複数券種に分散購入",
-  aggressive: "参戦機会を広げる。単勝・馬連・ワイドなどで買い目の幅を確保する",
   focus: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
   defensive:
     "4.0倍未満のワイドを避け、期待値しきい値を上げた守り型（def_s2_wide_exclude）",
@@ -119,7 +113,7 @@ export function isLegacyV2AggressiveSnapshot(
   );
 }
 
-/** UI ボタン用に正規化する（legacy v2 `aggressive` は `gamble` 表示 → focus） */
+/** UI ボタン用に正規化する（legacy v2 `aggressive` / `gamble` → focus · U4 本線外 → 標準） */
 export function normalizeProRaceTacticForUi(
   value: ProRaceTacticKey | null | undefined,
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
@@ -132,11 +126,11 @@ export function normalizeProRaceTacticForUi(
   ) {
     return "focus";
   }
-  if (value === "gamble") {
+  if (value === "gamble" || value === "focus") {
     return "focus";
   }
-  if (isProRaceTacticUiKey(value)) {
-    return value;
+  if (value === "defensive") {
+    return "defensive";
   }
   return null;
 }
@@ -145,13 +139,16 @@ export function getProRaceTacticHeadingSegment(
   proRaceTactic: ProRaceTacticKey | null | undefined,
   tacticProfileVersion?: TacticProfileVersion | null,
 ): string {
+  if (proRaceTactic == null || proRaceTactic === "standard") {
+    return PRO_RACE_TACTIC_LABELS.standard;
+  }
   const uiKey = normalizeProRaceTacticForUi(proRaceTactic, {
     tacticProfileVersion,
   });
-  if (uiKey == null) {
-    return PRO_RACE_TACTIC_LABELS.standard;
+  if (uiKey != null) {
+    return PRO_RACE_TACTIC_LABELS[uiKey];
   }
-  return PRO_RACE_TACTIC_LABELS[uiKey];
+  return PRO_RACE_TACTIC_LABELS[proRaceTactic];
 }
 
 export function resolveProRaceTacticDisplayLabel(
@@ -160,6 +157,23 @@ export function resolveProRaceTacticDisplayLabel(
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
 ): string {
   if (uiValue == null) {
+    if (rawValue === "conservative" || rawValue === "diversify") {
+      return PRO_RACE_TACTIC_LEGACY_SELECTED_LABELS[rawValue];
+    }
+    if (rawValue === "aggressive") {
+      if (
+        isLegacyV2AggressiveSnapshot(
+          rawValue,
+          options?.tacticProfileVersion ?? null,
+        )
+      ) {
+        return LEGACY_V2_AGGRESSIVE_LABEL;
+      }
+      return PRO_RACE_TACTIC_LEGACY_SELECTED_LABELS.aggressive;
+    }
+    if (rawValue === "gamble") {
+      return LEGACY_GAMBLE_LABEL;
+    }
     return PRO_RACE_TACTIC_SELECTED_LABELS.standard;
   }
   if (

@@ -26,7 +26,7 @@
 | 4 者統合 BT   | `standard_v3_unified_quad_backtest_review_*.md` | `uv run task analysis:build-standard-v3-unified-backtest-review`                        |
 | 5 preset 比較 | `pro_preset_quint_backtest_review_*.md`         | `uv run task analysis:build-pro-preset-quint-backtest-review`                           |
 
-過去の五プリセットBTレビューは [`archives/`](archives/README.md) に保管する。
+過去の五プリセットBTレビュー・性能監査（FPA001/FPA002 含む）は [`archives/`](archives/README.md) に保管する。
 
 ---
 

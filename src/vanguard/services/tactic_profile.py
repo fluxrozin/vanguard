@@ -48,10 +48,18 @@ PRO_RACE_TACTIC_LEGACY_ALIASES: frozenset[str] = frozenset({"gamble"})
 # Phase T U2 (2026-06-10): diversify は compound v1 採用・監視付き封印解除済み
 Q4_SEALED_TACTICS: frozenset[ProTacticKey] = frozenset()
 
+# Phase T U4 (2026-06-11): 本線外。BT 参照用プロファイルは維持し UI/API 選択のみ拒否
+U4_OFFLINE_PRO_TACTICS: frozenset[ProTacticKey] = frozenset({"conservative", "diversify", "aggressive"})
+
 
 def is_tactic_sealed_for_q4(tactic: ProTacticKey) -> bool:
     """Phase Q4 で封印・再設計待ちと判定した戦術か."""
     return tactic in Q4_SEALED_TACTICS
+
+
+def is_tactic_offline_for_u4(tactic: ProTacticKey) -> bool:
+    """Phase T U4 本線外 (UI/API 選択不可) の戦術か."""
+    return tactic in U4_OFFLINE_PRO_TACTICS
 
 
 class SealedProRaceTacticError(ValueError):
@@ -70,13 +78,17 @@ def get_q4_sealed_pro_race_tactics_for_ui() -> tuple[str, ...]:
 
 
 def assert_pro_race_tactic_not_sealed(pro_race_tactic: ProRaceTactic | None) -> None:
-    """封印戦術の選択を拒否する (live / dry-run 共通)."""
+    """封印戦術・U4 本線外戦術の選択を拒否する (live / dry-run 共通)."""
     if pro_race_tactic is None or pro_race_tactic == "standard":
         return
     canonical = resolve_pro_race_tactic_canonical(pro_race_tactic)
-    if canonical is not None and canonical in PRO_TACTIC_KEYS and is_tactic_sealed_for_q4(canonical):
-        msg = f"戦術 {pro_race_tactic} は Q4 封印のため選択不可"
-        raise SealedProRaceTacticError(msg)
+    if canonical is not None and canonical in PRO_TACTIC_KEYS:
+        if is_tactic_sealed_for_q4(canonical):
+            msg = f"戦術 {pro_race_tactic} は Q4 封印のため選択不可"
+            raise SealedProRaceTacticError(msg)
+        if is_tactic_offline_for_u4(canonical):
+            msg = f"戦術 {pro_race_tactic} は U4 本線外のため選択不可"
+            raise SealedProRaceTacticError(msg)
 
 
 # Delta が触ってはならない PortfolioParams フィールド (design §5.2 · 不変 4 要素根幹)

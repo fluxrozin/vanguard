@@ -1,0 +1,76 @@
+{
+  "schema_version": "backtest-report-vNext-2",
+  "review_id": "20260613_five_presets_performance_audit_fpa002",
+  "review_type": "performance_audit",
+  "verdict": "continue_review",
+  "comparison_type": "preset_performance_audit",
+  "purpose": "completed_preset_performance_test",
+  "primary_system_id": "diversified",
+  "model": {
+    "model_id": "v2c_baseline",
+    "model_version": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "artifact_hash": "3421f05b745719affefc1e780a71936e632c27c79a045369e3c621b92f5b3833"
+  },
+  "calibration": {
+    "calibrator_id": "bet_type_calibrators_v2c",
+    "calibrator_type": "race_wise_isotonic_per_bet_type",
+    "note": "OOF CSV に較正済み win/show 確率を同梱"
+  },
+  "preset_package": {
+    "package_version": "pro_tactic_v1",
+    "promotion_reference": "phase_t_u_production_promotion_20260610",
+    "promotion_approach_version": "u_prod_promotion_v1",
+    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610"
+  },
+  "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d",
+  "presets": [
+    {
+      "preset_id": "standard",
+      "preset_version": "production_v2c_reopt_20260610",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d"
+    },
+    {
+      "preset_id": "conservative",
+      "preset_version": "conservative_v1",
+      "selector_id": "greedy_marginal",
+      "selector_version": "greedy_marginal_v1",
+      "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d"
+    },
+    {
+      "preset_id": "diversified",
+      "preset_version": "diversified_v1",
+      "selector_id": "greedy_marginal",
+      "selector_version": "greedy_marginal_v1",
+      "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d"
+    },
+    {
+      "preset_id": "aggressive",
+      "preset_version": "aggressive_v1",
+      "selector_id": "greedy_marginal",
+      "selector_version": "greedy_marginal_v1",
+      "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d"
+    },
+    {
+      "preset_id": "gamble",
+      "preset_version": "gamble_v1",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "config_hash": "2eee4cbe6726a28a88f58b4bd79066effb5082f6f51141d28958ece031e42d8d"
+    }
+  ],
+  "metrics": {
+    "R04": 343.6363636363636,
+    "R05": 243.63636363636365,
+    "BA03": 0.16125781092521668,
+    "K03": -1.2574690091857665
+  },
+  "systems": [
+    "standard",
+    "conservative",
+    "diversified",
+    "aggressive",
+    "gamble"
+  ]
+}

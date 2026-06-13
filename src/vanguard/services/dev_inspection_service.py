@@ -906,16 +906,10 @@ def run_dev_dry_run_prediction(
     started_at = _now_iso()
     data_version = _build_data_version(race_id=race_id, snapshot_at=started_at)
     tactic: ProRaceTactic | None = None
-    if (
-        pro_race_tactic
-        and pro_race_tactic not in ("standard", "")
-        and pro_race_tactic in ("conservative", "diversify", "aggressive", "gamble")
-    ):
-        tactic = cast(ProRaceTactic, pro_race_tactic)
-    sealed_check_tactic: ProRaceTactic | None = None
     if pro_race_tactic and pro_race_tactic not in ("standard", ""):
         sealed_check_tactic = cast(ProRaceTactic, pro_race_tactic)
-    assert_pro_race_tactic_not_sealed(sealed_check_tactic)
+        assert_pro_race_tactic_not_sealed(sealed_check_tactic)
+        tactic = sealed_check_tactic
 
     payload = _build_prediction_payload(
         detail=detail,

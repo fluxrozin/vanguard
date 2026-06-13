@@ -24,6 +24,7 @@ from vanguard.analysis.standard_v3_unified_backtest_review import _attach_equity
 from vanguard.analysis.standard_v3_unified_comparison import (
     PRO_PRESET_SLOTS,
     UnifiedLongtermArtifact,
+    UnifiedPresetSlot,
     build_unified_longterm_artifact,
     collect_unified_quad_run,
     save_unified_longterm_artifact,
@@ -36,6 +37,89 @@ REVIEW_APPROACH_VERSION = "pro_preset_quint_backtest_review_v2_full"
 APPROACH_VERSION = "pro_preset_quint_longterm_v1"
 
 PRO_COLUMN_ORDER: tuple[tuple[str, str], ...] = tuple((s.key, s.label) for s in PRO_PRESET_SLOTS)
+U4_APPROACH_VERSION = "u4_production_lineup_longterm_v1"
+U4_COLUMN_ORDER: tuple[tuple[str, str], ...] = ()  # build 時に解決
+
+
+def _unified_slots_from_u4() -> tuple[UnifiedPresetSlot, ...]:
+    from vanguard.analysis.u4_production_lineup_audit import U4_PRODUCTION_LINEUP_SLOTS
+
+    return tuple(
+        UnifiedPresetSlot(key=slot.key, label=slot.label, kind="experiment") for slot in U4_PRODUCTION_LINEUP_SLOTS
+    )
+
+
+def build_u4_production_backtest_review_artifact(
+    *,
+    window_to_path: dict[str, Path] | None = None,
+    params_toml: Path = DEFAULT_PARAMS_TOML,
+    base_params: PortfolioParams | None = None,
+    settlement_supplements: dict[str, Path] | None = None,
+    config: LongtermRunConfig | None = None,
+) -> BacktestReviewArtifact:
+    """U4 本番ラインアップ (標準+集中+守備) の長期 BT + 指南書拡張指標."""
+    from vanguard.analysis.u4_production_lineup_audit import collect_u4_production_audit_run
+
+    cfg = config or LongtermRunConfig()
+    slots = _unified_slots_from_u4()
+    run = collect_u4_production_audit_run(
+        window_to_path=window_to_path,
+        params_toml=params_toml,
+        base_params=base_params,
+        settlement_supplements=settlement_supplements,
+        config=cfg,
+    )
+    longterm = build_unified_longterm_artifact(
+        collection=run,
+        params_toml=params_toml,
+        config=cfg,
+        slots=slots,
+        note=(
+            "U4 本番ラインアップ: 標準 (ワイド除外) + 集中 (gamble_v1) + 守備 (def_s2_wide_exclude)。"
+            "同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。"
+            "比較設計 F: 系全体 (モデル + プリセット + ゲート) として比較。"
+        ),
+    )
+    longterm["approach"] = "u4_production_lineup"
+    longterm["approach_version"] = U4_APPROACH_VERSION
+
+    oof_paths = tuple(run.resolved.values())
+    model_base = compute_model_metrics_from_oof(oof_paths=oof_paths)
+    race_wise = compute_race_wise_auc_metrics(window_to_path=run.resolved)
+    cal_bins = [
+        as_dict(item)
+        for item in as_list(model_base.get("calibration_bins"))
+        if isinstance(model_base, dict) and isinstance(item, dict)
+    ]
+    ece = _compute_ece_from_calibration_bins(cal_bins)
+
+    return cast(
+        BacktestReviewArtifact,
+        {
+            "generated_at": datetime.now(tz=UTC).isoformat(),
+            "approach_version": REVIEW_APPROACH_VERSION,
+            "guide_reference": REPORTING_GUIDE_PATH,
+            "longterm": longterm,
+            "model_metrics": {
+                "horse_level": model_base,
+                "race_wise_auc": race_wise,
+                "calibration_ece": ece,
+                "oof_ranking": compute_oof_ranking_metrics(oof_paths=oof_paths),
+            },
+            "skip_metrics": run.skip_metrics,
+            "payout_concentration": run.payout_concentration,
+            "preset_guide_analysis": run.preset_guide_analysis,
+            "preset_extended": run.preset_extended,
+            "guide_comparison_stats": run.guide_comparison_stats,
+            "guide_coverage": _guide_coverage_flags(),
+            "unified": True,
+            "column_order": [[slot.key, slot.label] for slot in _unified_slots_from_u4()],
+            "comparison_design": "F",
+            "comparison_purpose": "U4 本番ラインアップ性能監査 (標準+集中+守備)",
+            "lineup_mode": "u4_production",
+        },
+    )
+
 
 DEFAULT_JSON = Path("artifacts/monitoring/pro_preset_quint_longterm_phase_t_adjusted_20260609.json")
 DEFAULT_REVIEW_MD = Path("docs/review/pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md")

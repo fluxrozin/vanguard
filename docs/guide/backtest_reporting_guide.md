@@ -210,7 +210,7 @@ CLV: N/A
 - 性能監査の結果を、そのまま本番採用の根拠にしない（採用レビューを別途実施する）
 - 未使用期間の「後半窓」を、封印テストの代替として開封済み扱いにしない
 
-性能監査の典型例: `docs/review/20260610_five_presets_performance_audit_fpa001/`  
+性能監査の典型例: `docs/review/archives/20260610_five_presets_performance_audit_fpa001/`（FPA002 は同 `archives/` 配下）  
 実装正本: `src/vanguard/analysis/five_presets_performance_audit.py`
 
 単体系のみのレビューでも、選んだ種別のフル契約に従う。  

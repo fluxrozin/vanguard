@@ -4,12 +4,14 @@
 
 - **目的**: 完成済み五プリセットの長期性能監査を再現する
 - **判断**: 採用テストではない。結果後の設定変更は禁止
-- **いま関係あること**: 同一コマンドで `docs/review/20260610_five_presets_performance_audit_fpa001/` が再生成される
+- **いま関係あること**: 同一コマンドで `docs/review/archives/20260613_five_presets_performance_audit_fpa002/` が再生成される
 
 ## コマンド
 
 ```bash
-uv run python scripts/run_five_presets_performance_audit.py --review-id 20260610_five_presets_performance_audit_fpa001
+uv run python scripts/run_five_presets_performance_audit.py \
+  --review-id 20260613_five_presets_performance_audit_fpa002 \
+  --output-root docs/review/archives
 ```
 
 ## 入力

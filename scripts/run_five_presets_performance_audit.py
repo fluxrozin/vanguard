@@ -1,10 +1,11 @@
-"""完成済み五プリセット長期性能監査を実行する."""
+"""完成済みプリセット長期性能監査を実行する."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 from pathlib import Path
+from typing import cast
 
 import structlog
 
@@ -16,18 +17,25 @@ from vanguard.analysis.five_presets_performance_audit import (
 )
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
+from vanguard.analysis.u4_production_lineup_audit import LineupMode
 
 logger = structlog.get_logger()
 
 
 def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="完成済み五プリセット長期性能監査 (vNext-2 フルレビュー)")
+    parser = argparse.ArgumentParser(description="完成済みプリセット長期性能監査 (vNext-2 フルレビュー)")
     parser.add_argument("--params-toml", type=Path, default=DEFAULT_PARAMS_TOML)
     parser.add_argument("--oof-path", type=Path, default=V2C_CALIBRATED_OOF)
     parser.add_argument("--performance-test-start", default=PERFORMANCE_TEST_START)
     parser.add_argument("--performance-test-end", default=PERFORMANCE_TEST_END)
     parser.add_argument("--normalize-budget-jpy", type=int, default=3000)
     parser.add_argument("--max-races-per-window", type=int, default=0)
+    parser.add_argument(
+        "--lineup",
+        choices=("u4_production", "legacy_five"),
+        default="u4_production",
+        help="u4_production=標準+集中+守備 (本番正本) / legacy_five=旧5プリセット",
+    )
     parser.add_argument("--review-date", default=None, help="YYYYMMDD (default: 今日 UTC)")
     parser.add_argument("--review-id", default=None, help="review_id 全体 (指定時は run-id を無視)")
     parser.add_argument("--run-id", default=None, help="review_id 末尾の run_id")
@@ -47,6 +55,7 @@ def main() -> None:
         max_races_per_window=int(args.max_races_per_window),
         review_date=args.review_date,
         run_id=args.run_id,
+        lineup_mode=cast(LineupMode, args.lineup),
     )
     if args.review_id:
         review_id = str(args.review_id)

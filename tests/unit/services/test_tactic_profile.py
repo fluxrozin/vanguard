@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.models.prediction import ProRaceTactic
 from vanguard.services.tactic_profile import (
     Q4_SEALED_TACTICS,
     TACTIC_DELTAS,
@@ -267,6 +268,18 @@ def test_assert_pro_race_tactic_not_sealed_rejects_focus_when_gamble_sealed(
     )
     with pytest.raises(SealedProRaceTacticError, match="focus"):
         assert_pro_race_tactic_not_sealed("focus")
+
+
+@pytest.mark.parametrize(
+    "tactic",
+    ["conservative", "diversify", "aggressive"],
+)
+def test_assert_pro_race_tactic_not_sealed_rejects_u4_offline_tactic(
+    tactic: ProRaceTactic,
+) -> None:
+    """U4 本線外戦術は predict/dry-run 選択不可であること."""
+    with pytest.raises(SealedProRaceTacticError, match="U4 本線外"):
+        assert_pro_race_tactic_not_sealed(tactic)
 
 
 def test_build_tactic_profile_snapshot() -> None:

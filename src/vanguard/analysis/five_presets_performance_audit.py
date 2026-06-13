@@ -1,4 +1,4 @@
-"""完成済み五プリセットの長期性能監査 — backtest_reporting_guide vNext-2 成果物出力."""
+"""完成済みプリセットの長期性能監査 — backtest_reporting_guide vNext-2 成果物出力."""
 
 from __future__ import annotations
 
@@ -41,11 +41,20 @@ from vanguard.analysis.pro_preset_quint_backtest_review import (
     REPORTING_GUIDE_PATH,
     REVIEW_APPROACH_VERSION,
     build_pro_quint_backtest_review_artifact,
+    build_u4_production_backtest_review_artifact,
 )
 from vanguard.analysis.pro_preset_quint_full_report import render_pro_quint_full_work_review_markdown
 from vanguard.analysis.standard_v3_backtest_review import BacktestReviewArtifact, _attach_equity_svg_files
 from vanguard.analysis.standard_v3_longterm_comparison import LongtermRunConfig
-from vanguard.analysis.standard_v3_unified_comparison import PRO_PRESET_SLOTS
+from vanguard.analysis.standard_v3_unified_comparison import PRO_PRESET_SLOTS, collect_unified_quad_run
+from vanguard.analysis.u4_production_lineup_audit import (
+    U4_PRESET_PACKAGE_VERSION,
+    U4_PRODUCTION_LINEUP_SLOTS,
+    U4_PROMOTION_REFERENCE,
+    AuditLineupSlot,
+    LineupMode,
+    collect_u4_production_audit_run,
+)
 from vanguard.services.tactic_profile import get_tactic_profile
 
 logger = structlog.get_logger()
@@ -164,6 +173,7 @@ class PerformanceAuditConfig:
     max_races_per_window: int = 0
     review_date: str | None = None
     run_id: str | None = None
+    lineup_mode: LineupMode = "u4_production"
 
 
 @dataclass(frozen=True)
@@ -178,7 +188,83 @@ class PerformanceAuditResult:
     command: str
 
 
+def resolve_audit_slots(cfg: PerformanceAuditConfig) -> tuple[AuditLineupSlot, ...]:
+    """監査の比較スロット一覧を返す."""
+    if cfg.lineup_mode == "u4_production":
+        return U4_PRODUCTION_LINEUP_SLOTS
+    return tuple(
+        AuditLineupSlot(
+            key=slot.key,
+            label=slot.label,
+            preset_version=PRESET_VERSION_BY_KEY.get(slot.key, "unknown"),
+            pro_race_tactic=DASHBOARD_PRESET_TO_TACTIC[slot.key],
+            selector_id="unknown",
+        )
+        for slot in PRO_PRESET_SLOTS
+    )
+
+
+def _audit_topic_slug(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_production":
+        return "u4_production_performance_audit"
+    return "five_presets_performance_audit"
+
+
+def _audit_review_title(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_production":
+        return "# U4本番ラインアップ長期性能監査レビュー (完全版)"
+    return "# 完成済み五プリセット長期性能監査レビュー (完全版)"
+
+
+def _audit_lineup_description(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_production":
+        return "U4 本番ラインアップ (標準/集中/守備)"
+    return "五プリセット (標準/保守/分散/積極/勝負)"
+
+
+def _ensure_fresh_settlement_supplements(
+    *,
+    eval_paths: dict[str, Path],
+    settlement_dir: Path,
+) -> dict[str, Path]:
+    """OOF レース数と supplement の乖離があれば DB から再出力する."""
+    supplements = resolve_settlement_supplements(
+        window_to_path=eval_paths,
+        settlement_dir=settlement_dir,
+        export_missing=True,
+    )
+    force = False
+    for window_key, pred_path in eval_paths.items():
+        supplement_path = supplements.get(window_key)
+        if supplement_path is None or not supplement_path.is_file():
+            force = True
+            break
+        oof_df = pd.read_csv(pred_path, usecols=["race_id"])
+        sup_df = pd.read_csv(supplement_path, usecols=["race_id"])
+        oof_races = set(oof_df["race_id"].astype(str).str.strip())
+        sup_races = set(sup_df["race_id"].astype(str).str.strip())
+        if oof_races - sup_races:
+            force = True
+            logger.info(
+                "settlement supplement が OOF より不足 — 再出力",
+                window=window_key,
+                missing_races=len(oof_races - sup_races),
+            )
+            break
+    if force:
+        supplements = resolve_settlement_supplements(
+            window_to_path=eval_paths,
+            settlement_dir=settlement_dir,
+            export_missing=True,
+            force_export=True,
+        )
+    return supplements
+
+
 def _date_mask(frame: pd.DataFrame, start: str, end: str) -> pd.Series:
+    dates = pd.to_datetime(frame["race_date"], errors="coerce")
+    return (dates >= pd.Timestamp(start)) & (dates <= pd.Timestamp(end))
+
     dates = pd.to_datetime(frame["race_date"], errors="coerce")
     return (dates >= pd.Timestamp(start)) & (dates <= pd.Timestamp(end))
 
@@ -239,22 +325,32 @@ def build_performance_audit_lineage(
         "note": "OOF CSV に較正済み win/show 確率を同梱",
     }
     preset_package_block = {
-        "package_version": PRESET_PACKAGE_VERSION,
-        "promotion_reference": PROMOTION_REFERENCE,
+        "package_version": U4_PRESET_PACKAGE_VERSION if cfg.lineup_mode == "u4_production" else PRESET_PACKAGE_VERSION,
+        "promotion_reference": U4_PROMOTION_REFERENCE if cfg.lineup_mode == "u4_production" else PROMOTION_REFERENCE,
         "promotion_approach_version": U_PROD_PROMOTION_VERSION,
         "standard_reopt_root": str(DEFAULT_REOPT_ROOT),
+        "lineup_mode": cfg.lineup_mode,
     }
     comparison_targets: list[dict[str, str]] = []
-    for slot in PRO_PRESET_SLOTS:
-        selector_mode = _resolve_selector_mode(preset_key=slot.key, artifact=artifact)
-        selector_id = _selector_id_for_mode(selector_mode)
+    slots = resolve_audit_slots(cfg)
+    for slot in slots:
+        if cfg.lineup_mode == "u4_production":
+            selector_mode = slot.selector_id.replace("_portfolio_selector", "").replace("_marginal", "")
+            selector_id = slot.selector_id
+            preset_version = slot.preset_version
+            pro_race_tactic = slot.pro_race_tactic
+        else:
+            selector_mode = _resolve_selector_mode(preset_key=slot.key, artifact=artifact)
+            selector_id = _selector_id_for_mode(selector_mode)
+            preset_version = PRESET_VERSION_BY_KEY.get(slot.key, "unknown")
+            pro_race_tactic = slot.pro_race_tactic
         comparison_targets.append(
             {
                 "system_id": slot.key,
                 "preset_id": slot.key,
                 "preset_name": slot.label,
-                "preset_version": PRESET_VERSION_BY_KEY.get(slot.key, "unknown"),
-                "pro_race_tactic": DASHBOARD_PRESET_TO_TACTIC[slot.key],
+                "preset_version": preset_version,
+                "pro_race_tactic": pro_race_tactic,
                 "selector_id": selector_id,
                 "selector_version": f"{selector_id}_v1",
                 "selector_mode": selector_mode,
@@ -380,7 +476,7 @@ def _git_metadata() -> dict[str, object]:
 def _resolve_review_id(cfg: PerformanceAuditConfig) -> str:
     date_part = cfg.review_date or datetime.now(tz=UTC).strftime("%Y%m%d")
     run_id = cfg.run_id or datetime.now(tz=UTC).strftime("%H%M%S")
-    return f"{date_part}_five_presets_performance_audit_{run_id}"
+    return f"{date_part}_{_audit_topic_slug(cfg)}_{run_id}"
 
 
 def load_performance_audit_oof(cfg: PerformanceAuditConfig) -> tuple[pd.DataFrame, dict[str, object]]:
@@ -456,10 +552,11 @@ def build_period_breakdown(
     purchased_frames: Mapping[str, pd.DataFrame],
     *,
     oof_race_count: int,
+    slots: Sequence[AuditLineupSlot],
 ) -> list[dict[str, object]]:
     """系ごと・期間スライスごとの成績表を構築する."""
     rows: list[dict[str, object]] = []
-    slot_labels = {slot.key: slot.label for slot in PRO_PRESET_SLOTS}
+    slot_labels = {slot.key: slot.label for slot in slots}
     for slice_def in PERIOD_SLICES:
         for preset_key, tickets in purchased_frames.items():
             sliced = _slice_tickets(tickets, slice_def["start"], slice_def["end"])
@@ -488,29 +585,39 @@ def build_performance_audit_artifact(
 
     tmp_root = Path(f"artifacts/baseline_phase_t/five_presets_performance_audit_{EVAL_WINDOW_KEY}")
     eval_paths = write_eval_set_oof_window(oof_df, output_root=tmp_root, eval_key=EVAL_WINDOW_KEY)
-    supplements = resolve_settlement_supplements(
-        window_to_path=eval_paths,
+    supplements = _ensure_fresh_settlement_supplements(
+        eval_paths=eval_paths,
         settlement_dir=Path(f"artifacts/settlement_supplements/five_presets_performance_audit_{EVAL_WINDOW_KEY}"),
-        export_missing=True,
     )
     run_cfg = LongtermRunConfig(
         params_toml=audit_cfg.params_toml,
         normalize_budget_jpy=audit_cfg.normalize_budget_jpy,
         max_races_per_window=audit_cfg.max_races_per_window,
     )
-    artifact_out = build_pro_quint_backtest_review_artifact(
-        window_to_path=eval_paths,
-        params_toml=audit_cfg.params_toml,
-        settlement_supplements=supplements,
-        config=run_cfg,
-    )
+    slots = resolve_audit_slots(audit_cfg)
+    if audit_cfg.lineup_mode == "u4_production":
+        artifact_out = build_u4_production_backtest_review_artifact(
+            window_to_path=eval_paths,
+            params_toml=audit_cfg.params_toml,
+            settlement_supplements=supplements,
+            config=run_cfg,
+        )
+    else:
+        artifact_out = build_pro_quint_backtest_review_artifact(
+            window_to_path=eval_paths,
+            params_toml=audit_cfg.params_toml,
+            settlement_supplements=supplements,
+            config=run_cfg,
+        )
     artifact: dict[str, object] = dict(artifact_out)
-    artifact["comparison_design"] = "D"
+    artifact["comparison_design"] = "F" if audit_cfg.lineup_mode == "u4_production" else "D"
     artifact["comparison_purpose"] = COMPARISON_PURPOSE
     artifact["comparison_type"] = COMPARISON_TYPE
+    artifact["lineup_mode"] = audit_cfg.lineup_mode
     artifact["performance_audit"] = {
         "purpose": COMPARISON_PURPOSE,
         "comparison_type": COMPARISON_TYPE,
+        "lineup_mode": audit_cfg.lineup_mode,
         "performance_test_period": f"{audit_cfg.performance_test_start}--{audit_cfg.performance_test_end}",
         "sealed_test_period": audit_cfg.sealed_test_period,
         "post_result_config_change_forbidden": True,
@@ -518,20 +625,26 @@ def build_performance_audit_artifact(
     }
 
     if purchased_frames is None:
-        from vanguard.analysis.standard_v3_unified_comparison import collect_unified_quad_run
-
-        run = collect_unified_quad_run(
-            window_to_path=eval_paths,
-            params_toml=audit_cfg.params_toml,
-            settlement_supplements=supplements,
-            config=run_cfg,
-            slots=PRO_PRESET_SLOTS,
-        )
+        if audit_cfg.lineup_mode == "u4_production":
+            run = collect_u4_production_audit_run(
+                window_to_path=eval_paths,
+                params_toml=audit_cfg.params_toml,
+                settlement_supplements=supplements,
+                config=run_cfg,
+            )
+        else:
+            run = collect_unified_quad_run(
+                window_to_path=eval_paths,
+                params_toml=audit_cfg.params_toml,
+                settlement_supplements=supplements,
+                config=run_cfg,
+                slots=PRO_PRESET_SLOTS,
+            )
         purchased_frames = run.purchased_frames
 
     race_count_raw = coverage.get("race_count", 0)
     race_count = as_int(race_count_raw) or 0
-    period_rows = build_period_breakdown(purchased_frames, oof_race_count=race_count)
+    period_rows = build_period_breakdown(purchased_frames, oof_race_count=race_count, slots=slots)
     artifact["period_breakdown"] = period_rows
     return cast(BacktestReviewArtifact, artifact), coverage
 
@@ -620,7 +733,7 @@ def _build_frontmatter(
         f'review_id: "{review_id}"',
         f'generated_at: "{generated_at}"',
         'review_type: "performance_audit"',
-        'topic: "five_presets_performance_audit"',
+        f'topic: "{_audit_topic_slug(cfg)}"',
         f'comparison_type: "{COMPARISON_TYPE}"',
         'verdict: "continue_review"',
         "proceed: true",
@@ -778,28 +891,50 @@ def _md_table_row(cells: Sequence[str]) -> str:
 def _build_audit_executive_summary(
     artifact: BacktestReviewArtifact,
     coverage: Mapping[str, object],
+    cfg: PerformanceAuditConfig,
 ) -> str:
     """性能監査向けエグゼクティブサマリーを生成する."""
     by_preset = _extract_preset_metrics(artifact)
     race_count = coverage.get("race_count", "—")
     data_end = coverage.get("actual_data_end", "—")
     gap = coverage.get("data_gap_after")
+    slots = resolve_audit_slots(cfg)
     best_key = max(by_preset, key=lambda k: as_float(by_preset[k].get("roi")), default="standard")
     best = by_preset.get(best_key, {})
-    best_label = next((s.label for s in PRO_PRESET_SLOTS if s.key == best_key), best_key)
-    gamble = by_preset.get("gamble", {})
+    best_label = next((s.label for s in slots if s.key == best_key), best_key)
     standard = by_preset.get("standard", {})
-    diversified = by_preset.get("diversified", {})
-    div_n = as_int(diversified.get("n_bets")) or 0
-    div_note = f"分散は購入数 {div_n} と極小のため回収率は参考値である。" if div_n < 100 else ""
+    focus = by_preset.get("focus", by_preset.get("gamble", {}))
+    defensive = by_preset.get("defensive", {})
+    small_sample_notes: list[str] = []
+    for slot in slots:
+        n_bets = as_int(by_preset.get(slot.key, {}).get("n_bets")) or 0
+        if n_bets < 100:
+            small_sample_notes.append(f"{slot.label}は購入数 {n_bets} と極小のため回収率は参考値である。")
     gap_note = f" 要求終端までの欠損: {gap}。" if gap else ""
+    lineup_desc = _audit_lineup_description(cfg)
+    if cfg.lineup_mode == "u4_production":
+        detail = (
+            f"標準は {as_float(standard.get('roi')) * 100:.2f}%・"
+            f"集中は {as_float(focus.get('roi')) * 100:.2f}%・"
+            f"守備は {as_float(defensive.get('roi')) * 100:.2f}% である。"
+        )
+    else:
+        diversified = by_preset.get("diversified", {})
+        div_n = as_int(diversified.get("n_bets")) or 0
+        if div_n < 100:
+            small_sample_notes.append(f"分散は購入数 {div_n} と極小のため回収率は参考値である。")
+        detail = (
+            f"標準は {as_float(standard.get('roi')) * 100:.2f}%・"
+            f"勝負は {as_float(focus.get('roi')) * 100:.2f}% である。"
+        )
+    sample_note = " ".join(small_sample_notes)
     return (
         f"対象は v2c 正本 OOF・{race_count} レース・期間 {PERFORMANCE_TEST_START}〜{data_end} である。"
-        f"五プリセット (標準/保守/分散/積極/勝負) の完成品性能を測定した。採用判定ではない。{gap_note} "
+        f"{lineup_desc} の完成品性能を測定した。採用判定ではない。{gap_note} "
         f"全体回収率最大は **{best_label}** ({as_float(best.get('roi')) * 100:.2f}%)。"
-        f"標準は {as_float(standard.get('roi')) * 100:.2f}%・勝負は {as_float(gamble.get('roi')) * 100:.2f}% である。"
-        f"{div_note} "
-        "2026年YTD は標準・積極・勝負がマイナス圏。封印テストは実施しない。"
+        f"{detail} "
+        f"{sample_note} "
+        "2026年YTD は一部プリセットがマイナス圏。封印テストは実施しない。"
         "最終判定は **継続監視 (continue_review)**。"
     )
 
@@ -808,6 +943,7 @@ def _replace_executive_summary_section(
     body: str,
     artifact: BacktestReviewArtifact,
     coverage: Mapping[str, object],
+    cfg: PerformanceAuditConfig,
 ) -> str:
     marker = "## 2. エグゼクティブサマリー (指南書 §7.4)"
     if marker not in body:
@@ -818,7 +954,7 @@ def _replace_executive_summary_section(
         [
             marker,
             "",
-            _build_audit_executive_summary(artifact, coverage),
+            _build_audit_executive_summary(artifact, coverage, cfg),
             "",
             "---",
             tail_parts[1] if len(tail_parts) > 1 else "",
@@ -839,7 +975,7 @@ def render_performance_audit_review_markdown(
     body = render_pro_quint_full_work_review_markdown(artifact)
     body = body.replace(
         "# 現行標準 + 四戦術 長期バックテスト比較レビュー (完全版)",
-        "# 完成済み五プリセット長期性能監査レビュー (完全版)",
+        _audit_review_title(cfg),
     )
     body = body.replace(
         "本レポートは `docs/guide/backtest_reporting_guide.md` §9・§10.3 (複数系比較) に沿う。"
@@ -847,7 +983,7 @@ def render_performance_audit_review_markdown(
         "本レポートは `docs/guide/backtest_reporting_guide.md` (vNext-2) に沿う性能監査である。"
         "採用テストではなく完成品プリセットの性能測定が目的である。",
     )
-    body = _replace_executive_summary_section(body, artifact, coverage)
+    body = _replace_executive_summary_section(body, artifact, coverage, cfg)
     body = _inject_component_identity_section(body, lineage)
     frontmatter = _build_frontmatter(
         review_id=review_id,
@@ -1048,12 +1184,29 @@ def _write_metrics_bundle(review_dir: Path, artifact: BacktestReviewArtifact) ->
         )
 
 
+def _slots_from_artifact(artifact: BacktestReviewArtifact) -> tuple[AuditLineupSlot, ...]:
+    """artifact の lineup_mode から比較スロットを復元する."""
+    lineup_mode = str(artifact.get("lineup_mode", "legacy_five"))
+    if lineup_mode == "u4_production":
+        return U4_PRODUCTION_LINEUP_SLOTS
+    return tuple(
+        AuditLineupSlot(
+            key=slot.key,
+            label=slot.label,
+            preset_version=PRESET_VERSION_BY_KEY.get(slot.key, "unknown"),
+            pro_race_tactic=DASHBOARD_PRESET_TO_TACTIC[slot.key],
+            selector_id="unknown",
+        )
+        for slot in PRO_PRESET_SLOTS
+    )
+
+
 def _write_figures(review_dir: Path, artifact: BacktestReviewArtifact) -> None:
     figures_dir = review_dir / "figures"
     figures_dir.mkdir(parents=True, exist_ok=True)
     preset_ext = as_dict(artifact.get("preset_extended"))
     overlay_points: list[tuple[str, list[dict[str, object]]]] = []
-    for slot in PRO_PRESET_SLOTS:
+    for slot in _slots_from_artifact(artifact):
         ext = as_dict(preset_ext.get(slot.key))
         eq = as_dict(ext.get("equity_curve"))
         if eq.get("available"):
@@ -1119,6 +1272,7 @@ def _build_summary_json(
         "verdict": "continue_review",
         "comparison_type": COMPARISON_TYPE,
         "purpose": COMPARISON_PURPOSE,
+        "lineup_mode": lineage["preset_package"].get("lineup_mode", "legacy_five"),
         "primary_system_id": best_key,
         "model": {
             "model_id": lineage["model"]["model_id"],
@@ -1202,6 +1356,7 @@ def _write_run_metadata(
         },
         "comparison_type": COMPARISON_TYPE,
         "purpose": COMPARISON_PURPOSE,
+        "lineup_mode": cfg.lineup_mode,
         "performance_test_period": f"{cfg.performance_test_start}--{cfg.performance_test_end}",
         "sealed_test_period": cfg.sealed_test_period,
         "coverage": dict(coverage),
@@ -1213,7 +1368,7 @@ def _write_run_metadata(
         "params_toml": str(cfg.params_toml),
         "oof_path": str(cfg.oof_path),
         "normalize_budget_jpy": cfg.normalize_budget_jpy,
-        "preset_keys": [slot.key for slot in PRO_PRESET_SLOTS],
+        "preset_keys": [slot.key for slot in resolve_audit_slots(cfg)],
         "bootstrap": {
             "method": "block",
             "block_length": "2 weeks",
@@ -1224,16 +1379,25 @@ def _write_run_metadata(
     (review_dir / "run_metadata.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _write_reproduction_md(review_dir: Path, *, review_id: str, command: str) -> None:
+def _write_reproduction_md(
+    review_dir: Path,
+    *,
+    review_id: str,
+    command: str,
+    cfg: PerformanceAuditConfig,
+    coverage: Mapping[str, object],
+) -> None:
+    data_end = coverage.get("actual_data_end", OOF_DATA_MAX_DATE)
+    lineup_desc = _audit_lineup_description(cfg)
     text = "\n".join(
         [
             "# 再現手順",
             "",
             "## 要点",
             "",
-            "- **目的**: 完成済み五プリセットの長期性能監査を再現する",
+            f"- **目的**: {lineup_desc} の長期性能監査を再現する",
             "- **判断**: 採用テストではない。結果後の設定変更は禁止",
-            "- **いま関係あること**: 同一コマンドで `docs/review/" + review_id + "/` が再生成される",
+            f"- **いま関係あること**: 同一コマンドで `docs/review/{review_id}/` が再生成される",
             "",
             "## コマンド",
             "",
@@ -1246,11 +1410,13 @@ def _write_reproduction_md(review_dir: Path, *, review_id: str, command: str) ->
             f"- OOF: `{V2C_CALIBRATED_OOF}`",
             f"- 設定: `{DEFAULT_PARAMS_TOML}`",
             f"- 期間: `{PERFORMANCE_TEST_START}--{PERFORMANCE_TEST_END}`",
+            f"- ラインアップ: `{cfg.lineup_mode}`",
             "",
             "## 注意",
             "",
-            f"- OOF 実データは `{OOF_DATA_MAX_DATE}` まで。以降は N/A。",
+            f"- OOF 実データ終端: `{data_end}`",
             "- 封印テストは実施しない (`sealed_test_period: null`)。",
+            "- settlement supplement は OOF レース数と乖離時に自動再出力される。",
             "",
         ]
     )
@@ -1296,7 +1462,7 @@ def export_performance_audit_package(
         lineage=enriched_lineage,
     )
     _write_config_snapshot(review_dir, cfg, enriched_lineage)
-    _write_reproduction_md(review_dir, review_id=review_id, command=command)
+    _write_reproduction_md(review_dir, review_id=review_id, command=command, cfg=cfg, coverage=coverage)
     _write_metrics_bundle(review_dir, enriched)
     _write_figures(review_dir, enriched)
     logs_dir = review_dir / "logs"
@@ -1320,7 +1486,10 @@ def run_five_presets_performance_audit(
     audit_cfg = cfg or PerformanceAuditConfig()
     review_id = _resolve_review_id(audit_cfg)
     review_dir = output_root / review_id
-    command = f"uv run python scripts/run_five_presets_performance_audit.py --review-id {review_id}"
+    command = (
+        f"uv run python scripts/run_five_presets_performance_audit.py "
+        f"--lineup {audit_cfg.lineup_mode} --review-id {review_id}"
+    )
 
     stdout_buffer = io.StringIO()
     stderr_buffer = io.StringIO()
