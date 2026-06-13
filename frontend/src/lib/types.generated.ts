@@ -3294,6 +3294,11 @@ export interface components {
        * @default
        */
       condition_line: string;
+      /**
+       * Eligibility Codes
+       * @description JV eligibility_cd 配列 (先頭非ゼロが条件表示に使われる)
+       */
+      eligibility_codes?: string[];
       /** Starter Count */
       starter_count: number;
       /**
