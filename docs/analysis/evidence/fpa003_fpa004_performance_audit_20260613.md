@@ -54,12 +54,12 @@ uv run python scripts/run_five_presets_performance_audit.py \
 
 ## 4. 未完了（指南書チェックリスト · 別タスク）
 
-| 項目                     | 状態                          |
-| ------------------------ | ----------------------------- |
-| 封印テスト / 後半窓感度  | 未設定                        |
-| DSR / PBSR               | 未計算                        |
-| CLV (`odds_at_decision`) | 次回 BT から必須カラム化      |
-| PNG 図表                 | SVG 代替（matplotlib 未導入） |
+| 項目                     | 状態                                                                   |
+| ------------------------ | ---------------------------------------------------------------------- |
+| 封印テスト / 後半窓感度  | 未設定（W5 中期）                                                      |
+| DSR / PBSR               | ✅ **2026-06-13 配線** — `guide_comparison_statistics`                 |
+| CLV (`odds_at_decision`) | ✅ **2026-06-13 必須化** — `standard_v3_audit_collect` · 次回 FPA 反映 |
+| PNG 図表                 | SVG 代替（matplotlib 未導入 · W5 中期）                                |
 
 ---
 

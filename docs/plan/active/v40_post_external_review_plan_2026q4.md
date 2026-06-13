@@ -1,6 +1,6 @@
 # v40 次四半期開発計画 — post 外部レビュー（2026 Q4 草案）
 
-Status: **active** — 合議 [`v40_quarterly_plan_council_minutes_20260612.md`](../../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) **2026-06-12 可決**  
+Status: **closed** — v41 へ引き継ぎ [`v41_guide_gaps_and_m10_plan_2026q2.md`](./v41_guide_gaps_and_m10_plan_2026q2.md) · 合議 [`v40_quarterly_plan_council_minutes_20260612.md`](../../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) **2026-06-12 可決** · **2026-06-13 クローズ**  
 Related: [`p2_fix_plan_20260612.md`](../../analysis/plans/p2_fix_plan_20260612.md) · [`09_vanguard_integrated_final_review.md`](../../review/09_vanguard_integrated_final_review.md) · [`development-posture.md`](../../guide/development-posture.md)
 
 **開発姿勢**: **本番運用なし** — 本計画の成果は **spec / テスト / 開発 Shadow / evidence** に留め、Gate · 層 A · 本番 TOML 自動反映は **行わない**（本番再開合議まで）。
@@ -94,4 +94,4 @@ Related: [`p2_fix_plan_20260612.md`](../../analysis/plans/p2_fix_plan_20260612.m
 | 2026-06-12 | 草案起票（合議待ち · P2 メタ完走に伴う v40 再起票）                                                                               |
 | 2026-06-12 | **合議可決** — 推奨案一括 · Status **active** · [minutes](../../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) |
 | 2026-06-12 | **V2 round 3 完走** — [combo87106_observation_20260612.md](../../analysis/evidence/combo87106_observation_20260612.md)            |
-| 2026-06-13 | **V1-E · P2-full 完走** — [p2_closure_report_20260613.md](../../analysis/evidence/p2_closure_report_20260613.md)                  |
+| 2026-06-13 | **v41 へ引き継ぎ** — Status **closed** · [v41 minutes](../../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md)    |

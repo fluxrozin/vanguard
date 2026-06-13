@@ -35,12 +35,12 @@
 
 **2026-06-08 宣言: 本番運用（実資金・週次本番レーン）は行っていない。** 日付正本は [`development-posture.md`](development-posture.md) **§1.1 時系列表**。
 
-| 項目                            | 開発モードでの扱い                                                                                                                     |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める                                  |
-| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化                                            |
-| **開発主軸**                    | **v40 残** — P2 **2026-06-13 完走** · COMBO 定期観察 · v41 起票待ち · v39 Q3 · U4 **クローズ** · v40 **active**（2026-06-12 合議可決） |
-| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                                                              |
+| 項目                            | 開発モードでの扱い                                                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める                 |
+| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化                           |
+| **開発主軸**                    | **v41 active** — W2 指南書ギャップ **2026-06-13 完走** · W1 M-10 着手 · COMBO round 4 · FPA 定期監視 · v40 **closed** |
+| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                                             |
 
 本書・[`execution-backlog.md`](execution-backlog.md) 内の「DB 待ち」「層 A」「Gate」「Release B 実運用」は、**本番運用再開まで開発ブロッカーにしない**（[`development-posture.md`](development-posture.md) §2.2・§3.1）。
 
@@ -96,14 +96,13 @@
 
 ### 残タスク（戦略レベル · 開発モード · 2026-06-13 改定）
 
-**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**外部レビュー P2 は 2026-06-13 完走**。主軸は **v40 残（COMBO 観察）** · **v41 起票** · **FPA 定期監視**。
+**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**v41 active**（2026-06-13 合議可決）。主軸は **W1 M-10** · **COMBO/FPA 定期監視**。
 
 | 優先     | 内容                                                         | 種別                   | トリガ / 備考                                                                                                                                                 |
 | -------- | ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **—**    | **FPA003/FPA004 性能監査**                                   | ✅ **2026-06-13 完走** | [evidence](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md) · continue_review · 本番 TOML 変更なし                                           |
-| **P2**   | **外部レビュー保守** — M-2〜5 · 同着 · 認証 · ETL follow-up  | ✅ **2026-06-13 完走** | [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md)                                                                         |
-| **次**   | **v41 傘計画** — M-10 · 指南書ギャップ                       | **合議待ち**           | [`meta-score-semantics.md`](../spec/meta-score-semantics.md)                                                                                                  |
-| **継続** | **COMBO-87106** 定期観察                                     | 月次目安               | [round 3](../analysis/evidence/combo87106_observation_20260612.md)                                                                                            |
+| **—**    | **v41 W2** — DSR/PBSR · CLV                                  | ✅ **2026-06-13 完走** | 監査パイプライン配線                                                                                                                                          |
+| **次**   | **v41 W1** — M-10 Meta スコアコード分離                      | **着手**               | [`meta-score-semantics.md`](../spec/meta-score-semantics.md) · 案 A                                                                                           |
+| **継続** | **COMBO-87106** 定期観察                                     | 月次目安               | [round 4](../analysis/evidence/combo87106_observation_20260613.md)                                                                                            |
 | **—**    | **外部レビュー P0/P1**                                       | ✅ **2026-06-12 完走** | PR #7〜#15                                                                                                                                                    |
 | **P1**   | **研究・記録レーン** — AUD-6〜10 BT · Phase M · OTP-E · P5-1 | ✅ **complete**        | [`phase_p1_research_record_closure_20260609.md`](../analysis/evidence/phase_p1_research_record_closure_20260609.md) **2026-06-09**                            |
 | **P2**   | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI | ✅ **2026-06-09 完走** | [`phase_p1_unreflected_impl_closure_20260609.md`](../analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md) · COMBO-87106 推奨 · 本番 TOML 変更なし |
