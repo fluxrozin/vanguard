@@ -57,7 +57,7 @@
 | **F**  | M-9 ETL — 監査式改訂 · PASS                       | PR-P2-8           | ✅ **2026-06-13**       |
 | **G**  | M-10 Meta スコアコード分離（中期）                | PR-P2-M           | v41 以降（合議可決）    |
 
-**follow-up（P1 残）**: PiT 監査 ✅ — [PASS 再監査](../analysis/evidence/pit_race_entry_stats_reaudit_pass_20260613.md) · [22 件 follow-up](../analysis/evidence/upstream_etl_pit_race_entry_stats_22_followup_20260613.md) · M-10 は v41 以降。
+**follow-up（P1 残）**: PiT 監査 ✅ **双方クローズ** — [ETL 了承](../analysis/evidence/upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md) · M-10 は v41 以降。
 
 **P2 残（ETL 不要 · 2026-06-12 完走）**: NAS scheduled · EV-m1 · TC-n1 — ✅ [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md)。
 

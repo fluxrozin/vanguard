@@ -288,7 +288,9 @@ Vanguard は本合意起票日以降、定例監査の PASS 判定を **中央�
 
 ## 改訂履歴
 
-| 日付       | 版  | 内容                                                                                                                                                       |
-| ---------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-06-13 | 1.0 | 初版 · 上流回答 §6.2 採用 · 単独配布用合意書                                                                                                               |
-| 2026-06-13 | 1.1 | exception_cd 改訂 — [`upstream_etl_pit_race_entry_stats_22_followup_20260613.md`](upstream_etl_pit_race_entry_stats_22_followup_20260613.md) · 再監査 PASS |
+| 日付       | 版  | 内容                                                                                                                                                                     |
+| ---------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-06-13 | 1.0 | 初版 · 上流回答 §6.2 採用 · 単独配布用合意書                                                                                                                             |
+| 2026-06-13 | 1.1 | exception_cd 改訂 — 22 件 follow-up 採用 · 再監査 PASS                                                                                                                   |
+| 2026-06-13 | —   | Vanguard 状況報告 — [`upstream_etl_pit_race_entry_stats_vanguard_status_report_20260613.md`](upstream_etl_pit_race_entry_stats_vanguard_status_report_20260613.md)       |
+| 2026-06-13 | —   | ETL 了承返信 · **双方クローズ** — [`upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md`](upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md) |

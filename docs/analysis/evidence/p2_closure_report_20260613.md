@@ -31,18 +31,22 @@
 
 ## M-9 データ PiT（PR-P2-8 · 2026-06-13 完走）
 
-| 段階            | 日付       | 内容                                              | evidence                                                                                                                                         |
-| --------------- | ---------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 初回監査        | 2026-06-12 | 総合式 260 違反検出                               | [`pit_race_entry_stats_audit_20260612.md`](pit_race_entry_stats_audit_20260612.md)                                                               |
-| 上流依頼        | 2026-06-12 | ETL バックフィル依頼                              | [`upstream_etl_pit_race_entry_stats_remediation_request_20260612.md`](upstream_etl_pit_race_entry_stats_remediation_request_20260612.md)         |
-| 上流回答        | 2026-06-13 | 2019 行欠落解消 · 中央式 22 件                    | [`upstream_etl_pit_race_entry_stats_remediation_response_20260613.md`](upstream_etl_pit_race_entry_stats_remediation_response_20260613.md)       |
-| 監査式合意      | 2026-06-13 | PASS 正本 = `horse_finish_jra`                    | [`upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md`](upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md) |
-| 22 件 follow-up | 2026-06-13 | 偽陽性（中止・失格中間走）· exception_cd 改訂提案 | [`upstream_etl_pit_race_entry_stats_22_followup_20260613.md`](upstream_etl_pit_race_entry_stats_22_followup_20260613.md)                         |
-| 再監査 PASS     | 2026-06-13 | seed 固定 · 中央式 **violation_count = 0**        | [`pit_race_entry_stats_reaudit_pass_20260613.md`](pit_race_entry_stats_reaudit_pass_20260613.md)                                                 |
+| 段階            | 日付       | 内容                                                    | evidence                                                                                                                                         |
+| --------------- | ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 初回監査        | 2026-06-12 | 総合式 260 違反検出                                     | [`pit_race_entry_stats_audit_20260612.md`](pit_race_entry_stats_audit_20260612.md)                                                               |
+| 上流依頼        | 2026-06-12 | ETL バックフィル依頼                                    | [`upstream_etl_pit_race_entry_stats_remediation_request_20260612.md`](upstream_etl_pit_race_entry_stats_remediation_request_20260612.md)         |
+| 上流回答        | 2026-06-13 | 2019 行欠落解消 · 中央式 22 件                          | [`upstream_etl_pit_race_entry_stats_remediation_response_20260613.md`](upstream_etl_pit_race_entry_stats_remediation_response_20260613.md)       |
+| 監査式合意      | 2026-06-13 | PASS 正本 = `horse_finish_jra`                          | [`upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md`](upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md) |
+| 22 件 follow-up | 2026-06-13 | 偽陽性（中止・失格中間走）· exception_cd 改訂提案       | [`upstream_etl_pit_race_entry_stats_22_followup_20260613.md`](upstream_etl_pit_race_entry_stats_22_followup_20260613.md)                         |
+| 再監査 PASS     | 2026-06-13 | seed 固定 · 中央式 **violation_count = 0**              | [`pit_race_entry_stats_reaudit_pass_20260613.md`](pit_race_entry_stats_reaudit_pass_20260613.md)                                                 |
+| ETL 状況報告    | 2026-06-13 | 改訂 SQL 採用 · 突合 PASS · M-9 完走連絡                | [`upstream_etl_pit_race_entry_stats_vanguard_status_report_20260613.md`](upstream_etl_pit_race_entry_stats_vanguard_status_report_20260613.md)   |
+| **ETL 了承**    | 2026-06-13 | 双方クローズ · 合意書付録 A 記入 · check-integrity 組込 | [`upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md`](upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md)           |
 
 **監査式（確定）**: `horse_finish_jra` · `exception_cd IN ('0','4','5','6','7')` · 1000 頭サンプル · decrease = 0 必須。
 
-**実装**: `src/vanguard/analysis/pit_race_entry_stats_audit.py` · `scripts/audit_pit_race_entry_stats.py`（`--finish-scope jra` 既定）。
+**再発防止（ETL）**: `jvstable check-integrity` 日次 — PiT / 行欠落チェック組込済み（了承返信 §2）。
+
+**実装（Vanguard）**: `src/vanguard/analysis/pit_race_entry_stats_audit.py` · `scripts/audit_pit_race_entry_stats.py`（`--finish-scope jra` 既定）。
 
 ---
 

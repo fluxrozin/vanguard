@@ -303,7 +303,7 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **PR-P2-7（auto_halt レガシー · 封印 tactic UI）**: ✅ 2026-06-12 — `resolve_staking_mode_with_auto_halt` 削除 · `q4_sealed_pro_race_tactics` API/UI · 422 拒否。
 
-**PR-P2-8（M-9 ETL follow-up）**: ✅ 2026-06-13 — 22 件 follow-up · exception_cd 改訂 · 再監査 PASS — [`pit_race_entry_stats_reaudit_pass_20260613.md`](../analysis/evidence/pit_race_entry_stats_reaudit_pass_20260613.md)。
+**PR-P2-8（M-9 ETL follow-up）**: ✅ 2026-06-13 — **双方クローズ** — [`upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md`](../analysis/evidence/upstream_etl_pit_race_entry_stats_etl_acknowledgment_20260613.md)。
 
 **P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
 
