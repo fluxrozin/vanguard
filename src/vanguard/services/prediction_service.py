@@ -4292,6 +4292,7 @@ def _build_realtime_candidates(
             stage1_predictions,
             odds_observations=odds_observations,
             enabled=True,
+            selection_weight_mode=params.meta_selection_weight_mode,
         )
         predictions = stage1_predictions
         if meta_separation is not None:

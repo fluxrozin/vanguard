@@ -167,6 +167,10 @@ class PortfolioParams(BaseModel):
         default=True,
         description="M-10 案 A: Stage1 確率を EV に使い Meta は selection_weight のみ",
     )
+    meta_selection_weight_mode: Literal["min_shift", "softmax"] = Field(
+        default="min_shift",
+        description="M-10 案 B: softmax 時は OOF 学習温度で Meta 順位重みを確率写像",
+    )
     single_race_objective_profit_sum_weight: float = 1.0
     single_race_objective_profit_median_weight: float = 0.0
     single_race_objective_profit_p10_weight: float = 0.0

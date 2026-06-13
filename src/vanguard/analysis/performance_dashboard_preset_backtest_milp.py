@@ -16,6 +16,7 @@ from typing import Any, Literal, TypedDict
 import pandas as pd
 import structlog
 
+from vanguard.analysis.meta_selection_weights import load_meta_softmax_temperature, resolve_oof_meta_weights_by_horse
 from vanguard.analysis.oof_odds_contract import (
     PRE_RACE_ODDS_T6_COLUMN,
     OofOddsContractMode,
@@ -259,6 +260,21 @@ def _build_runners_for_race(race_df: pd.DataFrame) -> list[tuple[int, str, float
     return runners
 
 
+def _meta_weight_by_horse_for_oof_race(
+    race_df: pd.DataFrame,
+    params: PortfolioParams,
+    *,
+    softmax_temperature: float | None,
+) -> dict[int, float] | None:
+    """OOF レース行から Meta selection_weight を解決する (M-10 OOF 経路)."""
+    return resolve_oof_meta_weights_by_horse(
+        race_df,
+        mode=params.meta_selection_weight_mode,
+        temperature=softmax_temperature,
+        meta_ev_separation_enabled=params.meta_ev_separation_enabled,
+    )
+
+
 def _apply_cover_pass_if_enabled(
     *,
     selected: SingleRaceOptimizationResult,
@@ -423,6 +439,7 @@ def collect_preset_race_structure_rows(
     pro_race_tactic: ProRaceTactic,
     supplement_payout_rows: list[PayoutRow] | None = None,
     max_races: int = 0,
+    softmax_temperature: float | None = None,
 ) -> list[PresetRaceStructureRow]:
     """1 プリセット分の BET レース構造指標を収集する (§6.1 用)."""
     ev_thresholds = _ev_threshold_eri(params)
@@ -440,6 +457,9 @@ def collect_preset_race_structure_rows(
             reason_suffix="preset_backtest_milp_structure",
             params=params,
             bracket_by_horse=_bracket_by_horse_for_race(race_df),
+            meta_weight_by_horse=_meta_weight_by_horse_for_oof_race(
+                race_df, params, softmax_temperature=softmax_temperature
+            ),
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
         selected = _select_tickets_for_preset_backtest(
@@ -497,6 +517,7 @@ def simulate_preset_milp_on_dataframe(
     pro_race_tactic: ProRaceTactic,
     supplement_payout_rows: list[PayoutRow] | None = None,
     max_races: int = 0,
+    softmax_temperature: float | None = None,
 ) -> pd.DataFrame:
     """1 プリセット分の単レース選抜 + 決済を DataFrame 上で実行し、チケット行を返す."""
     ev_thresholds = _ev_threshold_eri(params)
@@ -516,6 +537,9 @@ def simulate_preset_milp_on_dataframe(
             reason_suffix="preset_backtest_milp",
             params=params,
             bracket_by_horse=_bracket_by_horse_for_race(race_df),
+            meta_weight_by_horse=_meta_weight_by_horse_for_oof_race(
+                race_df, params, softmax_temperature=softmax_temperature
+            ),
         )
         executable = [ticket for ticket in candidates if ticket.expected_return_index >= ev_thresholds[ticket.bet_type]]
         selected = _select_tickets_for_preset_backtest(
@@ -567,6 +591,7 @@ def simulate_preset_milp_backtest(
     """1 プリセット分の MILP フル BT を全 OOF 窓で実行する."""
     params = portfolio_params_for_preset_milp(base_params, preset_key, force_milp=force_milp)
     tactic = DASHBOARD_PRESET_TO_TACTIC[preset_key]
+    softmax_temperature = load_meta_softmax_temperature() if params.meta_selection_weight_mode == "softmax" else None
     all_tickets: list[pd.DataFrame] = []
     supplements = settlement_supplements or {}
 
@@ -582,6 +607,7 @@ def simulate_preset_milp_backtest(
             pro_race_tactic=tactic,
             supplement_payout_rows=supplement_rows,
             max_races=max_races_per_window,
+            softmax_temperature=softmax_temperature,
         )
         if not window_tickets.empty:
             all_tickets.append(window_tickets)

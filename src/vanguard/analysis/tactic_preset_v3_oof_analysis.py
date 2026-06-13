@@ -12,6 +12,7 @@ from typing import Any, Literal, TypedDict
 
 import structlog
 
+from vanguard.analysis.meta_selection_weights import load_meta_softmax_temperature
 from vanguard.analysis.performance_dashboard_preset_backtest import (
     BACKTEST_PRESET_KEYS,
     DASHBOARD_PRESET_TO_TACTIC,
@@ -289,6 +290,7 @@ def collect_structure_for_preset(
     """全 OOF 窓で構造行を収集し集約する."""
     tactic: ProRaceTactic = DASHBOARD_PRESET_TO_TACTIC[preset_key]
     params = portfolio_params_for_preset_milp(base_params, preset_key)
+    softmax_temperature = load_meta_softmax_temperature() if params.meta_selection_weight_mode == "softmax" else None
     all_rows: list[PresetRaceStructureRow] = []
     for window_key, pred_path in window_to_path.items():
         df = _load_oof_predictions(pred_path)
@@ -302,6 +304,7 @@ def collect_structure_for_preset(
             pro_race_tactic=tactic,
             supplement_payout_rows=supplement_rows,
             max_races=max_races_per_window,
+            softmax_temperature=softmax_temperature,
         )
         all_rows.extend(window_rows)
         logger.info(

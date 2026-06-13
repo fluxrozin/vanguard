@@ -38,9 +38,15 @@
 - **live 経路**: Stage1 確率を EV / `confidence` に使い、Meta スコアは `selection_weight`（MILP/貪欲順位）のみ — [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md)
 - `PortfolioParams.meta_ev_separation_enabled` 既定 **true**（false でレガシー置換）
 
+**中期（案 B · 2026-06-13 実装）**
+
+- **温度 softmax**: `meta_selection_weights.py` — OOF 格子探索で温度 T を学習し `meta_softmax_temperature.json` に保存
+- **live / OOF**: `meta_selection_weight_mode=softmax` 時は selection_weight に softmax 確率を使用（EV は Stage1 正本）
+- **OOF BT**: `performance_dashboard_preset_backtest_milp` — `pred_return` / `meta_pred_return` 列があれば selection_weight を付与
+
 **中期（未実装）**
 
-- **案 B**: Meta 出力専用の確率写像（温度付き softmax 等）を OOF で学習し、推論に載せる。
+- （なし — 案 B 初版完走）
 
 ## テスト固定
 
@@ -49,7 +55,7 @@
 
 ## 改訂履歴
 
-| 日付       | 内容                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 2026-06-12 | P1 M-10 初版                                                                                                              |
-| 2026-06-13 | 案 A live 実装 — evidence [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md) |
+| 日付       | 内容                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-12 | P1 M-10 初版                                                                                                                      |
+| 2026-06-13 | 案 B softmax 写像 · OOF 経路 — [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md) §4 |

@@ -17,7 +17,11 @@ import numpy as np
 import pandas as pd
 import structlog
 
-from vanguard.analysis.meta_feature_derivation import meta_scores_from_pred_return
+from vanguard.analysis.meta_selection_weights import (
+    MetaSelectionWeightMode,
+    load_meta_softmax_temperature,
+    meta_selection_weights_from_pred_return,
+)
 from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.race import RaceDetail
 from vanguard.services.meta_live_features import build_single_race_meta_frame
@@ -104,6 +108,8 @@ def resolve_meta_ev_separation(
     *,
     odds_observations: Sequence[OddsObservation] | None = None,
     enabled: bool = True,
+    selection_weight_mode: MetaSelectionWeightMode = "min_shift",
+    softmax_temperature: float | None = None,
 ) -> MetaEvSeparationResult | None:
     """Stage1 を EV 用に保持し、Meta スコアを順位重みとして返す.
 
@@ -111,10 +117,14 @@ def resolve_meta_ev_separation(
     """
     if not enabled:
         return None
+    if selection_weight_mode == "softmax" and softmax_temperature is None:
+        softmax_temperature = load_meta_softmax_temperature()
     meta_adjusted = apply_meta_to_stage1_predictions(
         detail,
         stage1_predictions,
         odds_observations=odds_observations,
+        selection_weight_mode=selection_weight_mode,
+        softmax_temperature=softmax_temperature,
     )
     if meta_adjusted is None:
         return None
@@ -129,6 +139,8 @@ def apply_meta_to_stage1_predictions(
     stage1_predictions: list[tuple[int, float]],
     *,
     odds_observations: Sequence[OddsObservation] | None = None,
+    selection_weight_mode: MetaSelectionWeightMode = "min_shift",
+    softmax_temperature: float | None = None,
 ) -> list[tuple[int, float]] | None:
     """Stage1 予測を Meta live モデルで調整する.
 
@@ -164,7 +176,11 @@ def apply_meta_to_stage1_predictions(
         logger.warning("Meta live 推論に失敗", race_id=detail.race_id, exc_info=True)
         return None
 
-    scores = meta_scores_from_pred_return(pred_return)
+    scores = meta_selection_weights_from_pred_return(
+        pred_return,
+        mode=selection_weight_mode,
+        temperature=softmax_temperature if softmax_temperature is not None else 1.0,
+    )
     horse_numbers = x["horse_number"].astype(int).tolist()
     adjusted = list(zip(horse_numbers, scores.tolist(), strict=True))
     logger.info(

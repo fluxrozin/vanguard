@@ -34,7 +34,19 @@
 
 ## 3. フォローアップ
 
-| 項目                      | 状態                                |
-| ------------------------- | ----------------------------------- |
-| 案 B（Meta 専用確率写像） | 未着手                              |
-| BT/OOF 経路への Meta 分離 | live のみ（OOF は pred_proba 正本） |
+| 項目                      | 状態                                                                       |
+| ------------------------- | -------------------------------------------------------------------------- |
+| 案 B（Meta 専用確率写像） | ✅ **2026-06-13** — 温度 softmax · `meta_selection_weights.py`             |
+| BT/OOF 経路への Meta 分離 | ✅ **2026-06-13** — `pred_return` 列 + `resolve_oof_meta_weights_by_horse` |
+
+---
+
+## 4. 案 B · OOF 実装
+
+| 項目           | 内容                                                                              |
+| -------------- | --------------------------------------------------------------------------------- |
+| softmax 写像   | `meta_softmax_probabilities` · `fit_meta_softmax_temperature`                     |
+| デプロイ       | `meta_deployment.persist_meta_softmax_temperature` — valid holdout + `target_win` |
+| Portfolio 設定 | `meta_selection_weight_mode`: `min_shift`（既定） / `softmax`                     |
+| OOF BT         | `performance_dashboard_preset_backtest_milp` · `tactic_preset_v3_oof_analysis`    |
+| テスト         | `tests/unit/test_meta_selection_weights.py`                                       |

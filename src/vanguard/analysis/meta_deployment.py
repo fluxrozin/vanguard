@@ -7,11 +7,14 @@ import os
 from pathlib import Path
 from typing import Any
 
+import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import structlog
 from sklearn.decomposition import PCA
+
+from vanguard.analysis.meta_selection_weights import fit_meta_softmax_temperature, persist_meta_softmax_temperature
 
 logger = structlog.get_logger()
 
@@ -141,8 +144,6 @@ def persist_meta_deployment_artifacts(
         series = pd.to_numeric(df[col], errors="coerce")
         fill_values[col] = float(series.median()) if series.notna().any() else 0.0
 
-    import joblib
-
     joblib.dump(model, target_dir / _META_MODEL_FILE)
     (target_dir / _META_FEATURE_COLUMNS_FILE).write_text(
         json.dumps(all_feature_cols, ensure_ascii=False, indent=2),
@@ -165,6 +166,21 @@ def persist_meta_deployment_artifacts(
     )
     if pca_model is not None:
         joblib.dump(pca_model, target_dir / _META_PCA_FILE)
+
+    if "target_win" in valid_df.columns and len(valid_df) >= 50:
+        valid_pred = np.asarray(model.predict(valid_df[all_feature_cols]), dtype=np.float64)
+        fit_result = fit_meta_softmax_temperature(
+            valid_df["race_id"].to_numpy(),
+            valid_pred,
+            valid_df["target_win"].astype(int).to_numpy(),
+        )
+        persist_meta_softmax_temperature(fit=fit_result, models_dir=target_dir)
+        deployment_meta["meta_softmax_temperature"] = fit_result.temperature
+        deployment_meta["meta_softmax_oof_logloss"] = fit_result.logloss
+        (target_dir / _META_DEPLOYMENT_META_FILE).write_text(
+            json.dumps(deployment_meta, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
     logger.info(
         "Meta デプロイ成果物を保存",
