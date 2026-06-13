@@ -1,7 +1,7 @@
 ---
 schema_version: "backtest-report-vNext-2"
 review_id: "20260613_u4_production_performance_audit_fpa004"
-generated_at: "2026-06-13T03:51:57.321188+00:00"
+generated_at: "2026-06-13T04:03:44.445928+00:00"
 review_type: "performance_audit"
 topic: "u4_production_performance_audit"
 comparison_type: "preset_performance_audit"
@@ -9,7 +9,7 @@ verdict: "continue_review"
 proceed: true
 
 code:
-  git_sha: "0d971ab68d8dbb598779638f17e84fa29b213ed1"
+  git_sha: "02324114a4b237f4fbbad3efd28f34052b985ae2"
   branch: "main"
   dirty: true
   runner: "local"
@@ -127,7 +127,7 @@ performance_audit:
 | 設計 | F — 系全体 (モデル+プリセット+ゲート) |
 | 目的 | completed_preset_performance_test |
 | 指南書 | `docs/guide/backtest_reporting_guide.md` |
-| 生成 | 2026-06-13T03:49:17.208892+00:00 |
+| 生成 | 2026-06-13T04:01:01.080400+00:00 |
 | approach | pro_preset_quint_backtest_review_v2_full |
 | JSON 正本 | `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
 | 偽発見リスク (alpha=0.05, K=5) | 14.26% |
@@ -542,9 +542,9 @@ ECE (平均絶対差): **1.35 pt**
 
 | ペア | 平均差 | 95% CI | 0 除外? |
 | --- | ---: | --- | --- |
-| 守備 vs 集中 | 0.4632 | [-0.1936, 1.1939] | いいえ |
-| 守備 vs 標準 | 0.4044 | [-0.2396, 1.1114] | いいえ |
-| 集中 vs 標準 | -0.0492 | [-0.4220, 0.2797] | いいえ |
+| 守備 vs 集中 | 0.4613 | [-0.1745, 1.2120] | いいえ |
+| 守備 vs 標準 | 0.4197 | [-0.2347, 1.1464] | いいえ |
+| 集中 vs 標準 | -0.0476 | [-0.4085, 0.2817] | いいえ |
 
 ### Wilcoxon: レース収支差 (指南書 P03)
 

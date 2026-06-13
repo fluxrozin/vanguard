@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-06-13T03:49:17.208892+00:00",
+  "generated_at": "2026-06-13T04:01:01.080400+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "longterm": {
-    "generated_at": "2026-06-13T03:49:11.252268+00:00",
+    "generated_at": "2026-06-13T04:00:55.106834+00:00",
     "approach": "u4_production_lineup",
     "approach_version": "u4_production_lineup_longterm_v1",
     "note": "U4 本番ラインアップ: 標準 (ワイド除外) + 集中 (gamble_v1) + 守備 (def_s2_wide_exclude)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 F: 系全体 (モデル + プリセット + ゲート) として比較。",
@@ -8301,9 +8301,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 18,
-        "mean_roi_diff": 0.4632308879661688,
-        "ci_95_low": -0.19362399874599281,
-        "ci_95_high": 1.1938622860533814,
+        "mean_roi_diff": 0.4612568932027451,
+        "ci_95_low": -0.17445877842345325,
+        "ci_95_high": 1.2120082442777964,
         "excludes_zero": false
       },
       {
@@ -8313,9 +8313,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 18,
-        "mean_roi_diff": 0.4043772492041544,
-        "ci_95_low": -0.23960559776526297,
-        "ci_95_high": 1.1113646086355247,
+        "mean_roi_diff": 0.4197429522629377,
+        "ci_95_low": -0.23472285997479198,
+        "ci_95_high": 1.1464018608027908,
         "excludes_zero": false
       },
       {
@@ -8325,9 +8325,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 18,
-        "mean_roi_diff": -0.04915440820604792,
-        "ci_95_low": -0.4219586356716629,
-        "ci_95_high": 0.2796952359189205,
+        "mean_roi_diff": -0.04761751236489847,
+        "ci_95_low": -0.4085486469899799,
+        "ci_95_high": 0.2817415963444655,
         "excludes_zero": false
       }
     ],
