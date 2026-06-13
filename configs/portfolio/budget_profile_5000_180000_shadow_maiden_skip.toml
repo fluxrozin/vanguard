@@ -1,0 +1,3 @@
+# Shadow BT 用: 新馬戦明示除外 ON
+# 本番正本 (budget_profile_5000_180000.toml) の予算系キーは load_params_from_toml でマージされる
+skip_maiden_races_enabled = true

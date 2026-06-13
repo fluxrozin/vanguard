@@ -164,6 +164,10 @@ class RaceDetail(BaseModel):
         default="",
         description="競走条件の表示行。例 サラ系3歳 オープン (国際) 牝(指) 馬齢。未取得時は空文字",
     )
+    eligibility_codes: list[str] = Field(
+        default_factory=list,
+        description="JV eligibility_cd 配列 (先頭非ゼロが条件表示に使われる)",
+    )
     starter_count: int
     data_division: str | None = Field(
         default=None,

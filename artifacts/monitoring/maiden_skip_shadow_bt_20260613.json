@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-06-13T10:04:16.827031+00:00",
+  "approach": "maiden_skip_shadow_bt",
+  "approach_version": "maiden_skip_v1",
+  "bt_status": "COMPLETE",
+  "policy": "skip_maiden_races_enabled=true → RACE_TYPE_SKIP (eligibility_cd=701)",
+  "oof_windows": {
+    "eval_2023_2024": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2023_2024.csv",
+    "eval_2024_2025": "artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/oof_predictions_eval_2024_2025.csv"
+  },
+  "baseline": {
+    "n_bets": 1819,
+    "total_bet": 935100,
+    "total_return": 1185625,
+    "roi": 1.2679125227248422,
+    "maiden_races": 505,
+    "maiden_no_bet_race_type_skip": 0,
+    "maiden_bet": 183,
+    "per_window": [
+      {
+        "window_key": "eval_2023_2024",
+        "metrics": {
+          "roi_slippage_3pct": 1.4519201435621354,
+          "max_drawdown": -0.11476707750436524,
+          "sharpe_ratio": 4.649228751241866,
+          "n_bets": 859,
+          "total_bet": 445800,
+          "total_return": 667285,
+          "total_profit": 221485,
+          "skip_rate": 0.725,
+          "skipped_race_count": 1566,
+          "n_races": 2160,
+          "turnover": 4.458
+        },
+        "roi": 1.4968259309107224,
+        "hit_rate": 0.21187427240977882,
+        "maiden_stats": {
+          "maiden_races": 257,
+          "maiden_no_bet_race_type_skip": 0,
+          "maiden_bet": 95
+        }
+      },
+      {
+        "window_key": "eval_2024_2025",
+        "metrics": {
+          "roi_slippage_3pct": 1.0275679542203147,
+          "max_drawdown": -0.5993549946352335,
+          "sharpe_ratio": 0.6952671053883103,
+          "n_bets": 960,
+          "total_bet": 489300,
+          "total_return": 518340,
+          "total_profit": 29040,
+          "skip_rate": 0.6805691854759568,
+          "skipped_race_count": 1387,
+          "n_races": 2038,
+          "turnover": 4.893
+        },
+        "roi": 1.0593500919681178,
+        "hit_rate": 0.16354166666666667,
+        "maiden_stats": {
+          "maiden_races": 248,
+          "maiden_no_bet_race_type_skip": 0,
+          "maiden_bet": 88
+        }
+      }
+    ]
+  },
+  "variant": {
+    "n_bets": 1546,
+    "total_bet": 792800,
+    "total_return": 995086,
+    "roi": 1.2551538849646822,
+    "maiden_races": 505,
+    "maiden_no_bet_race_type_skip": 505,
+    "maiden_bet": 0,
+    "per_window": [
+      {
+        "window_key": "eval_2023_2024",
+        "metrics": {
+          "roi_slippage_3pct": 1.4350226727127233,
+          "max_drawdown": -0.12734185480796398,
+          "sharpe_ratio": 3.9989538356614167,
+          "n_bets": 721,
+          "total_bet": 374900,
+          "total_return": 554629,
+          "total_profit": 179729,
+          "skip_rate": 0.7689814814814815,
+          "skipped_race_count": 1661,
+          "n_races": 2160,
+          "turnover": 3.749
+        },
+        "roi": 1.4794051747132568,
+        "hit_rate": 0.22191400832177532,
+        "maiden_stats": {
+          "maiden_races": 257,
+          "maiden_no_bet_race_type_skip": 257,
+          "maiden_bet": 0
+        }
+      },
+      {
+        "window_key": "eval_2024_2025",
+        "metrics": {
+          "roi_slippage_3pct": 1.0223570232112946,
+          "max_drawdown": -0.4940562581898709,
+          "sharpe_ratio": 0.5711962160429661,
+          "n_bets": 825,
+          "total_bet": 417900,
+          "total_return": 440457,
+          "total_profit": 22557,
+          "skip_rate": 0.7237487733071639,
+          "skipped_race_count": 1475,
+          "n_races": 2038,
+          "turnover": 4.179
+        },
+        "roi": 1.0539770279971286,
+        "hit_rate": 0.16727272727272727,
+        "maiden_stats": {
+          "maiden_races": 248,
+          "maiden_no_bet_race_type_skip": 248,
+          "maiden_bet": 0
+        }
+      }
+    ]
+  },
+  "delta": {
+    "n_bets": -273,
+    "roi_pp": -1.2758637760160063,
+    "maiden_bet_removed": 183,
+    "maiden_race_type_skip_added": 505
+  },
+  "notes": [
+    "baseline = 本番 TOML 相当だが skip_maiden_races_enabled=false (従来挙動).",
+    "variant = skip_maiden_races_enabled=true (新馬戦明示除外).",
+    "新馬判定は DB eligibility_codes / race_name から prefetch.",
+    "採用判断は Gate 合議前の参考 BT."
+  ]
+}

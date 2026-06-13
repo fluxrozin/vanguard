@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import pandas as pd
 
+from vanguard.analysis.maiden_race import append_race_exclusion_reasons
 from vanguard.analysis.portfolio_simulator import (
     PortfolioParams,
     _apply_grade_special_no_bet_relaxation,
     _race_no_bet_reasons,
 )
+from vanguard.analysis.race_type import classify_race_type_from_df
 from vanguard.models.prediction import PredictionTicket
 from vanguard.models.race import RaceDetail
 
@@ -51,6 +53,16 @@ def evaluate_live_race_portfolio_no_bet_gates(
     race_candidates = pd.DataFrame(candidate_rows) if candidate_rows else pd.DataFrame()
 
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+    race_type_label = classify_race_type_from_df(race_df)
+    append_race_exclusion_reasons(
+        reasons,
+        params=params,
+        race_id=detail.race_id,
+        race_type_label=race_type_label,
+        eligibility_codes=detail.eligibility_codes or None,
+        condition_line=detail.condition_line,
+        race_name=detail.race_name,
+    )
     if grade_special_target:
         reasons = _apply_grade_special_no_bet_relaxation(reasons, params)
     return reasons

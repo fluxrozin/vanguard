@@ -117,6 +117,7 @@ kl_theta_high = 0.1
 kl_gamma = 2.0
 race_type_filter_enabled = false
 race_type_skip_set = ["SKIP"]
+skip_maiden_races_enabled = true
 tau_win = 0.0009892295817546027
 tau_show = 0.04030671648630011
 tau_wide = 0.04943776787736596

@@ -9,6 +9,7 @@ from typing import cast
 
 import structlog
 
+from vanguard.analysis.maiden_race import normalize_eligibility_codes
 from vanguard.models.race import (
     COURSE_NAMES,
     GRADE_NAMES,
@@ -319,6 +320,7 @@ def get_race_detail(race_id: str) -> RaceDetail | None:
             eligibility_codes=info.get("eligibility_codes"),
             eligibility_name=info.get("eligibility_name"),
         ),
+        eligibility_codes=normalize_eligibility_codes(info.get("eligibility_codes")),
         starter_count=info.get("starter_count") or 0,
         data_division=info.get("data_division"),
         result_confirmed=result_confirmed,

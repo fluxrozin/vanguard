@@ -60,6 +60,15 @@ class RaceEntryRow(TypedDict):
     finish_position: NotRequired[int | None]
 
 
+class RaceMaidenMetaRow(TypedDict):
+    """新馬戦判定用の最小メタ."""
+
+    race_id: str
+    race_name: str
+    eligibility_codes: list[str] | None
+    eligibility_name: str | None
+
+
 class RaceInfoRow(TypedDict):
     race_id: str
     race_name: str
@@ -329,6 +338,16 @@ FROM races r
 WHERE r.race_id = %s
   AND COALESCE(r.status, '') <> 'CANCELLED'
 LIMIT 1
+"""
+
+_SQL_RACE_MAIDEN_META_BATCH = """
+SELECT
+    r.race_id,
+    COALESCE(r.race_name, '') AS race_name,
+    r.eligibility_codes,
+    r.eligibility_name
+FROM races r
+WHERE r.race_id = ANY(%s)
 """
 
 _SQL_RACE_ENTRY_ODDS_ANOMALY = f"""
@@ -800,6 +819,19 @@ def fetch_race_info(race_id: str) -> RaceInfoRow | None:
     except Exception as e:
         logger.error("レース情報の取得に失敗", error=str(e), race_id=race_id)
         raise QueryError(f"レース情報の取得に失敗: {e}") from e
+
+
+def fetch_race_maiden_meta_batch(race_ids: Sequence[str]) -> list[RaceMaidenMetaRow]:
+    """新馬戦判定用メタを race_id 一覧で一括取得する."""
+    if not race_ids:
+        return []
+    try:
+        with get_connection() as conn, _dict_cursor(conn) as cur:
+            cur.execute(_SQL_RACE_MAIDEN_META_BATCH, (list(race_ids),))
+            return [cast(RaceMaidenMetaRow, dict(row)) for row in cur.fetchall()]
+    except Exception as e:
+        logger.error("新馬判定メタの一括取得に失敗", error=str(e), n_race_ids=len(race_ids))
+        raise QueryError(f"新馬判定メタの一括取得に失敗: {e}") from e
 
 
 def fetch_race_entries(race_id: str) -> list[RaceEntryRow]:

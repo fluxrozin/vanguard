@@ -234,6 +234,8 @@ class PortfolioParams(BaseModel):
     # --- Doctrine P6: race_type 5 分類 (既定無効) ---
     race_type_filter_enabled: bool = False
     race_type_skip_set: set[str] = Field(default_factory=lambda: {"SKIP"})
+    # --- 新馬戦明示除外 (既定無効 · 有効時は race_type_skip / RACE_TYPE_SKIP) ---
+    skip_maiden_races_enabled: bool = False
 
     # --- Phase C: ロバスト最適化 ---
     tau_win: float = 0.0
@@ -1392,8 +1394,15 @@ def _simulate_window_one_race(
         race_candidates["race_type"] = race_type_label
 
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
-    if params.race_type_filter_enabled and race_type_label in params.race_type_skip_set:
-        reasons.append("race_type_skip")
+    from vanguard.analysis.maiden_race import append_race_exclusion_reasons
+
+    append_race_exclusion_reasons(
+        reasons,
+        params=params,
+        race_id=str(race_id),
+        race_type_label=race_type_label,
+        race_df=race_df,
+    )
     if decision_scores is not None and decision_score_threshold > 0.0:
         race_scores = decision_scores.loc[decision_scores["race_id"].astype(str) == str(race_id), "decision_score"]
         if race_scores.empty or float(race_scores.max()) < decision_score_threshold:
@@ -1578,6 +1587,10 @@ def simulate_window(
     decision_score_threshold: float = 0.0,
 ) -> WindowSimulationResult:
     df = _prepare_predictions(predictions)
+    if params.skip_maiden_races_enabled:
+        from vanguard.analysis.maiden_race import prefetch_maiden_flags_for_race_ids
+
+        prefetch_maiden_flags_for_race_ids([str(race_id) for race_id in df["race_id"].unique()])
     qb_nested = _nested_quinella_bracket_odds(quinella_bracket_odds)
     day_used: dict[pd.Timestamp, int] = {}
     all_tickets: list[pd.DataFrame] = []

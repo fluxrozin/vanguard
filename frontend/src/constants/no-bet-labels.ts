@@ -79,7 +79,7 @@ export const PORTFOLIO_NO_BET_REASON_LABELS = {
   no_candidate: "購入候補なし",
   pair_unavailable: "組合せ候補なし",
   decision_score_below_threshold: "Decision スコア未達",
-  race_type_skip: "レース種別除外 (障害・地方)",
+  race_type_skip: "レース種別除外 (障害・地方・新馬)",
   allocation_zero: "配分ゼロ (MILP 不可)",
 } as const;
 

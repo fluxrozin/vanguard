@@ -58,6 +58,7 @@ _GATE_LABELS: dict[str, str] = {
     "skip_if_feature_missing_rate_gt": "特徴量欠損率",
     "decision_score_below_threshold": "decision_score 閾値",
     "race_type_skip": "レースタイプ除外",
+    "skip_maiden_races": "新馬戦除外",
     "allocation_zero": "配分ゼロ",
     "min_total_expected_profit_jpy": "単体レース期待利益",
     "no_candidate": "候補なし",
@@ -375,7 +376,86 @@ def build_gate_waterfall(
             )
         )
 
+    _append_maiden_skip_gate_item(
+        items,
+        race_id=latest.race_id,
+        params=params,
+    )
+
     return items
+
+
+def _append_maiden_skip_gate_item(
+    items: list[GateWaterfallItem],
+    *,
+    race_id: str,
+    params: PortfolioParams,
+) -> None:
+    """新馬戦明示除外ゲートの監査行を追加する."""
+    if not params.skip_maiden_races_enabled:
+        items.append(
+            GateWaterfallItem(
+                gate_id="skip_maiden_races",
+                label="新馬戦除外",
+                status="skip",
+                detail="無効 (skip_maiden_races_enabled=false)",
+                source="live",
+            )
+        )
+        return
+    from vanguard.analysis.maiden_race import resolve_is_maiden_race
+    from vanguard.services.race_service import get_race_detail
+
+    try:
+        detail = get_race_detail(race_id)
+    except DatabaseError:
+        items.append(
+            GateWaterfallItem(
+                gate_id="skip_maiden_races",
+                label="新馬戦除外",
+                status="not_evaluated",
+                detail="レース詳細を取得できない",
+                source="live",
+            )
+        )
+        return
+    if detail is None:
+        items.append(
+            GateWaterfallItem(
+                gate_id="skip_maiden_races",
+                label="新馬戦除外",
+                status="not_evaluated",
+                detail="レース詳細が存在しない",
+                source="live",
+            )
+        )
+        return
+    is_maiden = resolve_is_maiden_race(
+        race_id=race_id,
+        eligibility_codes=detail.eligibility_codes or None,
+        condition_line=detail.condition_line,
+        race_name=detail.race_name,
+    )
+    if is_maiden:
+        items.append(
+            GateWaterfallItem(
+                gate_id="skip_maiden_races",
+                label="新馬戦除外",
+                status="fail",
+                detail="新馬戦 (対象外)",
+                source="live",
+            )
+        )
+    else:
+        items.append(
+            GateWaterfallItem(
+                gate_id="skip_maiden_races",
+                label="新馬戦除外",
+                status="pass",
+                detail="新馬戦以外",
+                source="live",
+            )
+        )
 
 
 def preview_batch_sim_gates(
