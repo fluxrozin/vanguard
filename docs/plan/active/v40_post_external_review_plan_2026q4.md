@@ -47,6 +47,7 @@ Related: [`p2_fix_plan_20260612.md`](../../analysis/plans/p2_fix_plan_20260612.m
 | 2    | **V1-B** | P2 バッチ B〜C（同着 · normalize · fold テスト） | ✅ **2026-06-12**                                                                                                    |
 | 3    | **V1-D** | 認証硬化（jti 必須）                             | ✅ **2026-06-12**（PR-P2-6）                                                                                         |
 | 4    | **V1-E** | M-9 ETL follow-up                                | ✅ **2026-06-13** — [`p2_closure_report_20260613.md`](../../analysis/evidence/p2_closure_report_20260613.md)         |
+| —    | **V1**   | P2 全体                                          | ✅ **2026-06-13 完走**                                                                                               |
 | 並行 | **V2**   | COMBO-87106 round 3+ 観察                        | ✅ **round 3 2026-06-12** — [observation](../../analysis/evidence/combo87106_observation_20260612.md) · 定期観察継続 |
 | 中期 | **M-10** | Meta スコアコード分離                            | **v41 以降**（合議可決）                                                                                             |
 | 保留 | **V4**   | 本番再開                                         | 別合議まで                                                                                                           |

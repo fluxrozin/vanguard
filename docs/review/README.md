@@ -4,7 +4,7 @@
 
 - **この文書の目的**: 確定前のレビュー・BT 比較レポートの置き場を示す
 - **読者が取る判断**: 採否が決まったら [`docs/analysis/evidence/`](../analysis/evidence/) へ移す。guide からリンクするのは evidence のみ
-- **いま関係あること**: 五プリセット長期BTの現行正本は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)（2026-06-10 再生成）
+- **いま関係あること**: **性能監査**の現行正本は [FPA004（U4 3系）](20260613_u4_production_performance_audit_fpa004/review.md) · [FPA003（旧5系）](20260613_five_presets_performance_audit_fpa003/review.md)。採用 BT 比較は [`pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md`](pro_preset_quint_backtest_review_phase_t_adjusted_20260609.md)
 
 ---
 
@@ -19,14 +19,15 @@
 
 ## 2. 本ディレクトリの用途
 
-| 種別          | 例                                              | 生成コマンド                                                                            |
-| ------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 実装進捗監査  | `plan_implementation_audit_YYYYMMDD.md`         | 手動 · 未完了は [`execution-backlog.md`](../guide/execution-backlog.md) §未完了キューへ |
-| 標準 vs v3 BT | `standard_v3_longterm_backtest_review_*.md`     | `uv run task analysis:build-standard-v3-backtest-review`                                |
-| 4 者統合 BT   | `standard_v3_unified_quad_backtest_review_*.md` | `uv run task analysis:build-standard-v3-unified-backtest-review`                        |
-| 5 preset 比較 | `pro_preset_quint_backtest_review_*.md`         | `uv run task analysis:build-pro-preset-quint-backtest-review`                           |
+| 種別               | 例                                              | 生成コマンド                                                                            |
+| ------------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 実装進捗監査       | `plan_implementation_audit_YYYYMMDD.md`         | 手動 · 未完了は [`execution-backlog.md`](../guide/execution-backlog.md) §未完了キューへ |
+| 標準 vs v3 BT      | `standard_v3_longterm_backtest_review_*.md`     | `uv run task analysis:build-standard-v3-backtest-review`                                |
+| 4 者統合 BT        | `standard_v3_unified_quad_backtest_review_*.md` | `uv run task analysis:build-standard-v3-unified-backtest-review`                        |
+| 5 preset 比較      | `pro_preset_quint_backtest_review_*.md`         | `uv run task analysis:build-pro-preset-quint-backtest-review`                           |
+| 性能監査（完成品） | `20260613_*_fpa00*/review.md`                   | `uv run python scripts/run_five_presets_performance_audit.py --lineup … --review-id …`  |
 
-過去の五プリセットBTレビュー・性能監査（FPA001/FPA002 含む）は [`archives/`](archives/README.md) に保管する。
+過去の五プリセットBTレビュー・性能監査（**FPA001/FPA002**）は [`archives/`](archives/README.md) に保管する。現行 FPA003/FPA004 は本ディレクトリ直下。
 
 ---
 
