@@ -48,10 +48,11 @@ echo $?   # 0=違反なし · 2=違反あり
 | M-9 定例実行（本監査）     | ✅ 完了（本 evidence）                           |
 | データ PiT 正しさ          | ⚠️ **未達** — ETL 調査・再計算は P2 以降フォロー |
 
-**PR-P2-8 追記**: 違反分類 · 定例 task · [`pit_etl_remediation_entry_20260612.md`](pit_etl_remediation_entry_20260612.md) · 上流依頼 [`upstream_etl_pit_race_entry_stats_remediation_request_20260612.md`](upstream_etl_pit_race_entry_stats_remediation_request_20260612.md) — **上流 ETL 修正後の再監査**で完走。
+**PR-P2-8 追記**: 違反分類 · 定例 task · 上流依頼 · **2026-06-13 回答** — 行欠落解消 · §3.3 式 239 件 · 再監査 [`pit_race_entry_stats_reaudit_20260613.md`](pit_race_entry_stats_reaudit_20260613.md)。
 
 ## 改訂履歴
 
-| 日付       | 内容                     |
-| ---------- | ------------------------ |
-| 2026-06-12 | 初回 1000 頭サンプル監査 |
+| 日付       | 内容                               |
+| ---------- | ---------------------------------- |
+| 2026-06-12 | 初回 1000 頭サンプル監査           |
+| 2026-06-13 | 上流 ETL 回答後の follow-up リンク |

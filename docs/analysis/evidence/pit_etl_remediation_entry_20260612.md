@@ -4,7 +4,7 @@
 
 - **目的**: [`pit_race_entry_stats_audit_20260612.md`](pit_race_entry_stats_audit_20260612.md) で検出した **260 件**の時点ずれを、Vanguard 側で **分類可能な形**に整え、**上流 ETL** への修正依頼を起票する。
 - **結論**: Vanguard 側の監査経路は **PR-P2-8 で拡張済み**（違反種別集計 · task 化）。**データ修正本体は上流 ETL** が正本であり、Vanguard 単独では **P2-full 完走不可**。
-- **次**: 上流 ETL 修正後に `uv run task analysis:audit-pit-race-entry-stats` を再実行し、違反 **0 件**を evidence に記録する。
+- **次（2026-06-13 更新）**: 監査式合意 — [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](pit_race_entry_stats_audit_formula_agreement_20260613.md)。定例 PASS は **中央式 0 件**（現状 22 件 · ETL follow-up）。
 
 ## 1. 背景（平易）
 
@@ -27,8 +27,8 @@
 | 項目         | 内容                                                                                                           |
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
 | 分類ロジック | `src/vanguard/analysis/pit_race_entry_stats_audit.py` — `classify_pit_transition` / `summarize_pit_violations` |
-| 監査 CLI     | `scripts/audit_pit_race_entry_stats.py` — JSON に `violation_summary` を出力                                   |
-| 定例コマンド | `uv run task analysis:audit-pit-race-entry-stats`                                                              |
+| 監査 CLI     | `scripts/audit_pit_race_entry_stats.py` — `--finish-scope jra`（既定）· `--seed` · `violation_summary`         |
+| 定例コマンド | `uv run task analysis:audit-pit-race-entry-stats`（中央式 PASS · 総合式参考併記）                              |
 | 単体テスト   | `tests/unit/analysis/test_pit_race_entry_stats_audit.py`                                                       |
 
 ### 再現・再監査
@@ -50,6 +50,8 @@ echo $?   # 0=違反なし · 2=違反あり · 1=DB/実行エラー
 | 2   | 欠落走・取消走の **再取込**または **バックフィル**                                 | 対象馬の隣接走が +1 以内                 |
 | 3   | 修正後、Vanguard 監査を **同一 sample_limit=1000** で再実行                        | `violation_count=0` または合議で許容阈値 |
 
+**2026-06-13 上流回答**: 依頼 1–2 は **部分完了**（定義一致 · 2019 欠落 0）。依頼 4 · §7 条件 2 は **未達**（239 件 · seed 固定）。回答 — [`upstream_etl_pit_race_entry_stats_remediation_response_20260613.md`](upstream_etl_pit_race_entry_stats_remediation_response_20260613.md)。
+
 **Vanguard の Layer1 guard では本件は検出不能**である（DB 上の累計値が「一貫して見える」ため）。
 
 ## 5. 定例監査（NAS scheduled · 設計）
@@ -67,15 +69,16 @@ echo $?   # 0=違反なし · 2=違反あり · 1=DB/実行エラー
 
 ## 6. P2-full への位置づけ
 
-| 観点                      | 状態                           |
-| ------------------------- | ------------------------------ |
-| PR-P2-8 Vanguard スコープ | ✅ 分類 · task · evidence 起票 |
-| データ PiT 正しさ         | ⚠️ **上流待ち**                |
-| `p2_closure_report_*`     | ETL 再監査 PASS 後             |
+| 観点                      | 状態                                       |
+| ------------------------- | ------------------------------------------ |
+| PR-P2-8 Vanguard スコープ | ✅ 分類 · task · evidence 起票             |
+| データ PiT 正しさ         | ⚠️ **行欠落解消 · 中央式 22 件 follow-up** |
+| `p2_closure_report_*`     | 中央式 violation 0 件達成後                |
 
 ## 改訂履歴
 
-| 日付       | 内容                                                      |
-| ---------- | --------------------------------------------------------- |
-| 2026-06-12 | PR-P2-8 起票 · 分類ロジック · 上流引き渡し表              |
-| 2026-06-12 | 上流依頼書（単独配布用）起票 · backlog / 09 §M リンク同期 |
+| 日付       | 内容                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-06-12 | PR-P2-8 起票 · 分類ロジック · 上流引き渡し表                                                                                                     |
+| 2026-06-12 | 上流依頼書（単独配布用）起票 · backlog / 09 §M リンク同期                                                                                        |
+| 2026-06-13 | 監査式合意 [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](pit_race_entry_stats_audit_formula_agreement_20260613.md) · CLI 既定 jra |

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from vanguard.analysis.pit_race_entry_stats_audit import (
+    build_pit_audit_sql,
     build_pit_violation,
     classify_pit_transition,
+    finish_starts_expr,
     summarize_pit_violations,
 )
 
@@ -55,3 +57,15 @@ def test_summarize_pit_violations() -> None:
     assert summary["gap_gt_1"] == 1
     assert summary["decrease"] == 1
     assert summary["max_delta"] == 4
+
+
+def test_finish_starts_expr_uses_jra_column() -> None:
+    expr = finish_starts_expr(finish_scope="jra")
+    assert "horse_finish_jra" in expr
+    assert "horse_finish_total" not in expr
+
+
+def test_build_pit_audit_sql_includes_sample_limit_bind() -> None:
+    sql = build_pit_audit_sql(finish_scope="total")
+    assert "horse_finish_total" in sql
+    assert "%(sample_limit)s" in sql

@@ -5,6 +5,12 @@ from __future__ import annotations
 from typing import Literal, TypedDict
 
 PitViolationKind = Literal["decrease", "gap_gt_1"]
+FinishScope = Literal["total", "jra"]
+
+FINISH_JSON_COLUMN: dict[FinishScope, str] = {
+    "total": "horse_finish_total",
+    "jra": "horse_finish_jra",
+}
 
 
 class PitTransitionViolation(TypedDict):
@@ -20,6 +26,53 @@ class PitViolationSummary(TypedDict):
     decrease: int
     gap_gt_1: int
     max_delta: int
+
+
+def finish_starts_expr(*, finish_scope: FinishScope) -> str:
+    """着回数 JSON から累計出走数を算出する SQL 式."""
+    column = FINISH_JSON_COLUMN[finish_scope]
+    return f"""
+        COALESCE((res.{column}->>0)::int, 0)
+            + COALESCE((res.{column}->>1)::int, 0)
+            + COALESCE((res.{column}->>2)::int, 0)
+            + COALESCE((res.{column}->>3)::int, 0)
+            + COALESCE((res.{column}->>4)::int, 0)
+            + COALESCE((res.{column}->>5)::int, 0)
+    """.strip()
+
+
+def build_pit_audit_sql(*, finish_scope: FinishScope) -> str:
+    """PiT 監査用 SQL (sample_limit は %(sample_limit)s でバインド)."""
+    starts_expr = finish_starts_expr(finish_scope=finish_scope)
+    return f"""
+WITH ordered AS (
+    SELECT
+        res.horse_cd,
+        re.race_date,
+        ({starts_expr}) AS horse_total_starts,
+        LAG(({starts_expr})) OVER (
+            PARTITION BY res.horse_cd ORDER BY re.race_date, re.race_id
+        ) AS prev_starts
+    FROM race_entry_stats res
+    JOIN race_entries re ON res.race_id = re.race_id AND res.horse_cd = re.horse_cd
+    WHERE re.data_division = '7'
+      AND re.is_cancelled = false
+      AND re.exception_cd = '0'
+      AND res.horse_cd IS NOT NULL
+),
+sample_horses AS (
+    SELECT horse_cd
+    FROM ordered
+    GROUP BY horse_cd
+    HAVING COUNT(*) >= 2
+    ORDER BY RANDOM()
+    LIMIT %(sample_limit)s
+)
+SELECT o.horse_cd, o.race_date, o.horse_total_starts, o.prev_starts
+FROM ordered o
+JOIN sample_horses s ON s.horse_cd = o.horse_cd
+ORDER BY o.horse_cd, o.race_date
+"""
 
 
 def classify_pit_transition(prev: int, current: int) -> PitViolationKind | None:
