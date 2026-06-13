@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
@@ -10,6 +11,13 @@ from vanguard.models.dev_debug import (
     PortfolioBudgetDevDebug,
     PredictionDevDebug,
     PredictionTicketDevDebug,
+)
+from vanguard.models.dev_inspection import (
+    BetRecommendationDecomposition,
+    GateWaterfallItem,
+    InferencePathStep,
+    PredictionDataQualityDebug,
+    PredictionModelHealthDebug,
 )
 from vanguard.models.portfolio_mutation import PortfolioBudgetSnapshot
 from vanguard.models.portfolio_no_bet_reason import PORTFOLIO_INTERNAL_TO_API
@@ -21,6 +29,19 @@ if TYPE_CHECKING:
 DEV_DEBUG_HEADER = "x-vanguard-dev-debug"
 
 _API_TO_INTERNAL_GATE = {str(api): internal for internal, api in PORTFOLIO_INTERNAL_TO_API.items()}
+
+
+@dataclass(frozen=True, slots=True)
+class PrecomputedPredictionDevDebugParts:
+    """build_prediction_dev_debug の重い監査結果 (二重計算防止用)."""
+
+    data_quality: PredictionDataQualityDebug
+    model_health: PredictionModelHealthDebug
+    gate_waterfall: list[GateWaterfallItem]
+    batch_sim_gates: list[GateWaterfallItem]
+    inference_path: list[InferencePathStep]
+    bet_rating_decomposition: BetRecommendationDecomposition | None
+
 
 _DEV_PORTFOLIO_PARAM_KEYS: tuple[str, ...] = (
     "staking_mode",
@@ -110,6 +131,7 @@ def build_prediction_dev_debug(
     portfolio_config_path: str | None,
     runtime_override_path: str | None,
     bet_size_scale_effective: float | None,
+    precomputed: PrecomputedPredictionDevDebugParts | None = None,
 ) -> PredictionDevDebug:
     """予測レスポンス用 Dev debug を組み立てる."""
     from vanguard.services.dev_inspection_service import (
@@ -126,18 +148,40 @@ def build_prediction_dev_debug(
     tickets = [_ticket_dev_debug(t, eri_thresholds=eri_thresholds) for t in latest.tickets]
     reference = [_ticket_dev_debug(t, eri_thresholds=eri_thresholds) for t in (latest.reference_tickets or [])]
 
-    data_quality = compute_data_quality(
-        latest.race_id,
-        missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt,
-    )
-    model_health = compute_model_health(latest.race_id)
-    win_probs: dict[int, float] | None = None
-    if latest.entry_metrics_by_horse:
-        win_probs = {
-            int(hn): float(m.win_probability)
-            for hn, m in latest.entry_metrics_by_horse.items()
-            if m.win_probability is not None
-        }
+    if precomputed is not None:
+        data_quality = precomputed.data_quality
+        model_health = precomputed.model_health
+        gate_waterfall = precomputed.gate_waterfall
+        batch_sim_gates = precomputed.batch_sim_gates
+        inference_path = precomputed.inference_path
+        bet_rating_decomposition = precomputed.bet_rating_decomposition
+    else:
+        data_quality = compute_data_quality(
+            latest.race_id,
+            missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt,
+        )
+        model_health = compute_model_health(latest.race_id)
+        win_probs: dict[int, float] | None = None
+        if latest.entry_metrics_by_horse:
+            win_probs = {
+                int(hn): float(m.win_probability)
+                for hn, m in latest.entry_metrics_by_horse.items()
+                if m.win_probability is not None
+            }
+        gate_waterfall = build_gate_waterfall(
+            latest,
+            params,
+            feature_missing_rate=data_quality.feature_missing_rate,
+        )
+        batch_sim_gates = preview_batch_sim_gates(
+            latest.race_id,
+            params=params,
+            win_probs=win_probs,
+            feature_missing_rate=data_quality.feature_missing_rate,
+            candidate_tickets=candidate_tickets_for_gate_preview(latest),
+        )
+        inference_path = build_inference_path(latest)
+        bet_rating_decomposition = compute_bet_rating_decomposition(latest)
 
     return PredictionDevDebug(
         decision_score_threshold=float(params.decision_score_threshold),
@@ -154,24 +198,18 @@ def build_prediction_dev_debug(
         entry_metrics_by_horse=dict(latest.entry_metrics_by_horse or {}),
         data_quality=data_quality,
         model_health=model_health,
-        gate_waterfall=build_gate_waterfall(
-            latest,
-            params,
-            feature_missing_rate=data_quality.feature_missing_rate,
-        ),
-        batch_sim_gates=preview_batch_sim_gates(
-            latest.race_id,
-            params=params,
-            win_probs=win_probs,
-            feature_missing_rate=data_quality.feature_missing_rate,
-            candidate_tickets=candidate_tickets_for_gate_preview(latest),
-        ),
-        inference_path=build_inference_path(latest),
-        bet_rating_decomposition=compute_bet_rating_decomposition(latest),
+        gate_waterfall=gate_waterfall,
+        batch_sim_gates=batch_sim_gates,
+        inference_path=inference_path,
+        bet_rating_decomposition=bet_rating_decomposition,
     )
 
 
-def attach_prediction_dev_debug(latest: LatestPredictionResponse) -> LatestPredictionResponse:
+def attach_prediction_dev_debug(
+    latest: LatestPredictionResponse,
+    *,
+    precomputed: PrecomputedPredictionDevDebugParts | None = None,
+) -> LatestPredictionResponse:
     """LatestPredictionResponse に dev_debug を付与する (読取専用コピー)."""
     from vanguard.analysis.portfolio_toml import budget_profile_toml_path, resolve_runtime_path
     from vanguard.services.prediction_service import _load_portfolio_params
@@ -194,6 +232,7 @@ def attach_prediction_dev_debug(latest: LatestPredictionResponse) -> LatestPredi
         portfolio_config_path=str(config_path) if config_path.is_file() else None,
         runtime_override_path=str(override_path) if override_path.is_file() else None,
         bet_size_scale_effective=bet_size_scale,
+        precomputed=precomputed,
     )
     return latest.model_copy(update={"dev_debug": debug})
 

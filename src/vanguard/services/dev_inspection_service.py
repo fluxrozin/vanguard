@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
@@ -32,7 +33,7 @@ from vanguard.models.dev_inspection import (
     WeeklyNoBetRaceItem,
 )
 from vanguard.models.prediction import LatestPredictionResponse, PredictionTicket
-from vanguard.models.race import RaceEntry
+from vanguard.models.race import RaceEntry, RaceSummary
 from vanguard.services.feature_quality import (
     compute_race_feature_missing_rate,
     feature_missing_rate_from_frame,
@@ -79,7 +80,12 @@ def _audit_status_from_missing_rate(
     return "ok", None
 
 
-def compute_data_quality(race_id: str, *, missing_threshold: float = 0.30) -> PredictionDataQualityDebug:
+def compute_data_quality(
+    race_id: str,
+    *,
+    missing_threshold: float = 0.30,
+    include_optional_joins: bool = True,
+) -> PredictionDataQualityDebug:
     """1 レースのリアルタイム特徴量品質を監査する."""
     engine = _load_engine()
     feature_columns = list(engine.feature_columns) if engine is not None else []
@@ -112,7 +118,7 @@ def compute_data_quality(race_id: str, *, missing_threshold: float = 0.30) -> Pr
     status, msg = _audit_status_from_missing_rate(rate, threshold=missing_threshold)
 
     n_entries = len(feat_df)
-    join_stats = _optional_join_rates(race_id, n_entries)
+    join_stats = _optional_join_rates(race_id, n_entries) if include_optional_joins else {}
 
     return PredictionDataQualityDebug(
         feature_missing_rate=rate,
@@ -726,16 +732,57 @@ def _dev_inspection_env() -> dict[str, object]:
     }
 
 
+def _inspection_from_dev_debug(
+    *,
+    race_id: str,
+    dev_debug: object,
+    shared_model_health: PredictionModelHealthDebug | None,
+) -> RaceDevInspectionResponse | None:
+    """保存済み dev_debug から監査レスポンスを復元する (特徴量再計算なし)."""
+    from vanguard.models.dev_debug import PredictionDevDebug
+
+    if not isinstance(dev_debug, PredictionDevDebug) or dev_debug.data_quality is None:
+        return None
+    model_health = shared_model_health or dev_debug.model_health
+    if model_health is None:
+        model_health = compute_model_health(race_id)
+    return RaceDevInspectionResponse(
+        race_id=race_id,
+        data_quality=dev_debug.data_quality,
+        model_health=model_health,
+        gate_waterfall=list(dev_debug.gate_waterfall),
+        batch_sim_gates=list(dev_debug.batch_sim_gates),
+        inference_path=list(dev_debug.inference_path),
+        bet_rating_decomposition=dev_debug.bet_rating_decomposition,
+        source_divergence=None,
+    )
+
+
 def _assemble_race_inspection(
     *,
     race_id: str,
     latest: LatestPredictionResponse | None,
     params: PortfolioParams,
     include_source_divergence: bool,
+    shared_model_health: PredictionModelHealthDebug | None = None,
+    day_report_mode: bool = False,
 ) -> tuple[RaceDevInspectionResponse, LatestPredictionResponse | None]:
     """レース監査のコア (Markdown / JSON バンドルは付与しない)."""
-    data_quality = compute_data_quality(race_id, missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt)
-    model_health = compute_model_health(race_id)
+    if latest is not None and latest.dev_debug is not None:
+        cached = _inspection_from_dev_debug(
+            race_id=race_id,
+            dev_debug=latest.dev_debug,
+            shared_model_health=shared_model_health,
+        )
+        if cached is not None:
+            return cached, latest
+
+    data_quality = compute_data_quality(
+        race_id,
+        missing_threshold=params.no_bet.skip_if_feature_missing_rate_gt,
+        include_optional_joins=not day_report_mode,
+    )
+    model_health = shared_model_health or compute_model_health(race_id)
 
     win_probs: dict[int, float] | None = None
     if latest and latest.entry_metrics_by_horse:
@@ -762,10 +809,23 @@ def _assemble_race_inspection(
     source_div = compute_source_divergence(race_id, params=params) if include_source_divergence else None
 
     latest_enriched = latest
-    if latest is not None and latest.dev_debug is None:
-        from vanguard.services.dev_debug_service import attach_prediction_dev_debug
+    if latest is not None and latest.dev_debug is None and not day_report_mode:
+        from vanguard.services.dev_debug_service import (
+            PrecomputedPredictionDevDebugParts,
+            attach_prediction_dev_debug,
+        )
 
-        latest_enriched = attach_prediction_dev_debug(latest)
+        latest_enriched = attach_prediction_dev_debug(
+            latest,
+            precomputed=PrecomputedPredictionDevDebugParts(
+                data_quality=data_quality,
+                model_health=model_health,
+                gate_waterfall=gate_waterfall,
+                batch_sim_gates=batch_sim_gates,
+                inference_path=inference_path,
+                bet_rating_decomposition=bet_decomp,
+            ),
+        )
 
     inspection = RaceDevInspectionResponse(
         race_id=race_id,
@@ -821,12 +881,48 @@ def _resolve_day_report_entries(
     return list(detail.entries)
 
 
+def _build_day_investigation_row(
+    *,
+    user_id: str,
+    race: RaceSummary,
+    params: PortfolioParams,
+    shared_model_health: PredictionModelHealthDebug,
+):
+    """日次レポート用に1レース分の行を組み立てる."""
+    from vanguard.models.prediction import PredictionEvaluationResponse
+    from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
+    from vanguard.services.prediction_evaluation_service import ensure_pro_prediction_evaluations
+    from vanguard.services.prediction_service import get_latest_prediction
+
+    latest = get_latest_prediction(user_id=user_id, race_id=race.race_id)
+    inspection, latest_enriched = _assemble_race_inspection(
+        race_id=race.race_id,
+        latest=latest,
+        params=params,
+        include_source_divergence=False,
+        shared_model_health=shared_model_health,
+        day_report_mode=True,
+    )
+
+    evaluation: PredictionEvaluationResponse | None = None
+    if latest_enriched is not None and latest_enriched.decision == "BET":
+        ensure_pro_prediction_evaluations(user_id=user_id, race_id=race.race_id)
+        evaluation = read_evaluation_snapshot(
+            user_id=user_id,
+            race_id=race.race_id,
+            prediction_version=latest_enriched.prediction_version,
+        )
+
+    entries = _resolve_day_report_entries(race_id=race.race_id, latest=latest_enriched)
+    return (race.race_id, race, entries, latest_enriched, inspection, evaluation)
+
+
 def build_day_investigation_report(*, user_id: str, race_date: str) -> DayDevInvestigationReportResponse:
     """指定日の全レースをコンパクト Markdown にまとめる."""
     import datetime as dt
 
     from vanguard.services.dev_investigation_report import render_day_investigation_markdown
-    from vanguard.services.prediction_service import _load_portfolio_params, get_latest_prediction
+    from vanguard.services.prediction_service import _load_portfolio_params
     from vanguard.services.race_service import get_races_by_date
 
     parsed = dt.date.fromisoformat(race_date)
@@ -834,43 +930,41 @@ def build_day_investigation_report(*, user_id: str, race_date: str) -> DayDevInv
     params = _load_portfolio_params()
     env = _dev_inspection_env()
 
-    from vanguard.models.prediction import PredictionEvaluationResponse
-    from vanguard.services.dev_investigation_report import DayInvestigationRow
-    from vanguard.services.evaluation_snapshot_store import read_evaluation_snapshot
-    from vanguard.services.prediction_evaluation_service import ensure_pro_prediction_evaluations
-
-    rows: list[DayInvestigationRow] = []
-    model_health: PredictionModelHealthDebug | None = None
-
-    for race in races:
-        latest = get_latest_prediction(user_id=user_id, race_id=race.race_id)
-        inspection, latest_enriched = _assemble_race_inspection(
-            race_id=race.race_id,
-            latest=latest,
+    if not races:
+        markdown = render_day_investigation_markdown(
+            race_date=race_date,
+            rows=[],
             params=params,
-            include_source_divergence=False,
+            env=env,
+            model_health=None,
         )
-        if model_health is None:
-            model_health = inspection.model_health
+        return DayDevInvestigationReportResponse(
+            race_date=race_date,
+            race_count=0,
+            investigation_markdown=markdown,
+        )
 
-        evaluation: PredictionEvaluationResponse | None = None
-        if latest_enriched is not None and latest_enriched.decision == "BET":
-            ensure_pro_prediction_evaluations(user_id=user_id, race_id=race.race_id)
-            evaluation = read_evaluation_snapshot(
-                user_id=user_id,
-                race_id=race.race_id,
-                prediction_version=latest_enriched.prediction_version,
+    shared_model_health = compute_model_health(races[0].race_id)
+    max_workers = min(4, len(races))
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        rows = list(
+            executor.map(
+                lambda race: _build_day_investigation_row(
+                    user_id=user_id,
+                    race=race,
+                    params=params,
+                    shared_model_health=shared_model_health,
+                ),
+                races,
             )
-
-        entries = _resolve_day_report_entries(race_id=race.race_id, latest=latest_enriched)
-        rows.append((race.race_id, race, entries, latest_enriched, inspection, evaluation))
+        )
 
     markdown = render_day_investigation_markdown(
         race_date=race_date,
         rows=rows,
         params=params,
         env=env,
-        model_health=model_health,
+        model_health=shared_model_health,
     )
     return DayDevInvestigationReportResponse(
         race_date=race_date,

@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from pytest_mock import MockerFixture
 from starlette.requests import Request
 
 from vanguard.analysis.portfolio_simulator import NoBetConfig, PortfolioParams
+from vanguard.models.dev_inspection import (
+    PredictionDataQualityDebug,
+    PredictionModelHealthDebug,
+    RaceDevInspectionResponse,
+)
 from vanguard.models.prediction import PredictionTicket
 from vanguard.services.dev_debug_service import DEV_DEBUG_HEADER
 from vanguard.services.dev_inspection_service import (
@@ -299,3 +306,204 @@ def test_build_inference_path_fallback() -> None:
     )
     steps = build_inference_path(latest)
     assert any(s.status == "fallback" for s in steps)
+
+
+def test_assemble_race_inspection_reuses_dev_debug_without_recompute(mocker: MockerFixture) -> None:
+    from vanguard.models.dev_debug import PredictionDevDebug
+    from vanguard.models.dev_inspection import PredictionDataQualityDebug, PredictionModelHealthDebug
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+    from vanguard.services.dev_inspection_service import _assemble_race_inspection
+
+    data_quality = PredictionDataQualityDebug(feature_missing_rate=0.05, audit_status="ok")
+    model_health = PredictionModelHealthDebug(
+        models_dir="artifacts/models",
+        ui_prediction_mode="realtime_first",
+        stage1_model_available=True,
+        meta_model_live_available=False,
+        pipeline_predictions_available=False,
+        pipeline_race_row_available=False,
+        ranking_aux_enabled=False,
+    )
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=True, success=True),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+        dev_debug=PredictionDevDebug(
+            decision_score_threshold=0.0,
+            data_quality=data_quality,
+            model_health=model_health,
+        ),
+    )
+    compute_mock = mocker.patch("vanguard.services.dev_inspection_service.compute_data_quality")
+
+    inspection, enriched = _assemble_race_inspection(
+        race_id="202601010101",
+        latest=latest,
+        params=PortfolioParams(),
+        include_source_divergence=False,
+        shared_model_health=model_health,
+        day_report_mode=True,
+    )
+
+    compute_mock.assert_not_called()
+    assert inspection.data_quality.feature_missing_rate == 0.05
+    assert enriched is latest
+
+
+def test_attach_prediction_dev_debug_uses_precomputed_parts(mocker: MockerFixture) -> None:
+    from vanguard.models.dev_inspection import PredictionDataQualityDebug, PredictionModelHealthDebug
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+    from vanguard.services.dev_debug_service import PrecomputedPredictionDevDebugParts, attach_prediction_dev_debug
+
+    compute_mock = mocker.patch("vanguard.services.dev_inspection_service.compute_data_quality")
+    model_health_mock = mocker.patch("vanguard.services.dev_inspection_service.compute_model_health")
+    mocker.patch(
+        "vanguard.services.prediction_service._load_portfolio_params",
+        return_value=PortfolioParams(),
+    )
+    mocker.patch(
+        "vanguard.analysis.portfolio_toml.budget_profile_toml_path",
+        return_value=Path("/tmp/none.toml"),
+    )
+    mocker.patch(
+        "vanguard.analysis.portfolio_toml.resolve_runtime_path",
+        return_value=Path("/tmp/none.toml"),
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=True, success=True),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    precomputed = PrecomputedPredictionDevDebugParts(
+        data_quality=PredictionDataQualityDebug(feature_missing_rate=0.02, audit_status="ok"),
+        model_health=PredictionModelHealthDebug(
+            models_dir="artifacts/models",
+            ui_prediction_mode="realtime_first",
+            stage1_model_available=True,
+            meta_model_live_available=False,
+            pipeline_predictions_available=False,
+            pipeline_race_row_available=False,
+            ranking_aux_enabled=False,
+        ),
+        gate_waterfall=[],
+        batch_sim_gates=[],
+        inference_path=[],
+        bet_rating_decomposition=None,
+    )
+
+    enriched = attach_prediction_dev_debug(latest, precomputed=precomputed)
+
+    compute_mock.assert_not_called()
+    model_health_mock.assert_not_called()
+    assert enriched.dev_debug is not None
+    assert enriched.dev_debug.data_quality is not None
+    assert enriched.dev_debug.data_quality.feature_missing_rate == 0.02
+
+
+def test_build_day_investigation_report_uses_parallel_rows(mocker: MockerFixture) -> None:
+    from vanguard.models.race import RaceSummary
+    from vanguard.services.dev_inspection_service import build_day_investigation_report
+
+    races = [
+        RaceSummary(
+            race_id="202606130201",
+            race_name="1R",
+            race_number=1,
+            course_cd="02",
+            course_name="函館",
+            start_time="10:00",
+            track_type="芝",
+            distance=1200,
+            track_condition="良",
+            weather="晴",
+            starter_count=12,
+        ),
+        RaceSummary(
+            race_id="202606130202",
+            race_name="2R",
+            race_number=2,
+            course_cd="02",
+            course_name="函館",
+            start_time="10:30",
+            track_type="芝",
+            distance=1200,
+            track_condition="良",
+            weather="晴",
+            starter_count=12,
+        ),
+    ]
+    mocker.patch("vanguard.services.race_service.get_races_by_date", return_value=races)
+    mocker.patch(
+        "vanguard.services.prediction_service._load_portfolio_params",
+        return_value=PortfolioParams(),
+    )
+    model_health = mocker.patch(
+        "vanguard.services.dev_inspection_service.compute_model_health",
+        return_value=PredictionModelHealthDebug(
+            models_dir="artifacts/models",
+            ui_prediction_mode="realtime_first",
+            stage1_model_available=True,
+            meta_model_live_available=False,
+            pipeline_predictions_available=False,
+            pipeline_race_row_available=False,
+            ranking_aux_enabled=False,
+        ),
+    )
+    row_mock = mocker.patch(
+        "vanguard.services.dev_inspection_service._build_day_investigation_row",
+        side_effect=lambda **kwargs: (
+            kwargs["race"].race_id,
+            kwargs["race"],
+            [],
+            None,
+            RaceDevInspectionResponse(
+                race_id=kwargs["race"].race_id,
+                data_quality=PredictionDataQualityDebug(),
+                model_health=model_health.return_value,
+            ),
+            None,
+        ),
+    )
+
+    result = build_day_investigation_report(user_id="u1", race_date="2026-06-13")
+
+    assert result.race_count == 2
+    assert row_mock.call_count == 2
+    assert "日次デバッグレポート" in result.investigation_markdown
