@@ -1,0 +1,2 @@
+# Step 3 only (Step 1-2 CSV prebuilt)
+uv run python scripts/run_five_presets_performance_audit.py --lineup u4_production --oof-path artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_for_audit.csv --performance-test-start 2025-01-01 --performance-test-end 2026-06-07 --review-id 20260614_u4_production_performance_audit_fpa005_deploy

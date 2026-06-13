@@ -1,0 +1,14 @@
+{
+  "input_path": "/home/aoki/projects/vanguard/artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "output_path": "/home/aoki/projects/vanguard/artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv",
+  "summary": {
+    "input_rows": 136962,
+    "n_races_requested": 9999,
+    "n_races_scored": 9999,
+    "n_races_skipped_resume": 0,
+    "n_races_failed": 0,
+    "n_rows_with_deploy": 136962,
+    "failures": []
+  },
+  "failures": []
+}

@@ -36,13 +36,13 @@ def test_tactic_v1_code_verification_passes() -> None:
     assert as_dict(state.get("diversified_v1_base")).get("min_odds_wide") == 2.5
 
 
-def test_slice_u0_oof_for_reopt() -> None:
+def test_slice_u0_oof_for_reopt(tmp_path: Path) -> None:
     """U0 full OOF を 2 窓に分割できること."""
     if not V2C_OOF_FULL.is_file():
         pytest.skip("v2c full OOF not found")
     early, late = slice_u0_oof_for_reopt(
         full_oof=V2C_OOF_FULL,
-        output_root=Path("artifacts/portfolio_opt/_test_u0_slice"),
+        output_root=tmp_path / "u0_slice",
         split_date="2025-08-01",
     )
     assert early.is_file()

@@ -74,6 +74,8 @@ services:
     volumes:
       - ./artifacts:/app/artifacts:ro
       - ./configs:/app/configs:ro
+      - ./scripts:/app/scripts:ro
+      - ./tests:/app/tests:ro
       - ./var:/app/var
     healthcheck:
       test:

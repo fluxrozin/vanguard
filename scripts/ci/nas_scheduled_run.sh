@@ -6,17 +6,39 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "${PROJECT_ROOT}"
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH}"
 
 log() {
   printf '[nas-scheduled] %s\n' "$*"
 }
 
-run_uv() {
-  if command -v docker >/dev/null 2>&1 && docker compose ps api --status running -q 2>/dev/null | grep -q .; then
-    docker compose exec -T api uv run "$@"
+resolve_compose_cmd() {
+  if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+    printf '%s\n' 'docker compose'
+  elif command -v docker-compose >/dev/null 2>&1; then
+    printf '%s\n' 'docker-compose'
   else
-    uv run "$@"
+    return 1
   fi
+}
+
+run_uv() {
+  local compose_cmd
+  if compose_cmd="$(resolve_compose_cmd)"; then
+    if ${compose_cmd} ps api --status running -q 2>/dev/null | grep -q .; then
+      ${compose_cmd} exec -T api uv run "$@"
+      return
+    fi
+    log "ERROR: api container is not running — NAS では docker 経由のみ実行可能"
+    log "Hint: cd '${PROJECT_ROOT}' && ${compose_cmd} up -d && ${compose_cmd} ps api"
+    exit 127
+  fi
+  if command -v uv >/dev/null 2>&1; then
+    uv run "$@"
+    return
+  fi
+  log "ERROR: docker compose もホスト uv も利用できない"
+  exit 127
 }
 
 should_run_pit_audit() {
@@ -45,13 +67,19 @@ ARTIFACTS_PYTEST=(
 )
 
 log "pytest artifacts/integration suite"
-run_uv pytest -n 0 -q "${ARTIFACTS_PYTEST[@]}"
+# api イメージは --no-dev ビルドのため dev グループを明示。tests/scripts は compose bind mount 前提。
+run_uv --group dev pytest -n 0 -q "${ARTIFACTS_PYTEST[@]}"
 
 # --- M-9: PiT 定例監査（月次 · LAN DB 要）---
 if should_run_pit_audit; then
   log "PiT audit (analysis:audit-pit-race-entry-stats)"
+  mkdir -p var/audit
   set +e
-  run_uv task analysis:audit-pit-race-entry-stats
+  run_uv python scripts/audit_pit_race_entry_stats.py \
+    --finish-scope jra \
+    --sample-limit 1000 \
+    --include-reference-total \
+    --output var/audit/pit_race_entry_stats_latest.json
   pit_exit=$?
   set -e
   case "${pit_exit}" in

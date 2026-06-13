@@ -1,0 +1,4 @@
+metric_id,system_id,recovery_rate_pct,total_profit,n_bets
+R04,standard,99.82425085345808,-1390,684
+R04,focus,88.16745401547894,-588610,6542
+R04,defensive,104.18636519355944,24440,429
