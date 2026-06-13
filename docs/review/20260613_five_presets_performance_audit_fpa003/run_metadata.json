@@ -2,12 +2,12 @@
   "schema_version": "backtest-report-vNext-2",
   "review_id": "20260613_five_presets_performance_audit_fpa003",
   "review_type": "performance_audit",
-  "generated_at": "2026-06-13T04:58:28.109457+00:00",
+  "generated_at": "2026-06-13T07:18:28.864477+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "command": "uv run python scripts/run_five_presets_performance_audit.py --lineup legacy_five --review-id 20260613_five_presets_performance_audit_fpa003",
   "git": {
-    "git_sha": "0426ed517d9f7579db717873a50ba84df6bfee89",
+    "git_sha": "f61285c0a5187f8a43398915e02e0b938d4e8d1e",
     "branch": "main",
     "dirty": true
   },

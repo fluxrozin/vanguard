@@ -1,7 +1,7 @@
 ---
 schema_version: "backtest-report-vNext-2"
 review_id: "20260613_u4_production_performance_audit_fpa004"
-generated_at: "2026-06-13T04:44:33.668961+00:00"
+generated_at: "2026-06-13T07:14:24.920786+00:00"
 review_type: "performance_audit"
 topic: "u4_production_performance_audit"
 comparison_type: "preset_performance_audit"
@@ -9,7 +9,7 @@ verdict: "continue_review"
 proceed: true
 
 code:
-  git_sha: "0426ed517d9f7579db717873a50ba84df6bfee89"
+  git_sha: "f61285c0a5187f8a43398915e02e0b938d4e8d1e"
   branch: "main"
   dirty: true
   runner: "local"
@@ -127,7 +127,7 @@ performance_audit:
 | 設計                           | F — 系全体 (モデル+プリセット+ゲート)                          |
 | 目的                           | completed_preset_performance_test                              |
 | 指南書                         | `docs/guide/backtest_reporting_guide.md`                       |
-| 生成                           | 2026-06-13T04:42:09.858023+00:00                               |
+| 生成                           | 2026-06-13T07:11:47.528310+00:00                               |
 | approach                       | pro_preset_quint_backtest_review_v2_full                       |
 | JSON 正本                      | `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
 | 偽発見リスク (alpha=0.05, K=3) | 14.26%                                                         |
@@ -538,9 +538,9 @@ ECE (平均絶対差): **1.35 pt**
 
 | ペア         |  平均差 | 95% CI            | 0 除外? |
 | ------------ | ------: | ----------------- | ------- |
-| 守備 vs 集中 |  0.4683 | [-0.1548, 1.1936] | いいえ  |
-| 守備 vs 標準 |  0.4233 | [-0.2195, 1.1394] | いいえ  |
-| 集中 vs 標準 | -0.0523 | [-0.4189, 0.2727] | いいえ  |
+| 守備 vs 集中 |  0.4552 | [-0.2078, 1.1764] | いいえ  |
+| 守備 vs 標準 |  0.4112 | [-0.3075, 1.1385] | いいえ  |
+| 集中 vs 標準 | -0.0427 | [-0.3970, 0.2900] | いいえ  |
 
 ### Wilcoxon: レース収支差 (指南書 P03)
 
@@ -575,7 +575,8 @@ EV/オッズ帯被覆差異 (I03) は §5 帯別表で確認する。
 ## 12. 選択バイアス・封印 (指南書 §6.4)
 
 - **封印テスト期間**: 未設定 — 封印窓未設定。全 eval 窓を比較に使用済み。
-- DSR / PBSR: **未計算** (別途)
+- **DSR (SB01)**: 1.000 — 最良 Sharpe 系 `focus` (n_trials=3, n_obs=137)
+- **PBSR / PBO (SB02)**: 0.050
 
 ### 後半窓参考 (封印代替ではない)
 
@@ -840,12 +841,12 @@ JSON: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
 - `config_snapshot.yaml` — 設定スナップショット
 - `reproduction.md` — 再現手順
 - `metrics/` — 指標 CSV 一式
-- `figures/` — 可視化 (SVG。PNG は matplotlib 未導入のため N/A)
+- `figures/` — 可視化 (SVG + PNG 資金曲線)
 - `logs/` — 実行ログ
 
 ### 図表 N/A (PNG)
 
-| ファイル       | 状態 | 理由                    | 改善策                         |
-| -------------- | ---- | ----------------------- | ------------------------------ |
-| figures/\*.png | N/A  | matplotlib 未導入       | SVG 代替を同ディレクトリに配置 |
-| CLV (H07)      | N/A  | odds_at_decision 未保存 | 次回 BT から必須カラム化       |
+| ファイル       | 状態        | 理由                                                   | 改善策                                     |
+| -------------- | ----------- | ------------------------------------------------------ | ------------------------------------------ |
+| figures/\*.png | OK          | matplotlib 導入済                                      | equity*curve*\*.png を同ディレクトリに配置 |
+| CLV (H07)      | OK (n=4414) | 平均 CLV: standard=0.00%, focus=0.00%, defensive=0.00% | metrics/clv_metrics.csv 参照               |

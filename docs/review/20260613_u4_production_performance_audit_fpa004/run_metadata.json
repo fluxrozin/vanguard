@@ -2,12 +2,12 @@
   "schema_version": "backtest-report-vNext-2",
   "review_id": "20260613_u4_production_performance_audit_fpa004",
   "review_type": "performance_audit",
-  "generated_at": "2026-06-13T04:42:09.858023+00:00",
+  "generated_at": "2026-06-13T07:11:47.528310+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
-  "command": "scripts/run_five_presets_performance_audit.py --lineup u4_production --review-id 20260613_u4_production_performance_audit_fpa004",
+  "command": "uv run python scripts/run_five_presets_performance_audit.py --lineup u4_production --review-id 20260613_u4_production_performance_audit_fpa004",
   "git": {
-    "git_sha": "0426ed517d9f7579db717873a50ba84df6bfee89",
+    "git_sha": "f61285c0a5187f8a43398915e02e0b938d4e8d1e",
     "branch": "main",
     "dirty": true
   },

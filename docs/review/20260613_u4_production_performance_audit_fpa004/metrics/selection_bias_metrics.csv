@@ -1,2 +1,3 @@
 metric_id,value,reason,improvement
-SB03,N/A,封印テスト null,封印期間確保後に実施
+SB01,1.0,best=focus n_trials=3,—
+SB02,0.05,PBO OK,—

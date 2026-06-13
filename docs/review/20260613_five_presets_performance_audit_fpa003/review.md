@@ -1,7 +1,7 @@
 ---
 schema_version: "backtest-report-vNext-2"
 review_id: "20260613_five_presets_performance_audit_fpa003"
-generated_at: "2026-06-13T05:02:42.833311+00:00"
+generated_at: "2026-06-13T07:22:28.566603+00:00"
 review_type: "performance_audit"
 topic: "five_presets_performance_audit"
 comparison_type: "preset_performance_audit"
@@ -9,7 +9,7 @@ verdict: "continue_review"
 proceed: true
 
 code:
-  git_sha: "0426ed517d9f7579db717873a50ba84df6bfee89"
+  git_sha: "f61285c0a5187f8a43398915e02e0b938d4e8d1e"
   branch: "main"
   dirty: true
   runner: "local"
@@ -145,7 +145,7 @@ performance_audit:
 | 設計                           | D — 系全体 (モデル+プリセット+ゲート)                          |
 | 目的                           | completed_preset_performance_test                              |
 | 指南書                         | `docs/guide/backtest_reporting_guide.md`                       |
-| 生成                           | 2026-06-13T04:58:28.109457+00:00                               |
+| 生成                           | 2026-06-13T07:18:28.864477+00:00                               |
 | approach                       | pro_preset_quint_backtest_review_v2_full                       |
 | JSON 正本                      | `artifacts/monitoring/pro_preset_quint_longterm_20260604.json` |
 | 偽発見リスク (alpha=0.05, K=5) | 22.62%                                                         |
@@ -648,16 +648,16 @@ ECE (平均絶対差): **1.35 pt**
 
 | ペア         |  平均差 | 95% CI             | 0 除外? |
 | ------------ | ------: | ------------------ | ------- |
-| 積極 vs 保守 |  0.4178 | [-1.0852, 1.2852]  | いいえ  |
-| 積極 vs 分散 | -1.0890 | [-3.4321, 0.9336]  | いいえ  |
-| 積極 vs 勝負 | -0.2641 | [-0.3913, -0.1315] | はい    |
-| 積極 vs 標準 | -0.2755 | [-0.7111, 0.0866]  | いいえ  |
-| 保守 vs 分散 | -1.3230 | [-6.1375, 4.0000]  | いいえ  |
-| 保守 vs 勝負 | -0.6778 | [-1.6597, 0.9198]  | いいえ  |
-| 保守 vs 標準 | -0.8530 | [-1.9775, 0.8153]  | いいえ  |
-| 分散 vs 勝負 |  0.7138 | [-1.2789, 3.0168]  | いいえ  |
-| 分散 vs 標準 |  0.4941 | [-1.3761, 2.5898]  | いいえ  |
-| 勝負 vs 標準 | -0.0017 | [-0.3920, 0.3214]  | いいえ  |
+| 積極 vs 保守 |  0.4055 | [-1.0851, 1.2837]  | いいえ  |
+| 積極 vs 分散 | -1.1258 | [-3.4944, 0.9336]  | いいえ  |
+| 積極 vs 勝負 | -0.2670 | [-0.3983, -0.1347] | はい    |
+| 積極 vs 標準 | -0.2777 | [-0.6931, 0.0903]  | いいえ  |
+| 保守 vs 分散 | -1.2917 | [-6.1375, 4.0000]  | いいえ  |
+| 保守 vs 勝負 | -0.7287 | [-1.6575, 0.9046]  | いいえ  |
+| 保守 vs 標準 | -0.8522 | [-1.9496, 0.8819]  | いいえ  |
+| 分散 vs 勝負 |  0.7399 | [-1.3094, 2.9310]  | いいえ  |
+| 分散 vs 標準 |  0.5473 | [-1.4070, 2.5935]  | いいえ  |
+| 勝負 vs 標準 | -0.0146 | [-0.3756, 0.3171]  | いいえ  |
 
 ### Wilcoxon: レース収支差 (指南書 P03)
 
@@ -713,7 +713,8 @@ EV/オッズ帯被覆差異 (I03) は §5 帯別表で確認する。
 ## 12. 選択バイアス・封印 (指南書 §6.4)
 
 - **封印テスト期間**: 未設定 — 封印窓未設定。全 eval 窓を比較に使用済み。
-- DSR / PBSR: **未計算** (別途)
+- **DSR (SB01)**: 0.994 — 最良 Sharpe 系 `diversified` (n_trials=5, n_obs=8)
+- **PBSR / PBO (SB02)**: 0.050
 
 ### 後半窓参考 (封印代替ではない)
 
@@ -1088,12 +1089,12 @@ JSON: `artifacts/monitoring/pro_preset_quint_longterm_20260604.json`
 - `config_snapshot.yaml` — 設定スナップショット
 - `reproduction.md` — 再現手順
 - `metrics/` — 指標 CSV 一式
-- `figures/` — 可視化 (SVG。PNG は matplotlib 未導入のため N/A)
+- `figures/` — 可視化 (SVG + PNG 資金曲線)
 - `logs/` — 実行ログ
 
 ### 図表 N/A (PNG)
 
-| ファイル       | 状態 | 理由                    | 改善策                         |
-| -------------- | ---- | ----------------------- | ------------------------------ |
-| figures/\*.png | N/A  | matplotlib 未導入       | SVG 代替を同ディレクトリに配置 |
-| CLV (H07)      | N/A  | odds_at_decision 未保存 | 次回 BT から必須カラム化       |
+| ファイル       | 状態         | 理由                                                                                            | 改善策                                     |
+| -------------- | ------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| figures/\*.png | OK           | matplotlib 導入済                                                                               | equity*curve*\*.png を同ディレクトリに配置 |
+| CLV (H07)      | OK (n=10936) | 平均 CLV: standard=0.00%, conservative=0.00%, diversified=0.00%, aggressive=0.00%, gamble=0.00% | metrics/clv_metrics.csv 参照               |

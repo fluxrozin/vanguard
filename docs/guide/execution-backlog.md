@@ -1,6 +1,6 @@
 # 実行バックログ（統合版）
 
-> **開発姿勢（2026-06-13）**: **本番運用なし**（**効力開始 2026-06-08** — 日付正本 [`development-posture.md`](development-posture.md) §1.1）。運用昇格は **保留**。**v41 active**（2026-06-13 合議可決）。主軸は **W1 M-10** · **COMBO/FPA 定期監視**。
+> **開発姿勢（2026-06-13）**: **本番運用なし**（**効力開始 2026-06-08** — 日付正本 [`development-posture.md`](development-posture.md) §1.1）。運用昇格は **保留**。**v41 active** — W1/W2/W4 **完走** · W5 封印窓はデータ待ち · COMBO 定期監視。
 
 ## 目次
 
@@ -84,7 +84,8 @@
 | **✅**   | **v40 Q4 傘計画**                           | **2026-06-13 closed** — [minutes](../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md) · v41 へ引き継ぎ                                                                                                                                                                                                                        |
 | **✅**   | **v41 傘計画**                              | **2026-06-13 合議可決** — [minutes](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md) · [`v41_guide_gaps_and_m10_plan_2026q2.md`](../plan/active/v41_guide_gaps_and_m10_plan_2026q2.md) **active** · W2 完走                                                                                                                |
 | **継続** | COMBO-87106 開発 Shadow                     | **round 4 ✅ 2026-06-13** — [round 4 観察](../analysis/evidence/combo87106_observation_20260613.md) · 次回 **定期（月次目安）**                                                                                                                                                                                                                |
-| **次**   | **v41 W1** — M-10 コード分離                | 案 A 第一実装 — [`meta-score-semantics.md`](../spec/meta-score-semantics.md)                                                                                                                                                                                                                                                                   |
+| **次**   | **v41 W1** — M-10 コード分離                | ✅ **2026-06-13** — [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md)                                                                                                                                                                                                                            |
+| **—**    | **v41 W4** — FPA 再実行                     | ✅ **2026-06-13 完走** — DSR/PBSR · CLV · equity PNG — [evidence](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md)                                                                                                                                                                                                            |
 | **常時** | 品質サイクル · spec 同期                    | ad hoc                                                                                                                                                                                                                                                                                                                                         |
 | **保留** | 本番運用 · P0-A · Gate · Release B · AUD-26 | **本番再開合議まで** — §4                                                                                                                                                                                                                                                                                                                      |
 

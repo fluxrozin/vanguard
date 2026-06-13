@@ -1,1 +1,1 @@
-PNG 必須図は matplotlib 未導入のため N/A。SVG 代替を配置。詳細は review.md §29。
+PNG 資金曲線 (equity_curve_*.png) を matplotlib で配置。rolling ROI は SVG 代替。
