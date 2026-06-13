@@ -4,7 +4,7 @@
 
 - **目的**: [`pit_race_entry_stats_audit_20260612.md`](pit_race_entry_stats_audit_20260612.md) で検出した **260 件**の時点ずれを、Vanguard 側で **分類可能な形**に整え、**上流 ETL** への修正依頼を起票する。
 - **結論**: Vanguard 側の監査経路は **PR-P2-8 で拡張済み**（違反種別集計 · task 化）。**データ修正本体は上流 ETL** が正本であり、Vanguard 単独では **P2-full 完走不可**。
-- **次（2026-06-13 更新）**: 監査式合意 — [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](pit_race_entry_stats_audit_formula_agreement_20260613.md)。定例 PASS は **中央式 0 件**（現状 22 件 · ETL follow-up）。
+- **次（2026-06-13 更新）**: 22 件 follow-up 受領 — 監査式 `exception_cd` 改訂 · **再監査 PASS** — [`pit_race_entry_stats_reaudit_pass_20260613.md`](pit_race_entry_stats_reaudit_pass_20260613.md)。
 
 ## 1. 背景（平易）
 
@@ -69,16 +69,16 @@ echo $?   # 0=違反なし · 2=違反あり · 1=DB/実行エラー
 
 ## 6. P2-full への位置づけ
 
-| 観点                      | 状態                                       |
-| ------------------------- | ------------------------------------------ |
-| PR-P2-8 Vanguard スコープ | ✅ 分類 · task · evidence 起票             |
-| データ PiT 正しさ         | ⚠️ **行欠落解消 · 中央式 22 件 follow-up** |
-| `p2_closure_report_*`     | 中央式 violation 0 件達成後                |
+| 観点                      | 状態                                                                |
+| ------------------------- | ------------------------------------------------------------------- |
+| PR-P2-8 Vanguard スコープ | ✅ 分類 · task · evidence 起票                                      |
+| データ PiT 正しさ         | ✅ **PASS**（2026-06-13 改訂後再監査）                              |
+| `p2_closure_report_*`     | ✅ [`p2_closure_report_20260613.md`](p2_closure_report_20260613.md) |
 
 ## 改訂履歴
 
-| 日付       | 内容                                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-06-12 | PR-P2-8 起票 · 分類ロジック · 上流引き渡し表                                                                                                     |
-| 2026-06-12 | 上流依頼書（単独配布用）起票 · backlog / 09 §M リンク同期                                                                                        |
-| 2026-06-13 | 監査式合意 [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](pit_race_entry_stats_audit_formula_agreement_20260613.md) · CLI 既定 jra |
+| 日付       | 内容                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-12 | PR-P2-8 起票 · 分類ロジック · 上流引き渡し表                                                                                                    |
+| 2026-06-12 | 上流依頼書（単独配布用）起票 · backlog / 09 §M リンク同期                                                                                       |
+| 2026-06-13 | 22 件 follow-up · exception_cd 改訂 · M-9 PASS [`pit_race_entry_stats_reaudit_pass_20260613.md`](pit_race_entry_stats_reaudit_pass_20260613.md) |

@@ -7,6 +7,10 @@ from typing import Literal, TypedDict
 PitViolationKind = Literal["decrease", "gap_gt_1"]
 FinishScope = Literal["total", "jra"]
 
+# CK 累計と整合する監査対象: レース前離脱 (1-3) のみ除外。中止・失格等 (4-7) は含む。
+# 正本: upstream ETL 22 件 follow-up (2026-06-13) · docs_jvstable/database/views.md
+PIT_AUDIT_EXCEPTION_CODES: tuple[str, ...] = ("0", "4", "5", "6", "7")
+
 FINISH_JSON_COLUMN: dict[FinishScope, str] = {
     "total": "horse_finish_total",
     "jra": "horse_finish_jra",
@@ -41,9 +45,16 @@ def finish_starts_expr(*, finish_scope: FinishScope) -> str:
     """.strip()
 
 
+def pit_audit_exception_cd_sql_in() -> str:
+    """PiT 監査 WHERE 句用 exception_cd IN リスト."""
+    quoted = ", ".join(f"'{code}'" for code in PIT_AUDIT_EXCEPTION_CODES)
+    return f"({quoted})"
+
+
 def build_pit_audit_sql(*, finish_scope: FinishScope) -> str:
     """PiT 監査用 SQL (sample_limit は %(sample_limit)s でバインド)."""
     starts_expr = finish_starts_expr(finish_scope=finish_scope)
+    exception_in = pit_audit_exception_cd_sql_in()
     return f"""
 WITH ordered AS (
     SELECT
@@ -57,7 +68,7 @@ WITH ordered AS (
     JOIN race_entries re ON res.race_id = re.race_id AND res.horse_cd = re.horse_cd
     WHERE re.data_division = '7'
       AND re.is_cancelled = false
-      AND re.exception_cd = '0'
+      AND re.exception_cd IN {exception_in}
       AND res.horse_cd IS NOT NULL
 ),
 sample_horses AS (

@@ -263,29 +263,29 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **検証**: `quality:backend` · `ci:pytest-skip-baseline` · `check_pro_race_tactic_mapper.mjs` · PiT 監査（要 DB）— 完了報告 §検証表参照。
 
-**残課題（P2 へ）**: 09 §F P2 — M-2/M-3/M-4/M-5 文書統一から。M-10 コード分離 · M-9 ETL は follow-up。
+**残課題（P2 · 2026-06-13 完走）**: M-10 コード分離のみ v41 以降。M-9 ETL · その他 P2 項目は [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md) 参照。
 
-## M. P2 対応待ち（2026-06-12 追記）
+## M. P2 対応（2026-06-12 起票 · 2026-06-13 完走）
 
 **対象レビュー時点**: `8557b64`（§A' PASS with follow-ups は P0/P1 完了後の再判定）。
 
-**P2 未完了**: 09 §F P2 · §D · §E' follow-up — 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 草案 [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md)。
+**P2-full 完了（2026-06-13）**: 09 §F P2 · §D · §E' follow-up — 確定報告 [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md) · 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md)。
 
-| 09 ID / テーマ                      | P2 前の状態（2026-06-12）              | バッチ    | 状態                     |
-| ----------------------------------- | -------------------------------------- | --------- | ------------------------ |
-| M-2                                 | plain-language と spec 衝突            | A         | ✅ PR-P2-1               |
-| M-3                                 | 開発姿勢日付 drift                     | A         | ✅ PR-P2-1               |
-| M-4                                 | EV 式二系統未定義                      | A         | ✅ PR-P2-2               |
-| M-5                                 | 戦術プリセット個数揺れ                 | A         | ✅ PR-P2-2               |
-| M-18                                | `roi_proxy_corrected` 定義未凍結       | A         | ✅ PR-P2-2               |
-| PLAY 残骸 · grep CI                 | docs 3 箇所 · CI 未追加                | A         | ✅ PR-P2-2               |
-| 同着 fixture                        | テストなし                             | B         | ✅ PR-P2-3               |
-| TC-m2                               | `_normalize_weights` 二重              | B         | ✅ PR-P2-4               |
-| DL-m4 · 外側 fold                   | テスト不足                             | C         | ✅ PR-P2-5               |
-| OS-m1〜m3                           | jti 任意 · auth 範囲 · preview         | D（合議） | ✅ PR-P2-6               |
-| M-9 ETL                             | PiT — 監査式合意 · 中央式 22 follow-up | E         | 🔄 **合意済** · 0 件待ち |
-| M-10 コード分離                     | spec のみ完了                          | G（中期） | v41 以降                 |
-| auto_halt レガシー · 封印 tactic UI | レガシー削除 · UI 無効化               | B/C       | ✅ PR-P2-7               |
+| 09 ID / テーマ                      | P2 前の状態（2026-06-12）        | バッチ    | 状態              |
+| ----------------------------------- | -------------------------------- | --------- | ----------------- |
+| M-2                                 | plain-language と spec 衝突      | A         | ✅ PR-P2-1        |
+| M-3                                 | 開発姿勢日付 drift               | A         | ✅ PR-P2-1        |
+| M-4                                 | EV 式二系統未定義                | A         | ✅ PR-P2-2        |
+| M-5                                 | 戦術プリセット個数揺れ           | A         | ✅ PR-P2-2        |
+| M-18                                | `roi_proxy_corrected` 定義未凍結 | A         | ✅ PR-P2-2        |
+| PLAY 残骸 · grep CI                 | docs 3 箇所 · CI 未追加          | A         | ✅ PR-P2-2        |
+| 同着 fixture                        | テストなし                       | B         | ✅ PR-P2-3        |
+| TC-m2                               | `_normalize_weights` 二重        | B         | ✅ PR-P2-4        |
+| DL-m4 · 外側 fold                   | テスト不足                       | C         | ✅ PR-P2-5        |
+| OS-m1〜m3                           | jti 任意 · auth 範囲 · preview   | D（合議） | ✅ PR-P2-6        |
+| M-9 ETL                             | PiT — 監査式改訂 · PASS          | E         | ✅ **2026-06-13** |
+| M-10 コード分離                     | spec のみ完了                    | G（中期） | v41 以降          |
+| auto_halt レガシー · 封印 tactic UI | レガシー削除 · UI 無効化         | B/C       | ✅ PR-P2-7        |
 
 **メタ（PR-P2-0）**: ✅ 2026-06-12 — 本計画 · guide 同期 · 本 §M · v40 合議起票。
 
@@ -303,13 +303,15 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **PR-P2-7（auto_halt レガシー · 封印 tactic UI）**: ✅ 2026-06-12 — `resolve_staking_mode_with_auto_halt` 削除 · `q4_sealed_pro_race_tactics` API/UI · 422 拒否。
 
-**PR-P2-8（M-9 ETL follow-up）**: 🔄 2026-06-13 — 監査式合意 [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](../analysis/evidence/pit_race_entry_stats_audit_formula_agreement_20260613.md) · CLI 既定 **jra** · 中央式 **22 件** follow-up。
+**PR-P2-8（M-9 ETL follow-up）**: ✅ 2026-06-13 — 22 件 follow-up · exception_cd 改訂 · 再監査 PASS — [`pit_race_entry_stats_reaudit_pass_20260613.md`](../analysis/evidence/pit_race_entry_stats_reaudit_pass_20260613.md)。
 
 **P2-code-complete 条件**: `p2_fix_plan` §3.1（バッチ A〜C + quality + docs lint）。
 
-**P2-full 条件**: §3.2 + [`p2_closure_report_*`](../analysis/evidence/) 起票 — **下書き** [`p2_closure_report_20260612_draft.md`](../analysis/evidence/p2_closure_report_20260612_draft.md)（ETL 待ち）。
+**P2-full 条件**: §3.2 + [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md) — ✅ **2026-06-13 確定**。
 
-**P2 残（ETL 不要 · 2026-06-12）**: NAS scheduled · EV-m1 · TC-n1 — ✅ 完走（下書き報告 §参照）。
+**P2 残（ETL 不要 · 2026-06-12）**: NAS scheduled · EV-m1 · TC-n1 — ✅ 完走（確定報告 §参照）。
+
+**P2-full 完了（2026-06-13）**: 09 §F P2 · §D · §E' follow-up は **M-10 コード分離（v41 以降）を除き完走**。09 §A' follow-up 残は **M-10 中期** のみ。
 
 ## N. P2 外 follow-up 深掘り（2026-06-12 完走）
 

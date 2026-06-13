@@ -5,7 +5,7 @@
 - **上流回答**: 2019 年の stats **行欠落は解消**（2004 年以降 missing **0 件**）。累計定義は依頼書 §3.3 と **一致**。
 - **Vanguard 再監査（2026-06-13）**: 定例 task **213 件**（seed 未固定）。ETL 突合（seed 固定）— 総合 **239 件** · 中央 **22 件** — **いずれも上流報告と一致**。
 - **解釈**: 残存の多くは **監査スコープ不一致**（JRA 確定走系列 × 全競馬場累計）による **偽陽性** と上流が判断。中央のみ式（`horse_finish_jra`）では **22 件**（57→22 に減）。
-- **次（2026-06-13 更新）**: **監査式合意** — 定例 PASS を `horse_finish_jra` に変更 — [`pit_race_entry_stats_audit_formula_agreement_20260613.md`](pit_race_entry_stats_audit_formula_agreement_20260613.md)。中央式 **22 件**は ETL 個別調査 follow-up。
+- **次（2026-06-13 更新）**: ETL へ **合意書** を配布 — [`upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md`](upstream_etl_pit_race_entry_stats_audit_formula_agreement_20260613.md)。中央式 **22 件** follow-up。
 
 ## 1. 参照
 
@@ -94,12 +94,12 @@ seed 未固定のため ETL 報告（239）と **サンプル馬が異なり件�
 
 ## 6. P2-full への影響
 
-| 観点                       | 状態                                         |
-| -------------------------- | -------------------------------------------- |
-| ETL 行欠落是正             | ✅ 完了（上流報告）                          |
-| §7 条件 2（総合式 0 件）   | ❌ 未達 — **条件 3 協議へ**                  |
-| PR-P2-8                    | 🔄 **監査式合意済** · 中央式 22 件 follow-up |
-| `p2_closure_report_*` 確定 | ⏳ 中央式 violation 0 件達成後               |
+| 観点                       | 状態                                                                |
+| -------------------------- | ------------------------------------------------------------------- |
+| ETL 行欠落是正             | ✅ 完了（上流報告）                                                 |
+| §7 条件 2（総合式 0 件）   | ❌ 未達 — **条件 3 協議へ**                                         |
+| PR-P2-8                    | ✅ **P2-full PASS**                                                 |
+| `p2_closure_report_*` 確定 | ✅ [`p2_closure_report_20260613.md`](p2_closure_report_20260613.md) |
 
 ## 改訂履歴
 

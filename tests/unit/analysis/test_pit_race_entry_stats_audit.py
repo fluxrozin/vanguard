@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from vanguard.analysis.pit_race_entry_stats_audit import (
+    PIT_AUDIT_EXCEPTION_CODES,
     build_pit_audit_sql,
     build_pit_violation,
     classify_pit_transition,
     finish_starts_expr,
+    pit_audit_exception_cd_sql_in,
     summarize_pit_violations,
 )
 
@@ -69,3 +71,9 @@ def test_build_pit_audit_sql_includes_sample_limit_bind() -> None:
     sql = build_pit_audit_sql(finish_scope="total")
     assert "horse_finish_total" in sql
     assert "%(sample_limit)s" in sql
+    assert "exception_cd IN ('0', '4', '5', '6', '7')" in sql
+
+
+def test_pit_audit_exception_codes_match_etl_followup() -> None:
+    assert PIT_AUDIT_EXCEPTION_CODES == ("0", "4", "5", "6", "7")
+    assert pit_audit_exception_cd_sql_in() == "('0', '4', '5', '6', '7')"

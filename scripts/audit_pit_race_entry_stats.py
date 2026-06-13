@@ -18,6 +18,7 @@ from typing import Any
 import structlog
 
 from vanguard.analysis.pit_race_entry_stats_audit import (
+    PIT_AUDIT_EXCEPTION_CODES,
     FinishScope,
     PitTransitionViolation,
     build_pit_audit_sql,
@@ -129,6 +130,7 @@ def run_audit(
     result: dict[str, object] = {
         "audited_at": datetime.now(UTC).isoformat(),
         "audit_formula": "horse_finish_jra" if finish_scope == "jra" else "horse_finish_total",
+        "exception_cd_filter": list(PIT_AUDIT_EXCEPTION_CODES),
         **primary,
     }
     if reference_total is not None:
