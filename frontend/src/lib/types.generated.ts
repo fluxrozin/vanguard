@@ -3134,6 +3134,11 @@ export interface components {
        * @default
        */
       reason: string;
+      /**
+       * Selection Weight
+       * @description M-10 案 A: MILP/順位重み用 Meta スコア。confidence (EV 確率) とは分離
+       */
+      selection_weight?: number | null;
     };
     /**
      * PredictionTicketDevDebug
