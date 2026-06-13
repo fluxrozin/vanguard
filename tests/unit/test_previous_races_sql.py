@@ -26,3 +26,15 @@ def test_previous_races_sql_selects_jsonb_and_discourse_aliases() -> None:
     assert "vhp.kb_discourse_evaluation AS prev_kb_discourse_evaluation" in flat
     assert "vhp.kb_stable_comment_features AS prev_kb_stable_comment_features" in flat
     assert "vhp.kb_training_analysis_features AS prev_kb_training_analysis_features" in flat
+
+
+def test_previous_races_single_sql_uses_strictly_before_target_date() -> None:
+    """リアルタイム前走 SQL は対象日より前の走りのみ取得する (batch 同等)."""
+    from vanguard.repositories.race_repository import _SQL_PREVIOUS_RACES_SINGLE
+
+    flat = _SQL_PREVIOUS_RACES_SINGLE.replace("\n", " ")
+    assert "vhp.race_date < %s::date" in flat
+    assert "vhp.race_date >= %s::date" in flat
+    assert "%s::date AS target_race_date" in flat
+    assert "ORDER BY vhp.race_date DESC, vhp.race_id DESC" in flat
+    assert "prev_rank <= 5" in flat

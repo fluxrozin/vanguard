@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import pandas as pd
 import structlog
 
+from vanguard.analysis.data_loader import load_multi_race_trends
 from vanguard.analysis.features import build_features
 from vanguard.analysis.layer1_t6_market_features import Layer1T6MarketStage
 from vanguard.analysis.realtime_batch_feature_defaults import REALTIME_SUPPLEMENT_DEFAULTS
@@ -81,16 +82,7 @@ def build_single_race_features(
     race_date = df["race_date"].iloc[0]
     if horse_cds:
         prev_rows = fetch_previous_races_single(horse_cds, race_date)
-        if prev_rows:
-            prev_df = pd.DataFrame(prev_rows)
-            prev1 = prev_df[prev_df["prev_rank"] == 1].drop(columns=["prev_rank"])
-            df = df.merge(
-                prev1,
-                left_on=["horse_cd", "race_date"],
-                right_on=["horse_cd", "target_race_date"],
-                how="left",
-            )
-            df = df.drop(columns=["target_race_date"], errors="ignore")
+        df = _merge_previous_race_features(df, prev_rows, race_id=race_id)
 
     discourse_rows = fetch_discourse_eval_single(race_id)
     if discourse_rows:
@@ -124,6 +116,54 @@ def build_single_race_features(
             ),
         )
     return SingleRaceFeaturesBuildResult(frame=feat_df)
+
+
+def _merge_previous_race_features(
+    df: pd.DataFrame,
+    prev_rows: list[dict[str, object]],
+    *,
+    race_id: str,
+) -> pd.DataFrame:
+    """前走スカラーと複数走トレンドをバッチ pipeline と同順で結合する."""
+    if not prev_rows:
+        logger.warning(
+            "前走データが 0 件",
+            race_id=race_id,
+            horses_requested=len(df["horse_cd"].dropna().unique()),
+        )
+        return df
+
+    prev_df = pd.DataFrame(prev_rows)
+    horses_with_prev = {str(row["horse_cd"]) for row in prev_rows if row.get("prev_rank") == 1 and row.get("horse_cd")}
+    horses_requested = {str(cd) for cd in df["horse_cd"].dropna().unique()}
+    if len(horses_with_prev) < len(horses_requested):
+        logger.warning(
+            "前走結合が不完全",
+            race_id=race_id,
+            horses_total=len(horses_requested),
+            horses_with_prev=len(horses_with_prev),
+            horses_missing_prev=sorted(horses_requested - horses_with_prev)[:10],
+        )
+
+    prev1 = prev_df[prev_df["prev_rank"] == 1].drop(columns=["prev_rank"])
+    merged = df.merge(
+        prev1,
+        left_on=["horse_cd", "race_date"],
+        right_on=["horse_cd", "target_race_date"],
+        how="left",
+    )
+    merged = merged.drop(columns=["target_race_date"], errors="ignore")
+
+    multi_trends = load_multi_race_trends(prev_df)
+    if not multi_trends.empty:
+        merged = merged.merge(
+            multi_trends,
+            left_on=["horse_cd", "race_date"],
+            right_on=["horse_cd", "target_race_date"],
+            how="left",
+        )
+        merged = merged.drop(columns=["target_race_date"], errors="ignore")
+    return merged
 
 
 def _supplement_missing_columns(df: pd.DataFrame) -> pd.DataFrame:

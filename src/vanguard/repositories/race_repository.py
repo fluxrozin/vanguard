@@ -13,6 +13,9 @@ from vanguard.exceptions import QueryError
 
 logger = structlog.get_logger()
 
+# リアルタイム前走取得のルックバック (複数走トレンドは最大 5 走。3 年で十分)
+_PREVIOUS_RACES_SINGLE_LOOKBACK_DAYS = 1095
+
 # ---------------------------------------------------------------------------
 # TypedDict: SQL の戻り値を型付け
 # ---------------------------------------------------------------------------
@@ -1195,20 +1198,32 @@ FROM base
 """
 
 _SQL_PREVIOUS_RACES_SINGLE = """
+WITH ranked AS (
+    SELECT
+        vhp.horse_cd,
+        vhp.post_final_position AS prev_position,
+        vhp.post_last_3f_time AS prev_last_3f,
+        vhp.post_speed_figure_nishida AS prev_speed_nishida,
+        vhp.grade_cd AS prev_grade_cd,
+        ROW_NUMBER() OVER (
+            PARTITION BY vhp.horse_cd
+            ORDER BY vhp.race_date DESC, vhp.race_id DESC
+        ) AS prev_rank
+    FROM v_horse_previous_races vhp
+    WHERE vhp.horse_cd = ANY(%s)
+      AND vhp.race_date < %s::date
+      AND vhp.race_date >= %s::date
+)
 SELECT
-    vhp.horse_cd,
-    vhp.race_date AS target_race_date,
-    vhp.post_final_position AS prev_position,
-    vhp.post_last_3f_time AS prev_last_3f,
-    vhp.post_speed_figure_nishida AS prev_speed_nishida,
-    vhp.grade_cd AS prev_grade_cd,
-    ROW_NUMBER() OVER (
-        PARTITION BY vhp.horse_cd
-        ORDER BY vhp.race_date DESC
-    ) AS prev_rank
-FROM v_horse_previous_races vhp
-WHERE vhp.horse_cd = ANY(%s)
-  AND vhp.race_date = %s
+    horse_cd,
+    %s::date AS target_race_date,
+    prev_position,
+    prev_last_3f,
+    prev_speed_nishida,
+    prev_grade_cd,
+    prev_rank
+FROM ranked
+WHERE prev_rank <= 5
 """
 
 _SQL_DISCOURSE_EVAL_SINGLE = """
@@ -1357,10 +1372,19 @@ def fetch_entry_stats_single(race_id: str) -> list[dict[str, object]]:
 
 
 def fetch_previous_races_single(horse_cds: list[str], race_date: datetime.date) -> list[dict[str, object]]:
-    """リアルタイム推論用に対象馬の前走データを取得する."""
+    """リアルタイム推論用に対象馬の前走データを取得する.
+
+    ``build_backtest_dataframe`` と同様、対象 ``race_date`` **より前** の走りを
+    ``prev_rank`` 1=直近 で最大 5 走分返す。``target_race_date`` は結合キー用に
+    引数 ``race_date`` を全行に付与する。
+    """
     try:
+        lookback_start = race_date - datetime.timedelta(days=_PREVIOUS_RACES_SINGLE_LOOKBACK_DAYS)
         with get_connection() as conn, _dict_cursor(conn) as cur:
-            cur.execute(_SQL_PREVIOUS_RACES_SINGLE, (horse_cds, race_date))
+            cur.execute(
+                _SQL_PREVIOUS_RACES_SINGLE,
+                (horse_cds, race_date, lookback_start, race_date),
+            )
             return [dict(row) for row in cur.fetchall()]
     except Exception as e:
         logger.error("推論用前走データ取得に失敗", error=str(e))
