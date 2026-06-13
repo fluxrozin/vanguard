@@ -623,7 +623,20 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 3. Meta live 調整（`meta_inference_engine`・`meta_model.joblib` / `meta_feature_columns.json` / `meta_feature_fill_values.json` が揃う場合のみ。未配置・失敗時は Stage1 のまま）
 4. 券種校正・Portfolio 最適化（`prediction_service._build_realtime_candidates`）
 
-パイプライン CSV 経路は `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を入力とする。リアルタイムとパイプラインの勝率ベクトル一致は保証されない。予測種別の表示要件は `webui-guide.md` §3.2.1、監査手順は `operations-guide.md` §5.0・§5.2.2 を正本とする。
+#### パイプライン CSV 経路と `predictions_meta.csv` 列
+
+パイプライン CSV 経路は `predictions_meta.csv`（または DL-C1 成果物 `predictions_meta_deploy.csv`）から **Stage1 勝率** を読み、券種候補を構築する。**Meta 調整後の勝率ではない**。同一ファイルに含まれる `pred_return` は Meta R3 walk-forward の回帰出力であり、**パイプライン候補生成には用いない**（`meta_model_runner` 評価専用）。
+
+| 列名                | 生成元                                                    | API パイプライン候補 | 週次 sim / Gate   | Meta R3 学習       | 乖離監査          | 備考                                               |
+| ------------------- | --------------------------------------------------------- | -------------------- | ----------------- | ------------------ | ----------------- | -------------------------------------------------- |
+| `pred_proba`        | Stage1 walk-forward **OOF**                               | フォールバック       | フォールバック    | 入力特徴           | OOF 基準 vs RT    | `profitability_runner` → `build_meta_dataset` 由来 |
+| `pred_proba_deploy` | **`inference_engine.predict_race` 一括再スコア**（DL-C1） | **正本**（既定）     | **正本**（既定）  | **使用しない**     | deploy 基準 vs RT | 列欠損時は `pred_proba` へフォールバック           |
+| `pred_return`       | Meta walk-forward 回帰                                    | 不使用               | 不使用            | 学習ターゲット評価 | 対象外            | パイプライン Stage1 入力ではない                   |
+| `odds_t30`          | t6 スナップショット                                       | EV フォールバック    | EV フォールバック | 入力特徴           | 対象外            | ライブオッズがあれば `RaceDetail` 側を優先         |
+
+**DL-C1 正本**: [`pipeline_stage1_deploy_rescore_entry_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_rescore_entry_20260613.md) §18。再スコアは **R4 内**（または `analysis:rescore-predictions-meta-deploy` / `ops:dlc1-refresh-weekly-stage1`）。P0 Step 6.5 は **乖離監査のみ**。フラグ: `VANGUARD_PIPELINE_USE_DEPLOY_PROBA` · `VANGUARD_WEEKLY_USE_DEPLOY_PROBA`（いずれも既定 `1`）。
+
+リアルタイム（デプロイ単一モデル + `realtime_features`）と `pred_proba`（OOF + バッチ特徴量）の **勝率ベクトル一致は保証しない**。τ（実行時オッズ）と t6（週次固定）の二系統も維持する。予測種別の表示要件は `webui-guide.md` §3.2.1、監査手順は `operations-guide.md` §5.0・§5.2.2 を正本とする。
 
 失敗時動作:
 
@@ -637,6 +650,8 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 - `VANGUARD_MODELS_DIR`（既定: `artifacts/models`）
 - `VANGUARD_PIPELINE_PREDICTIONS_PATH`: パイプライン予測 CSV の明示パス（任意・未指定時は下記 run 名配下の最新を探索）
 - `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME`: 自動探索時の `meta_model_runner` の `[run].name` に対応するディレクトリ名（既定: 主レーン `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13`。空文字で `artifacts/meta_model` 全体から最新を探索する旧挙動）
+- `VANGUARD_PIPELINE_USE_DEPLOY_PROBA`: `1`（既定）で `pred_proba_deploy` をパイプライン候補の Stage1 正本とする。`0` で walk-forward OOF の `pred_proba` に戻す
+- `VANGUARD_WEEKLY_USE_DEPLOY_PROBA`: `1`（既定）で週次 sim / live gate の Stage1 に deploy 列を使用。`0` で OOF のみ。Meta 学習入力は OOF 維持
 
 リアルタイム ML が読み込む成果物の一覧、券種校正のロード条件、差し替え後のキャッシュ破棄手順は **`docs/spec/system-design.md` §9.3** および **`docs/guide/operations-guide.md` §5.1** を正本とする。**パイプライン経路の成果物、ポートフォリオ設定、現行採用 TOML、API 全体としての一体更新方針**は **`docs/guide/operations-guide.md` §5.4** を正本とする。
 

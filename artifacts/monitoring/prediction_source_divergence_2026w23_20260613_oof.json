@@ -1,0 +1,1021 @@
+{
+  "generated_at": "2026-06-13T23:45:56.194834",
+  "predictions_meta_path": "/home/aoki/projects/vanguard/artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/predictions_meta.csv",
+  "pipeline_stage1_column": "pred_proba",
+  "n_races_requested": 100,
+  "n_races_audited": 100,
+  "mean_l1_win_prob": 0.6046648489242591,
+  "top_horse_match_rate": 0.33,
+  "realtime_failure_rate": 0.0,
+  "warnings": [
+    "mean_l1_win_prob=0.6047 > 0.15",
+    "top_horse_match_rate=0.3300 < 0.7"
+  ],
+  "thresholds": {
+    "warn_l1": 0.15,
+    "warn_top_match_rate": 0.7,
+    "warn_realtime_failure_rate": 0.1
+  },
+  "rows": [
+    {
+      "race_id": "202408310101",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.8394644006359658,
+      "top_horse_match": true,
+      "pipeline_top_horse": 13,
+      "realtime_top_horse": 13
+    },
+    {
+      "race_id": "202408310102",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.8633081533459556,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 4
+    },
+    {
+      "race_id": "202408310103",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6674454553669948,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202408310104",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6924736587683752,
+      "top_horse_match": false,
+      "pipeline_top_horse": 13,
+      "realtime_top_horse": 12
+    },
+    {
+      "race_id": "202408310105",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.8160638535810303,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 4
+    },
+    {
+      "race_id": "202408310106",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6097471024380878,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310107",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.738401595964092,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310108",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6853447384304797,
+      "top_horse_match": true,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202408310109",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6120405648124108,
+      "top_horse_match": false,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202408310110",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6115571018196727,
+      "top_horse_match": true,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202408310111",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4247536338001629,
+      "top_horse_match": true,
+      "pipeline_top_horse": 11,
+      "realtime_top_horse": 11
+    },
+    {
+      "race_id": "202408310112",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5688859559913558,
+      "top_horse_match": false,
+      "pipeline_top_horse": 13,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202408310401",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5894792237670397,
+      "top_horse_match": true,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202408310402",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4357322421865707,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202408310403",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6525920872523382,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 15
+    },
+    {
+      "race_id": "202408310404",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7666004495342272,
+      "top_horse_match": true,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202408310405",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.31441951078900815,
+      "top_horse_match": true,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202408310406",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6119344869510244,
+      "top_horse_match": false,
+      "pipeline_top_horse": 13,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310407",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6256014709838928,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 12
+    },
+    {
+      "race_id": "202408310408",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6943309742355456,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 10
+    },
+    {
+      "race_id": "202408310409",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6289452531100662,
+      "top_horse_match": true,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202408310410",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.2705442896417025,
+      "top_horse_match": true,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310411",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.555909113017065,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202408310412",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.46456406434025566,
+      "top_horse_match": false,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310701",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.534043163033997,
+      "top_horse_match": true,
+      "pipeline_top_horse": 11,
+      "realtime_top_horse": 11
+    },
+    {
+      "race_id": "202408310702",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5621381409383267,
+      "top_horse_match": false,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202408310703",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6798759000251346,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 15
+    },
+    {
+      "race_id": "202408310704",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.41214586186388574,
+      "top_horse_match": true,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202408310705",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6182038963402909,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202408310706",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7479620076195669,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202408310707",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5963590392488441,
+      "top_horse_match": false,
+      "pipeline_top_horse": 16,
+      "realtime_top_horse": 2
+    },
+    {
+      "race_id": "202408310708",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.761223991817168,
+      "top_horse_match": true,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202408310709",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4866378982133408,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 10
+    },
+    {
+      "race_id": "202408310710",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7715045388480434,
+      "top_horse_match": false,
+      "pipeline_top_horse": 11,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202408310711",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6345187916918256,
+      "top_horse_match": true,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202408310712",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.611899357589711,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409010101",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6474015258639827,
+      "top_horse_match": true,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409010102",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6857064289691944,
+      "top_horse_match": true,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409010103",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.8569904981270053,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409010104",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5835007187759856,
+      "top_horse_match": false,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 13
+    },
+    {
+      "race_id": "202409010105",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.8382653587013822,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010106",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6574583459158737,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 13
+    },
+    {
+      "race_id": "202409010107",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6667030577390377,
+      "top_horse_match": true,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010108",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7241779451518775,
+      "top_horse_match": true,
+      "pipeline_top_horse": 14,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409010109",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6250407709667246,
+      "top_horse_match": false,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409010110",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4408926994131586,
+      "top_horse_match": false,
+      "pipeline_top_horse": 11,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409010111",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6625284657494672,
+      "top_horse_match": true,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409010112",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4568939378970275,
+      "top_horse_match": false,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010401",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6606310271212704,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010402",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6097289030630648,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409010403",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7256487023887884,
+      "top_horse_match": true,
+      "pipeline_top_horse": 14,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409010404",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5432937972252927,
+      "top_horse_match": true,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409010405",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4101427589976532,
+      "top_horse_match": true,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409010406",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7115382959262421,
+      "top_horse_match": true,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409010407",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.768898078521449,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 15
+    },
+    {
+      "race_id": "202409010408",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.48507062873273643,
+      "top_horse_match": true,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409010409",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.518261200826978,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409010410",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.571615444497777,
+      "top_horse_match": true,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409010411",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.3018376855307457,
+      "top_horse_match": false,
+      "pipeline_top_horse": 12,
+      "realtime_top_horse": 11
+    },
+    {
+      "race_id": "202409010412",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7693993169337106,
+      "top_horse_match": false,
+      "pipeline_top_horse": 17,
+      "realtime_top_horse": 13
+    },
+    {
+      "race_id": "202409010701",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4571450787310287,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409010702",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6901477058257329,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010703",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.3546746841956334,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409010704",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6856731408239454,
+      "top_horse_match": true,
+      "pipeline_top_horse": 14,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409010705",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6734426130994821,
+      "top_horse_match": false,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409010706",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.49734576841354844,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409010707",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5540133762694606,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409010708",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.502726581574608,
+      "top_horse_match": false,
+      "pipeline_top_horse": 16,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409010709",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.3766844261647057,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409010710",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5150995538865699,
+      "top_horse_match": false,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 10
+    },
+    {
+      "race_id": "202409010711",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5142876739952834,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 13
+    },
+    {
+      "race_id": "202409010712",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6844414217877538,
+      "top_horse_match": false,
+      "pipeline_top_horse": 16,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409070601",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6565311902212402,
+      "top_horse_match": true,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409070602",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5466731438591422,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409070603",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6889957279082005,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 4
+    },
+    {
+      "race_id": "202409070604",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.9001700131273151,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409070605",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5474553970982571,
+      "top_horse_match": false,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409070606",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7150649283190178,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409070607",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.4926808615331156,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409070608",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6166288271688,
+      "top_horse_match": true,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409070609",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.43903938571310774,
+      "top_horse_match": true,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 2
+    },
+    {
+      "race_id": "202409070610",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7398842223401491,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 11
+    },
+    {
+      "race_id": "202409070611",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.3396222859041382,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 8
+    },
+    {
+      "race_id": "202409070612",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7668673381644043,
+      "top_horse_match": false,
+      "pipeline_top_horse": 12,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409070701",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.778944939968145,
+      "top_horse_match": false,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 4
+    },
+    {
+      "race_id": "202409070702",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.594839900116027,
+      "top_horse_match": false,
+      "pipeline_top_horse": 8,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409070703",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.20469972157231278,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409070704",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5370905248181493,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409070705",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.41133432508781553,
+      "top_horse_match": false,
+      "pipeline_top_horse": 4,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409070706",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.6728166637249047,
+      "top_horse_match": false,
+      "pipeline_top_horse": 7,
+      "realtime_top_horse": 1
+    },
+    {
+      "race_id": "202409070707",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.7061463986969395,
+      "top_horse_match": true,
+      "pipeline_top_horse": 9,
+      "realtime_top_horse": 9
+    },
+    {
+      "race_id": "202409070708",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5222092687323762,
+      "top_horse_match": true,
+      "pipeline_top_horse": 3,
+      "realtime_top_horse": 3
+    },
+    {
+      "race_id": "202409070709",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5388415464265024,
+      "top_horse_match": false,
+      "pipeline_top_horse": 1,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202409070710",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.5488108469980404,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 14
+    },
+    {
+      "race_id": "202409070711",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.670630167347767,
+      "top_horse_match": true,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 2
+    },
+    {
+      "race_id": "202409070712",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.652594442943576,
+      "top_horse_match": false,
+      "pipeline_top_horse": 6,
+      "realtime_top_horse": 7
+    },
+    {
+      "race_id": "202409080601",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.40547526340830253,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 4
+    },
+    {
+      "race_id": "202409080602",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.55649205698909,
+      "top_horse_match": false,
+      "pipeline_top_horse": 2,
+      "realtime_top_horse": 6
+    },
+    {
+      "race_id": "202409080603",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.931251391885866,
+      "top_horse_match": true,
+      "pipeline_top_horse": 5,
+      "realtime_top_horse": 5
+    },
+    {
+      "race_id": "202409080604",
+      "pipeline_available": true,
+      "realtime_attempted": true,
+      "realtime_success": true,
+      "l1_win_prob": 0.700734526555577,
+      "top_horse_match": true,
+      "pipeline_top_horse": 15,
+      "realtime_top_horse": 15
+    }
+  ]
+}

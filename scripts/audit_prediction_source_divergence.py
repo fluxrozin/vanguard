@@ -12,16 +12,12 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
-from vanguard.analysis.portfolio_simulator import PortfolioParams
+from vanguard.analysis.pipeline_deploy_rescore import DEPLOY_PROBA_COLUMN
 from vanguard.services.inference_engine import predict_race as ml_predict_race
 from vanguard.services.prediction_service import (
-    _apply_runtime_snapshot_odds,
-    _build_pipeline_candidates,
-    _load_portfolio_params,
-    _resolve_runtime_adjustments,
-    _runtime_minute_correction_profile,
+    pipeline_win_probabilities_from_dataset,
+    read_pipeline_predictions_csv,
 )
-from vanguard.services.race_service import get_race_detail
 
 logger = structlog.get_logger()
 
@@ -69,52 +65,21 @@ def _l1_distance(a: dict[int, float], b: dict[int, float]) -> float | None:
 def audit_race(
     *,
     race_id: str,
-    params: PortfolioParams,
-    runtime_odds_factor: float,
-    runtime_slippage_rate: float | None,
-    runtime_minute_bucket: str,
-    runtime_correction_profile: dict[str, float],
+    pipeline_dataset: pd.DataFrame | None,
+    prefer_deploy: bool,
 ) -> RaceDivergenceRow | None:
-    detail = get_race_detail(race_id)
-    if detail is None:
-        return None
-    detail, _, applied_minutes, _observations = _apply_runtime_snapshot_odds(detail)
-    odds_factor, slippage, bucket = _resolve_runtime_adjustments(
-        applied_minutes_before=applied_minutes,
-        base_slippage_rate=params.odds_slippage_rate,
-        profile=runtime_correction_profile,
-    )
-    _ = odds_factor, slippage, bucket
-
-    pipeline_tickets, _ = _build_pipeline_candidates(
-        detail,
-        params=params,
-        runtime_odds_factor=runtime_odds_factor,
-        runtime_slippage_rate=runtime_slippage_rate,
-        runtime_minute_bucket=runtime_minute_bucket,
-        runtime_correction_profile=runtime_correction_profile,
-    )
-    pipeline_available = bool(pipeline_tickets)
+    pipeline_probs: dict[int, float] = {}
+    if pipeline_dataset is not None:
+        pipeline_probs = pipeline_win_probabilities_from_dataset(
+            pipeline_dataset,
+            race_id,
+            prefer_deploy=prefer_deploy,
+        )
+    pipeline_available = bool(pipeline_probs)
 
     rt_outcome = ml_predict_race(race_id)
     realtime_attempted = True
     realtime_success = rt_outcome.predictions is not None and bool(rt_outcome.predictions)
-
-    pipeline_probs: dict[int, float] = {}
-    if pipeline_available:
-        from vanguard.services.prediction_service import _load_pipeline_predictions
-
-        dataset = _load_pipeline_predictions()
-        if dataset is not None:
-            rows = dataset[dataset["race_id"] == str(race_id)].copy()
-            rows = rows.dropna(subset=["horse_number", "pred_proba"])
-            if not rows.empty:
-                rows["horse_number"] = rows["horse_number"].astype(int)
-                rows["pred_proba"] = rows["pred_proba"].astype(float)
-                total = float(rows["pred_proba"].sum())
-                if total > 0:
-                    for row in rows.itertuples(index=False):
-                        pipeline_probs[int(row.horse_number)] = float(row.pred_proba) / total
 
     realtime_probs: dict[int, float] = {}
     if realtime_success and rt_outcome.predictions is not None:
@@ -145,29 +110,34 @@ def main() -> None:
     parser.add_argument("--warn-l1", type=float, default=DEFAULT_WARN_L1)
     parser.add_argument("--warn-top-match-rate", type=float, default=DEFAULT_WARN_TOP_MATCH)
     parser.add_argument("--warn-realtime-failure-rate", type=float, default=DEFAULT_WARN_RT_FAILURE)
+    parser.add_argument(
+        "--stage1-source",
+        choices=("oof", "deploy", "auto"),
+        default="auto",
+        help="パイプライン側 Stage1 列. oof=pred_proba, deploy=pred_proba_deploy, auto=列存在で deploy 優先",
+    )
     args = parser.parse_args()
 
     meta_path = Path(args.predictions_meta_path)
+    pipeline_dataset = read_pipeline_predictions_csv(meta_path, merge_sibling_deploy=False)
+    if args.stage1_source == "oof":
+        prefer_deploy = False
+        stage1_column = "pred_proba"
+    elif args.stage1_source == "deploy":
+        prefer_deploy = True
+        stage1_column = DEPLOY_PROBA_COLUMN
+    else:
+        prefer_deploy = pipeline_dataset is not None and DEPLOY_PROBA_COLUMN in pipeline_dataset.columns
+        stage1_column = DEPLOY_PROBA_COLUMN if prefer_deploy else "pred_proba"
     df = pd.read_csv(meta_path, usecols=["race_id"])
     race_ids = df["race_id"].astype(str).drop_duplicates().head(args.max_races).tolist()
-
-    params = _load_portfolio_params()
-    profile = _runtime_minute_correction_profile()
-    runtime_odds_factor, runtime_slippage_rate, runtime_minute_bucket = _resolve_runtime_adjustments(
-        applied_minutes_before=30,
-        base_slippage_rate=params.odds_slippage_rate,
-        profile=profile,
-    )
 
     rows: list[RaceDivergenceRow] = []
     for race_id in race_ids:
         row = audit_race(
             race_id=race_id,
-            params=params,
-            runtime_odds_factor=runtime_odds_factor,
-            runtime_slippage_rate=runtime_slippage_rate,
-            runtime_minute_bucket=runtime_minute_bucket,
-            runtime_correction_profile=profile,
+            pipeline_dataset=pipeline_dataset,
+            prefer_deploy=prefer_deploy,
         )
         if row is not None:
             rows.append(row)
@@ -191,6 +161,7 @@ def main() -> None:
     payload = {
         "generated_at": datetime.now().isoformat(),
         "predictions_meta_path": str(meta_path.resolve()),
+        "pipeline_stage1_column": stage1_column,
         "n_races_requested": len(race_ids),
         "n_races_audited": len(rows),
         "mean_l1_win_prob": mean_l1,

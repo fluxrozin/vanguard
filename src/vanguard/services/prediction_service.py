@@ -37,6 +37,12 @@ from vanguard.analysis.bet_type_calibrator import (
 from vanguard.analysis.bet_type_spec import apply_bet_type_spec_if_enabled
 from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
 from vanguard.analysis.milp_selector import select_tickets_milp_api
+from vanguard.analysis.pipeline_deploy_rescore import (
+    DEPLOY_PROBA_COLUMN,
+    attach_deploy_column_from_sibling,
+    pipeline_stage1_scores_for_race_rows,
+    weekly_use_deploy_proba_enabled,
+)
 from vanguard.analysis.plackett_luce import sample_plackett_luce_ranking
 from vanguard.analysis.portfolio_simulator import PortfolioParams, load_params_from_toml
 from vanguard.analysis.single_race_optimizer import (
@@ -133,6 +139,7 @@ _latest_predictions: dict[str, LatestPredictionResponse] = {}
 _predictions_by_race: dict[str, dict[str, LatestPredictionResponse]] = {}
 _store_lock = Lock()
 _PIPELINE_REQUIRED_COLUMNS = ("race_id", "horse_number", "pred_proba", "odds_t30")
+_PIPELINE_USE_DEPLOY_PROBA_ENV_KEY = "VANGUARD_PIPELINE_USE_DEPLOY_PROBA"
 _pipeline_predictions_cache: pd.DataFrame | None = None
 _pipeline_predictions_cache_path: Path | None = None
 _pipeline_predictions_cache_mtime_ns: int | None = None
@@ -2204,6 +2211,73 @@ def _scoped_bet_types_for_no_bet_maps(
     return tuple(bet_type for bet_type in ALL_BET_TYPES if bet_type in present)
 
 
+def _pipeline_use_deploy_proba_enabled() -> bool:
+    """DL-C1: deploy 列をパイプライン候補の Stage1 正本とするか."""
+    raw = os.getenv(_PIPELINE_USE_DEPLOY_PROBA_ENV_KEY, "1")
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def read_pipeline_predictions_csv(
+    csv_path: Path,
+    *,
+    merge_sibling_deploy: bool = False,
+) -> pd.DataFrame | None:
+    """パイプライン予測 CSV を読み込む.
+
+    ``merge_sibling_deploy=True`` のとき同一 Run 配下の deploy CSV から列を取り込む。
+    監査で OOF 基準を測る場合は False のままにすること。
+    """
+    if not csv_path.is_file():
+        logger.warning("パイプライン予測CSVが存在しない", path=str(csv_path))
+        return None
+
+    header_cols = pd.read_csv(csv_path, nrows=0).columns.tolist()
+    missing = [col for col in _PIPELINE_REQUIRED_COLUMNS if col not in header_cols]
+    if missing:
+        logger.warning("パイプライン予測CSVの必須列が不足", path=str(csv_path), missing_columns=missing)
+        return None
+
+    optional_cols = [DEPLOY_PROBA_COLUMN] if DEPLOY_PROBA_COLUMN in header_cols else []
+    loaded = pd.read_csv(csv_path, usecols=[*_PIPELINE_REQUIRED_COLUMNS, *optional_cols])
+    loaded["race_id"] = loaded["race_id"].astype(str)
+    if merge_sibling_deploy:
+        return attach_deploy_column_from_sibling(loaded, csv_path)
+    return loaded
+
+
+def pipeline_win_probabilities_from_dataset(
+    dataset: pd.DataFrame,
+    race_id: str,
+    *,
+    prefer_deploy: bool,
+) -> dict[int, float]:
+    """データセットからレースの周辺勝率 dict を構築する."""
+    race_rows = dataset[dataset["race_id"] == str(race_id)].copy()
+    if race_rows.empty:
+        return {}
+
+    race_rows = race_rows.dropna(subset=["horse_number", "pred_proba"])
+    if race_rows.empty:
+        return {}
+
+    race_rows["horse_number"] = race_rows["horse_number"].astype(int)
+    if "odds_t30" in race_rows.columns:
+        race_rows = race_rows[race_rows["odds_t30"].astype(float) > 0]
+        if race_rows.empty:
+            return {}
+
+    scores = pipeline_stage1_scores_for_race_rows(race_rows, prefer_deploy=prefer_deploy)
+    race_rows = race_rows.assign(stage1_score=scores).dropna(subset=["stage1_score"])
+    if race_rows.empty:
+        return {}
+
+    total_pred = float(race_rows["stage1_score"].sum())
+    if total_pred <= 0:
+        return {}
+
+    return {int(row.horse_number): float(row.stage1_score) / total_pred for row in race_rows.itertuples(index=False)}
+
+
 def resolve_pipeline_predictions_csv_path(
     *,
     explicit_path: Path | None,
@@ -2280,13 +2354,10 @@ def _load_pipeline_predictions() -> pd.DataFrame | None:
     ):
         return _pipeline_predictions_cache
 
-    loaded = pd.read_csv(csv_path, usecols=list(_PIPELINE_REQUIRED_COLUMNS))
-    missing = [col for col in _PIPELINE_REQUIRED_COLUMNS if col not in loaded.columns]
-    if missing:
-        logger.warning("パイプライン予測CSVの必須列が不足", path=str(csv_path), missing_columns=missing)
+    loaded = read_pipeline_predictions_csv(csv_path, merge_sibling_deploy=True)
+    if loaded is None:
         return None
 
-    loaded["race_id"] = loaded["race_id"].astype(str)
     _pipeline_predictions_cache = loaded
     _pipeline_predictions_cache_path = csv_path
     _pipeline_predictions_cache_mtime_ns = current_mtime_ns
@@ -2322,9 +2393,14 @@ def _build_pipeline_candidates(
         return [], None
 
     race_rows["horse_number"] = race_rows["horse_number"].astype(int)
-    race_rows["pred_proba"] = race_rows["pred_proba"].astype(float)
     race_rows["odds_t30"] = race_rows["odds_t30"].astype(float)
     race_rows = race_rows[race_rows["odds_t30"] > 0]
+    if race_rows.empty:
+        return [], None
+
+    prefer_deploy = _pipeline_use_deploy_proba_enabled()
+    race_rows["stage1_score"] = pipeline_stage1_scores_for_race_rows(race_rows, prefer_deploy=prefer_deploy)
+    race_rows = race_rows.dropna(subset=["stage1_score"])
     if race_rows.empty:
         return [], None
 
@@ -2334,11 +2410,16 @@ def _build_pipeline_candidates(
         if entry.odds is not None and entry.odds > 0
     }
 
-    total_pred = float(race_rows["pred_proba"].sum())
+    total_pred = float(race_rows["stage1_score"].sum())
     if total_pred <= 0:
         return [], _pipeline_predictions_cache_path
 
-    race_rows["win_probability"] = race_rows["pred_proba"] / total_pred
+    race_rows["win_probability"] = race_rows["stage1_score"] / total_pred
+    reason_suffix = (
+        "predictions_meta_deploy 由来"
+        if prefer_deploy and DEPLOY_PROBA_COLUMN in dataset.columns
+        else "predictions_meta.csv由来"
+    )
     race_rows = race_rows.sort_values(["win_probability", "horse_number"], ascending=[False, True]).head(10)
     runners: list[tuple[int, str, float, float, float | None]] = []
     for row in race_rows.itertuples(index=False):
@@ -2360,7 +2441,7 @@ def _build_pipeline_candidates(
     candidates = _build_ticket_candidates(
         race_id=str(race_id),
         runners=runners,
-        reason_suffix="predictions_meta.csv由来",
+        reason_suffix=reason_suffix,
         params=params,
         runtime_odds_factor=runtime_odds_factor,
         runtime_slippage_rate=runtime_slippage_rate,
@@ -2470,16 +2551,21 @@ def _pipeline_win_probabilities_by_horse(detail: RaceDetail) -> dict[int, float]
         return None
 
     race_rows["horse_number"] = race_rows["horse_number"].astype(int)
-    race_rows["pred_proba"] = race_rows["pred_proba"].astype(float)
     race_rows = race_rows[race_rows["odds_t30"].astype(float) > 0]
     if race_rows.empty:
         return None
 
-    total_pred = float(race_rows["pred_proba"].sum())
+    prefer_deploy = weekly_use_deploy_proba_enabled()
+    scores = pipeline_stage1_scores_for_race_rows(race_rows, prefer_deploy=prefer_deploy)
+    race_rows = race_rows.assign(stage1_score=scores).dropna(subset=["stage1_score"])
+    if race_rows.empty:
+        return None
+
+    total_pred = float(race_rows["stage1_score"].sum())
     if total_pred <= 0:
         return None
 
-    return {int(row.horse_number): float(row.pred_proba) / total_pred for row in race_rows.itertuples(index=False)}
+    return {int(row.horse_number): float(row.stage1_score) / total_pred for row in race_rows.itertuples(index=False)}
 
 
 def _resolve_portfolio_gate_win_probs(

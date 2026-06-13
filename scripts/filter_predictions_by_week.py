@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 import structlog
 
+from vanguard.analysis.pipeline_deploy_rescore import apply_weekly_stage1_proba_to_dataframe
 from vanguard.analysis.weekly_predictions_export import ensure_decision_style_columns
 
 logger = structlog.get_logger()
@@ -86,6 +87,7 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(in_path)
+    df = apply_weekly_stage1_proba_to_dataframe(df, meta_csv_path=in_path)
     if "race_date" not in df.columns:
         msg = "入力CSVに race_date 列が存在しない"
         raise ValueError(msg)

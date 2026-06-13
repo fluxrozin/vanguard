@@ -465,9 +465,20 @@ def _parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--refresh-weekly-stage1-only",
+        action="store_true",
+        help=(
+            "既存 primary meta Run に deploy 再スコアを適用し、"
+            "filter 以降の週次成果物(補正・監査・mvp_weekly)を再生成する"
+        ),
+    )
+    parser.add_argument(
         "--run-meta-path",
         default="",
-        help="--portfolio-audit-only 時は必須。race_decision 出力先の run_meta.json(metrics 同期の対象)",
+        help=(
+            "--portfolio-audit-only / --refresh-weekly-stage1-only 時は必須。"
+            "race_decision 出力先 run_meta.json (metrics 同期の対象)"
+        ),
     )
     parser.add_argument(
         "--predictions-week-path",
@@ -933,6 +944,46 @@ def _extract_weekly_metrics(
     return n_bets, roi_proxy_corrected, max_drawdown
 
 
+def _run_deploy_rescore_if_enabled(
+    predictions_meta_path: Path,
+    *,
+    week_label: str,
+    variant_label: str,
+) -> None:
+    """primary meta Run 直後に deploy 再スコアを実行する (DL-C1)."""
+    if variant_label != "primary":
+        return
+    if os.getenv("SKIP_DLC1", "0") == "1":
+        logger.info("SKIP_DLC1=1 — deploy 再スコアをスキップ", week_label=week_label)
+        return
+
+    deploy_out = predictions_meta_path.parent / "predictions_meta_deploy.csv"
+    cmd = [
+        "uv",
+        "run",
+        "task",
+        "analysis:rescore-predictions-meta-deploy",
+        "--",
+        "--input",
+        str(predictions_meta_path),
+        "--output",
+        str(deploy_out),
+    ]
+    if deploy_out.is_file():
+        cmd.append("--resume")
+    max_races = os.getenv("DLC1_RESCORE_MAX_RACES", "").strip()
+    if max_races:
+        cmd.extend(["--max-races", max_races])
+
+    _run_command(cmd)
+    logger.info(
+        "deploy 再スコア完了",
+        week_label=week_label,
+        predictions_meta_path=str(predictions_meta_path),
+        deploy_out=str(deploy_out),
+    )
+
+
 def _run_weekly_variant(
     *,
     week_label: str,
@@ -940,27 +991,51 @@ def _run_weekly_variant(
     confirmed_odds_source: str | None,
     cf_ref: float,
     variant_label: str,
+    existing_run_dir: Path | None = None,
 ) -> WeeklyRunArtifacts:
     weekly_cfg = _load_meta_runner_config(run_config_path)
 
-    # 1) meta-model-run
-    _run_command(
-        [
-            "uv",
-            "run",
-            "task",
-            "analysis:meta-model-run",
-            "--",
-            "--config",
-            str(run_config_path),
-        ]
+    if existing_run_dir is not None:
+        run_dir = existing_run_dir
+        run_meta_path = run_dir / "run_meta.json"
+        predictions_meta_path = run_dir / "predictions_meta.csv"
+        if not run_meta_path.is_file():
+            msg = f"run_meta.json が存在しない: {run_meta_path}"
+            raise FileNotFoundError(msg)
+        if not predictions_meta_path.is_file():
+            msg = f"predictions_meta.csv が存在しない: {predictions_meta_path}"
+            raise FileNotFoundError(msg)
+        logger.info(
+            "既存 meta Run を再利用",
+            week_label=week_label,
+            variant_label=variant_label,
+            run_dir=str(run_dir),
+        )
+    else:
+        # 1) meta-model-run
+        _run_command(
+            [
+                "uv",
+                "run",
+                "task",
+                "analysis:meta-model-run",
+                "--",
+                "--config",
+                str(run_config_path),
+            ]
+        )
+        run_dir = _latest_run_dir(Path("artifacts/meta_model") / weekly_cfg.run_name)
+        run_meta_path = run_dir / "run_meta.json"
+        predictions_meta_path = run_dir / "predictions_meta.csv"
+        if not predictions_meta_path.exists():
+            msg = f"predictions_meta.csv が存在しない: {predictions_meta_path}"
+            raise FileNotFoundError(msg)
+
+    _run_deploy_rescore_if_enabled(
+        predictions_meta_path,
+        week_label=week_label,
+        variant_label=variant_label,
     )
-    run_dir = _latest_run_dir(Path("artifacts/meta_model") / weekly_cfg.run_name)
-    run_meta_path = run_dir / "run_meta.json"
-    predictions_meta_path = run_dir / "predictions_meta.csv"
-    if not predictions_meta_path.exists():
-        msg = f"predictions_meta.csv が存在しない: {predictions_meta_path}"
-        raise FileNotFoundError(msg)
 
     # 2) 週限定抽出
     if variant_label == "primary":
@@ -1421,6 +1496,140 @@ def _build_shadow_comparison_report(
     return out_csv, out_md
 
 
+def _resolve_run_config_path_for_refresh(*, args: argparse.Namespace, run_meta_path: Path) -> Path:
+    run_config_raw = str(args.run_config_path).strip()
+    if run_config_raw:
+        run_config_path = Path(run_config_raw)
+        if not run_config_path.is_file():
+            msg = f"run-config-path が見つかりません: {run_config_path}"
+            raise SystemExit(msg)
+        return run_config_path
+
+    run_meta = json.loads(run_meta_path.read_text(encoding="utf-8"))
+    config_from_meta = str(run_meta.get("config_path", "")).strip()
+    if config_from_meta:
+        candidates = [Path(config_from_meta)]
+        if config_from_meta.endswith(".run"):
+            candidates.append(Path(config_from_meta.removesuffix(".run") + ".toml"))
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+
+    msg = "--refresh-weekly-stage1-only では --run-config-path が必須 (run_meta の config_path が欠損または削除済み)"
+    raise SystemExit(msg)
+
+
+def _run_primary_weekly_tail(
+    *,
+    args: argparse.Namespace,
+    primary: WeeklyRunArtifacts,
+    runtime_correction_profile_path: Path | None,
+    dynamic_blend_selection_path: Path | None,
+) -> tuple[Path, Path]:
+    """primary 週次の portfolio 監査・サマリ・承認監査まで実行する."""
+    pred_df_for_bet_type = _prepare_predictions_for_bet_type_processing(primary.predictions_week_path)
+
+    metrics_by_bet_type_path: Path | None = None
+    if not args.skip_portfolio_audit:
+        metrics_by_bet_type_path = _run_portfolio_audit(
+            week_label=args.week_label,
+            pred_df=pred_df_for_bet_type,
+            run_meta_path=primary.run_meta_path,
+            portfolio_config_path=Path(args.portfolio_config_path),
+        )
+    if metrics_by_bet_type_path is not None:
+        _sync_metrics_by_bet_type_into_run_meta(
+            run_meta_path=primary.run_meta_path,
+            metrics_by_bet_type_path=metrics_by_bet_type_path,
+        )
+
+    _retrain_bet_type_calibrators(pred_df_for_bet_type)
+
+    weekly_summary_path = _run_weekly_summary(
+        week_label=args.week_label,
+        run_meta_path=primary.run_meta_path,
+        correction_summary_path=primary.correction_summary_path,
+        predictions_week_path=primary.predictions_week_path,
+        cf_ref=float(args.cf_ref),
+        warn_bet_size_scale=float(args.warn_bet_size_scale),
+        count_for_cg1=bool(args.count_for_cg1),
+        metrics_by_bet_type_path=metrics_by_bet_type_path,
+        single_race_selector_mode=str(args.single_race_selector_mode),
+        dynamic_blend_selection_path=dynamic_blend_selection_path,
+        runtime_correction_profile_path=runtime_correction_profile_path,
+    )
+    approval_actions = tuple(x.strip() for x in str(args.approval_actions).split(",") if x.strip())
+    approval_result = _evaluate_operation_approval(
+        weekly_summary_path=weekly_summary_path,
+        approval_actions=approval_actions,
+        approval_token=str(args.approval_token),
+    )
+    approval_audit_path = _write_operation_approval_audit(
+        week_label=args.week_label,
+        approval_result=approval_result,
+    )
+    if bool(args.require_operation_approval) and not bool(approval_result.get("approved", False)):
+        msg = (
+            "operation_recommendation の承認に失敗したため停止: "
+            f"action={approval_result.get('action')} reason={approval_result.get('decision_reason')}"
+        )
+        raise RuntimeError(msg)
+    return weekly_summary_path, approval_audit_path
+
+
+def _run_refresh_weekly_stage1_only_cli(args: argparse.Namespace) -> None:
+    """既存週を deploy Stage1 正本で再生成する (DL-C1 バックフィル)."""
+    week_label = str(args.week_label).strip()
+    if not week_label:
+        raise SystemExit("--week-label が空です")
+
+    run_meta_raw = str(args.run_meta_path).strip()
+    if not run_meta_raw:
+        raise SystemExit("--refresh-weekly-stage1-only では --run-meta-path が必須です")
+
+    run_meta_path = Path(run_meta_raw)
+    if not run_meta_path.is_file():
+        msg = f"run_meta が見つかりません: {run_meta_path}"
+        raise SystemExit(msg)
+
+    run_config_path = _resolve_run_config_path_for_refresh(args=args, run_meta_path=run_meta_path)
+    runtime_correction_profile_path: Path | None = None
+    runtime_profile_raw = str(args.runtime_correction_profile_path).strip()
+    if runtime_profile_raw:
+        runtime_correction_profile_path = Path(runtime_profile_raw)
+
+    logger.info(
+        "週次 Stage1 deploy バックフィル開始",
+        week_label=week_label,
+        run_meta_path=str(run_meta_path.resolve()),
+        run_config_path=str(run_config_path.resolve()),
+    )
+
+    primary = _run_weekly_variant(
+        week_label=week_label,
+        run_config_path=run_config_path,
+        confirmed_odds_source=args.confirmed_odds_source,
+        cf_ref=float(args.cf_ref),
+        variant_label="primary",
+        existing_run_dir=run_meta_path.parent,
+    )
+    dynamic_blend_selection_path = _resolve_dynamic_blend_selection_path(args=args, week_label=week_label)
+    weekly_summary_path, _approval_audit_path = _run_primary_weekly_tail(
+        args=args,
+        primary=primary,
+        runtime_correction_profile_path=runtime_correction_profile_path,
+        dynamic_blend_selection_path=dynamic_blend_selection_path,
+    )
+    _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
+    refresh_performance_dashboard_json()
+    logger.info(
+        "週次 Stage1 deploy バックフィル完了",
+        week_label=week_label,
+        weekly_summary_path=str(weekly_summary_path),
+        predictions_week_path=str(primary.predictions_week_path),
+    )
+
+
 def _run_portfolio_audit_only_cli(args: argparse.Namespace) -> None:
     """週次パイプライン全体を経ずに券種別ポートフォリオ監査だけを再実行する."""
     week_label = str(args.week_label).strip()
@@ -1498,6 +1707,9 @@ def main() -> None:
     if bool(args.portfolio_audit_only):
         _run_portfolio_audit_only_cli(args)
         return
+    if bool(getattr(args, "refresh_weekly_stage1_only", False)):
+        _run_refresh_weekly_stage1_only_cli(args)
+        return
 
     if not str(args.run_config_path).strip():
         raise SystemExit(
@@ -1540,56 +1752,12 @@ def main() -> None:
         variant_label="primary",
     )
 
-    # 4.5) portfolio audit (券種別メトリクス)
-    pred_df_for_bet_type = _prepare_predictions_for_bet_type_processing(primary.predictions_week_path)
-
-    metrics_by_bet_type_path: Path | None = None
-    if not args.skip_portfolio_audit:
-        metrics_by_bet_type_path = _run_portfolio_audit(
-            week_label=args.week_label,
-            pred_df=pred_df_for_bet_type,
-            run_meta_path=primary.run_meta_path,
-            portfolio_config_path=Path(args.portfolio_config_path),
-        )
-    if metrics_by_bet_type_path is not None:
-        _sync_metrics_by_bet_type_into_run_meta(
-            run_meta_path=primary.run_meta_path,
-            metrics_by_bet_type_path=metrics_by_bet_type_path,
-        )
-
-    # 4.6) bet-type calibrator retrain
-    _retrain_bet_type_calibrators(pred_df_for_bet_type)
-
-    # 5) weekly summary
-    weekly_summary_path = _run_weekly_summary(
-        week_label=args.week_label,
-        run_meta_path=primary.run_meta_path,
-        correction_summary_path=primary.correction_summary_path,
-        predictions_week_path=primary.predictions_week_path,
-        cf_ref=float(args.cf_ref),
-        warn_bet_size_scale=float(args.warn_bet_size_scale),
-        count_for_cg1=bool(args.count_for_cg1),
-        metrics_by_bet_type_path=metrics_by_bet_type_path,
-        single_race_selector_mode=str(args.single_race_selector_mode),
-        dynamic_blend_selection_path=dynamic_blend_selection_path,
+    weekly_summary_path, approval_audit_path = _run_primary_weekly_tail(
+        args=args,
+        primary=primary,
         runtime_correction_profile_path=runtime_correction_profile_path,
+        dynamic_blend_selection_path=dynamic_blend_selection_path,
     )
-    approval_actions = tuple(x.strip() for x in str(args.approval_actions).split(",") if x.strip())
-    approval_result = _evaluate_operation_approval(
-        weekly_summary_path=weekly_summary_path,
-        approval_actions=approval_actions,
-        approval_token=str(args.approval_token),
-    )
-    approval_audit_path = _write_operation_approval_audit(
-        week_label=args.week_label,
-        approval_result=approval_result,
-    )
-    if bool(args.require_operation_approval) and not bool(approval_result.get("approved", False)):
-        msg = (
-            "operation_recommendation の承認に失敗したため停止: "
-            f"action={approval_result.get('action')} reason={approval_result.get('decision_reason')}"
-        )
-        raise RuntimeError(msg)
     try:
         _assert_operation_not_stopped(weekly_summary_path=weekly_summary_path)
     except RuntimeError:

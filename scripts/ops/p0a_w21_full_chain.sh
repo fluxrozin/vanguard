@@ -4,6 +4,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+# shellcheck disable=SC1091
+source "${ROOT}/scripts/ops/lib/dlc1_p0_steps.sh"
 
 WEEK_LABEL="${WEEK_LABEL:-2026w22}"
 TEST_END="${TEST_END:-2026-05-31}"
@@ -17,6 +19,7 @@ C02_CONFIG="configs/backtest/p44_stage2_high_n_cell/unified_opt_best_t67_fsd21_p
 STEPE_CONFIG="configs/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13.toml"
 PRIMARY_META="configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml"
 SHADOW_META="configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml"
+PRIMARY_META_RUN_NAME="meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13"
 
 C02_META_OUT="artifacts/meta_dataset/p44_c02_adoption/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003_meta_dataset.csv"
 STEPE_META_OUT="artifacts/meta_dataset/t67_fsd21_aligned_dm_tm_burden_split_odds_stepe_w098_w13.csv"
@@ -125,6 +128,16 @@ run_with_lan_db uv run task analysis:run-weekly-pipeline -- \
   --shadow-config-path "${SHADOW_META}" \
   --confirmed-odds-source "${CONFIRMED_ODDS_OUT}" \
   --count-for-cg1
+
+if [[ "${START_STEP}" -le 4 && "${SKIP_DLC1:-0}" != "1" ]]; then
+  META_RUN_DIR="$(dlc1_latest_meta_run_dir "${PRIMARY_META_RUN_NAME}")"
+  if [[ -n "${META_RUN_DIR}" && -f "${META_RUN_DIR}/predictions_meta.csv" ]]; then
+    log "Step 4.5: DL-C1 deploy 再スコア + 乖離監査 (primary meta Run)"
+    dlc1_run_post_meta_steps "${META_RUN_DIR}/predictions_meta.csv" "${WEEK_LABEL}"
+  else
+    log "WARN: primary meta Run が見つからない — DL-C1 をスキップ"
+  fi
+fi
 
 SNAP="artifacts/monitoring/mvp_weekly/status_snapshots/$(date +%Y%m%d)_p0b_${WEEK_LABEL}_check_weekly_operation_status.json"
 mkdir -p "$(dirname "${SNAP}")"

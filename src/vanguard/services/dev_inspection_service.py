@@ -757,15 +757,15 @@ def compute_source_divergence(race_id: str, *, params: PortfolioParams) -> Sourc
     pipeline_probs: dict[int, float] = {}
     dataset = _load_pipeline_predictions()
     if dataset is not None:
-        rows = dataset[dataset["race_id"] == str(race_id)].copy()
-        rows = rows.dropna(subset=["horse_number", "pred_proba"])
-        if not rows.empty:
-            rows["horse_number"] = rows["horse_number"].astype(int)
-            rows["pred_proba"] = rows["pred_proba"].astype(float)
-            total = float(rows["pred_proba"].sum())
-            if total > 0:
-                for row in rows.itertuples(index=False):
-                    pipeline_probs[int(row.horse_number)] = float(row.pred_proba) / total
+        from vanguard.analysis.pipeline_deploy_rescore import DEPLOY_PROBA_COLUMN
+        from vanguard.services.prediction_service import pipeline_win_probabilities_from_dataset
+
+        prefer_deploy = DEPLOY_PROBA_COLUMN in dataset.columns
+        pipeline_probs = pipeline_win_probabilities_from_dataset(
+            dataset,
+            race_id,
+            prefer_deploy=prefer_deploy,
+        )
 
     realtime_probs: dict[int, float] = {}
     if realtime_success and rt_outcome.predictions is not None:

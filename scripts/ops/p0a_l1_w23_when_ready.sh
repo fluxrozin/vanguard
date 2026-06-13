@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+# shellcheck disable=SC1091
+source "${ROOT}/scripts/ops/lib/dlc1_p0_steps.sh"
 
 WEEK_LABEL="${WEEK_LABEL:-2026w23}"
 TEST_END="${TEST_END:-2026-06-07}"
@@ -16,6 +18,7 @@ SKIP_PREFLIGHT="${SKIP_PREFLIGHT:-0}"
 L1_RUN_DIR="${L1_RUN_DIR:-artifacts/backtest/layer1_pure_wf_l1_1_i2_20260602/20260602-121724}"
 STAGE1_CONFIG="${STAGE1_CONFIG:-configs/backtest/layer1_pure_wf_l1_1_i2_w23_infer_20260602.toml}"
 PRIMARY_META="${PRIMARY_META:-configs/backtest/meta_model_layer1_pure_l1_1_i2_production_w23_20260602.toml}"
+PRIMARY_META_RUN_NAME="meta_model_layer1_pure_l1_1_i2_production_w23_20260602"
 SHADOW_META="${SHADOW_META:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml}"
 
 META_BASE="${META_BASE:-artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_w22_merged_20260602.csv}"
@@ -156,14 +159,12 @@ uv run task analysis:check-weekly-operation-status -- \
   --output-json "${SNAP}" \
   --no-fail-on-check || log "WARN: check-weekly-operation-status failed (週次 JSON 未生成の可能性)"
 
-log "Step 6: prediction_source_divergence (本番 L1)"
-DIVERGE_OUT="artifacts/monitoring/prediction_source_divergence_${WEEK_LABEL}_l1_production.json"
-META_RUN_DIR="$(_latest_run_dir artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602)"
-if [[ -f "${META_RUN_DIR}/predictions_meta.csv" ]]; then
-  run_with_lan_db uv run task analysis:audit-prediction-source-divergence -- \
-    --predictions-meta-path "${META_RUN_DIR}/predictions_meta.csv" \
-    --max-races 100 \
-    --output-path "${DIVERGE_OUT}" || log "WARN: divergence audit failed"
+log "Step 6: DL-C1 deploy 再スコア + 乖離監査 (L1 primary meta Run)"
+META_RUN_DIR="$(dlc1_latest_meta_run_dir "${PRIMARY_META_RUN_NAME}")"
+if [[ -n "${META_RUN_DIR}" && -f "${META_RUN_DIR}/predictions_meta.csv" ]]; then
+  dlc1_run_post_meta_steps "${META_RUN_DIR}/predictions_meta.csv" "${WEEK_LABEL}" || log "WARN: DL-C1 steps failed"
+else
+  log "WARN: L1 meta Run が見つからない — DL-C1 をスキップ"
 fi
 
 log "Done L1 P0-A ${WEEK_LABEL}."

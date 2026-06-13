@@ -488,7 +488,7 @@ R3（`meta_model_runner`）完了時に `persist_meta_deployment_artifacts` が 
 3. `meta_inference_engine.apply_meta_to_stage1_predictions` が **Meta live 成果物が揃っている場合** Stage1 出力を Meta 層で調整する（未配置・失敗時は Stage1 のまま）
 4. `prediction_service._build_realtime_candidates` が券種別の確率・オッズ推定に **券種校正バンドル**（次項）を用い（無い場合は `PortfolioParams` 由来のフォールバック式）、チケット候補を組み立てる
 
-パイプライン CSV 経路（第2ソース）は引き続き `predictions_meta.csv` の **`pred_proba`（バッチ Meta 済み）** を読む。リアルタイムとパイプラインの数値一致は保証されない（予測正本ポリシーは `docs/guide/operations-guide.md` §5.0、乖離監査は同 §5.2.2）。
+パイプライン CSV 経路（第2ソース）は `predictions_meta.csv` の **Stage1 列**を読む。**API パイプライン候補・週次 sim / 採用 Gate** は **`pred_proba_deploy`（`inference_engine.predict_race` 一括再スコア）** を優先し、欠損時のみ walk-forward OOF の `pred_proba` へフォールバックする。Meta R3 学習入力は OOF のまま。列契約の正本は `api-and-data-contract.md` §6.2。リアルタイムとパイプラインの数値一致は保証しない（予測正本ポリシーは `docs/guide/operations-guide.md` §5.0、乖離監査は同 §5.2.2）。
 
 #### 券種校正バンドル（同一ディレクトリ）
 

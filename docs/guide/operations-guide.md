@@ -77,15 +77,16 @@
 
 #### 3.1.1.2 手順（順序固定）
 
-| #   | 段   | 内容                                                                                                            |
-| --- | ---- | --------------------------------------------------------------------------------------------------------------- |
-| 1   | 到達 | DB に対象 ISO 週の出走行があること（`load_race_entries` または `forward_week_probe_latest.json` の `p0_ready`） |
-| 2   | 整合 | **4 TOML** の `test_end` を週末日に延長（§3.1.1.1）。`grep test_end` で 4 行一致を確認してから R1 へ            |
-| 3   | R1   | c02 / stepe `profitability_runner`（Walk-Forward・`artifacts/models` 更新）                                     |
-| 4   | R0   | c02 `predictions.csv` に `--strict` で `full_confirmed_odds_p0a_<week>_test_end_<YYYYMMDD>.csv` を export       |
-| 5   | R2   | `build_meta_dataset` × 2（primary c02 / shadow stepe・同一 `confirmed_odds`）                                   |
-| 6   | R4   | `run-weekly-pipeline` + `check-weekly-operation-status`                                                         |
-| 7   | R5   | 別ホスト `artifacts/models` 同期・API 再起動（§5.1.3）                                                          |
+| #   | 段    | 内容                                                                                                                                |
+| --- | ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 到達  | DB に対象 ISO 週の出走行があること（`load_race_entries` または `forward_week_probe_latest.json` の `p0_ready`）                     |
+| 2   | 整合  | **4 TOML** の `test_end` を週末日に延長（§3.1.1.1）。`grep test_end` で 4 行一致を確認してから R1 へ                                |
+| 3   | R1    | c02 / stepe `profitability_runner`（Walk-Forward・`artifacts/models` 更新）                                                         |
+| 4   | R0    | c02 `predictions.csv` に `--strict` で `full_confirmed_odds_p0a_<week>_test_end_<YYYYMMDD>.csv` を export                           |
+| 5   | R2    | `build_meta_dataset` × 2（primary c02 / shadow stepe・同一 `confirmed_odds`）                                                       |
+| 6   | R4    | `run-weekly-pipeline` + `check-weekly-operation-status`。**R4 内**で primary meta Run → **deploy 再スコア** → 週次 filter（§5.2.2） |
+| 6.5 | DL-C1 | P0 ラッパー **R4 後**: 乖離監査（OOF + deploy 基準）。`SKIP_DLC1=1` で省略可。再スコア本体は R4 内で実行済み（`--resume` で冪等）   |
+| 7   | R5    | 別ホスト `artifacts/models` 同期・API 再起動（§5.1.3）                                                                              |
 
 詳細チェック項目は `execution-backlog.md` **P0-A**・当週テンプレ **P0-B.1** を参照する。
 
@@ -136,6 +137,7 @@ uv run task analysis:run-weekly-shadow-batch -- ...
 2. `recommended_action` が `continue` または `shrink` を維持していること
 3. `rollback_reason` が stop 系 (`*_streak`) へ再遷移していないこと
 4. `no_bet_rate` と `n_bets` の急変を確認すること
+5. **DL-C1（deploy 正本化後）**: primary 最新 Run 配下に `predictions_meta_deploy.csv` があること。`artifacts/monitoring/mvp_weekly/<week>_predictions_meta_week.csv` の `pred_proba` が deploy 由来であること（`VANGUARD_WEEKLY_USE_DEPLOY_PROBA=1` 時 · §5.2.2）。**P0 完了前の週**は §5.2.2 バックフィル手順で更新する
 
 ### 3.5 WSL2 週次自動実行（正本）
 
@@ -558,16 +560,20 @@ auto-halt の `should_halt=true` は **監視信号** である。実際の停�
 
 #### 5.0.0.2 乖離監査（週次ルーティン）
 
-Stage1/Meta 更新後および新週 P0 完了後に、§5.2.2 の **`analysis:audit-prediction-source-divergence`** を実行し、リアルタイム経路とパイプライン CSV の乖離を記録する。閾値超過時は R1〜R3 の版ずれ（Stage1 更新後 Meta 未追従等）を疑う。
+Stage1/Meta 更新後および新週 P0 完了後に、§5.2.2 の **`analysis:audit-prediction-source-divergence`** を実行し、リアルタイム経路とパイプライン CSV の乖離を記録する。**P0 全鎖ラッパー**（`p0a_w21_full_chain.sh` · `p0a_l1_w23_when_ready.sh` 等）は R4 **後**に Step 6.5 で **乖離監査**を自動実行する（deploy 再スコア本体は **R4 内** · §5.2.2）。閾値超過時は R1〜R3 の版ずれ（Stage1 更新後 Meta 未追従等）を疑う。
+
+**Gate 入力**: `mvp_weekly` / 採用ゲートの Stage1 正本は **`pred_proba_deploy` 優先 + OOF フォールバック**（`VANGUARD_WEEKLY_USE_DEPLOY_PROBA=1` 既定 · PR-DLC-5）。`0` で従来 OOF のみ。**Meta 学習・`build_meta_dataset` 入力は OOF `pred_proba` 維持**（deploy 列は週次 sim / API パイプライン候補 / live gate 用）。**正本起票**: [`pipeline_stage1_deploy_rescore_entry_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_rescore_entry_20260613.md)。
 
 #### 5.0.0.3 本番 API デプロイ前チェックリスト（認証・ドキュメント）
 
 本番 compose（NAS 等）へ `docker compose up` / API 再デプロイする**前**に、`.env` で次を確認する。
 
-| 項目             | 環境変数                        | 本番要件                     | 未設定・誤設定時の挙動                                      |
-| ---------------- | ------------------------------- | ---------------------------- | ----------------------------------------------------------- |
-| 内部認証 secret  | `VANGUARD_INTERNAL_AUTH_SECRET` | **必須**（長ランダム文字列） | 全 `/api/*` が **503 `AUTH_NOT_CONFIGURED`**（fail-closed） |
-| API ドキュメント | `VANGUARD_API_DOCS_ENABLED`     | **`0`（無効）** を推奨       | `1`（既定）のとき `/docs`・`/redoc`・`/openapi.json` が公開 |
+| 項目             | 環境変数                             | 本番要件                     | 未設定・誤設定時の挙動                                      |
+| ---------------- | ------------------------------------ | ---------------------------- | ----------------------------------------------------------- |
+| 内部認証 secret  | `VANGUARD_INTERNAL_AUTH_SECRET`      | **必須**（長ランダム文字列） | 全 `/api/*` が **503 `AUTH_NOT_CONFIGURED`**（fail-closed） |
+| API ドキュメント | `VANGUARD_API_DOCS_ENABLED`          | **`0`（無効）** を推奨       | `1`（既定）のとき `/docs`・`/redoc`・`/openapi.json` が公開 |
+| DL-C1 API 候補   | `VANGUARD_PIPELINE_USE_DEPLOY_PROBA` | **`1`（既定）**              | `0` でパイプライン候補 Stage1 が OOF に戻る（§5.2.2）       |
+| DL-C1 週次 Gate  | `VANGUARD_WEEKLY_USE_DEPLOY_PROBA`   | **`1`（既定）**              | `0` で週次 sim / live gate が OOF のみ（ロールバック用）    |
 
 確認例（デプロイ先ホスト）:
 
@@ -656,7 +662,7 @@ flowchart TD
 | **R1** | Stage1: `uv run python -m vanguard.analysis.profitability_runner --config <採用TOML>`（Walk-Forward・TE は fold 内のみ）                                    | Run 内 `predictions.csv`、`artifacts/models` の `stage1_*` | オッズスナップショットは TOML 正本（例: t6）。B-1/B-2 の違いは `strategy-and-roadmap.md` トラック B・§5.1.4                                                                                      |
 | **R2** | メタ入力: `build_meta_dataset`（R1 の `predictions.csv`・同一 `ModelConfig` 相当・`--confirmed-odds-source`）                                               | メタ CSV、`confirmed_missing=0`                            | R1 の `predictions` と**同一キー集合**                                                                                                                                                           |
 | **R3** | メタ学習: `uv run task analysis:meta-model-run -- --config <meta TOML>`（必要なら optimizer）                                                               | `run_meta.json`、`predictions_meta.csv`                    | `[data] input_path` が R2 出力と一致                                                                                                                                                             |
-| **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（校正再フィットを含む）                                                                               | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示                                                                                                                                                     |
+| **R4** | 週次: `uv run task analysis:run-weekly-pipeline -- …`（**内訳**: meta-model-run → **deploy 再スコア** → filter → 補正 → portfolio 監査 · §5.2.2）           | `mvp_weekly/<week>.json` 等                                | primary / shadow の `run-config-path` を明示。**週次 sim の Stage1 は deploy 優先**（`VANGUARD_WEEKLY_USE_DEPLOY_PROBA=1`）                                                                      |
 | **R5** | デプロイ: `VANGUARD_MODELS_DIR` へ `stage1_*` および **`meta_*`** 同期・**API 再起動**またはキャッシュ破棄                                                  | 稼働確認（§5.1.3 項 5）                                    | コンテナは `docker compose restart api`                                                                                                                                                          |
 
 **注（Decision 監査用 CSV）**: メタ鎖 (R2) と**独立**に、R1 の `predictions.csv` から Decision v0 行列を `scripts/build_decision_dataset.py`（任意で `--join-odds-snapshot`）へ渡せる。列仕様・発走前分の監査列は `src/vanguard/analysis/decision_contract.py`（`minutes_before_snapshot` はスナップ採用行のみ値、未結合・`predictions.odds` フォールバック行は NaN）。学習スタブ `analysis:train-decision-stub` は既定で `race_id` 単位ホールドアウト（`--split-mode stratified_row` で行層化に切替）。背景は `docs/spec/layer1-decision-layer-spec.md` §2–§3 と `docs/analysis/evidence/layer1_decision_data_contract_outline_20260423.md`。
@@ -838,20 +844,98 @@ flowchart TD
 
 リアルタイム ML（＋ Meta live 可）とパイプライン CSV の **勝率ベクトル・Top 馬番** の一致度を週次またはモデル更新後に記録する。
 
+##### deploy 再スコア（DL-C1 · R4 内 + P0 Step 6.5 監査）
+
+**正本起票**: [`pipeline_stage1_deploy_rescore_entry_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_rescore_entry_20260613.md) · 合議: [`pipeline_stage1_deploy_gate_council_minutes_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_gate_council_minutes_20260613.md)
+
+**実行順（primary）**:
+
+1. **`run-weekly-pipeline` 内** — `meta-model-run` 直後、週次 filter **前**に `predictions_meta_deploy.csv`（列 `pred_proba_deploy`）を生成する。`filter-weekly-predictions` は sibling deploy をマージし、`VANGUARD_WEEKLY_USE_DEPLOY_PROBA=1` 時 **`pred_proba` を deploy 優先で上書き**する。
+2. **P0 ラッパー Step 6.5（R4 後）** — 乖離監査（OOF + deploy 基準）。`dlc1_run_post_meta_steps` / `dlc1_run_divergence_audit_only`。**再スコアは `--resume` で冪等**（R4 内ですでに実行済み）。
+
+本番推論と同一の `inference_engine.predict_race` を一括呼び出す。**Meta 学習・R2 `build_meta_dataset` は OOF 列のまま**（deploy 列は投入しない）。
+
+```bash
+# 単体（手動・再開）
+uv run task analysis:rescore-predictions-meta-deploy -- \
+  --input artifacts/meta_model/<run>/<ts>/predictions_meta.csv \
+  --output artifacts/meta_model/<run>/<ts>/predictions_meta_deploy.csv \
+  --resume
+
+# P0 全鎖（R4 内 deploy + Step 6.5 監査）
+bash scripts/ops/p0a_w21_full_chain.sh   # SKIP_DLC1=1 で DL-C1 省略
+bash scripts/ops/p0a_l1_w23_when_ready.sh
+# 検証用スパイク（100 レース）
+uv run task ops:dlc1-deploy-spike-100
+```
+
+| 環境変数                             | 意味                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `SKIP_DLC1=1`                        | P0 ラッパーで deploy 再スコア/監査をスキップ                                      |
+| `DLC1_RESCORE_MAX_RACES`             | 再スコア上限（未設定=全 `race_id` · スパイク時は `100` 等）                       |
+| `DLC1_AUDIT_MAX_RACES`               | 監査上限（既定 **100**）                                                          |
+| `VANGUARD_PIPELINE_USE_DEPLOY_PROBA` | `1`（既定）で API パイプライン候補に deploy 列を使用。`0` で OOF に戻す           |
+| `VANGUARD_WEEKLY_USE_DEPLOY_PROBA`   | `1`（既定）で週次 sim / live gate の Stage1 に deploy 列を使用。`0` で OOF に戻す |
+
+##### 乖離監査 CLI
+
+**deploy 基準**（Phase 4 閾値 · 推奨）:
+
+```bash
+uv run task analysis:audit-prediction-source-divergence -- \
+  --predictions-meta-path artifacts/meta_model/<run>/<ts>/predictions_meta_deploy.csv \
+  --max-races 100 \
+  --stage1-source deploy \
+  --warn-l1 0.05 \
+  --warn-top-match-rate 0.90 \
+  --output-path artifacts/monitoring/prediction_source_divergence_<week>_<date>_deploy.json
+```
+
+**OOF 基準**（版ずれ検知 · 従来）:
+
 ```bash
 uv run task analysis:audit-prediction-source-divergence -- \
   --predictions-meta-path artifacts/meta_model/<run>/<ts>/predictions_meta.csv \
   --max-races 100 \
-  --output-path artifacts/monitoring/prediction_source_divergence_<YYYYMMDD>.json
+  --stage1-source oof \
+  --output-path artifacts/monitoring/prediction_source_divergence_<week>_<date>_oof.json
 ```
 
-| 指標                    | 目安（警告） | 意味                               |
-| ----------------------- | ------------ | ---------------------------------- |
-| `mean_l1_win_prob`      | > 0.15       | レース内勝率ベクトルの L1 距離平均 |
-| `top_horse_match_rate`  | < 0.70       | 最高勝率馬番の一致率               |
-| `realtime_failure_rate` | > 0.10       | リアルタイム推論失敗率             |
+| 指標                    | deploy 警告（Phase 4） | OOF 警告（従来） | 意味                               |
+| ----------------------- | ---------------------- | ---------------- | ---------------------------------- |
+| `mean_l1_win_prob`      | > **0.05**             | > 0.15           | レース内勝率ベクトルの L1 距離平均 |
+| `top_horse_match_rate`  | < **0.90**             | < 0.70           | 最高勝率馬番の一致率               |
+| `realtime_failure_rate` | > 0.10                 | > 0.10           | リアルタイム推論失敗率             |
 
-警告閾値超過時は §5.0.0.2 に従い R1〜R3 の再整合を検討する。成果物は `docs/analysis/evidence/` に 1 枚リンクする。
+deploy 警告超過時は特徴量 parity（DL-m4）または `predict_race` 失敗 race を確認する。OOF 警告は §5.0.0.2 に従い R1〜R3 再整合を検討する。成果物は `docs/analysis/evidence/` に 1 枚リンクする（例: [`pipeline_stage1_deploy_rescore_spike_100_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_rescore_spike_100_20260613.md)）。
+
+**既存週のバックフィル**（deploy 正本化 **前**に P0 済みの週 · cutover 週）:
+
+```bash
+# 既定: 2026w23 · L1 primary meta Run
+uv run task ops:dlc1-refresh-weekly-stage1
+
+# 週・Run を明示（L1 例）
+WEEK_LABEL=2026w23 \
+RUN_META_PATH=artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/run_meta.json \
+RUN_CONFIG_PATH=configs/backtest/meta_model_layer1_pure_l1_1_i2_production_w23_20260602.toml \
+CONFIRMED_ODDS=artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w23_test_end_20260607.csv \
+  uv run task ops:dlc1-refresh-weekly-stage1
+
+# CLI 直叩き（ops ラッパーと同等）
+uv run task analysis:run-weekly-pipeline -- \
+  --week-label 2026w23 \
+  --refresh-weekly-stage1-only \
+  --run-meta-path artifacts/meta_model/.../run_meta.json \
+  --run-config-path configs/backtest/meta_model_layer1_pure_l1_1_i2_production_w23_20260602.toml \
+  --confirmed-odds-source artifacts/confirmed_odds/full_confirmed_odds_p0a_2026w23_test_end_20260607.csv \
+  --count-for-cg1 \
+  --skip-comparison-report
+```
+
+`mvp_weekly/<week>.json` · `progress.json` の **当該週エントリのみ** deploy 適用後の数値に更新される。**cutover 前後の週を直接比較しない**（`progress.json` 過去行は改変しない）。全 race 再スコアのため **時間がかかる**（`DLC1_RESCORE_MAX_RACES` で上限可 · 本番週は未設定推奨）。
+
+**ロールバック**: NAS `.env` で `VANGUARD_WEEKLY_USE_DEPLOY_PROBA=0`（必要なら `VANGUARD_PIPELINE_USE_DEPLOY_PROBA=0`）→ API 再起動。週次成果物はバックフィル前の OOF 系のまま残る場合がある（再バックフィル不要 · フラグのみ戻す運用可）。
 
 #### 5.2.1 Step5: `single_race_opt` shadow guardrail（`validate-single-race-shadow-guardrails`）
 
@@ -874,11 +958,11 @@ uv run task analysis:audit-prediction-source-divergence -- \
 
 #### 5.4.1 リソース一覧
 
-| 区分               | 参照先                                                                                                                                                                                             | 役割                                                                                                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 第1段・券種校正    | `VANGUARD_MODELS_DIR`（§5.1.1）                                                                                                                                                                    | リアルタイム ML の `stage1_*`・**Meta live** の `meta_*` と `load_calibrators` 用ファイル                                                                                    |
-| パイプライン予測   | 既定: `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME`（主レーン `[run].name` と一致）配下の `predictions_meta.csv` の **mtime 最新**。任意で `VANGUARD_PIPELINE_PREDICTIONS_PATH` によりファイル固定 | 第2段メタ由来のレース別予測（`portfolio_opt_pipeline`）。Run ディレクトリが増えても **通常は `.env` 変更不要**（主レーン run 名を変えたときだけ `META_RUN_NAME` を合わせる） |
-| 購入戦略パラメータ | `artifacts/portfolio_opt/best_portfolio_config.toml` または `VANGUARD_PORTFOLIO_CONFIG_PATH`                                                                                                       | `PortfolioParams`（閾値・Kelly・券種別挙動等）。モデルと独立に更新されうるため、変更時は回帰確認すること                                                                     |
+| 区分               | 参照先                                                                                                                                                                                                                                                                                                                                                                                                       | 役割                                                                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 第1段・券種校正    | `VANGUARD_MODELS_DIR`（§5.1.1）                                                                                                                                                                                                                                                                                                                                                                              | リアルタイム ML の `stage1_*`・**Meta live** の `meta_*` と `load_calibrators` 用ファイル                                                                                                                                                  |
+| パイプライン予測   | 既定: `VANGUARD_PIPELINE_PREDICTIONS_META_RUN_NAME`（主レーン `[run].name` と一致）配下の `predictions_meta.csv` の **mtime 最新**。同一 Run の **`predictions_meta_deploy.csv`**（列 `pred_proba_deploy`）は **R4 内** / `analysis:rescore-predictions-meta-deploy` / `ops:dlc1-refresh-weekly-stage1` で生成（P0 Step 6.5 は乖離監査のみ）。任意で `VANGUARD_PIPELINE_PREDICTIONS_PATH` によりファイル固定 | 第2段メタ由来のレース別予測（`portfolio_opt_pipeline`）。**API 候補**は `VANGUARD_PIPELINE_USE_DEPLOY_PROBA=1`（既定）時 deploy 列。**週次 sim / Gate** は `VANGUARD_WEEKLY_USE_DEPLOY_PROBA=1`（既定）時 deploy 優先 + OOF フォールバック |
+| 購入戦略パラメータ | `artifacts/portfolio_opt/best_portfolio_config.toml` または `VANGUARD_PORTFOLIO_CONFIG_PATH`                                                                                                                                                                                                                                                                                                                 | `PortfolioParams`（閾値・Kelly・券種別挙動等）。モデルと独立に更新されうるため、変更時は回帰確認すること                                                                                                                                   |
 
 **Phase T U 本番昇格**: `uv run task analysis:run-phase-t-u-production-promotion --promote` は採用ゲート合格後のみ `best_portfolio_config.toml` を上書きする。gate 確認は evidence JSON の `checks.adoption_gate_pass` と `adoption_gate_late_window_summary.json` を参照する。
 | 週次オプション | `run_weekly_pipeline` の引数（例: `--dynamic-blend-report-path`） | 動的ブレンド選定 JSON 等。利用時は当該週の成果物パスを記録すること |

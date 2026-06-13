@@ -268,7 +268,7 @@
 
 - R3 再実行または Meta 更新後は R5 で **`meta_*` を `stage1_*` とセットで同期**し、API を再起動する（`operations-guide.md` §5.1.1）。
 - Stage1/Meta 更新後および新週 P0 完了後は **`analysis:audit-prediction-source-divergence`** でリアルタイムとパイプライン CSV の乖離を記録する（`operations-guide.md` §5.2.2・`execution-backlog.md` 実行コマンド表）。
-- パイプライン CSV 経路は引き続きバッチ Meta 済み `pred_proba` を用いる。**完全一致は設計上保証しない**（鮮度・特徴量構築経路の差）。
+- パイプライン CSV 経路（API 候補 · 週次 sim / Gate）は **`pred_proba_deploy` を優先**し、欠損時のみ **`pred_proba`（Stage1 OOF）** へフォールバックする（`VANGUARD_PIPELINE_USE_DEPLOY_PROBA` · `VANGUARD_WEEKLY_USE_DEPLOY_PROBA` · 既定 `1`）。Meta R3 学習入力は **OOF のみ**。DL-C1 正本: [`pipeline_stage1_deploy_rescore_entry_20260613.md`](../analysis/evidence/pipeline_stage1_deploy_rescore_entry_20260613.md) §18。**完全一致は設計上保証しない**（τ/t6 · 特徴量経路の差）。
 
 ---
 
