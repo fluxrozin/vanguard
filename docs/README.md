@@ -99,10 +99,11 @@
 19. **v40 post-review 草案**（2026 Q4）: [`v40_post_external_review_plan_2026q4.md`](plan/active/v40_post_external_review_plan_2026q4.md) — **合議待ち** · P2 [`p2_fix_plan_20260612.md`](analysis/plans/p2_fix_plan_20260612.md)
 20. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1–U3 **closed** · **Phase T U4 完走**（2026-06-11）
 21. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
-22. 横断同期: [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
-23. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
-24. **外部段階レビュー**: [`09_vanguard_integrated_final_review.md`](review/09_vanguard_integrated_final_review.md) — P0/P1 **完走**（2026-06-12）· P2 **§M 待ち**
-25. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
+22. 横断同期: [`doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md`](analysis/evidence/doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md) · [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+23. **Stage1 deploy 是正探索**: [`stage1_deploy_remediation_lane_closure_20260615.md`](analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) — **2026-06-15 exploration_lane_closed** · shadow pilot 継続
+24. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
+25. **外部段階レビュー**: [`09_vanguard_integrated_final_review.md`](review/09_vanguard_integrated_final_review.md) — P0/P1 **完走**（2026-06-12）· P2 **§M 待ち**
+26. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 

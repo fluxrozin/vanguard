@@ -39,12 +39,12 @@
 
 ## 3. 次アクション（合議確定）
 
-| 順  | タスク                                                   | 状態              |
-| --- | -------------------------------------------------------- | ----------------- |
-| 1   | `analysis:export-stage1-deploy-shadow-pilot-config` 実行 | 合議直後          |
-| 2   | PG-7 hard G-CORR **#45** 全窓評価                        | 合議直後          |
-| 3   | execution-backlog · 是正計画 · PG-6 採用提案 同期        | 合議直後          |
-| 4   | pilot 週次観測 evidence                                  | 本番再開時 · 任意 |
+| 順  | タスク                                                   | 状態                                                                                                                             |
+| --- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `analysis:export-stage1-deploy-shadow-pilot-config` 実行 | 合議直後                                                                                                                         |
+| 2   | PG-7 hard G-CORR **#45** 全窓評価                        | 合議直後                                                                                                                         |
+| 3   | execution-backlog · 是正計画 · PG-6 採用提案 同期        | 合議直後                                                                                                                         |
+| 4   | pilot 初回観測 evidence（round 1）                       | ✅ **2026-06-15** — [`stage1_deploy_shadow_pilot_observation_20260615.md`](./stage1_deploy_shadow_pilot_observation_20260615.md) |
 
 ---
 

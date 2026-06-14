@@ -35,17 +35,19 @@
 
 ## 3. 進行中計画（active）
 
-| 計画                          | ファイル                                                                                                                          | 状態                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **v41 指南書ギャップ · M-10** | [`v41_guide_gaps_and_m10_plan_2026q2.md`](active/v41_guide_gaps_and_m10_plan_2026q2.md)                                           | **active**（2026-06-13 合議可決） |
-| v41 合議                      | [`v41_quarterly_plan_council_minutes_20260613.md`](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md)           | ✅ 可決                           |
-| **v40 post-review（Q4）**     | [`v40_post_external_review_plan_2026q4.md`](active/v40_post_external_review_plan_2026q4.md)                                       | ✅ **closed**（v41 引き継ぎ）     |
-| **v39 次四半期（2026 Q3）**   | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)                                     | ✅ **closed**（U3 2026-06-09）    |
-| U1 COMBO 深掘り               | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)                                       | ✅ 完走                           |
-| U2 データ待ちレーン           | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md)                                   | **waived**                        |
-| U3 合議                       | [`v39_u3_quarterly_review_council_minutes_20260609.md`](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) | ✅ 完走                           |
-| v39 チェックリスト            | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                                                                 | U1–U3 追跡                        |
-| **Phase T U4**                | [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                                 | ✅ **2026-06-11 完走** · 開発反映 |
+| 計画                           | ファイル                                                                                                                          | 状態                                                   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **v41 指南書ギャップ · M-10**  | [`v41_guide_gaps_and_m10_plan_2026q2.md`](active/v41_guide_gaps_and_m10_plan_2026q2.md)                                           | **active**（2026-06-13 合議可決）                      |
+| v41 合議                       | [`v41_quarterly_plan_council_minutes_20260613.md`](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md)           | ✅ 可決                                                |
+| **v40 post-review（Q4）**      | [`v40_post_external_review_plan_2026q4.md`](active/v40_post_external_review_plan_2026q4.md)                                       | ✅ **closed**（v41 引き継ぎ）                          |
+| **v39 次四半期（2026 Q3）**    | [`v39_quarterly_development_plan_2026q3.md`](active/v39_quarterly_development_plan_2026q3.md)                                     | ✅ **closed**（U3 2026-06-09）                         |
+| U1 COMBO 深掘り                | [`v39_combo87106_shadow_deepening_plan.md`](active/v39_combo87106_shadow_deepening_plan.md)                                       | ✅ 完走                                                |
+| U2 データ待ちレーン            | [`v39_data_triggered_optional_lanes_plan.md`](active/v39_data_triggered_optional_lanes_plan.md)                                   | **waived**                                             |
+| U3 合議                        | [`v39_u3_quarterly_review_council_minutes_20260609.md`](../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) | ✅ 完走                                                |
+| v39 チェックリスト             | [`v39_quarterly_checklist.md`](active/v39_quarterly_checklist.md)                                                                 | U1–U3 追跡                                             |
+| **Phase T U4**                 | [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                                 | ✅ **2026-06-11 完走** · 開発反映                      |
+| **Stage1 deploy 是正探索**     | [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md)   | ✅ **2026-06-15 exploration_lane_closed** · pilot 継続 |
+| Stage1 deploy 是正計画（参照） | [`stage1_deploy_remediation_next_plan_20260614.md`](../analysis/plans/stage1_deploy_remediation_next_plan_20260614.md)            | **closed** — 探索完走 · pilot 観測継続                 |
 
 ---
 
