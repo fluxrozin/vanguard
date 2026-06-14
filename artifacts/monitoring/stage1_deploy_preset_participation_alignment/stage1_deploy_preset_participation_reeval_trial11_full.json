@@ -1,0 +1,95 @@
+{
+  "generated_at": "2026-06-14T16:33:56.883666+00:00",
+  "method": "milp_standard_uplift_reevaluation_full_window",
+  "study_mode": "standard_uplift",
+  "trial_number": 11,
+  "label": "reeval_trial_11_full",
+  "n_total_races": 4961,
+  "knobs": {
+    "standard": {
+      "min_eri_delta": -0.3042640019897412,
+      "max_tickets_total": 28,
+      "ev_threshold_relief": 0.24,
+      "gate_min_ticket_count": 1
+    },
+    "fixed_focus": {
+      "focus_min_eri_extra": 0.15550814525128187,
+      "focus_race_gates": {
+        "min_total_expected_profit_jpy": 0,
+        "gate_min_profit_p10_jpy": -1000000.0,
+        "gate_max_concentration_share": 0.6932628660912291,
+        "gate_min_ticket_count": 2,
+        "min_distinct_horses": 1
+      },
+      "focus_portfolio_levers": {
+        "normalize_budget_jpy": 2000,
+        "single_race_max_tickets_total": 3,
+        "ev_threshold_bump": 0.0,
+        "bet_type_profile": "exacta_only"
+      }
+    }
+  },
+  "per_preset_metrics": {
+    "standard": {
+      "preset_key": "standard",
+      "purchase_rate": 0.1785930255996775,
+      "n_bets": 926,
+      "n_races": 886,
+      "recovery_rate_pct": 91.82276495630741,
+      "reference_band_low": 0.18,
+      "reference_band_high": 0.28,
+      "fpa009_recovery_rate_pct": 93.77452197665757
+    },
+    "focus": {
+      "preset_key": "focus",
+      "purchase_rate": 0.38298730094738964,
+      "n_bets": 2339,
+      "n_races": 1900,
+      "recovery_rate_pct": 91.46842105263158,
+      "reference_band_low": 0.12,
+      "reference_band_high": 0.22,
+      "fpa009_recovery_rate_pct": 91.12310879527905
+    },
+    "defensive": {
+      "preset_key": "defensive",
+      "purchase_rate": 0.08224148357186051,
+      "n_bets": 408,
+      "n_races": 408,
+      "recovery_rate_pct": 92.54352898940944,
+      "reference_band_low": 0.05,
+      "reference_band_high": 0.12,
+      "fpa009_recovery_rate_pct": 92.54352898940944
+    }
+  },
+  "standard_uplift_score": -21.74583872945276,
+  "standard_uplift_success": false,
+  "score": -21.74583872945276,
+  "tier": "B",
+  "g_pr_order": false,
+  "fpa009_comparison": {
+    "standard": {
+      "fpa009_purchase_rate": 0.1372707115500907,
+      "pg8_purchase_rate": 0.1785930255996775,
+      "purchase_rate_delta": 0.04132231404958678,
+      "fpa009_recovery_rate_pct": 93.77452197665757,
+      "pg8_recovery_rate_pct": 91.82276495630741,
+      "recovery_rate_delta": -1.9517570203501577
+    },
+    "focus": {
+      "fpa009_purchase_rate": 0.4281394880064503,
+      "pg8_purchase_rate": 0.38298730094738964,
+      "purchase_rate_delta": -0.045152187059060656,
+      "fpa009_recovery_rate_pct": 91.12310879527905,
+      "pg8_recovery_rate_pct": 91.46842105263158,
+      "recovery_rate_delta": 0.345312257352532
+    },
+    "defensive": {
+      "fpa009_purchase_rate": 0.08224148357186051,
+      "pg8_purchase_rate": 0.08224148357186051,
+      "purchase_rate_delta": 0.0,
+      "fpa009_recovery_rate_pct": 92.54352898940944,
+      "pg8_recovery_rate_pct": 92.54352898940944,
+      "recovery_rate_delta": 0.0
+    }
+  }
+}

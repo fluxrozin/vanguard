@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-06-14T16:30:00.020935+00:00",
+  "calibrated_oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv",
+  "focus": {
+    "gamble_min_eri_extra": 0.15550814525128187,
+    "focus_spec": {
+      "key": "focus_v0_a_light",
+      "label": "Light Concentration",
+      "max_tickets_per_race": 8,
+      "max_per_bet_type": null,
+      "min_ev_pctile_keep": 0.0,
+      "min_proxy_rank_pctile_keep": 0.1,
+      "wide_policy": "decay",
+      "max_tickets_per_anchor_group": 3,
+      "cut_correlated_in_anchor": true
+    },
+    "race_gates": {
+      "min_total_expected_profit_jpy": 0,
+      "gate_min_profit_p10_jpy": -1000000.0,
+      "gate_max_concentration_share": 0.6932628660912291,
+      "gate_min_ticket_count": 2,
+      "min_distinct_horses": 1
+    },
+    "portfolio_levers": {
+      "normalize_budget_jpy": 2000,
+      "single_race_max_tickets_total": 3,
+      "ev_threshold_bump": 0.0,
+      "bet_type_profile": "exacta_only"
+    }
+  },
+  "standard": {
+    "min_eri_delta": -0.3042640019897412,
+    "max_tickets_total": 28,
+    "ev_threshold_relief": 0.24,
+    "gate_min_ticket_count": 1
+  },
+  "defensive": null,
+  "notes": "PG-8 Stage 2 standard uplift"
+}

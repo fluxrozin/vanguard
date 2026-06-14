@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-06-14T14:58:42.905488+00:00",
+  "method": "milp_participation_reevaluation_full_window",
+  "trial_number": 5,
+  "label": "reeval_trial_5_full",
+  "n_total_races": 4961,
+  "knobs": {
+    "standard": {
+      "min_eri_delta": -0.09712461809626063,
+      "max_tickets_total": 14,
+      "ev_threshold_relief": 0.06,
+      "gate_min_ticket_count": 1
+    },
+    "focus_min_eri_extra": 0.23056081501370107,
+    "focus_race_gates": {
+      "min_total_expected_profit_jpy": 0,
+      "gate_min_profit_p10_jpy": -1000000.0,
+      "gate_max_concentration_share": 0.55,
+      "gate_min_ticket_count": 2,
+      "min_distinct_horses": 3
+    },
+    "focus_portfolio_levers": {
+      "normalize_budget_jpy": 3000,
+      "single_race_max_tickets_total": 4,
+      "ev_threshold_bump": 0.04,
+      "bet_type_profile": "default"
+    },
+    "defensive": {
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 3.0
+    }
+  },
+  "per_preset_metrics": {
+    "standard": {
+      "preset_key": "standard",
+      "purchase_rate": 0.17476315259020359,
+      "n_bets": 904,
+      "n_races": 867,
+      "band_low": 0.18,
+      "band_high": 0.28
+    },
+    "focus": {
+      "preset_key": "focus",
+      "purchase_rate": 0.0667204192703084,
+      "n_bets": 688,
+      "n_races": 331,
+      "band_low": 0.12,
+      "band_high": 0.22
+    },
+    "defensive": {
+      "preset_key": "defensive",
+      "purchase_rate": 0.03426728482160855,
+      "n_bets": 170,
+      "n_races": 170,
+      "band_low": 0.05,
+      "band_high": 0.12
+    }
+  },
+  "score": 84.57206208425721,
+  "tier": "A",
+  "g_pr_order": true,
+  "fpa009_comparison": {
+    "standard": {
+      "fpa009_purchase_rate": 0.1372707115500907,
+      "pg8_purchase_rate": 0.17476315259020359,
+      "delta": 0.03749244104011287
+    },
+    "focus": {
+      "fpa009_purchase_rate": 0.4281394880064503,
+      "pg8_purchase_rate": 0.0667204192703084,
+      "delta": -0.3614190687361419
+    },
+    "defensive": {
+      "fpa009_purchase_rate": 0.08224148357186051,
+      "pg8_purchase_rate": 0.03426728482160855,
+      "delta": -0.04797419875025196
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-06-14T15:13:42.787725+00:00",
+  "calibrated_oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv",
+  "focus": {
+    "gamble_min_eri_extra": 0.14384718292489335,
+    "focus_spec": {
+      "key": "focus_v0_a_light",
+      "label": "Light Concentration",
+      "max_tickets_per_race": 8,
+      "max_per_bet_type": null,
+      "min_ev_pctile_keep": 0.0,
+      "min_proxy_rank_pctile_keep": 0.1,
+      "wide_policy": "decay",
+      "max_tickets_per_anchor_group": 3,
+      "cut_correlated_in_anchor": true
+    },
+    "race_gates": {
+      "min_total_expected_profit_jpy": 0,
+      "gate_min_profit_p10_jpy": 0.0,
+      "gate_max_concentration_share": 0.75,
+      "gate_min_ticket_count": 1,
+      "min_distinct_horses": 2
+    },
+    "portfolio_levers": {
+      "normalize_budget_jpy": 3000,
+      "single_race_max_tickets_total": 6,
+      "ev_threshold_bump": 0.04,
+      "bet_type_profile": "exacta_only"
+    }
+  },
+  "standard": {
+    "min_eri_delta": -0.11848442575834624,
+    "max_tickets_total": 14,
+    "ev_threshold_relief": 0.12,
+    "gate_min_ticket_count": 1
+  },
+  "defensive": {
+    "min_expected_return_index": 1.04,
+    "max_tickets_total": 3,
+    "min_odds_wide": 3.0
+  },
+  "notes": "PG-8 preset participation alignment"
+}

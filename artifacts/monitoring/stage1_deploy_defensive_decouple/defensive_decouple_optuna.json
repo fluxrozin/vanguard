@@ -1,0 +1,2444 @@
+{
+  "generated_at": "2026-06-14T16:20:38.545609+00:00",
+  "study_name": "stage1_deploy_defensive_decouple",
+  "search_space": {
+    "version": "pg7_v1",
+    "objective": "minimize_defensive_vs_standard_correlation_and_overlap",
+    "study_name": "stage1_deploy_defensive_decouple",
+    "corr_threshold": 0.4,
+    "overlap_threshold": 0.4,
+    "fpa009_baseline_corr_std_def": 0.9067,
+    "fpa009_baseline_overlap_std_def": 0.993,
+    "fpa009_baseline_recovery_pct_defensive": 92.54352898940944,
+    "defensive_pr_reference_band": [
+      0.05,
+      0.12
+    ],
+    "forbidden": "標準ワイド除外ロジックの丸コピー (legacy_wide_exclude は soft penalty)",
+    "milp_base_choices": [
+      "gamble_sparse",
+      "standard_greedy",
+      "standard_milp_alt"
+    ],
+    "wide_policy_choices": [
+      "orthogonal_profile",
+      "wide_only_post",
+      "legacy_wide_exclude"
+    ]
+  },
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+  "remediation_export_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg7_defensive.json",
+  "extended_defensive_block_path": "artifacts/monitoring/stage1_deploy_defensive_decouple/pg7_defensive_block_extended.json",
+  "output_root": "artifacts/monitoring/stage1_deploy_defensive_decouple",
+  "n_trials": 20,
+  "max_races_per_window": 500,
+  "n_total_races_effective": 500,
+  "fpa009_baseline_pairwise": {
+    "standard": {
+      "purchase_rate": 0.116,
+      "recovery_rate_pct": 108.33093525179855,
+      "n_bets": 58
+    },
+    "defensive_fpa009": {
+      "purchase_rate": 0.07,
+      "recovery_rate_pct": 130.59961315280464,
+      "n_bets": 35
+    },
+    "pairwise": {
+      "return_correlation": 0.9632152506585027,
+      "bet_overlap": {
+        "overlap_n": 34,
+        "keys_a": 35,
+        "keys_b": 58,
+        "overlap_pct_of_a": 0.9714285714285714,
+        "overlap_pct_of_b": 0.5862068965517241,
+        "jaccard": 0.576271186440678
+      },
+      "overlap_pct_of_defensive": 0.9714285714285714,
+      "overlap_pct_of_standard": 0.5862068965517241
+    }
+  },
+  "best_trial": {
+    "number": 17,
+    "score": 128.93524830717493,
+    "decouple_success": true,
+    "tier": "A",
+    "knobs": {
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.5,
+      "gamble_min_eri_extra": 0.0811199378865038,
+      "race_gates": {
+        "min_total_expected_profit_jpy": 120,
+        "gate_min_profit_p10_jpy": -50000.0,
+        "gate_max_concentration_share": 0.55,
+        "gate_min_ticket_count": 3,
+        "min_distinct_horses": 1
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 3000,
+        "single_race_max_tickets_total": 3,
+        "ev_threshold_bump": 0.02,
+        "bet_type_profile": "exacta_only"
+      },
+      "selector_mode": "milp",
+      "or_hit_weight": 0.0
+    },
+    "metrics": {
+      "purchase_rate": 0.098,
+      "n_bets": 147,
+      "n_races": 49,
+      "recovery_rate_pct": 99.95238095238095,
+      "return_correlation_vs_standard": -0.015030067884388902,
+      "overlap_pct_of_defensive": 0.006802721088435374,
+      "overlap_pct_of_standard": 0.017241379310344827
+    },
+    "pairwise_vs_standard": {
+      "return_correlation": -0.015030067884388902,
+      "bet_overlap": {
+        "overlap_n": 1,
+        "keys_a": 147,
+        "keys_b": 58,
+        "overlap_pct_of_a": 0.006802721088435374,
+        "overlap_pct_of_b": 0.017241379310344827,
+        "jaccard": 0.004901960784313725
+      },
+      "overlap_pct_of_defensive": 0.006802721088435374,
+      "overlap_pct_of_standard": 0.017241379310344827
+    }
+  },
+  "plateau": {
+    "n_trials_complete": 20,
+    "best_trial": {
+      "number": 17,
+      "value": 128.93524830717493,
+      "params": {
+        "def_milp_base": "gamble_sparse",
+        "def_wide_policy": "orthogonal_profile",
+        "def_selector_mode": "milp",
+        "def_bet_type_profile": "exacta_only",
+        "def_min_total_expected_profit_jpy": 120,
+        "def_gate_min_profit_p10_jpy": -50000.0,
+        "def_gate_max_concentration_share": 0.55,
+        "def_gate_min_ticket_count": 3,
+        "def_min_distinct_horses": 1,
+        "def_normalize_budget_jpy": 3000,
+        "def_max_tickets_total": 3,
+        "def_ev_threshold_bump": 0.02,
+        "def_min_expected_return_index": 1.04,
+        "def_min_odds_wide": 4.5,
+        "def_gamble_min_eri_extra": 0.0811199378865038,
+        "def_or_hit_weight": 0.0
+      },
+      "user_attrs": {}
+    },
+    "top_10_trials": [
+      {
+        "number": 17,
+        "value": 128.93524830717493,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.0811199378865038,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 16,
+        "value": 128.82633599538966,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.06821481768833963,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 13,
+        "value": 128.4792366081049,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.07015330919597922,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 12,
+        "value": 128.0167106869485,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.06326888671689893,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 9,
+        "value": 127.52988495011617,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.09583386244205958,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 10,
+        "value": 122.79407400155524,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.030234254101686384,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 11,
+        "value": 122.79407400155524,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.02052759790156322,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 0,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 0,
+          "def_gate_min_profit_p10_jpy": 0.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 4,
+          "def_ev_threshold_bump": 0.06,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 3.0,
+          "def_gamble_min_eri_extra": 0.1674998776036987,
+          "def_or_hit_weight": 0.35
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 3,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_milp_alt",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 0,
+          "def_gate_min_profit_p10_jpy": -1000000.0,
+          "def_gate_max_concentration_share": 0.65,
+          "def_gate_min_ticket_count": 2,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 5,
+          "def_ev_threshold_bump": 0.0,
+          "def_min_expected_return_index": 1.06,
+          "def_min_odds_wide": 3.0,
+          "def_gamble_min_eri_extra": 0.13559233844184085,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 6,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "wide_only_post",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "default",
+          "def_min_total_expected_profit_jpy": 5000,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.65,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 2,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.1,
+          "def_min_odds_wide": 4.0,
+          "def_gamble_min_eri_extra": 0.09175128351653117,
+          "def_or_hit_weight": 0.35
+        },
+        "user_attrs": {}
+      }
+    ],
+    "top_50_trials": [
+      {
+        "number": 17,
+        "value": 128.93524830717493,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.0811199378865038,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 16,
+        "value": 128.82633599538966,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.06821481768833963,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 13,
+        "value": 128.4792366081049,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.07015330919597922,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 12,
+        "value": 128.0167106869485,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.06326888671689893,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 9,
+        "value": 127.52988495011617,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.09583386244205958,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 10,
+        "value": 122.79407400155524,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.030234254101686384,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 11,
+        "value": 122.79407400155524,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 5.0,
+          "def_gamble_min_eri_extra": 0.02052759790156322,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 0,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 0,
+          "def_gate_min_profit_p10_jpy": 0.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 4,
+          "def_ev_threshold_bump": 0.06,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 3.0,
+          "def_gamble_min_eri_extra": 0.1674998776036987,
+          "def_or_hit_weight": 0.35
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 3,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_milp_alt",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 0,
+          "def_gate_min_profit_p10_jpy": -1000000.0,
+          "def_gate_max_concentration_share": 0.65,
+          "def_gate_min_ticket_count": 2,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 5,
+          "def_ev_threshold_bump": 0.0,
+          "def_min_expected_return_index": 1.06,
+          "def_min_odds_wide": 3.0,
+          "def_gamble_min_eri_extra": 0.13559233844184085,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 6,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "wide_only_post",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "default",
+          "def_min_total_expected_profit_jpy": 5000,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.65,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 2,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.1,
+          "def_min_odds_wide": 4.0,
+          "def_gamble_min_eri_extra": 0.09175128351653117,
+          "def_or_hit_weight": 0.35
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 14,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "wide_only_post",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.85,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 5,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.08,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.06708881905602462,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 15,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 2500,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.75,
+          "def_gate_min_ticket_count": 1,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 1500,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.06,
+          "def_min_expected_return_index": 1.1,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.06661664267735568,
+          "def_or_hit_weight": 0.15
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 18,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "wide_only_post",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -10000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 1,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 4,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.08289365747957085,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 19,
+        "value": 87.6,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 2500,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 2,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 1500,
+          "def_max_tickets_total": 5,
+          "def_ev_threshold_bump": 0.06,
+          "def_min_expected_return_index": 1.06,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.11415946376241973,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 7,
+        "value": 79.6,
+        "params": {
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "no_trio",
+          "def_min_total_expected_profit_jpy": 2500,
+          "def_gate_min_profit_p10_jpy": -1000000.0,
+          "def_gate_max_concentration_share": 0.45,
+          "def_gate_min_ticket_count": 1,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 2000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.08,
+          "def_min_expected_return_index": 1.12,
+          "def_min_odds_wide": 3.5,
+          "def_gamble_min_eri_extra": 0.17887436737908805,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 1,
+        "value": 62.599999999999994,
+        "params": {
+          "def_milp_base": "standard_milp_alt",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "win_heavy",
+          "def_min_total_expected_profit_jpy": 80,
+          "def_gate_min_profit_p10_jpy": 0.0,
+          "def_gate_max_concentration_share": 0.45,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 2,
+          "def_ev_threshold_bump": 0.08,
+          "def_min_expected_return_index": 1.08,
+          "def_min_odds_wide": 4.0,
+          "def_gamble_min_eri_extra": 0.15943369443003483,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 4,
+        "value": 62.599999999999994,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "default",
+          "def_min_total_expected_profit_jpy": 5000,
+          "def_gate_min_profit_p10_jpy": -1000000.0,
+          "def_gate_max_concentration_share": 0.45,
+          "def_gate_min_ticket_count": 2,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 2000,
+          "def_max_tickets_total": 2,
+          "def_ev_threshold_bump": 0.0,
+          "def_min_expected_return_index": 1.12,
+          "def_min_odds_wide": 4.0,
+          "def_gamble_min_eri_extra": 0.1035589216087687,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 5,
+        "value": 62.599999999999994,
+        "params": {
+          "def_milp_base": "standard_milp_alt",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "default",
+          "def_min_total_expected_profit_jpy": 80,
+          "def_gate_min_profit_p10_jpy": 0.0,
+          "def_gate_max_concentration_share": 0.75,
+          "def_gate_min_ticket_count": 2,
+          "def_min_distinct_horses": 3,
+          "def_normalize_budget_jpy": 2000,
+          "def_max_tickets_total": 2,
+          "def_ev_threshold_bump": 0.0,
+          "def_min_expected_return_index": 1.06,
+          "def_min_odds_wide": 3.5,
+          "def_gamble_min_eri_extra": 0.1227870845130105,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 8,
+        "value": 62.599999999999994,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "default",
+          "def_min_total_expected_profit_jpy": 5000,
+          "def_gate_min_profit_p10_jpy": -10000.0,
+          "def_gate_max_concentration_share": 0.65,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 1500,
+          "def_max_tickets_total": 4,
+          "def_ev_threshold_bump": 0.04,
+          "def_min_expected_return_index": 1.12,
+          "def_min_odds_wide": 3.5,
+          "def_gamble_min_eri_extra": 0.1711625167811885,
+          "def_or_hit_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 2,
+        "value": 37.07664102346395,
+        "params": {
+          "def_milp_base": "standard_greedy",
+          "def_wide_policy": "legacy_wide_exclude",
+          "def_selector_mode": "greedy",
+          "def_bet_type_profile": "win_heavy",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -10000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 1,
+          "def_min_distinct_horses": 2,
+          "def_normalize_budget_jpy": 2500,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.04,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 3.0,
+          "def_gamble_min_eri_extra": 0.047898628640798635,
+          "def_or_hit_weight": 0.25
+        },
+        "user_attrs": {}
+      }
+    ],
+    "top_50_param_distributions": {
+      "def_milp_base": {
+        "mode": "gamble_sparse"
+      },
+      "def_wide_policy": {
+        "mode": "orthogonal_profile"
+      },
+      "def_selector_mode": {
+        "mode": "milp"
+      },
+      "def_bet_type_profile": {
+        "mode": "exacta_only"
+      },
+      "def_min_total_expected_profit_jpy": {
+        "mean": 1193.0,
+        "median": 120.0,
+        "std": 1855.8842409453973
+      },
+      "def_gate_min_profit_p10_jpy": {
+        "mean": -179000.0,
+        "median": -50000.0,
+        "std": 354443.96780843864
+      },
+      "def_gate_max_concentration_share": {
+        "mean": 0.675,
+        "median": 0.65,
+        "std": 0.155173926187427
+      },
+      "def_gate_min_ticket_count": {
+        "mean": 2.4,
+        "median": 3.0,
+        "std": 0.8207826816681233
+      },
+      "def_min_distinct_horses": {
+        "mean": 1.7,
+        "median": 1.0,
+        "std": 0.8645047258706176
+      },
+      "def_normalize_budget_jpy": {
+        "mean": 2525.0,
+        "median": 2750.0,
+        "std": 572.9655082849321
+      },
+      "def_max_tickets_total": {
+        "mean": 3.25,
+        "median": 3.0,
+        "std": 0.9665456669582609
+      },
+      "def_ev_threshold_bump": {
+        "mean": 0.031000000000000007,
+        "median": 0.02,
+        "std": 0.02468752081944492
+      },
+      "def_min_expected_return_index": {
+        "mean": 1.065,
+        "median": 1.05,
+        "std": 0.031034785237485436
+      },
+      "def_min_odds_wide": {
+        "mean": 4.15,
+        "median": 4.5,
+        "std": 0.6901563514694944
+      },
+      "def_gamble_min_eri_extra": {
+        "mean": 0.09693349809116807,
+        "median": 0.087322470498051,
+        "std": 0.04660306575326411
+      },
+      "def_or_hit_weight": {
+        "mean": 0.13499999999999998,
+        "median": 0.15,
+        "std": 0.1268027892769755
+      }
+    },
+    "best_isolated_spike": true,
+    "best_vs_top50_median_ratio": 1.4718635651503988,
+    "plateau_interpretation": "isolated_spike"
+  },
+  "success_trials": [
+    {
+      "trial": 17,
+      "score": 128.93524830717493,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.0811199378865038,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.098,
+        "n_bets": 147,
+        "n_races": 49,
+        "recovery_rate_pct": 99.95238095238095,
+        "return_correlation_vs_standard": -0.015030067884388902,
+        "overlap_pct_of_defensive": 0.006802721088435374,
+        "overlap_pct_of_standard": 0.017241379310344827
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.015030067884388902,
+        "bet_overlap": {
+          "overlap_n": 1,
+          "keys_a": 147,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.006802721088435374,
+          "overlap_pct_of_b": 0.017241379310344827,
+          "jaccard": 0.004901960784313725
+        },
+        "overlap_pct_of_defensive": 0.006802721088435374,
+        "overlap_pct_of_standard": 0.017241379310344827
+      }
+    },
+    {
+      "trial": 16,
+      "score": 128.82633599538966,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06821481768833963,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.104,
+        "n_bets": 156,
+        "n_races": 52,
+        "recovery_rate_pct": 93.91498881431767,
+        "return_correlation_vs_standard": -0.012372967682482739,
+        "overlap_pct_of_defensive": 0.01282051282051282,
+        "overlap_pct_of_standard": 0.034482758620689655
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.012372967682482739,
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 156,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.01282051282051282,
+          "overlap_pct_of_b": 0.034482758620689655,
+          "jaccard": 0.009433962264150943
+        },
+        "overlap_pct_of_defensive": 0.01282051282051282,
+        "overlap_pct_of_standard": 0.034482758620689655
+      }
+    },
+    {
+      "trial": 0,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.1674998776036987,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 3,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_milp_alt",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.13559233844184085,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 6,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 2,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09175128351653117,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 14,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06708881905602462,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 15,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06661664267735568,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 18,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08289365747957085,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 19,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.11415946376241973,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 7,
+      "score": 79.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.17887436737908805,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    }
+  ],
+  "trial_summaries": [
+    {
+      "trial": 0,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.1674998776036987,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 1,
+      "score": 62.599999999999994,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_milp_alt",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 2,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.15943369443003483,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 2,
+      "score": 37.07664102346395,
+      "decouple_success": false,
+      "tier": "B",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.047898628640798635,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.016,
+        "n_bets": 8,
+        "n_races": 8,
+        "recovery_rate_pct": 99.02912621359224,
+        "return_correlation_vs_standard": 0.29413141566263806,
+        "overlap_pct_of_defensive": 0.875,
+        "overlap_pct_of_standard": 0.1206896551724138
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": 0.29413141566263806,
+        "bet_overlap": {
+          "overlap_n": 7,
+          "keys_a": 8,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.875,
+          "overlap_pct_of_b": 0.1206896551724138,
+          "jaccard": 0.11864406779661017
+        },
+        "overlap_pct_of_defensive": 0.875,
+        "overlap_pct_of_standard": 0.1206896551724138
+      }
+    },
+    {
+      "trial": 3,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_milp_alt",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.13559233844184085,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 4,
+      "score": 62.599999999999994,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 2,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.1035589216087687,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 5,
+      "score": 62.599999999999994,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_milp_alt",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.1227870845130105,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 6,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 2,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09175128351653117,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 7,
+      "score": 79.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.17887436737908805,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.25
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 8,
+      "score": 62.599999999999994,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "standard_greedy",
+        "wide_policy": "legacy_wide_exclude",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.1711625167811885,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 9,
+      "score": 127.52988495011617,
+      "decouple_success": false,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.09583386244205958,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.094,
+        "n_bets": 141,
+        "n_races": 47,
+        "recovery_rate_pct": 88.16849816849816,
+        "return_correlation_vs_standard": -0.02197047312635305,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.02197047312635305,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 141,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 10,
+      "score": 122.79407400155524,
+      "decouple_success": false,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.030234254101686384,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.122,
+        "n_bets": 183,
+        "n_races": 61,
+        "recovery_rate_pct": 85.28195488721805,
+        "return_correlation_vs_standard": 0.061986835911942,
+        "overlap_pct_of_defensive": 0.04918032786885246,
+        "overlap_pct_of_standard": 0.15517241379310345
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": 0.061986835911942,
+        "bet_overlap": {
+          "overlap_n": 9,
+          "keys_a": 183,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.04918032786885246,
+          "overlap_pct_of_b": 0.15517241379310345,
+          "jaccard": 0.03879310344827586
+        },
+        "overlap_pct_of_defensive": 0.04918032786885246,
+        "overlap_pct_of_standard": 0.15517241379310345
+      }
+    },
+    {
+      "trial": 11,
+      "score": 122.79407400155524,
+      "decouple_success": false,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.02052759790156322,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.122,
+        "n_bets": 183,
+        "n_races": 61,
+        "recovery_rate_pct": 85.28195488721805,
+        "return_correlation_vs_standard": 0.061986835911942,
+        "overlap_pct_of_defensive": 0.04918032786885246,
+        "overlap_pct_of_standard": 0.15517241379310345
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": 0.061986835911942,
+        "bet_overlap": {
+          "overlap_n": 9,
+          "keys_a": 183,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.04918032786885246,
+          "overlap_pct_of_b": 0.15517241379310345,
+          "jaccard": 0.03879310344827586
+        },
+        "overlap_pct_of_defensive": 0.04918032786885246,
+        "overlap_pct_of_standard": 0.15517241379310345
+      }
+    },
+    {
+      "trial": 12,
+      "score": 128.0167106869485,
+      "decouple_success": false,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.06326888671689893,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.108,
+        "n_bets": 162,
+        "n_races": 54,
+        "recovery_rate_pct": 89.50959488272922,
+        "return_correlation_vs_standard": -0.012011794573090772,
+        "overlap_pct_of_defensive": 0.012345679012345678,
+        "overlap_pct_of_standard": 0.034482758620689655
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.012011794573090772,
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 162,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.012345679012345678,
+          "overlap_pct_of_b": 0.034482758620689655,
+          "jaccard": 0.009174311926605505
+        },
+        "overlap_pct_of_defensive": 0.012345679012345678,
+        "overlap_pct_of_standard": 0.034482758620689655
+      }
+    },
+    {
+      "trial": 13,
+      "score": 128.4792366081049,
+      "decouple_success": false,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.07015330919597922,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.106,
+        "n_bets": 159,
+        "n_races": 53,
+        "recovery_rate_pct": 91.26086956521739,
+        "return_correlation_vs_standard": -0.012149092411139211,
+        "overlap_pct_of_defensive": 0.012578616352201259,
+        "overlap_pct_of_standard": 0.034482758620689655
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.012149092411139211,
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 159,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.012578616352201259,
+          "overlap_pct_of_b": 0.034482758620689655,
+          "jaccard": 0.009302325581395349
+        },
+        "overlap_pct_of_defensive": 0.012578616352201259,
+        "overlap_pct_of_standard": 0.034482758620689655
+      }
+    },
+    {
+      "trial": 14,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06708881905602462,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 15,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06661664267735568,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 16,
+      "score": 128.82633599538966,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.06821481768833963,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.104,
+        "n_bets": 156,
+        "n_races": 52,
+        "recovery_rate_pct": 93.91498881431767,
+        "return_correlation_vs_standard": -0.012372967682482739,
+        "overlap_pct_of_defensive": 0.01282051282051282,
+        "overlap_pct_of_standard": 0.034482758620689655
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.012372967682482739,
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 156,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.01282051282051282,
+          "overlap_pct_of_b": 0.034482758620689655,
+          "jaccard": 0.009433962264150943
+        },
+        "overlap_pct_of_defensive": 0.01282051282051282,
+        "overlap_pct_of_standard": 0.034482758620689655
+      }
+    },
+    {
+      "trial": 17,
+      "score": 128.93524830717493,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.0811199378865038,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.098,
+        "n_bets": 147,
+        "n_races": 49,
+        "recovery_rate_pct": 99.95238095238095,
+        "return_correlation_vs_standard": -0.015030067884388902,
+        "overlap_pct_of_defensive": 0.006802721088435374,
+        "overlap_pct_of_standard": 0.017241379310344827
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": -0.015030067884388902,
+        "bet_overlap": {
+          "overlap_n": 1,
+          "keys_a": 147,
+          "keys_b": 58,
+          "overlap_pct_of_a": 0.006802721088435374,
+          "overlap_pct_of_b": 0.017241379310344827,
+          "jaccard": 0.004901960784313725
+        },
+        "overlap_pct_of_defensive": 0.006802721088435374,
+        "overlap_pct_of_standard": 0.017241379310344827
+      }
+    },
+    {
+      "trial": 18,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "wide_only_post",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08289365747957085,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    },
+    {
+      "trial": 19,
+      "score": 87.6,
+      "decouple_success": true,
+      "tier": "A",
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.11415946376241973,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "metrics": {
+        "purchase_rate": 0.0,
+        "n_bets": 0,
+        "n_races": 0,
+        "recovery_rate_pct": null,
+        "return_correlation_vs_standard": 0.0,
+        "overlap_pct_of_defensive": 0.0,
+        "overlap_pct_of_standard": 0.0
+      },
+      "pairwise_vs_standard": {
+        "return_correlation": null,
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 0,
+          "keys_b": 58,
+          "overlap_pct_of_a": null,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "overlap_pct_of_defensive": null,
+        "overlap_pct_of_standard": 0.0
+      }
+    }
+  ]
+}

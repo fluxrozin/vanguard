@@ -1,0 +1,24 @@
+{
+  "min_expected_return_index": 1.04,
+  "max_tickets_total": 3,
+  "min_odds_wide": 4.5,
+  "milp_base": "gamble_sparse",
+  "wide_policy": "orthogonal_profile",
+  "gamble_min_eri_extra": 0.0811199378865038,
+  "race_gates": {
+    "min_total_expected_profit_jpy": 120,
+    "gate_min_profit_p10_jpy": -50000.0,
+    "gate_max_concentration_share": 0.55,
+    "gate_min_ticket_count": 3,
+    "min_distinct_horses": 1
+  },
+  "portfolio_levers": {
+    "normalize_budget_jpy": 3000,
+    "single_race_max_tickets_total": 3,
+    "ev_threshold_bump": 0.02,
+    "bet_type_profile": "exacta_only"
+  },
+  "selector_mode": "milp",
+  "or_hit_weight": 0.0,
+  "pg7_search_space_version": "pg7_v1"
+}
