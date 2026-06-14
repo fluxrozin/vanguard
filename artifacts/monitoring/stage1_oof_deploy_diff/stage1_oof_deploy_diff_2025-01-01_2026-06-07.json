@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-06-14T08:21:36.251431+09:00",
+  "input_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv",
+  "period": {
+    "start": "2025-01-01",
+    "end": "2026-06-07"
+  },
+  "columns": {
+    "oof": "pred_proba_calibrated",
+    "deploy": "pred_proba_deploy"
+  },
+  "coverage": {
+    "n_rows": 68826,
+    "n_races": 4961,
+    "deploy_missing_rows": 0
+  },
+  "race_divergence": {
+    "n_races": 4961,
+    "mean_l1": 0.5987743987576113,
+    "median_l1": 0.5828160495577683,
+    "p90_l1": 0.839801072228529,
+    "top1_match_rate": 0.47288853053819796,
+    "top1_mismatch_races": 2615,
+    "mean_deploy_minus_oof": 0.07743884499759637,
+    "deploy_missing_races": 0
+  },
+  "horse_correlation": {
+    "pearson": 0.5618016596964385,
+    "spearman": 0.7283165875004267,
+    "n_rows": 68826
+  },
+  "oof_metrics": {
+    "win_auc": 0.8494814698438448,
+    "pr_auc": 0.3206639219177983,
+    "log_loss": 0.20637035379726523,
+    "brier_score": 0.05796148505457649,
+    "ece_pt": 1.3516979948685721,
+    "calibration_bins": [
+      {
+        "bin": 1,
+        "mean_pred_pct": 1.7768893003421364,
+        "actual_rate_pct": 0.1670783088769432,
+        "gap_pt": -1.6098109914651932
+      },
+      {
+        "bin": 2,
+        "mean_pred_pct": 2.352321648974893,
+        "actual_rate_pct": 0.8863058481656374,
+        "gap_pt": -1.4660158008092554
+      },
+      {
+        "bin": 3,
+        "mean_pred_pct": 3.452294611702328,
+        "actual_rate_pct": 2.964039229930984,
+        "gap_pt": -0.48825538177134364
+      },
+      {
+        "bin": 4,
+        "mean_pred_pct": 5.86265709840773,
+        "actual_rate_pct": 8.071195059934617,
+        "gap_pt": 2.2085379615268868
+      },
+      {
+        "bin": 5,
+        "mean_pred_pct": 23.017036082043475,
+        "actual_rate_pct": 24.002905920813657,
+        "gap_pt": 0.9858698387701814
+      }
+    ]
+  },
+  "deploy_metrics": {
+    "win_auc": 0.7503827858878109,
+    "pr_auc": 0.18232851809772857,
+    "log_loss": 0.26417048723934766,
+    "brier_score": 0.07040120149182187,
+    "ece_pt": 7.945930408736,
+    "calibration_bins": [
+      {
+        "bin": 1,
+        "mean_pred_pct": 4.74868462368856,
+        "actual_rate_pct": 0.9370913845706813,
+        "gap_pt": -3.811593239117879
+      },
+      {
+        "bin": 2,
+        "mean_pred_pct": 8.63680899329047,
+        "actual_rate_pct": 2.7606247729749365,
+        "gap_pt": -5.876184220315534
+      },
+      {
+        "bin": 3,
+        "mean_pred_pct": 12.994456769432741,
+        "actual_rate_pct": 5.57936796222303,
+        "gap_pt": -7.415088807209711
+      },
+      {
+        "bin": 4,
+        "mean_pred_pct": 18.812634678160215,
+        "actual_rate_pct": 9.45877224845623,
+        "gap_pt": -9.353862429703986
+      },
+      {
+        "bin": 5,
+        "mean_pred_pct": 30.628535406904266,
+        "actual_rate_pct": 17.355612059571378,
+        "gap_pt": -13.27292334733289
+      }
+    ]
+  },
+  "race_wise_auc": {
+    "oof": 0.8324566839479481,
+    "deploy": 0.7581423322025015
+  },
+  "delta_auc": -0.09909868395603383,
+  "delta_ece_pt": 6.594232413867428,
+  "slices": [
+    {
+      "slice_label": "overall",
+      "n_rows": 68826,
+      "n_races": 4961,
+      "mean_l1": 0.5987743987576113,
+      "median_l1": 0.5828160495577683,
+      "top1_match_rate": 0.47288853053819796,
+      "mean_deploy_minus_oof": 0.07743884499759637,
+      "oof_win_auc": 0.8494814698438448,
+      "deploy_win_auc": 0.7503827858878109,
+      "oof_ece_pt": 1.3516979948685721,
+      "deploy_ece_pt": 7.945930408736
+    },
+    {
+      "slice_label": "2025_h1",
+      "n_rows": 24372,
+      "n_races": 1727,
+      "mean_l1": 0.6054731710448343,
+      "median_l1": 0.5883256797999153,
+      "top1_match_rate": 0.4701795020266358,
+      "mean_deploy_minus_oof": 0.07491658809685113,
+      "oof_win_auc": 0.8518729320649076,
+      "deploy_win_auc": 0.7494271280934361,
+      "oof_ece_pt": 1.3425439854535652,
+      "deploy_ece_pt": 7.584822297185697
+    },
+    {
+      "slice_label": "2025_h2",
+      "n_rows": 23125,
+      "n_races": 1728,
+      "mean_l1": 0.6012021606258978,
+      "median_l1": 0.58366543582409,
+      "top1_match_rate": 0.4809027777777778,
+      "mean_deploy_minus_oof": 0.0816708151608829,
+      "oof_win_auc": 0.8476481863976106,
+      "deploy_win_auc": 0.7547742908977436,
+      "oof_ece_pt": 1.3215432027000655,
+      "deploy_ece_pt": 8.527283787723537
+    },
+    {
+      "slice_label": "2026_ytd",
+      "n_rows": 21329,
+      "n_races": 1506,
+      "mean_l1": 0.5883069669857428,
+      "median_l1": 0.5678303767104442,
+      "top1_match_rate": 0.46679946879150064,
+      "mean_deploy_minus_oof": 0.0754754274846003,
+      "oof_win_auc": 0.8487645218288822,
+      "deploy_win_auc": 0.7469792701158426,
+      "oof_ece_pt": 1.4272608717774662,
+      "deploy_ece_pt": 7.72794796193984
+    }
+  ],
+  "high_l1_quartile": {
+    "threshold": 0.7156534382810636,
+    "n_races": 1241,
+    "top1_mismatch_rate": 0.47542304593070106
+  },
+  "top1_mismatch": {
+    "n_races": 2615,
+    "share_of_races": 0.5271114694618021
+  },
+  "interpretation_hints": [
+    "mean_l1 はレース内正規化勝率ベクトルの L1 距離。大きいほど順位付けがズレる。",
+    "mean_deploy_minus_oof > 0 は deploy が同馬に対し OOF より高い勝率を付けがち（過信方向）。",
+    "deploy ECE 悪化 + AUC 低下は、較正再 fit と順位付け経路の両方要因切り分けが必要。"
+  ]
+}

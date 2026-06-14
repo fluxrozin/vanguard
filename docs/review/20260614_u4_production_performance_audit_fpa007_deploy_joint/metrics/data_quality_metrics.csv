@@ -1,0 +1,2 @@
+metric_id,value,reason,improvement
+DQ08,N/A,中間ログの完全エクスポート未実装,ticket ログ CSV を metrics に追加

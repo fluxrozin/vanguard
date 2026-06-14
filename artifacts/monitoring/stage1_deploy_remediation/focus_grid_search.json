@@ -1,0 +1,2531 @@
+{
+  "generated_at": "2026-06-14T00:14:12.241666+00:00",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv",
+  "performance_test_period": "2025-01-01--2026-06-07",
+  "target_purchase_rate_band": [
+    0.1,
+    0.3
+  ],
+  "n_oof_races": 4961,
+  "best_candidate": {
+    "gamble_min_eri_extra": 0.1,
+    "focus_spec_key": "focus_v0_a_light",
+    "focus_spec": {
+      "key": "focus_v0_a_light",
+      "label": "Light Concentration",
+      "max_tickets_per_race": 8,
+      "max_per_bet_type": null,
+      "min_ev_pctile_keep": 0.0,
+      "min_proxy_rank_pctile_keep": 0.1,
+      "wide_policy": "decay",
+      "max_tickets_per_anchor_group": 3,
+      "cut_correlated_in_anchor": true
+    },
+    "purchase_rate": 0.4281394880064503,
+    "roi_pct": 90.71740222236173,
+    "total_profit": -591450,
+    "n_bet_races": 2124,
+    "acceptance": {
+      "roi_relative": 1.0496560671027355,
+      "profit_relative": 0.0,
+      "passes_roi_min_0_90": true,
+      "passes_profit_min_0_80": false,
+      "passes_dd_not_worse": true,
+      "passes_removed_lower_roi_flat100": true,
+      "passes_concentration_improved": false,
+      "passes_all": false
+    },
+    "objective_score": {
+      "composite_score": 0.3433805317710059,
+      "components": {
+        "profit_score": 0.0,
+        "roi_score": 1.0,
+        "drawdown_score": 0.2169026588550295,
+        "concentration_score": 0.0,
+        "removed_ticket_quality_score": 1.0
+      }
+    }
+  },
+  "candidates": [
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4281394880064503,
+      "roi_pct": 90.71740222236173,
+      "total_profit": -591450,
+      "n_bet_races": 2124,
+      "acceptance": {
+        "roi_relative": 1.0496560671027355,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3433805317710059,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.2169026588550295,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41120741785930254,
+      "roi_pct": 90.53369501274592,
+      "total_profit": -579300,
+      "n_bet_races": 2040,
+      "acceptance": {
+        "roi_relative": 1.0549403462316862,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.34140514419194334,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.20702572095971666,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.3775448498286636,
+      "roi_pct": 90.52966931264017,
+      "total_profit": -532100,
+      "n_bet_races": 1873,
+      "acceptance": {
+        "roi_relative": 1.0558136665210596,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3863563320928663,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.43178166046433136,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.3777464220923201,
+      "roi_pct": 90.48135762060623,
+      "total_profit": -535100,
+      "n_bet_races": 1874,
+      "acceptance": {
+        "roi_relative": 1.0552502253300173,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.385990879200036,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.4299543960001798,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41140899012295906,
+      "roi_pct": 90.42726946068663,
+      "total_profit": -586100,
+      "n_bet_races": 2041,
+      "acceptance": {
+        "roi_relative": 1.0537002266417201,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3402930585827711,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.2014652929138554,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41120741785930254,
+      "roi_pct": 90.42401960784315,
+      "total_profit": -586050,
+      "n_bet_races": 2040,
+      "acceptance": {
+        "roi_relative": 1.0536623578583526,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.34177311369497826,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.20886556847489127,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41120741785930254,
+      "roi_pct": 90.42401960784315,
+      "total_profit": -586050,
+      "n_bet_races": 2040,
+      "acceptance": {
+        "roi_relative": 1.0536623578583526,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.34177311369497826,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.20886556847489127,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41120741785930254,
+      "roi_pct": 90.42401960784315,
+      "total_profit": -586050,
+      "n_bet_races": 2040,
+      "acceptance": {
+        "roi_relative": 1.0536623578583526,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.34177311369497826,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.20886556847489127,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.42773634347913725,
+      "roi_pct": 90.41488626366721,
+      "total_profit": -610150,
+      "n_bet_races": 2122,
+      "acceptance": {
+        "roi_relative": 1.0461557716394598,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.34020982260582006,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.20104911302910014,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.3775448498286636,
+      "roi_pct": 90.41021534080798,
+      "total_profit": -538850,
+      "n_bet_races": 1873,
+      "acceptance": {
+        "roi_relative": 1.0544205195346823,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3874616869269478,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.43730843463473906,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.3775448498286636,
+      "roi_pct": 90.41021534080798,
+      "total_profit": -538850,
+      "n_bet_races": 1873,
+      "acceptance": {
+        "roi_relative": 1.0544205195346823,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3874616869269478,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.43730843463473906,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.3775448498286636,
+      "roi_pct": 90.41021534080798,
+      "total_profit": -538850,
+      "n_bet_races": 1873,
+      "acceptance": {
+        "roi_relative": 1.0544205195346823,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3874616869269478,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.43730843463473906,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.42773634347913725,
+      "roi_pct": 90.19321394910462,
+      "total_profit": -624300,
+      "n_bet_races": 2122,
+      "acceptance": {
+        "roi_relative": 1.0435908867972,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.33933660591059506,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.19668302955297512,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.42773634347913725,
+      "roi_pct": 90.19321394910462,
+      "total_profit": -624300,
+      "n_bet_races": 2122,
+      "acceptance": {
+        "roi_relative": 1.0435908867972,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.33933660591059506,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.19668302955297512,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.42773634347913725,
+      "roi_pct": 90.19321394910462,
+      "total_profit": -624300,
+      "n_bet_races": 2122,
+      "acceptance": {
+        "roi_relative": 1.0435908867972,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.33933660591059506,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.19668302955297512,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.42733319895182426,
+      "roi_pct": 88.59198113207547,
+      "total_profit": -725550,
+      "n_bet_races": 2120,
+      "acceptance": {
+        "roi_relative": 1.0250636395429311,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.37119357747963155,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.3559678873981578,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.12,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.41080427333198954,
+      "roi_pct": 88.31452404317959,
+      "total_profit": -714450,
+      "n_bet_races": 2038,
+      "acceptance": {
+        "roi_relative": 1.0290815431567426,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.37626178929517123,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.3813089464758561,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39185648054827654,
+      "roi_pct": 88.21335482543384,
+      "total_profit": -687350,
+      "n_bet_races": 1944,
+      "acceptance": {
+        "roi_relative": 1.025023727793697,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.32590216715609116,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.1295108357804557,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39205805281193307,
+      "roi_pct": 88.16799780619066,
+      "total_profit": -690350,
+      "n_bet_races": 1945,
+      "acceptance": {
+        "roi_relative": 1.0244966871767942,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3253970477184396,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.12698523859219787,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39185648054827654,
+      "roi_pct": 88.09842249657065,
+      "total_profit": -694100,
+      "n_bet_races": 1944,
+      "acceptance": {
+        "roi_relative": 1.0236882342688391,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3281399031079753,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.14069951553987642,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39185648054827654,
+      "roi_pct": 88.09842249657065,
+      "total_profit": -694100,
+      "n_bet_races": 1944,
+      "acceptance": {
+        "roi_relative": 1.0236882342688391,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3281399031079753,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.14069951553987642,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39185648054827654,
+      "roi_pct": 88.09842249657065,
+      "total_profit": -694100,
+      "n_bet_races": 1944,
+      "acceptance": {
+        "roi_relative": 1.0236882342688391,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3281399031079753,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.14069951553987642,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4434589800443459,
+      "roi_pct": 87.83789926662222,
+      "total_profit": -802650,
+      "n_bet_races": 2200,
+      "acceptance": {
+        "roi_relative": 1.0105182250200162,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30314964804600586,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0157482402300292,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.44305583551703287,
+      "roi_pct": 87.54322373210385,
+      "total_profit": -821350,
+      "n_bet_races": 2198,
+      "acceptance": {
+        "roi_relative": 1.0071281735663213,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.48236242693005443,
+      "roi_pct": 87.35547321204692,
+      "total_profit": -907700,
+      "n_bet_races": 2393,
+      "acceptance": {
+        "roi_relative": 1.0079173816845461,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.44305583551703287,
+      "roi_pct": 87.32939035486807,
+      "total_profit": -835500,
+      "n_bet_races": 2198,
+      "acceptance": {
+        "roi_relative": 1.0046681588503676,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.44305583551703287,
+      "roi_pct": 87.32939035486807,
+      "total_profit": -835500,
+      "n_bet_races": 2198,
+      "acceptance": {
+        "roi_relative": 1.0046681588503676,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.44305583551703287,
+      "roi_pct": 87.32939035486807,
+      "total_profit": -835500,
+      "n_bet_races": 2198,
+      "acceptance": {
+        "roi_relative": 1.0046681588503676,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.48175771013908486,
+      "roi_pct": 87.11922561928141,
+      "total_profit": -923500,
+      "n_bet_races": 2390,
+      "acceptance": {
+        "roi_relative": 1.0051915300993628,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.48175771013908486,
+      "roi_pct": 87.09623430962343,
+      "total_profit": -925200,
+      "n_bet_races": 2390,
+      "acceptance": {
+        "roi_relative": 1.004926253754563,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.48175771013908486,
+      "roi_pct": 87.09623430962343,
+      "total_profit": -925200,
+      "n_bet_races": 2390,
+      "acceptance": {
+        "roi_relative": 1.004926253754563,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.48175771013908486,
+      "roi_pct": 87.09623430962343,
+      "total_profit": -925200,
+      "n_bet_races": 2390,
+      "acceptance": {
+        "roi_relative": 1.004926253754563,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.16,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.376940133037694,
+      "roi_pct": 86.91443850267379,
+      "total_profit": -734100,
+      "n_bet_races": 1870,
+      "acceptance": {
+        "roi_relative": 1.013650582023218,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.36707369752591057,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.33536848762955274,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5089699657327151,
+      "roi_pct": 86.82108626198082,
+      "total_profit": -998250,
+      "n_bet_races": 2525,
+      "acceptance": {
+        "roi_relative": 1.0016965061119756,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5089699657327151,
+      "roi_pct": 86.82108626198082,
+      "total_profit": -998250,
+      "n_bet_races": 2525,
+      "acceptance": {
+        "roi_relative": 1.0016965061119756,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.30000000000000004,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 1.0,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.63092058286833,
+      "total_profit": -1011050,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.9995024734806099,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.299900494696122,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9995024734806099,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.63092058286833,
+      "total_profit": -1011050,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.9995024734806099,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.299900494696122,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9995024734806099,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.08,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4426526909897198,
+      "roi_pct": 86.60063752276868,
+      "total_profit": -882750,
+      "n_bet_races": 2196,
+      "acceptance": {
+        "roi_relative": 0.9962843288120824,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.35136419841498107,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9962843288120824,
+          "drawdown_score": 0.2605366632628228,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.04,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4813545656117718,
+      "roi_pct": 86.57035175879398,
+      "total_profit": -962100,
+      "n_bet_races": 2388,
+      "acceptance": {
+        "roi_relative": 0.9988585610935778,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.3453868191381062,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9988585610935778,
+          "drawdown_score": 0.22807553459695312,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5075589598871195,
+      "roi_pct": 86.47537728355837,
+      "total_profit": -1021650,
+      "n_bet_races": 2518,
+      "acceptance": {
+        "roi_relative": 0.997707895847732,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.337707849414392,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.997707895847732,
+          "drawdown_score": 0.19083135122422817,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5075589598871195,
+      "roi_pct": 86.47537728355837,
+      "total_profit": -1021650,
+      "n_bet_races": 2518,
+      "acceptance": {
+        "roi_relative": 0.997707895847732,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.337707849414392,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.997707895847732,
+          "drawdown_score": 0.19083135122422817,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": -0.02,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.0,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.5081636766780891,
+      "roi_pct": 86.23165410551368,
+      "total_profit": -1041300,
+      "n_bet_races": 2521,
+      "acceptance": {
+        "roi_relative": 0.994895944668393,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2989791889336786,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.994895944668393,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.14,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.39125176375730697,
+      "roi_pct": 85.8887171561051,
+      "total_profit": -821700,
+      "n_bet_races": 1941,
+      "acceptance": {
+        "roi_relative": 0.9980118453604719,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.35059199663915575,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9980118453604719,
+          "drawdown_score": 0.2549481378353067,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4984882080225761,
+      "roi_pct": 85.54589567327133,
+      "total_profit": -1072350,
+      "n_bet_races": 2473,
+      "acceptance": {
+        "roi_relative": 0.9899260066166612,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.33389444668019597,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9899260066166612,
+          "drawdown_score": 0.17954622678431853,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4609957669824632,
+      "roi_pct": 85.51365769757747,
+      "total_profit": -993850,
+      "n_bet_races": 2287,
+      "acceptance": {
+        "roi_relative": 0.9802289684048898,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29604579368097794,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9802289684048898,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "deploy_focus_strict_c",
+      "focus_spec": {
+        "key": "deploy_focus_strict_c",
+        "label": "Deploy Strict C",
+        "max_tickets_per_race": 2,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.55,
+        "min_proxy_rank_pctile_keep": 0.55,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.45998790566418063,
+      "roi_pct": 85.51270815074497,
+      "total_profit": -991800,
+      "n_bet_races": 2282,
+      "acceptance": {
+        "roi_relative": 0.9802180839060023,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.33239745139001564,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9802180839060023,
+          "drawdown_score": 0.18176917304407583,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4603910501914937,
+      "roi_pct": 85.26402592095278,
+      "total_profit": -1009650,
+      "n_bet_races": 2284,
+      "acceptance": {
+        "roi_relative": 0.9773674804803844,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29547349609607687,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9773674804803844,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "focus_v0_a_light",
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.49989921386817177,
+      "roi_pct": 85.25727189633852,
+      "total_profit": -1096800,
+      "n_bet_races": 2480,
+      "acceptance": {
+        "roi_relative": 0.9865860897139853,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2973172179427971,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9865860897139853,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4603910501914937,
+      "roi_pct": 85.15105078809107,
+      "total_profit": -1017450,
+      "n_bet_races": 2284,
+      "acceptance": {
+        "roi_relative": 0.976072465146903,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29521449302938063,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.976072465146903,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4603910501914937,
+      "roi_pct": 85.15105078809107,
+      "total_profit": -1017450,
+      "n_bet_races": 2284,
+      "acceptance": {
+        "roi_relative": 0.976072465146903,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29521449302938063,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.976072465146903,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.06,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.4603910501914937,
+      "roi_pct": 85.15105078809107,
+      "total_profit": -1017450,
+      "n_bet_races": 2284,
+      "acceptance": {
+        "roi_relative": 0.976072465146903,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29521449302938063,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.976072465146903,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "focus_v0_b_balanced",
+      "focus_spec": {
+        "key": "focus_v0_b_balanced",
+        "label": "Balanced Concentration",
+        "max_tickets_per_race": 6,
+        "max_per_bet_type": {
+          "wide": 1
+        },
+        "min_ev_pctile_keep": 0.15,
+        "min_proxy_rank_pctile_keep": 0.2,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 2,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.49909292481354567,
+      "roi_pct": 85.06112337767246,
+      "total_profit": -1109600,
+      "n_bet_races": 2476,
+      "acceptance": {
+        "roi_relative": 0.9843162845028915,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.29686325690057835,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9843162845028915,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "focus_v0_c_strict",
+      "focus_spec": {
+        "key": "focus_v0_c_strict",
+        "label": "Strict Concentration",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "wide": 0,
+          "trio": 1
+        },
+        "min_ev_pctile_keep": 0.25,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.49909292481354567,
+      "roi_pct": 84.65468497576737,
+      "total_profit": -1139850,
+      "n_bet_races": 2476,
+      "acceptance": {
+        "roi_relative": 0.9796130320444656,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2959226064088931,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9796130320444656,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "deploy_focus_strict_a",
+      "focus_spec": {
+        "key": "deploy_focus_strict_a",
+        "label": "Deploy Strict A",
+        "max_tickets_per_race": 4,
+        "max_per_bet_type": {
+          "exacta": 2,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.35,
+        "min_proxy_rank_pctile_keep": 0.35,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.49909292481354567,
+      "roi_pct": 84.65468497576737,
+      "total_profit": -1139850,
+      "n_bet_races": 2476,
+      "acceptance": {
+        "roi_relative": 0.9796130320444656,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2959226064088931,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9796130320444656,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    },
+    {
+      "gamble_min_eri_extra": 0.02,
+      "focus_spec_key": "deploy_focus_strict_b",
+      "focus_spec": {
+        "key": "deploy_focus_strict_b",
+        "label": "Deploy Strict B",
+        "max_tickets_per_race": 3,
+        "max_per_bet_type": {
+          "exacta": 1,
+          "wide": 0
+        },
+        "min_ev_pctile_keep": 0.45,
+        "min_proxy_rank_pctile_keep": 0.45,
+        "wide_policy": "exclude",
+        "max_tickets_per_anchor_group": 1,
+        "cut_correlated_in_anchor": true
+      },
+      "purchase_rate": 0.49909292481354567,
+      "roi_pct": 84.65468497576737,
+      "total_profit": -1139850,
+      "n_bet_races": 2476,
+      "acceptance": {
+        "roi_relative": 0.9796130320444656,
+        "profit_relative": 0.0,
+        "passes_roi_min_0_90": true,
+        "passes_profit_min_0_80": false,
+        "passes_dd_not_worse": true,
+        "passes_removed_lower_roi_flat100": true,
+        "passes_concentration_improved": false,
+        "passes_all": false
+      },
+      "objective_score": {
+        "composite_score": 0.2959226064088931,
+        "components": {
+          "profit_score": 0.0,
+          "roi_score": 0.9796130320444656,
+          "drawdown_score": 0.0,
+          "concentration_score": 0.0,
+          "removed_ticket_quality_score": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+metric_id,value,reason,improvement
+SQ01,N/A,プリセット横断で selector 差は設計上固定,selector 比較時に算出
