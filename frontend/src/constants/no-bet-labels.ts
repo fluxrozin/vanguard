@@ -65,6 +65,7 @@ export const NO_BET_REASON_LABELS = {
   SINGLE_RACE_P10_GATE: "下位利益条件を満たさないため",
   SINGLE_RACE_CONCENTRATION_GATE: "集中度上限を超えるため",
   TACTIC_MIN_DISTINCT_HORSES: "軸馬数が不足しているため",
+  STAKING_HALT: "週次の安全装置により購入停止中のため",
 } as const;
 
 /** portfolio_simulator が race_decision CSV に記録する内部 reason コード */
@@ -81,6 +82,7 @@ export const PORTFOLIO_NO_BET_REASON_LABELS = {
   decision_score_below_threshold: "Decision スコア未達",
   race_type_skip: "レース種別除外 (障害・地方・新馬)",
   allocation_zero: "配分ゼロ (MILP 不可)",
+  staking_halt: "購入停止(ガードレール)",
 } as const;
 
 export type GuardrailReasonKey = keyof typeof GUARDRAIL_REASON_LABELS;

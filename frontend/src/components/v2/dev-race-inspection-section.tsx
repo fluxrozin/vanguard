@@ -35,6 +35,7 @@ import type {
 } from "@/lib/dev-inspection-types";
 import type {
   LatestPredictionResponse,
+  PortfolioBudgetSnapshot,
   PredictionSnapshotListItem,
   RaceDetail,
 } from "@/lib/types";
@@ -51,6 +52,8 @@ interface DevRaceInspectionSectionProps {
   ) => Promise<LatestPredictionResponse | null>;
   dryRunInspection?: RaceDevInspectionResponse | null;
   onDryRunResult?: (result: DevPredictDryRunResponse) => void;
+  /** portfolio/budget。見送り理由・ML 警告の読み替えに使う */
+  portfolioBudget?: PortfolioBudgetSnapshot | null;
 }
 
 export function DevRaceInspectionSection({
@@ -63,6 +66,7 @@ export function DevRaceInspectionSection({
   getPredictionByVersion,
   dryRunInspection = null,
   onDryRunResult,
+  portfolioBudget = null,
 }: DevRaceInspectionSectionProps) {
   const [fetchedInspection, setFetchedInspection] =
     useState<RaceDevInspectionResponse | null>(null);
@@ -223,6 +227,7 @@ export function DevRaceInspectionSection({
             <V2PredictionResult
               prediction={activePrediction}
               race={race}
+              portfolioBudget={portfolioBudget}
               showDevDiagnostics
             />
           </section>

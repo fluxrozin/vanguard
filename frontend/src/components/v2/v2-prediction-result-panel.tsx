@@ -7,6 +7,7 @@ import { PredictionTimelinePanel } from "@/components/v2/prediction-timeline-pan
 import { V2PredictionResult } from "@/components/v2/v2-prediction-result";
 import type {
   LatestPredictionResponse,
+  PortfolioBudgetSnapshot,
   PredictionEvaluationResponse,
   RaceDetail,
 } from "@/lib/types";
@@ -21,6 +22,8 @@ interface V2PredictionResultPanelProps {
   timeline: PredictionTimelinePanelProps;
   prediction: LatestPredictionResponse | null;
   race?: RaceDetail | null;
+  /** portfolio/budget。見送り理由・ML 警告の読み替えに使う */
+  portfolioBudget?: PortfolioBudgetSnapshot | null;
   /** Dev UI のみ: 券種別見送り理由等の診断表示 */
   showDevDiagnostics?: boolean;
   /** Dev: 水平 padding を省略 */
@@ -37,6 +40,7 @@ export function V2PredictionResultPanel({
   timeline,
   prediction,
   race = null,
+  portfolioBudget = null,
   showDevDiagnostics = false,
   compactPadding = false,
   predictionQueryLoading = false,
@@ -86,7 +90,11 @@ export function V2PredictionResultPanel({
           )}
           aria-busy={predictionQueryLoading}
         >
-          <PredictionSourceAudit prediction={prediction} race={race} />
+          <PredictionSourceAudit
+            prediction={prediction}
+            race={race}
+            portfolioBudget={portfolioBudget}
+          />
         </div>
       )}
 
@@ -110,6 +118,7 @@ export function V2PredictionResultPanel({
           <V2PredictionResult
             prediction={prediction}
             race={race}
+            portfolioBudget={portfolioBudget}
             showDevDiagnostics={showDevDiagnostics}
             predictionEvaluation={predictionEvaluation}
             predictionEvaluationLoading={predictionEvaluationLoading}

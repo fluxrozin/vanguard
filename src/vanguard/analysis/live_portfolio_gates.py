@@ -37,6 +37,9 @@ def evaluate_live_race_portfolio_no_bet_gates(
     if "race_type_skip" in early_exclusion:
         return early_exclusion
 
+    if params.staking_mode == "halt":
+        return ["staking_halt"]
+
     if not win_probs_by_horse:
         return []
 

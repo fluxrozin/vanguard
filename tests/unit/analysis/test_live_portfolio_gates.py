@@ -51,6 +51,30 @@ def _race_detail_two_horses(*, odds_a: float = 2.0, odds_b: float = 5.0) -> Race
     )
 
 
+def test_staking_halt_blocks_before_other_gates() -> None:
+    """staking_mode=halt のとき他ゲートより先に staking_halt を返すこと."""
+    detail = _race_detail_two_horses()
+    params = PortfolioParams(staking_mode="halt")
+    ticket = PredictionTicket(
+        race_id=detail.race_id,
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=0.2,
+        expected_return_index=1.2,
+        recommended_bet_unit=1000,
+        reason="test",
+    )
+    reasons = evaluate_live_race_portfolio_no_bet_gates(
+        detail=detail,
+        candidate_tickets=[ticket],
+        win_probs_by_horse={1: 0.70, 2: 0.30},
+        feature_missing_rate=0.0,
+        params=params,
+    )
+    assert reasons == ["staking_halt"]
+
+
 def test_min_confidence_gap_blocks_when_gap_is_small() -> None:
     detail = _race_detail_two_horses()
     params = PortfolioParams(no_bet=NoBetConfig(min_confidence_gap=0.03))

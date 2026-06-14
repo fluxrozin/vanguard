@@ -97,7 +97,17 @@ class PortfolioBudgetSnapshot(BaseModel):
     max_bet_per_race_jpy: int = Field(ge=100, description="有効な 1 レース上限")
     max_bet_per_day_jpy: int = Field(ge=100, description="有効な 1 日上限")
     kelly_fraction: float | None = Field(default=None, description="Kelly 分数 (参考)")
-    staking_mode: str | None = Field(default=None, description="staking_mode (参考)")
+    staking_mode: str | None = Field(default=None, description="budget_profile の staking_mode (参考)")
+    effective_staking_mode: str | None = Field(
+        default=None,
+        description="週次ガードレール適用後の staking_mode (halt 時は UI 見送り理由読み替えに使用)",
+    )
+    guardrail_multiplier: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description="週次ガードレール適用後の購入額乗数 (0=購入停止)",
+    )
     has_runtime_override: bool = Field(description="runtime override が適用されているか")
     temporary_guardrail_until: str | None = Field(default=None, description="一時調整の期限 (ISO date)")
     temporary_bet_size_scale: float | None = Field(default=None, description="一時調整乗数 (参考)")

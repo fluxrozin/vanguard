@@ -32,7 +32,13 @@ from vanguard.models.dev_inspection import (
     WeeklyNoBetDrilldownResponse,
     WeeklyNoBetRaceItem,
 )
-from vanguard.models.prediction import LatestPredictionResponse, PredictionTicket
+from vanguard.models.prediction import (
+    LatestPredictionResponse,
+    PredictionTicket,
+    is_realtime_ml_inference_failure,
+    is_realtime_ml_inference_success,
+    is_realtime_ml_ticket_candidates_built,
+)
 from vanguard.models.race import RaceEntry, RaceSummary
 from vanguard.services.feature_quality import (
     compute_race_feature_missing_rate,
@@ -64,7 +70,53 @@ _GATE_LABELS: dict[str, str] = {
     "no_candidate": "候補なし",
     "FALLBACK_CIRCUIT_OPEN": "フォールバック CB",
     "EV_BELOW_THRESHOLD": "EV 閾値未達",
+    "STAKING_HALT": "購入停止(ガードレール)",
+    "staking_halt": "購入停止(ガードレール)",
 }
+
+
+def _guardrail_gate_detail(params: PortfolioParams) -> str:
+    from vanguard.analysis.guardrail_multiplier import build_live_guardrail_snapshot
+
+    snapshot = build_live_guardrail_snapshot(params=params)
+    action = snapshot.get("operation_recommendation_action")
+    auto_halt = snapshot.get("auto_halt_status")
+    parts = [f"staking_mode={params.staking_mode}", f"乗数={params.guardrail_multiplier:.0%}"]
+    if action is not None:
+        parts.append(f"週次推奨={action}")
+    if auto_halt is not None:
+        parts.append(f"auto_halt={auto_halt}")
+    return " / ".join(parts)
+
+
+def _prepend_guardrail_gate_items(
+    items: list[GateWaterfallItem],
+    params: PortfolioParams,
+) -> None:
+    detail = _guardrail_gate_detail(params)
+    if params.staking_mode == "halt":
+        items.insert(
+            0,
+            GateWaterfallItem(
+                gate_id="staking_halt",
+                label="購入停止(ガードレール)",
+                status="fail",
+                detail=detail,
+                source="live",
+            ),
+        )
+        return
+    if params.guardrail_multiplier < 1.0:
+        items.insert(
+            0,
+            GateWaterfallItem(
+                gate_id="guardrail_shrink",
+                label="購入縮小(ガードレール)",
+                status="fail",
+                detail=detail,
+                source="live",
+            ),
+        )
 
 
 def _audit_status_from_missing_rate(
@@ -235,6 +287,7 @@ def build_gate_waterfall(
 ) -> list[GateWaterfallItem]:
     """ライブ予測結果からゲートウォーターフォールを組み立てる."""
     items: list[GateWaterfallItem] = []
+    _prepend_guardrail_gate_items(items, params)
 
     if latest is None:
         return items
@@ -251,32 +304,47 @@ def build_gate_waterfall(
         )
     else:
         code = latest.no_bet_reason_code or "unknown"
+        label = latest.no_bet_reason_label
+        if params.staking_mode == "halt" and code == "EV_BELOW_THRESHOLD":
+            code = "STAKING_HALT"
+            label = "週次の安全装置により購入停止中のため"
         items.append(
             GateWaterfallItem(
                 gate_id=str(code),
                 label=_GATE_LABELS.get(str(code), str(code)),
                 status="fail",
-                detail=latest.no_bet_reason_label,
+                detail=label,
                 source="live",
             )
         )
 
     if latest.realtime_ml_diagnostics.attempted:
         diag = latest.realtime_ml_diagnostics
-        if diag.success:
+        if is_realtime_ml_inference_success(diag):
             items.append(
                 GateWaterfallItem(
                     gate_id="realtime_ml",
-                    label="リアルタイム ML",
+                    label="リアルタイム ML 推論",
                     status="pass",
+                    detail="勝率推論は成功",
                     source="live",
                 )
             )
-        else:
+            if not is_realtime_ml_ticket_candidates_built(diag):
+                items.append(
+                    GateWaterfallItem(
+                        gate_id="realtime_ml_ticket_build",
+                        label="買い候補構成",
+                        status="fail",
+                        detail=diag.failure_message or "期待値・購入額の制約により候補0件",
+                        source="live",
+                    )
+                )
+        elif is_realtime_ml_inference_failure(diag):
             items.append(
                 GateWaterfallItem(
                     gate_id="realtime_ml",
-                    label="リアルタイム ML",
+                    label="リアルタイム ML 推論",
                     status="fail",
                     detail=diag.failure_message,
                     source="live",
@@ -341,7 +409,11 @@ def build_gate_waterfall(
     feature_rate = feature_missing_rate
     if feature_rate is None and latest.dev_debug is not None and latest.dev_debug.data_quality is not None:
         feature_rate = latest.dev_debug.data_quality.feature_missing_rate
-    if feature_rate is None and latest.realtime_ml_diagnostics.attempted and latest.realtime_ml_diagnostics.success:
+    if (
+        feature_rate is None
+        and latest.realtime_ml_diagnostics.attempted
+        and is_realtime_ml_inference_success(latest.realtime_ml_diagnostics)
+    ):
         feature_rate = compute_race_feature_missing_rate(latest.race_id)
     missing_threshold = params.no_bet.skip_if_feature_missing_rate_gt
     if feature_rate is not None:
@@ -467,6 +539,17 @@ def preview_batch_sim_gates(
     candidate_tickets: list[PredictionTicket] | None = None,
 ) -> list[GateWaterfallItem]:
     """portfolio_simulator._race_no_bet_reasons 相当の batch ゲートを評価する."""
+    if params.staking_mode == "halt":
+        return [
+            GateWaterfallItem(
+                gate_id="staking_halt",
+                label="購入停止(ガードレール)",
+                status="fail",
+                detail=_guardrail_gate_detail(params),
+                source="batch_sim",
+            )
+        ]
+
     from vanguard.services.race_service import get_race_detail
 
     try:
@@ -589,7 +672,11 @@ def preview_batch_sim_gates(
     return items
 
 
-def build_inference_path(latest: LatestPredictionResponse | None) -> list[InferencePathStep]:
+def build_inference_path(
+    latest: LatestPredictionResponse | None,
+    *,
+    params: PortfolioParams | None = None,
+) -> list[InferencePathStep]:
     """推論経路ステップを組み立てる."""
     if latest is None:
         return []
@@ -605,10 +692,37 @@ def build_inference_path(latest: LatestPredictionResponse | None) -> list[Infere
     )
 
     diag = latest.realtime_ml_diagnostics
+    staking_halted = params is not None and params.staking_mode == "halt"
+    from vanguard.models.prediction import (
+        get_no_bet_reason_label,
+        is_realtime_ml_inference_failure,
+        is_realtime_ml_inference_success,
+        is_realtime_ml_ticket_candidates_built,
+    )
+
     if diag.attempted:
-        if diag.success:
-            steps.append(InferencePathStep(step_id="realtime", label="リアルタイム ML 推論", status="ok"))
-        else:
+        if is_realtime_ml_inference_success(diag):
+            detail = None
+            if staking_halted and not is_realtime_ml_ticket_candidates_built(diag):
+                detail = "ML 推論は成功。週次ガードレールにより候補チケットは構成しない"
+            steps.append(
+                InferencePathStep(
+                    step_id="realtime",
+                    label="リアルタイム ML 推論",
+                    status="ok",
+                    detail=detail,
+                )
+            )
+            if not is_realtime_ml_ticket_candidates_built(diag):
+                steps.append(
+                    InferencePathStep(
+                        step_id="realtime_tickets",
+                        label="買い候補構成",
+                        status="failed",
+                        detail=diag.failure_message or "期待値・購入額の制約により候補0件",
+                    )
+                )
+        elif is_realtime_ml_inference_failure(diag):
             steps.append(
                 InferencePathStep(
                     step_id="realtime",
@@ -620,7 +734,27 @@ def build_inference_path(latest: LatestPredictionResponse | None) -> list[Infere
     else:
         steps.append(InferencePathStep(step_id="realtime", label="リアルタイム ML 推論", status="skipped"))
 
+    if params is not None and params.staking_mode == "halt":
+        steps.append(
+            InferencePathStep(
+                step_id="staking_halt",
+                label="購入停止(ガードレール)",
+                status="failed",
+                detail=_guardrail_gate_detail(params),
+            )
+        )
+    elif params is not None and params.guardrail_multiplier < 1.0:
+        steps.append(
+            InferencePathStep(
+                step_id="guardrail_shrink",
+                label="購入縮小(ガードレール)",
+                status="failed",
+                detail=_guardrail_gate_detail(params),
+            )
+        )
+
     strategy = latest.strategy_summary.strategy_name
+    halt_ml_ok = staking_halted and is_realtime_ml_inference_success(diag)
     if latest.fallback_used:
         steps.append(
             InferencePathStep(
@@ -633,16 +767,30 @@ def build_inference_path(latest: LatestPredictionResponse | None) -> list[Infere
     elif "pipeline" in strategy or "realtime" in strategy:
         steps.append(InferencePathStep(step_id="adopted", label=f"採用ソース: {strategy}", status="ok"))
     elif "fallback" in strategy or "limited" in strategy:
-        steps.append(InferencePathStep(step_id="adopted", label=f"採用ソース: {strategy}", status="fallback"))
+        if halt_ml_ok:
+            steps.append(
+                InferencePathStep(
+                    step_id="adopted",
+                    label="採用ソース: リアルタイム予測 (購入停止のため候補0)",
+                    status="ok",
+                    detail="週次ガードレールにより購入額0円。strategy_name は古いスナップショットの名残",
+                )
+            )
+        else:
+            steps.append(InferencePathStep(step_id="adopted", label=f"採用ソース: {strategy}", status="fallback"))
     else:
         steps.append(InferencePathStep(step_id="adopted", label=f"採用ソース: {strategy}", status="ok"))
+
+    decision_detail = latest.no_bet_reason_label
+    if staking_halted and latest.no_bet_reason_code == "EV_BELOW_THRESHOLD":
+        decision_detail = get_no_bet_reason_label("STAKING_HALT")
 
     steps.append(
         InferencePathStep(
             step_id="decision",
             label=f"判定: {latest.decision}",
             status="ok" if latest.decision == "BET" else "failed",
-            detail=latest.no_bet_reason_label,
+            detail=decision_detail,
         )
     )
     return steps
@@ -884,7 +1032,7 @@ def _assemble_race_inspection(
         feature_missing_rate=data_quality.feature_missing_rate,
         candidate_tickets=candidate_tickets_for_gate_preview(latest),
     )
-    inference_path = build_inference_path(latest)
+    inference_path = build_inference_path(latest, params=params)
     bet_decomp = compute_bet_rating_decomposition(latest) if latest else None
     source_div = compute_source_divergence(race_id, params=params) if include_source_divergence else None
 
@@ -1128,7 +1276,11 @@ def build_dev_race_summaries(*, user_id: str, race_date: str) -> DevRaceSummaryR
                 no_bet_reason_code=latest.no_bet_reason_code,
                 prediction_source=latest.prediction_source,
                 computed_minutes_before=latest.computed_minutes_before,
-                realtime_ml_failure_code=latest.realtime_ml_diagnostics.failure_code,
+                realtime_ml_failure_code=(
+                    latest.realtime_ml_diagnostics.failure_code
+                    if is_realtime_ml_inference_failure(latest.realtime_ml_diagnostics)
+                    else None
+                ),
             )
         )
 

@@ -1,13 +1,19 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import {
-  getStrategyNameLabel,
-  isCanonicalRealtimeStrategy,
-} from "@/constants/prediction-source-labels";
+import { getStrategyNameLabel } from "@/constants/prediction-source-labels";
 import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 import { getAppliedOddsReferenceParts, formatYen } from "@/lib/format-utils";
-import type { LatestPredictionResponse, RaceDetail } from "@/lib/types";
+import {
+  isStakingExecutionHalted,
+  resolveEffectiveStrategyName,
+  shouldShowDegradedSourceWarning,
+} from "@/lib/resolve-effective-no-bet-reason";
+import type {
+  LatestPredictionResponse,
+  PortfolioBudgetSnapshot,
+  RaceDetail,
+} from "@/lib/types";
 import { VG_STATE_BADGE } from "@/lib/vg-state-badge";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +21,8 @@ interface PredictionSourceAuditProps {
   prediction: LatestPredictionResponse;
   /** 参照オッズの JST 実日時併記に使用 */
   race?: RaceDetail | null;
+  /** portfolio/budget。購入停止中の strategy 読み替えに使う */
+  portfolioBudget?: PortfolioBudgetSnapshot | null;
 }
 
 const PRO_ACCENT_BADGE = "border-vg-pro-accent/40 text-vg-pro-primary";
@@ -57,10 +65,18 @@ function AppliedOddsReferenceLabel({
 export function PredictionSourceAudit({
   prediction,
   race = null,
+  portfolioBudget = null,
 }: PredictionSourceAuditProps) {
-  const strategyName = prediction.strategy_summary.strategy_name;
-  const isDegraded =
-    prediction.fallback_used || !isCanonicalRealtimeStrategy(strategyName);
+  const effectiveStrategyName = resolveEffectiveStrategyName(
+    prediction.strategy_summary.strategy_name,
+    prediction.realtime_ml_diagnostics,
+    portfolioBudget,
+  );
+  const isDegraded = shouldShowDegradedSourceWarning(
+    prediction,
+    portfolioBudget,
+  );
+  const stakingHalted = isStakingExecutionHalted(portfolioBudget);
   const isPastPostTime = isPastRacePostTime(prediction.computed_minutes_before);
 
   return (
@@ -78,8 +94,13 @@ export function PredictionSourceAudit({
           variant="outline"
           className={cn("font-medium", PRO_ACCENT_BADGE)}
         >
-          {getStrategyNameLabel(strategyName)}
+          {getStrategyNameLabel(effectiveStrategyName)}
         </Badge>
+        {stakingHalted && (
+          <Badge variant="outline" className={VG_STATE_BADGE.warning}>
+            購入停止中
+          </Badge>
+        )}
         {prediction.fallback_used && (
           <Badge variant="outline" className={VG_STATE_BADGE.warning}>
             フォールバック
@@ -117,6 +138,12 @@ export function PredictionSourceAudit({
         / 推奨合計:{" "}
         {formatYen(prediction.strategy_summary.total_recommended_bet)}
       </p>
+      {stakingHalted && (
+        <p className="text-muted-foreground">
+          週次の安全装置により購入を停止している。ML 推論は動作するが推奨合計は
+          0 円となる。
+        </p>
+      )}
       {isDegraded && (
         <p className="text-vg-warning-fg">
           リアルタイム予測以外の経路で生成している。推奨内容が通常と異なる場合がある。

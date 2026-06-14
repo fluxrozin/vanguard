@@ -369,7 +369,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - 用途: PRO 予算設定の参照、変更影響プレビュー、2 段階確定（Vol.VI §04）
 - `GET /api/portfolio/budget`:
   - response: `200 OK` — `PortfolioBudgetSnapshot`（有効値: `budget_profile` + `active_overrides` マージ）
-  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 暫定 · 過去検証の連敗指標）
+  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `staking_mode`（budget_profile 参照）, `effective_staking_mode`（週次ガードレール適用後 · UI 見送り理由読み替えに使用）, `guardrail_multiplier`（0=購入停止）, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 暫定 · 過去検証の連敗指標）
 - `POST /api/portfolio/mutation/preview`:
   - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
   - **before 計算の正本**: 有効予算（§6.3 予算レイヤ参照）。Stage 1 時点の `budget_profile` のみ読込から follow-up で変更

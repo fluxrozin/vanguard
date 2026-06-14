@@ -274,6 +274,190 @@ def test_candidate_tickets_for_gate_preview_prefers_reference() -> None:
     assert candidate_tickets_for_gate_preview(latest) == [ref]
 
 
+def test_build_gate_waterfall_prepends_staking_halt() -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        no_bet_reason_code="STAKING_HALT",
+        no_bet_reason_label="週次の安全装置により購入停止中のため",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=True, success=True),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    params = PortfolioParams(staking_mode="halt", guardrail_multiplier=0.0)
+    items = build_gate_waterfall(latest, params)
+    assert items[0].gate_id == "staking_halt"
+    assert items[0].status == "fail"
+
+
+def test_build_gate_waterfall_relabels_ev_when_staking_halted() -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        no_bet_reason_code="EV_BELOW_THRESHOLD",
+        no_bet_reason_label="現時点では優位性が低いため",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=True, success=True),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    params = PortfolioParams(staking_mode="halt", guardrail_multiplier=0.0)
+    items = build_gate_waterfall(latest, params)
+    decision_gate = next(i for i in items if i.gate_id == "STAKING_HALT")
+    assert decision_gate.status == "fail"
+
+
+def test_build_inference_path_staking_halt() -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        no_bet_reason_code="STAKING_HALT",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(attempted=True, success=True),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    params = PortfolioParams(staking_mode="halt", guardrail_multiplier=0.0)
+    steps = build_inference_path(latest, params=params)
+    assert any(s.step_id == "realtime" and s.status == "ok" for s in steps)
+    assert any(s.step_id == "staking_halt" and s.status == "failed" for s in steps)
+
+
+def test_build_inference_path_staking_halt_empty_ticket_artifact() -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        no_bet_reason_code="EV_BELOW_THRESHOLD",
+        no_bet_reason_label="期待値が閾値を下回ったため",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="empty_ticket_candidates",
+            failure_message="候補0",
+        ),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_fallback",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    params = PortfolioParams(staking_mode="halt", guardrail_multiplier=0.0)
+    steps = build_inference_path(latest, params=params)
+    realtime = next(s for s in steps if s.step_id == "realtime")
+    adopted = next(s for s in steps if s.step_id == "adopted")
+    decision = next(s for s in steps if s.step_id == "decision")
+    assert realtime.status == "ok"
+    assert adopted.status == "ok"
+    assert "リアルタイム予測" in adopted.label
+    assert decision.detail == "週次の安全装置により購入停止中のため"
+
+
+def test_build_inference_path_empty_ticket_inference_ok() -> None:
+    from vanguard.models.prediction import (
+        LatestPredictionResponse,
+        PredictionStrategySummary,
+        RealtimeMlDiagnostics,
+    )
+
+    latest = LatestPredictionResponse(
+        race_id="202601010101",
+        prediction_version="pred_test01",
+        generated_at="2026-01-01T00:00:00+00:00",
+        data_version="v1",
+        snapshot_at="2026-01-01T00:00:00+00:00",
+        fallback_used=False,
+        decision="NO_BET",
+        no_bet_reason_code="NO_CANDIDATE",
+        tickets=[],
+        realtime_ml_diagnostics=RealtimeMlDiagnostics(
+            attempted=True,
+            success=False,
+            failure_code="empty_ticket_candidates",
+            failure_message="買い候補0件",
+        ),
+        strategy_summary=PredictionStrategySummary(
+            strategy_name="portfolio_opt_realtime",
+            n_tickets=0,
+            total_recommended_bet=0,
+            budget_per_race=5000,
+            budget_per_day=180000,
+            caution_message="",
+        ),
+    )
+    steps = build_inference_path(latest)
+    realtime = next(s for s in steps if s.step_id == "realtime")
+    tickets_step = next(s for s in steps if s.step_id == "realtime_tickets")
+    assert realtime.status == "ok"
+    assert tickets_step.status == "failed"
+
+
 def test_build_inference_path_fallback() -> None:
     from vanguard.models.prediction import (
         LatestPredictionResponse,

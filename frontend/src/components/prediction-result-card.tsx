@@ -19,8 +19,13 @@ import {
 import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
 import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
 import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
+import {
+  shouldShowRealtimeMlEmptyCandidatesNotice,
+  shouldShowRealtimeMlFailureWarning,
+} from "@/lib/resolve-effective-no-bet-reason";
 import type {
   LatestPredictionResponse,
+  PortfolioBudgetSnapshot,
   PredictionEvaluationResponse,
   RaceDetail,
   SingleRaceOptionPreset,
@@ -71,12 +76,17 @@ function sortTicketsByRecoveryExpectation(
 
 function NoBetSection({
   prediction,
+  portfolioBudget = null,
 }: {
   prediction: LatestPredictionResponse;
+  portfolioBudget?: PortfolioBudgetSnapshot | null;
 }) {
   return (
     <div className="space-y-3">
-      <NoBetReasonPanel prediction={prediction} />
+      <NoBetReasonPanel
+        prediction={prediction}
+        portfolioBudget={portfolioBudget}
+      />
       {prediction.no_bet_reason_code_by_bet_type && (
         <div className="space-y-1 rounded border border-amber-200 bg-amber-100/60 p-2 text-xs">
           <p className="font-medium">券種別見送り理由</p>
@@ -328,6 +338,7 @@ function SingleRaceAppliedOptionsPanel({
 export function PredictionResultCard({
   prediction,
   race,
+  portfolioBudget = null,
   predictionEvaluation,
   predictionEvaluationLoading,
   predictionEvaluationError,
@@ -338,6 +349,7 @@ export function PredictionResultCard({
   predictionEvaluation?: PredictionEvaluationResponse | null;
   predictionEvaluationLoading?: boolean;
   predictionEvaluationError?: string | null;
+  portfolioBudget?: PortfolioBudgetSnapshot | null;
 }) {
   const ticketsToShow =
     prediction.decision === "BET"
@@ -418,7 +430,10 @@ export function PredictionResultCard({
         </div>
         <div className="space-y-2">
           {prediction.decision === "NO_BET" ? (
-            <NoBetSection prediction={prediction} />
+            <NoBetSection
+              prediction={prediction}
+              portfolioBudget={portfolioBudget}
+            />
           ) : (
             sortTicketsByRecoveryExpectation(prediction.tickets).map(
               (ticket) => {
@@ -474,30 +489,42 @@ function RealtimeMlDiagnosticsNotice({
 }: {
   diagnostics: LatestPredictionResponse["realtime_ml_diagnostics"];
 }) {
-  if (!diagnostics?.attempted || diagnostics.success) {
-    return null;
+  if (shouldShowRealtimeMlFailureWarning(diagnostics)) {
+    return (
+      <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <p className="font-medium">リアルタイム推論に失敗した理由</p>
+        {diagnostics.failure_message ? (
+          <p className="text-muted-foreground mt-1 dark:text-amber-100/90">
+            {diagnostics.failure_message}
+          </p>
+        ) : null}
+        {diagnostics.failure_detail_message ? (
+          <p className="text-foreground/90 mt-2 text-sm leading-relaxed dark:text-amber-50/95">
+            {diagnostics.failure_detail_message}
+          </p>
+        ) : null}
+        {diagnostics.failure_code ? (
+          <p className="font-numeric mt-2 text-xs opacity-80">
+            コード: {diagnostics.failure_code}
+            {diagnostics.failure_detail_code
+              ? ` / ${diagnostics.failure_detail_code}`
+              : ""}
+          </p>
+        ) : null}
+      </div>
+    );
   }
-  return (
-    <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-      <p className="font-medium">リアルタイムMLが利用できなかった理由</p>
-      {diagnostics.failure_message ? (
-        <p className="text-muted-foreground mt-1 dark:text-amber-100/90">
-          {diagnostics.failure_message}
+  if (shouldShowRealtimeMlEmptyCandidatesNotice(diagnostics)) {
+    return (
+      <div className="text-muted-foreground rounded-md border px-3 py-2 text-sm">
+        <p className="text-foreground font-medium">
+          リアルタイム推論は成功（買い候補0件のため見送り）
         </p>
-      ) : null}
-      {diagnostics.failure_detail_message ? (
-        <p className="text-foreground/90 mt-2 text-sm leading-relaxed dark:text-amber-50/95">
-          {diagnostics.failure_detail_message}
-        </p>
-      ) : null}
-      {diagnostics.failure_code ? (
-        <p className="font-numeric mt-2 text-xs opacity-80">
-          コード: {diagnostics.failure_code}
-          {diagnostics.failure_detail_code
-            ? ` / ${diagnostics.failure_detail_code}`
-            : ""}
-        </p>
-      ) : null}
-    </div>
-  );
+        {diagnostics.failure_message ? (
+          <p className="mt-1">{diagnostics.failure_message}</p>
+        ) : null}
+      </div>
+    );
+  }
+  return null;
 }

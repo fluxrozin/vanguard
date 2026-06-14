@@ -37,5 +37,14 @@ def test_parse_portfolio_no_bet_reason_field() -> None:
     assert resolve_no_bet_reason_code(portfolio_tokens=tokens) == "ALLOCATION_ZERO"
 
 
+def test_resolve_staking_halt_priority() -> None:
+    assert (
+        resolve_no_bet_reason_code(
+            gate_reasons=("min_race_ev", "staking_halt"),
+        )
+        == "STAKING_HALT"
+    )
+
+
 def test_resolve_defaults_to_ev_below() -> None:
     assert resolve_no_bet_reason_code() == "EV_BELOW_THRESHOLD"

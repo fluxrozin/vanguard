@@ -180,7 +180,7 @@ def build_prediction_dev_debug(
             feature_missing_rate=data_quality.feature_missing_rate,
             candidate_tickets=candidate_tickets_for_gate_preview(latest),
         )
-        inference_path = build_inference_path(latest)
+        inference_path = build_inference_path(latest, params=params)
         bet_rating_decomposition = compute_bet_rating_decomposition(latest)
 
     return PredictionDevDebug(

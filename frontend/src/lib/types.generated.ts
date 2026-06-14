@@ -1980,6 +1980,7 @@ export interface components {
             | "SINGLE_RACE_P10_GATE"
             | "SINGLE_RACE_CONCENTRATION_GATE"
             | "TACTIC_MIN_DISTINCT_HORSES"
+            | "STAKING_HALT"
           )
         | null;
       /** No Bet Reason Label */
@@ -2014,7 +2015,8 @@ export interface components {
           | "SINGLE_RACE_TICKET_GATE"
           | "SINGLE_RACE_P10_GATE"
           | "SINGLE_RACE_CONCENTRATION_GATE"
-          | "TACTIC_MIN_DISTINCT_HORSES";
+          | "TACTIC_MIN_DISTINCT_HORSES"
+          | "STAKING_HALT";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {
@@ -2254,9 +2256,20 @@ export interface components {
       kelly_fraction?: number | null;
       /**
        * Staking Mode
-       * @description staking_mode (参考)
+       * @description budget_profile の staking_mode (参考)
        */
       staking_mode?: string | null;
+      /**
+       * Effective Staking Mode
+       * @description 週次ガードレール適用後の staking_mode (halt 時は UI 見送り理由読み替えに使用)
+       */
+      effective_staking_mode?: string | null;
+      /**
+       * Guardrail Multiplier
+       * @description 週次ガードレール適用後の購入額乗数 (0=購入停止)
+       * @default 1
+       */
+      guardrail_multiplier: number;
       /**
        * Has Runtime Override
        * @description runtime override が適用されているか
@@ -2743,6 +2756,7 @@ export interface components {
             | "SINGLE_RACE_P10_GATE"
             | "SINGLE_RACE_CONCENTRATION_GATE"
             | "TACTIC_MIN_DISTINCT_HORSES"
+            | "STAKING_HALT"
           )
         | null;
       /** No Bet Reason Label */
@@ -2777,7 +2791,8 @@ export interface components {
           | "SINGLE_RACE_TICKET_GATE"
           | "SINGLE_RACE_P10_GATE"
           | "SINGLE_RACE_CONCENTRATION_GATE"
-          | "TACTIC_MIN_DISTINCT_HORSES";
+          | "TACTIC_MIN_DISTINCT_HORSES"
+          | "STAKING_HALT";
       } | null;
       /** No Bet Reason Label By Bet Type */
       no_bet_reason_label_by_bet_type?: {
@@ -3563,14 +3578,26 @@ export interface components {
        */
       attempted: boolean;
       /**
+       * Inference Success
+       * @description ML 推論が勝率まで成功したか (チケット0件でも True になり得る)
+       * @default false
+       */
+      inference_success: boolean;
+      /**
+       * Ticket Candidates Built
+       * @description 購入候補チケットが1件以上構成されたか
+       * @default false
+       */
+      ticket_candidates_built: boolean;
+      /**
        * Success
-       * @description attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)
+       * @description 後方互換。新規は inference_success と同値。古い JSON はヘルパーで解釈する
        * @default false
        */
       success: boolean;
       /**
        * Failure Code
-       * @description 失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, no_valid_odds_runners, empty_ticket_candidates)
+       * @description 補足コード。推論失敗時は原因コード。推論成功かつ候補0件のときは empty_ticket_candidates
        */
       failure_code?: string | null;
       /**

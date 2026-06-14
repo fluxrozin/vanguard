@@ -24,9 +24,11 @@ PORTFOLIO_INTERNAL_TO_API: dict[str, NoBetReasonCode] = {
     "single_race_gate_max_concentration_share": "SINGLE_RACE_CONCENTRATION_GATE",
     "tactic_min_distinct_horses": "TACTIC_MIN_DISTINCT_HORSES",
     "no_feasible_tickets": "NO_CANDIDATE",
+    "staking_halt": "STAKING_HALT",
 }
 
 _PRIORITY: tuple[str, ...] = (
+    "staking_halt",
     "race_type_skip",
     "allocation_zero",
     "decision_score_below_threshold",

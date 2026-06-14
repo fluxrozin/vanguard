@@ -297,7 +297,9 @@ def _prediction_summary(latest: LatestPredictionResponse | None) -> str:
         "### リアルタイム ML",
         "",
         f"- attempted: {diag.attempted}",
-        f"- success: {diag.success}",
+        f"- inference_success: {diag.inference_success}",
+        f"- ticket_candidates_built: {diag.ticket_candidates_built}",
+        f"- success (後方互換): {diag.success}",
         f"- failure_code: `{diag.failure_code}`",
         f"- failure_message: {diag.failure_message or '—'}",
         "",
@@ -315,6 +317,12 @@ def _prediction_summary(latest: LatestPredictionResponse | None) -> str:
 
 
 def _portfolio_params_section(params: PortfolioParams) -> str:
+    from vanguard.analysis.guardrail_multiplier import (
+        build_live_guardrail_snapshot,
+        build_weekly_guardrail_monitoring_snapshot,
+        is_live_weekly_guardrail_enabled,
+    )
+
     nb = params.no_bet
     snapshot = {
         "skip_if_feature_missing_rate_gt": nb.skip_if_feature_missing_rate_gt,
@@ -324,16 +332,44 @@ def _portfolio_params_section(params: PortfolioParams) -> str:
         "skip_if_volatility_gt": nb.skip_if_volatility_gt,
         "decision_score_threshold": params.decision_score_threshold,
         "staking_mode": params.staking_mode,
+        "guardrail_multiplier": params.guardrail_multiplier,
         "max_bet_per_race": params.max_bet_per_race,
         "max_bet_per_day": params.max_bet_per_day,
+        "live_weekly_guardrail_enabled": is_live_weekly_guardrail_enabled(),
     }
-    return "\n".join(
-        [
-            "## ポートフォリオ戦略パラメータ (本番 TOML)",
-            "",
-            _json_block(snapshot),
-        ]
-    )
+    lines = [
+        "## ポートフォリオ戦略パラメータ (本番 TOML + runtime override)",
+        "",
+        _json_block(snapshot),
+        "",
+    ]
+    if is_live_weekly_guardrail_enabled():
+        guardrail = build_live_guardrail_snapshot(params=params)
+        lines.extend(
+            [
+                "## 週次ガードレール状態 (本番予測に適用中)",
+                "",
+                _json_block(guardrail),
+                "",
+                "購入停止中 (`staking_mode=halt`) のとき、ML 推論は成功していても候補チケットは 0 件になる。"
+                "見送り理由が `EV_BELOW_THRESHOLD` だけでは halt 主因を見落としうる。",
+                "",
+            ]
+        )
+    else:
+        monitoring = build_weekly_guardrail_monitoring_snapshot()
+        lines.extend(
+            [
+                "## 週次ガードレール監視 (本番予測には未適用)",
+                "",
+                _json_block(monitoring),
+                "",
+                "`VANGUARD_LIVE_GUARDRAIL_ENABLED=0` のため、週次の停止・縮小信号はダッシュボード監視のみ。"
+                "本番予測の賭け金には反映されない。",
+                "",
+            ]
+        )
+    return "\n".join(lines)
 
 
 def build_full_investigation_bundle(
@@ -585,16 +621,46 @@ def _compact_evaluation_section(
     return "\n".join(lines)
 
 
-def _compact_prediction_line(latest: LatestPredictionResponse | None) -> str:
+def _format_ml_status(latest: LatestPredictionResponse, *, params: PortfolioParams | None = None) -> str:
+    from vanguard.models.prediction import (
+        is_realtime_ml_inference_failure,
+        is_realtime_ml_inference_success,
+        is_realtime_ml_ticket_candidates_built,
+    )
+
+    diag = latest.realtime_ml_diagnostics
+    if not diag.attempted:
+        return "未試行"
+    if is_realtime_ml_inference_failure(diag):
+        return diag.failure_code or "推論NG"
+    if is_realtime_ml_ticket_candidates_built(diag):
+        if params is not None and params.staking_mode == "halt":
+            return "推論OK(購入停止)"
+        return "推論OK"
+    if is_realtime_ml_inference_success(diag):
+        if params is not None and params.staking_mode == "halt":
+            return "推論OK(購入停止)"
+        return "推論OK(候補0)"
+    return diag.failure_code or "推論NG"
+
+
+def _compact_prediction_line(latest: LatestPredictionResponse | None, *, params: PortfolioParams | None = None) -> str:
     if latest is None:
         return "**予測なし**"
-    diag = latest.realtime_ml_diagnostics
-    ml = f"ML {diag.attempted}/{diag.success}"
-    if diag.failure_code:
-        ml += f" (`{diag.failure_code}`)"
+    ml = _format_ml_status(latest, params=params)
+    guardrail_note = ""
+    if params is not None and params.staking_mode == "halt":
+        guardrail_note = " · **購入停止中**"
+    elif params is not None and params.guardrail_multiplier < 1.0:
+        guardrail_note = f" · 購入縮小({params.guardrail_multiplier:.0%})"
+    reason_code = latest.no_bet_reason_code or "—"
+    reason_label = latest.no_bet_reason_label or "—"
+    if params is not None and params.staking_mode == "halt" and reason_code == "EV_BELOW_THRESHOLD":
+        reason_code = "STAKING_HALT"
+        reason_label = "週次の安全装置により購入停止中のため"
     return (
-        f"`{latest.decision}` · {latest.no_bet_reason_code or '—'} · "
-        f"{latest.no_bet_reason_label or '—'} · {ml} · "
+        f"`{latest.decision}` · {reason_code} · "
+        f"{reason_label} · ML={ml}{guardrail_note} · "
         f"fallback={latest.fallback_used} · source=`{latest.prediction_source}` · "
         f"v=`{latest.prediction_version}`"
     )
@@ -652,28 +718,37 @@ def _day_prediction_source_section(rows: list[DayInvestigationRow]) -> str:
     return "\n".join(lines)
 
 
-def _day_summary_table(rows: list[DayInvestigationRow]) -> str:
+def _day_summary_table(rows: list[DayInvestigationRow], *, params: PortfolioParams) -> str:
     lines = [
         "## レースサマリー一覧",
         "",
-        "| race_id | レース | decision | no_bet_reason | source | 欠損率 | ML | fallback | 採用券 | 評価 |",
+        "| race_id | レース | decision | no_bet_reason | source | 欠損率 | ML | ガードレール | 採用券 | 評価 |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
+    guardrail_header = (
+        "停止"
+        if params.staking_mode == "halt"
+        else (f"縮小{params.guardrail_multiplier:.0%}" if params.guardrail_multiplier < 1.0 else "通常")
+    )
     for race_id, race, _entries, latest, inspection, evaluation in rows:
         dq = inspection.data_quality
         missing = _pct(dq.feature_missing_rate)
         eval_cell = _evaluation_summary_cell(latest, evaluation)
         race_label = _race_list_label(race, race_id)
         if latest is None:
-            lines.append(f"| `{race_id}` | {race_label} | — | — | — | {missing} | — | — | — | {eval_cell} |")
+            lines.append(
+                f"| `{race_id}` | {race_label} | — | — | — | {missing} | — | {guardrail_header} | — | {eval_cell} |"
+            )
             continue
-        diag = latest.realtime_ml_diagnostics
-        ml = "OK" if diag.success else (diag.failure_code or "NG")
+        ml = _format_ml_status(latest, params=params)
+        reason_code = latest.no_bet_reason_code or "—"
+        if params.staking_mode == "halt" and reason_code == "EV_BELOW_THRESHOLD":
+            reason_code = "STAKING_HALT"
         n_tickets = len(latest.tickets)
         source = latest.prediction_source or "—"
         lines.append(
-            f"| `{race_id}` | {race_label} | `{latest.decision}` | `{latest.no_bet_reason_code or '—'}` | "
-            f"`{source}` | {missing} | {ml} | {latest.fallback_used} | {n_tickets} | {eval_cell} |"
+            f"| `{race_id}` | {race_label} | `{latest.decision}` | `{reason_code}` | "
+            f"`{source}` | {missing} | {ml} | {guardrail_header} | {n_tickets} | {eval_cell} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -687,6 +762,7 @@ def render_compact_race_section(
     inspection: RaceDevInspectionResponse,
     latest: LatestPredictionResponse | None,
     evaluation: PredictionEvaluationResponse | None = None,
+    params: PortfolioParams | None = None,
 ) -> str:
     """日次レポート用のコンパクトなレース節 (JSON ダンプ・共通メタは省略)."""
     entry_rows = list(entries or [])
@@ -695,7 +771,7 @@ def render_compact_race_section(
         "",
         _race_summary_section(race, race_id),
         _entries_summary_table(entry_rows, entry_marks=latest.entry_marks if latest else None),
-        _compact_prediction_line(latest),
+        _compact_prediction_line(latest, params=params),
         "",
         _compact_evaluation_section(evaluation, latest, entry_rows),
         _inference_path_section(inspection.inference_path),
@@ -742,16 +818,18 @@ def render_day_investigation_markdown(
             _portfolio_params_section(params),
             "## 原因究明チェックリスト",
             "",
+            "0. **週次ガードレール**: `staking_mode` / `guardrail_multiplier` / `auto_halt_status`"
+            " — halt 時は EV 以前に候補 0",
             "1. **推論経路**: ML 成功か、pipeline / fallback か",
             "2. **予測ソース**: `source=auto` は発走前、`manual` は押下時点 — 確定後再予測は本番検証にならない",
             "3. **ライブゲート先頭行**: 保存された `no_bet_reason_code` (再判定ではない)",
             "4. **特徴量欠損率ゲート**: 欠損率と `skip_if_feature_missing_rate_gt` の比較"
             " (新馬戦は `RACE_TYPE_SKIP` を優先)",
-            "5. **バッチ sim のレース最大 EV**: 参考券が渡っているか (空だと常に不通過表示になりうる)",
+            "5. **バッチ sim のレース最大 EV**: 参考券が渡っているか (halt 時は購入停止行のみ)",
             "6. **推論キャッシュ**: 古い `feature_missing_rate` が残っていないか (再予測で更新される)",
             "",
             _day_prediction_source_section(rows),
-            _day_summary_table(rows),
+            _day_summary_table(rows, params=params),
             "## レース詳細",
             "",
         ]
@@ -765,6 +843,7 @@ def render_day_investigation_markdown(
                 inspection=inspection,
                 latest=latest,
                 evaluation=evaluation,
+                params=params,
             )
         )
         parts.append("")

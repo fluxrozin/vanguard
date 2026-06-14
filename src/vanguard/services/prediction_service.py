@@ -61,6 +61,7 @@ from vanguard.models.odds_observation import OddsObservation
 from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
+    EMPTY_TICKET_CANDIDATES_MESSAGE,
     ApiErrorDetail,
     BetType,
     EntryMarkKind,
@@ -87,6 +88,10 @@ from vanguard.models.prediction import (
     build_no_bet_reason_maps,
     get_no_bet_next_action,
     get_no_bet_reason_label,
+    is_realtime_ml_inference_success,
+    normalize_realtime_ml_diagnostics,
+    realtime_ml_diagnostics_inference_failed,
+    realtime_ml_diagnostics_inference_ok,
 )
 from vanguard.models.race import RaceDetail, RaceEntry
 from vanguard.models.race_inference_cache import RaceInferenceCache
@@ -487,18 +492,15 @@ def _load_portfolio_params() -> PortfolioParams:
     )
     from vanguard.analysis.guardrail_multiplier import (
         MVP_WEEKLY_DIR,
-        apply_combined_guardrail_multiplier,
-        load_latest_auto_halt_status,
-        load_latest_operation_recommendation,
+        apply_live_portfolio_guardrail,
     )
     from vanguard.analysis.portfolio_toml import load_effective_budget_dict
 
     runtime_effective = load_effective_budget_dict(override_path=override_path) if override_path.is_file() else None
-    _portfolio_params_cache = apply_combined_guardrail_multiplier(
+    _portfolio_params_cache = apply_live_portfolio_guardrail(
         _portfolio_params_cache,
-        operation_recommendation=load_latest_operation_recommendation(monitoring_dir=MVP_WEEKLY_DIR),
-        auto_halt_status=load_latest_auto_halt_status(monitoring_dir=MVP_WEEKLY_DIR),
         runtime_effective=runtime_effective,
+        monitoring_dir=MVP_WEEKLY_DIR,
     )
     _portfolio_params_cache_key = mtime_key
     override_max_bet = None
@@ -2502,7 +2504,7 @@ def _payload_to_latest_response(payload: PredictionResultPayload) -> LatestPredi
         data_version=payload.data_version,
         snapshot_at=payload.snapshot_at,
         fallback_used=payload.fallback_used,
-        realtime_ml_diagnostics=payload.realtime_ml_diagnostics,
+        realtime_ml_diagnostics=normalize_realtime_ml_diagnostics(payload.realtime_ml_diagnostics),
         computed_minutes_before=payload.computed_minutes_before,
         applied_minutes_before=payload.applied_minutes_before,
         decision=payload.decision,
@@ -2591,7 +2593,7 @@ def _resolve_portfolio_gate_feature_missing_rate(
     """ML 推論成功時のみ特徴量欠損率ゲートを評価する。"""
     if feature_missing_rate is not None:
         return feature_missing_rate
-    if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success:
+    if realtime_ml_diagnostics.attempted and is_realtime_ml_inference_success(realtime_ml_diagnostics):
         return compute_race_feature_missing_rate(race_id)
     return None
 
@@ -2678,6 +2680,8 @@ def _resolve_portfolio_gate_no_bet_detail(reason_code: NoBetReasonCode) -> str:
         return "特徴量欠損率が戦略閾値を超過したため購入見送り(下記は分析参考)"
     if reason_code == "RACE_TYPE_SKIP":
         return "対象外レースのため購入見送り(下記は分析参考)"
+    if reason_code == "STAKING_HALT":
+        return "週次監視の安全装置(ガードレール)により購入停止中(下記は分析参考)"
     if reason_code == "EV_BELOW_THRESHOLD":
         return "レース最大期待値が戦略閾値未満のため購入見送り(下記は分析参考)"
     if reason_code == "SINGLE_RACE_CONCENTRATION_GATE":
@@ -4039,6 +4043,16 @@ def _build_prediction_payload_odds_approximation_fallback(
             grade_special_target=grade_special_target,
         )
     strategy_name = "portfolio_opt_limited" if limited_release_mode else "portfolio_opt_fallback"
+    from vanguard.analysis.guardrail_multiplier import (
+        is_staking_execution_halted,
+        realtime_ml_effective_success,
+    )
+
+    if is_staking_execution_halted(params) and realtime_ml_effective_success(
+        diagnostics=realtime_ml_diagnostics,
+        params=params,
+    ):
+        strategy_name = "portfolio_opt_realtime"
     summary = PredictionStrategySummary(
         strategy_name=strategy_name,
         strategy_mode=strategy_mode,
@@ -4218,7 +4232,7 @@ def _build_prediction_payload(
     circuit_open, fallback_telemetry = _register_fallback_event(fallback_used=fallback_used)
     feature_missing_rate = (
         compute_race_feature_missing_rate(detail.race_id)
-        if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success
+        if realtime_ml_diagnostics.attempted and is_realtime_ml_inference_success(realtime_ml_diagnostics)
         else None
     )
     if circuit_open:
@@ -4350,10 +4364,8 @@ def _build_realtime_candidates(
     if outcome.predictions is None:
         return (
             None,
-            RealtimeMlDiagnostics(
-                attempted=True,
-                success=False,
-                failure_code=outcome.failure_code,
+            realtime_ml_diagnostics_inference_failed(
+                failure_code=outcome.failure_code or "inference_failed",
                 failure_message=outcome.failure_message,
                 failure_detail_code=outcome.failure_detail_code,
                 failure_detail_message=outcome.failure_detail_message,
@@ -4363,9 +4375,7 @@ def _build_realtime_candidates(
     if not outcome.predictions:
         return (
             None,
-            RealtimeMlDiagnostics(
-                attempted=True,
-                success=False,
+            realtime_ml_diagnostics_inference_failed(
                 failure_code="empty_predictions",
                 failure_message="推論結果の馬番リストが空である",
             ),
@@ -4410,9 +4420,7 @@ def _build_realtime_candidates(
     if total_pred <= 0:
         return (
             None,
-            RealtimeMlDiagnostics(
-                attempted=True,
-                success=False,
+            realtime_ml_diagnostics_inference_failed(
                 failure_code="prediction_sum_non_positive",
                 failure_message="推論確率の合計が正でない",
             ),
@@ -4441,9 +4449,7 @@ def _build_realtime_candidates(
     if not runners:
         return (
             None,
-            RealtimeMlDiagnostics(
-                attempted=True,
-                success=False,
+            realtime_ml_diagnostics_inference_failed(
                 failure_code="no_valid_odds_runners",
                 failure_message="有効な単勝オッズを持つ出走馬がなく、候補を構成できない",
             ),
@@ -4464,17 +4470,18 @@ def _build_realtime_candidates(
     if not tickets:
         return (
             [],
-            RealtimeMlDiagnostics(
-                attempted=True,
-                success=False,
+            realtime_ml_diagnostics_inference_ok(
+                ticket_candidates_built=False,
                 failure_code="empty_ticket_candidates",
-                failure_message=(
-                    "推論は成功したがオッズ帯・スリッページ等の制約により購入候補チケットが1件も構成されなかった"
-                ),
+                failure_message=EMPTY_TICKET_CANDIDATES_MESSAGE,
             ),
             ml_win_probs_for_rating,
         )
-    return tickets, RealtimeMlDiagnostics(attempted=True, success=True), ml_win_probs_for_rating
+    return (
+        tickets,
+        realtime_ml_diagnostics_inference_ok(ticket_candidates_built=True),
+        ml_win_probs_for_rating,
+    )
 
 
 class BetRecommendationRating(NamedTuple):

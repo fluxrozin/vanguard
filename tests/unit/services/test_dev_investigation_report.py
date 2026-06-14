@@ -22,6 +22,7 @@ from vanguard.models.prediction import (
 from vanguard.models.race import RaceEntry, RaceSummary
 from vanguard.services.dev_investigation_report import (
     DayInvestigationRow,
+    _format_ml_status,
     attach_investigation_artifacts,
     render_day_investigation_markdown,
     render_investigation_markdown,
@@ -296,6 +297,7 @@ def test_render_day_investigation_markdown_is_compact() -> None:
     assert "原因究明チェックリスト" in md
     assert "## レースサマリー" in md
     assert "## 出馬表" in md
+    assert "週次ガードレール" in md
     assert "2人気" in md
 
 
@@ -386,3 +388,32 @@ def test_attach_investigation_artifacts_sets_markdown() -> None:
     assert enriched.investigation_markdown.strip()
     assert enriched.investigation_bundle.get("race_id") == "202601010101"
     assert enriched.investigation_bundle.get("gate_waterfall")
+
+
+def test_format_ml_status_halt_empty_ticket_artifact() -> None:
+    """購入停止+古い diagnostics は推論OK(購入停止) と表示すること."""
+    latest = _minimal_prediction().model_copy(
+        update={
+            "realtime_ml_diagnostics": RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="empty_ticket_candidates",
+            ),
+        }
+    )
+    params = PortfolioParams(staking_mode="halt", guardrail_multiplier=0.0)
+    assert _format_ml_status(latest, params=params) == "推論OK(購入停止)"
+
+
+def test_format_ml_status_empty_ticket_without_halt() -> None:
+    """候補0かつ推論成功は推論OK(候補0) と表示すること."""
+    latest = _minimal_prediction().model_copy(
+        update={
+            "realtime_ml_diagnostics": RealtimeMlDiagnostics(
+                attempted=True,
+                success=False,
+                failure_code="empty_ticket_candidates",
+            ),
+        }
+    )
+    assert _format_ml_status(latest, params=PortfolioParams()) == "推論OK(候補0)"

@@ -21,6 +21,8 @@ from vanguard.models.prediction import (
     StrategyMode,
     get_no_bet_next_action,
     get_no_bet_reason_label,
+    is_realtime_ml_inference_success,
+    normalize_realtime_ml_diagnostics,
 )
 from vanguard.models.race import RaceDetail
 from vanguard.models.race_inference_cache import RaceInferenceCache
@@ -38,7 +40,7 @@ def _feature_missing_rate_for_ml_diagnostics(
     realtime_ml_diagnostics: RealtimeMlDiagnostics,
 ) -> float | None:
     """ML 成功時のみリアルタイム特徴量欠損率を再計算する."""
-    if realtime_ml_diagnostics.attempted and realtime_ml_diagnostics.success:
+    if realtime_ml_diagnostics.attempted and is_realtime_ml_inference_success(realtime_ml_diagnostics):
         return compute_race_feature_missing_rate(race_id)
     return None
 
@@ -102,6 +104,7 @@ def build_race_inference_cache(
         detail.race_id,
         realtime_ml_diagnostics,
     )
+    realtime_ml_diagnostics = normalize_realtime_ml_diagnostics(realtime_ml_diagnostics)
 
     return RaceInferenceCache(
         race_id=detail.race_id,
@@ -215,7 +218,7 @@ def _rehydrate_inference_cache_for_run(
         refreshed_rate = _feature_missing_rate_for_ml_diagnostics(cache.race_id, merged_diag)
         if refreshed_rate is not None:
             updates["feature_missing_rate"] = refreshed_rate
-        elif not (merged_diag.attempted and merged_diag.success):
+        elif not (merged_diag.attempted and is_realtime_ml_inference_success(merged_diag)):
             updates["feature_missing_rate"] = None
 
     return cache.model_copy(update=updates)

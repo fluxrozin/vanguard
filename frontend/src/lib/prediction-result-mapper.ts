@@ -7,6 +7,8 @@ const DEFAULT_REALTIME_ML_DIAGNOSTICS: NonNullable<
   LatestPredictionResponse["realtime_ml_diagnostics"]
 > = {
   attempted: false,
+  inference_success: false,
+  ticket_candidates_built: false,
   success: false,
 };
 

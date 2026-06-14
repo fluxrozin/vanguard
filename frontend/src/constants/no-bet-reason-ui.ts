@@ -80,6 +80,12 @@ const NO_BET_REASON_UI: Record<string, NoBetReasonUiCopy> = {
       "戦術プリセットの軸馬数条件を満たさないため購入は見送る。下記は参考候補である。",
     tone: "info",
   },
+  STAKING_HALT: {
+    headline: "週次の安全装置により購入を停止している",
+    explanation:
+      "直近の成績悪化等により週次監視が購入停止を指示している。予測は実行済みだが購入額は0円である。",
+    tone: "caution",
+  },
 };
 
 const DEFAULT_NO_BET_UI: NoBetReasonUiCopy = {

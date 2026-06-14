@@ -58,6 +58,7 @@ NoBetReasonCode = Literal[
     "SINGLE_RACE_P10_GATE",
     "SINGLE_RACE_CONCENTRATION_GATE",
     "TACTIC_MIN_DISTINCT_HORSES",
+    "STAKING_HALT",
 ]
 ALL_BET_TYPES: tuple[BetType, ...] = (
     "win",
@@ -99,7 +100,7 @@ def _coerce_bet_recommendation_fields(data: dict[str, object]) -> dict[str, obje
 
 
 NO_BET_STOP_REASON_CODES: frozenset[NoBetReasonCode] = frozenset(
-    {"ODDS_UNAVAILABLE", "EMPTY_ENTRIES", "FALLBACK_CIRCUIT_OPEN"}
+    {"ODDS_UNAVAILABLE", "EMPTY_ENTRIES", "FALLBACK_CIRCUIT_OPEN", "STAKING_HALT"}
 )
 NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "EV_BELOW_THRESHOLD": "現時点では優位性が低いため",
@@ -128,6 +129,7 @@ NO_BET_REASON_LABELS: dict[NoBetReasonCode, str] = {
     "SINGLE_RACE_P10_GATE": "下位利益条件を満たさないため",
     "SINGLE_RACE_CONCENTRATION_GATE": "集中度上限を超えるため",
     "TACTIC_MIN_DISTINCT_HORSES": "軸馬数が不足しているため",
+    "STAKING_HALT": "週次の安全装置により購入停止中のため",
 }
 NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str | None] = {
     "EV_BELOW_THRESHOLD": None,
@@ -156,6 +158,7 @@ NO_BET_NEXT_ACTIONS: dict[NoBetReasonCode, str | None] = {
     "SINGLE_RACE_P10_GATE": None,
     "SINGLE_RACE_CONCENTRATION_GATE": "配分見直し後に再評価する",
     "TACTIC_MIN_DISTINCT_HORSES": "候補馬が増えたら再評価する",
+    "STAKING_HALT": "週次監視の安全装置(ガードレール)を確認する",
 }
 
 
@@ -442,17 +445,21 @@ class RealtimeMlDiagnostics(BaseModel):
     """リアルタイム ML 推論の試行結果. UI 向け診断."""
 
     attempted: bool = Field(default=False, description="リアルタイム ML 推論を実行したか")
+    inference_success: bool = Field(
+        default=False,
+        description="ML 推論が勝率まで成功したか (チケット0件でも True になり得る)",
+    )
+    ticket_candidates_built: bool = Field(
+        default=False,
+        description="購入候補チケットが1件以上構成されたか",
+    )
     success: bool = Field(
         default=False,
-        description=("attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)"),
+        description="後方互換。新規は inference_success と同値。古い JSON はヘルパーで解釈する",
     )
     failure_code: str | None = Field(
         default=None,
-        description=(
-            "失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, "
-            "empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, "
-            "no_valid_odds_runners, empty_ticket_candidates)"
-        ),
+        description=("補足コード。推論失敗時は原因コード。推論成功かつ候補0件のときは empty_ticket_candidates"),
     )
     failure_message: str | None = Field(default=None, description="UI 表示用の日本語メッセージ")
     failure_detail_code: str | None = Field(
@@ -462,6 +469,99 @@ class RealtimeMlDiagnostics(BaseModel):
     failure_detail_message: str | None = Field(
         default=None,
         description="failure_message を補足する日本語の詳細説明 (UI で併記する)",
+    )
+
+
+def is_realtime_ml_inference_success(diagnostics: RealtimeMlDiagnostics) -> bool:
+    """ML 推論 (勝率算出) が成功したか."""
+    if not diagnostics.attempted:
+        return False
+    if diagnostics.inference_success:
+        return True
+    if diagnostics.failure_code == "empty_ticket_candidates":
+        return True
+    return diagnostics.success
+
+
+def is_realtime_ml_ticket_candidates_built(diagnostics: RealtimeMlDiagnostics) -> bool:
+    """購入候補チケットが1件以上できたか."""
+    if not is_realtime_ml_inference_success(diagnostics):
+        return False
+    if diagnostics.inference_success:
+        return diagnostics.ticket_candidates_built
+    if diagnostics.failure_code == "empty_ticket_candidates":
+        return False
+    return diagnostics.success
+
+
+def is_realtime_ml_inference_failure(diagnostics: RealtimeMlDiagnostics) -> bool:
+    """ML 推論そのものが失敗したか (候補0件は失敗に含めない)."""
+    return diagnostics.attempted and not is_realtime_ml_inference_success(diagnostics)
+
+
+def normalize_realtime_ml_diagnostics(diagnostics: RealtimeMlDiagnostics) -> RealtimeMlDiagnostics:
+    """API 出力前に推論/チケット成否フィールドを正規化する (旧スナップショットの矛盾を解消)."""
+    if not diagnostics.attempted:
+        return diagnostics
+    inference_ok = is_realtime_ml_inference_success(diagnostics)
+    tickets_built = is_realtime_ml_ticket_candidates_built(diagnostics)
+    if (
+        diagnostics.inference_success == inference_ok
+        and diagnostics.ticket_candidates_built == tickets_built
+        and diagnostics.success == inference_ok
+    ):
+        return diagnostics
+    return diagnostics.model_copy(
+        update={
+            "inference_success": inference_ok,
+            "ticket_candidates_built": tickets_built,
+            "success": inference_ok,
+        }
+    )
+
+
+_EMPTY_TICKET_CANDIDATES_MESSAGE = "買い候補0件(期待値・購入額の制約)。推論は成功しており見送り"
+EMPTY_TICKET_CANDIDATES_MESSAGE = _EMPTY_TICKET_CANDIDATES_MESSAGE
+
+
+def realtime_ml_diagnostics_inference_ok(
+    *,
+    ticket_candidates_built: bool,
+    failure_code: str | None = None,
+    failure_message: str | None = None,
+    failure_detail_code: str | None = None,
+    failure_detail_message: str | None = None,
+) -> RealtimeMlDiagnostics:
+    """推論成功時の diagnostics を組み立てる."""
+    return RealtimeMlDiagnostics(
+        attempted=True,
+        inference_success=True,
+        ticket_candidates_built=ticket_candidates_built,
+        success=True,
+        failure_code=failure_code,
+        failure_message=failure_message,
+        failure_detail_code=failure_detail_code,
+        failure_detail_message=failure_detail_message,
+    )
+
+
+def realtime_ml_diagnostics_inference_failed(
+    *,
+    failure_code: str,
+    failure_message: str | None = None,
+    failure_detail_code: str | None = None,
+    failure_detail_message: str | None = None,
+) -> RealtimeMlDiagnostics:
+    """推論失敗時の diagnostics を組み立てる."""
+    return RealtimeMlDiagnostics(
+        attempted=True,
+        inference_success=False,
+        ticket_candidates_built=False,
+        success=False,
+        failure_code=failure_code,
+        failure_message=failure_message,
+        failure_detail_code=failure_detail_code,
+        failure_detail_message=failure_detail_message,
     )
 
 

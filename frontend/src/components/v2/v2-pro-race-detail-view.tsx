@@ -341,6 +341,7 @@ function V2ProRaceDetailViewContent({
             }}
             prediction={prediction}
             race={race}
+            portfolioBudget={portfolioBudget}
             showDevDiagnostics={showInternalMetrics}
             compactPadding={showInternalMetrics}
             predictionQueryLoading={predictionQueryLoading}
@@ -378,6 +379,7 @@ function V2ProRaceDetailViewContent({
                 }
                 dryRunInspection={effectiveDryRunInspection}
                 onDryRunResult={handleDryRunResult}
+                portfolioBudget={portfolioBudget}
               />
               <DevInternalMetricsPanel
                 prediction={activeDevPrediction}

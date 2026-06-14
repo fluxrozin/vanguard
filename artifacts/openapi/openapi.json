@@ -4265,7 +4265,8 @@
                   "SINGLE_RACE_TICKET_GATE",
                   "SINGLE_RACE_P10_GATE",
                   "SINGLE_RACE_CONCENTRATION_GATE",
-                  "TACTIC_MIN_DISTINCT_HORSES"
+                  "TACTIC_MIN_DISTINCT_HORSES",
+                  "STAKING_HALT"
                 ]
               },
               {
@@ -4327,7 +4328,8 @@
                     "SINGLE_RACE_TICKET_GATE",
                     "SINGLE_RACE_P10_GATE",
                     "SINGLE_RACE_CONCENTRATION_GATE",
-                    "TACTIC_MIN_DISTINCT_HORSES"
+                    "TACTIC_MIN_DISTINCT_HORSES",
+                    "STAKING_HALT"
                   ]
                 },
                 "propertyNames": {
@@ -4913,7 +4915,27 @@
               }
             ],
             "title": "Staking Mode",
-            "description": "staking_mode (参考)"
+            "description": "budget_profile の staking_mode (参考)"
+          },
+          "effective_staking_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Staking Mode",
+            "description": "週次ガードレール適用後の staking_mode (halt 時は UI 見送り理由読み替えに使用)"
+          },
+          "guardrail_multiplier": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Guardrail Multiplier",
+            "description": "週次ガードレール適用後の購入額乗数 (0=購入停止)",
+            "default": 1.0
           },
           "has_runtime_override": {
             "type": "boolean",
@@ -5906,7 +5928,8 @@
                   "SINGLE_RACE_TICKET_GATE",
                   "SINGLE_RACE_P10_GATE",
                   "SINGLE_RACE_CONCENTRATION_GATE",
-                  "TACTIC_MIN_DISTINCT_HORSES"
+                  "TACTIC_MIN_DISTINCT_HORSES",
+                  "STAKING_HALT"
                 ]
               },
               {
@@ -5968,7 +5991,8 @@
                     "SINGLE_RACE_TICKET_GATE",
                     "SINGLE_RACE_P10_GATE",
                     "SINGLE_RACE_CONCENTRATION_GATE",
-                    "TACTIC_MIN_DISTINCT_HORSES"
+                    "TACTIC_MIN_DISTINCT_HORSES",
+                    "STAKING_HALT"
                   ]
                 },
                 "propertyNames": {
@@ -7616,10 +7640,22 @@
             "description": "リアルタイム ML 推論を実行したか",
             "default": false
           },
+          "inference_success": {
+            "type": "boolean",
+            "title": "Inference Success",
+            "description": "ML 推論が勝率まで成功したか (チケット0件でも True になり得る)",
+            "default": false
+          },
+          "ticket_candidates_built": {
+            "type": "boolean",
+            "title": "Ticket Candidates Built",
+            "description": "購入候補チケットが1件以上構成されたか",
+            "default": false
+          },
           "success": {
             "type": "boolean",
             "title": "Success",
-            "description": "attempted=True のとき、購入候補生成まで成功したか(推論自体は成功でも券種制約で空になり得る)",
+            "description": "後方互換。新規は inference_success と同値。古い JSON はヘルパーで解釈する",
             "default": false
           },
           "failure_code": {
@@ -7632,7 +7668,7 @@
               }
             ],
             "title": "Failure Code",
-            "description": "失敗時の機械可読コード (例: engine_unavailable, feature_build_failed, empty_features, inference_failed, empty_predictions, prediction_sum_non_positive, no_valid_odds_runners, empty_ticket_candidates)"
+            "description": "補足コード。推論失敗時は原因コード。推論成功かつ候補0件のときは empty_ticket_candidates"
           },
           "failure_message": {
             "anyOf": [
