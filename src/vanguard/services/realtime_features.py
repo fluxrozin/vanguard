@@ -25,6 +25,12 @@ from vanguard.repositories.race_repository import (
 
 logger = structlog.get_logger()
 
+_PREV_SCALAR_COLUMNS: tuple[str, ...] = (
+    "prev_position",
+    "prev_last_3f",
+    "prev_speed_nishida",
+)
+
 
 @dataclass(slots=True)
 class SingleRaceFeaturesBuildResult:
@@ -131,7 +137,11 @@ def _merge_previous_race_features(
             race_id=race_id,
             horses_requested=len(df["horse_cd"].dropna().unique()),
         )
-        return df
+        out = df.copy()
+        for col in _PREV_SCALAR_COLUMNS:
+            if col not in out.columns:
+                out[col] = pd.NA
+        return out
 
     prev_df = pd.DataFrame(prev_rows)
     horses_with_prev = {str(row["horse_cd"]) for row in prev_rows if row.get("prev_rank") == 1 and row.get("horse_cd")}

@@ -66,4 +66,6 @@ def test_merge_previous_race_features_empty_prev_keeps_frame() -> None:
     merged = _merge_previous_race_features(df, [], race_id="202606130505")
 
     assert len(merged) == 1
-    assert "prev_position" not in merged.columns
+    assert pd.isna(merged.loc[0, "prev_position"])
+    assert pd.isna(merged.loc[0, "prev_last_3f"])
+    assert pd.isna(merged.loc[0, "prev_speed_nishida"])
