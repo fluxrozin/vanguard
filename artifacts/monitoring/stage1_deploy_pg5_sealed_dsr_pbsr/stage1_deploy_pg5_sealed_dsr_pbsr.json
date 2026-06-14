@@ -1,0 +1,278 @@
+{
+  "generated_at": "2026-06-14T23:38:48.956389+00:00",
+  "method": "stage1_deploy_pg5_sealed_dsr_pbsr",
+  "manifest_path": "artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json",
+  "pilot_meta": {
+    "manifest_path": "artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json",
+    "pg9_meta": {
+      "trial_number": 7,
+      "source_json": "artifacts/monitoring/stage1_deploy_standard_redesign_fullwindow_hard/standard_redesign_optuna.json",
+      "scoring_mode": "hard",
+      "max_races_per_window": 0
+    },
+    "pg9_trial_number": 7,
+    "joint_gates_trial": 24,
+    "presets": {
+      "standard": {
+        "ui_label": "標準(堅実)",
+        "tier": "C",
+        "mode": "shadow_pilot",
+        "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg9_t7_standard_pilot.json",
+        "postpurchase_gate": {
+          "source": "pg9_optuna",
+          "json_path": "artifacts/monitoring/stage1_deploy_standard_redesign_fullwindow_hard/standard_redesign_optuna.json",
+          "trial_number": 7,
+          "config": {
+            "exclude_odds_under_3": false,
+            "exclude_odds_3_5": true,
+            "exclude_odds_5_10": false,
+            "exclude_odds_10_20": false,
+            "exclude_odds_20_plus": false,
+            "halt_month_07": true,
+            "halt_month_08": false,
+            "halt_month_09": false,
+            "halt_month_10": false,
+            "stake_scale_month_07": 0.0,
+            "stake_scale_month_08": 0.5,
+            "stake_scale_month_09": 0.5,
+            "stake_scale_month_10": 0.5,
+            "apply_mode": "global"
+          }
+        },
+        "audit_review_id": "20260615_u4_production_performance_audit_fpa014_deploy_pg9_standard_redesign_t7",
+        "audit_task": "analysis:fpa014-deploy-pg9-standard-redesign-audit",
+        "meta": {
+          "trial_number": 7,
+          "source_json": "artifacts/monitoring/stage1_deploy_standard_redesign_fullwindow_hard/standard_redesign_optuna.json",
+          "scoring_mode": "hard",
+          "max_races_per_window": 0
+        }
+      },
+      "focus": {
+        "ui_label": "利益最大",
+        "tier": "C",
+        "mode": "shadow_pilot",
+        "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_shadow_focus_joint_v24_pilot.json",
+        "postpurchase_gate": {
+          "source": "joint_optuna",
+          "json_path": "artifacts/monitoring/stage1_deploy_standard_volume_v2/volume_v2_gates_joint_optuna.json",
+          "trial_number": 24,
+          "preset_key": "focus",
+          "config": {
+            "exclude_odds_under_3": true,
+            "exclude_odds_3_5": true,
+            "exclude_odds_5_10": false,
+            "exclude_odds_10_20": true,
+            "exclude_odds_20_plus": true,
+            "halt_month_07": true,
+            "halt_month_08": true,
+            "halt_month_09": true,
+            "halt_month_10": true,
+            "stake_scale_month_07": 1.0,
+            "stake_scale_month_08": 0.0,
+            "stake_scale_month_09": 1.0,
+            "stake_scale_month_10": 0.0,
+            "apply_mode": "year_2025_q3_only"
+          }
+        },
+        "audit_review_id": "20260615_u4_production_performance_audit_fpa013b_deploy_joint_v24_gates",
+        "audit_task": "analysis:fpa013-deploy-combined-remediation-audit -- --gate-source joint --joint-gates-trial 24"
+      },
+      "defensive": {
+        "ui_label": "別券種",
+        "tier": "reference",
+        "mode": "hold_pg7_decouple",
+        "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg7_defensive.json",
+        "postpurchase_gate": null,
+        "note": "PG-7 trial #17 MILP 参照 · gate #64 不採用"
+      }
+    }
+  },
+  "sealed_windows": {
+    "primary": {
+      "id": "u4_sealed_test",
+      "start": "2026-05-01",
+      "end": "2026-06-07"
+    },
+    "diagnostic": {
+      "id": "q2026_q1_diagnostic",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "note": "year_2026_ytd 目的関数に含まれるため診断専用"
+    }
+  },
+  "gate_configs": {
+    "standard": {
+      "exclude_odds_under_3": false,
+      "exclude_odds_3_5": true,
+      "exclude_odds_5_10": false,
+      "exclude_odds_10_20": false,
+      "exclude_odds_20_plus": false,
+      "halt_month_07": true,
+      "halt_month_08": false,
+      "halt_month_09": false,
+      "halt_month_10": false,
+      "stake_scale_month_07": 0.0,
+      "stake_scale_month_08": 0.5,
+      "stake_scale_month_09": 0.5,
+      "stake_scale_month_10": 0.5,
+      "apply_mode": "global"
+    },
+    "focus": {
+      "exclude_odds_under_3": false,
+      "exclude_odds_3_5": false,
+      "exclude_odds_5_10": false,
+      "exclude_odds_10_20": false,
+      "exclude_odds_20_plus": false,
+      "halt_month_07": false,
+      "halt_month_08": false,
+      "halt_month_09": false,
+      "halt_month_10": false,
+      "stake_scale_month_07": 1.0,
+      "stake_scale_month_08": 1.0,
+      "stake_scale_month_09": 1.0,
+      "stake_scale_month_10": 1.0,
+      "apply_mode": "global"
+    },
+    "defensive": {
+      "exclude_odds_under_3": false,
+      "exclude_odds_3_5": false,
+      "exclude_odds_5_10": false,
+      "exclude_odds_10_20": false,
+      "exclude_odds_20_plus": false,
+      "halt_month_07": false,
+      "halt_month_08": false,
+      "halt_month_09": false,
+      "halt_month_10": false,
+      "stake_scale_month_07": 1.0,
+      "stake_scale_month_08": 1.0,
+      "stake_scale_month_09": 1.0,
+      "stake_scale_month_10": 1.0,
+      "apply_mode": "global"
+    }
+  },
+  "sealed_rows": [
+    {
+      "preset_key": "standard",
+      "ui_label": "標準",
+      "window_id": "u4_sealed_test",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "recovery_rate_pct": 74.84189723320158,
+      "total_profit_jpy": -12730,
+      "n_bets": 61,
+      "n_races": 60,
+      "passes_sealed_gate": false
+    },
+    {
+      "preset_key": "standard",
+      "ui_label": "標準",
+      "window_id": "q2026_q1_diagnostic",
+      "window_start": "2026-01-01",
+      "window_end": "2026-03-31",
+      "recovery_rate_pct": 71.45854145854146,
+      "total_profit_jpy": -28570,
+      "n_bets": 130,
+      "n_races": 126,
+      "passes_sealed_gate": false
+    },
+    {
+      "preset_key": "focus",
+      "ui_label": "集中",
+      "window_id": "u4_sealed_test",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "recovery_rate_pct": 78.1203007518797,
+      "total_profit_jpy": -87300,
+      "n_bets": 170,
+      "n_races": 133,
+      "passes_sealed_gate": false
+    },
+    {
+      "preset_key": "focus",
+      "ui_label": "集中",
+      "window_id": "q2026_q1_diagnostic",
+      "window_start": "2026-01-01",
+      "window_end": "2026-03-31",
+      "recovery_rate_pct": 88.90092879256966,
+      "total_profit_jpy": -107550,
+      "n_bets": 399,
+      "n_races": 323,
+      "passes_sealed_gate": false
+    },
+    {
+      "preset_key": "defensive",
+      "ui_label": "守備",
+      "window_id": "u4_sealed_test",
+      "window_start": "2026-05-01",
+      "window_end": "2026-06-07",
+      "recovery_rate_pct": 35.21739130434783,
+      "total_profit_jpy": -22350,
+      "n_bets": 120,
+      "n_races": 40,
+      "passes_sealed_gate": false
+    },
+    {
+      "preset_key": "defensive",
+      "ui_label": "守備",
+      "window_id": "q2026_q1_diagnostic",
+      "window_start": "2026-01-01",
+      "window_end": "2026-03-31",
+      "recovery_rate_pct": 110.5223880597015,
+      "total_profit_jpy": 8460,
+      "n_bets": 282,
+      "n_races": 94,
+      "passes_sealed_gate": true
+    }
+  ],
+  "selection_bias_rows": [
+    {
+      "preset_key": "standard",
+      "ui_label": "標準",
+      "n_trials": 80,
+      "n_observations": 12,
+      "deflated_sharpe_ratio": 2.9296278428084892e-12,
+      "pbo_cscv": 0.0,
+      "pbo_warning": false,
+      "passes_dsr": true,
+      "passes_pbo": true
+    },
+    {
+      "preset_key": "focus",
+      "ui_label": "集中",
+      "n_trials": 50,
+      "n_observations": 12,
+      "deflated_sharpe_ratio": 1.6341578983148104e-11,
+      "pbo_cscv": 0.0,
+      "pbo_warning": false,
+      "passes_dsr": true,
+      "passes_pbo": true
+    },
+    {
+      "preset_key": "defensive",
+      "ui_label": "守備",
+      "n_trials": 50,
+      "n_observations": 10,
+      "deflated_sharpe_ratio": 3.7253290169735794e-11,
+      "pbo_cscv": 0.0,
+      "pbo_warning": false,
+      "passes_dsr": true,
+      "passes_pbo": true
+    }
+  ],
+  "n_trials_by_preset": {
+    "standard": 80,
+    "focus": 50,
+    "defensive": 50
+  },
+  "assessment": {
+    "verdict": "PARTIAL",
+    "primary_sealed_all_pass": false,
+    "selection_bias_all_pass": true,
+    "pbo_warning_any": false,
+    "tier_upgrade_eligible": false,
+    "note": "Tier 昇格は PG-5 PASS に加え §0.6 ゴール充足が必要。本番 TOML 自動反映は禁止。"
+  },
+  "production_toml_auto_apply": false,
+  "reproduction": "uv run task analysis:stage1-deploy-pg5-sealed-dsr-pbsr -- --manifest-path artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json"
+}

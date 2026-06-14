@@ -20,6 +20,7 @@
   - **PG-6 合議可決 + shadow 配線** — [`stage1_deploy_pg6_council_minutes_20260615.md`](../evidence/stage1_deploy_pg6_council_minutes_20260615.md) · manifest `stage1_deploy_shadow_pilot_manifest.json`
   - **PG-7 hard G-CORR #45 全窓** — ROI **84.6%** · G-CORR ✅ · **#17 比改善なし** — `defensive_decouple_pg7_hard_gcorr_t45_full_window.json`
   - **探索レーン closed · pilot round 1** — [`stage1_deploy_remediation_lane_closure_20260615.md`](../evidence/stage1_deploy_remediation_lane_closure_20260615.md) · [`stage1_deploy_shadow_pilot_observation_20260615.md`](../evidence/stage1_deploy_shadow_pilot_observation_20260615.md)
+  - **PG-5 封印窓 · DSR/PBSR** — verdict **PARTIAL**（封印窓 ❌ · DSR/PBSR ✅）· Tier 昇格 **不可** — [`stage1_deploy_pg5_sealed_dsr_pbsr_20260615.md`](../evidence/stage1_deploy_pg5_sealed_dsr_pbsr_20260615.md)
 
 **正本対照表**: [`fpa006_fpa007_stage1_comparison.md`](../../review/20260614_u4_production_performance_audit_fpa007_deploy_joint/fpa006_fpa007_stage1_comparison.md) §7
 

@@ -545,6 +545,7 @@ dev = "uvicorn vanguard.main:app --reload --host 0.0.0.0 --port 8000"
 "analysis:fpa013-deploy-combined-remediation-audit" = "uv run python scripts/run_fpa013_deploy_combined_remediation_audit.py"
 "analysis:fpa014-deploy-pg9-standard-redesign-audit" = "uv run python scripts/run_fpa014_deploy_pg9_standard_redesign_audit.py"
 "analysis:export-stage1-deploy-shadow-pilot-config" = "uv run python scripts/export_stage1_deploy_shadow_pilot_config.py"
+"analysis:stage1-deploy-pg5-sealed-dsr-pbsr" = "uv run python scripts/run_stage1_deploy_pg5_sealed_dsr_pbsr.py"
 "analysis:audit-pit-race-entry-stats" = "uv run python scripts/audit_pit_race_entry_stats.py --finish-scope jra --sample-limit 1000 --include-reference-total --output artifacts/audit/pit_race_entry_stats_latest.json"
 "analysis:audit-pit-race-entry-stats:etl-crosscheck" = "uv run python scripts/audit_pit_race_entry_stats.py --finish-scope jra --sample-limit 1000 --seed 0.20260613 --include-reference-total --output artifacts/audit/pit_race_entry_stats_etl_crosscheck.json"
 # A2 H35（Layer1・前走 ON・XGBoost 三脚）§8.1 行 30 スモーク。シェルが DB_*=127.0.0.1/ci を上書きしているときは `env -u DB_HOST -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASSWORD` を前置して `.env` の LAN を使う
