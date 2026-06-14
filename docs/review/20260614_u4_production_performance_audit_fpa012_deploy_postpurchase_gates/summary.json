@@ -1,0 +1,62 @@
+{
+  "schema_version": "backtest-report-vNext-2",
+  "review_id": "20260614_u4_production_performance_audit_fpa012_deploy_postpurchase_gates",
+  "review_type": "performance_audit",
+  "verdict": "continue_review",
+  "comparison_type": "preset_performance_audit",
+  "purpose": "completed_preset_performance_test",
+  "lineup_mode": "u4_production",
+  "primary_system_id": "standard",
+  "model": {
+    "model_id": "v2c_baseline",
+    "model_version": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "artifact_hash": "1162176c930c2891e3e59a3163d4b196d41a12593715182a21189ade7f3a268b"
+  },
+  "calibration": {
+    "calibrator_id": "bet_type_calibrators_v2c",
+    "calibrator_type": "race_wise_isotonic_per_bet_type",
+    "note": "OOF CSV に較正済み win/show 確率を同梱"
+  },
+  "preset_package": {
+    "package_version": "pro_tactic_u4_v1",
+    "promotion_reference": "phase_t_u4_lane_closure_20260611",
+    "promotion_approach_version": "u_prod_promotion_v1",
+    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610",
+    "lineup_mode": "u4_production"
+  },
+  "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5",
+  "presets": [
+    {
+      "preset_id": "standard",
+      "preset_version": "standard_u4_wide_exclude_v1",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    },
+    {
+      "preset_id": "focus",
+      "preset_version": "gamble_v1",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    },
+    {
+      "preset_id": "defensive",
+      "preset_version": "def_s2_wide_exclude_v1",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    }
+  ],
+  "metrics": {
+    "R04": 93.77452197665757,
+    "R05": -6.2254780233424345,
+    "BA03": 13.727071155009071,
+    "K03": -103.18382523820591
+  },
+  "systems": [
+    "standard",
+    "focus",
+    "defensive"
+  ]
+}
