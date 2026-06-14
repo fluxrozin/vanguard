@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import structlog
+
+if TYPE_CHECKING:
+    from vanguard.analysis.stage1_deploy_remediation import DeployRemediationConfig
 
 from vanguard.analysis.guide_backtest_metrics import compute_oof_ranking_metrics
 from vanguard.analysis.object_coercion import as_dict, as_list
@@ -56,6 +59,7 @@ def build_u4_production_backtest_review_artifact(
     base_params: PortfolioParams | None = None,
     settlement_supplements: dict[str, Path] | None = None,
     config: LongtermRunConfig | None = None,
+    remediation: DeployRemediationConfig | None = None,
 ) -> BacktestReviewArtifact:
     """U4 本番ラインアップ (標準+集中+守備) の長期 BT + 指南書拡張指標."""
     from vanguard.analysis.u4_production_lineup_audit import collect_u4_production_audit_run
@@ -68,6 +72,7 @@ def build_u4_production_backtest_review_artifact(
         base_params=base_params,
         settlement_supplements=settlement_supplements,
         config=cfg,
+        remediation=remediation,
     )
     longterm = build_unified_longterm_artifact(
         collection=run,

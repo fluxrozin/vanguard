@@ -5,10 +5,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import pandas as pd
 import structlog
+
+if TYPE_CHECKING:
+    from vanguard.analysis.stage1_deploy_remediation import DeployRemediationConfig
 
 from vanguard.analysis.object_coercion import as_dict, as_float, as_int
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML, resolve_oof_window_paths
@@ -96,6 +99,7 @@ def _collect_u4_slot_frames(
     base_params: PortfolioParams,
     settlement_supplements: dict[str, Path] | None,
     cfg: LongtermRunConfig,
+    remediation: DeployRemediationConfig | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int], ExperimentPresetRunSpec]:
     """U4 本番スロット 1 件分の購入・見送り DataFrame を返す."""
     from vanguard.analysis.phase_t_u4_stake_accounting_unification import STANDARD_SLOT
@@ -113,7 +117,25 @@ def _collect_u4_slot_frames(
         purchased = exclude_wide_tickets(purchased)
         return purchased, skipped, audit_counters, spec
     if slot.key == "focus":
-        spec = _gamble_spec()
+        from vanguard.analysis.stage1_deploy_remediation import (
+            apply_focus_remediation_to_gamble_purchased,
+            gamble_spec_with_focus_gates,
+        )
+
+        focus_remediation = remediation.focus if remediation is not None else None
+        min_eri_extra = focus_remediation.gamble_min_eri_extra if focus_remediation is not None else 0.0
+        race_gates = focus_remediation.race_gates if focus_remediation is not None else None
+        portfolio_levers = focus_remediation.portfolio_levers if focus_remediation is not None else None
+        if portfolio_levers is not None:
+            normalize = portfolio_levers.normalize_budget_jpy
+        if min_eri_extra or race_gates is not None or portfolio_levers is not None:
+            spec = gamble_spec_with_focus_gates(
+                min_eri_extra,
+                race_gates=race_gates,
+                portfolio_levers=portfolio_levers,
+            )
+        else:
+            spec = _gamble_spec()
         purchased, skipped, audit_counters = collect_preset_audit_frames(
             spec=spec,
             window_to_path=window_to_path,
@@ -122,6 +144,15 @@ def _collect_u4_slot_frames(
             max_races_per_window=cfg.max_races_per_window,
             normalize_budget_jpy=normalize,
         )
+        if focus_remediation is not None:
+            oof_frames = [pd.read_csv(path) for path in window_to_path.values()]
+            oof_df = pd.concat(oof_frames, ignore_index=True) if oof_frames else pd.DataFrame()
+            oof_grouped = {str(rid): grp for rid, grp in oof_df.groupby("race_id", observed=True)}
+            purchased = apply_focus_remediation_to_gamble_purchased(
+                purchased,
+                focus_spec=focus_remediation.focus_spec,
+                oof_grouped=oof_grouped,
+            )
         return purchased, skipped, audit_counters, spec
     if slot.key == "defensive":
         spec = _defensive_audit_spec()
@@ -146,6 +177,7 @@ def collect_u4_production_audit_run(
     settlement_supplements: dict[str, Path] | None = None,
     config: LongtermRunConfig | None = None,
     slots: Sequence[AuditLineupSlot] = U4_PRODUCTION_LINEUP_SLOTS,
+    remediation: DeployRemediationConfig | None = None,
 ) -> UnifiedQuadCollection:
     """U4 本番 3 プリセットを 1 パスずつ収集する (指南書フルレビュー共用)."""
     from vanguard.analysis.guide_backtest_metrics import (
@@ -189,6 +221,7 @@ def collect_u4_production_audit_run(
             base_params=base_params,
             settlement_supplements=settlement_supplements,
             cfg=cfg,
+            remediation=remediation,
         )
         params = spec.resolve_params(base_params)
         if cfg.normalize_budget_jpy is not None:

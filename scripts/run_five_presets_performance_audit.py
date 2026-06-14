@@ -40,6 +40,12 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--review-date", default=None, help="YYYYMMDD (default: 今日 UTC)")
     parser.add_argument("--review-id", default=None, help="review_id 全体 (指定時は run-id を無視)")
     parser.add_argument("--run-id", default=None, help="review_id 末尾の run_id")
+    parser.add_argument(
+        "--remediation-config",
+        type=Path,
+        default=None,
+        help="deploy joint 是正 JSON (U4 集中スロットに適用)",
+    )
     parser.add_argument("--output-root", type=Path, default=Path("docs/review"))
     return parser.parse_args()
 
@@ -57,6 +63,7 @@ def main() -> None:
         review_date=args.review_date,
         run_id=args.run_id,
         lineup_mode=cast(LineupMode, args.lineup),
+        remediation_config_path=args.remediation_config,
     )
     if args.review_id:
         review_id = str(args.review_id)

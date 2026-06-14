@@ -175,6 +175,7 @@ class PerformanceAuditConfig:
     review_date: str | None = None
     run_id: str | None = None
     lineup_mode: LineupMode = "u4_production"
+    remediation_config_path: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -594,6 +595,12 @@ def build_performance_audit_artifact(
     audit_cfg = cfg or PerformanceAuditConfig()
     oof_df, coverage = load_performance_audit_oof(audit_cfg)
 
+    remediation = None
+    if audit_cfg.remediation_config_path is not None:
+        from vanguard.analysis.stage1_deploy_remediation import load_deploy_remediation_config
+
+        remediation = load_deploy_remediation_config(audit_cfg.remediation_config_path)
+
     tmp_root = Path(f"artifacts/baseline_phase_t/five_presets_performance_audit_{EVAL_WINDOW_KEY}")
     eval_paths = write_eval_set_oof_window(oof_df, output_root=tmp_root, eval_key=EVAL_WINDOW_KEY)
     supplements = _ensure_fresh_settlement_supplements(
@@ -612,6 +619,7 @@ def build_performance_audit_artifact(
             params_toml=audit_cfg.params_toml,
             settlement_supplements=supplements,
             config=run_cfg,
+            remediation=remediation,
         )
     else:
         artifact_out = build_pro_quint_backtest_review_artifact(
@@ -642,6 +650,7 @@ def build_performance_audit_artifact(
                 params_toml=audit_cfg.params_toml,
                 settlement_supplements=supplements,
                 config=run_cfg,
+                remediation=remediation,
             )
         else:
             run = collect_unified_quad_run(

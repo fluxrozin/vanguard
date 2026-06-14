@@ -567,10 +567,10 @@ def simulate_focus_from_gamble_purchased(
 
 
 def evaluate_vs_gamble(
-    gamble_summary: dict[str, object],
-    focus_summary: dict[str, object],
-    flat_compare: dict[str, object],
-    concentration: dict[str, object],
+    gamble_summary: Mapping[str, object],
+    focus_summary: Mapping[str, object],
+    flat_compare: Mapping[str, object],
+    concentration: Mapping[str, object],
 ) -> dict[str, object]:
     g_roi = as_float(gamble_summary.get("roi_pct")) or 0.0
     f_roi = as_float(focus_summary.get("roi_pct")) or 0.0
