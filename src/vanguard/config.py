@@ -343,6 +343,14 @@ class ApiSettings(BaseSettings):
         alias="VANGUARD_RELEASE_B_LIVE_MICRO_ACTIVATION_PATH",
         description="Release B live micro 実験 activation 状態 JSON。",
     )
+    live_guardrail_enabled: bool = Field(
+        default=False,
+        alias="VANGUARD_LIVE_GUARDRAIL_ENABLED",
+        description=(
+            "1 のとき週次 operation_recommendation / auto-halt を本番予測の賭け金へ適用する。"
+            "0 (既定) では監視のみ (ダッシュボード・週次 JSON) で本番購入は止めない。"
+        ),
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

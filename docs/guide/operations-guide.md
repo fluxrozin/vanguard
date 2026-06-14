@@ -367,20 +367,35 @@ uv run task analysis:check-weekly-operation-status -- \
 
 証跡: [`dev_lane_impl_batch_20260609.md`](../analysis/evidence/dev_lane_impl_batch_20260609.md)。
 
+#### 4.2.3a 本番ライブへの週次ガードレール適用（2026-06-14）
+
+**要点**: 週次の「買わないで」信号は画面では見えるが、**本番の買い金額には既定で掛けない**。
+
+| 項目               | 規則                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 環境変数           | `VANGUARD_LIVE_GUARDRAIL_ENABLED` — **`0` が既定**（監視のみ）                                                                                  |
+| `0` のとき         | 週次 `operation_recommendation` · `auto_halt` は **ダッシュボード・週次 JSON の監視のみ**。本番予測の賭け金・`staking_mode=halt` には反映しない |
+| `1` のとき         | §4.2.3 当初どおり、週次信号を `guardrail_multiplier` 経由で本番に適用する（レガシー）                                                           |
+| 設定 UI の一時調整 | `temporary_bet_size_scale` は **`0` でも** runtime override として適用される（手動縮小）                                                        |
+| 正本コード         | `guardrail_multiplier.apply_live_portfolio_guardrail` · `prediction_service._load_portfolio_params()`                                           |
+
+**将来方針（運用者合意 · 2026-06-14）**: 本番向けの**購入停止・週次ガードレール適用**は、段階的に**コードから完全削除**する意向である。監視（`mvp_weekly` · PRO/Dev ダッシュボード · `auto_halt` precheck の `monitoring_only`）は残す。削除候補の目安: `apply_live_portfolio_guardrail` · live 経路の `staking_mode=halt`（ガードレール起因）· `STAKING_HALT` 本番ゲート · 購入停止向け UX 読み替え。週次シミュレーション（`run_weekly_pipeline`）側の rollback 記録は、別途合議で整理する。追跡 ID: **AUD-30**（[`execution-backlog.md`](execution-backlog.md)）。
+
 **M-S4（破産確率モンテカルロ）**: 週次 `mvp_weekly/<week>.json` の `ruin_probability_monitoring` と `*_auto_halt_precheck.json` の `ruin_probability_mc` は、上記と同様 **監視・合議用の参考信号**である。`ruin_risk_level: halt` や `ruin_probability_mc_high` は **自動停止機構ではない**（fac6a75 レビュー対応 · [`review_fac6a75_residual_design_notes_20260604.md`](../analysis/evidence/review_fac6a75_residual_design_notes_20260604.md)）。
 
 #### 4.2.4 live 主レーン自動防衛の一覧（M-20 · 2026-06-12）
 
 v2 PRO ライブ推論で **機械的に賭け金・経路を縮小/停止**する層を 1 表に固定する。
 
-| 層                  | 役割                                                                              | 既定                    | 環境変数 / 正本                                 |
-| ------------------- | --------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
-| 週次 shrink 乗数    | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存          | §4.2.3 · `guardrail_multiplier.py`              |
-| ライブ賭け金乗数    | 上記乗数を `_compute_bet_amount` / MILP 後処理へ配線                              | 有効（M-14）            | `prediction_service.py`                         |
-| MILP 安全柵         | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）            | `milp_selector.py`                              |
-| fallback サーキット | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）    | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
-| 予算上限            | レース/日次/券種 cap                                                              | TOML + runtime override | `PortfolioParams`                               |
-| auto-halt 直接停止  | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**       | §4.2.2                                          |
+| 層                     | 役割                                                                              | 既定                                                | 環境変数 / 正本                                 |
+| ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
+| 週次 shrink 乗数       | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存                                      | §4.2.3 · `guardrail_multiplier.py`              |
+| ライブ週次ガードレール | §4.2.3a — 本番賭け金への週次適用                                                  | **OFF 既定**（`VANGUARD_LIVE_GUARDRAIL_ENABLED=0`） | §4.2.3a · 将来 **AUD-30** で完全削除予定        |
+| ライブ賭け金乗数       | 上記乗数を `_compute_bet_amount` / MILP 後処理へ配線                              | 有効（M-14）                                        | `prediction_service.py`                         |
+| MILP 安全柵            | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）                                        | `milp_selector.py`                              |
+| fallback サーキット    | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）                                | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
+| 予算上限               | レース/日次/券種 cap                                                              | TOML + runtime override                             | `PortfolioParams`                               |
+| auto-halt 直接停止     | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**                                   | §4.2.2                                          |
 
 fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET となる。手動点検完了まで `_fallback_circuit_open` をリセットすること（`invalidate_cache()` または API 再起動）。
 

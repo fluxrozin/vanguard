@@ -11,6 +11,7 @@ import structlog
 
 if TYPE_CHECKING:
     from vanguard.analysis.portfolio_simulator import PortfolioParams
+    from vanguard.models.prediction import RealtimeMlDiagnostics
 
 logger = structlog.get_logger()
 
@@ -154,6 +155,39 @@ def load_latest_auto_halt_status(*, monitoring_dir: Path = MVP_WEEKLY_DIR) -> st
     return str(status) if status is not None else None
 
 
+def is_staking_execution_halted(params: PortfolioParams) -> bool:
+    """ライブ推論で購入額が 0 円固定となる停止状態か."""
+    return params.staking_mode == "halt"
+
+
+def realtime_ml_effective_success(
+    *,
+    diagnostics: RealtimeMlDiagnostics,
+    params: PortfolioParams | None,
+) -> bool:
+    """ML 推論 (勝率算出) が成功したか. params は後方互換のため受け取るのみ."""
+    _ = params
+    from vanguard.models.prediction import is_realtime_ml_inference_success
+
+    return is_realtime_ml_inference_success(diagnostics)
+
+
+def build_live_guardrail_snapshot(*, params: PortfolioParams) -> dict[str, object]:
+    """レポート/UI 向けのガードレール状態スナップショット."""
+    operation = load_latest_operation_recommendation(monitoring_dir=MVP_WEEKLY_DIR)
+    auto_halt_status = load_latest_auto_halt_status(monitoring_dir=MVP_WEEKLY_DIR)
+    return {
+        "guardrail_multiplier": params.guardrail_multiplier,
+        "staking_mode": params.staking_mode,
+        "staking_execution_halted": is_staking_execution_halted(params),
+        "operation_recommendation_action": (
+            str(operation.get("action")) if operation and operation.get("action") is not None else None
+        ),
+        "recommended_bet_size_scale": operation.get("recommended_bet_size_scale") if operation else None,
+        "auto_halt_status": auto_halt_status,
+    }
+
+
 def apply_combined_guardrail_multiplier(
     params: PortfolioParams,
     *,
@@ -185,3 +219,64 @@ def apply_combined_guardrail_multiplier(
         auto_halt_status=auto_halt_status,
     )
     return params.model_copy(update=updates)
+
+
+def is_live_weekly_guardrail_enabled() -> bool:
+    """週次 operation_recommendation / auto-halt を本番予測の賭け金へ適用するか."""
+    from vanguard.config import settings_api
+
+    return settings_api.live_guardrail_enabled
+
+
+def build_weekly_guardrail_monitoring_snapshot(
+    *,
+    monitoring_dir: Path = MVP_WEEKLY_DIR,
+) -> dict[str, object]:
+    """週次 JSON の監視信号のみ (本番予測への適用とは独立)."""
+    operation = load_latest_operation_recommendation(monitoring_dir=monitoring_dir)
+    auto_halt_status = load_latest_auto_halt_status(monitoring_dir=monitoring_dir)
+    op_mult = resolve_guardrail_multiplier_from_operation_recommendation(operation)
+    ah_mult = (
+        resolve_guardrail_multiplier_from_auto_halt_status(status=auto_halt_status)
+        if auto_halt_status is not None
+        else 1.0
+    )
+    monitoring_multiplier = combine_guardrail_multipliers(op_mult, ah_mult)
+    return {
+        "live_weekly_guardrail_enabled": is_live_weekly_guardrail_enabled(),
+        "monitoring_guardrail_multiplier": monitoring_multiplier,
+        "would_halt_if_applied_to_live": monitoring_multiplier <= 0.0,
+        "operation_recommendation_action": (
+            str(operation.get("action")) if operation and operation.get("action") is not None else None
+        ),
+        "recommended_bet_size_scale": operation.get("recommended_bet_size_scale") if operation else None,
+        "auto_halt_status": auto_halt_status,
+    }
+
+
+def apply_live_portfolio_guardrail(
+    params: PortfolioParams,
+    *,
+    runtime_effective: Mapping[str, object] | None = None,
+    monitoring_dir: Path = MVP_WEEKLY_DIR,
+) -> PortfolioParams:
+    """本番予測向けガードレールを適用する.
+
+    週次監視 (operation_recommendation / auto-halt) は ``live_guardrail_enabled`` が真のときのみ
+    賭け金へ反映する。偽のときは設定 UI の temporary_bet_size_scale (runtime override) のみ適用する。
+    """
+    if is_live_weekly_guardrail_enabled():
+        return apply_combined_guardrail_multiplier(
+            params,
+            operation_recommendation=load_latest_operation_recommendation(monitoring_dir=monitoring_dir),
+            auto_halt_status=load_latest_auto_halt_status(monitoring_dir=monitoring_dir),
+            runtime_effective=runtime_effective,
+        )
+    if runtime_effective is None:
+        return params
+    return apply_combined_guardrail_multiplier(
+        params,
+        operation_recommendation=None,
+        auto_halt_status=None,
+        runtime_effective=runtime_effective,
+    )
