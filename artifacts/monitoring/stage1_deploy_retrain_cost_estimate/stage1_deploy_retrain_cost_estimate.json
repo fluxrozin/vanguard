@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-06-14T08:59:43.578022+00:00",
+  "assumptions": {
+    "spike_races": 100,
+    "spike_wall_clock_sec": 180.0,
+    "sec_per_race_est": 1.8,
+    "perf_races": 4961,
+    "full_history_races": 9999,
+    "wf_folds": 16,
+    "fpa009_audit_sec": 480.0,
+    "rescore_csv": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv"
+  },
+  "scenarios": [
+    {
+      "key": "rescore_only_perf",
+      "label": "現行モデルで性能期間のみ再スコア",
+      "steps": [
+        "predict_race 4961 レース",
+        "v3 校正 fit",
+        "FPA 再監査"
+      ],
+      "wall_clock_hours": 2.66,
+      "human_touch_hours": 0.5,
+      "db_read_intensive": true,
+      "requires_new_oof": false,
+      "notes": "モデル再学習なし。DB 到達必須。"
+    },
+    {
+      "key": "rescore_only_full_history",
+      "label": "現行モデルで全履歴再スコア",
+      "steps": [
+        "predict_race 9999 レース",
+        "校正 CSV 更新"
+      ],
+      "wall_clock_hours": 5.0,
+      "human_touch_hours": 0.25,
+      "db_read_intensive": true,
+      "requires_new_oof": false,
+      "notes": "監査 CSV 母集団更新のみ。"
+    },
+    {
+      "key": "wf_retrain_rescore_audit",
+      "label": "Walk-Forward 全 fold 再学習 + deploy 再スコア + 監査",
+      "steps": [
+        "Layer1 WF 16 fold 再学習",
+        "OOF/deploy CSV 再生成",
+        "v3 校正 + FPA 再監査"
+      ],
+      "wall_clock_hours": 45.18,
+      "human_touch_hours": 4.0,
+      "db_read_intensive": true,
+      "requires_new_oof": true,
+      "notes": "L3 本格。GPU/CPU · 特徴量 I/O が支配的。"
+    },
+    {
+      "key": "pre2025_retrain_single_fold",
+      "label": "pre-2025 単一窓再学習 + 性能期間 rescore (試算)",
+      "steps": [
+        "単一 train 窓 fit",
+        "rescore 4961 レース",
+        "校正 + 監査"
+      ],
+      "wall_clock_hours": 5.16,
+      "human_touch_hours": 2.0,
+      "db_read_intensive": true,
+      "requires_new_oof": true,
+      "notes": "全 fold より軽いカウンターファクト。リーク設計要レビュー。"
+    }
+  ],
+  "conclusions": {
+    "cheapest_next_experiment": "rescore_only_perf",
+    "l3_full_lane": "wf_retrain_rescore_audit",
+    "recommended_counterfactual": "pre2025_retrain_single_fold",
+    "recommended_wall_clock_hours": 5.16,
+    "recommended_human_touch_hours": 2.0,
+    "note": "校正のみ (v3) は ~0.5h。L3 単一窓試算 ~4h。全 WF 再学習は ~45h+ 規模。"
+  }
+}

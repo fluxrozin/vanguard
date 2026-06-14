@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-06-14T13:18:00.460583+00:00",
+  "focus_search_mode": "optuna",
+  "focus_search": {
+    "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+    "skipped": true
+  },
+  "defensive_diff": {
+    "summary_path": "artifacts/monitoring/stage1_deploy_pre2025_retrain/remediation/defensive_race_diff_summary.json",
+    "profit_delta_total": -155350,
+    "race_counts": {
+      "baseline": 408,
+      "remediated": 443,
+      "only_baseline": 367,
+      "only_remediated": 402,
+      "both": 41
+    }
+  },
+  "deploy_remediation_config": {
+    "generated_at": "2026-06-14T08:05:57.547990+00:00",
+    "calibrated_oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv",
+    "focus": {
+      "gamble_min_eri_extra": 0.1,
+      "focus_spec": {
+        "key": "focus_v0_a_light",
+        "label": "Light Concentration",
+        "max_tickets_per_race": 8,
+        "max_per_bet_type": null,
+        "min_ev_pctile_keep": 0.0,
+        "min_proxy_rank_pctile_keep": 0.1,
+        "wide_policy": "decay",
+        "max_tickets_per_anchor_group": 3,
+        "cut_correlated_in_anchor": true
+      },
+      "race_gates": {
+        "min_total_expected_profit_jpy": 0,
+        "gate_min_profit_p10_jpy": -1000000.0,
+        "gate_max_concentration_share": 0.6880962563465167,
+        "gate_min_ticket_count": 2,
+        "min_distinct_horses": 1
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 2500,
+        "single_race_max_tickets_total": 6,
+        "ev_threshold_bump": 0.03,
+        "bet_type_profile": "default"
+      }
+    },
+    "notes": "deploy Stage1 校正後 · 2025 回収率>100% 最優先 · optuna 探索"
+  }
+}

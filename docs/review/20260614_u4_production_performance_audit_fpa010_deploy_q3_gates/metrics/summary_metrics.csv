@@ -1,0 +1,16 @@
+metric_id,system_id,system_a,system_b,value,ci_lower,ci_upper
+R04,standard,N/A,N/A,93.77452197665757,N/A,N/A
+R05,standard,N/A,N/A,-6.2254780233424345,N/A,N/A
+BA03,standard,N/A,N/A,13.727071155009071,N/A,N/A
+K03,standard,N/A,N/A,-103.18382523820591,N/A,N/A
+R04,focus,N/A,N/A,91.9715043074884,N/A,N/A
+R05,focus,N/A,N/A,-8.028495692511594,N/A,N/A
+BA03,focus,N/A,N/A,10.139084861923,N/A,N/A
+K03,focus,N/A,N/A,-149.0937338166753,N/A,N/A
+R04,defensive,N/A,N/A,92.54352898940944,N/A,N/A
+R05,defensive,N/A,N/A,-7.45647101059056,N/A,N/A
+BA03,defensive,N/A,N/A,8.224148357186051,N/A,N/A
+K03,defensive,N/A,N/A,-104.0240518038853,N/A,N/A
+P02,N/A,,,,,
+P02,N/A,,,,,
+P02,N/A,,,,,

@@ -1,0 +1,490 @@
+{
+  "generated_at": "2026-06-14T13:16:28.103747+00:00",
+  "input_path": "artifacts/monitoring/stage1_deploy_pre2025_retrain/oof_deploy_rescore_pre2025.csv",
+  "comparison_period": {
+    "start": "2025-01-01",
+    "end": "2026-06-07"
+  },
+  "score_col": "pred_proba_deploy",
+  "period_ranking_drift": {
+    "slices": [
+      {
+        "slice": "comparison_full",
+        "period": {
+          "start": "2025-01-01",
+          "end": "2026-06-07"
+        },
+        "n_rows": 68826,
+        "n_races": 4961,
+        "metrics_by_score_col": {
+          "pred_proba_deploy": {
+            "score_col": "pred_proba_deploy",
+            "n_rows": 68826,
+            "win_auc": 0.6718806541199075,
+            "pr_auc": 0.1285516573808695,
+            "log_loss": 0.4322779056627483,
+            "brier_score": 0.11743128855801845,
+            "ece_pt": 19.611749679440138,
+            "race_wise_auc": 0.687989085256373,
+            "calibration_bins": [
+              {
+                "bin": 1,
+                "mean_pred_pct": 3.8211947937929946,
+                "actual_rate_pct": 3.4214799350498724,
+                "gap_pt": -0.39971485874312207
+              },
+              {
+                "bin": 2,
+                "mean_pred_pct": 16.232307241177967,
+                "actual_rate_pct": 4.38883794052142,
+                "gap_pt": -11.843469300656547
+              },
+              {
+                "bin": 3,
+                "mean_pred_pct": 22.189793472399728,
+                "actual_rate_pct": 7.244768547875713,
+                "gap_pt": -14.945024924524017
+              },
+              {
+                "bin": 4,
+                "mean_pred_pct": 35.17604853047487,
+                "actual_rate_pct": 10.320378151260504,
+                "gap_pt": -24.85567037921437
+              },
+              {
+                "bin": 5,
+                "mean_pred_pct": 61.876434087929866,
+                "actual_rate_pct": 15.861565153867227,
+                "gap_pt": -46.01486893406263
+              }
+            ]
+          }
+        }
+      },
+      {
+        "slice": "year_2025",
+        "period": {
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "n_rows": 47497,
+        "n_races": 3455,
+        "metrics_by_score_col": {
+          "pred_proba_deploy": {
+            "score_col": "pred_proba_deploy",
+            "n_rows": 47497,
+            "win_auc": 0.6632381942551324,
+            "pr_auc": 0.12745639629524133,
+            "log_loss": 0.44454453025685825,
+            "brier_score": 0.11709553360139391,
+            "ece_pt": 19.512354070660408,
+            "race_wise_auc": 0.6833312886025281,
+            "calibration_bins": [
+              {
+                "bin": 1,
+                "mean_pred_pct": 3.575958972320844,
+                "actual_rate_pct": 3.771328336788391,
+                "gap_pt": 0.1953693644675472
+              },
+              {
+                "bin": 2,
+                "mean_pred_pct": 16.23204535855018,
+                "actual_rate_pct": 4.441854441854442,
+                "gap_pt": -11.790190916695739
+              },
+              {
+                "bin": 3,
+                "mean_pred_pct": 22.188565568125483,
+                "actual_rate_pct": 7.361820715281003,
+                "gap_pt": -14.826744852844481
+              },
+              {
+                "bin": 4,
+                "mean_pred_pct": 35.099137191605536,
+                "actual_rate_pct": 10.367807253620402,
+                "gap_pt": -24.73132993798513
+              },
+              {
+                "bin": 5,
+                "mean_pred_pct": 61.90573322781009,
+                "actual_rate_pct": 15.887597946500945,
+                "gap_pt": -46.01813528130915
+              }
+            ]
+          }
+        }
+      },
+      {
+        "slice": "year_2026_ytd",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-06-07"
+        },
+        "n_rows": 21329,
+        "n_races": 1506,
+        "metrics_by_score_col": {
+          "pred_proba_deploy": {
+            "score_col": "pred_proba_deploy",
+            "n_rows": 21329,
+            "win_auc": 0.6927273671308354,
+            "pr_auc": 0.13119160990338286,
+            "log_loss": 0.40496167572480296,
+            "brier_score": 0.11817897261141032,
+            "ece_pt": 20.054393923011478,
+            "race_wise_auc": 0.6986748006873388,
+            "calibration_bins": [
+              {
+                "bin": 1,
+                "mean_pred_pct": 4.475330836518824,
+                "actual_rate_pct": 2.4883028498511273,
+                "gap_pt": -1.9870279866676968
+              },
+              {
+                "bin": 2,
+                "mean_pred_pct": 16.23284976503543,
+                "actual_rate_pct": 4.279007377598927,
+                "gap_pt": -11.953842387436502
+              },
+              {
+                "bin": 3,
+                "mean_pred_pct": 22.192434509270804,
+                "actual_rate_pct": 6.993006993006993,
+                "gap_pt": -15.199427516263809
+              },
+              {
+                "bin": 4,
+                "mean_pred_pct": 35.34178704944787,
+                "actual_rate_pct": 10.218171775752555,
+                "gap_pt": -25.12361527369532
+              },
+              {
+                "bin": 5,
+                "mean_pred_pct": 61.815326104417544,
+                "actual_rate_pct": 15.8072696534235,
+                "gap_pt": -46.00805645099405
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "drift_summary": {
+      "ece_pt_delta_2026_minus_2025": 0.5420398523510706,
+      "win_auc_delta_2026_minus_2025": 0.029489172875702963,
+      "high_bin_gap_pt_2025": -46.01813528130915,
+      "high_bin_gap_pt_2026": -46.00805645099405
+    }
+  },
+  "ev_odds_band_bias": {
+    "score_col": "pred_proba_deploy",
+    "bet_amount_jpy": 100,
+    "slices": [
+      {
+        "slice": "comparison_full",
+        "period": {
+          "start": "2025-01-01",
+          "end": "2026-06-07"
+        },
+        "ev_bands": [
+          {
+            "band": "1.00-1.10",
+            "n_bets": 1058,
+            "mean_pred_pct": 27.039504145068467,
+            "actual_win_rate_pct": 20.888468809073725,
+            "calibration_gap_pt": -6.1510353359947425,
+            "mean_ev_plus_one": 1.0501133520149186,
+            "flat_bet_roi_pct": 83.96030245746692,
+            "flat_bet_profit_jpy": -16970
+          },
+          {
+            "band": "1.10-1.25",
+            "n_bets": 1575,
+            "mean_pred_pct": 26.719866634519356,
+            "actual_win_rate_pct": 18.666666666666668,
+            "calibration_gap_pt": -8.05319996785269,
+            "mean_ev_plus_one": 1.174855954170694,
+            "flat_bet_roi_pct": 72.1015873015873,
+            "flat_bet_profit_jpy": -43940
+          },
+          {
+            "band": "1.25+",
+            "n_bets": 55713,
+            "mean_pred_pct": 26.80322459451737,
+            "actual_win_rate_pct": 5.255505896289915,
+            "calibration_gap_pt": -21.54771869822746,
+            "mean_ev_plus_one": 11.588664197456497,
+            "flat_bet_roi_pct": 72.30107874284279,
+            "flat_bet_profit_jpy": -1543190
+          }
+        ],
+        "odds_bands": [
+          {
+            "band": "10-20",
+            "n_bets": 10602,
+            "mean_pred_pct": 27.479818607123264,
+            "actual_win_rate_pct": 6.017732503301263,
+            "calibration_gap_pt": -21.462086103822,
+            "mean_ev_plus_one": 3.9410649267503395,
+            "flat_bet_roi_pct": 83.62290133936993,
+            "flat_bet_profit_jpy": -173630
+          },
+          {
+            "band": "20+",
+            "n_bets": 38187,
+            "mean_pred_pct": 16.48808174617555,
+            "actual_win_rate_pct": 1.3748134181789615,
+            "calibration_gap_pt": -15.113268327996588,
+            "mean_ev_plus_one": 15.028496628793434,
+            "flat_bet_roi_pct": 67.78458637756304,
+            "flat_bet_profit_jpy": -1230210
+          },
+          {
+            "band": "3.0-5.0",
+            "n_bets": 5972,
+            "mean_pred_pct": 38.91184232907739,
+            "actual_win_rate_pct": 20.763563295378432,
+            "calibration_gap_pt": -18.14827903369896,
+            "mean_ev_plus_one": 1.5245266551271162,
+            "flat_bet_roi_pct": 79.67515070328199,
+            "flat_bet_profit_jpy": -121380
+          },
+          {
+            "band": "5.0-10",
+            "n_bets": 10314,
+            "mean_pred_pct": 32.56725570238699,
+            "actual_win_rate_pct": 11.11111111111111,
+            "calibration_gap_pt": -21.456144591275876,
+            "mean_ev_plus_one": 2.3036167946292485,
+            "flat_bet_roi_pct": 75.72716695753346,
+            "flat_bet_profit_jpy": -250350
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 3751,
+            "mean_pred_pct": 44.72884554926874,
+            "actual_win_rate_pct": 37.82991202346041,
+            "calibration_gap_pt": -6.8989335258083315,
+            "mean_ev_plus_one": 0.9806493426622185,
+            "flat_bet_roi_pct": 79.89602772593975,
+            "flat_bet_profit_jpy": -75410
+          }
+        ],
+        "ev_positive_subset": {
+          "label": "comparison_full_ev_gt_0",
+          "n_bets": 58246,
+          "mean_ev_adj": 10.133823206523099,
+          "flat_bet_roi_pct": 72.50660989595852,
+          "flat_bet_profit_jpy": -1601380
+        }
+      },
+      {
+        "slice": "year_2025",
+        "period": {
+          "start": "2025-01-01",
+          "end": "2025-12-31"
+        },
+        "ev_bands": [
+          {
+            "band": "1.00-1.10",
+            "n_bets": 745,
+            "mean_pred_pct": 26.792337689738044,
+            "actual_win_rate_pct": 20.93959731543624,
+            "calibration_gap_pt": -5.852740374301801,
+            "mean_ev_plus_one": 1.0492394370128244,
+            "flat_bet_roi_pct": 87.57046979865771,
+            "flat_bet_profit_jpy": -9260
+          },
+          {
+            "band": "1.10-1.25",
+            "n_bets": 1098,
+            "mean_pred_pct": 26.58502801259766,
+            "actual_win_rate_pct": 19.034608378870672,
+            "calibration_gap_pt": -7.550419633726987,
+            "mean_ev_plus_one": 1.175072766372428,
+            "flat_bet_roi_pct": 74.36247723132969,
+            "flat_bet_profit_jpy": -28150
+          },
+          {
+            "band": "1.25+",
+            "n_bets": 37657,
+            "mean_pred_pct": 26.805756993206376,
+            "actual_win_rate_pct": 5.2659532092306875,
+            "calibration_gap_pt": -21.53980378397569,
+            "mean_ev_plus_one": 11.513174132949478,
+            "flat_bet_roi_pct": 71.61138699312212,
+            "flat_bet_profit_jpy": -1069030
+          }
+        ],
+        "odds_bands": [
+          {
+            "band": "10-20",
+            "n_bets": 7338,
+            "mean_pred_pct": 27.032911547679582,
+            "actual_win_rate_pct": 5.83265194875988,
+            "calibration_gap_pt": -21.2002595989197,
+            "mean_ev_plus_one": 3.877861467094766,
+            "flat_bet_roi_pct": 81.30144453529572,
+            "flat_bet_profit_jpy": -137210
+          },
+          {
+            "band": "20+",
+            "n_bets": 26225,
+            "mean_pred_pct": 16.27450348109891,
+            "actual_win_rate_pct": 1.4032411820781698,
+            "calibration_gap_pt": -14.871262299020744,
+            "mean_ev_plus_one": 14.677769615582916,
+            "flat_bet_roi_pct": 66.30467111534794,
+            "flat_bet_profit_jpy": -883660
+          },
+          {
+            "band": "3.0-5.0",
+            "n_bets": 4162,
+            "mean_pred_pct": 37.93792683105682,
+            "actual_win_rate_pct": 21.167707832772706,
+            "calibration_gap_pt": -16.77021899828411,
+            "mean_ev_plus_one": 1.488766392416099,
+            "flat_bet_roi_pct": 81.34310427679,
+            "flat_bet_profit_jpy": -77650
+          },
+          {
+            "band": "5.0-10",
+            "n_bets": 7156,
+            "mean_pred_pct": 31.75606257933255,
+            "actual_win_rate_pct": 10.983789826718837,
+            "calibration_gap_pt": -20.772272752613713,
+            "mean_ev_plus_one": 2.2482646966687576,
+            "flat_bet_roi_pct": 74.77780883174958,
+            "flat_bet_profit_jpy": -180490
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 2616,
+            "mean_pred_pct": 43.14822634778765,
+            "actual_win_rate_pct": 38.149847094801224,
+            "calibration_gap_pt": -4.998379252986424,
+            "mean_ev_plus_one": 0.9409549832755939,
+            "flat_bet_roi_pct": 80.47018348623854,
+            "flat_bet_profit_jpy": -51090
+          }
+        ],
+        "ev_positive_subset": {
+          "label": "year_2025_ev_gt_0",
+          "n_bets": 39425,
+          "mean_ev_adj": 10.047520903044514,
+          "flat_bet_roi_pct": 71.97539632213062,
+          "flat_bet_profit_jpy": -1104870
+        }
+      },
+      {
+        "slice": "year_2026_ytd",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-06-07"
+        },
+        "ev_bands": [
+          {
+            "band": "1.00-1.10",
+            "n_bets": 313,
+            "mean_pred_pct": 27.627807688906035,
+            "actual_win_rate_pct": 20.766773162939298,
+            "calibration_gap_pt": -6.861034525966739,
+            "mean_ev_plus_one": 1.0521934372435449,
+            "flat_bet_roi_pct": 75.36741214057508,
+            "flat_bet_profit_jpy": -7710
+          },
+          {
+            "band": "1.10-1.25",
+            "n_bets": 477,
+            "mean_pred_pct": 27.030249877433445,
+            "actual_win_rate_pct": 17.81970649895178,
+            "calibration_gap_pt": -9.210543378481661,
+            "mean_ev_plus_one": 1.17435687702708,
+            "flat_bet_roi_pct": 66.89727463312369,
+            "flat_bet_profit_jpy": -15790
+          },
+          {
+            "band": "1.25+",
+            "n_bets": 18056,
+            "mean_pred_pct": 26.797943107065464,
+            "actual_win_rate_pct": 5.233717323881258,
+            "calibration_gap_pt": -21.564225783184206,
+            "mean_ev_plus_one": 11.746103794218834,
+            "flat_bet_roi_pct": 73.73947718210013,
+            "flat_bet_profit_jpy": -474160
+          }
+        ],
+        "odds_bands": [
+          {
+            "band": "10-20",
+            "n_bets": 3264,
+            "mean_pred_pct": 28.484537970541673,
+            "actual_win_rate_pct": 6.4338235294117645,
+            "calibration_gap_pt": -22.05071444112991,
+            "mean_ev_plus_one": 4.08315652814513,
+            "flat_bet_roi_pct": 88.84191176470588,
+            "flat_bet_profit_jpy": -36420
+          },
+          {
+            "band": "20+",
+            "n_bets": 11962,
+            "mean_pred_pct": 16.956322007138155,
+            "actual_win_rate_pct": 1.3124895502424345,
+            "calibration_gap_pt": -15.643832456895721,
+            "mean_ev_plus_one": 15.79741620089223,
+            "flat_bet_roi_pct": 71.0290921250627,
+            "flat_bet_profit_jpy": -346550
+          },
+          {
+            "band": "3.0-5.0",
+            "n_bets": 1810,
+            "mean_pred_pct": 41.15130989966392,
+            "actual_win_rate_pct": 19.834254143646408,
+            "calibration_gap_pt": -21.317055756017513,
+            "mean_ev_plus_one": 1.606755502311234,
+            "flat_bet_roi_pct": 75.83977900552486,
+            "flat_bet_profit_jpy": -43730
+          },
+          {
+            "band": "5.0-10",
+            "n_bets": 3158,
+            "mean_pred_pct": 34.405412126889075,
+            "actual_win_rate_pct": 11.399620012666245,
+            "calibration_gap_pt": -23.005792114222828,
+            "mean_ev_plus_one": 2.4290441578354773,
+            "flat_bet_roi_pct": 77.87840405319822,
+            "flat_bet_profit_jpy": -69860
+          },
+          {
+            "band": "〜3.0",
+            "n_bets": 1135,
+            "mean_pred_pct": 48.37192910087623,
+            "actual_win_rate_pct": 37.092511013215855,
+            "calibration_gap_pt": -11.279418087660375,
+            "mean_ev_plus_one": 1.072138720772712,
+            "flat_bet_roi_pct": 78.57268722466961,
+            "flat_bet_profit_jpy": -24320
+          }
+        ],
+        "ev_positive_subset": {
+          "label": "year_2026_ytd_ev_gt_0",
+          "n_bets": 18821,
+          "mean_ev_adj": 10.31460362810767,
+          "flat_bet_roi_pct": 73.61936135168163,
+          "flat_bet_profit_jpy": -496510
+        }
+      }
+    ]
+  },
+  "conclusions": {
+    "ranking_degraded_2026_vs_2025": false,
+    "drift_summary": {
+      "ece_pt_delta_2026_minus_2025": 0.5420398523510706,
+      "win_auc_delta_2026_minus_2025": 0.029489172875702963,
+      "high_bin_gap_pt_2025": -46.01813528130915,
+      "high_bin_gap_pt_2026": -46.00805645099405
+    },
+    "ev_band_125_roi_year_2025_pct": 71.61138699312212,
+    "ev_band_125_roi_year_2026_ytd_pct": 73.73947718210013,
+    "recommended_next_step": "L3 生モデル再学習または特徴量ドリフト調査 (2025 通年 EV1.25+ が 75% 未満)"
+  }
+}

@@ -1,0 +1,699 @@
+{
+  "generated_at": "2026-06-14T09:04:17.864335+00:00",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+  "quarter_condition_tables": [
+    {
+      "slice_id": "q_2025_q1",
+      "slice_label": "2025年Q1",
+      "slice_kind": "quarter",
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-03-31"
+      },
+      "summary": {
+        "n_bets": 438,
+        "n_races": 348,
+        "recovery_rate_pct": 101.43705690745352,
+        "total_profit_jpy": 15000,
+        "hit_rate": 0.0593607305936073
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 16,
+          "n_races": 16,
+          "recovery_rate_pct": 98.4,
+          "total_profit_jpy": -600,
+          "hit_rate": 0.0625
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 422,
+          "n_races": 339,
+          "recovery_rate_pct": 101.55023352876876,
+          "total_profit_jpy": 15600,
+          "hit_rate": 0.05924170616113744
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 4,
+          "n_races": 4,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -9000,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 62,
+          "n_races": 59,
+          "recovery_rate_pct": 60.843793584379355,
+          "total_profit_jpy": -56150,
+          "hit_rate": 0.11290322580645161
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 223,
+          "n_races": 197,
+          "recovery_rate_pct": 63.0779518532671,
+          "total_profit_jpy": -193250,
+          "hit_rate": 0.04035874439461883
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 149,
+          "n_races": 141,
+          "recovery_rate_pct": 174.29347826086956,
+          "total_profit_jpy": 273400,
+          "hit_rate": 0.06711409395973154
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 438,
+          "n_races": 348,
+          "recovery_rate_pct": 101.43705690745352,
+          "total_profit_jpy": 15000,
+          "hit_rate": 0.0593607305936073
+        }
+      ]
+    },
+    {
+      "slice_id": "q_2025_q2",
+      "slice_label": "2025年Q2",
+      "slice_kind": "quarter",
+      "period": {
+        "start": "2025-04-01",
+        "end": "2025-06-30"
+      },
+      "summary": {
+        "n_bets": 477,
+        "n_races": 366,
+        "recovery_rate_pct": 103.50245946438332,
+        "total_profit_jpy": 38450,
+        "hit_rate": 0.06289308176100629
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 11,
+          "n_races": 10,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -23000,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 466,
+          "n_races": 361,
+          "recovery_rate_pct": 105.717342761444,
+          "total_profit_jpy": 61450,
+          "hit_rate": 0.06437768240343347
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 3,
+          "n_races": 3,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -7500,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 61,
+          "n_races": 57,
+          "recovery_rate_pct": 23.076923076923077,
+          "total_profit_jpy": -110000,
+          "hit_rate": 0.03278688524590164
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 247,
+          "n_races": 212,
+          "recovery_rate_pct": 107.96077045414386,
+          "total_profit_jpy": 45050,
+          "hit_rate": 0.07692307692307693
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 166,
+          "n_races": 150,
+          "recovery_rate_pct": 129.07708442579968,
+          "total_profit_jpy": 110900,
+          "hit_rate": 0.05421686746987952
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "exacta",
+          "n_bets": 1,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -3000,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 476,
+          "n_races": 365,
+          "recovery_rate_pct": 103.786079649251,
+          "total_profit_jpy": 41450,
+          "hit_rate": 0.06302521008403361
+        }
+      ]
+    },
+    {
+      "slice_id": "q_2025_q3",
+      "slice_label": "2025年Q3",
+      "slice_kind": "quarter",
+      "period": {
+        "start": "2025-07-01",
+        "end": "2025-09-30"
+      },
+      "summary": {
+        "n_bets": 523,
+        "n_races": 399,
+        "recovery_rate_pct": 55.35505430242272,
+        "total_profit_jpy": -534400,
+        "hit_rate": 0.05353728489483748
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 493,
+          "n_races": 385,
+          "recovery_rate_pct": 55.05731922398589,
+          "total_profit_jpy": -509650,
+          "hit_rate": 0.05070993914807302
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 30,
+          "n_races": 28,
+          "recovery_rate_pct": 60.71428571428571,
+          "total_profit_jpy": -24750,
+          "hit_rate": 0.1
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 275,
+          "n_races": 240,
+          "recovery_rate_pct": 49.25750394944708,
+          "total_profit_jpy": -321200,
+          "hit_rate": 0.04727272727272727
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 157,
+          "n_races": 147,
+          "recovery_rate_pct": 56.14010989010989,
+          "total_profit_jpy": -159650,
+          "hit_rate": 0.025477707006369428
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 85,
+          "n_races": 83,
+          "recovery_rate_pct": 67.828418230563,
+          "total_profit_jpy": -60000,
+          "hit_rate": 0.10588235294117647
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 6,
+          "n_races": 6,
+          "recovery_rate_pct": 147.77777777777777,
+          "total_profit_jpy": 6450,
+          "hit_rate": 0.3333333333333333
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 520,
+          "n_races": 399,
+          "recovery_rate_pct": 55.35400083787181,
+          "total_profit_jpy": -532850,
+          "hit_rate": 0.051923076923076926
+        },
+        {
+          "dimension": "bet_type",
+          "bucket": "exacta",
+          "n_bets": 3,
+          "n_races": 2,
+          "recovery_rate_pct": 55.714285714285715,
+          "total_profit_jpy": -1550,
+          "hit_rate": 0.3333333333333333
+        }
+      ]
+    },
+    {
+      "slice_id": "q_2025_q4",
+      "slice_label": "2025年Q4",
+      "slice_kind": "quarter",
+      "period": {
+        "start": "2025-10-01",
+        "end": "2025-12-31"
+      },
+      "summary": {
+        "n_bets": 483,
+        "n_races": 385,
+        "recovery_rate_pct": 87.23376623376623,
+        "total_profit_jpy": -147450,
+        "hit_rate": 0.051759834368530024
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 472,
+          "n_races": 379,
+          "recovery_rate_pct": 85.3029632905794,
+          "total_profit_jpy": -166150,
+          "hit_rate": 0.048728813559322036
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 11,
+          "n_races": 11,
+          "recovery_rate_pct": 176.3265306122449,
+          "total_profit_jpy": 18700,
+          "hit_rate": 0.18181818181818182
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 5,
+          "n_races": 5,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -11500,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 151,
+          "n_races": 140,
+          "recovery_rate_pct": 38.928067700987306,
+          "total_profit_jpy": -216500,
+          "hit_rate": 0.013245033112582781
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 52,
+          "n_races": 52,
+          "recovery_rate_pct": 78.94736842105263,
+          "total_profit_jpy": -28000,
+          "hit_rate": 0.09615384615384616
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 275,
+          "n_races": 239,
+          "recovery_rate_pct": 116.54725609756098,
+          "total_profit_jpy": 108550,
+          "hit_rate": 0.06545454545454546
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 483,
+          "n_races": 385,
+          "recovery_rate_pct": 87.23376623376623,
+          "total_profit_jpy": -147450,
+          "hit_rate": 0.051759834368530024
+        }
+      ]
+    }
+  ],
+  "q3_month_breakdown": [
+    {
+      "slice_id": "2025-07",
+      "slice_label": "2025年7月",
+      "slice_kind": "month",
+      "period": {
+        "start": "2025-07-01",
+        "end": "2025-07-31"
+      },
+      "summary": {
+        "n_bets": 166,
+        "n_races": 128,
+        "recovery_rate_pct": 66.80989583333333,
+        "total_profit_jpy": -127450,
+        "hit_rate": 0.06626506024096386
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 10,
+          "n_races": 9,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -24000,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 156,
+          "n_races": 121,
+          "recovery_rate_pct": 71.2638888888889,
+          "total_profit_jpy": -103450,
+          "hit_rate": 0.07051282051282051
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 88,
+          "n_races": 78,
+          "recovery_rate_pct": 32.00483091787439,
+          "total_profit_jpy": -140750,
+          "hit_rate": 0.045454545454545456
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 32,
+          "n_races": 31,
+          "recovery_rate_pct": 100.54794520547945,
+          "total_profit_jpy": 400,
+          "hit_rate": 0.125
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 44,
+          "n_races": 38,
+          "recovery_rate_pct": 102.11055276381909,
+          "total_profit_jpy": 2100,
+          "hit_rate": 0.045454545454545456
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 2,
+          "n_races": 2,
+          "recovery_rate_pct": 340.0,
+          "total_profit_jpy": 10800,
+          "hit_rate": 0.5
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 165,
+          "n_races": 128,
+          "recovery_rate_pct": 66.56209150326798,
+          "total_profit_jpy": -127900,
+          "hit_rate": 0.06060606060606061
+        },
+        {
+          "dimension": "bet_type",
+          "bucket": "exacta",
+          "n_bets": 1,
+          "n_races": 1,
+          "recovery_rate_pct": 130.0,
+          "total_profit_jpy": 450,
+          "hit_rate": 1.0
+        }
+      ]
+    },
+    {
+      "slice_id": "2025-08",
+      "slice_label": "2025年8月",
+      "slice_kind": "month",
+      "period": {
+        "start": "2025-08-01",
+        "end": "2025-08-31"
+      },
+      "summary": {
+        "n_bets": 204,
+        "n_races": 156,
+        "recovery_rate_pct": 53.205128205128204,
+        "total_profit_jpy": -219000,
+        "hit_rate": 0.049019607843137254
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 13,
+          "n_races": 12,
+          "recovery_rate_pct": 45.0,
+          "total_profit_jpy": -13200,
+          "hit_rate": 0.07692307692307693
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 191,
+          "n_races": 152,
+          "recovery_rate_pct": 53.648648648648646,
+          "total_profit_jpy": -205800,
+          "hit_rate": 0.04712041884816754
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 2,
+          "n_races": 2,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -4500,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 63,
+          "n_races": 62,
+          "recovery_rate_pct": 43.25581395348837,
+          "total_profit_jpy": -85400,
+          "hit_rate": 0.015873015873015872
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 112,
+          "n_races": 98,
+          "recovery_rate_pct": 54.26900584795321,
+          "total_profit_jpy": -117300,
+          "hit_rate": 0.044642857142857144
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 27,
+          "n_races": 26,
+          "recovery_rate_pct": 79.11504424778761,
+          "total_profit_jpy": -11800,
+          "hit_rate": 0.14814814814814814
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 204,
+          "n_races": 156,
+          "recovery_rate_pct": 53.205128205128204,
+          "total_profit_jpy": -219000,
+          "hit_rate": 0.049019607843137254
+        }
+      ]
+    },
+    {
+      "slice_id": "2025-09",
+      "slice_label": "2025年9月",
+      "slice_kind": "month",
+      "period": {
+        "start": "2025-09-01",
+        "end": "2025-09-30"
+      },
+      "summary": {
+        "n_bets": 153,
+        "n_races": 115,
+        "recovery_rate_pct": 45.52173913043479,
+        "total_profit_jpy": -187950,
+        "hit_rate": 0.0457516339869281
+      },
+      "by_ev_band": [
+        {
+          "dimension": "ev_band",
+          "bucket": "1.25以上",
+          "n_bets": 146,
+          "n_races": 112,
+          "recovery_rate_pct": 39.27272727272727,
+          "total_profit_jpy": -200400,
+          "hit_rate": 0.03424657534246575
+        },
+        {
+          "dimension": "ev_band",
+          "bucket": "1.10-1.25",
+          "n_bets": 7,
+          "n_races": 7,
+          "recovery_rate_pct": 183.0,
+          "total_profit_jpy": 12450,
+          "hit_rate": 0.2857142857142857
+        }
+      ],
+      "by_odds_band": [
+        {
+          "dimension": "odds_band",
+          "bucket": "5.0〜10",
+          "n_bets": 26,
+          "n_races": 26,
+          "recovery_rate_pct": 14.736842105263156,
+          "total_profit_jpy": -48600,
+          "hit_rate": 0.038461538461538464
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "20+",
+          "n_bets": 50,
+          "n_races": 47,
+          "recovery_rate_pct": 33.026315789473685,
+          "total_profit_jpy": -76350,
+          "hit_rate": 0.02
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "10〜20",
+          "n_bets": 75,
+          "n_races": 64,
+          "recovery_rate_pct": 62.743362831858406,
+          "total_profit_jpy": -63150,
+          "hit_rate": 0.05333333333333334
+        },
+        {
+          "dimension": "odds_band",
+          "bucket": "3.0〜5.0",
+          "n_bets": 2,
+          "n_races": 2,
+          "recovery_rate_pct": 103.33333333333334,
+          "total_profit_jpy": 150,
+          "hit_rate": 0.5
+        }
+      ],
+      "by_bet_type": [
+        {
+          "dimension": "bet_type",
+          "bucket": "exacta",
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "total_profit_jpy": -2000,
+          "hit_rate": 0.0
+        },
+        {
+          "dimension": "bet_type",
+          "bucket": "win",
+          "n_bets": 151,
+          "n_races": 115,
+          "recovery_rate_pct": 45.78717201166181,
+          "total_profit_jpy": -185950,
+          "hit_rate": 0.046357615894039736
+        }
+      ]
+    }
+  ],
+  "q3_deploy_score_context": {
+    "n_rows": 523,
+    "mean_deploy_minus_cal_pt": 10.99155348490671,
+    "winners": {
+      "label": "winners",
+      "n_bets": 28,
+      "mean_deploy_minus_cal_pt": 10.387625682973978
+    },
+    "losers": {
+      "label": "losers",
+      "n_bets": 495,
+      "mean_deploy_minus_cal_pt": 11.025715057541289
+    },
+    "purchased_win": {
+      "n_bets": 28,
+      "n_races": 28,
+      "recovery_rate_pct": 1250.1886792452829,
+      "total_profit_jpy": 609600,
+      "hit_rate": 1.0
+    },
+    "purchased_lose": {
+      "n_bets": 495,
+      "n_races": 390,
+      "recovery_rate_pct": 0.0,
+      "total_profit_jpy": -1144000,
+      "hit_rate": 0.0
+    },
+    "by_bet_type_losers": [
+      {
+        "dimension": "bet_type",
+        "bucket": "exacta",
+        "n_bets": 2,
+        "n_races": 1,
+        "recovery_rate_pct": 0.0,
+        "total_profit_jpy": -2000,
+        "hit_rate": 0.0
+      },
+      {
+        "dimension": "bet_type",
+        "bucket": "win",
+        "n_bets": 493,
+        "n_races": 390,
+        "recovery_rate_pct": 0.0,
+        "total_profit_jpy": -1142000,
+        "hit_rate": 0.0
+      }
+    ]
+  },
+  "conclusions": {
+    "q3_focus_recovery_rate_pct": 55.35505430242272,
+    "q2_focus_recovery_rate_pct": 103.50245946438332,
+    "q3_vs_q2_delta_pt": -48.1474051619606,
+    "primary_drivers": [
+      "オッズ帯 10〜20 が Q3 最低 ROI 49.3%",
+      "2025年9月 が Q3 内最悪 45.5%",
+      "外れ券種 exacta ROI 0.0%"
+    ],
+    "recommended_next_step": "2025 Q3 の中オッズ帯 (5-10) と 7-8 月の買い方見直し。L3 再学習前に券種/オッズ帯ゲート試算"
+  }
+}

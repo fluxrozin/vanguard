@@ -1,0 +1,344 @@
+{
+  "generated_at": "2026-06-14T13:18:00.445477+00:00",
+  "baseline_oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "remediated_oof_path": "artifacts/monitoring/stage1_deploy_pre2025_retrain/oof_deploy_calibrated_v3_pre2025_for_audit.csv",
+  "performance_test_period": "2025-01-01--2026-06-07",
+  "baseline_metrics": {
+    "available": true,
+    "n_bets": 408,
+    "n_bet_races": 408,
+    "total_bet": 557100,
+    "total_profit": -41540,
+    "roi": 0.9254352898940944,
+    "roi_pct": 92.54352898940944,
+    "hit_rate": 0.0857843137254902,
+    "max_drawdown": -1.040240518038853,
+    "risk_advanced": {
+      "available": true,
+      "n_races": 408,
+      "sortino_ratio": 0.01666666666666666,
+      "calmar_ratio": -0.3993307247665629,
+      "var_95_pct": -100.0,
+      "cvar_95_pct": -100.0,
+      "mean_race_return": 0.01666666666666666
+    }
+  },
+  "remediated_metrics": {
+    "available": true,
+    "n_bets": 445,
+    "n_bet_races": 443,
+    "total_bet": 603300,
+    "total_profit": -196890,
+    "roi": 0.673644952759821,
+    "roi_pct": 67.3644952759821,
+    "hit_rate": 0.051685393258426963,
+    "max_drawdown": -2.5470703125,
+    "risk_advanced": {
+      "available": true,
+      "n_races": 443,
+      "sortino_ratio": -0.3182844243792325,
+      "calmar_ratio": -0.7730057510927077,
+      "var_95_pct": -100.0,
+      "cvar_95_pct": -100.0,
+      "mean_race_return": -0.3182844243792325
+    }
+  },
+  "profit_delta_total": -155350,
+  "race_counts": {
+    "baseline": 408,
+    "remediated": 443,
+    "only_baseline": 367,
+    "only_remediated": 402,
+    "both": 41
+  },
+  "profit_attribution": {
+    "only_baseline_lost": -17880,
+    "only_remediated_gained": -149830,
+    "both_races_delta": -23400
+  },
+  "top_negative_delta_races": [
+    {
+      "race_id": "202506150507",
+      "category": "only_baseline",
+      "profit_baseline": 22620.0,
+      "profit_remediated": NaN,
+      "profit_delta": -22620.0
+    },
+    {
+      "race_id": "202601180812",
+      "category": "only_baseline",
+      "profit_baseline": 21960.0,
+      "profit_remediated": NaN,
+      "profit_delta": -21960.0
+    },
+    {
+      "race_id": "202604120605",
+      "category": "both",
+      "profit_baseline": 20150.0,
+      "profit_remediated": -1200.0,
+      "profit_delta": -21350.0
+    },
+    {
+      "race_id": "202508100707",
+      "category": "only_baseline",
+      "profit_baseline": 20640.0,
+      "profit_remediated": NaN,
+      "profit_delta": -20640.0
+    },
+    {
+      "race_id": "202601050810",
+      "category": "only_baseline",
+      "profit_baseline": 20160.0,
+      "profit_remediated": NaN,
+      "profit_delta": -20160.0
+    },
+    {
+      "race_id": "202501260604",
+      "category": "only_baseline",
+      "profit_baseline": 20000.0,
+      "profit_remediated": NaN,
+      "profit_delta": -20000.0
+    },
+    {
+      "race_id": "202508240401",
+      "category": "only_baseline",
+      "profit_baseline": 18600.0,
+      "profit_remediated": NaN,
+      "profit_delta": -18600.0
+    },
+    {
+      "race_id": "202509140611",
+      "category": "only_baseline",
+      "profit_baseline": 18150.0,
+      "profit_remediated": NaN,
+      "profit_delta": -18150.0
+    },
+    {
+      "race_id": "202601100612",
+      "category": "only_baseline",
+      "profit_baseline": 15480.0,
+      "profit_remediated": NaN,
+      "profit_delta": -15480.0
+    },
+    {
+      "race_id": "202604180912",
+      "category": "only_baseline",
+      "profit_baseline": 14690.0,
+      "profit_remediated": NaN,
+      "profit_delta": -14690.0
+    },
+    {
+      "race_id": "202512070601",
+      "category": "only_baseline",
+      "profit_baseline": 14040.0,
+      "profit_remediated": NaN,
+      "profit_delta": -14040.0
+    },
+    {
+      "race_id": "202512280606",
+      "category": "only_baseline",
+      "profit_baseline": 13140.0,
+      "profit_remediated": NaN,
+      "profit_delta": -13140.0
+    },
+    {
+      "race_id": "202601240803",
+      "category": "only_baseline",
+      "profit_baseline": 13000.0,
+      "profit_remediated": NaN,
+      "profit_delta": -13000.0
+    },
+    {
+      "race_id": "202511020508",
+      "category": "only_baseline",
+      "profit_baseline": 12960.0,
+      "profit_remediated": NaN,
+      "profit_delta": -12960.0
+    },
+    {
+      "race_id": "202602081003",
+      "category": "only_baseline",
+      "profit_baseline": 12420.0,
+      "profit_remediated": NaN,
+      "profit_delta": -12420.0
+    },
+    {
+      "race_id": "202603220710",
+      "category": "only_baseline",
+      "profit_baseline": 12000.0,
+      "profit_remediated": NaN,
+      "profit_delta": -12000.0
+    },
+    {
+      "race_id": "202509070110",
+      "category": "only_baseline",
+      "profit_baseline": 11960.0,
+      "profit_remediated": NaN,
+      "profit_delta": -11960.0
+    },
+    {
+      "race_id": "202606060512",
+      "category": "only_baseline",
+      "profit_baseline": 11960.0,
+      "profit_remediated": NaN,
+      "profit_delta": -11960.0
+    },
+    {
+      "race_id": "202510190512",
+      "category": "only_baseline",
+      "profit_baseline": 11700.0,
+      "profit_remediated": NaN,
+      "profit_delta": -11700.0
+    },
+    {
+      "race_id": "202604050607",
+      "category": "only_baseline",
+      "profit_baseline": 11520.0,
+      "profit_remediated": NaN,
+      "profit_delta": -11520.0
+    }
+  ],
+  "top_positive_delta_races": [
+    {
+      "race_id": "202502151001",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 28960.0,
+      "profit_delta": 28960.0
+    },
+    {
+      "race_id": "202604120606",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 24480.0,
+      "profit_delta": 24480.0
+    },
+    {
+      "race_id": "202506080510",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 24160.0,
+      "profit_delta": 24160.0
+    },
+    {
+      "race_id": "202604120611",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 22800.0,
+      "profit_delta": 22800.0
+    },
+    {
+      "race_id": "202601180809",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 20550.0,
+      "profit_delta": 20550.0
+    },
+    {
+      "race_id": "202505040409",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 19800.0,
+      "profit_delta": 19800.0
+    },
+    {
+      "race_id": "202507190306",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 19650.0,
+      "profit_delta": 19650.0
+    },
+    {
+      "race_id": "202605310810",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 18720.0,
+      "profit_delta": 18720.0
+    },
+    {
+      "race_id": "202605170806",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 18200.0,
+      "profit_delta": 18200.0
+    },
+    {
+      "race_id": "202504260802",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 17920.0,
+      "profit_delta": 17920.0
+    },
+    {
+      "race_id": "202604180306",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 17460.0,
+      "profit_delta": 17460.0
+    },
+    {
+      "race_id": "202508160707",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 15480.0,
+      "profit_delta": 15480.0
+    },
+    {
+      "race_id": "202501130707",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 15240.0,
+      "profit_delta": 15240.0
+    },
+    {
+      "race_id": "202504130603",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 13860.0,
+      "profit_delta": 13860.0
+    },
+    {
+      "race_id": "202504050904",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 12960.0,
+      "profit_delta": 12960.0
+    },
+    {
+      "race_id": "202509200607",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 12040.0,
+      "profit_delta": 12040.0
+    },
+    {
+      "race_id": "202512060608",
+      "category": "both",
+      "profit_baseline": -1500.0,
+      "profit_remediated": 10140.0,
+      "profit_delta": 11640.0
+    },
+    {
+      "race_id": "202512270909",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 11340.0,
+      "profit_delta": 11340.0
+    },
+    {
+      "race_id": "202512270602",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 10600.0,
+      "profit_delta": 10600.0
+    },
+    {
+      "race_id": "202604260302",
+      "category": "only_remediated",
+      "profit_baseline": NaN,
+      "profit_remediated": 10200.0,
+      "profit_delta": 10200.0
+    }
+  ],
+  "diff_csv": "artifacts/monitoring/stage1_deploy_pre2025_retrain/remediation/defensive_race_diff.csv"
+}

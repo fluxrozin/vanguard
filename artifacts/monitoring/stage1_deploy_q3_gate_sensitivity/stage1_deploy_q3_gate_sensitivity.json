@@ -1,0 +1,1006 @@
+{
+  "generated_at": "2026-06-14T09:11:45.756104+00:00",
+  "purchased_cache": "artifacts/monitoring/stage1_deploy_q3_condition_analysis/focus_purchased_v3_cache.csv",
+  "method": "post_purchase_counterfactual",
+  "fpa009_baseline": {
+    "overall_recovery_rate_pct": 91.12,
+    "year_2025_recovery_rate_pct": 86.02,
+    "year_2026_ytd_recovery_rate_pct": 103.34,
+    "q_2025_q3_recovery_rate_pct": 55.35
+  },
+  "baseline_validation": {
+    "overall_recovery_rate_pct": 91.12310879527905,
+    "year_2025_recovery_rate_pct": 86.01566672601032,
+    "q_2025_q3_recovery_rate_pct": 55.35505430242272
+  },
+  "scenarios": [
+    {
+      "key": "baseline",
+      "label": "現行 (ゲートなし)",
+      "excluded_odds_bands": [],
+      "excluded_months": [],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 2713,
+          "n_races": 2124,
+          "recovery_rate_pct": 91.12310879527905,
+          "total_profit_jpy": -565600,
+          "hit_rate": 0.058238112790269074
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 1921,
+          "n_races": 1498,
+          "recovery_rate_pct": 86.01566672601032,
+          "total_profit_jpy": -628400,
+          "hit_rate": 0.05674128058302967
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 792,
+          "n_races": 626,
+          "recovery_rate_pct": 103.34398296059636,
+          "total_profit_jpy": 62800,
+          "hit_rate": 0.06186868686868687
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 523,
+          "n_races": 399,
+          "recovery_rate_pct": 55.35505430242272,
+          "total_profit_jpy": -534400,
+          "hit_rate": 0.05353728489483748
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 166,
+          "n_races": 128,
+          "recovery_rate_pct": 66.80989583333333,
+          "total_profit_jpy": -127450,
+          "hit_rate": 0.06626506024096386
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 204,
+          "n_races": 156,
+          "recovery_rate_pct": 53.205128205128204,
+          "total_profit_jpy": -219000,
+          "hit_rate": 0.049019607843137254
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 153,
+          "n_races": 115,
+          "recovery_rate_pct": 45.52173913043479,
+          "total_profit_jpy": -187950,
+          "hit_rate": 0.0457516339869281
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 0.00505430242272098,
+      "year_2025_recovery_rate_pct": 86.01566672601032,
+      "overall_recovery_rate_pct": 91.12310879527905,
+      "bets_removed_vs_baseline": 0
+    },
+    {
+      "key": "exclude_odds_10_20",
+      "label": "10〜20 倍帯除外",
+      "excluded_odds_bands": [
+        "10〜20"
+      ],
+      "excluded_months": [],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 1273,
+          "n_races": 1134,
+          "recovery_rate_pct": 93.49697960818342,
+          "total_profit_jpy": -194850,
+          "hit_rate": 0.056559308719560095
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 901,
+          "n_races": 801,
+          "recovery_rate_pct": 87.35167588521723,
+          "total_profit_jpy": -267550,
+          "hit_rate": 0.05549389567147614
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 372,
+          "n_races": 333,
+          "recovery_rate_pct": 108.25198637911464,
+          "total_profit_jpy": 72700,
+          "hit_rate": 0.05913978494623656
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 248,
+          "n_races": 217,
+          "recovery_rate_pct": 62.198581560283685,
+          "total_profit_jpy": -213200,
+          "hit_rate": 0.06048387096774194
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 92,
+          "n_races": 83,
+          "recovery_rate_pct": 51.91489361702127,
+          "total_profit_jpy": -101700,
+          "hit_rate": 0.05434782608695652
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 78,
+          "n_races": 66,
+          "recovery_rate_pct": 28.888888888888886,
+          "total_profit_jpy": -124800,
+          "hit_rate": 0.038461538461538464
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 6.848581560283684,
+      "year_2025_recovery_rate_pct": 87.35167588521723,
+      "overall_recovery_rate_pct": 93.49697960818342,
+      "bets_removed_vs_baseline": 1440
+    },
+    {
+      "key": "exclude_odds_20_plus",
+      "label": "20 倍超除外",
+      "excluded_odds_bands": [
+        "20+"
+      ],
+      "excluded_months": [],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 1813,
+          "n_races": 1534,
+          "recovery_rate_pct": 82.27292000376897,
+          "total_profit_jpy": -752550,
+          "hit_rate": 0.06563706563706563
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 1298,
+          "n_races": 1095,
+          "recovery_rate_pct": 78.96189311564265,
+          "total_profit_jpy": -636550,
+          "hit_rate": 0.06471494607087827
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 515,
+          "n_races": 439,
+          "recovery_rate_pct": 90.48790487904878,
+          "total_profit_jpy": -116000,
+          "hit_rate": 0.06796116504854369
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 366,
+          "n_races": 303,
+          "recovery_rate_pct": 55.01200480192077,
+          "total_profit_jpy": -374750,
+          "hit_rate": 0.06557377049180328
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 122,
+          "n_races": 100,
+          "recovery_rate_pct": 54.46397188049209,
+          "total_profit_jpy": -129550,
+          "hit_rate": 0.07377049180327869
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 141,
+          "n_races": 117,
+          "recovery_rate_pct": 57.92125984251969,
+          "total_profit_jpy": -133600,
+          "hit_rate": 0.06382978723404255
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 103,
+          "n_races": 86,
+          "recovery_rate_pct": 51.688311688311686,
+          "total_profit_jpy": -111600,
+          "hit_rate": 0.05825242718446602
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": -0.33799519807923417,
+      "year_2025_recovery_rate_pct": 78.96189311564265,
+      "overall_recovery_rate_pct": 82.27292000376897,
+      "bets_removed_vs_baseline": 900
+    },
+    {
+      "key": "exclude_odds_mid_high",
+      "label": "10 倍超除外 (10〜20 + 20+)",
+      "excluded_odds_bands": [
+        "10〜20",
+        "20+"
+      ],
+      "excluded_months": [],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 373,
+          "n_races": 359,
+          "recovery_rate_pct": 56.109897689389584,
+          "total_profit_jpy": -381800,
+          "hit_rate": 0.08847184986595175
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 278,
+          "n_races": 269,
+          "recovery_rate_pct": 57.41427247451344,
+          "total_profit_jpy": -275700,
+          "hit_rate": 0.08992805755395683
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 95,
+          "n_races": 90,
+          "recovery_rate_pct": 52.31460674157303,
+          "total_profit_jpy": -106100,
+          "hit_rate": 0.08421052631578947
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 91,
+          "n_races": 89,
+          "recovery_rate_pct": 73.225,
+          "total_profit_jpy": -53550,
+          "hit_rate": 0.12087912087912088
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 34,
+          "n_races": 33,
+          "recovery_rate_pct": 114.45161290322581,
+          "total_profit_jpy": 11200,
+          "hit_rate": 0.14705882352941177
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 29,
+          "n_races": 28,
+          "recovery_rate_pct": 73.27868852459017,
+          "total_profit_jpy": -16300,
+          "hit_rate": 0.13793103448275862
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 28,
+          "n_races": 28,
+          "recovery_rate_pct": 21.21951219512195,
+          "total_profit_jpy": -48450,
+          "hit_rate": 0.07142857142857142
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 17.874999999999993,
+      "year_2025_recovery_rate_pct": 57.41427247451344,
+      "overall_recovery_rate_pct": 56.109897689389584,
+      "bets_removed_vs_baseline": 2340
+    },
+    {
+      "key": "exclude_months_08_09",
+      "label": "8〜9 月停止",
+      "excluded_odds_bands": [],
+      "excluded_months": [
+        8,
+        9
+      ],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 2356,
+          "n_races": 1853,
+          "recovery_rate_pct": 97.14586406649155,
+          "total_profit_jpy": -158650,
+          "hit_rate": 0.05984719864176571
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 1564,
+          "n_races": 1227,
+          "recovery_rate_pct": 93.98331793729284,
+          "total_profit_jpy": -221450,
+          "hit_rate": 0.058823529411764705
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 792,
+          "n_races": 626,
+          "recovery_rate_pct": 103.34398296059636,
+          "total_profit_jpy": 62800,
+          "hit_rate": 0.06186868686868687
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 166,
+          "n_races": 128,
+          "recovery_rate_pct": 66.80989583333333,
+          "total_profit_jpy": -127450,
+          "hit_rate": 0.06626506024096386
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 166,
+          "n_races": 128,
+          "recovery_rate_pct": 66.80989583333333,
+          "total_profit_jpy": -127450,
+          "hit_rate": 0.06626506024096386
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 11.459895833333327,
+      "year_2025_recovery_rate_pct": 93.98331793729284,
+      "overall_recovery_rate_pct": 97.14586406649155,
+      "bets_removed_vs_baseline": 357
+    },
+    {
+      "key": "shrink_08_09_half",
+      "label": "8〜9 月 stake 50%",
+      "excluded_odds_bands": [],
+      "excluded_months": [],
+      "stake_scale_by_month": {
+        "8": 0.5,
+        "9": 0.5
+      },
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 2713,
+          "n_races": 2124,
+          "recovery_rate_pct": 93.92927193173627,
+          "total_profit_jpy": -362125,
+          "hit_rate": 0.058238112790269074
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 1921,
+          "n_races": 1498,
+          "recovery_rate_pct": 89.60326392796848,
+          "total_profit_jpy": -424925,
+          "hit_rate": 0.05674128058302967
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 792,
+          "n_races": 626,
+          "recovery_rate_pct": 103.34398296059636,
+          "total_profit_jpy": 62800,
+          "hit_rate": 0.06186868686868687
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 523,
+          "n_races": 399,
+          "recovery_rate_pct": 58.13725490196079,
+          "total_profit_jpy": -330925,
+          "hit_rate": 0.05353728489483748
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 166,
+          "n_races": 128,
+          "recovery_rate_pct": 66.80989583333333,
+          "total_profit_jpy": -127450,
+          "hit_rate": 0.06626506024096386
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 204,
+          "n_races": 156,
+          "recovery_rate_pct": 53.205128205128204,
+          "total_profit_jpy": -109500,
+          "hit_rate": 0.049019607843137254
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 153,
+          "n_races": 115,
+          "recovery_rate_pct": 45.52173913043479,
+          "total_profit_jpy": -93975,
+          "hit_rate": 0.0457516339869281
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 2.787254901960786,
+      "year_2025_recovery_rate_pct": 89.60326392796848,
+      "overall_recovery_rate_pct": 93.92927193173627,
+      "bets_removed_vs_baseline": 0
+    },
+    {
+      "key": "exclude_10_20_and_08_09",
+      "label": "10〜20 除外 + 8〜9 月停止",
+      "excluded_odds_bands": [
+        "10〜20"
+      ],
+      "excluded_months": [
+        8,
+        9
+      ],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 1103,
+          "n_races": 985,
+          "recovery_rate_pct": 101.21296899551604,
+          "total_profit_jpy": 31650,
+          "hit_rate": 0.05802357207615594
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 731,
+          "n_races": 652,
+          "recovery_rate_pct": 97.62483365156513,
+          "total_profit_jpy": -41050,
+          "hit_rate": 0.057455540355677154
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 372,
+          "n_races": 333,
+          "recovery_rate_pct": 108.25198637911464,
+          "total_profit_jpy": 72700,
+          "hit_rate": 0.05913978494623656
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 52.1641242937853,
+      "year_2025_recovery_rate_pct": 97.62483365156513,
+      "overall_recovery_rate_pct": 101.21296899551604,
+      "bets_removed_vs_baseline": 1610
+    },
+    {
+      "key": "exclude_10_20_shrink_08_09",
+      "label": "10〜20 除外 + 8〜9 月 stake 50%",
+      "excluded_odds_bands": [
+        "10〜20"
+      ],
+      "excluded_months": [],
+      "stake_scale_by_month": {
+        "8": 0.5,
+        "9": 0.5
+      },
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 1273,
+          "n_races": 1134,
+          "recovery_rate_pct": 97.08862566005423,
+          "total_profit_jpy": -81600,
+          "hit_rate": 0.056559308719560095
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 901,
+          "n_races": 801,
+          "recovery_rate_pct": 91.97106878967635,
+          "total_profit_jpy": -154300,
+          "hit_rate": 0.05549389567147614
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 372,
+          "n_races": 333,
+          "recovery_rate_pct": 108.25198637911464,
+          "total_profit_jpy": 72700,
+          "hit_rate": 0.05913978494623656
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 248,
+          "n_races": 217,
+          "recovery_rate_pct": 73.0229419703104,
+          "total_profit_jpy": -99950,
+          "hit_rate": 0.06048387096774194
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 92,
+          "n_races": 83,
+          "recovery_rate_pct": 51.91489361702127,
+          "total_profit_jpy": -50850,
+          "hit_rate": 0.05434782608695652
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 78,
+          "n_races": 66,
+          "recovery_rate_pct": 28.888888888888886,
+          "total_profit_jpy": -62400,
+          "hit_rate": 0.038461538461538464
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 17.672941970310397,
+      "year_2025_recovery_rate_pct": 91.97106878967635,
+      "overall_recovery_rate_pct": 97.08862566005423,
+      "bets_removed_vs_baseline": 1440
+    }
+  ],
+  "conclusions": {
+    "recommended_scenario": {
+      "key": "exclude_10_20_and_08_09",
+      "label": "10〜20 除外 + 8〜9 月停止",
+      "year_2025_recovery_rate_pct": 97.62483365156513,
+      "q3_vs_fpa009_delta_pt": 52.1641242937853,
+      "overall_recovery_rate_pct": 101.21296899551604,
+      "gate_100_2025": false,
+      "reason": "2025通年 97.6% · Q3 Δ +52.2 pt · 全体 101.2%",
+      "recommended_next_step": "MILP 前オッズ帯/月次ゲートを remediation に組込み · FPA010 監査"
+    },
+    "best_q3_improvement": {
+      "key": "exclude_10_20_and_08_09",
+      "label": "10〜20 除外 + 8〜9 月停止",
+      "excluded_odds_bands": [
+        "10〜20"
+      ],
+      "excluded_months": [
+        8,
+        9
+      ],
+      "stake_scale_by_month": {},
+      "slices": [
+        {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 1103,
+          "n_races": 985,
+          "recovery_rate_pct": 101.21296899551604,
+          "total_profit_jpy": 31650,
+          "hit_rate": 0.05802357207615594
+        },
+        {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 731,
+          "n_races": 652,
+          "recovery_rate_pct": 97.62483365156513,
+          "total_profit_jpy": -41050,
+          "hit_rate": 0.057455540355677154
+        },
+        {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 372,
+          "n_races": 333,
+          "recovery_rate_pct": 108.25198637911464,
+          "total_profit_jpy": 72700,
+          "hit_rate": 0.05913978494623656
+        },
+        {
+          "slice_id": "q_2025_q3",
+          "slice_label": "2025 Q3",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        }
+      ],
+      "q3_month_breakdown": [
+        {
+          "slice_id": "2025-07",
+          "slice_label": "2025年7月",
+          "period": {
+            "start": "2025-07-01",
+            "end": "2025-07-31"
+          },
+          "n_bets": 78,
+          "n_races": 68,
+          "recovery_rate_pct": 107.5141242937853,
+          "total_profit_jpy": 13300,
+          "hit_rate": 0.08974358974358974
+        },
+        {
+          "slice_id": "2025-08",
+          "slice_label": "2025年8月",
+          "period": {
+            "start": "2025-08-01",
+            "end": "2025-08-31"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        },
+        {
+          "slice_id": "2025-09",
+          "slice_label": "2025年9月",
+          "period": {
+            "start": "2025-09-01",
+            "end": "2025-09-30"
+          },
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "total_profit_jpy": 0
+        }
+      ],
+      "q3_vs_fpa009_delta_pt": 52.1641242937853,
+      "year_2025_recovery_rate_pct": 97.62483365156513,
+      "overall_recovery_rate_pct": 101.21296899551604,
+      "bets_removed_vs_baseline": 1610
+    }
+  }
+}
