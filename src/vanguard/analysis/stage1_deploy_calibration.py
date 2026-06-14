@@ -34,6 +34,7 @@ logger = structlog.get_logger()
 DEPLOY_CALIBRATED_COLUMN = "pred_proba_deploy_calibrated"
 DEFAULT_COMPARISON_START = "2025-01-01"
 DEFAULT_COMPARISON_END = "2026-06-07"
+PRE2026_TRAIN_END = "2025-12-31"
 CALIBRATION_BIN_COUNT = 5
 AUC_DROP_TOLERANCE = 0.02
 
@@ -53,6 +54,14 @@ class DeployCalibrationSpec:
 
 DEFAULT_SPEC = DeployCalibrationSpec(
     calibrator_id="stage1_deploy_calibrator_v1",
+    input_col=DEPLOY_PROBA_COLUMN,
+    output_col=DEPLOY_CALIBRATED_COLUMN,
+    target_col="target_win",
+    method="isotonic",
+)
+
+PRE2026_V3_SPEC = DeployCalibrationSpec(
+    calibrator_id="stage1_deploy_calibrator_v3_pre2026",
     input_col=DEPLOY_PROBA_COLUMN,
     output_col=DEPLOY_CALIBRATED_COLUMN,
     target_col="target_win",
@@ -140,6 +149,35 @@ def apply_full_deploy_calibrator(
         msg = "Isotonic 校正器の型が不正"
         raise TypeError(msg)
     return _apply_isotonic(calibrator, x)
+
+
+def apply_train_window_deploy_calibration(
+    frame: pd.DataFrame,
+    *,
+    train_start: str | None = None,
+    train_end: str = PRE2026_TRAIN_END,
+    method: DeployCalibrationMethod = "isotonic",
+    input_col: str = DEPLOY_PROBA_COLUMN,
+    output_col: str = DEPLOY_CALIBRATED_COLUMN,
+    target_col: str = "target_win",
+) -> pd.DataFrame:
+    """指定学習窓で fit した校正器を全行へ適用する (pre-2026 v3 用)."""
+    _require_columns(frame, columns=("race_date", input_col, target_col))
+    train = _filter_by_date(frame, start=train_start, end=train_end)
+    if len(train) < 50:
+        msg = f"学習窓の行数が不足: {len(train)}"
+        raise ValueError(msg)
+    model = fit_full_deploy_calibrator(
+        train,
+        method=method,
+        input_col=input_col,
+        target_col=target_col,
+    )
+    raw = pd.to_numeric(frame[input_col], errors="coerce").fillna(0.0).to_numpy()
+    calibrated = apply_full_deploy_calibrator(raw, calibrator=model, method=method)
+    work = frame.copy()
+    work[output_col] = calibrated
+    return work
 
 
 def _filter_by_date(
@@ -386,6 +424,88 @@ def run_deploy_calibration_fit(
         "deploy_calibration_fit_complete",
         method=method,
         calibrated_csv=str(calibrated_csv),
+        json_path=str(json_path),
+    )
+    return artifact
+
+
+def run_deploy_pre2026_calibration_fit(
+    *,
+    input_path: Path,
+    output_root: Path,
+    json_path: Path,
+    comparison_start: str = DEFAULT_COMPARISON_START,
+    comparison_end: str = DEFAULT_COMPARISON_END,
+    train_start: str | None = None,
+    train_end: str = PRE2026_TRAIN_END,
+    method: DeployCalibrationMethod = "isotonic",
+    audit_csv_name: str = "oof_deploy_calibrated_v3_for_audit.csv",
+    calibrated_csv_name: str = "oof_deploy_rescore_calibrated_v3.csv",
+    calibrator_name: str = "stage1_deploy_calibrator_v3_pre2026.joblib",
+    spec: DeployCalibrationSpec = PRE2026_V3_SPEC,
+) -> dict[str, Any]:
+    """pre-2026 学習窓 isotonic 校正 (v3) を fit し CSV / joblib / 監査 CSV を出力する."""
+    if not input_path.is_file():
+        msg = f"入力 CSV が無い: {input_path}"
+        raise FileNotFoundError(msg)
+
+    frame = pd.read_csv(input_path)
+    _require_columns(frame, columns=("race_date", DEPLOY_PROBA_COLUMN, "target_win"))
+    if "fold_id" not in frame.columns:
+        frame["fold_id"] = 0
+
+    train = _filter_by_date(frame, start=train_start, end=train_end)
+    calibrated = apply_train_window_deploy_calibration(
+        frame,
+        train_start=train_start,
+        train_end=train_end,
+        method=method,
+    )
+    model = fit_full_deploy_calibrator(train, method=method)
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    calibrated_csv = output_root / calibrated_csv_name
+    calibrated.to_csv(calibrated_csv, index=False)
+
+    calibrator_path = output_root / calibrator_name
+    save_deploy_calibrator_artifact(
+        calibrator=model,
+        method=method,
+        output_path=calibrator_path,
+        spec=spec,
+        fit_rows=len(train),
+    )
+
+    audit_path = output_root / audit_csv_name
+    build_deploy_calibrated_audit_csv(src_path=calibrated_csv, dst_path=audit_path)
+
+    comparison = _filter_by_date(calibrated, start=comparison_start, end=comparison_end)
+    comparison_raw = evaluate_deploy_score_column(comparison, score_col=DEPLOY_PROBA_COLUMN)
+    comparison_calibrated = evaluate_deploy_score_column(comparison, score_col=DEPLOY_CALIBRATED_COLUMN)
+
+    artifact: dict[str, Any] = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "calibration_version": "v3_pre2026_window",
+        "input_path": str(input_path),
+        "output_root": str(output_root),
+        "train_window": {"start": train_start, "end": train_end},
+        "train_rows": len(train),
+        "comparison_period": {"start": comparison_start, "end": comparison_end},
+        "method": method,
+        "calibrator_id": spec.calibrator_id,
+        "calibrated_csv": str(calibrated_csv),
+        "calibrator_path": str(calibrator_path),
+        "audit_csv": str(audit_path),
+        "comparison_raw_deploy": comparison_raw,
+        "comparison_pre2026_calibrated": comparison_calibrated,
+    }
+
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(artifact, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8")
+    logger.info(
+        "deploy_pre2026_calibration_fit_complete",
+        method=method,
+        audit_csv=str(audit_path),
         json_path=str(json_path),
     )
     return artifact

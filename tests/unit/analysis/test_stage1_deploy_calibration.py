@@ -93,6 +93,19 @@ class TestFullDeployCalibrator:
             fit_full_deploy_calibrator(tiny, method="platt")
 
 
+class TestApplyTrainWindowDeployCalibration:
+    """apply_train_window_deploy_calibration のテスト."""
+
+    def test_applies_train_window_fit(self) -> None:
+        """学習窓 fit の校正列が付与されること."""
+        from vanguard.analysis.stage1_deploy_calibration import apply_train_window_deploy_calibration
+
+        frame = _sample_frame(n_per_fold=120)
+        out = apply_train_window_deploy_calibration(frame, train_end="2025-02-28", method="platt")
+        assert DEPLOY_CALIBRATED_COLUMN in out.columns
+        assert out[DEPLOY_CALIBRATED_COLUMN].notna().all()
+
+
 class TestBuildDeployCalibratedAuditCsv:
     """build_deploy_calibrated_audit_csv のテスト."""
 
