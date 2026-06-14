@@ -1,0 +1,107 @@
+{
+  "schema_version": "backtest-report-vNext-2",
+  "review_id": "20260614_u4_production_performance_audit_fpa008_deploy_v4",
+  "review_type": "performance_audit",
+  "generated_at": "2026-06-14T08:16:38.233419+00:00",
+  "approach_version": "pro_preset_quint_backtest_review_v2_full",
+  "guide_reference": "docs/guide/backtest_reporting_guide.md",
+  "command": "uv run python scripts/run_five_presets_performance_audit.py --lineup u4_production --review-id 20260614_u4_production_performance_audit_fpa008_deploy_v4",
+  "git": {
+    "git_sha": "14244b9df1ca6b09db10f4da313b3ffd9cf82f5a",
+    "branch": "main",
+    "dirty": true
+  },
+  "runtime": {
+    "python_version": "3.13.11",
+    "os": "Linux"
+  },
+  "comparison_type": "preset_performance_audit",
+  "purpose": "completed_preset_performance_test",
+  "lineup_mode": "u4_production",
+  "performance_test_period": "2025-01-01--2026-06-07",
+  "sealed_test_period": null,
+  "coverage": {
+    "requested_start": "2025-01-01",
+    "requested_end": "2026-06-07",
+    "actual_data_start": "2025-01-05",
+    "actual_data_end": "2026-06-07",
+    "race_count": 4961,
+    "data_gap_after": null
+  },
+  "model": {
+    "model_id": "v2c_baseline",
+    "model_version": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c",
+    "feature_set_id": "t5_ft_pure_ext_a_snapshot_ablation_baseline_top2",
+    "artifact_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit",
+    "artifact_hash": "ccad81772a99af81b9beaa3a624093cb786690d8bb0abda5bd2e60a197ba22e3",
+    "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv"
+  },
+  "calibration": {
+    "calibrator_id": "bet_type_calibrators_v2c",
+    "calibrator_type": "race_wise_isotonic_per_bet_type",
+    "note": "OOF CSV に較正済み win/show 確率を同梱"
+  },
+  "preset_package": {
+    "package_version": "pro_tactic_u4_v1",
+    "promotion_reference": "phase_t_u4_lane_closure_20260611",
+    "promotion_approach_version": "u_prod_promotion_v1",
+    "standard_reopt_root": "artifacts/portfolio_opt/phase_t_u_v2c_standard_reopt_20260610",
+    "lineup_mode": "u4_production"
+  },
+  "config": {
+    "path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+  },
+  "comparison_targets": [
+    {
+      "system_id": "standard",
+      "preset_id": "standard",
+      "preset_name": "標準",
+      "preset_version": "standard_u4_wide_exclude_v1",
+      "pro_race_tactic": "standard",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "selector_mode": "milp",
+      "config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    },
+    {
+      "system_id": "focus",
+      "preset_id": "focus",
+      "preset_name": "集中",
+      "preset_version": "gamble_v1",
+      "pro_race_tactic": "focus",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "selector_mode": "milp",
+      "config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    },
+    {
+      "system_id": "defensive",
+      "preset_id": "defensive",
+      "preset_name": "守備",
+      "preset_version": "def_s2_wide_exclude_v1",
+      "pro_race_tactic": "defensive",
+      "selector_id": "milp_portfolio_selector",
+      "selector_version": "milp_portfolio_selector_v1",
+      "selector_mode": "milp",
+      "config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+      "config_hash": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5"
+    }
+  ],
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv",
+  "normalize_budget_jpy": 3000,
+  "preset_keys": [
+    "standard",
+    "focus",
+    "defensive"
+  ],
+  "bootstrap": {
+    "method": "block",
+    "block_length": "2 weeks",
+    "n_resamples": 5000,
+    "random_seed": 42
+  }
+}

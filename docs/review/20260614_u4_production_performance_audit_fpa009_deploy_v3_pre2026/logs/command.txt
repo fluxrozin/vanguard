@@ -1,0 +1,1 @@
+uv run python scripts/run_five_presets_performance_audit.py --lineup u4_production --review-id 20260614_u4_production_performance_audit_fpa009_deploy_v3_pre2026
