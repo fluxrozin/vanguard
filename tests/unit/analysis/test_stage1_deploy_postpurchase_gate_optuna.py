@@ -5,7 +5,9 @@ from __future__ import annotations
 import pandas as pd
 
 from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import (
+    ODDS_BAND_3_5,
     ODDS_BAND_5_10,
+    ODDS_BAND_10_20,
     PRESET_PR_REFERENCE_BANDS,
     PresetGateConfig,
     PresetGatedMetrics,
@@ -124,13 +126,68 @@ def test_stake_scale_zero_excludes_month_from_purchase_rate() -> None:
     assert set(gated["race_id"]) == {"std-2", "std-3"}
 
 
+def _collapsed_volume_fixture() -> dict[PresetKey, pd.DataFrame]:
+    """除外ゲートで標準参戦が潰れる合成購入 CSV を返す."""
+    rows: list[dict[str, object]] = []
+    for i in range(100):
+        band = ODDS_BAND_5_10 if i % 5 == 0 else ODDS_BAND_10_20
+        rows.append(
+            {
+                "race_id": f"std-{i}",
+                "race_date": f"2025-{(i % 12) + 1:02d}-15",
+                "bet_amount": 1000,
+                "payout": 1200,
+                "profit": 200,
+                "is_hit": 1,
+                "odds_band": band,
+            }
+        )
+    rows.append(
+        {
+            "race_id": "std-keep",
+            "race_date": "2025-06-01",
+            "bet_amount": 1000,
+            "payout": 1200,
+            "profit": 200,
+            "is_hit": 1,
+            "odds_band": ODDS_BAND_3_5,
+        }
+    )
+    standard = pd.DataFrame(rows)
+    focus = pd.DataFrame(
+        [
+            {
+                "race_id": f"foc-{i}",
+                "race_date": f"2025-{(i % 12) + 1:02d}-01",
+                "bet_amount": 1000,
+                "payout": 1500,
+                "profit": 500,
+                "is_hit": 1,
+                "odds_band": ODDS_BAND_5_10,
+            }
+            for i in range(30)
+        ]
+    )
+    defensive = pd.DataFrame(
+        [
+            {
+                "race_id": f"def-{i}",
+                "race_date": f"2025-{(i % 12) + 1:02d}-10",
+                "bet_amount": 1000,
+                "payout": 1100,
+                "profit": 100,
+                "is_hit": 1,
+                "odds_band": ODDS_BAND_10_20,
+            }
+            for i in range(20)
+        ]
+    )
+    return {"standard": standard, "focus": focus, "defensive": defensive}
+
+
 def test_volume_penalty_reduces_score_for_collapsed_standard() -> None:
     """標準をほぼ全除外するゲートは購入レースが極端に少ないこと."""
-    purchased: dict[PresetKey, pd.DataFrame] = {
-        "standard": pd.read_csv("artifacts/monitoring/stage1_deploy_remediation/standard_purchased_v3_cache.csv"),
-        "focus": pd.read_csv("artifacts/monitoring/stage1_deploy_remediation/focus_purchased_v3_cache.csv"),
-        "defensive": pd.read_csv("artifacts/monitoring/stage1_deploy_remediation/defensive_purchased_v3_cache.csv"),
-    }
+    purchased = _collapsed_volume_fixture()
     collapse = PresetGateConfig(
         exclude_odds_5_10=True,
         exclude_odds_10_20=True,
