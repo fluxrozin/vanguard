@@ -44,10 +44,14 @@ logger = structlog.get_logger()
 DEFAULT_CALIBRATED_V2_OOF = Path(
     "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v2_for_audit.csv"
 )
+DEFAULT_CALIBRATED_V3_OOF = Path(
+    "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+)
 DEFAULT_CALIBRATED_V1_OOF = Path(
     "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_for_audit.csv"
 )
 DEFAULT_OUTPUT_ROOT = Path("artifacts/monitoring/stage1_deploy_remediation")
+DEFAULT_FPA010_REMEDIATION_CONFIG = DEFAULT_OUTPUT_ROOT / "deploy_remediation_config_fpa010.json"
 EVAL_WINDOW_KEY = "performance_audit"
 
 TARGET_ROI_PCT = 100.0
@@ -90,7 +94,15 @@ DEFAULT_MIN_ERI_CACHE_GRID: tuple[float, ...] = (
 DEFAULT_OPTUNA_TRIALS = 120
 DEFAULT_OPTUNA_SEED = 42
 FocusSearchMode = Literal["optuna", "grid"]
-BetTypeProfile = Literal["default", "win_heavy", "exacta_only", "no_trio"]
+BetTypeProfile = Literal[
+    "default",
+    "win_heavy",
+    "exacta_only",
+    "no_trio",
+    "show_heavy",
+    "wide_heavy",
+    "all_adopt",
+]
 
 DEPLOY_OPTUNA_STUDY_NAME = "deploy_focus_remediation_v4"
 _EV_THRESHOLD_FIELDS: tuple[str, ...] = (
@@ -123,6 +135,36 @@ _BET_TYPE_PROFILE_UPDATES: dict[BetTypeProfile, dict[str, float | int]] = {
     "no_trio": {
         "w_trio": 0.0,
         "w_trifecta": 0.0,
+    },
+    # PG-9: 券種自由探索 — 三連系以外をすべて MILP 配分候補に載せる
+    "show_heavy": {
+        "w_show": 0.45,
+        "w_wide": 0.25,
+        "w_win": 0.15,
+        "w_quinella": 0.08,
+        "w_exacta": 0.08,
+        "w_frame_quinella": 0.05,
+        "w_trio": 0.0,
+        "w_trifecta": 0.0,
+    },
+    "wide_heavy": {
+        "w_wide": 0.45,
+        "w_show": 0.25,
+        "w_win": 0.1,
+        "w_quinella": 0.1,
+        "w_exacta": 0.1,
+        "w_trio": 0.0,
+        "w_trifecta": 0.0,
+    },
+    "all_adopt": {
+        "w_show": 0.22,
+        "w_wide": 0.18,
+        "w_win": 0.15,
+        "w_quinella": 0.12,
+        "w_exacta": 0.12,
+        "w_frame_quinella": 0.08,
+        "w_trio": 0.08,
+        "w_trifecta": 0.05,
     },
 }
 DEPLOY_OPTUNA_MIN_EV_PCTILE_MAX = 0.85
@@ -211,6 +253,20 @@ class DeployPortfolioLevers:
 
 
 @dataclass(frozen=True, slots=True)
+class DeployTicketGateParams:
+    """MILP 前の券種オッズ帯 · 月次停止ゲート (FPA010)."""
+
+    excluded_odds_bands: tuple[str, ...] = ()
+    halt_months: tuple[int, ...] = ()
+
+
+FPA010_Q3_TICKET_GATES = DeployTicketGateParams(
+    excluded_odds_bands=("10〜20",),
+    halt_months=(8, 9),
+)
+
+
+@dataclass(frozen=True, slots=True)
 class GambleSnapshot:
     """勝負 MILP 結果のキャッシュ (Optuna trial 再利用用)."""
 
@@ -222,6 +278,25 @@ class GambleSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class DeployStandardParticipation:
+    """標準スロット向け MILP 参戦率レバー (PG-8)."""
+
+    min_eri_delta: float = 0.0
+    max_tickets_total: int = 10
+    ev_threshold_relief: float = 0.0
+    gate_min_ticket_count: int = 1
+
+
+@dataclass(frozen=True, slots=True)
+class DeployDefensiveParticipation:
+    """守備スロット向け MILP 参戦率レバー (PG-8)."""
+
+    min_expected_return_index: float = 1.06
+    max_tickets_total: int = 3
+    min_odds_wide: float = 4.0
+
+
+@dataclass(frozen=True, slots=True)
 class DeployFocusRemediation:
     """集中スロット向け deploy 是正."""
 
@@ -229,6 +304,7 @@ class DeployFocusRemediation:
     gamble_min_eri_extra: float = 0.0
     race_gates: DeployRaceGateParams | None = None
     portfolio_levers: DeployPortfolioLevers | None = None
+    ticket_gates: DeployTicketGateParams | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,9 +312,53 @@ class DeployRemediationConfig:
     """deploy Stage1 校正後の U4 監査是正設定."""
 
     focus: DeployFocusRemediation | None = None
+    standard: DeployStandardParticipation | None = None
+    defensive: DeployDefensiveParticipation | None = None
     calibrated_oof_path: Path = DEFAULT_CALIBRATED_V2_OOF
     generated_at: str | None = None
     notes: str | None = None
+
+
+def standard_participation_to_dict(knobs: DeployStandardParticipation) -> dict[str, object]:
+    """DeployStandardParticipation を JSON 保存可能な dict に変換する."""
+    return {
+        "min_eri_delta": knobs.min_eri_delta,
+        "max_tickets_total": knobs.max_tickets_total,
+        "ev_threshold_relief": knobs.ev_threshold_relief,
+        "gate_min_ticket_count": knobs.gate_min_ticket_count,
+    }
+
+
+def standard_participation_from_saved_dict(data: Mapping[str, object] | None) -> DeployStandardParticipation | None:
+    """保存済み dict から DeployStandardParticipation を復元する."""
+    if not data:
+        return None
+    return DeployStandardParticipation(
+        min_eri_delta=as_float(data.get("min_eri_delta")) or 0.0,
+        max_tickets_total=as_int(data.get("max_tickets_total")) or 10,
+        ev_threshold_relief=as_float(data.get("ev_threshold_relief")) or 0.0,
+        gate_min_ticket_count=as_int(data.get("gate_min_ticket_count")) or 1,
+    )
+
+
+def defensive_participation_to_dict(knobs: DeployDefensiveParticipation) -> dict[str, object]:
+    """DeployDefensiveParticipation を JSON 保存可能な dict に変換する."""
+    return {
+        "min_expected_return_index": knobs.min_expected_return_index,
+        "max_tickets_total": knobs.max_tickets_total,
+        "min_odds_wide": knobs.min_odds_wide,
+    }
+
+
+def defensive_participation_from_saved_dict(data: Mapping[str, object] | None) -> DeployDefensiveParticipation | None:
+    """保存済み dict から DeployDefensiveParticipation を復元する."""
+    if not data:
+        return None
+    return DeployDefensiveParticipation(
+        min_expected_return_index=as_float(data.get("min_expected_return_index")) or 1.06,
+        max_tickets_total=as_int(data.get("max_tickets_total")) or 3,
+        min_odds_wide=as_float(data.get("min_odds_wide")) or 4.0,
+    )
 
 
 def race_gate_params_to_dict(gates: DeployRaceGateParams) -> dict[str, object]:
@@ -280,6 +400,27 @@ def portfolio_levers_to_dict(levers: DeployPortfolioLevers) -> dict[str, object]
         "ev_threshold_bump": levers.ev_threshold_bump,
         "bet_type_profile": levers.bet_type_profile,
     }
+
+
+def ticket_gate_params_to_dict(gates: DeployTicketGateParams) -> dict[str, object]:
+    """DeployTicketGateParams を JSON 保存可能な dict に変換する."""
+    return {
+        "excluded_odds_bands": list(gates.excluded_odds_bands),
+        "halt_months": list(gates.halt_months),
+    }
+
+
+def ticket_gate_params_from_saved_dict(data: Mapping[str, object] | None) -> DeployTicketGateParams | None:
+    """保存済み dict から DeployTicketGateParams を復元する."""
+    if not data:
+        return None
+    bands_raw = data.get("excluded_odds_bands")
+    months_raw = data.get("halt_months")
+    bands = tuple(str(v) for v in bands_raw) if isinstance(bands_raw, list) else ()
+    months = tuple(as_int(v) for v in months_raw) if isinstance(months_raw, list) else ()
+    if not bands and not months:
+        return None
+    return DeployTicketGateParams(excluded_odds_bands=bands, halt_months=months)
 
 
 def portfolio_levers_from_saved_dict(data: Mapping[str, object] | None) -> DeployPortfolioLevers | None:
@@ -352,10 +493,20 @@ def deploy_remediation_to_dict(cfg: DeployRemediationConfig) -> dict[str, object
             focus_payload["race_gates"] = race_gate_params_to_dict(cfg.focus.race_gates)
         if cfg.focus.portfolio_levers is not None:
             focus_payload["portfolio_levers"] = portfolio_levers_to_dict(cfg.focus.portfolio_levers)
+        if cfg.focus.ticket_gates is not None:
+            focus_payload["ticket_gates"] = ticket_gate_params_to_dict(cfg.focus.ticket_gates)
+    standard_payload: dict[str, object] | None = None
+    if cfg.standard is not None:
+        standard_payload = standard_participation_to_dict(cfg.standard)
+    defensive_payload: dict[str, object] | None = None
+    if cfg.defensive is not None:
+        defensive_payload = defensive_participation_to_dict(cfg.defensive)
     return {
         "generated_at": cfg.generated_at or datetime.now(tz=UTC).isoformat(),
         "calibrated_oof_path": str(cfg.calibrated_oof_path),
         "focus": focus_payload,
+        "standard": standard_payload,
+        "defensive": defensive_payload,
         "notes": cfg.notes,
     }
 
@@ -377,14 +528,26 @@ def load_deploy_remediation_config(path: Path) -> DeployRemediationConfig:
             portfolio_levers = portfolio_levers_from_saved_dict(
                 focus_raw.get("portfolio_levers") if isinstance(focus_raw.get("portfolio_levers"), dict) else None
             )
+            ticket_gates = ticket_gate_params_from_saved_dict(
+                focus_raw.get("ticket_gates") if isinstance(focus_raw.get("ticket_gates"), dict) else None
+            )
             focus = DeployFocusRemediation(
                 focus_spec=focus_spec_from_saved_dict(spec_raw),
                 gamble_min_eri_extra=as_float(focus_raw.get("gamble_min_eri_extra")) or 0.0,
                 race_gates=race_gates,
                 portfolio_levers=portfolio_levers,
+                ticket_gates=ticket_gates,
             )
+    standard = standard_participation_from_saved_dict(
+        raw.get("standard") if isinstance(raw.get("standard"), dict) else None
+    )
+    defensive = defensive_participation_from_saved_dict(
+        raw.get("defensive") if isinstance(raw.get("defensive"), dict) else None
+    )
     return DeployRemediationConfig(
         focus=focus,
+        standard=standard,
+        defensive=defensive,
         calibrated_oof_path=Path(str(raw.get("calibrated_oof_path", DEFAULT_CALIBRATED_V2_OOF))),
         generated_at=str(raw.get("generated_at")) if raw.get("generated_at") else None,
         notes=str(raw.get("notes")) if raw.get("notes") else None,
@@ -492,6 +655,7 @@ def _collect_gamble_purchased(
     min_eri_extra: float,
     race_gates: DeployRaceGateParams | None = None,
     portfolio_levers: DeployPortfolioLevers | None = None,
+    ticket_gates: DeployTicketGateParams | None = None,
     max_races_per_window: int = 0,
 ) -> pd.DataFrame:
     """勝負購入済み DataFrame を収集する."""
@@ -499,6 +663,8 @@ def _collect_gamble_purchased(
     levers = portfolio_levers or DeployPortfolioLevers(normalize_budget_jpy=normalize_budget_jpy)
     budget = levers.normalize_budget_jpy if portfolio_levers is not None else normalize_budget_jpy
     spec = gamble_spec_with_focus_gates(min_eri_extra, race_gates=race_gates, portfolio_levers=levers)
+    excluded_odds = frozenset(ticket_gates.excluded_odds_bands) if ticket_gates is not None else None
+    halt_months = frozenset(ticket_gates.halt_months) if ticket_gates is not None else None
     purchased, _, _ = collect_preset_audit_frames(
         spec=spec,
         window_to_path=eval_paths,
@@ -506,6 +672,8 @@ def _collect_gamble_purchased(
         settlement_supplements=supplements,
         max_races_per_window=max_races_per_window,
         normalize_budget_jpy=budget,
+        excluded_odds_bands=excluded_odds,
+        halt_months=halt_months,
     )
     return purchased
 
@@ -1709,3 +1877,32 @@ def run_deploy_joint_remediation(
         "focus_search": focus_result,
         "defensive_diff": defensive_summary,
     }
+
+
+def build_fpa010_remediation_config(
+    *,
+    base_config_path: Path,
+    output_path: Path = DEFAULT_FPA010_REMEDIATION_CONFIG,
+    oof_path: Path = DEFAULT_CALIBRATED_V3_OOF,
+    ticket_gates: DeployTicketGateParams = FPA010_Q3_TICKET_GATES,
+) -> DeployRemediationConfig:
+    """v4 是正正本 + Q3 ゲートを載せた FPA010 用 config を生成する."""
+    base = load_deploy_remediation_config(base_config_path)
+    if base.focus is None:
+        msg = f"base config に focus がありません: {base_config_path}"
+        raise ValueError(msg)
+    focus = DeployFocusRemediation(
+        focus_spec=base.focus.focus_spec,
+        gamble_min_eri_extra=base.focus.gamble_min_eri_extra,
+        race_gates=base.focus.race_gates,
+        portfolio_levers=base.focus.portfolio_levers,
+        ticket_gates=ticket_gates,
+    )
+    cfg = DeployRemediationConfig(
+        focus=focus,
+        calibrated_oof_path=oof_path,
+        generated_at=datetime.now(tz=UTC).isoformat(),
+        notes="FPA010 · v3 OOF · 10〜20 倍除外 · 8〜9 月停止",
+    )
+    save_deploy_remediation_config(output_path, cfg)
+    return cfg

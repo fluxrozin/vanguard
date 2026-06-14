@@ -107,6 +107,26 @@ def _collect_u4_slot_frames(
 
     normalize = cfg.normalize_budget_jpy if cfg.normalize_budget_jpy is not None else RACE_BUDGET_JPY
     if slot.key == "standard":
+        if remediation is not None and remediation.standard is not None:
+            from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
+                collect_standard_purchased_with_participation,
+                standard_spec_with_participation,
+            )
+
+            normalize = cfg.normalize_budget_jpy if cfg.normalize_budget_jpy is not None else RACE_BUDGET_JPY
+            supplements = settlement_supplements or {}
+            purchased = collect_standard_purchased_with_participation(
+                remediation.standard,
+                eval_paths=window_to_path,
+                supplements=supplements,
+                params_toml=cfg.params_toml,
+                normalize_budget_jpy=normalize,
+                max_races_per_window=cfg.max_races_per_window,
+            )
+            skipped = pd.DataFrame()
+            audit_counters: dict[str, int] = {}
+            spec = standard_spec_with_participation(remediation.standard)
+            return purchased, skipped, audit_counters, spec
         purchased, skipped, audit_counters, spec = _collect_slot_frames(
             STANDARD_SLOT,
             window_to_path=window_to_path,
@@ -126,6 +146,7 @@ def _collect_u4_slot_frames(
         min_eri_extra = focus_remediation.gamble_min_eri_extra if focus_remediation is not None else 0.0
         race_gates = focus_remediation.race_gates if focus_remediation is not None else None
         portfolio_levers = focus_remediation.portfolio_levers if focus_remediation is not None else None
+        ticket_gates = focus_remediation.ticket_gates if focus_remediation is not None else None
         if portfolio_levers is not None:
             normalize = portfolio_levers.normalize_budget_jpy
         if min_eri_extra or race_gates is not None or portfolio_levers is not None:
@@ -136,6 +157,8 @@ def _collect_u4_slot_frames(
             )
         else:
             spec = _gamble_spec()
+        excluded_odds = frozenset(ticket_gates.excluded_odds_bands) if ticket_gates is not None else None
+        halt_months = frozenset(ticket_gates.halt_months) if ticket_gates is not None else None
         purchased, skipped, audit_counters = collect_preset_audit_frames(
             spec=spec,
             window_to_path=window_to_path,
@@ -143,6 +166,8 @@ def _collect_u4_slot_frames(
             settlement_supplements=settlement_supplements,
             max_races_per_window=cfg.max_races_per_window,
             normalize_budget_jpy=normalize,
+            excluded_odds_bands=excluded_odds,
+            halt_months=halt_months,
         )
         if focus_remediation is not None:
             oof_frames = [pd.read_csv(path) for path in window_to_path.values()]
@@ -155,6 +180,26 @@ def _collect_u4_slot_frames(
             )
         return purchased, skipped, audit_counters, spec
     if slot.key == "defensive":
+        normalize = cfg.normalize_budget_jpy if cfg.normalize_budget_jpy is not None else RACE_BUDGET_JPY
+        if remediation is not None and remediation.defensive is not None:
+            from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
+                collect_defensive_purchased_with_participation,
+                defensive_spec_with_participation,
+            )
+
+            supplements = settlement_supplements or {}
+            spec = defensive_spec_with_participation(remediation.defensive)
+            purchased = collect_defensive_purchased_with_participation(
+                remediation.defensive,
+                eval_paths=window_to_path,
+                supplements=supplements,
+                params_toml=cfg.params_toml,
+                normalize_budget_jpy=normalize,
+                max_races_per_window=cfg.max_races_per_window,
+            )
+            skipped = pd.DataFrame()
+            audit_counters: dict[str, int] = {}
+            return purchased, skipped, audit_counters, spec
         spec = _defensive_audit_spec()
         purchased, skipped, audit_counters = collect_preset_audit_frames(
             spec=spec,

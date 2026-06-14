@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-06-14T13:56:00.794491+00:00",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+  "params_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "output_root": "artifacts/monitoring/stage1_deploy_remediation",
+  "fpa009_expected_row_counts": {
+    "standard": 692,
+    "focus": 2713,
+    "defensive": 408
+  },
+  "row_counts": {
+    "standard": 692,
+    "focus": 2713,
+    "defensive": 408
+  },
+  "verification": [
+    {
+      "preset_key": "standard",
+      "expected": 692,
+      "actual": 692,
+      "match": true
+    },
+    {
+      "preset_key": "focus",
+      "expected": 2713,
+      "actual": 2713,
+      "match": true
+    },
+    {
+      "preset_key": "defensive",
+      "expected": 408,
+      "actual": 408,
+      "match": true
+    }
+  ],
+  "all_match": true,
+  "cache_paths": {
+    "standard": "artifacts/monitoring/stage1_deploy_remediation/standard_purchased_v3_cache.csv",
+    "focus": "artifacts/monitoring/stage1_deploy_remediation/focus_purchased_v3_cache.csv",
+    "defensive": "artifacts/monitoring/stage1_deploy_remediation/defensive_purchased_v3_cache.csv"
+  }
+}

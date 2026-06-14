@@ -237,6 +237,8 @@ def collect_preset_audit_frames(
     settlement_supplements: dict[str, Path] | None = None,
     max_races_per_window: int = 0,
     normalize_budget_jpy: int | None = None,
+    excluded_odds_bands: frozenset[str] | None = None,
+    halt_months: frozenset[int] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
     """購入済み・見送り候補の決済 DataFrame を返す.
 
@@ -261,6 +263,14 @@ def collect_preset_audit_frames(
         "n_purchased_bets": 0,
     }
     supplements = settlement_supplements or {}
+    odds_exclusions = excluded_odds_bands or frozenset()
+    month_halts = halt_months or frozenset()
+
+    def _ticket_allowed(ticket: PredictionTicket) -> bool:
+        if not odds_exclusions:
+            return True
+        implied = _implied_odds(ticket)
+        return _assign_odds_band(implied) not in odds_exclusions
 
     for window_key, pred_path in window_to_path.items():
         df = _load_oof_predictions(pred_path)
@@ -279,6 +289,10 @@ def collect_preset_audit_frames(
                 continue
             race_date_raw = race_df["race_date"].iloc[0]
             race_date = str(race_date_raw)[:10] if race_date_raw is not None else ""
+            if month_halts and race_date:
+                month = pd.Timestamp(race_date).month
+                if month in month_halts:
+                    continue
             candidates = _build_ticket_candidates(
                 race_id=str(race_id),
                 runners=runners,
@@ -287,6 +301,8 @@ def collect_preset_audit_frames(
                 bracket_by_horse=_bracket_by_horse_for_race(race_df),
             )
             counters["n_candidates_total"] += len(candidates)
+            if odds_exclusions:
+                candidates = [t for t in candidates if _ticket_allowed(t)]
             below_ev = [t for t in candidates if t.expected_return_index < ev_thresholds[t.bet_type]]
             executable = [t for t in candidates if t.expected_return_index >= ev_thresholds[t.bet_type]]
             counters["n_below_ev_threshold"] += len(below_ev)
