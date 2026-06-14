@@ -788,28 +788,28 @@ PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）は **2026-06-04 廃止**。mu
 
 v3 PRO 1 レース（`/race/[raceId]`）の**予測実行 UI** 配置:
 
-| UI 要素    | 文言・挙動                                                                                                                                                       | 実装                                                         |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| ブロック   | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）                                                                                | 各 race page                                                 |
-| 見出し     | **予測実行**                                                                                                                                                     | `<h3>`                                                       |
-| 戦術見出し | **戦術**（ボタン群の直上）                                                                                                                                       | `ProRaceTacticField`                                         |
-| 戦術ボタン | **標準** / **集中** / **守備**（3 択 · Phase T U4 採用ラインアップ）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS`           | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx`   |
-| 連敗ヒント | 選択戦術の **想定最大連敗（過去検証）: 最大 N レース · 最大 M 購入 · 最長低迷 D 日** を戦術ボタン下に表示。配分は自動変更しない。連敗数値は **停止閾値ではない** | `GET /portfolio/budget` → `pro_race_tactic_streak_reference` |
-| 実行ボタン | **予測実行**                                                                                                                                                     | `Button variant="pro"`                                       |
+| UI 要素    | 文言・挙動                                                                                                                                                         | 実装                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| ブロック   | **`<section aria-label="予測実行">`**（Card 不使用。`V2PredictionResult` と同型）                                                                                  | 各 race page                                                 |
+| 見出し     | **予測実行**                                                                                                                                                       | `<h3>`                                                       |
+| 戦術見出し | **戦術**（ボタン群の直上）                                                                                                                                         | `ProRaceTacticField`                                         |
+| 戦術ボタン | **標準(堅実)** / **利益最大** / **別券種**（3 択 · Phase T U4 採用ラインアップ）。各ボタン内に **上限 {n} 円**（2 段表示）。ツールチップは `PRO_RACE_TACTIC_HINTS` | `PRO_RACE_TACTIC_UI_CHOICES` · `pro-race-tactic-field.tsx`   |
+| 連敗ヒント | 選択戦術の **想定最大連敗（過去検証）: 最大 N レース · 最大 M 購入 · 最長低迷 D 日** を戦術ボタン下に表示。配分は自動変更しない。連敗数値は **停止閾値ではない**   | `GET /portfolio/budget` → `pro_race_tactic_streak_reference` |
+| 実行ボタン | **予測実行**                                                                                                                                                       | `Button variant="pro"`                                       |
 
 **廃止**: 戦術フィールド下の「保守は設定上限の 60% 目安…」補足文。PLAY 買い方 UI（`PlayRaceStanceField`）は 2026-06-04 廃止（§9.4.6）。
 
 **API 写し**（`pro_race_tactic` 未指定 = 標準）:
 
-| UI ボタン | リクエスト             | 内部 `strategy_mode` | 備考                                            |
-| --------- | ---------------------- | -------------------- | ----------------------------------------------- |
-| 標準      | `pro_race_tactic=null` | `long_horizon`       | 正本どおり MILP · U4 ワイド除外                 |
-| 集中      | `focus`                | `single_race_opt`    | 実行時 `gamble_v1` · 期待値最大化 (MILP)        |
-| 守備      | `defensive`            | `single_race_opt`    | U4 `def_s2_wide_exclude` · 4.0 倍未満ワイド除外 |
+| UI ボタン  | リクエスト             | 内部 `strategy_mode` | 備考                                            |
+| ---------- | ---------------------- | -------------------- | ----------------------------------------------- |
+| 標準(堅実) | `pro_race_tactic=null` | `long_horizon`       | 正本どおり MILP · U4 ワイド除外 · 堅実 doctrine |
+| 利益最大   | `focus`                | `single_race_opt`    | 実行時 `gamble_v1` · 期待利益最大化 (MILP)      |
+| 別券種     | `defensive`            | `single_race_opt`    | PG-7 券種直交 · API キー `defensive` は維持     |
 
 **U4 本線外（UI 非表示 · API 422）**: `conservative` · `diversify` · `aggressive` — BT 参照用プロファイルのみ維持。
 
-v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用）。旧 snapshot の `aggressive`（v2）は UI 表示 **「勝負（旧:積極）」** → 選択肢 **集中** に正規化。
+v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用）。旧 snapshot の `aggressive`（v2）は UI 表示 **「勝負（旧:積極）」** → 選択肢 **利益最大** に正規化。
 
 **TacticProfile 数値例**（v3 正本・\(B_0=5000\) 円時。詳細は [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py)）:
 

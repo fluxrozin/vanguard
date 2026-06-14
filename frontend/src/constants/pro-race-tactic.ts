@@ -14,19 +14,19 @@ export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
 
 export type TacticProfileVersion = "v2" | "v3";
 
-/** v3 PRO UI で選択可能な戦術（Phase T U4: 集中・守備のみ。`null` = 標準） */
+/** v3 PRO UI で選択可能な戦術（Phase T U4: 利益最大・別券種のみ。`null` = 標準(堅実)） */
 export const PRO_RACE_TACTIC_UI_KEYS = ["focus", "defensive"] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
 
 export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   conservative: "保守",
-  standard: "標準",
+  standard: "標準(堅実)",
   diversify: "分散",
   aggressive: "積極",
   gamble: "勝負",
-  focus: "集中",
-  defensive: "守備",
+  focus: "利益最大",
+  defensive: "別券種",
 };
 
 /** U4 本線外・履歴表示用の長ラベル（UI 選択肢には出さない） */
@@ -44,32 +44,34 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "標準（システム推奨の戦術）",
-  focus: "集中（回収期待幅の最大化）",
-  defensive: "守備（4.0倍未満ワイド除外・期待値厳格化）",
+  standard: "標準(堅実)（ワイド除外 · 下落抑制）",
+  focus: "利益最大（期待利益の最大化）",
+  defensive: "別券種（他枠と違う券種 · 買い目の被りを抑える）",
 };
 
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
-export const LEGACY_GAMBLE_LABEL = "集中（旧: 勝負）";
+export const LEGACY_GAMBLE_LABEL = "利益最大（旧: 勝負）";
 
-/** U4 採用ラインアップ: 標準 + 集中 + 守備 */
+/** U4 採用ラインアップ: 標準(堅実) + 利益最大 + 別券種 */
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
 }> = [
-  { value: null, label: "標準" },
-  { value: "focus", label: "集中" },
-  { value: "defensive", label: "守備" },
+  { value: null, label: "標準(堅実)" },
+  { value: "focus", label: "利益最大" },
+  { value: "defensive", label: "別券種" },
 ];
 
 export const PRO_RACE_TACTIC_HINTS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "ワイド券種を使わない標準運用（U4 採用）",
-  focus: "期待値が見込める買い目を優先して単勝・馬単など高配当券種中心に購入",
+  standard:
+    "週次 MILP 正本の堅実運用。ワイド券種は使わず、参戦は控えめ（doctrine · 下落抑制）",
+  focus:
+    "期待利益が高い買い目を優先。参戦レースが多め（gamble · MILP 利益最大化）",
   defensive:
-    "4.0倍未満のワイドを避け、期待値しきい値を上げた守り型（def_s2_wide_exclude）",
+    "標準(堅実)・利益最大と違う券種の組み合わせで買う。買い目の被りを抑える",
 };
 
 /** Q4 封印戦術の UI 無効化理由（Operator 向け） */
