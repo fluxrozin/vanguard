@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-06-15T17:43:52.481258+00:00",
+  "method": "stage1_l4_production_manifest",
+  "status": "approved_tier_b_production",
+  "production_toml_auto_apply": false,
+  "supersedes": {
+    "shadow_pilot_manifest": "artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json",
+    "council": "docs/analysis/evidence/stage1_deploy_pg6_council_minutes_20260615.md",
+    "note": "PG-6 Tier C shadow remediation を L4 FPA015 Tier B に置換"
+  },
+  "council_evidence": {
+    "pack": "docs/analysis/evidence/stage1_l4_fpa015_production_council_pack_20260615.md",
+    "minutes": "docs/analysis/evidence/stage1_l4_fpa015_production_council_minutes_20260615.md",
+    "adoption_proposal": "docs/analysis/evidence/stage1_l4_fpa015_production_adoption_proposal_20260615.md"
+  },
+  "adoption_tier": "B",
+  "presets": {
+    "standard": {
+      "ui_label": "標準(堅実)",
+      "tier": "C",
+      "mode": "production_tier_b",
+      "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+      "milp_trial": {
+        "source": "PG-L4-1",
+        "trial_number": 56
+      },
+      "postpurchase_gate": {
+        "source": "l4_postpurchase_gate_optuna",
+        "json_path": "artifacts/monitoring/stage1_l4_postpurchase_gates/stage1_l4_postpurchase_gate_standard_optuna.json",
+        "trial_number": 4,
+        "config": {
+          "exclude_odds_under_3": false,
+          "exclude_odds_3_5": true,
+          "exclude_odds_5_10": false,
+          "exclude_odds_10_20": false,
+          "exclude_odds_20_plus": false,
+          "halt_month_07": true,
+          "halt_month_08": false,
+          "halt_month_09": false,
+          "halt_month_10": true,
+          "stake_scale_month_07": 1.0,
+          "stake_scale_month_08": 0.5,
+          "stake_scale_month_09": 1.0,
+          "stake_scale_month_10": 0.5,
+          "apply_mode": "year_2025_q3_only"
+        }
+      },
+      "audit_review_id": "20260615_u4_production_performance_audit_fpa015_l4_phase2_milp_gates",
+      "audit_task": "analysis:stage1-l4-fpa015-audit"
+    },
+    "focus": {
+      "ui_label": "利益最大",
+      "tier": "B",
+      "mode": "production_tier_b",
+      "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+      "milp_trial": {
+        "source": "PG-L4-2",
+        "trial_number": 16
+      },
+      "postpurchase_gate": {
+        "source": "l4_postpurchase_gate_optuna",
+        "json_path": "artifacts/monitoring/stage1_l4_postpurchase_gates/stage1_l4_postpurchase_gate_focus_optuna.json",
+        "trial_number": 38,
+        "config": {
+          "exclude_odds_under_3": false,
+          "exclude_odds_3_5": false,
+          "exclude_odds_5_10": true,
+          "exclude_odds_10_20": true,
+          "exclude_odds_20_plus": false,
+          "halt_month_07": false,
+          "halt_month_08": true,
+          "halt_month_09": true,
+          "halt_month_10": false,
+          "stake_scale_month_07": 1.0,
+          "stake_scale_month_08": 1.0,
+          "stake_scale_month_09": 0.5,
+          "stake_scale_month_10": 1.0,
+          "apply_mode": "year_2025_q3_only"
+        }
+      },
+      "audit_review_id": "20260615_u4_production_performance_audit_fpa015_l4_phase2_milp_gates",
+      "audit_task": "analysis:stage1-l4-fpa015-audit"
+    },
+    "defensive": {
+      "ui_label": "別券種",
+      "tier": "B",
+      "mode": "production_tier_b",
+      "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+      "milp_trial": {
+        "source": "PG-7 decouple",
+        "trial_number": 17
+      },
+      "postpurchase_gate": {
+        "source": "l4_postpurchase_gate_optuna",
+        "json_path": "artifacts/monitoring/stage1_l4_postpurchase_gates/stage1_l4_postpurchase_gate_defensive_optuna.json",
+        "trial_number": 49,
+        "config": {
+          "exclude_odds_under_3": true,
+          "exclude_odds_3_5": false,
+          "exclude_odds_5_10": true,
+          "exclude_odds_10_20": false,
+          "exclude_odds_20_plus": true,
+          "halt_month_07": true,
+          "halt_month_08": true,
+          "halt_month_09": false,
+          "halt_month_10": true,
+          "stake_scale_month_07": 0.0,
+          "stake_scale_month_08": 0.5,
+          "stake_scale_month_09": 0.0,
+          "stake_scale_month_10": 1.0,
+          "apply_mode": "global"
+        }
+      },
+      "audit_review_id": "20260615_u4_production_performance_audit_fpa015_l4_phase2_milp_gates",
+      "audit_task": "analysis:stage1-l4-fpa015-audit"
+    }
+  },
+  "reproduction": {
+    "export": "uv run task analysis:export-stage1-l4-production-config",
+    "fpa015": "uv run task analysis:stage1-l4-fpa015-audit",
+    "milp_cache": "uv run task analysis:stage1-l4-milp-purchased-cache",
+    "gate_optuna": "uv run task analysis:stage1-l4-postpurchase-gate-optuna -- --trials 80 --preset all"
+  }
+}

@@ -1,6 +1,6 @@
 # deploy Stage1 生モデル (L3) 期間別診断
 
-- 生成: 2026-06-14T08:41:32.389938+00:00
+- 生成: 2026-06-15T05:09:59.418622+00:00
 - 比較期間: {'start': '2025-01-01', 'end': '2026-06-07'}
 - 入力: `artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv`
 - JSON: `artifacts/monitoring/stage1_deploy_model_diagnostics/stage1_deploy_l3_period_diagnostics.json`

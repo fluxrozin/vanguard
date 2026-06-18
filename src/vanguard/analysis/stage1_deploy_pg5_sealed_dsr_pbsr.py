@@ -38,11 +38,22 @@ from vanguard.analysis.stage1_deploy_q3_condition_analysis import (
     _filter_purchased_by_dates,
 )
 from vanguard.analysis.stage1_deploy_standard_redesign_optuna import _IDENTITY_GATE
+from vanguard.analysis.stage1_l4_gate7d_combo_audit import (
+    FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG,
+    load_gate7d_bundle_from_json,
+)
+from vanguard.analysis.stage1_l4_milp_purchased_cache import (
+    DEFAULT_OUTPUT_ROOT as DEFAULT_L4_CACHE_ROOT,
+)
+from vanguard.analysis.stage1_l4_phase3_milp_swap_combo_audit import (
+    collect_phase3_milp_swap_purchased,
+)
 
 logger = structlog.get_logger()
 
 DEFAULT_MANIFEST_PATH = Path("artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json")
 DEFAULT_OUTPUT_ROOT = Path("artifacts/monitoring/stage1_deploy_pg5_sealed_dsr_pbsr")
+DEFAULT_HYBRID_OUTPUT_ROOT = Path("artifacts/monitoring/stage1_l4_pg5_focus69_gate7d21_hybrid")
 DEFAULT_PG9_CACHE_ROOT = Path(
     "artifacts/monitoring/stage1_deploy_fpa014_pg9_standard_redesign_audit/pg9_purchased_cache"
 )
@@ -62,6 +73,7 @@ PBO_PASS_MAX = 0.50
 DSR_PASS_MIN = 0.0
 
 Pg5Verdict = Literal["PASS", "FAIL", "PARTIAL"]
+Pg5BundleId = Literal["shadow_pilot", "focus69_gate7d21_hybrid"]
 
 
 class Pg5SealedPresetRow(TypedDict, total=False):
@@ -89,8 +101,14 @@ class Pg5SelectionBiasRow(TypedDict, total=False):
     passes_pbo: bool
 
 
-def format_pg5_command(*, manifest_path: Path = DEFAULT_MANIFEST_PATH) -> str:
+def format_pg5_command(
+    *,
+    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    bundle_id: Pg5BundleId = "shadow_pilot",
+) -> str:
     """PG-5 評価の再現コマンド正本を返す."""
+    if bundle_id == "focus69_gate7d21_hybrid":
+        return "uv run task analysis:stage1-l4-pg5-hybrid-sealed-dsr-pbsr"
     return f"uv run task analysis:stage1-deploy-pg5-sealed-dsr-pbsr -- --manifest-path {manifest_path}"
 
 
@@ -176,6 +194,37 @@ def load_shadow_pilot_bundle(
         "pg9_trial_number": pg9_trial_number,
         "joint_gates_trial": joint_gates_trial,
         "presets": manifest.get("presets", {}),
+    }
+    return purchased, gate_configs, meta
+
+
+def load_focus69_gate7d21_hybrid_bundle(
+    *,
+    l4_cache_root: Path = DEFAULT_L4_CACHE_ROOT,
+    work_root: Path,
+) -> tuple[dict[PresetKey, pd.DataFrame], dict[PresetKey, PresetGateConfig], dict[str, Any]]:
+    """FPA016 ハイブリッド (#69 MILP + 7d #21 ゲート) の 3 系購入行とゲート束を読み込む."""
+    config = FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG
+    gate_configs, gate_meta = load_gate7d_bundle_from_json(
+        config.gate7d_optuna_json,
+        trial_number=config.gate7d_trial_number,
+    )
+    purchased = collect_phase3_milp_swap_purchased(
+        swap_preset="focus",
+        v7_optuna_json=config.focus_v7_optuna_json,
+        trial_number=config.focus_trial_number,
+        l4_cache_root=l4_cache_root,
+        work_root=work_root,
+    )
+    meta: dict[str, Any] = {
+        "bundle_id": "focus69_gate7d21_hybrid",
+        "variant_id": config.variant_id,
+        "label": config.label,
+        "lane_id": config.lane_id,
+        "milp_summary": config.milp_summary,
+        "gate_summary": config.gate_summary,
+        "gate_bundle_meta": gate_meta,
+        "fpa016_combo_json": str(config.default_output_root / config.default_output_json),
     }
     return purchased, gate_configs, meta
 
@@ -320,28 +369,42 @@ def write_pg5_evidence_md(
     bias_rows: list[Pg5SelectionBiasRow],
     assessment: dict[str, Any],
     json_path: Path,
+    bundle_id: Pg5BundleId = "shadow_pilot",
 ) -> Path:
     """PG-5 evidence Markdown を書き出す."""
     sealed_ok = "✅" if assessment["primary_sealed_all_pass"] else "❌"
     bias_ok = "✅" if assessment["selection_bias_all_pass"] else "❌"
+    title = (
+        "# Stage1 L4 PG-5 — 封印窓 · DSR/PBSR — #69 + 7d #21 ハイブリッド"
+        if bundle_id == "focus69_gate7d21_hybrid"
+        else "# Stage1 deploy PG-5 — 封印窓 · DSR/PBSR — shadow pilot"
+    )
     lines = [
-        "# Stage1 deploy PG-5 — 封印窓 · DSR/PBSR — shadow pilot",
+        title,
         "",
         f"- generated_at: `{datetime.now(tz=UTC).isoformat()}`",
-        f"- manifest: `{manifest_meta.get('manifest_path')}`",
-        f"- JSON 正本: `{json_path}`",
-        "",
-        "## 要点",
-        "",
-        f"- **判定**: **{assessment['verdict']}** — 封印窓(U4)={sealed_ok} · DSR/PBSR={bias_ok}",
-        f"- **Tier 昇格 eligible**: **{assessment['tier_upgrade_eligible']}**",
-        "- **本番 TOML 変更**: **なし**",
-        "",
-        "## 1. 封印窓 (U4: 2026-05-01〜2026-06-07)",
-        "",
-        "| プリセット | ROI% | 純利益(円) | 購入 | 判定 |",
-        "| --- | ---: | ---: | ---: | --- |",
     ]
+    if bundle_id == "focus69_gate7d21_hybrid":
+        lines.append(f"- bundle: `{manifest_meta.get('label')}`")
+        lines.append(f"- FPA016 combo: `{manifest_meta.get('fpa016_combo_json')}`")
+    else:
+        lines.append(f"- manifest: `{manifest_meta.get('manifest_path')}`")
+    lines.extend(
+        [
+            f"- JSON 正本: `{json_path}`",
+            "",
+            "## 要点",
+            "",
+            f"- **判定**: **{assessment['verdict']}** — 封印窓(U4)={sealed_ok} · DSR/PBSR={bias_ok}",
+            f"- **Tier 昇格 eligible**: **{assessment['tier_upgrade_eligible']}**",
+            "- **本番 TOML 変更**: **なし**",
+            "",
+            "## 1. 封印窓 (U4: 2026-05-01〜2026-06-07)",
+            "",
+            "| プリセット | ROI% | 純利益(円) | 購入 | 判定 |",
+            "| --- | ---: | ---: | ---: | --- |",
+        ]
+    )
     for row in sealed_rows:
         if row.get("window_id") != "u4_sealed_test":
             continue
@@ -391,7 +454,10 @@ def write_pg5_evidence_md(
             "## 4. 再現",
             "",
             "```bash",
-            format_pg5_command(),
+            format_pg5_command(
+                manifest_path=Path(str(manifest_meta.get("manifest_path", DEFAULT_MANIFEST_PATH))),
+                bundle_id=bundle_id,
+            ),
             "```",
             "",
         ]
@@ -403,6 +469,7 @@ def write_pg5_evidence_md(
 
 def run_stage1_deploy_pg5_evaluation(
     *,
+    bundle_id: Pg5BundleId = "shadow_pilot",
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
     pg9_cache_root: Path = DEFAULT_PG9_CACHE_ROOT,
     combined_cache_root: Path = DEFAULT_COMBINED_CACHE_ROOT,
@@ -411,27 +478,47 @@ def run_stage1_deploy_pg5_evaluation(
     joint_gates_json: Path = DEFAULT_JOINT_GATES_OPTUNA_JSON,
     joint_gates_trial: int = DEFAULT_JOINT_GATES_TRIAL_NUMBER,
     pg7_optuna_json: Path = DEFAULT_PG7_OPTUNA_JSON,
-    output_root: Path = DEFAULT_OUTPUT_ROOT,
+    l4_cache_root: Path = DEFAULT_L4_CACHE_ROOT,
+    output_root: Path | None = None,
     evidence_md_path: Path | None = None,
 ) -> dict[str, Any]:
-    """PG-5: shadow pilot の封印窓 · DSR/PBSR 評価を実行する."""
-    purchased, gate_configs, meta = load_shadow_pilot_bundle(
-        manifest_path=manifest_path,
-        pg9_cache_root=pg9_cache_root,
-        combined_cache_root=combined_cache_root,
-        pg9_optuna_json=pg9_optuna_json,
-        pg9_trial_number=pg9_trial_number,
-        joint_gates_json=joint_gates_json,
-        joint_gates_trial=joint_gates_trial,
+    """PG-5: 封印窓 · DSR/PBSR 評価を実行する."""
+    resolved_output = output_root or (
+        DEFAULT_HYBRID_OUTPUT_ROOT if bundle_id == "focus69_gate7d21_hybrid" else DEFAULT_OUTPUT_ROOT
     )
+    work_root = resolved_output / "_work_pg5_purchased"
+    n_trials_by_preset: dict[PresetKey, int]
+
+    if bundle_id == "focus69_gate7d21_hybrid":
+        purchased, gate_configs, meta = load_focus69_gate7d21_hybrid_bundle(
+            l4_cache_root=l4_cache_root,
+            work_root=work_root,
+        )
+        gate7d_trials = load_optuna_n_trials(FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG.gate7d_optuna_json)
+        focus7b_trials = load_optuna_n_trials(FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG.focus_v7_optuna_json)
+        n_trials_by_preset = {
+            "standard": gate7d_trials,
+            "focus": max(gate7d_trials, focus7b_trials),
+            "defensive": gate7d_trials,
+        }
+    else:
+        purchased, gate_configs, meta = load_shadow_pilot_bundle(
+            manifest_path=manifest_path,
+            pg9_cache_root=pg9_cache_root,
+            combined_cache_root=combined_cache_root,
+            pg9_optuna_json=pg9_optuna_json,
+            pg9_trial_number=pg9_trial_number,
+            joint_gates_json=joint_gates_json,
+            joint_gates_trial=joint_gates_trial,
+        )
+        n_trials_by_preset = {
+            "standard": load_optuna_n_trials(pg9_optuna_json),
+            "focus": load_optuna_n_trials(joint_gates_json),
+            "defensive": load_optuna_n_trials(pg7_optuna_json) if pg7_optuna_json.is_file() else 50,
+        }
     gated_frames = apply_postpurchase_gates_to_frames(purchased, gate_configs)
     sealed_rows = evaluate_sealed_windows(gated_frames)
 
-    n_trials_by_preset: dict[PresetKey, int] = {
-        "standard": load_optuna_n_trials(pg9_optuna_json),
-        "focus": load_optuna_n_trials(joint_gates_json),
-        "defensive": load_optuna_n_trials(pg7_optuna_json) if pg7_optuna_json.is_file() else 50,
-    }
     bias_rows = evaluate_selection_bias_per_lane(
         gated_frames,
         n_trials_by_preset=n_trials_by_preset,
@@ -443,11 +530,17 @@ def run_stage1_deploy_pg5_evaluation(
         cast(list[dict[str, Any]], bias_rows),
     )
 
-    output_root.mkdir(parents=True, exist_ok=True)
+    resolved_output.mkdir(parents=True, exist_ok=True)
+    json_name = (
+        "stage1_l4_pg5_focus69_gate7d21_hybrid.json"
+        if bundle_id == "focus69_gate7d21_hybrid"
+        else "stage1_deploy_pg5_sealed_dsr_pbsr.json"
+    )
     result: dict[str, Any] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "method": "stage1_deploy_pg5_sealed_dsr_pbsr",
-        "manifest_path": str(manifest_path),
+        "bundle_id": bundle_id,
+        "manifest_path": str(manifest_path) if bundle_id == "shadow_pilot" else None,
         "pilot_meta": meta,
         "sealed_windows": {
             "primary": {"id": "u4_sealed_test", "start": PG5_SEALED_WINDOW_U4[0], "end": PG5_SEALED_WINDOW_U4[1]},
@@ -464,26 +557,33 @@ def run_stage1_deploy_pg5_evaluation(
         "n_trials_by_preset": n_trials_by_preset,
         "assessment": assessment,
         "production_toml_auto_apply": False,
-        "reproduction": format_pg5_command(manifest_path=manifest_path),
+        "reproduction": format_pg5_command(manifest_path=manifest_path, bundle_id=bundle_id),
     }
-    json_path = output_root / "stage1_deploy_pg5_sealed_dsr_pbsr.json"
+    json_path = resolved_output / json_name
     json_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     result["json_path"] = str(json_path)
 
-    md_path = evidence_md_path or Path("docs/analysis/evidence/stage1_deploy_pg5_sealed_dsr_pbsr_20260615.md")
+    if evidence_md_path is None:
+        evidence_md_path = (
+            Path("docs/analysis/evidence/stage1_l4_pg5_hybrid_sealed_dsr_pbsr_20260616.md")
+            if bundle_id == "focus69_gate7d21_hybrid"
+            else Path("docs/analysis/evidence/stage1_deploy_pg5_sealed_dsr_pbsr_20260615.md")
+        )
     write_pg5_evidence_md(
-        output_path=md_path,
+        output_path=evidence_md_path,
         manifest_meta=meta,
         sealed_rows=sealed_rows,
         bias_rows=bias_rows,
         assessment=assessment,
         json_path=json_path,
+        bundle_id=bundle_id,
     )
-    result["evidence_md_path"] = str(md_path)
+    result["evidence_md_path"] = str(evidence_md_path)
     logger.info(
         "pg5_evaluation_complete",
+        bundle_id=bundle_id,
         verdict=assessment["verdict"],
         json_path=str(json_path),
-        evidence=str(md_path),
+        evidence=str(evidence_md_path),
     )
     return result

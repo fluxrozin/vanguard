@@ -30,6 +30,12 @@ def test_format_pg5_command_includes_task() -> None:
     assert "analysis:stage1-deploy-pg5-sealed-dsr-pbsr" in cmd
 
 
+def test_format_pg5_hybrid_command() -> None:
+    """ハイブリッド再現コマンドが正本 task を指すこと."""
+    cmd = format_pg5_command(bundle_id="focus69_gate7d21_hybrid")
+    assert cmd == "uv run task analysis:stage1-l4-pg5-hybrid-sealed-dsr-pbsr"
+
+
 def test_evaluate_sealed_window_row_passes_on_profit() -> None:
     """ROI · 利益 · 購入数が閾値を満たせば PASS になること."""
     rows = []
