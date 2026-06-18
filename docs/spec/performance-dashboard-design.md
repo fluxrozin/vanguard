@@ -588,7 +588,7 @@ AUCで分かるのは、モデルが好走馬を上位に並べられている�
 
 ### 11.5 戦術プリセット MILP バックテスト（層 O）
 
-PRO 4 戦術比較の OOF データソースは `artifacts/monitoring/preset_backtest_milp.json` である。
+PRO 戦術比較の OOF データソースは `artifacts/monitoring/preset_backtest_milp.json` である（legacy 4 キー + U4 `focus`/`defensive`）。ダッシュボード表示ラベルは [`glossary.md`](glossary.md) §3.1 と整合させる。
 
 | 項目         | 内容                                                                                                    |
 | ------------ | ------------------------------------------------------------------------------------------------------- |
@@ -764,6 +764,53 @@ MVPでは以下を優先する。
 - 必要資金の高度な推定
 
 ただし、将来的に期待値買いを前面に出す場合、キャリブレーションは早期に実装するべきである。
+
+### 15.3 サーキットブレーカー（Phase T U4 · Implemented）
+
+**API 契約**: [`api-and-data-contract.md`](api-and-data-contract.md) §4.16 · `GET /api/v2/dashboard/breaker-state`  
+**クローズ**: monitor_only · 2026-06-11 — [`phase_t_u4_circuit_breaker_monitor_only_close_20260611.md`](../analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_close_20260611.md)
+
+#### 表示原則
+
+- **PRO ダッシュボード最上部に常時表示**（`NORMAL` でも非表示にしない）
+- **下方向**（`NORMAL` → `WATCH` → `DEFENSIVE` → `DEEP`）は自動判定の表示
+- **上方向**（復帰）は `RECOVERY_PENDING` + **影響プレビュー preview → commit** のみ（自動復帰禁止）
+- `auto_switch_enabled=false` — **表示はするがプリセットを自動切替しない**（monitor_only）
+
+#### 発火画面で答える 4 問
+
+1. 何が発火したか（`trigger_id` + 実測値）
+2. なぜその `cause_type` か（診断根拠）
+3. いま何が変わるか（`effective_preset` / `applied_caps` · Before→After）
+4. どう戻るか（`recovery_checklist`）
+
+#### WATCH — 距離ゲージ
+
+各トリガーの発火線までの距離を **0〜100%** で表示する（突然発火に見えないよう）。
+
+#### シャドウ比較
+
+退避中も未採用候補の仮想損益を **淡々と** 表示する（大勝ち強調禁止）。`shadow_accounting_basis.mode` は `scaled_fractional` を明示。
+
+#### 手動解除
+
+条件未充足でも許可（**理由入力必須** · 監査ログ必須）。解除範囲: 今日のみ / この開催のみ / 次回判定まで。解除中は「手動解除中」バッジを常時表示。
+
+#### 戦術ボタン制御（U4 本線）
+
+| 状態               | 標準     | 利益最大（focus） | 別券種（defensive） | 深退避 |
+| ------------------ | -------- | ----------------- | ------------------- | ------ |
+| `NORMAL`           | 選択可   | 選択可            | 選択可              | 詳細   |
+| `WATCH`            | 警告付き | 警告付き          | 推奨                | 詳細   |
+| `DEFENSIVE`        | 制限中   | 制限中            | 自動                | 選択可 |
+| `DEEP`             | 無効     | cap 付き/無効     | 制限中              | 自動   |
+| `RECOVERY_PENDING` | 承認後   | 承認後            | 継続                | 継続   |
+
+**UI ハイライト**: `effective_preset` を用いる。ユーザー選択の保持は `original_requested_preset` のみ（**`active_preset` 廃止**）。
+
+#### 運用バックログ（未完了宿題）
+
+focus シャドウストリーム · heartbeat 仕様 · マルチプロセス emitter · 本番会計再評価等 — [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md)
 
 ---
 

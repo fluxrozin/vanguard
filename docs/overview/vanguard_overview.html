@@ -1805,7 +1805,7 @@
                 予測を実行する（戦術を選択）
               </div>
               <div style="font-size: 13px; color: var(--text-sec)">
-                ユーザーが手動実行、または自動予測が走る。戦術（保守/標準/分散/積極）が内部パラメータに対応づけられる。
+                ユーザーが手動実行、または自動予測が走る。戦術（標準／利益最大／別券種）が内部パラメータに対応づけられる。
               </div>
             </div>
           </div>
@@ -2214,7 +2214,9 @@
             <div class="layer-body">
               L1 の勝率 + 固定オッズ束 + 発走前分数 → 執行スコア。<br />
               「その馬は強いか」(L1) と「そのオッズ対比で割安か」(L2)
-              は別の問い。
+              は別の問い。<br />
+              <strong>2026-06-13 以降（M-10 案 A）:</strong>
+              期待値は L1 勝率、メタは買い目の<strong>順位づけ</strong>のみ。
             </div>
             <div class="layer-footer">
               ライブ推論で即時適用<br />
@@ -2600,67 +2602,40 @@
           ソルバで探す。失敗・非最適時は<strong>貪欲アルゴリズム</strong>にフォールバック。
         </p>
 
-        <h3>戦術プリセット — リスクダイアル</h3>
+        <h3>戦術 — live 3 択（Phase T U4 · 2026-06-11 完走）</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>戦術名</th>
-                <th>内部名</th>
-                <th>TacticalPolicy</th>
+                <th>画面の名称</th>
+                <th>内部キー</th>
                 <th>イメージ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>保守</strong></td>
-                <td><code>conservative</code></td>
-                <td>
-                  <span class="badge badge-active">制約セット変更あり</span>
-                </td>
-                <td>複勝・ワイド中心、金額控えめ</td>
-              </tr>
-              <tr>
-                <td><strong>標準</strong></td>
-                <td><code>standard</code></td>
-                <td>
-                  <span class="badge badge-navy">None（基本設定そのまま）</span>
-                </td>
+                <td><strong>標準</strong>（未指定）</td>
+                <td><code>null</code></td>
                 <td>週次正本に近いデフォルト</td>
               </tr>
               <tr>
-                <td><strong>分散</strong></td>
-                <td><code>diversify</code></td>
-                <td>
-                  <span class="badge badge-active">制約セット変更あり</span>
-                </td>
-                <td>ワイド・馬連等で分散</td>
+                <td><strong>利益最大</strong></td>
+                <td><code>focus</code></td>
+                <td>配当狙い・期待利益の最大化寄り</td>
               </tr>
               <tr>
-                <td><strong>積極</strong></td>
-                <td><code>aggressive</code></td>
-                <td>
-                  <span class="badge badge-active">制約セット変更あり</span>
-                </td>
-                <td>単勝・馬単、配当狙い</td>
-              </tr>
-              <tr>
-                <td><strong>勝負</strong></td>
-                <td><code>gamble</code></td>
-                <td>
-                  <span class="badge badge-partial">None（管理者のみ）</span>
-                </td>
-                <td>特殊用途・管理者限定</td>
+                <td><strong>別券種</strong></td>
+                <td><code>defensive</code></td>
+                <td>券種配分を守備寄りに変更</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="note-box" style="font-size: 12.5px">
-          <strong>「標準」と「勝負」のコード挙動：</strong>
-          <code>tactical_policy.py</code> の
-          <code>get_tactical_policy()</code> は <code>standard</code> と
-          <code>gamble</code> に対して <code>None</code> を返す——すなわち
-          制約セットを変更せず基本設定のまま動作する。
+          <strong>過去検証用（画面に出ない）:</strong>
+          <code>conservative</code> · <code>diversify</code> ·
+          <code>aggressive</code> はバックテスト比較用に温存。live 選択は
+          <strong>不可</strong>（API 422）。
         </div>
 
         <h3>BET と NO_BET の意味</h3>
@@ -3093,7 +3068,8 @@
                   戦術を選ぶ（任意）
                 </div>
                 <div style="font-size: 13px; color: var(--text-sec)">
-                  未指定＝<strong>標準</strong>（週次正本設定そのまま）。リスク許容度で保守／分散／積極を選ぶ
+                  未指定＝<strong>標準</strong>（週次正本）。<strong>利益最大</strong>／<strong>別券種</strong>の
+                  3 択（U4 · 2026-06-11 完走）
                 </div>
               </div>
             </div>
@@ -3392,9 +3368,9 @@
               <tr>
                 <td>Optuna penalty α</td>
                 <td>
-                  <span class="badge badge-partial">コードのみ・α=0</span>
+                  <span class="badge badge-partial">実装済</span>
                 </td>
-                <td>実装済みだが探索には未反映</td>
+                <td>doctrine_penalty 注入あり。運用探索は α=0 段階もあり</td>
               </tr>
               <tr>
                 <td>人気帯 Zone / race_type フィルタ</td>
@@ -3562,7 +3538,7 @@
             >週次検証 2026w23 完走（Doctrine W1）</span
           >
           <span class="badge badge-active">マルチユーザー自動予測 GO</span>
-          <span class="badge badge-active">戦術 v3 Operator 試用 GO</span>
+          <span class="badge badge-active">戦術 U4 完走（live 3 択）</span>
           <span class="badge badge-active"
             >Release B コード準備完了（実運用は保留）</span
           >

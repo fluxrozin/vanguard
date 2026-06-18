@@ -1,8 +1,8 @@
 # v39 U1 — COMBO-87106 開発 Shadow 深掘り BT 計画
 
-Status: **complete**（U1 2026-06-09 完走 · evidence [`combo87106_shadow_deepening_20260609.md`](../../../docs/analysis/evidence/combo87106_shadow_deepening_20260609.md)）  
+Status: **complete**（U1 2026-06-09 完走 · evidence [`combo87106_shadow_deepening_20260609.md`](../../../../analysis/evidence/combo87106_shadow_deepening_20260609.md)）  
 親計画: [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)  
-初回 BT: [`phase_p1_unreflected_impl_closure_20260609.md`](../../../docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md)
+初回 BT: [`phase_p1_unreflected_impl_closure_20260609.md`](../../../../analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md)
 
 ---
 
@@ -102,7 +102,7 @@ uv run task quality:backend
 | **U1 継続観察** | 再現 ±5pp 超だが原因特定済み（L1 差替・TOML 差分等）            |
 | **U1 NO-GO**    | early/late どちらか ROI < 100% · または n_bets 枯渇             |
 
-**U1 PASS でも本番 TOML 変更禁止。** Gate / 層 A は [`development-posture.md`](../../../docs/guide/development-posture.md) §2.2。
+**U1 PASS でも本番 TOML 変更禁止。** Gate / 層 A は [`development-posture.md`](../../../../guide/development-posture.md) §2.2。
 
 ---
 

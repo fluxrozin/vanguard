@@ -51,7 +51,9 @@ APPROACH_VERSION = "u4_cb_pre_impl_spec_patch_v1"
 
 PATCH_JSON = Path("artifacts/monitoring/phase_t_u4_circuit_breaker_pre_implementation_spec_patch_20260611.json")
 PATCH_MD = Path("docs/analysis/evidence/phase_t_u4_circuit_breaker_pre_implementation_spec_patch_20260611.md")
-UI_SPEC_PRE_IMPL_PATCH = Path("docs/design/phase_t_u4_circuit_breaker_ui_api_spec_pre_impl_patch_20260611.md")
+UI_SPEC_PRE_IMPL_PATCH = Path(
+    "docs/history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_pre_impl_patch_20260611.md"
+)
 AUDIT_PATCH_JSON = Path("artifacts/monitoring/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.json")
 
 
@@ -224,7 +226,7 @@ def _write_ui_spec_pre_impl_patch(path: Path) -> None:
     lines = [
         "# Phase T U4 — サーキットブレーカー UI/API 実装前仕様パッチ",
         "",
-        "正本: `docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`",
+        "正本: `docs/spec/api-and-data-contract.md` §4.16 · アーカイブ: `docs/history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`",
         "",
         "## v2 化（旧名廃止）",
         "",

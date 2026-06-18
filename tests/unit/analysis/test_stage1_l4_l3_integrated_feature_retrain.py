@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import json
+import tomllib
 from pathlib import Path
 
 import pandas as pd
 import pytest
-import tomllib
 
 from vanguard.analysis.stage1_l4_l3_integrated_feature_retrain import (
     DEFAULT_METRIC_COL,

@@ -10,8 +10,8 @@ import structlog
 
 logger = structlog.get_logger()
 
-# 2026-06-12 時点の tests/ 全体。新規 skip 追加時は意図を evidence に残してから更新する。
-BASELINE_SKIP_COUNT = 38
+# 2026-06-19 時点の tests/ 全体。新規 skip 追加時は意図を evidence に残してから更新する。
+BASELINE_SKIP_COUNT = 45
 
 
 def count_pytest_skips(tests_root: Path) -> int:

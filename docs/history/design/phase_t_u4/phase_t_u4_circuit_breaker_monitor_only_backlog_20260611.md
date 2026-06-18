@@ -1,5 +1,7 @@
 # Phase T U4 — monitor_only 運用期間バックログ
 
+> **アーカイブ**: monitor_only は **2026-06-11 クローズ**。未完了宿題の正本参照は spec §4.16.6 · [`execution-backlog.md`](../../../guide/execution-backlog.md)。
+
 monitor_only 受け入れログ確認（2026-06-11）、証拠品質パッチ v1/v2（2026-06-11）、センサー・シャドウ行動検証（2026-06-11）で台帳化した宿題である。  
 自動プリセット切替は対象外であり、引き続き OFF とする。
 

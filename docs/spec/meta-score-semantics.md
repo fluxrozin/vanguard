@@ -3,8 +3,8 @@
 ## 要点
 
 - Meta モデルは **期待リターン回帰** を学習する。出力は **確率ではない**。
-- live では Stage1 の校正済み確率を Meta スコアで **置き換えて正規化** し、下流 EV 計算に渡している。
-- 現行挙動は **既知の follow-up** である。本書は意味論を固定し、将来の分離改修の前提とする。
+- **M-10 案 A（2026-06-13 完走 · 本番既定）**: `meta_ev_separation_enabled=true` — EV / `confidence` は **Stage1 校正確率**を正本とし、Meta スコアは MILP `selection_weight`（選抜順位）のみに使う。
+- `meta_ev_separation_enabled=false` のときのみ、旧経路どおり Stage1 確率を Meta スコアで置換・正規化して EV に渡す（レガシー · 非推奨）。
 
 ## 用語
 
@@ -14,13 +14,21 @@
 | Meta スコア    | `pred_return` をレース内 min-shift した **非負の順位用スコア**     |
 | 正規化後スコア | Meta 適用後、レース内合計 1 に再スケールした値（**勝率ではない**） |
 
-## 現行 live パイプライン
+## 現行 live パイプライン（`meta_ev_separation_enabled=true` · 既定）
 
 1. Stage1 が `(馬番, pred_proba)` を返す。
-2. Meta が配置されていれば `apply_meta_to_stage1_predictions` がスコアに差し替える。
-3. `_build_realtime_candidates` が合計で割り、**win_probability として** ERI・複勝近似に使う。
+2. Meta が配置されていれば `apply_meta_to_stage1_predictions` が **selection_weight**（min-shift スコア）を付与する。**win_probability は Stage1 正本のまま**。
+3. `_build_realtime_candidates` が Stage1 確率を **ERI・複勝近似** に使う。MILP / 貪欲選抜は `selection_weight` を順位に使う。
 
-## 設計上の問題（PL-M1）
+## レガシー live パイプライン（`meta_ev_separation_enabled=false`）
+
+1. Stage1 が `(馬番, pred_proba)` を返す。
+2. Meta がスコアに **差し替え**、レース内合計 1 に再スケールする。
+3. 正規化後値を **win_probability として** ERI・複勝近似に使う（§設計上の問題を参照）。
+
+## 設計上の問題（PL-M1 · レガシー経路）
+
+`meta_ev_separation_enabled=false` 時の Meta 置換経路に限る。
 
 - min-shift スコアは **校正済み勝率の意味論を保持しない**。
 - 全馬の pred_return が近いとき **擬似一様分布** になりうる。

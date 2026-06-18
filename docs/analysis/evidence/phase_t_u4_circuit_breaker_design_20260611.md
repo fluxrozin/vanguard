@@ -56,7 +56,7 @@
 
 ## 7. UI/API 仕様
 
-正本: `docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`
+正本: [`api-and-data-contract.md`](../../spec/api-and-data-contract.md) §4.16 · アーカイブ: [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`](../../history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md)
 
 ## 8. 再実行
 

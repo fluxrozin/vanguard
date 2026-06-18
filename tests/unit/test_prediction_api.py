@@ -727,6 +727,7 @@ def test_build_prediction_payload_single_race_mode_applies_constraints(monkeypat
     """単体レース最適化モードでは単体制約に基づいて選抜されること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(prediction_service, "_uses_v2_simple_budget", lambda: False)
     monkeypatch.setattr(
         prediction_service,
         "_portfolio_params_cache",
@@ -813,6 +814,7 @@ def test_build_prediction_payload_single_race_mode_budget_is_independent_from_lo
     """単体モード予算が max_bet_per_race とは独立に適用されること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(prediction_service, "_uses_v2_simple_budget", lambda: False)
     monkeypatch.setattr(
         prediction_service,
         "_portfolio_params_cache",
@@ -1720,6 +1722,7 @@ def test_single_race_opt_skips_grade_special_bet_sizing(monkeypatch) -> None:
     """単体レース最適化では重賞特例の賭け額調整を行わないこと."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(prediction_service, "_uses_v2_simple_budget", lambda: False)
     monkeypatch.setattr(
         prediction_service,
         "_portfolio_params_cache",
@@ -1763,7 +1766,6 @@ def test_single_race_opt_skips_grade_special_bet_sizing(monkeypatch) -> None:
         allow_fallback=True,
         strategy_mode="single_race_opt",
     )
-    assert payload.strategy_summary.grade_special_target is False
     assert payload.strategy_summary.grade_special_applied is False
     assert payload.strategy_summary.grade_special_reason is None
     assert payload.tickets

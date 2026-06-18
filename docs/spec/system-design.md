@@ -52,12 +52,12 @@
 
 ### 3.3 四基底原理採点（Doctrine Plan §2）
 
-| Tenet        | 判定                 | 主処方                                                                                   |
-| ------------ | -------------------- | ---------------------------------------------------------------------------------------- |
-| i 階層化     | 部分達成             | P2 Zone Doctrine — **`rank_ratio` 観測列実装済**（2026-06-09）· 本番 `zone_filter` 未 ON |
-| ii 連続性    | 達成                 | 単一 Layer1・Track D 不採用を不変条件で保護                                              |
-| iii σ>α      | 設計達成・運用進行中 | P1 ¼ Kelly（現本番 ⅛）· P7 auto-halt · **shrink 乗数実装済**（guardrail_multiplier）     |
-| iv 思想⇔数値 | 未達                 | P4 `doctrine_penalty` 段階注入                                                           |
+| Tenet        | 判定                 | 主処方                                                                                                    |
+| ------------ | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| i 階層化     | 部分達成             | P2 Zone Doctrine — **`rank_ratio` 観測列実装済**（2026-06-09）· 本番 `zone_filter` 未 ON                  |
+| ii 連続性    | 達成                 | 単一 Layer1・Track D 不採用を不変条件で保護                                                               |
+| iii σ>α      | 設計達成・運用進行中 | P1 ¼ Kelly（現本番 ⅛）· P7 auto-halt · **shrink 乗数実装済**（guardrail_multiplier）                      |
+| iv 思想⇔数値 | 部分達成             | P4 `doctrine_penalty` — `portfolio_optimizer._doctrine_penalty` **実装済**（Optuna α 段階注入は運用継続） |
 
 ### 3.4 資金統治の階層フレーム（Vol.VI §01–§02）
 
@@ -127,7 +127,7 @@ v0.2 列（`rank_ratio`・`zone_label`・`signed_kl`・`kl_zone_multiplier`・Pr
 
 ### 4.5 race-meta 層（P9・Plan §5.9）
 
-per-horse Layer1 とは独立した **レース単位**予測層である。`pace_scenario_prob`（5 値）・`track_bias_pred` 等を出力し、**Layer1 入力には混ぜない**（因果方向保護）。Decision 層が per-horse `calibrated_p` と race-meta を独立に読む。実装正本: `src/vanguard/analysis/race_meta.py`（予定）。Phase 1 は学習のみ、Phase 2 で Decision 連動、Phase 3 で本番。
+per-horse Layer1 とは独立した **レース単位**予測層である。`pace_scenario_prob`（5 値）・`track_bias_pred` 等を出力し、**Layer1 入力には混ぜない**（因果方向保護）。Decision 層が per-horse `calibrated_p` と race-meta を独立に読む。実装正本: `src/vanguard/analysis/race_meta.py` · `race_meta_inference.py`。**Phase 2 推論**（モデル未配置時はスタブ）。本番 predict への配線は research 境界（Decision 連動は Shadow 側）。
 
 ## 5. 成果物とインターフェース契約
 
@@ -165,7 +165,7 @@ Vanguard の執行・最適化・API は **JRA 発売 8 券種**を中心とす�
 
 **WIN5（補遺・特別運用券種）**: 通常 8 券種に **含めない**。Doctrine Vol.III §01 末尾「補遺：特別運用券種」として位置づけ、現行実装も **WIN5 非対応**である。Vol.II §02 / Vol.V §03 の歴史的言及は維持する（Plan v2.7 合議方針）。
 
-**戦術プリセットとの関係**: v3 PRO **4 戦術**（保守・分散・攻め・勝負）の券種扱いは [`glossary.md`](glossary.md) §3.1 正本表 · [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) · [`webui-guide.md`](webui-guide.md) §9.4.5.2a を参照する。
+**戦術プリセットとの関係**: v3 PRO **U4 採用ラインアップ**（標準 · 利益最大 `focus` · 別券種 `defensive`）の券種扱いは [`glossary.md`](glossary.md) §3.1 · [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) · [`webui-guide.md`](webui-guide.md) §9.4.5.1 を参照する。
 
 **BetTypeSpec（C#25 · 2026-06-02 Prod GO）**: 券種別 **1 点あたり相対掛け金比**の正本は [`bet_type_spec.py`](../../src/vanguard/analysis/bet_type_spec.py)（**実装済** · env `VANGUARD_BET_TYPE_SPEC=1` + `VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=1` で本番 ON · 案 C）。Kelly / `fixed_bet_amount` が絶対額の正本であり、multiplier は形状のみ付与する。TOML / Kelly / MILP は C#25 合議どおり変更しない。詳細: [`optimization-design.md`](optimization-design.md) §10.8.2 · [prod GO](../analysis/evidence/doctrine_integration_bet_type_spec_prod_go_20260602.md) · [P0 合議 2026-06-12](../analysis/evidence/p0_b2_b3_council_decisions_20260612.md) · [`results-history.md`](../history/results-history.md) §6.28。
 
@@ -212,7 +212,7 @@ DB キー・表示契約の詳細は [`api-and-data-contract.md`](api-and-data-c
 
 ### 7.3 PRO 単一 vessel（P17 · PLAY 廃止 2026-06-04）
 
-**現行（2026-06-04 以降）**: 本番 UI・API は **PRO（本格運用）のみ**。`/play/*` は `/` へ 301。PLAY API・`var/play_mode/` 永続化は削除済。勝負相当は `pro_race_tactic=gamble` に集約。
+**現行（2026-06-04 以降）**: 本番 UI・API は **PRO（本格運用）のみ**。`/play/*` は `/` へ 301。PLAY API・`var/play_mode/` 永続化は削除済。勝負相当は **`pro_race_tactic=focus`**（利益最大）に集約。
 
 | 観点          | PRO（本格運用）                                                                                                        |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -324,7 +324,7 @@ sequenceDiagram
 
 ### 7.2 予測モード別の経路選択
 
-**v3 Web UI（2026-05-27 以降）**: PRO 1 レース画面は **標準 = `long_horizon`（週次 MILP）** がデフォルト。戦術（保守 / 分散 / 積極）は `pro_race_tactic` 経由で内部 `single_race_opt` + `TacticProfile` に写像する。legacy UI の `long_horizon` / `single_race_opt` 同列ボタンおよび REST（`410 Gone`）は廃止済。詳細: [`webui-guide.md`](webui-guide.md) §9.4.5。
+**v3 Web UI（2026-05-27 以降）**: PRO 1 レース画面は **標準 = `long_horizon`（週次 MILP）** がデフォルト。戦術（利益最大 / 別券種）は `pro_race_tactic` 経由で内部 `single_race_opt` + `TacticProfile` に写像する。legacy UI の同列モード切替および `single-race-options` REST は **廃止**（ルート未登録 · 404）。詳細: [`webui-guide.md`](webui-guide.md) §9.4.5。
 
 ```mermaid
 flowchart TD
@@ -351,7 +351,7 @@ flowchart TD
     NOBET --> Response
 ```
 
-**legacy 参考（`/legacy/race/*` · API 410 前）**: 下記は過渡期の模式図として残す。`single_race_opt` REST は Stage 4 以降 **410 Gone**。
+**legacy 参考（`/legacy/race/*` · API 廃止前）**: 下記は過渡期の模式図として残す。`single-race-options` REST は **未登録（404）**。
 
 ```mermaid
 flowchart TD

@@ -1,7 +1,7 @@
 # v40 次四半期計画 — 合議議事録 — 2026-06-12
 
 **準備資料**: [council entry](./v40_quarterly_plan_council_entry_20260612.md)  
-**親計画**: [`v40_post_external_review_plan_2026q4.md`](../../plan/active/v40_post_external_review_plan_2026q4.md)
+**親計画**: [`v40_post_external_review_plan_2026q4.md`](../../history/plans/quarterly/v40_post_external_review_plan_2026q4.md)
 
 ## 要点
 

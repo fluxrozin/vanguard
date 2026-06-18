@@ -99,6 +99,8 @@
 
 週次 JSON `doctrine_alignment.hit_rate_context` の正本表。`expected_range` は walk-forward 集計の四分位（Q1 / Q3）を初期値とし、**四半期合議**で更新する。`psychological_floor = 0.15` は思想値（§10 合議で改訂提案可）。
 
+**live UI（U4）**: Operator が選ぶのは `standard` · `focus` · `defensive` のみ。下表の `conservative` / `diversify` / `aggressive` は **週次監視・OOF BT の比較軸**として温存する（[`glossary.md`](glossary.md) §3.1）。
+
 | `tactic_baseline_key` | `expected_range.low` | `expected_range.high` | `backtest_mean` |
 | --------------------- | -------------------- | --------------------- | --------------- |
 | `standard`            | 0.18                 | 0.28                  | 0.23            |

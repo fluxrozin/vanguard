@@ -2,7 +2,7 @@
 
 - generated_at: `2026-06-09T14:48:00+09:00`
 - u1_status: **`COMPLETE`**
-- 親計画: [`v39_combo87106_shadow_deepening_plan.md`](../../plan/active/v39_combo87106_shadow_deepening_plan.md)
+- 親計画: [`v39_combo87106_shadow_deepening_plan.md`](../../history/plans/quarterly/v39_combo87106_shadow_deepening_plan.md)
 
 ## 要点
 

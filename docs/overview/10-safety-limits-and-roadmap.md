@@ -79,10 +79,10 @@
 | OTP 段階 E（オッズ推移の特徴）    | **研究のみ**    | オッズの動き方を特徴に足す試みは **本番未配線**                   |
 | ¼ Kelly（思想目標）               | **部分**        | 本番は **⅛ Kelly**。思想 Vol.IV の ¼ は **未達の目標**            |
 | Decision 閾値                     | **本番 0**      | 契約はあるが **強制見送り層は休眠**（Vol.V 項目 7）               |
-| Optuna 思想 penalty（α）          | **コードのみ**  | 実装済みだが **α=0 固定**（探索には未反映）                       |
+| Optuna 思想 penalty（α）          | **実装済**      | `doctrine_penalty` 注入あり。運用探索は **α=0 段階** もあり       |
 | 人気帯 Zone / race_type フィルタ  | **Shadow 中心** | 翻訳採用。本番 TOML 全面反映は **進行中**                         |
 | **rank_ratio 観測列**             | **開発実装済**  | Portfolio 解釈用。**本番 zone_filter は未 ON**                    |
-| **P7 shrink 乗数**                | **開発実装済**  | 週次 JSON 連動。**本番 TOML 自動反映はしない**                    |
+| **P7 shrink 乗数**                | **UI 表示済**   | ダッシュボードに慎重モード表示。**本番 TOML 自動反映はしない**    |
 | **裁量予算 vessel**               | **正式 GO**     | **2026-06-09 合議** · 週 1% · 本格統計非混入 · OVERRIDE_LOSS 並行 |
 | 馬券自動購入                      | **なし**        | 提案のみ                                                          |
 | 回収率 100% 超の保証              | **なし**        | Phase Q 等で **未達クローズ** の証跡あり                          |
@@ -101,7 +101,7 @@
 | **Tenet i 階層化**     | 能力・市場・券種・資金を **混ぜない**  | Layer1 純粋契約 ＋ **rank_ratio 観測列（2026-06-09 開発実装）** · 本番 zone_filter は未 ON |
 | **Tenet ii 連続性**    | 全クラスを **1 つの能力モデル** で見る | 単一 LightGBM。Track D（新馬独立）は **不採用**                                            |
 | **Tenet iii σ＞α**     | 安全（分散）を **リターンより優先**    | 本番 **⅛ Kelly**（思想目標 ¼ より控えめ）                                                  |
-| **Tenet iv 思想⇔数値** | 思想を **数値探索に penalty で載せる** | Optuna penalty **実装済・α=0**。Decision は **threshold=0**                                |
+| **Tenet iv 思想⇔数値** | 思想を **数値探索に penalty で載せる** | `doctrine_penalty` **実装済**（探索時 α 段階注入）。Decision は **threshold=0**            |
 
 ### 4.2 Vol.V 受容地図 — 16 項目の要約
 
@@ -121,7 +121,7 @@
 | **層 B** | コードは入ったが、**本番設定・フラグに全部載っていない** ものがある |
 | **層 A** | 週次 **採用ゲート 1–4** を **正式に** 通す運用段階（進行中）        |
 
-**すでに本番 ON の思想関連例:** ⅛ Kelly · `kl_filter`（P3）· **BetTypeSpec 案 C**（券種別掛け金比 · 2026-06）· **戦術 v3**（Operator UI · 2026-06-08 試用 GO）· PRO 単一 UI · オッズ観測 C/D3。
+**すでに本番 ON の思想関連例:** ⅛ Kelly · `kl_filter`（P3）· **BetTypeSpec 案 C**（券種別掛け金比 · 2026-06）· **戦術 U4**（live 3 択 · 2026-06-11 完走）· PRO 単一 UI · オッズ観測 C/D3 · 慎重モード表示（shrink）。
 
 ---
 
@@ -148,17 +148,15 @@
 
 **任意（オプション）:** 2026 Q3 データ到着後の **正式 T-G6** · Release C — 一般本番採用を再検討するときのみ。
 
-### 5.5 次四半期開発計画（2026-06-09 起票）
+### 5.5 現行開発計画（2026-06 時点）
 
-| 計画              | 読者向けの意味                                                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **傘計画**        | [`v39_quarterly_development_plan_2026q3.md`](../plan/active/v39_quarterly_development_plan_2026q3.md) — Q3 の開発テーマを 3 本に整理した                                      |
-| **U1 COMBO**      | 開発用設定のまま **追加バックテスト** で採否を深掘りする（**今すぐ着手可**）                                                                                                  |
-| **U2 データ待ち** | 6月 OOF · Q3 DB が来たときだけ走る **任意** 検証                                                                                                                              |
-| **U3 合議**       | **2026-09 以降** に四半期レビューで次期方針を決める                                                                                                                           |
-| **Phase T U4**    | **2026-06-11 完走** — 標準ワイド除外 · 集中 · 守備 — [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                        |
-| **Stage1 deploy** | **2026-06-15 探索完走** — shadow pilot 継続 — [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) |
-| **PSY-V1**        | **2026-06-18 active** — 標準 psych_v1 — [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)          |
+| 計画                  | 読者向けの意味                                                                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **v41 傘計画**        | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../plan/active/v41_guide_gaps_and_m10_plan_2026q2.md) — 指南書ギャップ整理 · M-10 フォロー · W5 封印窓はデータ待ち                  |
+| **PSY-V1**            | **2026-06-18 active** — 標準 psych_v1 採用 — [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)     |
+| **v39（アーカイブ）** | Q3 四半期計画 — [`history/plans/quarterly/`](../history/plans/quarterly/)（**closed**）                                                                                       |
+| **Phase T U4**        | **2026-06-11 完走** — live 3 択（標準 · 利益最大 · 別券種）— [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                |
+| **Stage1 deploy**     | **2026-06-15 探索完走** — shadow pilot 継続 — [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) |
 
 ### 5.2 Release B / Release C
 
@@ -176,7 +174,7 @@
 - 性能ダッシュボード **MVP**（最小限の実用版）
 - 思想統合 **P17** — Web UI 全面新設計（`/` 正本 · PLAY 廃止）
 - **BetTypeSpec（C#25）** 本番 ON — 券種別掛け金比（Vol.VI）
-- **戦術 v3 Operator 試用**（2026-06-08）— `/race/[id]` で 5 択（正式 GO ではない）
+- **戦術 U4**（2026-06-11 完走）— `/race/[id]` で **標準 · 利益最大 · 別券種** の 3 択
 - 週次 **思想整合**（doctrine_alignment）ダッシュボード統合
 - **週次検証 2026w23 完走**（2026-06-08）— 思想統合の層 A 第 1 週（**本番再開時の参照記録**）
 - **マルチユーザー自動予測** 実装確認完走（2026-06-08）

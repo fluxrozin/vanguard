@@ -1,7 +1,7 @@
 # v39 次四半期開発計画 — 2026 Q3（計画キュー完走後）
 
-Status: **closed**（2026-06-09 — U3 合議完走 · [minutes](../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）  
-Related: [`development-posture.md`](../../../docs/guide/development-posture.md) · [`execution-backlog.md`](../../../docs/guide/execution-backlog.md) · [`doc_cross_sync_post_closure_20260609.md`](../../../docs/analysis/evidence/doc_cross_sync_post_closure_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)
+Status: **closed**（2026-06-09 — U3 合議完走 · [minutes](../../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）  
+Related: [`development-posture.md`](../../../../guide/development-posture.md) · [`execution-backlog.md`](../../../../guide/execution-backlog.md) · [`doc_cross_sync_post_closure_20260609.md`](../../../../analysis/evidence/doc_cross_sync_post_closure_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../phase-remediation/v38_phase_t_strong_l1_rebuild.md)
 
 **開発姿勢**: **本番運用なし** — 本計画の成果は **開発用 TOML / オフライン BT / evidence** に留め、Gate · 層 A · 本番 TOML 自動反映は **行わない**（本番再開時に再評価）。
 
@@ -59,7 +59,7 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 - U1 COMBO 深掘り BT · evidence 固定
 - U2 データ到着時の **手順どおり** 実行（封印 · audit · 正式 T-G6 評価）
-- U3 四半期レビュー議事録 · 次期計画（`docs/plan/active/v40_*.md` 起票可否）
+- U3 四半期レビュー議事録 · 次期計画（`docs/history/plans/quarterly/v40_post_external_review_plan_2026q4.md` 起票可否）
 
 ### 3.2 Out of scope
 
@@ -77,7 +77,7 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 1. **COMBO-87106** — 開発 Shadow **継続 / 棚上げ / 本番再開時に Gate 候補化**
 2. **U2 実行結果** — R5-final audit · T-G6（実施済みの場合）の **記録のみ確認**
-3. **本番運用再開** — [`development-posture.md`](../../../docs/guide/development-posture.md) §4 を実行するか
+3. **本番運用再開** — [`development-posture.md`](../../../../guide/development-posture.md) §4 を実行するか
 4. **2026 Q4 計画** — 新 Phase 起票（v40）の要否
 
 ### 4.2 合議前に揃える evidence
@@ -91,16 +91,16 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 ### 4.3 合議後の doc 同期
 
-- [`development-posture.md`](../../../docs/guide/development-posture.md) §5.1
-- [`execution-backlog.md`](../../../docs/guide/execution-backlog.md) 次アクション節
-- [`doctrine-integration-checklist.md`](../../history/plans/doctrine-integration/doctrine-integration-checklist.md) §6（必要時）
+- [`development-posture.md`](../../../../guide/development-posture.md) §5.1
+- [`execution-backlog.md`](../../../../guide/execution-backlog.md) 次アクション節
+- [`doctrine-integration-checklist.md`](../doctrine-integration/doctrine-integration-checklist.md) §6（必要時）
 - **本番再開可決時のみ** — `operations-guide` §3 再有効化 · §6 追記
 
 ---
 
 ## 5. 採用ゲート（開発モード · 共通）
 
-[`strategy-and-roadmap.md`](../../../docs/guide/strategy-and-roadmap.md) の North Star を維持する。
+[`strategy-and-roadmap.md`](../../../../guide/strategy-and-roadmap.md) の North Star を維持する。
 
 - `roi_proxy_corrected >= 1.00`（回収率 100% 以上）
 - `max_drawdown >= -0.20`（単券種）/ `>= -0.30`（複合）
@@ -113,19 +113,19 @@ Phase T 能動 · P1 研究 · P2 開発が **2026-06-09 に完走**したあと
 
 ## 6. 関連正本
 
-| 用途            | パス                                                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| COMBO 初回 BT   | [`phase_p1_unreflected_impl_closure_20260609.md`](../../../docs/analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md)     |
-| Shadow TOML     | `configs/portfolio/budget_profile_5000_180000_shadow_combo_firm_zone_race_kelly.toml`                                                |
-| firm_bounded    | `artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml`                                                           |
-| Q3 holdout 設計 | [`phase_t_t0_release_c_holdout_design_20260609.md`](../../../docs/analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md) |
-| R5-final 準備   | [`phase_r_r5_final_readiness_20260605.md`](../../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md)                   |
+| 用途            | パス                                                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| COMBO 初回 BT   | [`phase_p1_unreflected_impl_closure_20260609.md`](../../../../analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md)     |
+| Shadow TOML     | `configs/portfolio/budget_profile_5000_180000_shadow_combo_firm_zone_race_kelly.toml`                                              |
+| firm_bounded    | `artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml`                                                         |
+| Q3 holdout 設計 | [`phase_t_t0_release_c_holdout_design_20260609.md`](../../../../analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md) |
+| R5-final 準備   | [`phase_r_r5_final_readiness_20260605.md`](../../../../analysis/evidence/phase_r_r5_final_readiness_20260605.md)                   |
 
 ---
 
 ## 7. 改訂履歴
 
-| 日付       | 内容                                                                                                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-06-09 | 初版起票                                                                                                                                                                |
-| 2026-06-09 | U3 合議完走 — [`v39_u3_quarterly_review_council_minutes_20260609.md`](../../../docs/analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) · **closed** |
+| 日付       | 内容                                                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-09 | 初版起票                                                                                                                                                              |
+| 2026-06-09 | U3 合議完走 — [`v39_u3_quarterly_review_council_minutes_20260609.md`](../../../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md) · **closed** |

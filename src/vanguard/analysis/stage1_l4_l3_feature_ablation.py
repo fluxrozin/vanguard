@@ -180,10 +180,7 @@ def format_l4_l3_h1_h5_retrain_command(
         msg = f"未知の仮説 ID: {hypothesis_id}"
         raise ValueError(msg)
     _ = work_root
-    return (
-        f"uv run task analysis:stage1-l4-l3-h1-h5-ablation-retrain"
-        f" -- --hypothesis {spec.hypothesis_id}"
-    )
+    return f"uv run task analysis:stage1-l4-l3-h1-h5-ablation-retrain -- --hypothesis {spec.hypothesis_id}"
 
 
 def format_l4_l3_inventory_command() -> str:

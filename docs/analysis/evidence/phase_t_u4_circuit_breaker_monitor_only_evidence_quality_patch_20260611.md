@@ -34,11 +34,11 @@ U4 関連 16 件 PASS。
 
 ## 4. 成果物
 
-| 種別       | パス                                                                                                |
-| ---------- | --------------------------------------------------------------------------------------------------- |
-| 証拠 JSON  | `artifacts/monitoring/phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_20260611.json` |
-| 監査 JSONL | `artifacts/monitoring/circuit_breaker_audit_after_evidence_quality_patch_20260611.jsonl`            |
-| バックログ | `docs/design/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`                           |
+| 種別       | パス                                                                                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 証拠 JSON  | `artifacts/monitoring/phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_20260611.json`                                                                                    |
+| 監査 JSONL | `artifacts/monitoring/circuit_breaker_audit_after_evidence_quality_patch_20260611.jsonl`                                                                                               |
+| バックログ | [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md) |
 
 ## 5. 残課題（バックログ維持）
 

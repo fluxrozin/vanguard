@@ -1,8 +1,8 @@
 # v39 U2 — データ到着トリガ・オプションレーン計画
 
-Status: **waived**（2026-06-09 — U2-A / U2-B **実施不要** · [evidence](../../analysis/evidence/v39_u2_lanes_waived_20260609.md)）  
+Status: **waived**（2026-06-09 — U2-A / U2-B **実施不要** · [evidence](../../../analysis/evidence/v39_u2_lanes_waived_20260609.md)）  
 親計画: [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)  
-Related: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](../../history/plans/phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
+Related: [`v38_phase_t_strong_l1_rebuild.md`](../phase-remediation/v38_phase_t_strong_l1_rebuild.md) · [`v37_phase_r_l1_pipeline_rebuild.md`](../phase-remediation/v37_phase_r_l1_pipeline_rebuild.md)
 
 ---
 
@@ -15,7 +15,7 @@ Related: [`v38_phase_t_strong_l1_rebuild.md`](../../history/plans/phase-remediat
 | **U2-A** | ~~6月 OOF~~    | ~~R5-final post-close audit~~ | **waived** — 実施しない |
 | **U2-B** | ~~2026 Q3 DB~~ | ~~sealed_2026Q3 · 正式 T-G6~~ | **waived** — 実施しない |
 
-**能動レーン再開条件ではない**（[`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../../docs/analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)）。
+**能動レーン再開条件ではない**（[`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](../../../../analysis/evidence/phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)）。
 
 ---
 
@@ -29,7 +29,7 @@ uv run task analysis:probe-doctrine-forward-weeks
 
 正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`
 
-**2026-06-09 時点**: w23 ready · w24–w26 **0 行** · sealed_2026Q3 **DB 0 件**（[`phase_t_t0_release_c_holdout_design_20260609.md`](../../../docs/analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md)）。
+**2026-06-09 時点**: w23 ready · w24–w26 **0 行** · sealed_2026Q3 **DB 0 件**（[`phase_t_t0_release_c_holdout_design_20260609.md`](../../../../analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md)）。
 
 ### 1.2 着手条件（レーン別）
 
@@ -46,7 +46,7 @@ uv run task analysis:probe-doctrine-forward-weeks
 
 Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — **記録専用**であり、Phase R 再開 · 本番載せ替えの根拠に **しない**。
 
-正本: [`phase_r_r5_final_readiness_20260605.md`](../../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) · [`phase_r_r6_closure_minutes_20260605.md`](../../../docs/analysis/evidence/phase_r_r6_closure_minutes_20260605.md)
+正本: [`phase_r_r5_final_readiness_20260605.md`](../../../../analysis/evidence/phase_r_r5_final_readiness_20260605.md) · [`phase_r_r6_closure_minutes_20260605.md`](../../../../analysis/evidence/phase_r_r6_closure_minutes_20260605.md)
 
 ### 2.2 手順
 
@@ -65,7 +65,7 @@ Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — *
 
 ### 2.4 禁止（封印窓汚染）
 
-[`phase_r_r5_final_readiness_20260605.md`](../../../docs/analysis/evidence/phase_r_r5_final_readiness_20260605.md) §6 をそのまま適用する。
+[`phase_r_r5_final_readiness_20260605.md`](../../../../analysis/evidence/phase_r_r5_final_readiness_20260605.md) §6 をそのまま適用する。
 
 - 月別フィルタ追加 · stake 調整 · プリセット再選抜
 - sealed_2026Q2 fit · eval 窓 ROI のみでの本番 GO
@@ -85,7 +85,7 @@ Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — *
 
 **一般本番採用を再検討するときのみ**実施する。T-G6-proxy 完走は **能動レーン完了の根拠** として既に足りる。
 
-設計正本: [`phase_t_t0_release_c_holdout_design_20260609.md`](../../../docs/analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md)
+設計正本: [`phase_t_t0_release_c_holdout_design_20260609.md`](../../../../analysis/evidence/phase_t_t0_release_c_holdout_design_20260609.md)
 
 | 項目           | 値                                     |
 | -------------- | -------------------------------------- |
@@ -96,13 +96,13 @@ Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — *
 
 ### 3.2 手順
 
-| 順  | 工程          | コマンド / 成果物                                                                                                                                                                         |
-| --- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | DB 再プローブ | `uv run task analysis:run-phase-t-t0-release-c-holdout-design` → `db_ready=true`                                                                                                          |
-| B2  | 封印          | R0 同型 — `uv run task analysis:run-phase-r0-new-holdout-seal`（window=sealed_2026Q3 · evidence 固定）                                                                                    |
-| B3  | T6 正式       | `uv run task analysis:run-phase-t-t6-q-asset-reconnect` 等 — [`phase_t_strong_l1_rebuild_checklist.md`](../../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md) T-G6 節 |
-| B4  | T-G6 判定     | 新 holdout のみ · ROI/月別/DSR/PBO/破産 — validation-only GO **不可**                                                                                                                     |
-| B5  | evidence      | `phase_t_t6_sealed_q3_tg6_YYYYMMDD.md`                                                                                                                                                    |
+| 順  | 工程          | コマンド / 成果物                                                                                                                                                                    |
+| --- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| B1  | DB 再プローブ | `uv run task analysis:run-phase-t-t0-release-c-holdout-design` → `db_ready=true`                                                                                                     |
+| B2  | 封印          | R0 同型 — `uv run task analysis:run-phase-r0-new-holdout-seal`（window=sealed_2026Q3 · evidence 固定）                                                                               |
+| B3  | T6 正式       | `uv run task analysis:run-phase-t-t6-q-asset-reconnect` 等 — [`phase_t_strong_l1_rebuild_checklist.md`](../../../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md) T-G6 節 |
+| B4  | T-G6 判定     | 新 holdout のみ · ROI/月別/DSR/PBO/破産 — validation-only GO **不可**                                                                                                                |
+| B5  | evidence      | `phase_t_t6_sealed_q3_tg6_YYYYMMDD.md`                                                                                                                                               |
 
 ### 3.3 採否
 
@@ -132,17 +132,17 @@ Phase R は **administrative_ng_close** 済み。R5-final は **deferred** — *
 
 ## 5. doc 同期（各レーン完走後）
 
-| トリガー  | 更新先                                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| U2-A 完走 | evidence · [`v37_phase_r_checklist.md`](../../history/plans/phase-remediation/v37_phase_r_checklist.md) R5-final 行 · **§6 不要**（採用変更なし） |
-| U2-B 封印 | evidence · [`phase_t_strong_l1_rebuild_checklist.md`](../../../docs/analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)                   |
-| U2-B T-G6 | evidence · `strategy-and-roadmap` 現在地 1 行 · U3 合議パック                                                                                     |
+| トリガー  | 更新先                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| U2-A 完走 | evidence · [`v37_phase_r_checklist.md`](../phase-remediation/v37_phase_r_checklist.md) R5-final 行 · **§6 不要**（採用変更なし） |
+| U2-B 封印 | evidence · [`phase_t_strong_l1_rebuild_checklist.md`](../../../analysis/checklists/phase_t_strong_l1_rebuild_checklist.md)       |
+| U2-B T-G6 | evidence · `strategy-and-roadmap` 現在地 1 行 · U3 合議パック                                                                    |
 
 ---
 
 ## 6. 改訂履歴
 
-| 日付       | 内容                                                                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-06-09 | 初版起票                                                                                                                                      |
-| 2026-06-09 | U2-A / U2-B · **正式 T-G6** **waived** — [`v39_u2_lanes_waived_20260609.md`](../../../docs/analysis/evidence/v39_u2_lanes_waived_20260609.md) |
+| 日付       | 内容                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-09 | 初版起票                                                                                                                                    |
+| 2026-06-09 | U2-A / U2-B · **正式 T-G6** **waived** — [`v39_u2_lanes_waived_20260609.md`](../../../../analysis/evidence/v39_u2_lanes_waived_20260609.md) |

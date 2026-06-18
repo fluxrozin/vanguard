@@ -17,17 +17,17 @@
 | 予測モード切替       | §3.1 `long_horizon` ↔ `single_race_opt`                 | **PRO 単一 vessel**（本格運用のみ。PLAY モードは 2026-06-04 廃止 — §1.1.6） |
 | 1 レース運用 UI      | §3.1 `single_race_opt` 詳細設定                         | **PRO mode の 1 レース画面**（3 層 UX・内部数値は隠す）として再実装         |
 | 単レース統計         | §3.2 `single_race_opt_monitoring`（mvp_weekly に混入）  | **PRO mode 統計のみ採用ゲート集計**（PLAY mode 分離は廃止 — §1.1.6）        |
-| Operator UX Doctrine | §3.4 Draft（理由ラベル・shrink フェーズ）               | 新 UI に統合実装（v3.0 で Stable 格上げ）                                   |
+| Operator UX Doctrine | §3.4（理由ラベル・shrink フェーズ）                     | 新 UI に統合実装済（`ShrinkPhaseIndicator` · v3.0 Stable）                  |
 | パラメータ変更フロー | §3.x 即時変更を許容                                     | **Vol.VI §04 影響プレビュー 2 段階ガード**（preview → commit、hash 強制）   |
 | `frontend/` 配置     | ~~`frontend/src/app/legacy/`~~ **削除済**（2026-06-04） | 新 UI は `frontend/src/app/(operator)/`（URL `/` のみ）。`/legacy/*` は 301 |
 
 ### 1.1.2 `single_race_opt` 廃止予告
 
-P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で停止**する。理由は Plan §5.17.0 で整理した過渡期タブー 4 件（統計の混入・器の分離なし・モード宣言なし・数値開示の越境）が Vol.VI §06–§08 規律と構造的に両立しないため。
+P17 Stage 4 リリース時点で **legacy 用 `single-race-options` REST は廃止**する。現行実装では当該ルートは **未登録（404）**。`POST /api/races/{race_id}/predict` による `strategy_mode=single_race_opt` 実行は **存続**する（`pro_race_tactic` 指定時）。
 
 - **過渡期間中（Stage 0a–3）**: `single_race_opt_monitoring` は本格モード統計（`mvp_weekly/<week>.json` の ROI / DD / n_bets）に混入し続ける。Gate 1〜3 採用ゲート判定では混入の存在を認識した上で判定する（補正方針は `docs/guide/operations-guide.md` の過渡期タブー記録節を参照）。
 - **Stage 4 リリース時点**: `single_race_opt_monitoring` を含む旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット保存（読み取り専用）。新統計は新 PRO mode 起点でリセットする（Plan §5.17.6.3 統計連続性方針）。
-- **Stage 5 観察以降**: 旧 `single_race_opt` 系 API への参照は `410 Gone` 応答 + 運用ガイド指示で対応する。
+- **Stage 5 観察以降**: 旧プリセット REST への参照は **404** + 運用ガイド指示で対応する（predict 本体は継続）。
 
 ### 1.1.4 レガシー UI 運用・削除方針（Stage 4 以降）
 
@@ -101,7 +101,7 @@ P17 Stage 4 リリース時点で **`single_race_opt` 系 API は `410 Gone` で
 - **`/play` および `/play/:path*`** は `next.config.ts` で **`/` へ 301 リダイレクト**
 - **PLAY 専用 API**（`/api/play/*`）および PLAY セッション永続化（`var/play_mode/`）を削除
 - 旧 PLAY 機能（残額帯・`PlayModeStartDialog`・`V2PlayBalanceBar`・`play_race_stance` 等）は実装から除去済み
-- 勝負戦術（`pro_race_tactic=gamble`）は **PRO 1 レース画面**の戦術 5 択から選択する（§9.4.5.1）
+- 勝負相当の体験は **`pro_race_tactic=focus`**（利益最大）に集約する（§9.4.5.1）
 
 ## 2. 画面構成
 
@@ -156,9 +156,9 @@ v3 PRO 1 レース結果では、`decision`（**購入推奨** / **見送り** �
 - API エラー時はユーザー向けメッセージと再試行導線を表示する
 - モデル未配置時はフォールバック挙動を明示する
 
-### 3.4 Operator UX Doctrine（P16 Stage 0・Draft）
+### 3.4 Operator UX Doctrine（P16 Stage 0 · v3 統合済）
 
-Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable へ格上げ）。
+Vol.V §06-a の転写。**Status: Stable（v3.0）** — 理由ラベル · shrink 表示 · 3 層 UX は `V2PredictionResult` 等に実装済（2026-05-27 以降）。
 
 > **凍結注記（2026-05-25）**: §3.4 の Doctrine 自体は v3.0 にも継承される。ただし「§3.4.1 設計原則」の「`single_race_opt` の見た目を保つ」前提は廃止する（§1.1.2）。新設計では PRO mode の 1 レース画面が `single_race_opt` の代替となり、本 Doctrine は新 UI に直接適用される。実装段階で §3.4 を v3.0 に再構成する。
 
@@ -187,10 +187,11 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 
 対応表の evidence: `docs/analysis/evidence/doctrine_integration_P16_stage0_labels_20260525.md`
 
-#### 3.4.4 shrink フェーズ表示（Stage 2 予定）
+#### 3.4.4 shrink フェーズ表示（実装済）
 
-- dashboard ヘッダに「通常運用 / 縮退中」のフェーズ名のみ表示する（数値は出さない）
+- PRO ダッシュボード（`V2ProPerformanceDashboardView`）に「通常運用 / 縮退中」のフェーズ名のみ表示する（数値は出さない）
 - 入力: 週次 JSON の `recommended_action` / `rollback_reason`（`GET /api/monitoring/weekly/*`）
+- コンポーネント: `ShrinkPhaseIndicator`（`frontend/src/components/v2/shrink-phase-indicator.tsx`）
 
 ## 4. API 連携仕様
 
@@ -204,7 +205,7 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 6. `GET /api/jobs/{job_id}`
 7. `GET /api/races/{race_id}/prediction/latest`
 8. `GET /api/races/{race_id}/prediction/{prediction_version}`（任意）
-9. `GET /api/predictions/single-race-options`（`single_race_opt` 時）
+9. ~~`GET /api/predictions/single-race-options`~~ — **廃止（404）**。v3 は `pro_race_tactic` を predict body で送る
 10. `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`（運用ダッシュボード用・任意）
 
 ### 4.2 契約整合
@@ -273,8 +274,8 @@ Vol.V §06-a の転写。Status: **Draft**（Stage 4 本番固定後に Stable �
 `single_race_opt` の運用ルール:
 
 1. **オッズスナップショット**: 予測 API は `odds_anomaly` の分前別オッズを出走表に適用する。実運用で**発走約 30 分前**付近の表示を多用する前提とし、バックテスト・メタ構築の t6（T-30）経路と整合させる（詳細は `optimization-design.md` §6.4）。
-2. **legacy UI のみ**: 詳細オプションは `single_race_opt` 選択時のみ表示する（`/race/[raceId]`）。v3 PRO 1 レースでは §9.4.5 の **4 戦術**（[`glossary.md`](glossary.md) §3.1）に集約する
-3. **legacy UI プリセット**: legacy のみ **5 キー**（保守/標準/分散/攻め/勝負）は `GET /api/predictions/single-race-options` を正本として取得する（API キー `aggressive` が攻め・`gamble` が勝負・`diversify` が分散）
+2. **legacy UI のみ（廃止済）**: 詳細オプションは `single_race_opt` 選択時のみ表示していた。v3 PRO 1 レースでは §9.4.5 の **U4 3 択**（[`glossary.md`](glossary.md) §3.1）に集約する
+3. **legacy UI プリセット（廃止済）**: 旧 REST `single-race-options` は **404**。戦術キー正本は `pro_race_tactic` + [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py)
 4. カバー通過（第2段）は **legacy `/race/*` UI の `single_race_opt` 詳細オプション**（`cover_pass_enabled`）でのみ有効化する。v2 PRO 戦術（保守 / 分散 / 積極）は **常 OFF**（§9.4.5）。`long_horizon` では当該ロジックを使わない
 5. 週次運用証跡として `single_race_opt_monitoring.selector_mode` を確認する
 
@@ -468,9 +469,9 @@ Web/API 公開は **Cloudflare Tunnel**（`cloudflared`）、SSH は割当ポー
 
 **注意**: フロントの App Router グループ `(operator)/` は **一般向け PRO 画面の配置名** であり、運用者ロールではない。Dev との対比は **画面モード**（`uiMode: "operator" | "dev"`）の話である。
 
-## 8. v3.0 Draft 付録 — 現行 UI 棚卸し（P17 Stage 0a）
+## 8. v3.0 歴史付録 — Stage 0a UI 棚卸し（P17）
 
-Status: **Draft**（2026-05-26 起票。Stage 0b で PRO/PLAY フロー・影響プレビュー UX を凍結する）。
+Status: **Historical**（2026-05-26 起票。Stage 0b で凍結済。現行 UI 正本は §9 および `(operator)/` 実装）。
 
 正本 evidence: [`doctrine_integration_P17_stage0a_inventory_20260526.md`](../analysis/evidence/doctrine_integration_P17_stage0a_inventory_20260526.md)
 
@@ -523,17 +524,17 @@ flowchart TD
 
 #### 8.3.2 レース詳細（`/race/[raceId]`）
 
-| 項目           | 内容                                                                                                                                                                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 主機能         | 出馬表、予測結果表示、予測実行、評価、スナップショット切替                                                                                                                                                                                                 |
-| コンポーネント | `RaceCardTable`, `PredictionResultCard`, shadcn `Accordion` / `Card` / `Button`                                                                                                                                                                            |
-| 予測モード     | `long_horizon`（長期運用） / `single_race_opt`（単体レース最適化）— §1.1.2 で廃止予定                                                                                                                                                                      |
-| 単体最適化 UI  | 5 プリセット（保守/標準/分散/攻め/勝負）、9 数値パラメータ、カバー通過オプション                                                                                                                                                                           |
-| API（読取）    | `GET /api/races/{id}`, `GET .../prediction/latest`, `GET .../prediction/{version}`, `GET .../prediction/snapshots`, `GET .../prediction/{version}/evaluation`, `GET /api/predictions/single-race-options`, `GET /api/predictions/single-race-ui-overrides` |
-| API（書込）    | `POST /api/races/{id}/refresh`, `POST /api/races/{id}/predict`, `POST .../prediction/evaluate`, `PUT /api/predictions/single-race-ui-overrides`                                                                                                            |
-| 非同期         | `GET /api/jobs/{jobId}` ポーリング（最大 45 回・指数バックオフ）                                                                                                                                                                                           |
-| 永続化         | `localStorage`: ジョブ ID（`prediction-job.ts`）、UI prefs（`race-predict-ui-prefs.ts`）、サーバ側 UI overrides（persistence 有効時）                                                                                                                      |
-| Operator UX    | `PredictionResultCard` が `no_bet_reason_*`・券種別 NO_BET・`realtime_ml_diagnostics`・PAT 指示を表示（§3.4）                                                                                                                                              |
+| 項目           | 内容                                                                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 主機能         | 出馬表、予測結果表示、予測実行、評価、スナップショット切替                                                                                      |
+| コンポーネント | `RaceCardTable`, `PredictionResultCard`, shadcn `Accordion` / `Card` / `Button`                                                                 |
+| 予測モード     | `long_horizon`（長期運用） / `single_race_opt`（単体レース最適化）— §1.1.2 で廃止予定                                                           |
+| 単体最適化 UI  | 5 プリセット（保守/標準/分散/攻め/勝負）、9 数値パラメータ、カバー通過オプション                                                                |
+| API（読取）    | `GET /api/races/{id}`, `GET .../prediction/latest`, … — 廃止: `single-race-options` / `single-race-ui-overrides`（404）                         |
+| API（書込）    | `POST /api/races/{id}/refresh`, `POST /api/races/{id}/predict`, `POST .../prediction/evaluate`, `PUT /api/predictions/single-race-ui-overrides` |
+| 非同期         | `GET /api/jobs/{jobId}` ポーリング（最大 45 回・指数バックオフ）                                                                                |
+| 永続化         | `localStorage`: ジョブ ID（`prediction-job.ts`）、UI prefs（`race-predict-ui-prefs.ts`）、サーバ側 UI overrides（persistence 有効時）           |
+| Operator UX    | `PredictionResultCard` が `no_bet_reason_*`・券種別 NO_BET・`realtime_ml_diagnostics`・PAT 指示を表示（§3.4）                                   |
 
 #### 8.3.3 週次運用状況（`/monitoring`）
 
@@ -580,7 +581,7 @@ layout.tsx
 - [x] ルート・画面・遷移の列挙（本節 §8.1–§8.2）
 - [x] API / 永続化 / コンポーネント階層（§8.3–§8.4）
 - [x] PRO/PLAY マップ草案（§8.5 — Stage 0b 合議で凍結）
-- [ ] Stage 0b: 影響プレビュー UX ワイヤ・理由ラベル/shrink UI 詳細・統計連続性方針の PR 凍結 — **草案は §9**（合議承認待ち）
+- [x] Stage 0b: 影響プレビュー UX ワイヤ・理由ラベル/shrink UI 詳細・統計連続性方針の PR 凍結 — **§9 で Frozen**（2026-05-26 合議可決）
 
 ## 9. v3.0 Draft — 設計凍結（P17 Stage 0b）
 
@@ -776,7 +777,7 @@ PLAY セッション（`VANGUARD_PLAY_MODE_DIR`）は **2026-06-04 廃止**。mu
 | **予算正本**             | `budget_profile` + `active_overrides` の **有効 `max_bet_per_race`**（§9.4.1–§9.4.3）                                                                                                                             |
 | **重賞特例**             | **無効**。`grade_special_target` は常に `false`。倍率・重賞 cap・重賞日次枠は適用しない                                                                                                                           |
 | **正本戦略（未指定時）** | `strategy_mode=long_horizon` — ポートフォリオ MILP。1 レース cap = PRO 有効予算                                                                                                                                   |
-| **戦術（任意）**         | `pro_race_tactic` 指定時のみ内部で `single_race_opt`。UI は「戦術」見出し下の **5 択**（標準 / 保守 / 分散 / 積極 / 勝負）                                                                                        |
+| **戦術（任意）**         | `pro_race_tactic` 指定時のみ内部で `single_race_opt`。UI は **3 択**（標準(堅実) / 利益最大 / 別券種）— §9.4.5.1                                                                                                  |
 | **戦術の数値**           | v3: **`TacticDelta` 正本**（`tactic_profile.py`）が \(B*0\) から \(B*{\mathrm{disp}}\)・点数上限・1 点 cap・券種重み・選抜器を一括算出。legacy 参考プリセット API は **2026-06-08 削除**（執行正本 = Delta のみ） |
 | **legacy との差**        | legacy は `long_horizon` / `single_race_opt` を**同列 UI**で選択。v3 では同列ボタン列を**廃止**                                                                                                                   |
 
@@ -830,7 +831,7 @@ v3 UI から **`standard` キーを直接選ばない**（legacy API 互換用�
 | **TacticalPolicy（legacy）**   | `tactical_policy.py` — 四戦術は `TacticProfile` に委譲。`standard` のみ noop                                                                                                                                    | **deprecated**                       |
 | **リスクダイヤル（②）**        | `TacticProfile`（`budget_ratio` / `ticket_slot_jpy` / `stake_scaling_mode`）                                                                                                                                    | **整合**（2026-05-30）               |
 | 4 不変要素（EV/¼Kelly/GR/L1）  | プリセットは ② 賭け金層のみ。EV・Kelly・ガードレール・Layer1 は不変                                                                                                                                             | **整合**                             |
-| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の `pro_race_tactic=gamble`                                                                                                             | **obsolete**                         |
+| PLAY × プリセット直交性        | ~~PLAY は `play_race_stance` のみ~~ **廃止（2026-06-04）** — 勝負は PRO の **`pro_race_tactic=focus`**（利益最大）                                                                                              | **obsolete**                         |
 | 心理吸収 (b)                   | `ProRaceTacticField` に選択戦術の**想定最大連敗（過去検証）**を表示。正本は `GET /portfolio/budget` の `pro_race_tactic_streak_reference`。`hit_rate_context` を正本とし **補助**                               | **整合**（#19 正式 GO · 2026-06-09） |
 | 心理吸収 (c)                   | 裁量枠 **案 A vessel 正式採用**（`discretionary_budget.py` · 週 1% · 隔離 ledger · API/UI）。OVERRIDE_LOSS 並行                                                                                                 | **整合**（#20 正式 GO · 2026-06-09） |
 | 的中率文脈 (a)                 | PRO ホーム `V2HitRateContextCard` が `hit_rate_context.verdict` を表示                                                                                                                                          | **整合**（Plan §5.13.4）             |
@@ -874,7 +875,7 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 
 #### 9.4.6 PLAY 買い方（通常 / 勝負 — **廃止済み 2026-06-04**）
 
-**廃止済み**。旧 PLAY モードの `play_race_stance`（通常 / 勝負）は実装から削除した。勝負相当の挙動は **PRO 1 レース**の戦術 **「勝負」**（`pro_race_tactic=gamble`）で選択する（§9.4.5.1）。詳細は [証跡](../analysis/evidence/play_mode_removal_20260604.md)。
+**廃止済み**。旧 PLAY モードの `play_race_stance`（通常 / 勝負）は実装から削除した。勝負相当の挙動は **PRO 1 レース**の戦術 **「利益最大」**（`pro_race_tactic=focus`）で選択する（§9.4.5.1）。詳細は [証跡](../analysis/evidence/play_mode_removal_20260604.md)。
 
 ### 9.5 `single_race_opt` 廃止方針（凍結案）
 
@@ -882,10 +883,10 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 | ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stage 0–3（過渡期） | 旧 UI 凍結。`single_race_opt` は legacy のみ動作  | `single_race_opt_monitoring` が `mvp_weekly` に混入しうる（タブー明示）                                                                                   |
 | Stage 1             | `Deprecation` ヘッダ付与                          | 変更なし                                                                                                                                                  |
-| Stage 4             | `single_race_opt` 系 API → **410 Gone**           | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット                                                                                    |
+| Stage 4             | legacy プリセット REST 廃止（**404**）            | 旧統計を `artifacts/legacy_single_race/<yyyymmdd>/` にスナップショット                                                                                    |
 | Stage 5 以降        | legacy UI **ソース削除済**（AUD-11 · 2026-06-04） | **新 PRO mode 統計のみ**で Gate 4 評価。`/legacy/*` は 301 のみ — [削除証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_removal_20260604.md) |
 
-PRO 1 レースの戦術は **標準 = 長期運用**、または **保守 / 分散 / 積極** の 4 択ボタン（`ProRaceTacticField`・見出し「戦術」）。**積極**は旧攻めと勝負の中間リスク（予算・点数・ERI 等を両者の中間で補間）。指定時は API 内部で `single_race_opt` に切替え、**PRO 有効予算基準のプリセット数値**を適用する。
+PRO 1 レースの戦術は **標準**（`pro_race_tactic=null` · 週次 MILP）· **利益最大**（`focus`）· **別券種**（`defensive`）の **3 択**（`ProRaceTacticField` · 見出し「戦術」）。`conservative` / `diversify` / `aggressive` は **live 不可（422）**。`focus` / `defensive` 指定時は API 内部で `single_race_opt` に切替え、**PRO 有効予算基準の TacticDelta** を適用する。
 
 ### 9.6 統計連続性方針（凍結案・Plan §5.17.6.3）
 
@@ -903,7 +904,7 @@ PRO 1 レースの戦術は **標準 = 長期運用**、または **保守 / 分
 | P17-0b-1 | §9.1 ルート表         | 上表を v3.0 正本とする                                                       |
 | P17-0b-2 | §9.2 セッションフロー | PRO 既定・PLAY 例外起動・PLAY 残額 0 で本格へ（**2026-05-26 追補**: §9.2.1） |
 | P17-0b-3 | §9.4 影響プレビュー   | preview/commit 2 API + UI 3 項目必須表示                                     |
-| P17-0b-4 | §9.5 廃止             | Stage 4 で 410 + legacy スナップショット                                     |
+| P17-0b-4 | §9.5 廃止             | Stage 4 で **404**（ルート未登録）+ legacy スナップショット                  |
 | P17-0b-5 | §9.6 統計             | 新 PRO 起点リセット。Gate 4 は体制確立まで                                   |
 
 **合議後**: 本節 Status を **Frozen** に格上げし、checklist §5.13 の Stage 0b を `[x]` にする。→ **2026-05-26 可決済**（[minutes](../analysis/evidence/doctrine_integration_P17_stage0b_council_minutes_20260526.md)）

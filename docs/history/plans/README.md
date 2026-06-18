@@ -16,6 +16,7 @@
 | [`phase-remediation/`](phase-remediation/)               | v31–v38 Phase 系 remediation                  | 大半 **クローズ**                  |
 | [`tactic-preset/`](tactic-preset/)                       | 戦術プリセット v2 / v3 計画                   | **完了**（Operator 試用 GO 済）    |
 | [`multi-user-auto-predict/`](multi-user-auto-predict/)   | マルチユーザー + 自動予測                     | **Phase 5 完了**                   |
+| [`quarterly/`](quarterly/)                               | v39 · v40 四半期計画                          | **closed**                         |
 | [`reverse-exacta-satellite/`](reverse-exacta-satellite/) | 逆順馬単サテライト                            | **R0 設計凍結**                    |
 
 ---
@@ -24,6 +25,7 @@
 
 | 読みたいこと        | ファイル                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 四半期計画 v39–v40  | [`quarterly/README.md`](quarterly/README.md)                                                                       |
 | 思想統合の全体像    | [`doctrine-integration/doctrine-integration-plan.md`](doctrine-integration/doctrine-integration-plan.md)           |
 | Gate チェックリスト | [`doctrine-integration/doctrine-integration-checklist.md`](doctrine-integration/doctrine-integration-checklist.md) |
 | Phase T 履歴        | [`phase-remediation/v38_phase_t_strong_l1_rebuild.md`](phase-remediation/v38_phase_t_strong_l1_rebuild.md)         |

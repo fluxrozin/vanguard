@@ -1,5 +1,7 @@
 # Phase T U4 — サーキットブレーカー UI/API 仕様
 
+> **アーカイブ（2026-06-19）**: 契約正本は [`api-and-data-contract.md`](../../../spec/api-and-data-contract.md) §4.16 · UI 正本は [`performance-dashboard-design.md`](../../../spec/performance-dashboard-design.md) §15.3。本ファイルは設計史の参照用である。
+
 ## 要点
 
 - breaker_state はダッシュボード最上部に**常時表示**する運用状態である（NORMAL でも非表示にしない）。

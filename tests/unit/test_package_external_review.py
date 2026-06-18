@@ -88,17 +88,62 @@ def test_docs_excludes_source_code(profiles: dict[str, ProfileConfig]) -> None:
     assert "docs/history/archived-logs.md" not in paths
 
 
+DOCTRINE_HTML = "docs/doctrine/vanguard_doctrine_vol3_means.html"
+
+
+def test_standard_includes_doctrine(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        DOCTRINE_HTML,
+        "src/vanguard/main.py",
+    ]
+    paths = _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
+
+    assert DOCTRINE_HTML in paths
+    assert "src/vanguard/main.py" in paths
+
+
+def test_code_includes_doctrine(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        DOCTRINE_HTML,
+        "src/vanguard/main.py",
+        "docs/plan/active/foo.md",
+    ]
+    paths = _collect_paths(_profile(profiles, "code"), tracked, "HEAD")
+
+    assert DOCTRINE_HTML in paths
+    assert "src/vanguard/main.py" in paths
+    assert "docs/plan/active/foo.md" not in paths
+
+
+def test_docs_includes_doctrine_but_excludes_other_html(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        DOCTRINE_HTML,
+        "docs/spec/system-design.md",
+        "docs/guide/vol1_backtest_guide.html",
+        "docs/overview/vanguard_overview.html",
+    ]
+    paths = _collect_paths(_profile(profiles, "docs"), tracked, "HEAD")
+
+    assert DOCTRINE_HTML in paths
+    assert "docs/spec/system-design.md" in paths
+    assert "docs/guide/vol1_backtest_guide.html" not in paths
+    assert "docs/overview/vanguard_overview.html" not in paths
+
+
 def test_phase_includes_materials(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
         *CURSOR_TRACKED,
-        "docs/doctrine/vanguard_doctrine_vol3_means.html",
+        DOCTRINE_HTML,
         "src/vanguard/main.py",
         "docs/guide/backtest_reporting_guide.md",
         "docs/guide/execution-backlog.md",
     ]
     paths = _collect_paths(_profile(profiles, "phase"), tracked, "HEAD")
 
-    assert "docs/doctrine/vanguard_doctrine_vol3_means.html" in paths
+    assert DOCTRINE_HTML in paths
     assert "src/vanguard/main.py" not in paths
     assert "docs/guide/backtest_reporting_guide.md" not in paths
     assert "docs/guide/execution-backlog.md" in paths

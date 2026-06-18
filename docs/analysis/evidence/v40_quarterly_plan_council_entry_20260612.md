@@ -4,7 +4,7 @@
 
 - **目的**: P0/P1 外部レビュー完走後の **次開発テーマ** を合議で決めるための起票資料である。
 - **結論**: **合議可決（2026-06-12）** — 推奨案一括採用。[`v40_quarterly_plan_council_minutes_20260612.md`](./v40_quarterly_plan_council_minutes_20260612.md) を正本とする。
-- **正本**: 傘計画 [`v40_post_external_review_plan_2026q4.md`](../../plan/active/v40_post_external_review_plan_2026q4.md) · P2 修正 [`p2_fix_plan_20260612.md`](../plans/p2_fix_plan_20260612.md)
+- **正本**: 傘計画 [`v40_post_external_review_plan_2026q4.md`](../../history/plans/quarterly/v40_post_external_review_plan_2026q4.md) · P2 修正 [`p2_fix_plan_20260612.md`](../plans/p2_fix_plan_20260612.md)
 
 ---
 

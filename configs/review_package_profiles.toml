@@ -34,7 +34,6 @@ exclude_prefixes = [
   "artifacts/",
   "scripts/output/",
   "docs/analysis/evidence/archive/",
-  "docs/doctrine/",
 ]
 exclude_files = ["docs/history/archived-logs.md"]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
@@ -54,6 +53,7 @@ include_prefixes = [
   "docker/",
   ".github/",
   "docs/spec/",
+  "docs/doctrine/",
 ]
 include_files = [
   ".cursorrules",
@@ -91,8 +91,13 @@ exclude_prefixes = [
   "configs/backtest/generated_ensemble_three_leg/",
   "configs/backtest/generated_ensemble_three_leg_pass_full_strategy/",
 ]
-exclude_files = ["docs/history/archived-logs.md"]
-exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log", "**/*.html"]
+exclude_files = [
+  "docs/history/archived-logs.md",
+  "docs/guide/vol1_backtest_guide.html",
+  "docs/guide/vol2_backtest_guide.html",
+  "docs/overview/vanguard_overview.html",
+]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 
 [profile.phase]
 description = "Doctrine / Phase 完了判定レビュー"
@@ -227,7 +232,6 @@ exclude_prefixes = [
   "artifacts/",
   "scripts/output/",
   "docs/analysis/evidence/archive/",
-  "docs/doctrine/",
 ]
 exclude_files = ["docs/history/archived-logs.md"]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]

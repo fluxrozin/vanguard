@@ -526,7 +526,7 @@ bankroll 更新: `operations-guide.md` §4.3.1。本番 TOML: `configs/portfolio
 
 ### 10.7 MILP 制約と戦術プリセットの分離原則（Plan §5.17.6.5・Vol.III §07）
 
-PRO 1 レースの **四戦術**（`conservative` / `diversify` / `aggressive` / `gamble`）は、v3 では **`StandardRuntimeProfile` + `TacticDelta` 正本**（`tactic_profile.py`）が数値・券種・選抜器・賭け金を解決する。`resolve_tactic_portfolio_params_for_snapshot` / `apply_tactic_delta` が当該リクエストの `PortfolioParams` に写し、以下には触れない。**標準**（`pro_race_tactic=null`）は Delta なしで `long_horizon` MILP 正本を維持する。
+PRO 1 レースの **U4 採用ラインアップ**（標準 · `focus` · `defensive`）は、v3 では **`StandardRuntimeProfile` + `TacticDelta` 正本**（`tactic_profile.py`）が数値・券種・選抜器・賭け金を解決する。`conservative` / `diversify` / `aggressive` は BT 参照用にプロファイルを温存するが **live 選択不可（422）**。**標準**（`pro_race_tactic=null`）は Delta なしで `long_horizon` MILP 正本を維持する。
 
 | 不変要素            | 戦術プリセットとの関係                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
@@ -535,11 +535,11 @@ PRO 1 レースの **四戦術**（`conservative` / `diversify` / `aggressive` /
 | ガードレール        | ④ 層。プリセットは触れない                                                                      |
 | Layer1 純粋契約     | 予測実行時パラメータのみ。学習行列は不変                                                        |
 | ポートフォリオ MILP | **標準**（`pro_race_tactic=null`）= `long_horizon` MILP 正本                                    |
-| 単体レース最適化    | **保守 / 分散 / 積極 / 勝負** 指定時のみ `single_race_opt` に内部切替                           |
+| 単体レース最適化    | **`focus` / `defensive` 指定時**のみ `single_race_opt` に内部切替（U4 本線）                    |
 
-**v3 選抜器（2026-06-03 · O1）**: 保守・分散・**積極** = `greedy_marginal`、**勝負**（`gamble`）= `milp`（失敗時 greedy フォールバック）。OOF BT（層 O）は `portfolio_params_for_preset_milp` が Delta 解決後の `selector_mode` を写す。**分散のカバー通過は OFF**（多点数は §B 選抜のみ）。
+**v3 選抜器（2026-06-03 · O1）**: BT 参照用 `conservative` / `diversify` / `aggressive` = `greedy_marginal`。**利益最大**（`focus` → 実行 `gamble_v1`）= `milp`（失敗時 greedy フォールバック）。OOF BT（層 O）は `portfolio_params_for_preset_milp` が Delta 解決後の `selector_mode` を写す。**分散のカバー通過は OFF**（多点数は §B 選抜のみ）。
 
-**v3 breaking change**: API/UI キー `aggressive` は **参戦機会最大化**（`max_participation` · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。保存 snapshot の v2 `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決する。
+**U4 本線（2026-06）**: live UI/API は `null` · `focus` · `defensive` のみ。`conservative` / `diversify` / `aggressive` は **422**（`U4_OFFLINE_PRO_TACTICS`）。v2 snapshot の `aggressive` は表示上「勝負（旧:積極）」→ `focus` に正規化。
 
 **禁止**: 戦術プリセット選択を Optuna 探索の自由パラメータとみなすこと。プリセットは制約条件のセットである（Plan §3.1 #19）。
 
@@ -550,7 +550,7 @@ PRO 1 レースの **四戦術**（`conservative` / `diversify` / `aggressive` /
 ```bash
 uv run task analysis:build-preset-backtest-milp
 # 出力: artifacts/monitoring/preset_backtest_milp.json
-# conservative/diversify/aggressive=greedy_marginal, gamble=milp（Delta.selector_mode 写し · 4 キー）
+# conservative/diversify/aggressive=greedy_marginal, gamble/focus=milp（Delta.selector_mode 写し）
 # legacy 全 MILP 比較: scripts/build_preset_backtest_milp.py --force-milp
 ```
 
@@ -558,11 +558,11 @@ uv run task analysis:build-preset-backtest-milp
 
 **検証層（Plan §4.7.1・§10 #24 可決 2026-05-28）**:
 
-| 層    | 用途                           | データ                                                                                                                                               |
-| ----- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **O** | OOF 4 戦術比較・UI-19 連敗暫定 | `preset_backtest_milp.json` — **係数決定に使わない**                                                                                                 |
-| **C** | §4.27 係数 v1 凍結の正本       | `race_date >= T_preset`（**2026-05-28**）の本番 `portfolio_bets` — [T_preset](../analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
-| **A** | Gate・採用ゲート               | カレンダー新週 forward — 層 C の**代替不可**（#22）                                                                                                  |
+| 層    | 用途                                               | データ                                                                                                                                               |
+| ----- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **O** | OOF 戦術比較（legacy 4 キー + U4）· UI-19 連敗暫定 | `preset_backtest_milp.json` — **係数決定に使わない**                                                                                                 |
+| **C** | §4.27 係数 v1 凍結の正本                           | `race_date >= T_preset`（**2026-05-28**）の本番 `portfolio_bets` — [T_preset](../analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
+| **A** | Gate・採用ゲート                                   | カレンダー新週 forward — 層 C の**代替不可**（#22）                                                                                                  |
 
 層 C の数値凍結は C-2/C-3（本番 n_bets 閾値）充足後の合議とする（[S10-24 minutes](../analysis/evidence/doctrine_integration_s10_24_preset_layer_c_council_minutes_20260528.md)）。
 

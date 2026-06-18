@@ -1,7 +1,7 @@
 # v39 四半期合議議事録 — U3 レビュー — 2026-06-09
 
 **準備資料**: [council pack](./v39_u3_quarterly_review_council_pack_20260609.md)  
-**親計画**: [`v39_quarterly_development_plan_2026q3.md`](../../plan/active/v39_quarterly_development_plan_2026q3.md)
+**親計画**: [`v39_quarterly_development_plan_2026q3.md`](../../history/plans/quarterly/v39_quarterly_development_plan_2026q3.md)
 
 ## 要点
 
@@ -13,12 +13,12 @@
 
 ## 1. 開催
 
-| 項目       | 内容                                                                                                                                               |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 合議日     | **2026-06-09**（2026-09 予定の **前倒し**）                                                                                                        |
-| セッション | **v39 U3 四半期レビュー**                                                                                                                          |
-| 権限       | pack **推奨案一括採用**                                                                                                                            |
-| 正本       | [`v39_quarterly_checklist.md`](../../plan/active/v39_quarterly_checklist.md) · [`development-posture.md`](../../guide/development-posture.md) §5.1 |
+| 項目       | 内容                                                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 合議日     | **2026-06-09**（2026-09 予定の **前倒し**）                                                                                                                    |
+| セッション | **v39 U3 四半期レビュー**                                                                                                                                      |
+| 権限       | pack **推奨案一括採用**                                                                                                                                        |
+| 正本       | [`v39_quarterly_checklist.md`](../../history/plans/quarterly/v39_quarterly_checklist.md) · [`development-posture.md`](../../guide/development-posture.md) §5.1 |
 
 ---
 

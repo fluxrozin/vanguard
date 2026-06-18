@@ -13,7 +13,7 @@
 | `docs/doctrine/`          | **思想原稿**（Vol.I–VI HTML）。契約正本は spec / overview                                     |
 | `docs/prompts/`           | LLM レビュー用プロンプト正本                                                                  |
 | `docs/spec/`              | システム設計、API/データ契約、最適化設計、手法規約                                            |
-| `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ                                                            |
+| `docs/history/`           | 過去結果と採否履歴の参照専用レイヤ（設計ドラフトアーカイブ含む）                              |
 | `docs/review/`            | **レビュー作業用ドラフト**（BT 比較等）。確定後は evidence へ                                 |
 | `docs/analysis/evidence/` | 実験ログ、再現証跡、詳細レポート                                                              |
 
@@ -57,7 +57,8 @@
 ### 2.5 plan（進行中 + アーカイブ索引）
 
 - [`docs/plan/README.md`](plan/README.md) — plan レイヤの索引
-- [`docs/plan/active/`](plan/active/) — **v40 post-review 草案** · v39 Q3（closed）等
+- [`docs/plan/active/`](plan/active/) — **v41 active** · PSY-V1 は [`analysis/plans/`](analysis/plans/)
+- [`docs/history/plans/quarterly/`](history/plans/quarterly/) — v39 · v40（**closed**）
 - [`docs/history/plans/README.md`](history/plans/README.md) — クローズ済み計画（思想統合 · Phase Q/R/T 等）
 
 ### 2.6 doctrine（思想原稿 HTML）
@@ -69,10 +70,11 @@
 
 - [`docs/review/README.md`](review/README.md) — BT 比較・監査ドラフト（確定後は evidence へ）
 
-### 2.8 history（2 本 + plans アーカイブ）
+### 2.8 history（2 本 + plans / design アーカイブ）
 
 - `docs/history/results-history.md`
 - `docs/history/archived-logs.md`（正本から分離した過去ログ統合版）
+- [`docs/history/design/README.md`](history/design/README.md) — 設計ドラフトアーカイブ（契約正本は `spec/`）
 
 ## 3. 推奨読了順
 
@@ -94,16 +96,17 @@
 14. オッズ時点パイプライン: `docs/spec/odds-time-pipeline-design.md`（C/D 本番配線済・E は研究 No-Go）
 15. 履歴参照: `docs/history/results-history.md`（§6 — **過去運用の節目要約**）
 16. 詳細証跡: `docs/analysis/evidence/`（**遡及改訂しない**）
-17. **開発計画**: [`docs/plan/README.md`](plan/README.md) — 進行中は `active/`、履歴は `history/plans/`
+17. **開発計画**: [`docs/plan/README.md`](plan/README.md) — 進行中は `active/` + `analysis/plans/`、四半期アーカイブは `history/plans/quarterly/`
 18. **思想原稿**: [`docs/doctrine/README.md`](doctrine/README.md) — Vol.I–VI HTML（overview は実装一致部分の要約）
-19. **v40 post-review 草案**（2026 Q4）: [`v40_post_external_review_plan_2026q4.md`](plan/active/v40_post_external_review_plan_2026q4.md) — **合議待ち** · P2 [`p2_fix_plan_20260612.md`](analysis/plans/p2_fix_plan_20260612.md)
-20. **v39 次四半期開発**（2026 Q3）: [`v39_quarterly_development_plan_2026q3.md`](plan/active/v39_quarterly_development_plan_2026q3.md) — U1–U3 **closed** · **Phase T U4 完走**（2026-06-11）
-21. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
-22. 横断同期: [`doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md`](analysis/evidence/doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md) · [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
-23. **Stage1 deploy 是正探索**: [`stage1_deploy_remediation_lane_closure_20260615.md`](analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) — **2026-06-15 exploration_lane_closed** · shadow pilot 継続
-24. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
-25. **外部段階レビュー**: [`09_vanguard_integrated_final_review.md`](review/09_vanguard_integrated_final_review.md) — P0/P1 **完走**（2026-06-12）· P2 **§M 待ち**
-26. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
+19. **v41 指南書ギャップ · M-10**（現行）: [`v41_guide_gaps_and_m10_plan_2026q2.md`](plan/active/v41_guide_gaps_and_m10_plan_2026q2.md) — **active** · W5 封印窓待ち
+20. **PSY-V1 標準 psych_v1 採用**（現行）: [`stage1_standard_psych_v1_adoption_plan_20260618.md`](analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md) — **active**
+21. **四半期計画アーカイブ**（v39 · v40）: [`history/plans/quarterly/README.md`](history/plans/quarterly/README.md)
+22. Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)（**能動レーン 2026-06-09 完走** · **U4 ラインアップ 2026-06-11 完走**）
+23. 横断同期: [`doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md`](analysis/evidence/doc_cross_sync_post_stage1_deploy_remediation_closure_20260615.md) · [`doc_cross_sync_post_u4_closure_20260611.md`](analysis/evidence/doc_cross_sync_post_u4_closure_20260611.md) · [`doc_cross_sync_post_closure_20260609.md`](analysis/evidence/doc_cross_sync_post_closure_20260609.md)
+24. **Stage1 deploy 是正探索**: [`stage1_deploy_remediation_lane_closure_20260615.md`](analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) — **2026-06-15 exploration_lane_closed** · shadow pilot 継続
+25. 思想統合計画: [`doctrine-integration-plan.md`](history/plans/doctrine-integration/doctrine-integration-plan.md)（Gate / 層 A は **本番再開時に再開**）
+26. **外部段階レビュー**: [`09_vanguard_integrated_final_review.md`](review/09_vanguard_integrated_final_review.md) — P0/P1 **完走**（2026-06-12）· P2 **§M 待ち**
+27. 総合レビュー: [`comprehensive_review_repo_head_20260529.md`](analysis/evidence/comprehensive_review_repo_head_20260529.md)（Major/Minor 0 件 · PASS）
 
 ## 4. 移行中ドキュメントの扱い
 

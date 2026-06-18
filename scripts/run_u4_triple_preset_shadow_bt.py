@@ -63,6 +63,22 @@ def _parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _coerce_float(value: object, default: float = 0.0) -> float:
+    if isinstance(value, (int, float)):
+        return float(value)
+    return default
+
+
+def _coerce_int(value: object, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    return default
+
+
 def _format_preset_summary(presets: list[dict[str, object]]) -> str:
     lines = [
         "preset          ROI%    hit%   purchase%   n_bets  profit_jpy",
@@ -70,11 +86,11 @@ def _format_preset_summary(presets: list[dict[str, object]]) -> str:
     ]
     for preset in presets:
         key = str(preset.get("key", ""))
-        roi_pct = float(preset.get("roi", 0.0) or 0.0) * 100.0
-        hit = float(preset.get("hit_rate", 0.0) or 0.0) * 100.0
-        purchase = float(preset.get("purchase_rate", 0.0) or 0.0) * 100.0
-        n_bets = int(preset.get("n_bets", 0) or 0)
-        profit = int(preset.get("total_profit", 0) or 0)
+        roi_pct = _coerce_float(preset.get("roi")) * 100.0
+        hit = _coerce_float(preset.get("hit_rate")) * 100.0
+        purchase = _coerce_float(preset.get("purchase_rate")) * 100.0
+        n_bets = _coerce_int(preset.get("n_bets"))
+        profit = _coerce_int(preset.get("total_profit"))
         lines.append(
             f"{key:14}  {roi_pct:6.1f}  {hit:5.1f}  {purchase:10.1f}  {n_bets:6d}  {profit:10d}",
         )

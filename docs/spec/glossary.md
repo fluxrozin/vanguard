@@ -27,31 +27,34 @@ Doctrine Vol.III §01・付録 III-A および Vol.V 用語集と整合する。
 
 API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-contract.md) §5.3.1。
 
-## 3. 戦術プリセット関連（v2.6 / v2.7 / v3）
+## 3. 戦術プリセット関連（v2.6 / v2.7 / v3 · Phase T U4）
 
-**個数の正本**: v3 PRO 単レース UI は **選択可能 4 戦術**（`conservative` / `diversify` / `aggressive` / `gamble`）。**`standard` は戦術キーではなく**週次 MILP 基準面（`pro_race_tactic` 未指定）である。legacy `/race/*` UI の `GET /api/predictions/single-race-options` のみ **5 キー**（上記 4 + `standard`）を返す。詳細: 下表 §3.1。
+**個数の正本（2026-06-11 U4 以降）**: v3 PRO 単レース UI は **選択可能 3 戦術 + 標準** — **標準(堅実)**（`pro_race_tactic=null`）· **利益最大**（`focus`）· **別券種**（`defensive`）。`standard` は週次 MILP 基準面の別名であり UI ボタンではない。
 
-| Doctrine / 英語                                          | Vanguard 正本                                                                                                                                     | 備考                                                                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 戦術プリセット / Tactical Preset                         | v3: `pro_race_tactic` ∈ `PRO_TACTIC_KEYS`（4 キー）                                                                                               | v3: **`StandardRuntimeProfile` + `TacticDelta`**（`tactic_profile.py`）· snapshot `tactic_profile_version=v3` |
-| TacticProfile / 戦術プロファイル                         | `src/vanguard/services/tactic_profile.py`                                                                                                         | AUD-12 以降 v3 常時 · legacy v2 env 削除済                                                                    |
-| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly（Doctrine 目標 `0.25`・**現行本番**は ⅛ Kelly 半移行 `0.125` — `optimization-design.md` §10.1）・ガードレール・Layer1 純粋契約 | プリセット UI から変更不可（Plan §8.1）                                                                       |
-| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                                                                                      | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`                                     |
-| EV 二系統（分析 vs 執行）                                | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.6                                                                                   | 分析 `ev_strategy` · 執行 `optimization-design.md` §9.3 — **混同禁止**                                        |
-| 採用ゲート二系統（Stage1 vs 層 A）                       | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.7                                                                                   | Stage1 `AcceptanceConfig` · 層 A `doctrine_gate1_forward` — **閾値混同禁止**                                  |
+**API キー空間**: OpenAPI / snapshot 互換のため `conservative` · `diversify` · `aggressive` · `gamble` 等は型に残る。**新規 live 選択**は U4 本線 3 択のみ。`conservative` / `diversify` / `aggressive` は **422**（`U4_OFFLINE_PRO_TACTICS`）。詳細: [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) · [`webui-guide.md`](webui-guide.md) §9.4.5.1。
 
-### 3.1 戦術プリセット正本表（M-5 · 2026-06-12 凍結）
+| Doctrine / 英語                                          | Vanguard 正本                                                                                                                                     | 備考                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 戦術プリセット / Tactical Preset                         | v3: `pro_race_tactic` ∈ `{null, focus, defensive}`（live UI）                                                                                     | v3: **`StandardRuntimeProfile` + `TacticDelta`** · snapshot `tactic_profile_version=v3` |
+| TacticProfile / 戦術プロファイル                         | `src/vanguard/services/tactic_profile.py`                                                                                                         | AUD-12 以降 v3 常時 · legacy v2 env 削除済                                              |
+| 不変要素 4 項目 / Tactical Invariants                    | EV ゲート・¼ Kelly（Doctrine 目標 `0.25`・**現行本番**は ⅛ Kelly 半移行 `0.125` — `optimization-design.md` §10.1）・ガードレール・Layer1 純粋契約 | プリセット UI から変更不可（Plan §8.1）                                                 |
+| 採用券種マトリクス / Bet Types × Presets Adoption Matrix | [`webui-guide.md`](webui-guide.md) §9.4.5.2a                                                                                                      | v2: `bet_type_weights` / `ev_threshold_add`。legacy: `_TACTIC_BET_MATRIX`               |
+| EV 二系統（分析 vs 執行）                                | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.6                                                                                   | 分析 `ev_strategy` · 執行 `optimization-design.md` §9.3 — **混同禁止**                  |
+| 採用ゲート二系統（Stage1 vs 層 A）                       | [`methodology-and-metrics.md`](methodology-and-metrics.md) §3.7                                                                                   | Stage1 `AcceptanceConfig` · 層 A `doctrine_gate1_forward` — **閾値混同禁止**            |
 
-| 表示名（日本語） | API / 実行キー | v3 PRO UI | legacy 5 キー API | 封印（2026-06-11） | 備考                                                               |
-| ---------------- | -------------- | --------- | ----------------- | ------------------ | ------------------------------------------------------------------ |
-| （週次基準）     | `null`         | —         | —                 | —                  | `StandardRuntimeProfile` · 週次 MILP · `pro_race_tactic` 未指定    |
-| 保守             | `conservative` | ✅        | ✅                | 解除済             | U1 wide odds v1                                                    |
-| 標準             | `standard`     | —         | ✅                | —                  | **legacy のみ** · v3 Delta 対象外 · 週次基準面と同義               |
-| 分散             | `diversify`    | ✅        | ✅                | 解除済（U2）       | compound v1                                                        |
-| 攻め             | `aggressive`   | ✅        | ✅                | —                  | v3 新積極 · v2 snapshot の `aggressive` は `gamble` へ解決（§3.3） |
-| 勝負             | `gamble`       | ✅        | ✅（`gamble`）    | —                  | UI ラベル「勝負」 · API 別名 `focus` → `gamble`                    |
+### 3.1 戦術プリセット正本表（Phase T U4 · 2026-06-11 採用）
 
-**三戦術の主力券種**（マトリクス CORE · 監視表記）: 保守＝複勝・ワイド／分散＝ワイド・馬連・三連複／積極＝単勝・馬単（`aggressive` + legacy `gamble` を含む運用比較軸）。
+| 表示名（日本語） | API キー（live 選択） | v3 PRO UI | U4 本線 | 備考                                                                             |
+| ---------------- | --------------------- | --------- | ------- | -------------------------------------------------------------------------------- |
+| 標準(堅実)       | `null`                | ✅ 既定   | ✅      | `long_horizon` MILP · U4 ワイド除外 · psych v1 標準面                            |
+| 利益最大         | `focus`               | ✅        | ✅      | 実行時 `gamble_v1` · MILP 利益最大化。旧 `gamble` / v2 `aggressive` 表示は正規化 |
+| 別券種           | `defensive`           | ✅        | ✅      | PG-7 券種直交 · `def_s2_wide_exclude`                                            |
+| 保守             | `conservative`        | —         | ❌      | BT 参照用のみ · live **422**                                                     |
+| 分散             | `diversify`           | —         | ❌      | 同上                                                                             |
+| 積極             | `aggressive`          | —         | ❌      | 同上 · v2 snapshot は UI で「勝負（旧:積極）」→ `focus` に正規化                 |
+| 勝負（legacy）   | `gamble`              | —         | ❌      | `focus` の legacy alias · 封印時は **422**                                       |
+
+**廃止 REST**: `GET /api/predictions/single-race-options` は **ルート未登録（404）**（[`api-and-data-contract.md`](api-and-data-contract.md) §4.11）。
 
 設計履歴: [`tactic-preset-v3-design-plan.md`](../history/plans/tactic-preset/tactic-preset-v3-design-plan.md) · PLAY モード廃止（2026-06-04）— [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
 

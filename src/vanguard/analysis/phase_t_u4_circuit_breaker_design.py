@@ -47,7 +47,7 @@ THRESHOLD_VERSION = "u4_cb_thresholds_v1"
 
 DEFAULT_JSON = Path("artifacts/monitoring/phase_t_u4_circuit_breaker_design_20260611.json")
 DEFAULT_MD = Path("docs/analysis/evidence/phase_t_u4_circuit_breaker_design_20260611.md")
-DEFAULT_UI_SPEC = Path("docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md")
+DEFAULT_UI_SPEC = Path("docs/history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md")
 
 BreakerState = Literal["NORMAL", "WATCH", "DEFENSIVE", "DEEP", "RECOVERY_PENDING"]
 CauseType = Literal[

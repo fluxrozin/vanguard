@@ -2,7 +2,7 @@
 
 - generated_at: `2026-06-09`
 - status: **`U2_WAIVED`** · **`T-G6_WAIVED`**
-- 親計画: [`v39_quarterly_development_plan_2026q3.md`](../../plan/active/v39_quarterly_development_plan_2026q3.md)
+- 親計画: [`v39_quarterly_development_plan_2026q3.md`](../../history/plans/quarterly/v39_quarterly_development_plan_2026q3.md)
 - 関連: [`phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md`](./phase_t_plan_amendment_proxy_closure_no_sealed_tg6_20260609.md)
 
 ## 要点
@@ -61,7 +61,7 @@
 
 ## 6. doc 同期
 
-- [`v39_data_triggered_optional_lanes_plan.md`](../../plan/active/v39_data_triggered_optional_lanes_plan.md)
-- [`v39_quarterly_checklist.md`](../../plan/active/v39_quarterly_checklist.md)
+- [`v39_data_triggered_optional_lanes_plan.md`](../../history/plans/quarterly/v39_data_triggered_optional_lanes_plan.md)
+- [`v39_quarterly_checklist.md`](../../history/plans/quarterly/v39_quarterly_checklist.md)
 - [`development-posture.md`](../../guide/development-posture.md) §5.1
 - [`execution-backlog.md`](../../guide/execution-backlog.md) 次アクション節

@@ -61,7 +61,7 @@ APPROACH_VERSION = "u4_cb_sim_audit_patch_v1"
 
 PATCH_JSON = Path("artifacts/monitoring/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.json")
 PATCH_MD = Path("docs/analysis/evidence/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.md")
-UI_SPEC_PATCH = Path("docs/design/phase_t_u4_circuit_breaker_ui_api_spec_patch_20260611.md")
+UI_SPEC_PATCH = Path("docs/history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_patch_20260611.md")
 
 
 class SimulationAuditPatchArtifact(TypedDict, total=False):
@@ -325,7 +325,7 @@ def _write_ui_spec_patch(path: Path) -> None:
     lines = [
         "# Phase T U4 — サーキットブレーカー UI/API 仕様パッチ",
         "",
-        "正本: `docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`",
+        "正本: `docs/spec/api-and-data-contract.md` §4.16 · アーカイブ: `docs/history/design/phase_t_u4/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`",
         "",
         "## 型修正（プレースホルダ廃止）",
         "",

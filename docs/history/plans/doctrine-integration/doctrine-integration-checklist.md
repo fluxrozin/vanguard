@@ -1082,7 +1082,7 @@ Plan §11.3 のアーカイブ手順を順次実行する。
 - [ ] `docs/doctrine/` 配下の Doctrine 全 5 巻 + 補巻 Vol.VI 資金編は `docs/doctrine/` に残す（Plan §11.3 Step 4）
 - [ ] `docs/plan/` + `docs/history/plans/` ディレクトリ自体は他の実行中計画書がなければ削除（Plan §11.3 Step 5）
 - [ ] `docs/history/results-history.md` §6 に完走レポート 1 段落を追記
-- [x] 四半期合議で次クォーター計画を策定し、新規 `docs/plan/active/<next>.md` を起票 — [`v39_quarterly_development_plan_2026q3.md`](../../../plan/active/v39_quarterly_development_plan_2026q3.md) **2026-06-09**
+- [x] 四半期合議で次クォーター計画を策定し、新規 `docs/plan/active/<next>.md` を起票 — [`v39_quarterly_development_plan_2026q3.md`](../../../history/plans/quarterly/v39_quarterly_development_plan_2026q3.md) **2026-06-09**
 
 ## 7. ロールバック発火記録
 

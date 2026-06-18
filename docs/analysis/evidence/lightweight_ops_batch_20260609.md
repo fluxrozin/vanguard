@@ -37,9 +37,9 @@ JSON 正本: `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.js
 
 正本: [`doc_cross_sync_post_closure_20260609.md`](./doc_cross_sync_post_closure_20260609.md) · [`development-posture.md`](../../guide/development-posture.md) §5.1 · [`execution-backlog.md`](../../guide/execution-backlog.md) 次アクション節
 
-| 区分           | 内容                                                              |
-| -------------- | ----------------------------------------------------------------- |
-| **合議**       | 次四半期計画 `docs/plan/active/v40_quarterly.md`（目安 2026-09+） |
-| **任意**       | COMBO-87106 追加 BT · T2-8 L2a periodic smoke                     |
-| **データ待ち** | sealed_2026Q3 → 正式 T-G6 · 6月 OOF → R5-final audit（記録のみ）  |
-| **保留**       | w24 層 A W2 · Gate 1–4 · Release B 実運用（本番再開時）           |
+| 区分           | 内容                                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **合議**       | 次四半期計画 [`v40_post_external_review_plan_2026q4.md`](../../history/plans/quarterly/v40_post_external_review_plan_2026q4.md)（2026-06 起票済） |
+| **任意**       | COMBO-87106 追加 BT · T2-8 L2a periodic smoke                                                                                                     |
+| **データ待ち** | sealed_2026Q3 → 正式 T-G6 · 6月 OOF → R5-final audit（記録のみ）                                                                                  |
+| **保留**       | w24 層 A W2 · Gate 1–4 · Release B 実運用（本番再開時）                                                                                           |

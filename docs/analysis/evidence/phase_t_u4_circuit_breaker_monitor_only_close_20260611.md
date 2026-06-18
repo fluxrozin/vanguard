@@ -57,15 +57,15 @@ Phase T U4 Circuit Breaker は monitor_only として完了。
 
 ## 5. 証拠チェーン
 
-| 段階                 | 正本                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| 設計                 | `docs/analysis/evidence/phase_t_u4_circuit_breaker_design_20260611.md`                                 |
-| シミュレーション監査 | `docs/analysis/evidence/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.md`                 |
-| 実装前仕様           | `docs/analysis/evidence/phase_t_u4_circuit_breaker_pre_implementation_spec_patch_20260611.md`          |
-| ランタイム監査       | `docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_runtime_audit_patch_20260611.md`       |
-| 証拠品質 v2          | `docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_v2_20260611.md` |
-| センサー・シャドウ   | `docs/analysis/evidence/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.md`             |
-| 運用バックログ       | `docs/design/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`                              |
+| 段階                 | 正本                                                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 設計                 | `docs/analysis/evidence/phase_t_u4_circuit_breaker_design_20260611.md`                                                                                                                                                                                                    |
+| シミュレーション監査 | `docs/analysis/evidence/phase_t_u4_circuit_breaker_simulation_audit_patch_20260611.md`                                                                                                                                                                                    |
+| 実装前仕様           | `docs/analysis/evidence/phase_t_u4_circuit_breaker_pre_implementation_spec_patch_20260611.md`                                                                                                                                                                             |
+| ランタイム監査       | `docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_runtime_audit_patch_20260611.md`                                                                                                                                                                          |
+| 証拠品質 v2          | `docs/analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_evidence_quality_patch_v2_20260611.md`                                                                                                                                                                    |
+| センサー・シャドウ   | `docs/analysis/evidence/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.md`                                                                                                                                                                                |
+| 運用バックログ       | [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md) · 契約正本 [`api-and-data-contract.md`](../../spec/api-and-data-contract.md) §4.16 |
 
 JSON 正本: `artifacts/monitoring/phase_t_u4_circuit_breaker_monitor_only_close_20260611.json`
 

@@ -92,4 +92,5 @@
 
 - 本文は **日本語・である調**。カタカナ語は初出で意味を添える（執筆正本: [`.cursor/rules/overview-docs.mdc`](../../.cursor/rules/overview-docs.mdc)）
 - 週次の数値・作業内容は [`../guide/execution-backlog.md`](../guide/execution-backlog.md) が優先。大きな構成変更があったときだけ本カタログも更新する
-- **2026-06-08**: 戦術 v3 **Operator 本番試用 GO** — 第 6・9 章 · [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md)
+- **2026-06-11**: Phase T **U4 完走** — live 戦術 3 択（第 6・9 章）· [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)
+- **2026-06-13**: **M-10 案 A** — メタは選抜順位のみ、期待値は第 1 段階勝率（第 5 章）· [`m10_meta_ev_separation_20260613.md`](../analysis/evidence/m10_meta_ev_separation_20260613.md)

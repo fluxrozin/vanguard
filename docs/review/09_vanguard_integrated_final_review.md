@@ -269,7 +269,7 @@ uv run task quality:backend && uv run task t2-8-l2a-gate-check-ci
 
 **対象レビュー時点**: `8557b64`（§A' PASS with follow-ups は P0/P1 完了後の再判定）。
 
-**P2-full 完了（2026-06-13）**: 09 §F P2 · §D · §E' follow-up — 確定報告 [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md) · 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 [`v40_post_external_review_plan_2026q4.md`](../plan/active/v40_post_external_review_plan_2026q4.md)。
+**P2-full 完了（2026-06-13）**: 09 §F P2 · §D · §E' follow-up — 確定報告 [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md) · 計画 [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · v40 [`v40_post_external_review_plan_2026q4.md`](../history/plans/quarterly/v40_post_external_review_plan_2026q4.md)。
 
 | 09 ID / テーマ                      | P2 前の状態（2026-06-12）        | バッチ    | 状態              |
 | ----------------------------------- | -------------------------------- | --------- | ----------------- |

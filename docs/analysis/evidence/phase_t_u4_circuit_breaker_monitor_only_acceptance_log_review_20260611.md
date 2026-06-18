@@ -102,7 +102,7 @@
 
 ## 残課題台帳（要約）
 
-詳細は `docs/design/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md` を参照。
+詳細は [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md) を参照。
 
 | 課題                                             | 優先度                 |
 | ------------------------------------------------ | ---------------------- |

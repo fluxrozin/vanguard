@@ -4148,8 +4148,6 @@ def _build_prediction_payload(
     detail, computed_minutes_before, applied_minutes_before, _odds_observations = _apply_runtime_snapshot_odds(detail)
     entry_snapshot = capture_entry_snapshot(detail)
     params = _load_portfolio_params()
-    if strategy_mode == "single_race_opt":
-        params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
     if strategy_mode == "single_race_opt" and _uses_v2_simple_budget():
         if pro_race_tactic is None:
             from vanguard.services.tactic_profile import resolve_standard_pro_race_params
@@ -4157,6 +4155,8 @@ def _build_prediction_payload(
             params = resolve_standard_pro_race_params(params)
         else:
             params = _apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
+    if strategy_mode == "single_race_opt":
+        params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
     single_race_applied_options: SingleRaceOptionPreset | None = (
         _single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
     )

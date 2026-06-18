@@ -1,6 +1,8 @@
 # Phase T U4 — サーキットブレーカー UI/API 実装前仕様パッチ
 
-正本: `docs/design/phase_t_u4_circuit_breaker_ui_api_spec_20260611.md`
+> **アーカイブ**: 内容は spec §4.16 に統合済み。
+
+正本（アーカイブ）: `phase_t_u4_circuit_breaker_ui_api_spec_20260611.md` · **契約正本**: [`api-and-data-contract.md`](../../../spec/api-and-data-contract.md) §4.16
 
 ## v2 化（旧名廃止）
 

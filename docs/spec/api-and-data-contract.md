@@ -73,6 +73,23 @@
 2. 追加フィールドは後方互換を維持する場合のみ許可する
 3. 破壊的変更時は API バージョン更新と移行期間を必須とする
 
+### 3.5 認証契約（2026-05 以降）
+
+本番 Web UI は **NextAuth（Google OAuth）→ フロントが `X-Vanguard-Auth` HMAC トークンを付与**して API を呼ぶ（`src/vanguard/middleware/auth.py` · `frontend/src/auth.ts`）。
+
+| 項目             | 契約                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| 公開パス         | `GET /health` のみ（認証不要）                                                      |
+| API ドキュメント | `VANGUARD_API_DOCS_ENABLED=1` 時のみ `/docs` · `/redoc` · `/openapi.json`           |
+| 内部認証発行     | `POST /api/internal/auth/token` — `X-Vanguard-Internal-Secret` 必須（フロント専用） |
+| 利用者 API       | `/api/*` は `X-Vanguard-Auth` 必須（`/api/internal/*` を除く）                      |
+| 未設定時         | `VANGUARD_INTERNAL_AUTH_SECRET` 未設定 → **503** `AUTH_NOT_CONFIGURED`              |
+| 開発バイパス     | `VANGUARD_AUTH_BYPASS=1`（**本番禁止**）                                            |
+| 承認待ち         | `status=pending` は **GET のみ**許可。mutating は **403**                           |
+| エラー形式       | `{"code": "...", "message": "..."}`                                                 |
+
+利用者プロファイル: `GET/PATCH /api/me`。管理者: `GET/POST/PATCH/DELETE /api/admin/users/*`（`role=admin` 必須）。詳細は [`webui-guide.md`](webui-guide.md) §7.9。
+
 ## 4. エンドポイント契約
 
 ### 4.1 `GET /api/races/dates`
@@ -82,11 +99,18 @@
 - response: `200 OK`（`RaceDate[]`）
   - `race_date` (`date`)
 
-例:
+### 4.1.1 `GET /api/races/dates/default`
 
-```json
-[{ "race_date": "2026-03-15" }, { "race_date": "2026-03-14" }]
-```
+- 用途: 出馬表データがある **最も近い開催日**（未来優先）を返す
+- query: `reference` (`date`, optional) — 基準日。省略時はサーバー当日
+- response: `200 OK`（`RaceDate`）
+- 認証: 要（§3.5）
+
+### 4.1.2 `GET /api/races/{race_id}/snapshot-odds-by-minute`
+
+- 用途: 発走前オッズの分前スナップショット列（チャート用）
+- response: `200 OK`（`RaceSnapshotOddsByMinuteResponse`）
+- 認証: 要（§3.5）
 
 ### 4.2 `GET /api/races`
 
@@ -140,8 +164,9 @@
   - `strategy_mode` (`long_horizon | single_race_opt`, default `long_horizon`)
   - `single_race_overrides` (`object | null`, optional) — `single_race_opt` 時の上書き（`max_bet_per_race` 等。詳細は OpenAPI `PredictRaceRequest.SingleRaceOverrides`）
   - `single_race_preset` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — UI で選んだプリセット鍵。`single_race_opt` 時のみレスポンスに記録されスナップショットに保存される。`long_horizon` 時は無視され `null` として扱われる
-  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | null`, optional) — 1 レース戦術（v3.0）。内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用し、分散のカバー通過は **OFF**
-  - **breaking change（v3.0）**: キー `aggressive` は **新積極**（参戦機会最大化 · greedy）。v2 の MILP 積極実体は **`gamble`（勝負）** へ改称。UI と API は同一リリース必須（[`webui-guide.md`](webui-guide.md) §9.4.5.1）
+  - `pro_race_tactic` (`conservative | standard | diversify | aggressive | gamble | focus | defensive | null`, optional) — v3 PRO 1 レース戦術。**UI 選択可能**は `null`（標準）· `focus`（利益最大）· `defensive`（別券種）のみ（Phase T U4 · [`glossary.md`](glossary.md) §3.1）。`focus` は実行時 `gamble_v1` へ解決
+  - **U4 本線外**: `conservative` · `diversify` · `aggressive` 指定時は **422** — `SealedProRaceTacticError`（`U4_OFFLINE_PRO_TACTICS`）。**Q4 封印**中の実行キー（例: `gamble`）およびその UI 正本 `focus` も **422**
+  - 内部で **`StandardRuntimeProfile` + `TacticDelta`** 写像 + `tactic_race_selector` + `tactic_stake_policy` を適用
   - 新規予測の snapshot / ジョブ結果には `tactic_profile_version`（`v2` | `v3` | `null`）を付与。v2 保存 snapshot の `aggressive` は表示上「勝負（旧:積極）」として `gamble` に解決
   - `idempotency_key` (`string | null`) — **現行実装では未参照**
 - response: `202 Accepted`
@@ -201,7 +226,7 @@ Status: **実装済**（2026-05-29）。UI 正本は `webui-guide.md` §9.10.4�
 
 予測履歴で `prediction_version` を切り替えたとき、フロントが **当該 run の推論に用いた出馬表行** を再表示できるようにする。`GET /api/races/{race_id}` の `entries` は **ライブ DB 正本**（一覧・未予測時・インフラ更新確認用）であり、履歴再現の正本ではない。
 
-##### 追加フィールド（予定）
+##### 追加フィールド（実装済）
 
 `PredictionResultPayload` および `LatestPredictionResponse` のトップレベルに追加する。
 
@@ -333,12 +358,13 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
   - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
   - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（見送り・チケット 0 件・レース不一致）
 
-### 4.11 `GET /api/predictions/single-race-options`（Stage 4: **410 Gone**）
+### 4.11 廃止 REST: `single-race-options` / `single-race-ui-overrides`（**ルート未登録**）
 
-- **Stage 4 以降**: `410 Gone` — `detail.code` = `SINGLE_RACE_OPT_RETIRED`。legacy UI からの呼び出しは廃止。本番 UI は `/` のみ（[`webui-guide.md`](webui-guide.md) §1.1.4）。
-- 同様に `GET/PUT /api/predictions/single-race-ui-overrides` も **410 Gone**。
-- **内部**: PRO 戦術は `POST /api/races/{race_id}/predict` 経由で `single_race_opt` エンジンを利用しうる（REST プリセット取得とは分離）。
-- （履歴）用途: `single_race_opt` 用プリセット。v3 戦術表示は `pro_race_tactic` / §9.4.5.1。旧 `200 OK` スキーマは OpenAPI に docstring 用に残置。
+**現行実装（2026-06）**: `GET /api/predictions/single-race-options` および `GET/PUT /api/predictions/single-race-ui-overrides` は **FastAPI ルート未登録**。認証後の呼び出しは **404 Not Found** となる（`main.py` にハンドラなし）。
+
+- **設計上の廃止意図**: legacy UI 用プリセット REST は Stage 4 以降不要。本番 UI は `/` のみ（[`webui-guide.md`](webui-guide.md) §1.1.4）。
+- **存続する経路**: PRO 戦術は `POST /api/races/{race_id}/predict` の `pro_race_tactic` / 内部 `strategy_mode=single_race_opt` で実行する（REST プリセット取得とは分離）。
+- **将来**: 410 `SINGLE_RACE_OPT_RETIRED` を返す専用ハンドラを追加する場合は本節と OpenAPI を同時更新する。
 
 ### 4.12 `GET /api/monitoring/weekly/progress` / `GET /api/monitoring/weekly/latest`
 
@@ -362,7 +388,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 
 - 旧仕様の正本は Git 履歴および [PLAY 廃止証跡](../analysis/evidence/play_mode_removal_20260604.md) を参照する。
 - 旧 `var/play_mode/{session_id}/` 配下の JSON は admin / local purge で削除可能（ランタイム正本ではなくなった）。
-- 勝負相当の体験は **`pro_race_tactic=gamble`**（§4.5）に集約する。
+- 勝負相当の体験は **`pro_race_tactic=focus`**（利益最大 · §4.5）に集約する。
 
 ### 4.14 ポートフォリオ予算・mutation API（P17 Stage 1 + follow-up 2026-05-26）
 
@@ -380,8 +406,148 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
   - request body: `preview_hash`（必須）・`mutation_kind`
   - response: `200 OK` — `runtime_override_path`（既定: `var/portfolio_runtime/active_overrides.toml`）
   - errors: `422 Unprocessable Content` — `preview_hash` 省略・不一致・期限切れ
+- `GET /api/portfolio/weekly-kelly-sync` — 週次 Kelly 同期状態（`WeeklyKellySyncInfo`）
+- `GET /api/portfolio/auto-halt/monitoring` — auto-halt 監視スナップショット
+- `POST /api/portfolio/auto-halt/release` — auto-halt 解除（管理者操作）
+- `GET/POST /api/portfolio/discretionary-budget/*` — 裁量予算 vessel（§6.3 · [`portfolio-budget.md`](portfolio-budget.md)）
 
 詳細契約は §6.3 を参照。UI 仕様は [`webui-guide.md`](webui-guide.md) §9.4。
+
+### 4.15 その他 API（索引）
+
+実装ルーターと OpenAPI の正本。本文未詳述の endpoint はここから辿る。
+
+| プレフィックス                    | 用途                                                | 認証  |
+| --------------------------------- | --------------------------------------------------- | ----- |
+| `/api/me`                         | 利用者プロファイル                                  | 要    |
+| `/api/admin/users`                | 利用者承認・ロール・履歴 purge                      | admin |
+| `/api/admin/prediction-history`   | 全ユーザー予測履歴 purge                            | admin |
+| `/api/dev/*`                      | Dev UI 検査・dry-run（`VANGUARD_DEV_UI_ENABLED=1`） | 要    |
+| `/api/release-b/experimental/*`   | Release B 実験レーン                                | 要    |
+| `/api/v2/dashboard/breaker-state` | サーキットブレーカー状態                            | 要    |
+| `/api/races/operational-status`   | レース運用ステータス一覧                            | 要    |
+
+### 4.16 サーキットブレーカー — `GET /api/v2/dashboard/breaker-state`
+
+**Status**: **実装済**（Phase T U4 · 2026-06-11 **monitor_only クローズ**）。  
+**実装型**: `src/vanguard/models/circuit_breaker_state.py` — `BreakerStateResponse`（OpenAPI 正本）。  
+**UI 表示**: [`performance-dashboard-design.md`](performance-dashboard-design.md) §15.3。
+
+#### 運用モード（monitor_only）
+
+| 項目                              | 値                                                    |
+| --------------------------------- | ----------------------------------------------------- |
+| `recommended_implementation_mode` | `'monitor_only'`（固定）                              |
+| `auto_switch_enabled`             | `false`（固定） — **自動プリセット切替は行わない**    |
+| `breaker_state.status`            | `'design_adopted_monitor_only_auto_switch_deferred'`  |
+| 閾値正本                          | `registered_threshold_version: 'u4_cb_thresholds_v2'` |
+
+**auto_halt** · 手動 kill switch は **別系統**（別 API · 別監査ログ）。本 endpoint は **運用状態の可視化** が主目的である。
+
+#### リクエスト
+
+- **GET** `/api/v2/dashboard/breaker-state`
+- 認証: 既存ダッシュボード API と同一（`X-Vanguard-Auth`）
+- キャッシュ: 推奨なし（運用状態は常に最新）
+
+#### レスポンス（`BreakerStateResponse`）
+
+| フィールド                        | 型                                                         | 説明                                              |
+| --------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| `breaker_state`                   | `BreakerStatePayload`                                      | 監査対象 JSON 正本（§4.16.2）                     |
+| `state_label_ja`                  | `string`                                                   | 日本語ラベル（§4.16.3）                           |
+| `severity`                        | `'info' \| 'watch' \| 'defensive' \| 'deep' \| 'recovery'` | 表示強度                                          |
+| `reason_summary`                  | `string`                                                   | 平易な理由要約                                    |
+| `trigger_distance_gauges`         | `TriggerDistanceGauge[]`                                   | WATCH 用距離ゲージ（§4.16.4）                     |
+| `original_requested_preset`       | `string \| null`                                           | ユーザー選択の保持（**UI ハイライトは使わない**） |
+| `effective_preset`                | `string \| 'all_stop' \| null`                             | 退避中の実効プリセット（**UI ハイライト正本**）   |
+| `fallback_mode`                   | `'defensive' \| 'deep' \| 'stop' \| 'none'`                | 退避モード                                        |
+| `recovery_checklist`              | `RecoveryChecklistItem[]`                                  | 復帰条件（`measured_on` 必須）                    |
+| `shadow_comparison_summary`       | `ShadowComparisonSummary`                                  | シャドウ比較                                      |
+| `manual_override_status`          | `ManualOverrideStatus \| null`                             | 手動解除状態                                      |
+| `auto_switch_enabled`             | `false`                                                    | monitor_only 固定                                 |
+| `recommended_implementation_mode` | `'monitor_only'`                                           | 固定                                              |
+| `registered_threshold_version`    | `'u4_cb_thresholds_v2'`                                    | 閾値バージョン                                    |
+| `post_recovery_cooldown`          | `PostRecoveryCooldownSpec`                                 | 復帰直後クールダウン                              |
+
+**廃止**: `active_preset` — `original_requested_preset` / `effective_preset` の 2 軸のみ。
+
+**命名 v2（旧名禁止）**: `psi_proxy` / `psi_proxy_hit_z_drift` → **`hit_z_drift_proxy`**。閾値セット **`u4_cb_thresholds_v2`**（v1 廃止）。
+
+#### 4.16.1 `RecoveryChecklistItem`
+
+```typescript
+type RecoveryChecklistItem = {
+  id: string;
+  label: string;
+  measured_on:
+    | "shadow_standard"
+    | "shadow_standard_equity"
+    | "actual_fallback_stream"
+    | "model_input_stream"
+    | "registered_trigger_streams";
+  threshold?: number | boolean | null;
+  current?: number | boolean | null;
+  required?: number | boolean | null;
+  met: boolean;
+  status?: "met" | "not_met" | "insufficient_observation" | "not_available";
+};
+```
+
+復帰承認（`RECOVERY_PENDING` → `NORMAL`）では、チェックリストに加え **`all_triggers_below_fire_threshold`**（`measured_on: registered_trigger_streams`）が必須。承認直後は `post_recovery_cooldown`（既定 10 買い目）で同一 ticket/race の再発火を抑制する。**自動復帰禁止**（ヒステリシス）。
+
+#### 4.16.2 `breaker_state` 監査フィールド（`BreakerStatePayload`）
+
+PRO コンフィグ・プリセット設定と同列の監査対象。
+
+- `current_state` / `previous_state` — `NORMAL` \| `WATCH` \| `DEFENSIVE` \| `DEEP` \| `RECOVERY_PENDING`
+- `transition_reason` / `trigger_id` / `trigger_values`
+- `thresholds` / `registered_threshold_version` / `config_hash`
+- `cause_type` / `selected_fallback` / `fallback_candidates`
+- `suppressed_presets` / `applied_caps`
+- `recovery_conditions` / `recovery_condition_status`
+- `manual_override` / `manual_override_reason`
+- `shadow_results` / `audit_log_id`
+- `daily_loss_jpy_scale_note` — 本番想定日次露出 100,000 円規模で fire=-50,000 円（monitor_only で再校正）
+
+登録トリガー（v2）: `rolling_50_hit_z` · `rolling_50_roi` · `rolling_100_dd` · `daily_loss_jpy` · `consecutive_losses` · **`hit_z_drift_proxy`**（特徴量 PSI ではない）。
+
+`rolling_50_hit_z` は **固定基準率 7.9%** · `uses_predicted_probability=false` · 必須入力は `actual_hit` のみ。
+
+#### 4.16.3 状態ラベル
+
+| `current_state`    | `state_label_ja` | `severity` |
+| ------------------ | ---------------- | ---------- |
+| `NORMAL`           | 通常運用         | info       |
+| `WATCH`            | 警戒監視中       | watch      |
+| `DEFENSIVE`        | 守備運転中       | defensive  |
+| `DEEP`             | 深退避中         | deep       |
+| `RECOVERY_PENDING` | 復帰判定中       | recovery   |
+
+#### 4.16.4 WATCH — トリガー距離ゲージ
+
+`trigger_distance_gauges[]`: `trigger_id` · `metric` · `value` · `fire_threshold` · **`distance_pct`**（1=余裕、0=発火）· `eligible` · `status`（`insufficient_observation` / `missing_required_inputs` 等）。
+
+#### 4.16.5 復帰閾値（発火との差）
+
+| 指標             | measured_on            |   発火 |            復帰 |
+| ---------------- | ---------------------- | -----: | --------------: |
+| hit-z (50点)     | shadow_standard        | < -2.0 |          > -1.0 |
+| ROI (50点)       | shadow_standard        | < 0.75 |          > 0.85 |
+| DD (100点)       | shadow_standard_equity |  < -8% |           > -4% |
+| hit-z drift 代理 | shadow_standard        | > 0.20 |          < 0.10 |
+| 退避観察         | actual_fallback_stream | 即時可 | 30 買い目経過後 |
+
+#### 4.16.6 証跡・履歴設計
+
+| 種別                       | 参照                                                                                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| monitor_only クローズ      | [`phase_t_u4_circuit_breaker_monitor_only_close_20260611.md`](../analysis/evidence/phase_t_u4_circuit_breaker_monitor_only_close_20260611.md)                                       |
+| 設計証跡                   | [`phase_t_u4_circuit_breaker_design_20260611.md`](../analysis/evidence/phase_t_u4_circuit_breaker_design_20260611.md)                                                               |
+| 運用バックログ（宿題台帳） | [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md) |
+| 設計ドラフト（アーカイブ） | [`history/design/phase_t_u4/`](../history/design/phase_t_u4/)                                                                                                                       |
+
+再実行（設計監査）: `uv run task analysis:run-phase-t-u4-circuit-breaker-design`
 
 ## 5. I/O 詳細契約
 
@@ -709,12 +875,12 @@ OpenAPI 上の正本は `/openapi.json` の `PredictionResultPayload` / `LatestP
 
 #### 6.3.7 ライブ予測と戦術プリセット
 
-- `pro_race_tactic` は 1 レース戦術プリセット（`single_race_preset` への写し + 内部 `single_race_opt`）。v3 では `StandardRuntimeProfile` + `TacticDelta` 正本（`tactic_profile.py`）が数値を決定し、重賞特例を無効化して PRO 有効予算を cap とする（§9.4.5 / [`webui-guide.md`](webui-guide.md)）。**`aggressive` breaking change** · **`gamble` = v2 積極** — 詳細は §4.5
+- `pro_race_tactic` は 1 レース戦術（U4: `null` · `focus` · `defensive`）。内部 `StandardRuntimeProfile` + `TacticDelta`（`tactic_profile.py`）。重賞特例無効 · PRO 有効予算 cap — §9.4.5 / [`webui-guide.md`](webui-guide.md)
 - 本格モード集計フィルタ: `src/vanguard/services/pro_mode_stats_filter.py` — 週次 JSONL に残る **`session_mode=play` 行を除外**（PLAY モード廃止後も歴史データ防御として維持）
 
 **PLAY モード（廃止 2026-06-04）**: `session_mode` / `play_session_id` / PLAY API は削除済。証跡: [`play_mode_removal_20260604.md`](../analysis/evidence/play_mode_removal_20260604.md)。
 
-**single_race_opt REST（Stage 4 以降）**: §4.11 および `single-race-ui-overrides` は **`410 Gone`**（`SINGLE_RACE_OPT_RETIRED`）。運用・削除方針は [legacy UI 運用証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)。
+**single_race_opt REST（Stage 4 以降）**: §4.11 — `single-race-options` / `single-race-ui-overrides` は **ルート未登録（404）**。predict 本体の `strategy_mode=single_race_opt` は存続。運用・削除方針は [legacy UI 運用証跡](../analysis/evidence/doctrine_integration_P17_legacy_ui_ops_policy_20260527.md)。
 
 ## 7. データ契約
 

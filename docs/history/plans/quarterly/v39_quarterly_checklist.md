@@ -1,6 +1,6 @@
 # v39 次四半期開発 — チェックリスト
 
-Status: **closed**（2026-06-09 — U3 合議完走 · [`v39_u3_quarterly_review_council_minutes_20260609.md`](../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）  
+Status: **closed**（2026-06-09 — U3 合議完走 · [`v39_u3_quarterly_review_council_minutes_20260609.md`](../../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)）  
 計画正本: [`v39_quarterly_development_plan_2026q3.md`](./v39_quarterly_development_plan_2026q3.md)
 
 ---
@@ -8,7 +8,7 @@ Status: **closed**（2026-06-09 — U3 合議完走 · [`v39_u3_quarterly_review
 ## 0. 着手前（全レーン共通）
 
 - [x] 親計画 §0–§3 を読了した
-- [x] **本番運用なし** · 本番 TOML 自動反映禁止を理解した — [`development-posture.md`](../../../docs/guide/development-posture.md)
+- [x] **本番運用なし** · 本番 TOML 自動反映禁止を理解した — [`development-posture.md`](../../../../guide/development-posture.md)
 - [x] Phase T 能動レーン **active_lane_closed** · 正式 T-G6 **waived** を理解した
 - [x] 子計画 3 本の役割分担を理解した — U1 即時 · U2 データ待ち · U3 合議
 
@@ -30,16 +30,16 @@ Status: **closed**（2026-06-09 — U3 合議完走 · [`v39_u3_quarterly_review
 
 ## U2-A — 6月 OOF · R5-final audit（**waived · 実施不要**）
 
-正本: [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) §2 · [waived evidence](../../analysis/evidence/v39_u2_lanes_waived_20260609.md)
+正本: [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) §2 · [waived evidence](../../../analysis/evidence/v39_u2_lanes_waived_20260609.md)
 
 - [x] ~~A1–A4~~ — **2026-06-09 方針改定で実施不要**
-- [x] 本番再開時のみ再評価（[`development-posture.md`](../../../docs/guide/development-posture.md) §4）
+- [x] 本番再開時のみ再評価（[`development-posture.md`](../../../../guide/development-posture.md) §4）
 
 ---
 
 ## U2-B — sealed_2026Q3 · T-G6（**waived · 実施不要**）
 
-正本: [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) §3 · [waived evidence](../../analysis/evidence/v39_u2_lanes_waived_20260609.md)
+正本: [`v39_data_triggered_optional_lanes_plan.md`](./v39_data_triggered_optional_lanes_plan.md) §3 · [waived evidence](../../../analysis/evidence/v39_u2_lanes_waived_20260609.md)
 
 - [x] ~~B1–B5~~ — **2026-06-09 方針改定で実施不要**
 - [x] 本番再開時のみ再評価
@@ -48,7 +48,7 @@ Status: **closed**（2026-06-09 — U3 合議完走 · [`v39_u3_quarterly_review
 
 ## U3 — 四半期レビュー（2026-06-09 前倒し完走）
 
-正本: [council pack](../../analysis/evidence/v39_u3_quarterly_review_council_pack_20260609.md) · [minutes](../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)
+正本: [council pack](../../../analysis/evidence/v39_u3_quarterly_review_council_pack_20260609.md) · [minutes](../../../analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md)
 
 - [x] U1/U2 evidence を合議パックに集約
 - [x] COMBO-87106 — **継続観察**（Shadow · Gate 候補化見送り）

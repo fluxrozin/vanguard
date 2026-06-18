@@ -320,7 +320,7 @@
 | 開発姿勢（本番運用なし）   | `docs/guide/development-posture.md`                                          |
 | 直近キュー・残タスク ID    | `docs/guide/execution-backlog.md`                                            |
 | 戦略・マイルストーン       | `docs/guide/strategy-and-roadmap.md`                                         |
-| 四半期計画 v39             | `docs/plan/active/v39_quarterly_development_plan_2026q3.md`                  |
+| 四半期計画 v39             | `docs/history/plans/quarterly/v39_quarterly_development_plan_2026q3.md`      |
 | U3 合議議事録              | `docs/analysis/evidence/v39_u3_quarterly_review_council_minutes_20260609.md` |
 | COMBO 深掘り結果           | `docs/analysis/evidence/combo87106_shadow_deepening_20260609.md`             |
 | 入門向け全体像             | `docs/overview/README.md`                                                    |

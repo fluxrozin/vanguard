@@ -101,11 +101,11 @@ uv run pytest tests/unit/test_circuit_breaker_runtime.py tests/unit/test_circuit
 
 ## 8. 成果物
 
-| 種別       | パス                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| JSON 正本  | `artifacts/monitoring/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.json`   |
-| JSONL      | `artifacts/monitoring/circuit_breaker_audit_after_sensor_shadow_verification_20260611.jsonl` |
-| バックログ | `docs/design/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`                    |
+| 種別       | パス                                                                                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JSON 正本  | `artifacts/monitoring/phase_t_u4_circuit_breaker_sensor_shadow_verification_20260611.json`                                                                                             |
+| JSONL      | `artifacts/monitoring/circuit_breaker_audit_after_sensor_shadow_verification_20260611.jsonl`                                                                                           |
+| バックログ | [`history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md`](../../history/design/phase_t_u4/phase_t_u4_circuit_breaker_monitor_only_backlog_20260611.md) |
 
 ## 9. 最終判定
 

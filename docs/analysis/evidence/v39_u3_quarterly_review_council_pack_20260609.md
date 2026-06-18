@@ -4,12 +4,12 @@
 
 **準備 evidence**
 
-| 領域             | パス                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| U1 COMBO 深掘り  | [`combo87106_shadow_deepening_20260609.md`](./combo87106_shadow_deepening_20260609.md)                   |
-| U2 / T-G6 waived | [`v39_u2_lanes_waived_20260609.md`](./v39_u2_lanes_waived_20260609.md)                                   |
-| 開発姿勢         | [`development-posture.md`](../../guide/development-posture.md)                                           |
-| v39 傘計画       | [`v39_quarterly_development_plan_2026q3.md`](../../plan/active/v39_quarterly_development_plan_2026q3.md) |
+| 領域             | パス                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| U1 COMBO 深掘り  | [`combo87106_shadow_deepening_20260609.md`](./combo87106_shadow_deepening_20260609.md)                               |
+| U2 / T-G6 waived | [`v39_u2_lanes_waived_20260609.md`](./v39_u2_lanes_waived_20260609.md)                                               |
+| 開発姿勢         | [`development-posture.md`](../../guide/development-posture.md)                                                       |
+| v39 傘計画       | [`v39_quarterly_development_plan_2026q3.md`](../../history/plans/quarterly/v39_quarterly_development_plan_2026q3.md) |
 
 ---
 
