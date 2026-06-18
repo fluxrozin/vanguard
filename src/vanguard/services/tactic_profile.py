@@ -298,6 +298,54 @@ def apply_standard_wide_exclude_u4(params: PortfolioParams) -> PortfolioParams:
     return params.model_copy(update=standard_wide_exclude_u4_overrides())
 
 
+# 標準(堅実): 的中体験と EV のバランス (保守 or_hit 0.15 / 分散 0.56 の中間帯)
+_STANDARD_PSYCH_V1_OR_HIT_WEIGHT = 0.20
+_STANDARD_PSYCH_V1_TICKET_COUNT_WEIGHT = 0.12
+_STANDARD_PSYCH_V1_MIN_DISTINCT_HORSES = 2
+_STANDARD_PSYCH_V1_MAX_TICKETS_FLOOR = 8
+_STANDARD_PSYCH_V1_GATE_MIN_TICKETS = 2
+
+
+def standard_psych_v1_overrides(*, params: PortfolioParams) -> dict[str, float | int | str]:
+    """標準(堅実) psych v1: OR 的中限界 · 多点化 · 馬分散 (greedy 専用)."""
+    return {
+        "single_race_objective_or_hit_weight": _STANDARD_PSYCH_V1_OR_HIT_WEIGHT,
+        "single_race_objective_ticket_count_weight": _STANDARD_PSYCH_V1_TICKET_COUNT_WEIGHT,
+        "single_race_min_distinct_horses": max(
+            int(params.single_race_min_distinct_horses),
+            _STANDARD_PSYCH_V1_MIN_DISTINCT_HORSES,
+        ),
+        "single_race_max_tickets_total": max(
+            int(params.single_race_max_tickets_total),
+            _STANDARD_PSYCH_V1_MAX_TICKETS_FLOOR,
+        ),
+        "single_race_gate_min_ticket_count": max(
+            int(params.single_race_gate_min_ticket_count),
+            _STANDARD_PSYCH_V1_GATE_MIN_TICKETS,
+        ),
+        "single_race_selector_mode": "greedy",
+    }
+
+
+def apply_standard_psych_v1(params: PortfolioParams) -> PortfolioParams:
+    """標準(堅実)に psych v1 オーバーレイを適用する."""
+    return params.model_copy(update=standard_psych_v1_overrides(params=params))
+
+
+def apply_standard_production_preset(params: PortfolioParams) -> PortfolioParams:
+    """標準(堅実) PRO 正本: U4 ワイド除外 + psych v1."""
+    return apply_standard_psych_v1(apply_standard_wide_exclude_u4(params))
+
+
+def resolve_standard_pro_race_params(base: PortfolioParams) -> PortfolioParams:
+    """標準(堅実): surface 写像 · 本番オーバーレイ · B_0 を single_race 上限へ."""
+    standard = apply_standard_production_preset(extract_standard_surface(base))
+    pro_cap = max(base.max_bet_per_race, 0)
+    if pro_cap <= 0:
+        return standard
+    return standard.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+
+
 def defensive_s2_wide_exclude_overrides(*, base_eri: float) -> dict[str, float | bool]:
     """守備 def_s2_wide_exclude: 4.0倍未満ワイド除外 + ERI 厳格化."""
     return {

@@ -15,6 +15,7 @@ from vanguard.services.tactic_profile import (
     apply_conservative_wide_odds_v1,
     apply_defensive_s2_u4,
     apply_diversified_compound_v1,
+    apply_standard_psych_v1,
     apply_standard_wide_exclude_u4,
     apply_tactic_delta,
     apply_tactic_profile_to_portfolio_params,
@@ -31,6 +32,7 @@ from vanguard.services.tactic_profile import (
     resolve_per_ticket_cap_jpy,
     resolve_pro_race_tactic_canonical,
     resolve_pro_race_tactic_for_execution,
+    resolve_standard_pro_race_params,
     resolve_tactic_portfolio_params,
     resolve_tactic_portfolio_params_for_snapshot,
     tactic_delta_forbidden_portfolio_fields_unchanged,
@@ -331,6 +333,38 @@ def test_apply_standard_wide_exclude_u4_sets_w_wide_zero() -> None:
     assert resolved.w_wide == 0.0
 
 
+def test_apply_standard_psych_v1_raises_or_hit_and_ticket_floor() -> None:
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_max_tickets_total=6,
+        single_race_min_distinct_horses=1,
+        single_race_gate_min_ticket_count=1,
+        single_race_objective_or_hit_weight=0.0,
+        single_race_objective_ticket_count_weight=0.0,
+    )
+    resolved = apply_standard_psych_v1(base)
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert resolved.single_race_objective_ticket_count_weight == pytest.approx(0.12)
+    assert resolved.single_race_min_distinct_horses == 2
+    assert resolved.single_race_max_tickets_total == 8
+    assert resolved.single_race_gate_min_ticket_count == 2
+    assert resolved.single_race_selector_mode == "greedy"
+
+
+def test_resolve_standard_pro_race_params_applies_wide_exclude_and_psych() -> None:
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        w_wide=0.2,
+        single_race_max_bet_per_race=3000,
+        single_race_max_tickets_total=6,
+    )
+    resolved = resolve_standard_pro_race_params(base)
+    assert resolved.w_wide == 0.0
+    assert resolved.single_race_max_bet_per_race == 5000
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert resolved.single_race_max_tickets_total == 8
+
+
 def test_apply_defensive_s2_u4_overrides() -> None:
     base = PortfolioParams(
         max_bet_per_race=5000,
@@ -361,6 +395,9 @@ def test_apply_pro_race_tactic_preset_standard_excludes_wide() -> None:
     resolved = _apply_pro_race_tactic_preset(params=base, pro_race_tactic="standard")
     assert resolved.w_wide == 0.0
     assert resolved.single_race_max_bet_per_race == 5000
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert resolved.single_race_max_tickets_total == 8
+    assert resolved.single_race_min_distinct_horses == 2
 
 
 @pytest.mark.parametrize("tactic", ["conservative", "diversify", "aggressive", "gamble"])
