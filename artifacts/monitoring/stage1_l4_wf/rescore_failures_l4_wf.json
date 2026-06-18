@@ -1,0 +1,14 @@
+{
+  "input_path": "/home/aoki/projects/vanguard/artifacts/monitoring/stage1_l4_wf/oof_predictions_wf1.csv",
+  "output_path": "/home/aoki/projects/vanguard/artifacts/monitoring/stage1_l4_wf/oof_deploy_rescore_l4_wf.csv",
+  "summary": {
+    "input_rows": 136962,
+    "n_races_requested": 9999,
+    "n_races_scored": 9999,
+    "n_races_skipped_resume": 0,
+    "n_races_failed": 0,
+    "n_rows_with_deploy": 136962,
+    "failures": []
+  },
+  "failures": []
+}

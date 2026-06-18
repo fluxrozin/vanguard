@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-06-18T00:19:47.703430+00:00",
+  "work_package_id": "L4-WF-1",
+  "pipeline_review_id": "20260617_stage1_l4_wf_shift_wf1",
+  "train_config": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H3_category_aggregate_ablation.toml",
+  "wf_shift_design": {
+    "forbidden_patterns": [
+      "pre2025_single_fold_only_like_fpa011",
+      "milp_focus_optuna_v5_plus_same_shape",
+      "ticket_gates_before_milp"
+    ],
+    "validation_includes_2025": true,
+    "fold_strategy": "walk_forward_multi_fold_with_2025_in_validation",
+    "reference_layer1_config": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H3_category_aggregate_ablation.toml",
+    "model_column_gate": {
+      "deploy_column_alignment": "production_70_columns",
+      "rescore_failure_rate_max_pct": 0.0,
+      "audit_races": 4961
+    },
+    "adoption_criteria": [
+      "2025_full_year_non_inferior_required",
+      "overall_improvement_or_one_preset_plus_3pt_roi",
+      "2026_ytd_degradation_within_5pt"
+    ],
+    "calibration_strategy": "per_preset_isotonic_ab_then_milp_reaudit",
+    "cost_estimate_scenario_key": "l4_wf_shift_rescore_audit",
+    "notes": [
+      "Phase 1 は inventory + 校正/Decision カウンターファクト。フル WF は Phase 1 合議後。",
+      "本番 TOML 自動反映禁止。"
+    ]
+  },
+  "cost_estimate_scenario_key": "l4_wf_shift_rescore_audit",
+  "estimated_wf_folds_target": 16,
+  "notes": [
+    "L4-WF-1 は WF 再学習のみ。OOF/deploy ゲートは L4-WF-2。",
+    "本番 TOML 自動反映禁止。Tier B shadow pilot 維持。"
+  ],
+  "steps": {
+    "train": {
+      "status": "completed",
+      "started_at": "2026-06-18T00:19:47.704110+00:00",
+      "finished_at": "2026-06-18T00:33:02.892128+00:00",
+      "run_dir": "artifacts/backtest/l4_l3_h3_category_aggregate_ablation/20260618-091951",
+      "copied_models": [
+        "stage1_model.joblib",
+        "stage1_calibrator.joblib",
+        "stage1_te_maps.joblib",
+        "stage1_feature_columns.json"
+      ],
+      "config_gate": {
+        "pass": true,
+        "fold_size_days": 21,
+        "expected_folds_target": 16,
+        "validation_includes_2025": true,
+        "test_end": "2026-06-07",
+        "layer1_pure": true,
+        "include_expanded": true,
+        "forbidden_single_fold": false,
+        "require_production_alignment": false,
+        "production_column_alignment": {
+          "static_n_columns": 68,
+          "expected_saved_n_columns": 70,
+          "canonical_n_columns": 70,
+          "production_target": 70,
+          "include_expanded": true,
+          "include_synthetic": true,
+          "missing_vs_canonical": [],
+          "extra_vs_canonical": [],
+          "pass": true
+        }
+      },
+      "n_folds": 15,
+      "fold_warning": null,
+      "predictions_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3/oof_predictions_wf1.csv",
+      "fold_summary_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3/fold_summary_wf1.csv"
+    }
+  },
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3",
+    "retrained_models": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3/models",
+    "predictions_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3/oof_predictions_wf1.csv",
+    "fold_summary_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3/fold_summary_wf1.csv",
+    "wf_run_root": "artifacts/backtest/l4_l3_h3_category_aggregate_ablation"
+  }
+}

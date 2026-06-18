@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-06-18T08:15:40.211222+00:00",
+  "work_package_id": "L4-WF-4",
+  "pipeline_review_id": "20260617_stage1_l4_wf_shift_wf4",
+  "fpa017_review_id": "20260618_u4_production_performance_audit_fpa019_l4_l3_integrated",
+  "notes": [
+    "L4-WF-4 は新 OOF 上で L4 MILP キャッシュ再生成 + FPA015 型監査。",
+    "MILP/ゲート再探索は L4-WF-5。",
+    "本番 TOML 自動反映禁止。"
+  ],
+  "steps": {
+    "audit_oof": {
+      "audit_oof_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_calibrated_l4_wf_for_audit.csv",
+      "audit_csv_stats": {
+        "rows": 136962,
+        "calibrated_rows": 136962,
+        "fallback_rows": 0
+      },
+      "performance_window": {
+        "start": "2025-01-01",
+        "end": "2026-06-07"
+      },
+      "rescore_gate": {
+        "n_rows": 68826,
+        "n_races": 4961,
+        "expected_races": 4961,
+        "rescore_failure_rows": 0,
+        "rescore_failure_rate_pct": 0.0,
+        "pass": true
+      }
+    },
+    "milp_cache": {
+      "status": "completed",
+      "started_at": "2026-06-18T08:15:40.211217+00:00",
+      "finished_at": "2026-06-18T08:19:00.642890+00:00",
+      "method": "l4_milp_purchased_cache",
+      "output_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache",
+      "reference_trials": {
+        "standard": {
+          "source": "PG-L4-1",
+          "optuna_json": "artifacts/monitoring/stage1_l4_standard_milp_redesign/stage1_l4_standard_milp_optuna.json",
+          "trial_number": 56,
+          "json_name": "stage1_l4_standard_milp_optuna.json"
+        },
+        "focus": {
+          "source": "PG-L4-2",
+          "optuna_json": "artifacts/monitoring/stage1_l4_focus_milp_redesign/stage1_l4_focus_milp_optuna.json",
+          "trial_number": 16,
+          "json_name": "stage1_l4_focus_milp_optuna.json"
+        },
+        "defensive": {
+          "source": "PG-7 decouple",
+          "optuna_json": "artifacts/monitoring/stage1_deploy_defensive_decouple/defensive_decouple_optuna.json",
+          "trial_number": 17
+        }
+      },
+      "cache_paths": {
+        "standard": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache/standard_purchased_l4_milp_cache.csv",
+        "focus": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache/focus_purchased_l4_milp_cache.csv",
+        "defensive": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache/defensive_purchased_l4_milp_cache.csv"
+      },
+      "n_bets": {
+        "standard": 818,
+        "focus": 2534,
+        "defensive": 1668
+      },
+      "meta_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache/l4_milp_purchased_cache_meta.json"
+    },
+    "fpa_audit": {
+      "status": "completed",
+      "review_id": "20260618_u4_production_performance_audit_fpa019_l4_l3_integrated",
+      "review_dir": "docs/review/20260618_u4_production_performance_audit_fpa019_l4_l3_integrated",
+      "json_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/fpa019_l4_l3_integrated_audit.json",
+      "adoption_tier": "C",
+      "goal_assessment": {
+        "g_roi": false,
+        "g_year": false,
+        "g_pr_product_order": true,
+        "g_band_met": false,
+        "g_corr": false,
+        "purchase_rates": {
+          "standard": 0.149768191896795,
+          "focus": 0.33501310219713765,
+          "defensive": 0.07901632735335617
+        }
+      },
+      "command": "uv run task analysis:stage1-l4-fpa015-audit -- --review-id 20260618_u4_production_performance_audit_fpa019_l4_l3_integrated"
+    },
+    "adoption_criteria": {
+      "gate_2025_non_inferior_vs_phase0": {
+        "pass": false,
+        "non_inferior_presets": [
+          "standard",
+          "defensive"
+        ],
+        "degraded_presets": [
+          "focus"
+        ]
+      },
+      "gate_improvement_or_non_inferior_overall": {
+        "pass": false,
+        "improved_presets_plus_3pt": [],
+        "roi_deltas_vs_fpa015_overall": [
+          {
+            "preset_key": "standard",
+            "delta_vs_fpa015_overall_pct": 0.28355359030260274,
+            "overall_recovery_rate_pct": 103.3244245193551,
+            "fpa015_overall_recovery_rate_pct": 103.0408709290525
+          },
+          {
+            "preset_key": "focus",
+            "delta_vs_fpa015_overall_pct": -15.43638011388893,
+            "overall_recovery_rate_pct": 84.58230191792953,
+            "fpa015_overall_recovery_rate_pct": 100.01868203181846
+          },
+          {
+            "preset_key": "defensive",
+            "delta_vs_fpa015_overall_pct": -10.746722544594888,
+            "overall_recovery_rate_pct": 89.33838383838383,
+            "fpa015_overall_recovery_rate_pct": 100.08510638297872
+          }
+        ]
+      },
+      "gate_2026_ytd_within_5pt": {
+        "pass": true,
+        "degraded_presets": [],
+        "tolerance_pt": 5.0
+      },
+      "pass": false
+    }
+  },
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated",
+    "calibrated_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_calibrated_l4_wf.csv",
+    "audit_oof_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_calibrated_l4_wf_for_audit.csv",
+    "l4_milp_cache_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache",
+    "fpa_audit_json": "artifacts/monitoring/stage1_l4_l3_feature_ablation/fpa019_l4_l3_integrated_audit.json",
+    "fpa015_baseline_json": "artifacts/monitoring/stage1_l4_fpa015_audit/fpa015_l4_milp_gates_audit.json"
+  }
+}

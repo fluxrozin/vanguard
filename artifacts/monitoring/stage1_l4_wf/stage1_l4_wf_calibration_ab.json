@@ -1,0 +1,194 @@
+{
+  "preset_proxy_scenarios": [
+    {
+      "preset_key": "standard",
+      "ui_label": "標準(堅実)",
+      "scenarios": [
+        {
+          "window_key": "train_pre2026",
+          "train_window": {
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 488,
+          "score_col": "pred_preset_standard_train_pre2026",
+          "year_2025_ece_pt": 1.1904063422876072,
+          "year_2025_ev125_roi_pct": 68.69422572178478,
+          "year_2025_ev125_gap_pt": -5.043059598160935
+        },
+        {
+          "window_key": "train_2025_only",
+          "train_window": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 488,
+          "score_col": "pred_preset_standard_train_2025_only",
+          "year_2025_ece_pt": 1.1904063422876072,
+          "year_2025_ev125_roi_pct": 68.69422572178478,
+          "year_2025_ev125_gap_pt": -5.043059598160935
+        },
+        {
+          "window_key": "train_pre2025",
+          "train_window": {
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "fit_mode": "odds_proxy_standard",
+          "train_rows": 20445,
+          "score_col": "pred_preset_standard_train_pre2025",
+          "year_2025_ece_pt": 6.882156626355027,
+          "year_2025_ev125_roi_pct": 70.8762177818086,
+          "year_2025_ev125_gap_pt": -10.94765010731961
+        }
+      ]
+    },
+    {
+      "preset_key": "focus",
+      "ui_label": "利益最大",
+      "scenarios": [
+        {
+          "window_key": "train_pre2026",
+          "train_window": {
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 1921,
+          "score_col": "pred_preset_focus_train_pre2026",
+          "year_2025_ece_pt": 4.840330788865212,
+          "year_2025_ev125_roi_pct": 66.06003092928441,
+          "year_2025_ev125_gap_pt": -3.360835837759063
+        },
+        {
+          "window_key": "train_2025_only",
+          "train_window": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 1921,
+          "score_col": "pred_preset_focus_train_2025_only",
+          "year_2025_ece_pt": 4.840330788865212,
+          "year_2025_ev125_roi_pct": 66.06003092928441,
+          "year_2025_ev125_gap_pt": -3.360835837759063
+        },
+        {
+          "window_key": "train_pre2025",
+          "train_window": {
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "fit_mode": "odds_proxy_focus",
+          "train_rows": 55247,
+          "score_col": "pred_preset_focus_train_pre2025",
+          "year_2025_ece_pt": 3.2305050016685835,
+          "year_2025_ev125_roi_pct": 64.28447276940904,
+          "year_2025_ev125_gap_pt": -2.513837614653001
+        }
+      ]
+    },
+    {
+      "preset_key": "defensive",
+      "ui_label": "別券種",
+      "scenarios": [
+        {
+          "window_key": "train_pre2026",
+          "train_window": {
+            "start": null,
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 294,
+          "score_col": "pred_preset_defensive_train_pre2026",
+          "year_2025_ece_pt": 2.8438563989892898,
+          "year_2025_ev125_roi_pct": 65.6046906463458,
+          "year_2025_ev125_gap_pt": -4.177759050275951
+        },
+        {
+          "window_key": "train_2025_only",
+          "train_window": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "fit_mode": "purchased_horse_keys",
+          "train_rows": 294,
+          "score_col": "pred_preset_defensive_train_2025_only",
+          "year_2025_ece_pt": 2.8438563989892898,
+          "year_2025_ev125_roi_pct": 65.6046906463458,
+          "year_2025_ev125_gap_pt": -4.177759050275951
+        },
+        {
+          "window_key": "train_pre2025",
+          "train_window": {
+            "start": null,
+            "end": "2024-12-31"
+          },
+          "fit_mode": "odds_proxy_defensive",
+          "train_rows": 22530,
+          "score_col": "pred_preset_defensive_train_pre2025",
+          "year_2025_ece_pt": 4.253248647556642,
+          "year_2025_ev125_roi_pct": 70.66879484180916,
+          "year_2025_ev125_gap_pt": -7.758557482000667
+        }
+      ]
+    }
+  ],
+  "selections": {
+    "standard": {
+      "window_key": "train_pre2026",
+      "train_window": {
+        "start": null,
+        "end": "2025-12-31"
+      },
+      "fit_mode": "purchased_horse_keys",
+      "train_rows": 488,
+      "year_2025_ece_pt": 1.1904063422876072,
+      "year_2025_ev125_roi_pct": 68.69422572178478,
+      "year_2025_ev125_gap_pt": -5.043059598160935,
+      "preset_key": "standard"
+    },
+    "focus": {
+      "window_key": "train_pre2025",
+      "train_window": {
+        "start": null,
+        "end": "2024-12-31"
+      },
+      "fit_mode": "odds_proxy_focus",
+      "train_rows": 55247,
+      "year_2025_ece_pt": 3.2305050016685835,
+      "year_2025_ev125_roi_pct": 64.28447276940904,
+      "year_2025_ev125_gap_pt": -2.513837614653001,
+      "preset_key": "focus"
+    },
+    "defensive": {
+      "window_key": "train_pre2026",
+      "train_window": {
+        "start": null,
+        "end": "2025-12-31"
+      },
+      "fit_mode": "purchased_horse_keys",
+      "train_rows": 294,
+      "year_2025_ece_pt": 2.8438563989892898,
+      "year_2025_ev125_roi_pct": 65.6046906463458,
+      "year_2025_ev125_gap_pt": -4.177759050275951,
+      "preset_key": "defensive"
+    }
+  },
+  "primary_output_preset": "focus",
+  "primary_selection": {
+    "window_key": "train_pre2025",
+    "train_window": {
+      "start": null,
+      "end": "2024-12-31"
+    },
+    "fit_mode": "odds_proxy_focus",
+    "train_rows": 55247,
+    "year_2025_ece_pt": 3.2305050016685835,
+    "year_2025_ev125_roi_pct": 64.28447276940904,
+    "year_2025_ev125_gap_pt": -2.513837614653001,
+    "preset_key": "focus"
+  }
+}

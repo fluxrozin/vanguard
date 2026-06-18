@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-06-15T04:38:41.807091+00:00",
+  "method": "stage1_deploy_shadow_pilot_observation",
+  "observation_round": 3,
+  "status": "continue_observation",
+  "production_toml_auto_apply": false,
+  "manifest_path": "artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_manifest.json",
+  "prior_observation": "artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_observation_20260615_round2.json",
+  "commands": {
+    "fpa014": "uv run task analysis:fpa014-deploy-pg9-standard-redesign-audit -- --skip-audit",
+    "fpa013b": "uv run task analysis:fpa013-deploy-combined-remediation-audit -- --gate-source joint --joint-gates-trial 24 --pg7-gate-trial 64 --skip-audit"
+  },
+  "baseline_review_ids": {
+    "standard": "20260615_u4_production_performance_audit_fpa014_deploy_pg9_standard_redesign_t7",
+    "focus": "20260615_u4_production_performance_audit_fpa013b_deploy_joint_v24_gates"
+  },
+  "tolerance_pp": 0.5,
+  "presets": {
+    "standard": {
+      "tier": "C",
+      "trial": 7,
+      "baseline": {
+        "overall_roi_pct": 101.85277604491579,
+        "purchase_rate_pct": 12.94093932674864,
+        "year_2025_roi_pct": 104.07271514342895,
+        "year_2026_ytd_roi_pct": 98.17780231916069
+      },
+      "observed": {
+        "overall_roi_pct": 101.85277604491579,
+        "purchase_rate_pct": 12.94093932674864,
+        "year_2025_roi_pct": 104.07271514342895,
+        "year_2026_ytd_roi_pct": 98.17780231916069
+      },
+      "delta_pp": {
+        "overall_roi_pct": 0.0,
+        "purchase_rate_pct": 0.0,
+        "year_2025_roi_pct": 0.0,
+        "year_2026_ytd_roi_pct": 0.0
+      },
+      "reproduction_pass": true,
+      "cache_hit": true,
+      "json_path": "artifacts/monitoring/stage1_deploy_fpa014_pg9_standard_redesign_audit/fpa014_pg9_standard_redesign_audit.json"
+    },
+    "focus": {
+      "tier": "C",
+      "joint_gates_trial": 24,
+      "baseline": {
+        "overall_roi_pct": 101.59499358151476,
+        "purchase_rate_pct": 31.40495867768595,
+        "year_2025_roi_pct": 102.57042253521126,
+        "year_2026_ytd_roi_pct": 99.8758865248227
+      },
+      "observed": {
+        "overall_roi_pct": 101.59499358151476,
+        "purchase_rate_pct": 31.40495867768595,
+        "year_2025_roi_pct": 102.57042253521126,
+        "year_2026_ytd_roi_pct": 99.8758865248227
+      },
+      "delta_pp": {
+        "overall_roi_pct": 0.0,
+        "purchase_rate_pct": 0.0,
+        "year_2025_roi_pct": 0.0,
+        "year_2026_ytd_roi_pct": 0.0
+      },
+      "reproduction_pass": true,
+      "cache_hit": true,
+      "json_path": "artifacts/monitoring/stage1_deploy_fpa013_combined_remediation_audit/fpa013_combined_remediation_audit.json"
+    }
+  },
+  "verdict": {
+    "reproduction": "PASS",
+    "recommendation": "CONTINUE_OBSERVATION",
+    "notes": "L4 Phase 0 並行実施 · 購入CSVキャッシュ hit · 監査数値完全一致"
+  }
+}

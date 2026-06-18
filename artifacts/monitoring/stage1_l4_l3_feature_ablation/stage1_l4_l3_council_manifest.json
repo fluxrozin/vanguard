@@ -1,0 +1,8 @@
+{
+  "work_package_id": "L4-L3",
+  "council_status": "approved",
+  "approved_at": "2026-06-17T23:35:04.056620+00:00",
+  "minutes_md": "docs/analysis/evidence/stage1_l4_l3_feature_ablation_council_minutes_20260617.md",
+  "entry_md": "docs/analysis/evidence/stage1_l4_l3_feature_ablation_council_entry_20260617.md",
+  "inventory_manifest": "artifacts/monitoring/stage1_l4_l3_feature_ablation/stage1_l4_l3_feature_ablation_inventory.json"
+}

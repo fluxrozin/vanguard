@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-06-18T05:19:23.715479+00:00",
+  "work_package_id": "L4-WF-2",
+  "pipeline_review_id": "20260617_stage1_l4_wf_shift_wf2",
+  "wf1_predictions_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_predictions_wf1.csv",
+  "notes": [
+    "L4-WF-2 は deploy 再スコア + 70 列 / 0% 失敗ゲート。",
+    "枠別校正 A/B は L4-WF-3。",
+    "本番 TOML 自動反映禁止。"
+  ],
+  "steps": {
+    "rescore": {
+      "status": "completed",
+      "started_at": "2026-06-18T05:19:23.847613+00:00",
+      "finished_at": "2026-06-18T08:14:16.452212+00:00",
+      "input_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_predictions_wf1.csv",
+      "output_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_rescore_l4_wf.csv",
+      "failures_json": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/rescore_failures_l4_wf.json",
+      "n_rows": 136962,
+      "n_races": 9999,
+      "max_races": null
+    },
+    "gates": {
+      "column_alignment_gate": {
+        "lane_n_columns": 69,
+        "canonical_n_columns": 70,
+        "production_target": 70,
+        "missing_in_lane": [
+          "interval_days"
+        ],
+        "extra_in_lane": [],
+        "pass": false
+      },
+      "rescore_gate": {
+        "n_rows": 68826,
+        "n_races": 4961,
+        "expected_races": 4961,
+        "rescore_failure_rows": 0,
+        "rescore_failure_rate_pct": 0.0,
+        "pass": true
+      },
+      "require_column_alignment": false,
+      "pass": true,
+      "comparison_window": {
+        "start": "2025-01-01",
+        "end": "2026-06-07"
+      }
+    }
+  },
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated",
+    "oof_deploy_rescore_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_rescore_l4_wf.csv",
+    "rescore_failures_json": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/rescore_failures_l4_wf.json",
+    "retrained_models": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/models"
+  }
+}

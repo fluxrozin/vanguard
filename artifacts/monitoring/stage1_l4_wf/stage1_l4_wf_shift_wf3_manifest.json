@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-06-17T11:54:20.113316+00:00",
+  "work_package_id": "L4-WF-3",
+  "pipeline_review_id": "20260617_stage1_l4_wf_shift_wf3",
+  "wf2_gates_passed": true,
+  "notes": [
+    "L4-WF-3 は枠別 isotonic A/B + Decision v0_2 配線評価。",
+    "校正出力の主系は Tier B 参照の focus。",
+    "本番 TOML 自動反映禁止。"
+  ],
+  "steps": {
+    "calibration_ab": {
+      "status": "completed",
+      "started_at": "2026-06-17T11:52:55.382650+00:00",
+      "finished_at": "2026-06-17T11:54:20.113330+00:00",
+      "n_presets": 3,
+      "primary_selection": {
+        "window_key": "train_pre2025",
+        "train_window": {
+          "start": null,
+          "end": "2024-12-31"
+        },
+        "fit_mode": "odds_proxy_focus",
+        "train_rows": 55247,
+        "year_2025_ece_pt": 3.2305050016685835,
+        "year_2025_ev125_roi_pct": 64.28447276940904,
+        "year_2025_ev125_gap_pt": -2.513837614653001,
+        "preset_key": "focus"
+      },
+      "calibration_ab_json": "artifacts/monitoring/stage1_l4_wf/stage1_l4_wf_calibration_ab.json"
+    },
+    "calibrated_oof": {
+      "status": "completed",
+      "output_csv": "artifacts/monitoring/stage1_l4_wf/oof_deploy_calibrated_l4_wf.csv",
+      "n_rows": 136962,
+      "n_races": 9999,
+      "calibrated_column": "pred_proba_deploy_calibrated"
+    },
+    "decision_wiring": {
+      "status": "ok",
+      "decision_rows": 68826,
+      "train_info": {
+        "status": "ok",
+        "split_trial": 0,
+        "n_train": 51537,
+        "n_test": 17289,
+        "feature_columns": [
+          "layer1_p_win",
+          "odds_pre_race",
+          "minutes_before_snapshot",
+          "implied_prob_pre_race",
+          "confidence_gap",
+          "expected_value",
+          "n_runners",
+          "log_odds_layer1_over_pre_race_db",
+          "rank_ratio",
+          "zone_ord",
+          "implied_prob_normalized",
+          "signed_kl",
+          "kl_zone_multiplier"
+        ]
+      }
+    },
+    "exit_gates": {
+      "gate1_rescore_failure_0pct": {
+        "pass": true,
+        "detail": {
+          "n_rows": 68826,
+          "n_races": 4961,
+          "expected_races": 4961,
+          "rescore_failure_rows": 0,
+          "rescore_failure_rate_pct": 0.0,
+          "pass": true
+        }
+      },
+      "gate2_roi_2025": {
+        "pass_one_preset_plus_3pt": true,
+        "pass_three_preset_avg_non_inferior": true,
+        "improved_presets": [
+          "focus"
+        ],
+        "roi_deltas_decision_filtered": [
+          {
+            "preset_key": "standard",
+            "delta_vs_phase0_2025_pct": -83.1,
+            "decision_roi_pct": 0.0
+          },
+          {
+            "preset_key": "focus",
+            "delta_vs_phase0_2025_pct": 704.0,
+            "decision_roi_pct": 790.0
+          },
+          {
+            "preset_key": "defensive",
+            "delta_vs_phase0_2025_pct": -77.0,
+            "decision_roi_pct": 0.0
+          }
+        ],
+        "note": "Decision 閾値フィルタ ROI · MILP 未配線 · 参考判定"
+      },
+      "gate3_2026_ytd_degradation": {
+        "pass_within_5pt": true,
+        "degraded_presets": [],
+        "note": "購入キャッシュ baseline ROI の YTD vs 全体比較"
+      },
+      "phase1_complete": true,
+      "wf_retrain_required_for_full_pass": true
+    }
+  },
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_wf",
+    "rescore_csv": "artifacts/monitoring/stage1_l4_wf/oof_deploy_rescore_l4_wf.csv",
+    "calibrated_csv": "artifacts/monitoring/stage1_l4_wf/oof_deploy_calibrated_l4_wf.csv",
+    "calibration_ab_json": "artifacts/monitoring/stage1_l4_wf/stage1_l4_wf_calibration_ab.json"
+  }
+}

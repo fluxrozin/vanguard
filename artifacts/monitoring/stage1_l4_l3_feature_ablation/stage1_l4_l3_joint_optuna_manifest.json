@@ -1,0 +1,472 @@
+{
+  "generated_at": "2026-06-18T13:54:06.339196+00:00",
+  "work_package_id": "L4-L3-5",
+  "pipeline_review_id": "20260618_stage1_l4_l3_joint_optuna",
+  "parent_pipeline_review_id": "20260617_stage1_l4_l3_feature_ablation",
+  "scenario_key": "l4_l3_joint_milp_gate_optuna",
+  "council_minutes": "docs/analysis/evidence/stage1_l4_l3_feature_ablation_council_minutes_20260617.md",
+  "notes": [
+    "L4-L3-5 は統合特徴 OOF 上で L4-WF-L2 同型 joint Optuna を実行する。",
+    "warm-start: FPA016 ハイブリッド + Phase 4 v8d ベスト + L4-WF-L2 ベスト if available。",
+    "本番 TOML 自動反映禁止。"
+  ],
+  "steps": {
+    "joint_optuna": {
+      "status": "completed",
+      "started_at": "2026-06-18T08:31:11.386513+00:00",
+      "finished_at": "2026-06-18T13:54:06.339207+00:00",
+      "n_trials": 80,
+      "scoring_mode": "hard",
+      "tier_s_pass_count": 0,
+      "best_trial": {
+        "number": 0,
+        "score": -1000000348.4017168,
+        "tier": "C",
+        "legacy_tier": "C",
+        "tier_s_pass": false,
+        "g_roi": false,
+        "g_year": false,
+        "g_pr": true,
+        "g_corr": true,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "show_heavy",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -1000000.0,
+          "vol_gate_max_concentration_share": 0.65,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.0,
+          "vol_min_eri_delta": -0.11743107175642742,
+          "vol_ev_threshold_relief": 0.12,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1,
+          "foc_min_eri_extra": 0.20269406794820743,
+          "foc_min_total_expected_profit_jpy": 0,
+          "foc_gate_min_profit_p10_jpy": -1000000.0,
+          "foc_gate_max_concentration_share": 0.3811786268600933,
+          "foc_gate_min_ticket_count": 1,
+          "foc_min_distinct_horses": 2,
+          "foc_bet_type_profile": "win_heavy",
+          "foc_normalize_budget_jpy": 2000,
+          "foc_max_tickets_total": 5,
+          "foc_ev_threshold_bump": 0.04,
+          "def_milp_base": "gamble_sparse",
+          "def_wide_policy": "orthogonal_profile",
+          "def_selector_mode": "milp",
+          "def_bet_type_profile": "exacta_only",
+          "def_min_total_expected_profit_jpy": 120,
+          "def_gate_min_profit_p10_jpy": -50000.0,
+          "def_gate_max_concentration_share": 0.55,
+          "def_gate_min_ticket_count": 3,
+          "def_min_distinct_horses": 1,
+          "def_normalize_budget_jpy": 3000,
+          "def_max_tickets_total": 3,
+          "def_ev_threshold_bump": 0.02,
+          "def_min_expected_return_index": 1.04,
+          "def_min_odds_wide": 4.5,
+          "def_gamble_min_eri_extra": 0.0811199378865038,
+          "def_or_hit_weight": 0.0,
+          "standard_halt_month_07": true,
+          "standard_stake_scale_month_07": 0.0,
+          "standard_halt_month_08": false,
+          "standard_stake_scale_month_08": 0.5,
+          "standard_halt_month_09": false,
+          "standard_stake_scale_month_09": 0.0,
+          "standard_halt_month_10": true,
+          "standard_stake_scale_month_10": 0.5,
+          "standard_exclude_odds_under_3": false,
+          "standard_exclude_odds_3_5": true,
+          "standard_exclude_odds_5_10": false,
+          "standard_exclude_odds_10_20": false,
+          "standard_exclude_odds_20_plus": true,
+          "standard_apply_mode": "year_2025_only",
+          "focus_halt_month_07": true,
+          "focus_stake_scale_month_07": 1.0,
+          "focus_halt_month_08": true,
+          "focus_stake_scale_month_08": 0.5,
+          "focus_halt_month_09": true,
+          "focus_stake_scale_month_09": 0.5,
+          "focus_halt_month_10": true,
+          "focus_stake_scale_month_10": 1.0,
+          "focus_exclude_odds_under_3": false,
+          "focus_exclude_odds_3_5": false,
+          "focus_exclude_odds_5_10": false,
+          "focus_exclude_odds_10_20": true,
+          "focus_exclude_odds_20_plus": false,
+          "focus_apply_mode": "global",
+          "defensive_halt_month_07": true,
+          "defensive_stake_scale_month_07": 0.0,
+          "defensive_halt_month_08": true,
+          "defensive_stake_scale_month_08": 0.5,
+          "defensive_halt_month_09": false,
+          "defensive_stake_scale_month_09": 0.0,
+          "defensive_halt_month_10": true,
+          "defensive_stake_scale_month_10": 0.0,
+          "defensive_exclude_odds_under_3": true,
+          "defensive_exclude_odds_3_5": false,
+          "defensive_exclude_odds_5_10": true,
+          "defensive_exclude_odds_10_20": false,
+          "defensive_exclude_odds_20_plus": true,
+          "defensive_apply_mode": "global"
+        },
+        "volume_v2_knobs": {
+          "doctrine_mode": "free_bet_types",
+          "objective_mode": "max_expected_profit",
+          "wide_post_policy": "exclude_wide",
+          "selector_mode": "greedy",
+          "min_eri_delta": -0.11743107175642742,
+          "max_tickets_total": 32,
+          "ev_threshold_relief": 0.12,
+          "or_hit_weight": 0.25,
+          "ticket_count_weight": 0.1,
+          "race_gates": {
+            "min_total_expected_profit_jpy": 0,
+            "gate_min_profit_p10_jpy": -1000000.0,
+            "gate_max_concentration_share": 0.65,
+            "gate_min_ticket_count": 1,
+            "min_distinct_horses": 2
+          },
+          "portfolio_levers": {
+            "normalize_budget_jpy": 2500,
+            "single_race_max_tickets_total": 32,
+            "ev_threshold_bump": 0.0,
+            "bet_type_profile": "show_heavy"
+          },
+          "search_space_version": "standard_u4_volume_v2_v1"
+        },
+        "focus_throttle_knobs": {
+          "focus_min_eri_extra": 0.20269406794820743,
+          "focus_race_gates": {
+            "min_total_expected_profit_jpy": 0,
+            "gate_min_profit_p10_jpy": -1000000.0,
+            "gate_max_concentration_share": 0.3811786268600933,
+            "gate_min_ticket_count": 1,
+            "min_distinct_horses": 2
+          },
+          "focus_portfolio_levers": {
+            "normalize_budget_jpy": 2000,
+            "single_race_max_tickets_total": 5,
+            "ev_threshold_bump": 0.04,
+            "bet_type_profile": "win_heavy"
+          }
+        },
+        "defensive_decouple_knobs": {
+          "milp_base": "gamble_sparse",
+          "wide_policy": "orthogonal_profile",
+          "min_expected_return_index": 1.04,
+          "max_tickets_total": 3,
+          "min_odds_wide": 4.5,
+          "gamble_min_eri_extra": 0.0811199378865038,
+          "race_gates": {
+            "min_total_expected_profit_jpy": 120,
+            "gate_min_profit_p10_jpy": -50000.0,
+            "gate_max_concentration_share": 0.55,
+            "gate_min_ticket_count": 3,
+            "min_distinct_horses": 1
+          },
+          "portfolio_levers": {
+            "normalize_budget_jpy": 3000,
+            "single_race_max_tickets_total": 3,
+            "ev_threshold_bump": 0.02,
+            "bet_type_profile": "exacta_only"
+          },
+          "selector_mode": "milp",
+          "or_hit_weight": 0.0
+        },
+        "gate_configs": {
+          "standard": {
+            "exclude_odds_under_3": false,
+            "exclude_odds_3_5": true,
+            "exclude_odds_5_10": false,
+            "exclude_odds_10_20": false,
+            "exclude_odds_20_plus": true,
+            "halt_month_07": true,
+            "halt_month_08": false,
+            "halt_month_09": false,
+            "halt_month_10": true,
+            "stake_scale_month_07": 0.0,
+            "stake_scale_month_08": 0.5,
+            "stake_scale_month_09": 0.0,
+            "stake_scale_month_10": 0.5,
+            "apply_mode": "year_2025_only"
+          },
+          "focus": {
+            "exclude_odds_under_3": false,
+            "exclude_odds_3_5": false,
+            "exclude_odds_5_10": false,
+            "exclude_odds_10_20": true,
+            "exclude_odds_20_plus": false,
+            "halt_month_07": true,
+            "halt_month_08": true,
+            "halt_month_09": true,
+            "halt_month_10": true,
+            "stake_scale_month_07": 1.0,
+            "stake_scale_month_08": 0.5,
+            "stake_scale_month_09": 0.5,
+            "stake_scale_month_10": 1.0,
+            "apply_mode": "global"
+          },
+          "defensive": {
+            "exclude_odds_under_3": true,
+            "exclude_odds_3_5": false,
+            "exclude_odds_5_10": true,
+            "exclude_odds_10_20": false,
+            "exclude_odds_20_plus": true,
+            "halt_month_07": true,
+            "halt_month_08": true,
+            "halt_month_09": false,
+            "halt_month_10": true,
+            "stake_scale_month_07": 0.0,
+            "stake_scale_month_08": 0.5,
+            "stake_scale_month_09": 0.0,
+            "stake_scale_month_10": 0.0,
+            "apply_mode": "global"
+          }
+        },
+        "per_preset_metrics": {
+          "standard": {
+            "preset_key": "standard",
+            "purchase_rate": 0.11872606329369079,
+            "n_bets": 599,
+            "slices": {
+              "overall": {
+                "slice_id": "overall",
+                "slice_label": "全体",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 599,
+                "n_races": 589,
+                "recovery_rate_pct": 101.71762969211304,
+                "total_profit_jpy": 8145,
+                "hit_rate": 0.09348914858096828
+              },
+              "year_2025": {
+                "slice_id": "year_2025",
+                "slice_label": "2025通年",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2025-12-31"
+                },
+                "n_bets": 366,
+                "n_races": 360,
+                "recovery_rate_pct": 91.63813762410133,
+                "total_profit_jpy": -24425,
+                "hit_rate": 0.08469945355191257
+              },
+              "year_2026_ytd": {
+                "slice_id": "year_2026_ytd",
+                "slice_label": "2026 YTD",
+                "period": {
+                  "start": "2026-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 233,
+                "n_races": 229,
+                "recovery_rate_pct": 117.88577704557935,
+                "total_profit_jpy": 32570,
+                "hit_rate": 0.1072961373390558
+              }
+            },
+            "overall_recovery_rate_pct": 101.71762969211304,
+            "year_2025_recovery_rate_pct": 91.63813762410133,
+            "year_2026_ytd_recovery_rate_pct": 117.88577704557935
+          },
+          "focus": {
+            "preset_key": "focus",
+            "purchase_rate": 0.12416851441241686,
+            "n_bets": 617,
+            "slices": {
+              "overall": {
+                "slice_id": "overall",
+                "slice_label": "全体",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 617,
+                "n_races": 616,
+                "recovery_rate_pct": 95.97402597402598,
+                "total_profit_jpy": -74400,
+                "hit_rate": 0.06158833063209076
+              },
+              "year_2025": {
+                "slice_id": "year_2025",
+                "slice_label": "2025通年",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2025-12-31"
+                },
+                "n_bets": 359,
+                "n_races": 358,
+                "recovery_rate_pct": 105.72625698324023,
+                "total_profit_jpy": 61500,
+                "hit_rate": 0.06406685236768803
+              },
+              "year_2026_ytd": {
+                "slice_id": "year_2026_ytd",
+                "slice_label": "2026 YTD",
+                "period": {
+                  "start": "2026-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 258,
+                "n_races": 258,
+                "recovery_rate_pct": 82.44186046511628,
+                "total_profit_jpy": -135900,
+                "hit_rate": 0.05813953488372093
+              }
+            },
+            "overall_recovery_rate_pct": 95.97402597402598,
+            "year_2025_recovery_rate_pct": 105.72625698324023,
+            "year_2026_ytd_recovery_rate_pct": 82.44186046511628
+          },
+          "defensive": {
+            "preset_key": "defensive",
+            "purchase_rate": 0.07901632735335617,
+            "n_bets": 696,
+            "slices": {
+              "overall": {
+                "slice_id": "overall",
+                "slice_label": "全体",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 696,
+                "n_races": 392,
+                "recovery_rate_pct": 89.33838383838383,
+                "total_profit_jpy": -21110,
+                "hit_rate": 0.07327586206896551
+              },
+              "year_2025": {
+                "slice_id": "year_2025",
+                "slice_label": "2025通年",
+                "period": {
+                  "start": "2025-01-01",
+                  "end": "2025-12-31"
+                },
+                "n_bets": 424,
+                "n_races": 238,
+                "recovery_rate_pct": 91.17647058823529,
+                "total_profit_jpy": -10650,
+                "hit_rate": 0.08018867924528301
+              },
+              "year_2026_ytd": {
+                "slice_id": "year_2026_ytd",
+                "slice_label": "2026 YTD",
+                "period": {
+                  "start": "2026-01-01",
+                  "end": "2026-06-07"
+                },
+                "n_bets": 272,
+                "n_races": 154,
+                "recovery_rate_pct": 86.46830530401036,
+                "total_profit_jpy": -10460,
+                "hit_rate": 0.0625
+              }
+            },
+            "overall_recovery_rate_pct": 89.33838383838383,
+            "year_2025_recovery_rate_pct": 91.17647058823529,
+            "year_2026_ytd_recovery_rate_pct": 86.46830530401036
+          }
+        },
+        "pairwise": [
+          {
+            "a": "defensive",
+            "b": "focus",
+            "label": "守備 vs 集中",
+            "bet_overlap": {
+              "overlap_n": 1,
+              "keys_a": 696,
+              "keys_b": 617,
+              "overlap_pct_of_a": 0.0014367816091954023,
+              "overlap_pct_of_b": 0.0016207455429497568,
+              "jaccard": 0.0007621951219512195
+            },
+            "return_correlation": -0.017394356883212767,
+            "overlap_pct_of_a": 0.0014367816091954023,
+            "overlap_pct_of_b": 0.0016207455429497568
+          },
+          {
+            "a": "defensive",
+            "b": "standard",
+            "label": "守備 vs 標準",
+            "bet_overlap": {
+              "overlap_n": 18,
+              "keys_a": 696,
+              "keys_b": 599,
+              "overlap_pct_of_a": 0.02586206896551724,
+              "overlap_pct_of_b": 0.03005008347245409,
+              "jaccard": 0.014095536413469069
+            },
+            "return_correlation": 0.06370851765687398,
+            "overlap_pct_of_a": 0.02586206896551724,
+            "overlap_pct_of_b": 0.03005008347245409
+          },
+          {
+            "a": "focus",
+            "b": "standard",
+            "label": "集中 vs 標準",
+            "bet_overlap": {
+              "overlap_n": 0,
+              "keys_a": 617,
+              "keys_b": 599,
+              "overlap_pct_of_a": 0.0,
+              "overlap_pct_of_b": 0.0,
+              "jaccard": 0.0
+            },
+            "return_correlation": -0.00794895379488882,
+            "overlap_pct_of_a": 0.0,
+            "overlap_pct_of_b": 0.0
+          }
+        ],
+        "score_detail": {
+          "score": -1000000348.4017168,
+          "adoption_tier": "C",
+          "g_roi": false,
+          "g_year": false,
+          "g_pr": true,
+          "g_corr": true,
+          "tier_s_pass": false,
+          "focus_purchase_rate": 0.12416851441241686,
+          "min_overall_roi_pct": 89.33838383838383,
+          "scoring_mode": "hard",
+          "roi_below_penalty": 58.750360750360755,
+          "g_year_penalty": 289.6513561112205,
+          "g_corr_penalty": 0.0,
+          "g_pr_penalty": 0.0
+        }
+      }
+    }
+  },
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation",
+    "integrated_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated",
+    "audit_oof_csv": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/oof_deploy_calibrated_l4_wf_for_audit.csv",
+    "l4_milp_cache_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/integrated/l4_milp_purchased_cache",
+    "l3_4_manifest_json": "artifacts/monitoring/stage1_l4_l3_feature_ablation/stage1_l4_l3_oof_fpa_audit_manifest.json",
+    "output_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation/oof_joint_optuna",
+    "optuna_json": "artifacts/monitoring/stage1_l4_l3_feature_ablation/oof_joint_optuna/stage1_l4_joint_milp_gate_v8d_optuna.json",
+    "v8d_prior_json": "artifacts/monitoring/stage1_l4_joint_milp_gate_v8/full_joint/stage1_l4_joint_milp_gate_v8d_optuna.json",
+    "wf_l2_prior_json": "artifacts/monitoring/stage1_l4_wf/oof_joint_optuna/stage1_l4_joint_milp_gate_v8d_optuna.json",
+    "v8d_best_trial_number": 0,
+    "wf_l2_best_trial_number": 17
+  },
+  "warm_start": {
+    "hybrid_enqueue": true,
+    "v8d_best_enqueue": true,
+    "wf_l2_best_enqueue": true,
+    "v8d_best_trial_number": 0,
+    "wf_l2_best_trial_number": 17
+  },
+  "reproduction": "uv run task analysis:stage1-l4-l3-joint-milp-gate-optuna",
+  "optuna_artifact_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/oof_joint_optuna/stage1_l4_joint_milp_gate_v8d_optuna.json"
+}

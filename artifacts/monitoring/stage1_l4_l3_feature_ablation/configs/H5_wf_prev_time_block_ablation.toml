@@ -1,0 +1,92 @@
+[run]
+name = "l4_l3_h5_wf_prev_time_block_ablation"
+mode = "odds_time_series_dependent"
+seed = 42
+prefer_minimal_dataset = false
+allow_fallback_minimal_dataset = true
+include_previous_features = true
+include_optional_joins = false
+include_discourse_features = true
+include_structured_comment_features = false
+include_expanded_stats = true
+include_bloodline_features = true
+include_course_features = true
+include_mining_predictions = false
+db_retry_count = 3
+db_retry_wait_seconds = 5.0
+include_prev_time_delta = false
+
+[period]
+train_start = "2023-04-01"
+train_end = "2024-12-31"
+test_start = "2025-01-01"
+test_end = "2026-06-07"
+fold_size_days = 21
+
+[model]
+calibration_method = "isotonic"
+include_odds = false
+layer1_pure = true
+layer1_banned_features_json = "configs/layer1_pure/banned_feature_columns.json"
+tier2 = true
+include_structured_comment = false
+structured_comment_ablation = "all"
+include_expanded = true
+include_cross = false
+include_sire_stats = false
+include_synthetic = true
+include_prev_k_pilot = false
+include_mining = false
+include_burden = true
+ranking_aux_mode = "none"
+ranking_aux_weight = 0.0
+roi_proxy_weight_mode = "none"
+ensemble = false
+include_prev_last_3f = false
+
+[model.lgbm_params]
+num_leaves = 31
+max_depth = 4
+min_child_samples = 40
+learning_rate = 0.05
+n_estimators = 120
+
+[strategy]
+bet_types = [
+    "win",
+]
+ev_thresholds = [
+    0.3,
+]
+odds_slippage_rates = [
+    0.03,
+]
+max_bets_per_race = 1
+min_odds = 2.0
+max_odds = 30.0
+
+[staking]
+mode = "fixed"
+initial_bankroll = 100000
+fixed_bet_amount = 5
+kelly_fraction = 0.25
+race_allocation_mode = "none"
+max_bet_per_ticket = 1000
+max_bet_per_race = 1000
+max_bet_per_day = 3400
+
+[staking.bet_type_budget_ratio]
+win = 1.0
+
+[acceptance]
+min_roi = 0.0
+min_roi_under_slippage_3pct = 0.0
+max_drawdown = -1.0
+min_bets = 0
+best_selection_roi_weight = 0.8
+best_selection_drawdown_weight = 0.15
+best_selection_bets_weight = 0.05
+enable_weight_sensitivity = false
+
+[regime]
+enabled = false

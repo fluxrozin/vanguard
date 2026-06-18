@@ -1,0 +1,207 @@
+{
+  "work_package_id": "L4-L3-1",
+  "pipeline_review_id": "20260617_stage1_l4_l3_feature_ablation",
+  "scenario_key": "l4_l3_feature_ablation_rescore_audit",
+  "generated_at": "2026-06-17T23:35:04.056620+00:00",
+  "baseline_config": "configs/backtest/layer1_pure_wf_l1_1_i2_l4_wf_shift_20260617.toml",
+  "baseline_inventory": {
+    "layer1_config_path": "configs/backtest/layer1_pure_wf_l1_1_i2_l4_wf_shift_20260617.toml",
+    "manifest": {
+      "window": "l4_phase1",
+      "run_name": "layer1_pure_wf_l1_1_i2_l4_wf_shift_expanded_20260617",
+      "config_path": "configs/backtest/layer1_pure_wf_l1_1_i2_l4_wf_shift_20260617.toml",
+      "include_odds": false,
+      "layer1_pure": true,
+      "use_pre_race_odds_t6_for_layer1": false,
+      "uses_odds_features": false,
+      "uses_popularity_features": false,
+      "odds_feature_columns": [],
+      "popularity_feature_columns": [],
+      "legacy_odds_derived_features_present": false,
+      "layer1_feature_column_count": 68
+    },
+    "hypotheses": [
+      {
+        "id": "H1",
+        "title": "休養間隔・連闘負荷の再定義",
+        "ablation": "scalar_block_rest",
+        "config_flags": {
+          "include_rest_pattern": false,
+          "include_interval_days": true
+        },
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H2",
+        "title": "コース適性（距離・馬場差）の交互作用",
+        "ablation": "course_interaction",
+        "config_flags": {
+          "include_course_features": true,
+          "include_distance_change_signed": false
+        },
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H3",
+        "title": "騎手×厩舎×条件の組み合わせ",
+        "ablation": "category_aggregate",
+        "config_flags": {
+          "include_optional_joins": false,
+          "include_expanded_stats": true
+        },
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H4",
+        "title": "構造化コメント派生（未載列）",
+        "ablation": "structured_comment_column",
+        "config_flags": {
+          "include_structured_comment_features": false
+        },
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H5",
+        "title": "前走タイム・上がり偏差（PiT 単調）",
+        "ablation": "wf_prev_time_block",
+        "config_flags": {
+          "include_prev_time_delta": false,
+          "include_prev_last_3f": true
+        },
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H6",
+        "title": "枠別 isotonic 校正",
+        "ablation": "preset_proxy_isotonic_ab",
+        "config_flags": {},
+        "phase1_status": "executed_calibration_ab"
+      },
+      {
+        "id": "H7",
+        "title": "レース内正規化 + オッズ帯別スケール",
+        "ablation": "odds_band_scale_ab",
+        "config_flags": {},
+        "phase1_status": "executed_calibration_ab"
+      },
+      {
+        "id": "H8",
+        "title": "Decision v0_2 枠別配線",
+        "ablation": "purchased_cache_roi",
+        "config_flags": {},
+        "phase1_status": "executed_decision_roi"
+      },
+      {
+        "id": "H9",
+        "title": "別券種専用教師",
+        "ablation": "defensive_teacher_split",
+        "config_flags": {},
+        "phase1_status": "inventory_only_phase1"
+      },
+      {
+        "id": "H10",
+        "title": "2025 レジーム · 入力分布ドリフト",
+        "ablation": "monthly_score_drift",
+        "config_flags": {},
+        "phase1_status": "executed_monthly_drift"
+      }
+    ]
+  },
+  "ablations": [
+    {
+      "hypothesis_id": "H1",
+      "ablation_key": "scalar_block_rest",
+      "title": "休養間隔・連闘負荷の再定義",
+      "baseline_flag_values": {
+        "include_rest_pattern": false,
+        "include_interval_days": true
+      },
+      "disabled_flags": {
+        "include_rest_pattern": false,
+        "include_interval_days": false
+      },
+      "config_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H1_scalar_block_rest_ablation.toml",
+      "feature_column_count": 67,
+      "baseline_feature_column_count": 68,
+      "column_delta": -1,
+      "retrain_command": "uv run task analysis:stage1-l4-wf-shift-retrain -- --config artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H1_scalar_block_rest_ablation.toml --work-root artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H1"
+    },
+    {
+      "hypothesis_id": "H2",
+      "ablation_key": "course_interaction",
+      "title": "コース適性（距離・馬場差）の交互作用",
+      "baseline_flag_values": {
+        "include_course_features": true,
+        "include_distance_change_signed": false
+      },
+      "disabled_flags": {
+        "include_course_features": false,
+        "include_distance_change_signed": false
+      },
+      "config_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H2_course_interaction_ablation.toml",
+      "feature_column_count": 68,
+      "baseline_feature_column_count": 68,
+      "column_delta": 0,
+      "retrain_command": "uv run task analysis:stage1-l4-wf-shift-retrain -- --config artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H2_course_interaction_ablation.toml --work-root artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H2"
+    },
+    {
+      "hypothesis_id": "H3",
+      "ablation_key": "category_aggregate",
+      "title": "騎手×厩舎×条件の組み合わせ",
+      "baseline_flag_values": {
+        "include_optional_joins": false,
+        "include_expanded_stats": true
+      },
+      "disabled_flags": {
+        "include_optional_joins": false,
+        "include_expanded_stats": false
+      },
+      "config_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H3_category_aggregate_ablation.toml",
+      "feature_column_count": 68,
+      "baseline_feature_column_count": 68,
+      "column_delta": 0,
+      "retrain_command": "uv run task analysis:stage1-l4-wf-shift-retrain -- --config artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H3_category_aggregate_ablation.toml --work-root artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H3"
+    },
+    {
+      "hypothesis_id": "H4",
+      "ablation_key": "structured_comment_column",
+      "title": "構造化コメント派生（未載列）",
+      "baseline_flag_values": {
+        "include_structured_comment_features": false
+      },
+      "disabled_flags": {
+        "include_structured_comment_features": false
+      },
+      "config_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H4_structured_comment_column_ablation.toml",
+      "feature_column_count": 68,
+      "baseline_feature_column_count": 68,
+      "column_delta": 0,
+      "retrain_command": "uv run task analysis:stage1-l4-wf-shift-retrain -- --config artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H4_structured_comment_column_ablation.toml --work-root artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H4"
+    },
+    {
+      "hypothesis_id": "H5",
+      "ablation_key": "wf_prev_time_block",
+      "title": "前走タイム・上がり偏差（PiT 単調）",
+      "baseline_flag_values": {
+        "include_prev_time_delta": false,
+        "include_prev_last_3f": true
+      },
+      "disabled_flags": {
+        "include_prev_time_delta": false,
+        "include_prev_last_3f": false
+      },
+      "config_path": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H5_wf_prev_time_block_ablation.toml",
+      "feature_column_count": 67,
+      "baseline_feature_column_count": 68,
+      "column_delta": -1,
+      "retrain_command": "uv run task analysis:stage1-l4-wf-shift-retrain -- --config artifacts/monitoring/stage1_l4_l3_feature_ablation/configs/H5_wf_prev_time_block_ablation.toml --work-root artifacts/monitoring/stage1_l4_l3_feature_ablation/runs/H5"
+    }
+  ],
+  "reproduce_command": "uv run task analysis:stage1-l4-l3-feature-ablation-inventory",
+  "paths": {
+    "work_root": "artifacts/monitoring/stage1_l4_l3_feature_ablation",
+    "configs_dir": "artifacts/monitoring/stage1_l4_l3_feature_ablation/configs",
+    "runs_dir": "artifacts/monitoring/stage1_l4_l3_feature_ablation/runs",
+    "inventory_manifest": "artifacts/monitoring/stage1_l4_l3_feature_ablation/stage1_l4_l3_feature_ablation_inventory.json"
+  }
+}

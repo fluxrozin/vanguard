@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-06-15T05:10:31.979836+00:00",
+  "experiment_id": "stage1_l4_decision_pilot",
+  "approach_version": "l4_decision_v0_2_oof_v3_v1",
+  "status": "pilot_complete",
+  "target_preset": "focus",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "audit_window": {
+    "start": "2025-01-01",
+    "end": "2026-06-07"
+  },
+  "decision_rows": 68826,
+  "train_metrics": {
+    "status": "ok",
+    "model": "lightgbm",
+    "feature_set": "v0_2",
+    "split_mode": "group_race_id",
+    "split_trial": 0,
+    "n_rows": 68826,
+    "n_train": 51537,
+    "n_test": 17289,
+    "accuracy": 0.9300711435016484,
+    "log_loss": 0.205779676721226,
+    "brier_score": 0.05767800453612924,
+    "feature_columns": [
+      "layer1_p_win",
+      "odds_pre_race",
+      "minutes_before_snapshot",
+      "implied_prob_pre_race",
+      "confidence_gap",
+      "expected_value",
+      "n_runners",
+      "log_odds_layer1_over_pre_race_db",
+      "rank_ratio",
+      "zone_ord",
+      "implied_prob_normalized",
+      "signed_kl",
+      "kl_zone_multiplier"
+    ],
+    "feature_importance_gain": {
+      "layer1_p_win": 1211.111250992382,
+      "odds_pre_race": 17241.667394575077,
+      "minutes_before_snapshot": 0.0,
+      "implied_prob_pre_race": 11765.299318600422,
+      "confidence_gap": 1383.7359336532545,
+      "expected_value": 1566.6958599123113,
+      "n_runners": 1096.129005725886,
+      "log_odds_layer1_over_pre_race_db": 0.0,
+      "rank_ratio": 1946.6082393327679,
+      "zone_ord": 37.8169888604134,
+      "implied_prob_normalized": 34150.7149012546,
+      "signed_kl": 1380.1427115189472,
+      "kl_zone_multiplier": 399.3358819773324
+    },
+    "n_estimators_actual": 200,
+    "model_output_path": "artifacts/monitoring/stage1_l4_decision_pilot/decision_lgbm_v0_2.pkl",
+    "n_races_total": 4961,
+    "n_races_train": 3720,
+    "n_races_test": 1241,
+    "roc_auc": 0.8294630597499073
+  },
+  "test_flat_bet_roi_pct": {
+    "baseline_ev_gt_1_roi_pct": -25.996247654784238,
+    "all_rows_roi_pct": -24.1257446931575,
+    "positive_label_rows_roi_pct": 956.1916264090178,
+    "baseline_ev_gt_1_n": 5330.0,
+    "test_n": 17289.0
+  },
+  "notes": [
+    "Decision スコアの MILP 配線は Phase 1 — 本パイロットは行単位 ROI 参考のみ。",
+    "本番 TOML 自動反映禁止。"
+  ]
+}

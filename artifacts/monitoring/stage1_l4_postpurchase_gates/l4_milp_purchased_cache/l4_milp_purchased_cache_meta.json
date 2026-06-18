@@ -1,0 +1,33 @@
+{
+  "method": "l4_milp_purchased_cache",
+  "output_root": "artifacts/monitoring/stage1_l4_postpurchase_gates/l4_milp_purchased_cache",
+  "reference_trials": {
+    "standard": {
+      "source": "PG-L4-1",
+      "optuna_json": "artifacts/monitoring/stage1_l4_standard_milp_redesign/stage1_l4_standard_milp_optuna.json",
+      "trial_number": 56,
+      "json_name": "stage1_l4_standard_milp_optuna.json"
+    },
+    "focus": {
+      "source": "PG-L4-2",
+      "optuna_json": "artifacts/monitoring/stage1_l4_focus_milp_redesign/stage1_l4_focus_milp_optuna.json",
+      "trial_number": 16,
+      "json_name": "stage1_l4_focus_milp_optuna.json"
+    },
+    "defensive": {
+      "source": "PG-7 decouple",
+      "optuna_json": "artifacts/monitoring/stage1_deploy_defensive_decouple/defensive_decouple_optuna.json",
+      "trial_number": 17
+    }
+  },
+  "cache_paths": {
+    "standard": "artifacts/monitoring/stage1_l4_postpurchase_gates/l4_milp_purchased_cache/standard_purchased_l4_milp_cache.csv",
+    "focus": "artifacts/monitoring/stage1_l4_postpurchase_gates/l4_milp_purchased_cache/focus_purchased_l4_milp_cache.csv",
+    "defensive": "artifacts/monitoring/stage1_l4_postpurchase_gates/l4_milp_purchased_cache/defensive_purchased_l4_milp_cache.csv"
+  },
+  "n_bets": {
+    "standard": 772,
+    "focus": 2579,
+    "defensive": 1707
+  }
+}
