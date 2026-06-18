@@ -358,6 +358,23 @@ def compute_def_vs_std_pairwise(
     }
 
 
+def compute_def_vs_focus_pairwise(
+    defensive: pd.DataFrame,
+    focus: pd.DataFrame,
+) -> dict[str, object]:
+    """守備 vs 利益最大の I01 重複 · I02 相関を算出する."""
+    def_keys = bet_selection_keys(defensive)
+    foc_keys = bet_selection_keys(focus)
+    overlap = bet_overlap_metrics(def_keys, foc_keys)
+    corr = pearson_return_correlation(defensive, focus)
+    return {
+        "return_correlation": corr,
+        "bet_overlap": overlap,
+        "overlap_pct_of_defensive": overlap.get("overlap_pct_of_a"),
+        "overlap_pct_of_focus": overlap.get("overlap_pct_of_b"),
+    }
+
+
 def roi_penalty(roi_pct: float | None, target: float = ROI_TARGET_PCT) -> float:
     """回収率未達ペナルティ."""
     if roi_pct is None:

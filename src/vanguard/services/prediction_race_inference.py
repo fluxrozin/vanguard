@@ -315,8 +315,13 @@ def apply_execution_for_user(
     params = overlay_user_budget_on_params(params=ps._load_portfolio_params(), budget=user_budget)
     if strategy_mode == "single_race_opt":
         params = ps._apply_single_race_overrides(params=params, overrides=single_race_overrides)
-    if pro_race_tactic is not None and ps._uses_v2_simple_budget():
-        params = ps._apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
+    if strategy_mode == "single_race_opt" and ps._uses_v2_simple_budget():
+        if pro_race_tactic is None:
+            from vanguard.services.tactic_profile import resolve_standard_pro_race_params
+
+            params = resolve_standard_pro_race_params(params)
+        else:
+            params = ps._apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
     single_race_applied_options = (
         ps._single_race_applied_options_from_params(params=params) if strategy_mode == "single_race_opt" else None
     )

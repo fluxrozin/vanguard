@@ -20,13 +20,15 @@ from vanguard.models.prediction import PredictionTicket
 
 
 def test_portfolio_params_for_preset_milp_uses_per_tactic_selector() -> None:
-    """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=milp."""
+    """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=greedy (psych v1)."""
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     assert portfolio_params_for_preset_milp(base, "conservative").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "diversified").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "gamble").single_race_selector_mode == "milp"
-    assert portfolio_params_for_preset_milp(base, "standard").single_race_selector_mode == "milp"
+    standard = portfolio_params_for_preset_milp(base, "standard")
+    assert standard.single_race_selector_mode == "greedy"
+    assert standard.single_race_objective_or_hit_weight == pytest.approx(0.20)
 
 
 def test_portfolio_params_for_preset_milp_force_milp_overrides_profile() -> None:

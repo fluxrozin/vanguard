@@ -101,6 +101,21 @@ def build_retrain_cost_scenarios() -> tuple[CostScenario, ...]:
             requires_new_oof=True,
             notes="全 fold より軽いカウンターファクト。リーク設計要レビュー。",
         ),
+        CostScenario(
+            key="l4_wf_shift_rescore_audit",
+            label="L4 WF シフト対応再学習 + deploy 再スコア + 枠別校正 A/B + 監査",
+            steps=(
+                f"Layer1 WF {WF_FOLDS} fold (2025 を検証に含む)",
+                "OOF/deploy CSV 再生成 · 70 列整合ゲート",
+                "枠別 isotonic A/B + Decision 配線評価",
+                f"rescore {PERF_RACES} レース · FPA 再監査",
+            ),
+            wall_clock_hours=round(wf_total_h + rescore_perf_h + calib_h * 3 + audit_h, 2),
+            human_touch_hours=6.0,
+            db_read_intensive=True,
+            requires_new_oof=True,
+            notes="FPA011 単窓禁止。Phase 1 合議後の本格 L3 レーン。",
+        ),
     )
 
 

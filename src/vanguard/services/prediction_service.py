@@ -201,9 +201,8 @@ def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: P
     """v3 戦術プリセット: TacticDelta を PortfolioParams に写す. standard は PRO 予算を single_race 正本へ写す."""
     from vanguard.services.tactic_profile import (
         apply_defensive_s2_u4,
-        apply_standard_wide_exclude_u4,
-        extract_standard_surface,
         resolve_defensive_base_params,
+        resolve_standard_pro_race_params,
     )
 
     if pro_race_tactic == "defensive":
@@ -211,11 +210,7 @@ def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: P
     if get_tactic_profile(pro_race_tactic) is not None:
         return apply_tactic_profile_to_portfolio_params(params=params, pro_race_tactic=pro_race_tactic)
     if pro_race_tactic == "standard":
-        standard = apply_standard_wide_exclude_u4(extract_standard_surface(params))
-        pro_cap = max(params.max_bet_per_race, 0)
-        if pro_cap <= 0:
-            return standard
-        return standard.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+        return resolve_standard_pro_race_params(params)
     return params
 
 
@@ -4157,9 +4152,9 @@ def _build_prediction_payload(
         params = _apply_single_race_overrides(params=params, overrides=single_race_overrides)
     if strategy_mode == "single_race_opt" and _uses_v2_simple_budget():
         if pro_race_tactic is None:
-            from vanguard.services.tactic_profile import apply_standard_wide_exclude_u4
+            from vanguard.services.tactic_profile import resolve_standard_pro_race_params
 
-            params = apply_standard_wide_exclude_u4(params)
+            params = resolve_standard_pro_race_params(params)
         else:
             params = _apply_pro_race_tactic_preset(params=params, pro_race_tactic=pro_race_tactic)
     single_race_applied_options: SingleRaceOptionPreset | None = (

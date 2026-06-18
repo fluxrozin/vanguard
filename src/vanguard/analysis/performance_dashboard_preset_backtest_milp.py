@@ -108,7 +108,8 @@ def portfolio_params_for_preset_milp(
     if is_pro_tactic_profile_key(tactic):
         mode = _portfolio_selector_mode_for_tactic(tactic)
         return params.model_copy(update={"single_race_selector_mode": mode})
-    return params.model_copy(update={"single_race_selector_mode": "milp"})
+    # standard / defensive: プリセット解決後の selector を維持 (psych v1 は greedy)
+    return params
 
 
 def _default_settlement_path(window_key: str) -> Path:

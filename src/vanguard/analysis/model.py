@@ -82,6 +82,9 @@ Stage1Classifier = Literal["lightgbm", "xgboost"]
 RankingAuxMode = Literal["none", "blend"]
 """補助 Ranking の利用モード。blend=確率ブレンド."""
 
+RankingAuxTargetCol = Literal["target_win", "target_show"]
+"""補助 Ranking の教師列。target_show は複勝圏(別券種向け)."""
+
 
 @dataclass(frozen=True, slots=True)
 class TreeEnsembleBlendConfig:
@@ -131,6 +134,7 @@ class ModelArtifacts:
     ranking_ranker: lgb.LGBMRanker | None = None
     ranking_aux_weight: float = 0.0
     ranking_aux_mode: RankingAuxMode = "none"
+    ranking_aux_target_col: RankingAuxTargetCol = "target_win"
     catboost_model: cb.CatBoostClassifier | None = None
     xgboost_model: xgb.XGBClassifier | None = None
     tree_ensemble_blend: TreeEnsembleBlendConfig | None = None
@@ -1885,6 +1889,7 @@ def _finalize_walk_forward_to_result(
     ensemble: bool,
     ranking_aux_mode: RankingAuxMode,
     ranking_aux_weight: float,
+    ranking_aux_target_col: RankingAuxTargetCol,
     last_lgbm_model: lgb.LGBMClassifier | xgb.XGBClassifier | None,
     last_ranker: lgb.LGBMRanker | None,
     last_calibrator: IsotonicRegression | LogisticRegression | None,
@@ -1949,11 +1954,13 @@ def _finalize_walk_forward_to_result(
                     ranking_ranker=last_ranker,
                     ranking_aux_weight=ranking_aux_weight,
                     ranking_aux_mode=ranking_aux_mode,
+                    ranking_aux_target_col=ranking_aux_target_col,
                 )
                 logger.info(
                     "ranking補助込みの推論用アーティファクトを構築",
                     ranking_aux_weight=ranking_aux_weight,
                     ranking_aux_mode=ranking_aux_mode,
+                    ranking_aux_target_col=ranking_aux_target_col,
                 )
             else:
                 logger.warning(
@@ -2060,6 +2067,7 @@ def run_walk_forward(
     ensemble_catboost_share_of_secondary: float = 0.5,
     ranking_aux_mode: RankingAuxMode = "none",
     ranking_aux_weight: float = 0.0,
+    ranking_aux_target_col: RankingAuxTargetCol = "target_win",
     ensemble_oof_stacking: bool = False,
     ensemble_oof_stacking_inner_splits: int = 3,
     ensemble_diverse_models: Sequence[str] = (),
@@ -2203,6 +2211,9 @@ def run_walk_forward(
 
     do_calibrate = calibration_method != "none"
     use_ranking_aux = ranking_aux_mode == "blend" and ranking_aux_weight > 0.0
+    if use_ranking_aux and ranking_aux_target_col not in df.columns:
+        msg = f"ranking_aux_target_col={ranking_aux_target_col} が DataFrame に無い"
+        raise ValueError(msg)
 
     logger.info(
         "Walk-Forward 開始",
@@ -2222,6 +2233,7 @@ def run_walk_forward(
         ),
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight if use_ranking_aux else 0.0,
+        ranking_aux_target_col=ranking_aux_target_col if use_ranking_aux else None,
         ensemble_oof_stacking=ensemble_oof_stacking,
         ensemble_oof_stacking_inner_splits=(ensemble_oof_stacking_inner_splits if ensemble_oof_stacking else None),
         ensemble_diverse_stacking=ensemble_diverse_stacking,
@@ -2381,9 +2393,9 @@ def run_walk_forward(
             rank_train_df = fit_df.sort_values(["race_id", "horse_number"])
             rank_test_df = test_df.sort_values(["race_id", "horse_number"])
             x_train_rank = rank_train_df[all_feature_cols]
-            y_train_rank = rank_train_df[target_col]
+            y_train_rank = rank_train_df[ranking_aux_target_col]
             x_test_rank = rank_test_df[all_feature_cols]
-            y_test_rank = rank_test_df[target_col]
+            y_test_rank = rank_test_df[ranking_aux_target_col]
             train_groups = rank_train_df.groupby("race_id", sort=False).size().to_numpy()
             test_groups = rank_test_df.groupby("race_id", sort=False).size().to_numpy()
 
@@ -2880,6 +2892,7 @@ def run_walk_forward(
         ensemble=ensemble,
         ranking_aux_mode=ranking_aux_mode,
         ranking_aux_weight=ranking_aux_weight,
+        ranking_aux_target_col=ranking_aux_target_col,
         last_lgbm_model=last_lgbm_model,
         last_ranker=last_ranker,
         last_calibrator=last_calibrator,

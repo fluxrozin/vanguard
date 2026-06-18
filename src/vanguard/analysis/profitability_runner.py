@@ -169,6 +169,7 @@ class ModelConfig(BaseModel):
     ensemble_diverse_ridge_c: float = Field(default=1.0, gt=0)
     ranking_aux_mode: RankingAuxMode = "none"
     ranking_aux_weight: float = 0.0
+    ranking_aux_target_col: Literal["target_win", "target_show"] = "target_win"
     layer1_pure: bool = Field(
         default=False,
         description=(
@@ -1592,6 +1593,7 @@ def save_model_artifacts(artifacts: ModelArtifacts, output_dir: Path) -> Path:
                 {
                     "ranking_aux_mode": artifacts.ranking_aux_mode,
                     "ranking_aux_weight": float(artifacts.ranking_aux_weight),
+                    "ranking_aux_target_col": artifacts.ranking_aux_target_col,
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -1770,6 +1772,7 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         ensemble_catboost_share_of_secondary=cfg.model.ensemble_catboost_share_of_secondary,
         ranking_aux_mode=cfg.model.ranking_aux_mode,
         ranking_aux_weight=cfg.model.ranking_aux_weight,
+        ranking_aux_target_col=cfg.model.ranking_aux_target_col,
         ensemble_oof_stacking=cfg.model.ensemble_oof_stacking,
         ensemble_oof_stacking_inner_splits=cfg.model.ensemble_oof_stacking_inner_splits,
         ensemble_diverse_models=tuple(cfg.model.ensemble_diverse_models),
@@ -2062,6 +2065,7 @@ def run(
         f"- roi_proxy_normalize_weights: `{cfg.model.roi_proxy_normalize_weights}`",
         f"- ranking_aux_mode: `{cfg.model.ranking_aux_mode}`",
         f"- ranking_aux_weight: `{cfg.model.ranking_aux_weight:.3f}`",
+        f"- ranking_aux_target_col: `{cfg.model.ranking_aux_target_col}`",
         f"- roi_slippage_3pct: `{roi_3pct:.3f}`",
         f"- estimated_live_alpha: `{cfg.acceptance.estimated_live_alpha:.3f}`",
         (
