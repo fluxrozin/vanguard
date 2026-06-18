@@ -142,6 +142,7 @@
 | **P2 開発**       | rank_ratio · shrink · P4-OPT · 裁量予算 · 心理吸収 #19–#21 を **開発環境で実装済**             |
 | **Phase T U4**    | プリセットラインアップ（標準ワイド除外 · 集中 · 守備）**2026-06-11 完走** · 開発 UI/API 反映済 |
 | **Stage1 deploy** | 本番予測の是正探索 **2026-06-15 完走** · shadow pilot **継続観測** · 本番 TOML 自動反映なし    |
+| **PSY-V1**        | **標準 psych_v1 採用** — **2026-06-18 active** — Tier S レベル 1〜3 は一時停止                 |
 
 **North Star への意味:** DB 待ちなしで **新テーマを選べる** 状態。本番 TOML への自動反映は **しない**。
 
@@ -157,6 +158,7 @@
 | **U3 合議**       | **2026-09 以降** に四半期レビューで次期方針を決める                                                                                                                           |
 | **Phase T U4**    | **2026-06-11 完走** — 標準ワイド除外 · 集中 · 守備 — [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                        |
 | **Stage1 deploy** | **2026-06-15 探索完走** — shadow pilot 継続 — [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) |
+| **PSY-V1**        | **2026-06-18 active** — 標準 psych_v1 — [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)          |
 
 ### 5.2 Release B / Release C
 

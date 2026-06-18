@@ -35,12 +35,12 @@
 
 **2026-06-08 宣言: 本番運用（実資金・週次本番レーン）は行っていない。** 日付正本は [`development-posture.md`](development-posture.md) **§1.1 時系列表**。
 
-| 項目                            | 開発モードでの扱い                                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める                    |
-| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化                              |
-| **開発主軸**                    | **v41 active** — W1 M-10 · W2 指南書ギャップ · W4 FPA **2026-06-13 完走** · W5 PNG 部分 · COMBO round 4 · v40 **closed** |
-| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                                                |
+| 項目                            | 開発モードでの扱い                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める                      |
+| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化                                |
+| **開発主軸**                    | **PSY-V1 active** — 標準 psych_v1 採用 · v41 active（W1–W4 完走 · W5 封印窓待ち）· L4 Tier S **一時停止** · v40 **closed** |
+| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                                                  |
 
 本書・[`execution-backlog.md`](execution-backlog.md) 内の「DB 待ち」「層 A」「Gate」「Release B 実運用」は、**本番運用再開まで開発ブロッカーにしない**（[`development-posture.md`](development-posture.md) §2.2・§3.1）。
 
@@ -59,6 +59,7 @@
 | **Phase R**       | **administrative_ng_close** · R5-final **deferred**（6 月 OOF 後 post-close audit）                         | [`phase_r_r6_closure_minutes_20260605.md`](../analysis/evidence/phase_r_r6_closure_minutes_20260605.md) · **AUD-28 closed**                                                                                                                                           |
 | **Phase T**       | **能動レーン完走**（2026-06-09）· show/top3 v2c · T6-proxy · **正式 T-G6 waived** · Release B 実運用は保留  | [`v39_u2_lanes_waived_20260609.md`](../analysis/evidence/v39_u2_lanes_waived_20260609.md) · [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md) · **AUD-29 active_lane_closed**                                 |
 | **Stage1 deploy** | **探索完走**（2026-06-15）· shadow pilot **継続観測** · 本番 TOML 自動反映 **禁止**                         | [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) · [`stage1_deploy_shadow_pilot_observation_20260615.md`](../analysis/evidence/stage1_deploy_shadow_pilot_observation_20260615.md)     |
+| **Stage1 L4**     | **Tier S レベル 1〜3 完走** · **一時停止**（2026-06-18）· **PSY-V1 active**                                 | [`stage1_l4_wf_tier_s_pursuit_plan_20260617.md`](../analysis/plans/stage1_l4_wf_tier_s_pursuit_plan_20260617.md) · [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)                       |
 | **認証**          | Google OAuth + per-user 予算 · **自動予測 GO**（AUD-5 · 2026-06-08）。CF Access **廃止済**                  | [`operations-guide.md`](operations-guide.md) §5.9 · [`multi_user_auto_predict_aud5_closure_20260608.md`](../analysis/evidence/multi_user_auto_predict_aud5_closure_20260608.md)                                                                                       |
 | **Doctrine 層 B** | P1–P17 コード **Merge GO 済**（P15 凍結）。**本番未反映**: ¼ Kelly · zone · Firm · Decision thr · race_type | [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) §0.1–§0.2 · [監査](../review/plan_implementation_audit_20260603.md)                                                                                    |
 | **Doctrine 層 A** | **W1=2026w23 完走**（2026-06-08）· Gate 1–3 **1/2 週** · **W2=2026w24 DB 待ち** · Gate 4 **未正式**         | [`doctrine_integration_gate1_forward_20260608.md`](../analysis/evidence/doctrine_integration_gate1_forward_20260608.md) · [`execution-backlog.md`](execution-backlog.md)                                                                                              |
@@ -95,12 +96,14 @@
 23. **心理吸収三装置 #19–#21**（2026-06-09 正式 GO）— [quarterly psych minutes](../analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)
 24. **開発レーン 4 機能**（2026-06-09）— rank_ratio · P7 shrink · P4-OPT pipeline · 裁量予算 vessel — フォローアップ **PASS** — [`dev_lane_followup_verification_20260609.md`](../analysis/evidence/dev_lane_followup_verification_20260609.md)
 
-### 残タスク（戦略レベル · 開発モード · 2026-06-13 改定）
+### 残タスク（戦略レベル · 開発モード · 2026-06-18 改定）
 
-**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**v41 active**（2026-06-13 合議可決）。Stage1 deploy 探索 **2026-06-15 完走** · shadow pilot **継続**。次は **W5 封印窓（データ待ち）** · **COMBO / pilot 定期監視**。
+**本番運用なし** — 優先度の正本は [`development-posture.md`](development-posture.md) §5。**PSY-V1 active**（2026-06-18 可決）。v41 **active**（W5 封印窓データ待ち）。Stage1 deploy shadow pilot **継続**。
 
 | 優先     | 内容                                                         | 種別                   | トリガ / 備考                                                                                                                                                 |
 | -------- | ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0**   | **PSY-V1** — 標準 psych_v1 採用                              | **active**             | [plan](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md) · PSY-V1-1 着手 · 完了後 Tier S **レベル 4** 別合議                              |
+| **—**    | **L4 Tier S 追求**                                           | **closed**             | レベル 6 一時停止 — [横断同期](../analysis/evidence/doc_cross_sync_post_l4_tier_s_pause_psych_v1_lane_20260618.md)                                            |
 | **—**    | **v41 W2** — DSR/PBSR · CLV                                  | ✅ **2026-06-13 完走** | 監査パイプライン配線                                                                                                                                          |
 | **—**    | **v41 W1** — M-10 案 A 実装                                  | ✅ **2026-06-13 完走** | [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md)                                                                                           |
 | **—**    | **v41 W4** — FPA 再実行                                      | ✅ **2026-06-13 完走** | DSR/PBSR · CLV · equity PNG — [evidence](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md)                                                    |
@@ -128,10 +131,10 @@
 
 ## 次担当への最短導線
 
-**開発モード（本番運用なし · 2026-06-13 post-FPA）:**
+**開発モード（本番運用なし · 2026-06-18 post-PSY-V1 起票）:**
 
-1. [`fpa003_fpa004_performance_audit_20260613.md`](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md) — **性能監査（FPA003/FPA004）**
-2. [`development-posture.md`](development-posture.md) — §5.3 v41 active · W5 封印窓待ち
+1. [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md) — **PSY-V1 active · PSY-V1-1 着手**
+2. [`development-posture.md`](development-posture.md) — §5.4 PSY-V1 · v41 active
 3. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション」**
 4. 変更後: `uv run task quality:backend`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
 
