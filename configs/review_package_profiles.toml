@@ -6,7 +6,7 @@
 [profile.full]
 description = "全体総合レビュー（コード・正本 doc・設定・scripts・計画）"
 purpose = "リポジトリ横断の総合レビュー"
-prompt_section = "§4.0"
+prompt_section = "§10（00→09）"
 include_prefixes = [
   ".cursor/",
   "src/",
@@ -42,7 +42,7 @@ exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.jo
 [profile.code]
 description = "実装・API・テストレビュー"
 purpose = "Python / Frontend 実装と API 契約のレビュー"
-prompt_section = "§4.2 または §5 api,security"
+prompt_section = "§10.9 + §10.10（統合 §10.11b 部分可）"
 include_prefixes = [
   ".cursor/",
   "src/",
@@ -141,7 +141,7 @@ exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.jo
 [profile.perf]
 description = "性能評価・採用ゲートレビュー"
 purpose = "I2 ゲート・週次監視・本番 TOML と evidence 数値の突合"
-prompt_section = "§4.7"
+prompt_section = "§4.7 または §10.8"
 include_prefixes = [
   ".cursor/",
   "configs/portfolio/",
@@ -188,7 +188,7 @@ artifact_max_file_bytes = 524288
 [profile.ux]
 description = "Web UI / UX レビュー"
 purpose = "PRO/PLAY 分離・mutation・webui-guide 準拠の UX レビュー"
-prompt_section = "§4.4"
+prompt_section = "§4.4 または §10.9"
 include_prefixes = [".cursor/", "frontend/", "tests/"]
 include_files = [
   ".cursorrules",
@@ -205,7 +205,7 @@ exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.jo
 [profile.standard]
 description = "（非推奨エイリアス）full と同等"
 purpose = "review:package:standard 後方互換"
-prompt_section = "§4.0"
+prompt_section = "§10（00→09）"
 include_prefixes = [
   ".cursor/",
   "src/",
@@ -244,7 +244,7 @@ alias_of = "full"
 [profile.slim]
 description = "（非推奨エイリアス）full と同等"
 purpose = "review:package:slim 後方互換"
-prompt_section = "§4.0"
+prompt_section = "§10（00→09）"
 include_prefixes = [
   ".cursor/",
   "src/",

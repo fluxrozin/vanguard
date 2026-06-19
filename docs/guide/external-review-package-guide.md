@@ -1,15 +1,21 @@
 # 外部レビュー用 zip パッケージ — 使い方と仕様
 
+## 要点
+
+- **この文書の目的**: 外部 LLM に渡すレビュー用 zip の作り方と、プロファイルの選び方を説明する。
+- **読者が取る判断**: 全体監査なら `full` + **§10（00→09）**。一部だけ見るなら `code` / `perf` / `ux` 等 + §9.3 の推奨節。
+- **いま関係あること**: `full` の推奨手順は **§10 のみ**（§4.0/§4.1 は Cursor 専用に変更済み）。
+
 ## 1. この文書の位置づけ
 
 本書は **Cursor 外の LLM（または第三者）へリポジトリを渡す zip** の生成手順・プロファイル選定・技術仕様の正本である。
 
-| 関連文書                                                                                          | 役割                                                                      |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| 本書                                                                                              | zip の生成・プロファイル仕様                                              |
-| [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) | レビュー**プロンプト**正本（§3 単発・§10 段階的）。Cursor / 外部 LLM 共通 |
-| [`configs/review_package_profiles.toml`](../../configs/review_package_profiles.toml)              | プロファイル定義の**機械可読正本**（include / exclude）                   |
-| [`scripts/package_external_review.py`](../../scripts/package_external_review.py)                  | 生成スクリプト実装                                                        |
+| 関連文書                                                                                          | 役割                                                                          |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 本書                                                                                              | zip の生成・プロファイル仕様                                                  |
+| [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) | レビュー**プロンプト**正本（§3 監査基準 · **§10 段階手順** · §4 Cursor/部分） |
+| [`configs/review_package_profiles.toml`](../../configs/review_package_profiles.toml)              | プロファイル定義の**機械可読正本**（include / exclude）                       |
+| [`scripts/package_external_review.py`](../../scripts/package_external_review.py)                  | 生成スクリプト実装                                                            |
 
 ---
 
@@ -48,23 +54,24 @@ zip を外部 LLM に渡す前に:
 
 1. zip 内に `.env` 等が**無い**ことを確認する（スクリプトが禁止パスを検証するが、人手でも確認推奨）
 2. [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) **§9.2 セッション開始**を 1 回送る
-3. **§4.x**（または §9.3 推奨起動文）をプロンプトとして貼る
-4. zip ルートの **`REVIEW_PACKAGE.json`** にプロファイル名・Git ref・推奨プロンプト節が記載されている — LLM に先に読ませてもよい
+3. **`full` プロファイル**: **§10.2 から 00→09** を順に送る（§4.0/§4.1 は使わない）
+4. **部分プロファイル**: §9.3 の推奨節（§4.2–§4.4 等、または §10 の単フェーズ）を送る
+5. zip ルートの **`REVIEW_PACKAGE.json`** にプロファイル名・Git ref・推奨プロンプト節が記載されている — LLM に先に読ませてもよい
 
 ---
 
 ## 4. プロファイル選定
 
-| プロファイル | task                   | やりたいこと                                      | 推奨プロンプト              |
-| ------------ | ---------------------- | ------------------------------------------------- | --------------------------- |
-| **full**     | `review:package`       | コード・doc・設定・scripts を横断した総合レビュー | §4.0                        |
-| **code**     | `review:package:code`  | 実装・API 契約・テスト                            | §4.11 または §4.12          |
-| **docs**     | `review:package:docs`  | 正本 doc / evidence / plan の整合                 | §6 `spec,phase` または §4.3 |
-| **phase**    | `review:package:phase` | Doctrine Phase 完了判定・checklist 突合           | §4.3                        |
-| **perf**     | `review:package:perf`  | 採用ゲート I2・週次証跡・TOML と evidence 数値    | §4.7                        |
-| **ux**       | `review:package:ux`    | Web UI / PRO / mutation                           | §4.4                        |
+| プロファイル | task                   | やりたいこと                                      | 外部 LLM 推奨（原則）                        | 軽量代替（網羅監査ではない） |
+| ------------ | ---------------------- | ------------------------------------------------- | -------------------------------------------- | ---------------------------- |
+| **full**     | `review:package`       | コード・doc・設定・scripts を横断した総合レビュー | **§10（00→09）のみ**                         | §4.0/§4.1 は Cursor 専用     |
+| **code**     | `review:package:code`  | 実装・API 契約・テスト                            | **§10.9** + **§10.10**（§10.11b 部分統合可） | §4.11/§4.12 は Cursor 向け   |
+| **docs**     | `review:package:docs`  | 正本 doc / evidence / plan の整合                 | §5 `spec,phase` または §10.4 相当            | §4.3                         |
+| **phase**    | `review:package:phase` | Doctrine Phase 完了判定・checklist 突合           | §4.3                                         | —                            |
+| **perf**     | `review:package:perf`  | 採用ゲート I2・週次証跡・TOML と evidence 数値    | **§10.8**                                    | §4.7                         |
+| **ux**       | `review:package:ux`    | Web UI / PRO / mutation                           | **§10.9**（UI 節）                           | §4.4                         |
 
-**アルゴリズム特化**（full / code zip 内）: §4.10（リーク）→ §4.5（予測）→ §4.6（戦略）の順を [`vanguard_comprehensive_review_prompts.md` §9.4](../prompts/vanguard_comprehensive_review_prompts.md) 参照。**段階的監査**（証跡をフェーズ別に分離）は同書 **§10（00→09）** を使う。
+**部分プロファイルも外部 LLM は原則 §10 の該当フェーズを使う。** §4.x は軽量代替であり網羅監査ではない（[`§9.3`](../prompts/vanguard_comprehensive_review_prompts.md)）。
 
 **非推奨**（後方互換のみ）:
 
@@ -204,7 +211,7 @@ zip ルートに同梱されるメタデータ。外部 LLM 向けの「この b
 | -------------------------- | ------------------------------------------------------ |
 | `profile`                  | プロファイル名                                         |
 | `description` / `purpose`  | 用途説明                                               |
-| `prompt_section`           | 推奨プロンプト節（例: `§4.1`）                         |
+| `prompt_section`           | 推奨プロンプト節（例: `§10（00→09）`）                 |
 | `prompt_file`              | プロンプト正本パス（zip 同梱 md と一致すること）       |
 | `prompt_canonical_file`    | 正本パス（`prompt_file` と同一。§3.5.0 PROMPT-INT 用） |
 | `git_ref` / `git_ref_full` | 短縮 SHA / 完全 SHA                                    |
@@ -220,7 +227,7 @@ zip ルートに同梱されるメタデータ。外部 LLM 向けの「この b
 - [ ] zip 内に `.env` / 秘密鍵が無いことを確認した
 - [ ] `REVIEW_PACKAGE.json` の `git_ref` が意図したコミットである
 - [ ] [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) **§9.2 セッション開始**を送った
-- [ ] 推奨起動文（§4.x または §9.3）を貼った
+- [ ] **`full` なら §10（00→09）**、部分なら §9.3 の推奨節を送った
 - [ ] 未コミット変更をレビュー対象に含めたい場合、コミット済み ref を `--ref` で指定した
 
 ---

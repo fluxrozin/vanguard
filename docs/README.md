@@ -36,7 +36,7 @@
 
 ### 2.2 prompts（2 本）
 
-- `docs/prompts/vanguard_comprehensive_review_prompts.md`（**監査レビュープロンプト正本** — Cursor / 外部 LLM。単発 §3–§9・段階的 §10）
+- `docs/prompts/vanguard_comprehensive_review_prompts.md`（**監査レビュープロンプト正本** — §3 監査基準 · §10 外部 full 手順 · §4 Cursor/部分）
 - `docs/prompts/vanguard_paper_benchmark_review_prompts.md`（**論文ベンチマーク照合** — 学術手法と現行実装の比較・実験計画）
 
 ### 2.3 spec（12 本）
