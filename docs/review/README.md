@@ -13,7 +13,7 @@
 **総合レビュー・Phase 完了判定**の確定証跡は次に置く。
 
 - `docs/analysis/evidence/comprehensive_review_[topic]_YYYYMMDD.md`
-- 起票手順: [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §8
+- 起票手順: [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) §8
 
 ---
 

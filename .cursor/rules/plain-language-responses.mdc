@@ -20,7 +20,7 @@ alwaysApply: true
 1. **外部レビュー · P0/P1/P2 修正計画 · evidence 起票** — 出力形式の正本（ファイルパス · 関数名 · 生値 · 節番号）が指定されているとき
 2. **`docs/spec/**` の編集** — 契約フィールド · 型 · 閾値 · 停止条件の厳密記述を維持するとき
 3. **`docs/review/**` · `docs/analysis/evidence/**` · `docs/analysis/plans/**` の編集** — 監査表 · Done 条件 · PR 対応表を維持するとき
-4. **`docs/prompts/llm-comprehensive-review-prompts.md` §3.9** が要求するレビュー出力
+4. **`docs/prompts/vanguard_comprehensive_review_prompts.md` §3.9** が要求するレビュー出力
 
 この場合でも **チャット回答の要約部**（結論 · 次の行動）は平易な日本語とする。詳細表 · 根拠列では精密性を優先する。
 

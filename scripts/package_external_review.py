@@ -20,7 +20,7 @@ logger = structlog.get_logger()
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROFILES_PATH = REPO_ROOT / "configs" / "review_package_profiles.toml"
-PROMPT_FILE = "docs/prompts/llm-comprehensive-review-prompts.md"
+PROMPT_FILE = "docs/prompts/vanguard_comprehensive_review_prompts.md"
 
 FORBIDDEN_EXACT: frozenset[str] = frozenset({".env"})
 FORBIDDEN_SUFFIXES: tuple[str, ...] = (
@@ -246,6 +246,43 @@ def _collect_paths(profile: ProfileConfig, tracked_paths: Sequence[str], ref: st
     return sorted(selected)
 
 
+def _working_tree_overlay_paths(
+    profile: ProfileConfig,
+    tracked_paths: Sequence[str],
+    selected_git_paths: Sequence[str],
+) -> list[str]:
+    """Git 未追跡だが include_files に明示されたパスを作業ツリーから zip へ足す."""
+    tracked_set = set(tracked_paths)
+    selected_set = set(selected_git_paths)
+    overlay: list[str] = []
+    candidates = set(profile.include_files)
+    candidates.add(PROMPT_FILE)
+    for path in sorted(candidates):
+        if path in selected_set:
+            continue
+        if path in tracked_set:
+            continue
+        if (REPO_ROOT / path).is_file():
+            overlay.append(path)
+    if PROMPT_FILE not in selected_set and PROMPT_FILE not in overlay:
+        msg = (
+            f"プロンプト正本が zip に含められない: {PROMPT_FILE}。"
+            "git add してコミットするか、作業ツリーにファイルを置くこと。"
+        )
+        raise RuntimeError(msg)
+    return overlay
+
+
+def _append_working_tree_files(output_path: Path, paths: Sequence[str]) -> None:
+    with zipfile.ZipFile(output_path, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        for rel_path in paths:
+            full_path = REPO_ROOT / rel_path
+            if not full_path.is_file():
+                msg = f"作業ツリー overlay 対象が存在しない: {rel_path}"
+                raise RuntimeError(msg)
+            archive.write(full_path, arcname=rel_path)
+
+
 def _default_output_path(profile: str, short_sha: str) -> Path:
     timestamp = datetime.now(tz=UTC).strftime("%Y%m%d")
     return REPO_ROOT / "dist" / f"vanguard-review-{profile}-{short_sha}-{timestamp}.zip"
@@ -258,22 +295,29 @@ def _build_manifest(
     short_sha: str,
     full_sha: str,
     path_count: int,
+    working_tree_overlay: Sequence[str] = (),
 ) -> dict[str, object]:
+    limitations = (
+        "Git 追跡ファイルのスナップショットのみ。"
+        "未コミット変更・.env・巨大 artifact CSV/DB は含まれない。"
+        "本番 DB 再現・大規模バックテスト再実行は不可。"
+    )
+    if working_tree_overlay:
+        overlay_list = ", ".join(working_tree_overlay)
+        limitations += f" Git 未追跡の include_files を作業ツリーから追加: {overlay_list}。"
     return {
         "profile": profile.name,
         "description": profile.description,
         "purpose": profile.purpose,
         "prompt_section": profile.prompt_section,
         "prompt_file": PROMPT_FILE,
+        "prompt_canonical_file": PROMPT_FILE,
         "git_ref": short_sha,
         "git_ref_full": full_sha,
         "path_count": path_count,
+        "working_tree_overlay": list(working_tree_overlay),
         "generated_at": datetime.now(tz=UTC).isoformat(),
-        "limitations": (
-            "Git 追跡ファイルのスナップショットのみ。"
-            "未コミット変更・.env・巨大 artifact CSV/DB は含まれない。"
-            "本番 DB 再現・大規模バックテスト再実行は不可。"
-        ),
+        "limitations": limitations,
     }
 
 
@@ -311,6 +355,10 @@ def _verify_archive(output_path: Path, profile: ProfileConfig) -> None:
         msg = "zip に REVIEW_PACKAGE.json が含まれていない"
         raise RuntimeError(msg)
 
+    if PROMPT_FILE not in names:
+        msg = f"zip にプロンプト正本が含まれていない: {PROMPT_FILE}"
+        raise RuntimeError(msg)
+
     forbidden_in_zip = sorted(name for name in names if _is_forbidden(name.rstrip("/")))
     if forbidden_in_zip:
         joined = ", ".join(forbidden_in_zip)
@@ -337,13 +385,28 @@ def main() -> None:
     full_sha = _resolve_full_sha(args.ref)
     tracked_paths = _list_tracked_paths(args.ref)
     paths = _collect_paths(profile, tracked_paths, args.ref)
+    overlay = _working_tree_overlay_paths(profile, tracked_paths, paths)
 
     output_path = Path(args.output_path) if args.output_path else _default_output_path(profile.name, short_sha)
     if not output_path.is_absolute():
         output_path = REPO_ROOT / output_path
 
-    manifest = _build_manifest(profile, ref=args.ref, short_sha=short_sha, full_sha=full_sha, path_count=len(paths))
+    path_count = len(paths) + len(overlay)
+    manifest = _build_manifest(
+        profile,
+        ref=args.ref,
+        short_sha=short_sha,
+        full_sha=full_sha,
+        path_count=path_count,
+        working_tree_overlay=overlay,
+    )
     _create_archive(args.ref, output_path, paths)
+    if overlay:
+        logger.warning(
+            "Git 未追跡の include_files を作業ツリーから zip に追加",
+            paths=overlay,
+        )
+        _append_working_tree_files(output_path, overlay)
     _append_manifest(output_path, manifest)
     _verify_archive(output_path, profile)
 

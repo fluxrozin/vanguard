@@ -6,11 +6,13 @@ from pathlib import Path
 
 import pytest
 from scripts.package_external_review import (
+    PROMPT_FILE,
     ProfileConfig,
     _collect_paths,
     _is_forbidden,
     _load_profiles,
     _should_include,
+    _working_tree_overlay_paths,
 )
 
 PROFILES_PATH = Path(__file__).resolve().parents[2] / "configs" / "review_package_profiles.toml"
@@ -213,3 +215,16 @@ def test_exclude_glob_blocks_csv(profiles: dict[str, ProfileConfig]) -> None:
     profile = _profile(profiles, "code")
     assert _should_include("scripts/foo.csv", profile, "HEAD", {}) is False
     assert _should_include("src/vanguard/main.py", profile, "HEAD", {}) is True
+
+
+def test_working_tree_overlay_includes_untracked_prompt(profiles: dict[str, ProfileConfig]) -> None:
+    profile = _profile(profiles, "code")
+    tracked = [
+        "src/vanguard/main.py",
+        ".cursorrules",
+        ".cursor/rules/general.mdc",
+    ]
+    selected = _collect_paths(profile, tracked, "HEAD")
+    overlay = _working_tree_overlay_paths(profile, tracked, selected)
+    assert PROMPT_FILE in overlay
+    assert PROMPT_FILE not in selected

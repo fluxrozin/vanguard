@@ -34,10 +34,10 @@
 - `docs/guide/docs-sync.md`（ドキュメント同期 — トリガー × 更新先の正本）
 - `docs/guide/external-review-package-guide.md`（外部 LLM 向け zip パッケージ — 使い方と仕様）
 
-### 2.2 prompts（1 本 + リダイレクト）
+### 2.2 prompts（2 本）
 
-- `docs/prompts/llm-comprehensive-review-prompts.md`（**総合レビュープロンプト正本** — Cursor Agent / 外部 LLM 共通）
-- `docs/prompts/vanguard_review_prompts.md`（移行済みリダイレクト — 更新は統合先のみ）
+- `docs/prompts/vanguard_comprehensive_review_prompts.md`（**監査レビュープロンプト正本** — Cursor / 外部 LLM。単発 §3–§9・段階的 §10）
+- `docs/prompts/vanguard_paper_benchmark_review_prompts.md`（**論文ベンチマーク照合** — 学術手法と現行実装の比較・実験計画）
 
 ### 2.3 spec（12 本）
 

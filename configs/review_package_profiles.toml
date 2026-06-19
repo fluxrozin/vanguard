@@ -28,7 +28,7 @@ include_files = [
   "docker-compose.yml",
   ".env.example",
   "artifacts/openapi/openapi.json",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_prefixes = [
   "artifacts/",
@@ -63,7 +63,7 @@ include_files = [
   ".env.example",
   "artifacts/openapi/openapi.json",
   "docs/guide/docs-sync.md",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 
@@ -82,7 +82,7 @@ include_files = [
   ".cursorrules",
   "README.md",
   "pyproject.toml",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_prefixes = [
   "docs/analysis/evidence/archive/",
@@ -120,7 +120,7 @@ include_files = [
   "README.md",
   "pyproject.toml",
   "docs/README.md",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_prefixes = [
   "docs/analysis/evidence/archive/",
@@ -161,7 +161,7 @@ include_files = [
   "docs/guide/operations-guide.md",
   "docs/guide/docs-sync.md",
   "docs/history/results-history.md",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
   "src/vanguard/analysis/live_portfolio_gates.py",
   "src/vanguard/analysis/doctrine_gate1_forward.py",
   "src/vanguard/analysis/auto_halt.py",
@@ -196,7 +196,7 @@ include_files = [
   "docs/spec/glossary.md",
   "docs/spec/api-and-data-contract.md",
   "artifacts/openapi/openapi.json",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 
@@ -226,7 +226,7 @@ include_files = [
   "docker-compose.yml",
   ".env.example",
   "artifacts/openapi/openapi.json",
-  "docs/prompts/llm-comprehensive-review-prompts.md",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
 ]
 exclude_prefixes = [
   "artifacts/",

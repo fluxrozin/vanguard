@@ -4,12 +4,12 @@
 
 本書は **Cursor 外の LLM（または第三者）へリポジトリを渡す zip** の生成手順・プロファイル選定・技術仕様の正本である。
 
-| 関連文書                                                                                | 役割                                                                                                 |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 本書                                                                                    | zip の生成・プロファイル仕様                                                                         |
-| [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) | レビュー**プロンプト**正本（§3）。Cursor / 外部 LLM 共通。旧 `vanguard_review_prompts.md` は統合済み |
-| [`configs/review_package_profiles.toml`](../../configs/review_package_profiles.toml)    | プロファイル定義の**機械可読正本**（include / exclude）                                              |
-| [`scripts/package_external_review.py`](../../scripts/package_external_review.py)        | 生成スクリプト実装                                                                                   |
+| 関連文書                                                                                          | 役割                                                                      |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 本書                                                                                              | zip の生成・プロファイル仕様                                              |
+| [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) | レビュー**プロンプト**正本（§3 単発・§10 段階的）。Cursor / 外部 LLM 共通 |
+| [`configs/review_package_profiles.toml`](../../configs/review_package_profiles.toml)              | プロファイル定義の**機械可読正本**（include / exclude）                   |
+| [`scripts/package_external_review.py`](../../scripts/package_external_review.py)                  | 生成スクリプト実装                                                        |
 
 ---
 
@@ -17,7 +17,7 @@
 
 `uv run task review:package` は **Git 追跡済みファイル**を用途別に選別し、zip にまとめる。ローカルの未コミット変更・`.venv`・`node_modules`・未追跡の巨大 `artifacts/` は含まれない。
 
-各プロファイルは **独立して完結**する（層構造・合成は想定しない）。用途に応じて **1 プロファイルだけ**選び、対応するレビュープロンプト（[`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) の該当節）を LLM に渡す。
+各プロファイルは **独立して完結**する（層構造・合成は想定しない）。用途に応じて **1 プロファイルだけ**選び、対応するレビュープロンプト（[`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) の該当節）を LLM に渡す。
 
 ---
 
@@ -44,7 +44,7 @@ dist/vanguard-review-{profile}-{short_sha}-{YYYYMMDD}.zip
 zip を外部 LLM に渡す前に:
 
 1. zip 内に `.env` 等が**無い**ことを確認する（スクリプトが禁止パスを検証するが、人手でも確認推奨）
-2. [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) **§9.2 セッション開始**を 1 回送る
+2. [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) **§9.2 セッション開始**を 1 回送る
 3. **§4.x**（または §9.3 推奨起動文）をプロンプトとして貼る
 4. zip ルートの **`REVIEW_PACKAGE.json`** にプロファイル名・Git ref・推奨プロンプト節が記載されている — LLM に先に読ませてもよい
 
@@ -61,7 +61,7 @@ zip を外部 LLM に渡す前に:
 | **perf**     | `review:package:perf`  | 採用ゲート I2・週次証跡・TOML と evidence 数値    | §4.7                        |
 | **ux**       | `review:package:ux`    | Web UI / PRO / mutation                           | §4.4                        |
 
-**アルゴリズム特化**（standard / code zip 内）: §4.10（リーク）→ §4.5（予測）→ §4.6（戦略）の順を [`llm-comprehensive-review-prompts.md` §9.4](../prompts/llm-comprehensive-review-prompts.md) 参照。
+**アルゴリズム特化**（standard / code zip 内）: §4.10（リーク）→ §4.5（予測）→ §4.6（戦略）の順を [`vanguard_comprehensive_review_prompts.md` §9.4](../prompts/vanguard_comprehensive_review_prompts.md) 参照。**段階的監査**（証跡をフェーズ別に分離）は同書 **§10（00→09）** を使う。
 
 **非推奨**（後方互換のみ）:
 
@@ -186,7 +186,8 @@ zip ルートに同梱されるメタデータ。外部 LLM 向けの「この b
 | `profile`                  | プロファイル名                 |
 | `description` / `purpose`  | 用途説明                       |
 | `prompt_section`           | 推奨プロンプト節（例: `§4.1`） |
-| `prompt_file`              | プロンプト正本パス             |
+| `prompt_file`              | プロンプト正本パス（zip 同梱 md と一致すること） |
+| `prompt_canonical_file`    | 正本パス（`prompt_file` と同一。§3.5.0 PROMPT-INT 用） |
 | `git_ref` / `git_ref_full` | 短縮 SHA / 完全 SHA            |
 | `path_count`               | zip に含まれる Git パス数      |
 | `generated_at`             | 生成日時（UTC ISO8601）        |
@@ -199,7 +200,7 @@ zip ルートに同梱されるメタデータ。外部 LLM 向けの「この b
 - [ ] 用途に合ったプロファイルで zip を生成した
 - [ ] zip 内に `.env` / 秘密鍵が無いことを確認した
 - [ ] `REVIEW_PACKAGE.json` の `git_ref` が意図したコミットである
-- [ ] [`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) **§9.2 セッション開始**を送った
+- [ ] [`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) **§9.2 セッション開始**を送った
 - [ ] 推奨起動文（§4.x または §9.3）を貼った
 - [ ] 未コミット変更をレビュー対象に含めたい場合、コミット済み ref を `--ref` で指定した
 
@@ -230,7 +231,7 @@ TOML の主なキー:
 
 - ローカル作業ツリー（100GB 級の `artifacts/` 等）は対象外。Git 追跡分のみ
 - 2 つの zip を渡しても「完全版」にはならない（プロファイルは用途別スライス）
-- 大規模バックテスト再実行・本番 DB 接続は外部 LLM では不可（[`llm-comprehensive-review-prompts.md`](../prompts/llm-comprehensive-review-prompts.md) §3.10 参照）
+- 大規模バックテスト再実行・本番 DB 接続は外部 LLM では不可（[`vanguard_comprehensive_review_prompts.md`](../prompts/vanguard_comprehensive_review_prompts.md) §3.10 参照）
 
 ---
 
