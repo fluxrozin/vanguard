@@ -20,3 +20,22 @@ def test_walk_forward_inner_splits_skips_empty_train() -> None:
     dates = list(range(6))
     splits = _iter_walk_forward_inner_date_splits(dates, n_splits=3)
     assert len(splits) == 2
+
+
+def test_early_stopping_eval_frame_uses_train_inner_split_only() -> None:
+    """early stopping eval が outer test 期間を含まないこと."""
+    import pandas as pd
+
+    from vanguard.analysis.model import _resolve_early_stopping_eval_frame
+
+    dates = [f"2024-01-{d:02d}" for d in range(1, 21)]
+    fit_df = pd.DataFrame(
+        {
+            "race_date": dates,
+            "feature_a": range(20),
+            "target_win": [0, 1] * 10,
+        }
+    )
+    eval_df = _resolve_early_stopping_eval_frame(fit_df)
+    assert len(eval_df) < len(fit_df)
+    assert set(eval_df["race_date"]).issubset(set(fit_df["race_date"]))

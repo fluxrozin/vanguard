@@ -35,6 +35,15 @@ def test_normal_get_does_not_append_audit_log(
     assert append.call_count == 0
 
 
+def test_corrupt_emitter_state_fails_safe_to_deep(
+    isolated_emitter_state: Path,
+) -> None:
+    """破損した emitter 状態 JSON は fail-safe で DEEP 側へ倒れること."""
+    isolated_emitter_state.write_text("{not-json", encoding="utf-8")
+    state = svc._load_emitter_state()
+    assert state.last_current_state == "DEEP"
+
+
 def test_auto_switch_remains_false(
     mocker: MockerFixture,
 ) -> None:

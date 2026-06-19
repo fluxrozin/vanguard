@@ -75,6 +75,9 @@ class _EmitterPersistedState:
     last_ticket_index: int = 0
 
 
+_FAIL_SAFE_EMITTER_STATE = _EmitterPersistedState(last_current_state="DEEP")
+
+
 def _audit_log_path() -> Path:
     return settings_api.circuit_breaker_audit_log_path
 
@@ -89,8 +92,13 @@ def _load_emitter_state() -> _EmitterPersistedState:
         return _EmitterPersistedState()
     try:
         raw = json.loads(EMITTER_STATE_PATH.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return _EmitterPersistedState()
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.error(
+            "circuit_breaker emitter 状態の読込に失敗したため fail-safe (DEEP) へ倒す",
+            path=str(EMITTER_STATE_PATH),
+            error=str(exc),
+        )
+        return _FAIL_SAFE_EMITTER_STATE
     return _EmitterPersistedState(
         last_current_state=raw.get("last_current_state"),
         last_flapping_count=int(raw.get("last_flapping_count") or 0),

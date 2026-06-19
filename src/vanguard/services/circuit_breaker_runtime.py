@@ -484,9 +484,9 @@ def replay_monitor_only_state_machine(
     """タイムラインを再生し monitor_only 末端状態を返す."""
     if not timeline:
         return RuntimeReplayResult(
-            current_state="NORMAL",
+            current_state="DEFENSIVE",
             previous_state="NORMAL",
-            transition_reason="データ不足のため通常運用として表示",
+            transition_reason="データ不足のため defensive 表示として扱う",
             trigger_id=None,
             trigger_values={},
             cause_type=None,

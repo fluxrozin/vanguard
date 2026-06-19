@@ -16,7 +16,7 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 import structlog
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from vanguard.analysis.data_loader import build_backtest_dataframe, load_odds_t30_snapshot
 from vanguard.analysis.pandas_datetime import as_normalized_timestamp
@@ -69,6 +69,17 @@ class RunConfig(BaseModel):
         default=True,
         description="T-30 欠損を確定オッズで補完した行 (is_t30_proxy=True) を feature_v0 / train_long から除外する",
     )
+
+    @field_validator("exclude_t30_proxy_rows")
+    @classmethod
+    def _reject_confirmed_odds_proxy_inclusion(cls, value: bool) -> bool:
+        if not value:
+            msg = (
+                "exclude_t30_proxy_rows=False は確定オッズ proxy 混入リスクがあるため禁止である。"
+                "研究用途でも別経路を用いること"
+            )
+            raise ValueError(msg)
+        return value
 
 
 class PeriodConfig(BaseModel):

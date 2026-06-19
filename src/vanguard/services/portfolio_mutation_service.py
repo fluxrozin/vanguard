@@ -441,6 +441,13 @@ def _load_stored_preview(preview_hash: str) -> dict[str, Any] | None:
     return record
 
 
+def _consume_stored_preview(preview_hash: str) -> None:
+    """commit 成功後に preview を削除し、同一 hash の二重 commit を防ぐ."""
+    safe_hash = validate_preview_hash(preview_hash)
+    path = _preview_store_dir() / f"{safe_hash}.json"
+    path.unlink(missing_ok=True)
+
+
 def _current_budget_as_profile(current: _CurrentBudget) -> dict[str, Any]:
     """``_CurrentBudget`` を mutation 適用用の最小プロファイル dict へ変換する."""
     return {
@@ -579,15 +586,18 @@ def commit_portfolio_mutation(
 
     current = _resolve_current_budget(user_id)
     if current.source == "user" and user_id is not None:
-        return _commit_to_user_budget(
+        response = _commit_to_user_budget(
             user_id=user_id,
             current=current,
             preview_request=preview_request,
             safe_hash=safe_hash,
             mutation_kind=request.mutation_kind,
         )
-    return _commit_to_global_override(
-        preview_request=preview_request,
-        safe_hash=safe_hash,
-        mutation_kind=request.mutation_kind,
-    )
+    else:
+        response = _commit_to_global_override(
+            preview_request=preview_request,
+            safe_hash=safe_hash,
+            mutation_kind=request.mutation_kind,
+        )
+    _consume_stored_preview(safe_hash)
+    return response

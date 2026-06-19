@@ -39,6 +39,9 @@ jobs:
       - name: Run backend quality checks
         run: uv run task quality:backend
 
+      - name: Python dependency audit (pip-audit)
+        run: uv run task audit
+
       - name: Pytest skip baseline (M-22)
         run: uv run task ci:pytest-skip-baseline
 

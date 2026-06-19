@@ -12,9 +12,7 @@ logger = structlog.get_logger()
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PROMPT_FILE = REPO_ROOT / "docs/prompts/vanguard_comprehensive_review_prompts.md"
 
-BACKTICK_PATH_RE = re.compile(
-    r"`([^`\n]+?\.(?:py|md|mdc|toml|json|yml|yaml|csv))`"
-)
+BACKTICK_PATH_RE = re.compile(r"`([^`\n]+?\.(?:py|md|mdc|toml|json|yml|yaml|csv))`")
 PERF_ID_RE = re.compile(r"PERF-(\d+)")
 REQUIRED3_IDS: dict[str, tuple[str, ...]] = {
     "PRED": ("PRED-A", "PRED-B", "PRED-C"),

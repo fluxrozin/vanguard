@@ -129,6 +129,51 @@ def test_commit_requires_matching_preview_hash(tmp_path: Path, monkeypatch: pyte
     assert Path(committed.runtime_override_path).is_file()
 
 
+def test_double_commit_with_same_preview_hash_rejected(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """同一 preview_hash の二重 commit が拒否され、予算が二重加算されないこと."""
+    budget_dir = tmp_path / "configs" / "portfolio"
+    budget_dir.mkdir(parents=True)
+    budget_path = budget_dir / "budget_profile_5000_180000.toml"
+    budget_path.write_text(
+        "max_bet_per_race = 5000\nmax_bet_per_day = 180000\nkelly_bankroll = 100000\n",
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "vanguard.services.portfolio_mutation_service.budget_profile_toml_path",
+        lambda: budget_path,
+    )
+
+    preview = preview_portfolio_mutation(
+        PortfolioMutationPreviewRequest(
+            mutation_kind="bankroll_adjustment",
+            bankroll_delta_jpy=10_000,
+        )
+    )
+    commit_portfolio_mutation(
+        PortfolioMutationCommitRequest(
+            preview_hash=preview.preview_hash,
+            mutation_kind="bankroll_adjustment",
+        )
+    )
+
+    with pytest.raises(ValueError, match="期限切れ"):
+        commit_portfolio_mutation(
+            PortfolioMutationCommitRequest(
+                preview_hash=preview.preview_hash,
+                mutation_kind="bankroll_adjustment",
+            )
+        )
+
+    from vanguard.analysis.portfolio_toml import load_runtime_override_dict
+
+    overrides = load_runtime_override_dict(settings_api.portfolio_runtime_override_path)
+    assert overrides.get("kelly_bankroll") == 110_000
+
+
 def test_expired_preview_purged_on_load_and_commit_rejected(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

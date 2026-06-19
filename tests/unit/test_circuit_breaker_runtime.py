@@ -115,6 +115,14 @@ def _empty_replay() -> RuntimeReplayResult:
     )
 
 
+def test_empty_timeline_replay_fails_safe_to_defensive() -> None:
+    """タイムライン空のとき defensive 表示側へ倒れること."""
+    result = replay_monitor_only_state_machine([])
+    assert result.current_state == "DEFENSIVE"
+    assert result.transition_reason is not None
+    assert "defensive" in result.transition_reason
+
+
 def test_replay_post_recovery_cooldown_records_flapping() -> None:
     """復帰直後クールダウン中の再発火試行は flapping として記録される."""
     timeline: list[dict[str, object]] = [_ticket(i) for i in range(1, 110)]

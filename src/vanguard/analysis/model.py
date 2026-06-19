@@ -419,6 +419,16 @@ def _split_train_calib(
     return train_df[fit_mask], train_df[calib_mask]
 
 
+def _resolve_early_stopping_eval_frame(fit_df: pd.DataFrame) -> pd.DataFrame:
+    """outer test / calib を使わず、train 内だけから early stopping 用 eval を切り出す."""
+    inner_fit, inner_eval = _split_train_calib(fit_df)
+    if len(inner_eval) > 0 and len(inner_fit) >= 100:
+        return inner_eval
+    if len(fit_df) >= 20:
+        return fit_df.tail(max(1, len(fit_df) // 10))
+    return fit_df
+
+
 def _iter_walk_forward_inner_date_splits(
     unique_dates: list,
     n_splits: int,
@@ -2337,6 +2347,9 @@ def run_walk_forward(
         y_fit = fit_df[target_col]
         x_test = test_df[all_feature_cols]
         y_test = test_df[target_col]
+        eval_df = _resolve_early_stopping_eval_frame(fit_df)
+        x_eval = eval_df[all_feature_cols]
+        y_eval = eval_df[target_col]
         ranking_pred_arr: np.ndarray | None = None
         ranking_calib_arr: np.ndarray | None = None
 
@@ -2369,19 +2382,19 @@ def run_walk_forward(
                     x_fit,
                     y_fit,
                     sample_weight=sample_weight,
-                    eval_set=[(x_test, y_test)],
+                    eval_set=[(x_eval, y_eval)],
                     callbacks=[lgb.log_evaluation(period=0)],
                 )
             else:
                 model.fit(
                     x_fit,
                     y_fit,
-                    eval_set=[(x_test, y_test)],
+                    eval_set=[(x_eval, y_eval)],
                     callbacks=[lgb.log_evaluation(period=0)],
                 )
         else:
             model = _build_xgb_classifier(xgboost_params, random_state=random_state)
-            fit_kw: dict[str, Any] = {"eval_set": [(x_test, y_test)], "verbose": False}
+            fit_kw: dict[str, Any] = {"eval_set": [(x_eval, y_eval)], "verbose": False}
             if sample_weight is not None:
                 model.fit(x_fit, y_fit, sample_weight=sample_weight, **fit_kw)
             else:
@@ -2392,20 +2405,22 @@ def run_walk_forward(
         if use_ranking_aux:
             rank_train_df = fit_df.sort_values(["race_id", "horse_number"])
             rank_test_df = test_df.sort_values(["race_id", "horse_number"])
+            rank_eval_df = _resolve_early_stopping_eval_frame(rank_train_df).sort_values(["race_id", "horse_number"])
             x_train_rank = rank_train_df[all_feature_cols]
             y_train_rank = rank_train_df[ranking_aux_target_col]
             x_test_rank = rank_test_df[all_feature_cols]
-            y_test_rank = rank_test_df[ranking_aux_target_col]
+            x_eval_rank = rank_eval_df[all_feature_cols]
+            y_eval_rank = rank_eval_df[ranking_aux_target_col]
             train_groups = rank_train_df.groupby("race_id", sort=False).size().to_numpy()
-            test_groups = rank_test_df.groupby("race_id", sort=False).size().to_numpy()
+            eval_groups = rank_eval_df.groupby("race_id", sort=False).size().to_numpy()
 
             ranker = _build_lgbm_ranker(random_state=random_state)
             ranker.fit(
                 x_train_rank,
                 y_train_rank,
                 group=train_groups,
-                eval_set=[(x_test_rank, y_test_rank)],
-                eval_group=[test_groups],
+                eval_set=[(x_eval_rank, y_eval_rank)],
+                eval_group=[eval_groups],
                 callbacks=[lgb.log_evaluation(period=0)],
             )
 
@@ -3011,10 +3026,13 @@ def run_walk_forward_ranking(
         y_train = train_df[target_col]
         x_test = test_df[all_feature_cols]
         y_test = test_df[target_col]
+        eval_df = _resolve_early_stopping_eval_frame(train_df)
+        x_eval = eval_df[all_feature_cols]
+        y_eval = eval_df[target_col]
 
         # グループサイズ = 各レースの出走頭数
         train_groups = train_df.groupby("race_id").size().values
-        test_groups = test_df.groupby("race_id").size().values
+        eval_groups = eval_df.groupby("race_id").size().values
 
         # LambdaRank 学習
         ranker = _build_lgbm_ranker(random_state=random_state)
@@ -3022,8 +3040,8 @@ def run_walk_forward_ranking(
             x_train,
             y_train,
             group=train_groups,
-            eval_set=[(x_test, y_test)],
-            eval_group=[test_groups],
+            eval_set=[(x_eval, y_eval)],
+            eval_group=[eval_groups],
             callbacks=[lgb.log_evaluation(period=0)],
         )
 
@@ -3219,13 +3237,16 @@ def run_walk_forward_ensemble(
         y_fit = fit_df[target_col]
         x_test = test_df[all_feature_cols]
         y_test = test_df[target_col]
+        eval_df = _resolve_early_stopping_eval_frame(fit_df)
+        x_eval = eval_df[all_feature_cols]
+        y_eval = eval_df[target_col]
 
         # --- LightGBM ---
         lgbm_model = _build_lgbm_classifier(random_state=_RANDOM_STATE)
         lgbm_model.fit(
             x_fit,
             y_fit,
-            eval_set=[(x_test, y_test)],
+            eval_set=[(x_eval, y_eval)],
             callbacks=[lgb.log_evaluation(period=0)],
         )
         lgbm_pred = lgbm_model.predict_proba(x_test)[:, 1]
@@ -3235,7 +3256,7 @@ def run_walk_forward_ensemble(
         cb_model.fit(
             x_fit,
             y_fit,
-            eval_set=(x_test, y_test),
+            eval_set=(x_eval, y_eval),
         )
         cb_pred = cb_model.predict_proba(x_test)[:, 1]
 
