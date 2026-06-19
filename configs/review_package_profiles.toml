@@ -3,10 +3,10 @@
 # 各プロファイルは独立して完結する。extends / kernel 等の層構造は使わない。
 # 実行: uv run task review:package [-- --profile <name>]
 
-[profile.standard]
+[profile.full]
 description = "全体総合レビュー（コード・正本 doc・設定・scripts・計画）"
 purpose = "リポジトリ横断の総合レビュー"
-prompt_section = "§4.1"
+prompt_section = "§4.0"
 include_prefixes = [
   ".cursor/",
   "src/",
@@ -29,6 +29,7 @@ include_files = [
   ".env.example",
   "artifacts/openapi/openapi.json",
   "docs/prompts/vanguard_comprehensive_review_prompts.md",
+  "docs/prompts/vanguard_paper_benchmark_review_prompts.md",
 ]
 exclude_prefixes = [
   "artifacts/",
@@ -200,11 +201,11 @@ include_files = [
 ]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 
-# 後方互換: slim → standard と同等
-[profile.slim]
-description = "（非推奨エイリアス）standard と同等"
-purpose = "review:package:slim 後方互換"
-prompt_section = "§4.1"
+# 後方互換: standard → full と同等
+[profile.standard]
+description = "（非推奨エイリアス）full と同等"
+purpose = "review:package:standard 後方互換"
+prompt_section = "§4.0"
 include_prefixes = [
   ".cursor/",
   "src/",
@@ -227,6 +228,7 @@ include_files = [
   ".env.example",
   "artifacts/openapi/openapi.json",
   "docs/prompts/vanguard_comprehensive_review_prompts.md",
+  "docs/prompts/vanguard_paper_benchmark_review_prompts.md",
 ]
 exclude_prefixes = [
   "artifacts/",
@@ -236,7 +238,46 @@ exclude_prefixes = [
 exclude_files = ["docs/history/archived-logs.md"]
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 deprecated = true
-alias_of = "standard"
+alias_of = "full"
+
+# 後方互換: slim → full と同等
+[profile.slim]
+description = "（非推奨エイリアス）full と同等"
+purpose = "review:package:slim 後方互換"
+prompt_section = "§4.0"
+include_prefixes = [
+  ".cursor/",
+  "src/",
+  "tests/",
+  "frontend/",
+  "configs/",
+  "scripts/",
+  "docs/",
+  "docs_jvstable/",
+  "docker/",
+  ".github/",
+  "models/",
+  "alembic_app/",
+]
+include_files = [
+  ".cursorrules",
+  "README.md",
+  "pyproject.toml",
+  "docker-compose.yml",
+  ".env.example",
+  "artifacts/openapi/openapi.json",
+  "docs/prompts/vanguard_comprehensive_review_prompts.md",
+  "docs/prompts/vanguard_paper_benchmark_review_prompts.md",
+]
+exclude_prefixes = [
+  "artifacts/",
+  "scripts/output/",
+  "docs/analysis/evidence/archive/",
+]
+exclude_files = ["docs/history/archived-logs.md"]
+exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
+deprecated = true
+alias_of = "full"
 
 [profile.raw-git]
 description = "（非推奨）Git 追跡ファイル全件 — 外部 LLM 向けではない"
@@ -245,13 +286,3 @@ prompt_section = "（非推奨）"
 include_all_tracked = true
 exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
 deprecated = true
-
-# 後方互換: full → raw-git と同等
-[profile.full]
-description = "（非推奨エイリアス）raw-git と同等"
-purpose = "review:package:full 後方互換"
-prompt_section = "（非推奨）"
-include_all_tracked = true
-exclude_globs = ["**/*.csv", "**/*.parquet", "**/*.pkl", "**/*.pickle", "**/*.joblib", "**/*.db", "**/*.log"]
-deprecated = true
-alias_of = "raw-git"

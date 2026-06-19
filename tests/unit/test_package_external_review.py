@@ -33,11 +33,11 @@ def _profile(profiles: dict[str, ProfileConfig], name: str) -> ProfileConfig:
 
 
 def test_load_profiles_contains_public_profiles(profiles: dict[str, ProfileConfig]) -> None:
-    for name in ("standard", "code", "docs", "phase", "perf", "ux"):
+    for name in ("full", "code", "docs", "phase", "perf", "ux"):
         assert name in profiles
 
 
-def test_standard_excludes_artifacts_but_keeps_openapi(profiles: dict[str, ProfileConfig]) -> None:
+def test_full_excludes_artifacts_but_keeps_openapi(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
         *CURSOR_TRACKED,
         "src/vanguard/main.py",
@@ -45,13 +45,25 @@ def test_standard_excludes_artifacts_but_keeps_openapi(profiles: dict[str, Profi
         "artifacts/openapi/openapi.json",
         "scripts/output/predictions.csv",
     ]
-    paths = _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
+    paths = _collect_paths(_profile(profiles, "full"), tracked, "HEAD")
 
     assert "src/vanguard/main.py" in paths
     assert "artifacts/analysis/report.md" not in paths
     assert "artifacts/openapi/openapi.json" in paths
     assert "scripts/output/predictions.csv" not in paths
     assert ".cursor/rules/general.mdc" in paths
+
+
+def test_standard_deprecated_alias_matches_full(profiles: dict[str, ProfileConfig]) -> None:
+    tracked = [
+        *CURSOR_TRACKED,
+        "src/vanguard/main.py",
+        "scripts/mvp_weekly_summary.py",
+        "artifacts/openapi/openapi.json",
+    ]
+    full_paths = _collect_paths(_profile(profiles, "full"), tracked, "HEAD")
+    standard_paths = _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
+    assert full_paths == standard_paths
 
 
 def test_code_excludes_scripts_and_work(profiles: dict[str, ProfileConfig]) -> None:
@@ -93,13 +105,13 @@ def test_docs_excludes_source_code(profiles: dict[str, ProfileConfig]) -> None:
 DOCTRINE_HTML = "docs/doctrine/vanguard_doctrine_vol3_means.html"
 
 
-def test_standard_includes_doctrine(profiles: dict[str, ProfileConfig]) -> None:
+def test_full_includes_doctrine(profiles: dict[str, ProfileConfig]) -> None:
     tracked = [
         *CURSOR_TRACKED,
         DOCTRINE_HTML,
         "src/vanguard/main.py",
     ]
-    paths = _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
+    paths = _collect_paths(_profile(profiles, "full"), tracked, "HEAD")
 
     assert DOCTRINE_HTML in paths
     assert "src/vanguard/main.py" in paths
@@ -202,7 +214,7 @@ def test_collect_paths_raises_when_cursor_rules_missing(profiles: dict[str, Prof
     tracked = ["src/vanguard/main.py"]
 
     with pytest.raises(RuntimeError, match="必須パスがプロファイル"):
-        _collect_paths(_profile(profiles, "standard"), tracked, "HEAD")
+        _collect_paths(_profile(profiles, "full"), tracked, "HEAD")
 
 
 def test_is_forbidden_detects_env_and_predictions() -> None:

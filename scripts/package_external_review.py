@@ -33,8 +33,8 @@ FORBIDDEN_PREFIXES: tuple[str, ...] = (
     "var/predictions/",
 )
 
-PUBLIC_PROFILES: tuple[str, ...] = ("standard", "code", "docs", "phase", "perf", "ux")
-ALL_PROFILES: tuple[str, ...] = (*PUBLIC_PROFILES, "slim", "raw-git", "full")
+PUBLIC_PROFILES: tuple[str, ...] = ("full", "code", "docs", "phase", "perf", "ux")
+ALL_PROFILES: tuple[str, ...] = (*PUBLIC_PROFILES, "standard", "slim", "raw-git")
 
 
 @dataclass(frozen=True)
@@ -63,8 +63,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--profile",
         choices=ALL_PROFILES,
-        default="standard",
-        help="レビュー用途別プロファイル (default: standard)",
+        default="full",
+        help="レビュー用途別プロファイル (default: full)",
     )
     parser.add_argument(
         "--ref",
@@ -144,8 +144,8 @@ def _load_profiles(path: Path) -> dict[str, ProfileConfig]:
             require_cursor_rules=bool(section.get("require_cursor_rules", True)),
             deprecated=bool(section.get("deprecated", False)),
         )
-    if "standard" not in profiles:
-        msg = f"必須プロファイル standard が {path} に存在しない"
+    if "full" not in profiles:
+        msg = f"必須プロファイル full が {path} に存在しない"
         raise RuntimeError(msg)
     return profiles
 
@@ -378,7 +378,7 @@ def main() -> None:
         logger.warning(
             "非推奨プロファイルを使用",
             profile=profile.name,
-            hint="standard / code / docs / phase / perf / ux のいずれかを推奨",
+            hint="full / code / docs / phase / perf / ux のいずれかを推奨",
         )
 
     short_sha = _resolve_short_sha(args.ref)

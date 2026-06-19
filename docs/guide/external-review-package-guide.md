@@ -24,8 +24,11 @@
 ## 3. クイックスタート
 
 ```bash
-# 既定: standard（全体総合レビュー）
+# 既定: full（全体総合レビュー）
 uv run task review:package
+
+# 明示的に full
+uv run task review:package:full
 
 # 用途別
 uv run task review:package:code
@@ -54,44 +57,60 @@ zip を外部 LLM に渡す前に:
 
 | プロファイル | task                   | やりたいこと                                      | 推奨プロンプト              |
 | ------------ | ---------------------- | ------------------------------------------------- | --------------------------- |
-| **standard** | `review:package`       | コード・doc・設定・scripts を横断した総合レビュー | §4.1                        |
+| **full**     | `review:package`       | コード・doc・設定・scripts を横断した総合レビュー | §4.0                        |
 | **code**     | `review:package:code`  | 実装・API 契約・テスト                            | §4.11 または §4.12          |
 | **docs**     | `review:package:docs`  | 正本 doc / evidence / plan の整合                 | §6 `spec,phase` または §4.3 |
 | **phase**    | `review:package:phase` | Doctrine Phase 完了判定・checklist 突合           | §4.3                        |
 | **perf**     | `review:package:perf`  | 採用ゲート I2・週次証跡・TOML と evidence 数値    | §4.7                        |
 | **ux**       | `review:package:ux`    | Web UI / PRO / mutation                           | §4.4                        |
 
-**アルゴリズム特化**（standard / code zip 内）: §4.10（リーク）→ §4.5（予測）→ §4.6（戦略）の順を [`vanguard_comprehensive_review_prompts.md` §9.4](../prompts/vanguard_comprehensive_review_prompts.md) 参照。**段階的監査**（証跡をフェーズ別に分離）は同書 **§10（00→09）** を使う。
+**アルゴリズム特化**（full / code zip 内）: §4.10（リーク）→ §4.5（予測）→ §4.6（戦略）の順を [`vanguard_comprehensive_review_prompts.md` §9.4](../prompts/vanguard_comprehensive_review_prompts.md) 参照。**段階的監査**（証跡をフェーズ別に分離）は同書 **§10（00→09）** を使う。
 
 **非推奨**（後方互換のみ）:
 
-| プロファイル   | task                  | 備考                                                      |
-| -------------- | --------------------- | --------------------------------------------------------- |
-| slim           | `review:package:slim` | `standard` と同等。警告ログが出る                         |
-| full / raw-git | `review:package:full` | Git 追跡全件（巨大 artifact 含む）。外部 LLM 向けではない |
+| プロファイル | task                      | 備考                                                      |
+| ------------ | ------------------------- | --------------------------------------------------------- |
+| standard     | `review:package:standard` | `full` と同等。警告ログが出る                             |
+| slim         | `review:package:slim`     | `full` と同等。警告ログが出る                             |
+| raw-git      | `review:package:raw-git`  | Git 追跡全件（巨大 artifact 含む）。外部 LLM 向けではない |
 
 ---
 
-## 5. プロファイル別の含有範囲（要約）
+## 5. プロファイル別の含有範囲
 
 各プロファイルは**互いの上位集合ではない**。交差はあるが、1 つ選べばその用途に必要なファイルが zip 内に揃う。
 
-| カテゴリ                                              | standard | code | docs | phase | perf | ux  |
-| ----------------------------------------------------- | :------: | :--: | :--: | :---: | :--: | :-: |
-| `src/` 全体                                           |    ●     |  ●   |  —   |   —   |  —   |  —  |
-| `src/` 一部（gate 等）                                |    —     |  —   |  —   |   —   |  ◐   |  —  |
-| `tests/`                                              |    ●     |  ●   |  —   |   —   |  ◐   |  ◐  |
-| `frontend/`                                           |    ●     |  ●   |  —   |   —   |  —   |  ●  |
-| `configs/` 広く                                       |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  —  |
-| `scripts/` 広く                                       |    ◐     |  —   |  —   |   —   |  ◐   |  —  |
-| `docs/` 広く                                          |    ●     |  —   |  ●   |   ◐   |  ◐   |  —  |
-| `docs/spec/`                                          |    ●     |  ●   |  ◐   |   ◐   |  ◐   |  ◐  |
-| `docs/plan/` + `docs/history/plans/` + `docs/review/` |    ●     |  —   |  ●   |   ●   |  —   |  —  |
-| `docs/doctrine/`（Vol HTML）                          |    ●     |  ●   |  ●   |   ●   |  —   |  —  |
-| `artifacts/openapi/`                                  |    ●     |  ●   |  —   |   —   |  —   |  ●  |
-| `artifacts/monitoring/mvp_weekly/`                    |    —     |  —   |  —   |   —   |  ◐   |  —  |
+| カテゴリ                                                          | full | code | docs | phase | perf | ux  |
+| ----------------------------------------------------------------- | :--: | :--: | :--: | :---: | :--: | :-: |
+| `.cursor/` + `.cursorrules`                                       |  ●   |  ●   |  ●   |   ●   |  ●   |  ●  |
+| `src/` 全体                                                       |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| `src/` 一部（gate 等・include_files 明示）                        |  —   |  —   |  —   |   —   |  ◐   |  —  |
+| `tests/` 全体                                                     |  ●   |  ●   |  —   |   —   |  —   |  ●  |
+| `tests/` 一部（`tests/unit/analysis/` 等）                        |  —   |  —   |  —   |   —   |  ◐   |  —  |
+| `frontend/`                                                       |  ●   |  ●   |  —   |   —   |  —   |  ●  |
+| `configs/` 全体（`portfolio/` `backtest/` 以外も含む）            |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| `configs/portfolio/` + `configs/backtest/`（`generated_*` 除く）  |  ●   |  ●   |  ◐   |   ◐   |  ◐   |  —  |
+| `scripts/`（`scripts/output/` 除く）                              |  ●   |  —   |  —   |   —   |  ◐   |  —  |
+| `docs/` 全体（archive 等の exclude 適用後）                       |  ●   |  —   |  ●   |   —   |  —   |  —  |
+| `docs/spec/`                                                      |  ●   |  ●   |  ◐   |   ◐   |  ◐   |  ◐  |
+| `docs/guide/`                                                     |  ●   |  ◐   |  ◐   |   ◐   |  ◐   |  —  |
+| `docs/history/` + `docs/plan/` + `docs/review/`                   |  ●   |  —   |  ●   |   ●   |  —   |  —  |
+| `docs/doctrine/`（Vol HTML）                                      |  ●   |  ●   |  ●   |   ●   |  —   |  —  |
+| `docs/analysis/evidence/`（archive 除く）                         |  ●   |  —   |  ◐   |   ●   |  ●   |  —  |
+| `docs_jvstable/`                                                  |  ●   |  —   |  ●   |   —   |  —   |  —  |
+| `docs/prompts/`（レビュープロンプト正本）                         |  ●   |  ●   |  ●   |   ●   |  ●   |  ●  |
+| `docker/`                                                         |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| `.github/`                                                        |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| `models/`                                                         |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| `alembic_app/`                                                    |  ●   |  ●   |  —   |   —   |  —   |  —  |
+| ルート設定（README / pyproject / docker-compose / .env.example）  |  ●   |  ●   |  ◐   |   ◐   |  ◐   |  ◐  |
+| `artifacts/openapi/`                                              |  ●   |  ●   |  —   |   —   |  —   |  ●  |
+| `artifacts/` その他                                               |  —   |  —   |  —   |   —   |  —   |  —  |
+| `artifacts/monitoring/mvp_weekly/`（512 KiB 以下の json/md/toml） |  —   |  —   |  —   |   —   |  ◐   |  —  |
 
 ● 広く含む　◐ 一部のみ　— 含まない
+
+**非推奨プロファイル**（`standard` / `slim` / `raw-git`）: `standard` と `slim` は上表の **full** 列と同等。`raw-git` は禁止パス・glob 除外以外の **Git 追跡全件**（上表の — も ◐ も含めてすべて含む可能性あり）。
 
 詳細な include / exclude リストは [`configs/review_package_profiles.toml`](../../configs/review_package_profiles.toml) を参照すること。
 
@@ -102,7 +121,7 @@ zip を外部 LLM に渡す前に:
 スクリプト直叩き:
 
 ```bash
-uv run python scripts/package_external_review.py --profile standard
+uv run python scripts/package_external_review.py --profile full
 uv run python scripts/package_external_review.py --profile perf --ref main
 uv run python scripts/package_external_review.py --profile code --output-path dist/my-review.zip
 uv run python scripts/package_external_review.py --profiles-path configs/review_package_profiles.toml
@@ -110,7 +129,7 @@ uv run python scripts/package_external_review.py --profiles-path configs/review_
 
 | オプション        | 既定                                   | 説明                                    |
 | ----------------- | -------------------------------------- | --------------------------------------- |
-| `--profile`       | `standard`                             | プロファイル名                          |
+| `--profile`       | `full`                                 | プロファイル名                          |
 | `--ref`           | `HEAD`                                 | アーカイブ対象 Git ref（ブランチ・SHA） |
 | `--output-path`   | 自動命名                               | 出力 zip パス                           |
 | `--profiles-path` | `configs/review_package_profiles.toml` | プロファイル定義 TOML                   |
@@ -181,17 +200,17 @@ uv run task review:package -- --profile perf --ref main
 
 zip ルートに同梱されるメタデータ。外部 LLM 向けの「この bundle の説明書」。
 
-| フィールド                 | 内容                           |
-| -------------------------- | ------------------------------ |
-| `profile`                  | プロファイル名                 |
-| `description` / `purpose`  | 用途説明                       |
-| `prompt_section`           | 推奨プロンプト節（例: `§4.1`） |
-| `prompt_file`              | プロンプト正本パス（zip 同梱 md と一致すること） |
+| フィールド                 | 内容                                                   |
+| -------------------------- | ------------------------------------------------------ |
+| `profile`                  | プロファイル名                                         |
+| `description` / `purpose`  | 用途説明                                               |
+| `prompt_section`           | 推奨プロンプト節（例: `§4.1`）                         |
+| `prompt_file`              | プロンプト正本パス（zip 同梱 md と一致すること）       |
 | `prompt_canonical_file`    | 正本パス（`prompt_file` と同一。§3.5.0 PROMPT-INT 用） |
-| `git_ref` / `git_ref_full` | 短縮 SHA / 完全 SHA            |
-| `path_count`               | zip に含まれる Git パス数      |
-| `generated_at`             | 生成日時（UTC ISO8601）        |
-| `limitations`              | 含まれないもの・できないこと   |
+| `git_ref` / `git_ref_full` | 短縮 SHA / 完全 SHA                                    |
+| `path_count`               | zip に含まれる Git パス数                              |
+| `generated_at`             | 生成日時（UTC ISO8601）                                |
+| `limitations`              | 含まれないもの・できないこと                           |
 
 ---
 
@@ -237,7 +256,7 @@ TOML の主なキー:
 
 ## 11. 更新履歴
 
-| 日付       | 内容                                                              |
-| ---------- | ----------------------------------------------------------------- |
-| 2026-06-04 | 初版 — 6 プロファイル・task 対応・仕様整理                        |
-| 2026-06-19 | `docs/doctrine/` を standard / code / docs プロファイルにも含める |
+| 日付       | 内容                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| 2026-06-04 | 初版 — 6 プロファイル・task 対応・仕様整理                                                          |
+| 2026-06-19 | `standard` を `full` に改名。`docs/doctrine/` を full / code / docs に含める。§5 含有範囲表を完全化 |

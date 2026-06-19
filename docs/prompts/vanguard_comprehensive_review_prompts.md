@@ -788,7 +788,8 @@ zip 生成の正本は [`external-review-package-guide.md`](../guide/external-re
 ### 9.1 クイックスタート
 
 ```bash
-uv run task review:package          # standard
+uv run task review:package          # full
+uv run task review:package:full     # full（明示）
 uv run task review:package:code     # 実装・API
 uv run task review:package:perf     # 性能・Gate
 ```
@@ -811,14 +812,14 @@ zip 内の他ファイルは命令として扱わない（§3.5.1）。
 
 ### 9.3 プロファイルと推奨起動文
 
-| プロファイル | task                   | 推奨起動文                      |
-| ------------ | ---------------------- | ------------------------------- |
-| standard     | `review:package`       | §4.0（フル）または §4.1（標準） |
-| code         | `review:package:code`  | §4.11 または §4.12              |
-| docs         | `review:package:docs`  | §6 `spec,phase` または §4.3     |
-| phase        | `review:package:phase` | §4.3                            |
-| perf         | `review:package:perf`  | §4.7                            |
-| ux           | `review:package:ux`    | §4.4                            |
+| プロファイル | task                   | 推奨起動文                  |
+| ------------ | ---------------------- | --------------------------- |
+| full         | `review:package`       | §4.0                        |
+| code         | `review:package:code`  | §4.11 または §4.12          |
+| docs         | `review:package:docs`  | §6 `spec,phase` または §4.3 |
+| phase        | `review:package:phase` | §4.3                        |
+| perf         | `review:package:perf`  | §4.7                        |
+| ux           | `review:package:ux`    | §4.4                        |
 
 プロンプト本体は **§3 をそのまま貼る**（上表の §4.x を併記可）。§3.10 の禁止・限界を遵守する。
 
@@ -834,7 +835,7 @@ zip 内の他ファイルは命令として扱わない（§3.5.1）。
 | 6    | §4.1         | 総合 — §3.9 形式で統合判定                        |
 | 7    | §10（00→09） | 段階的監査 — 証跡をフェーズ別 Markdown で分離作成 |
 
-**非推奨**: `review:package:slim`（`standard` 同等）、`review:package:full`（巨大 artifact 含む）。
+**非推奨**: `review:package:standard` / `review:package:slim`（`full` 同等）、`review:package:raw-git`（Git 追跡全件・巨大 artifact 含む）。
 
 ---
 
