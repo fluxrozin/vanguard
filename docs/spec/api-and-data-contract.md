@@ -406,6 +406,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
   - request body: `preview_hash`（必須）・`mutation_kind`
   - response: `200 OK` — `runtime_override_path`（既定: `var/portfolio_runtime/active_overrides.toml`）
   - errors: `422 Unprocessable Content` — `preview_hash` 省略・不一致・期限切れ
+  - **消費**: commit 成功時に preview レコードを **削除**する。同一 `preview_hash` の二重 commit は **422**（R-idemp-001）
 - `GET /api/portfolio/weekly-kelly-sync` — 週次 Kelly 同期状態（`WeeklyKellySyncInfo`）
 - `GET /api/portfolio/auto-halt/monitoring` — auto-halt 監視スナップショット
 - `POST /api/portfolio/auto-halt/release` — auto-halt 解除（管理者操作）
@@ -443,6 +444,8 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 | 閾値正本                          | `registered_threshold_version: 'u4_cb_thresholds_v2'` |
 
 **auto_halt** · 手動 kill switch は **別系統**（別 API · 別監査ログ）。本 endpoint は **運用状態の可視化** が主目的である。
+
+**emitter 状態ファイル（fail-safe）**: `var/monitoring/circuit_breaker_emitter_state.json` の読込に失敗した場合（欠損・破損・JSON パース失敗）は **`last_current_state=DEEP`** の保守側状態へ倒す（fail-open 禁止 · R-ops-001）。実装: `circuit_breaker_state_service._load_emitter_state`。
 
 #### リクエスト
 
