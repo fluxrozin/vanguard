@@ -20,7 +20,10 @@ from vanguard.analysis.guide_comparison_statistics import (
     pearson_return_correlation,
 )
 from vanguard.analysis.phase_t_u4_focus_design_v31 import _summarize_optuna_plateau
-from vanguard.analysis.stage1_deploy_preset_participation_alignment import PRESET_PR_REFERENCE_BANDS
+from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
+    PRESET_PR_REFERENCE_BANDS,
+    PRODUCTION_PRESET_KEYS,
+)
 from vanguard.analysis.stage1_deploy_q3_condition_analysis import (
     _aggregate_purchased_slice,
     _filter_purchased_by_dates,
@@ -432,7 +435,8 @@ def g_pr_product_order(
 
 def g_band_met(metrics_by_preset: dict[PresetKey, PresetGatedMetrics]) -> bool:
     """3 系すべてが PRESET_PR_REFERENCE_BANDS 内に収まるか."""
-    for key, (low, high) in PRESET_PR_REFERENCE_BANDS.items():
+    for key in PRODUCTION_PRESET_KEYS:
+        low, high = PRESET_PR_REFERENCE_BANDS[key]
         pr = metrics_by_preset[key].purchase_rate
         if not (low <= pr <= high):
             return False

@@ -1,7 +1,7 @@
 # Stage1 標準 psych_v1 採用レーン — 計画 — 2026-06-18
 
-Status: **active** — 起票 [`stage1_standard_psych_v1_council_entry_20260618.md`](../evidence/stage1_standard_psych_v1_council_entry_20260618.md) · 可決 [`stage1_standard_psych_v1_council_minutes_20260618.md`](../evidence/stage1_standard_psych_v1_council_minutes_20260618.md)  
-Related: [`stage1_l4_wf_tier_s_pursuit_plan_20260617.md`](stage1_l4_wf_tier_s_pursuit_plan_20260617.md)（**closed** · レベル 6）· [`stage1_l4_l3_feature_ablation_lane_closure_20260618.md`](../evidence/stage1_l4_l3_feature_ablation_lane_closure_20260618.md)
+Status: **closed** — PSY-V1-4 現行維持 · PSY-V1-5 起票保留（2026-06-20）  
+Related: [`stage1_l4_wf_tier_s_pursuit_plan_20260617.md`](stage1_l4_wf_tier_s_pursuit_plan_20260617.md)（**closed** · レベル 6）· [`stage1_l4_l3_feature_ablation_lane_closure_20260618.md`](../evidence/stage1_l4_l3_feature_ablation_lane_closure_20260618.md) · [`stage1_psy_v1_4_adoption_review_20260620.md`](../evidence/stage1_psy_v1_4_adoption_review_20260620.md)
 
 **本番 TOML 自動反映禁止** — 開発 Shadow · evidence のみ。Tier S 候補も PG-5 PASS · PG-6 合議後にのみ昇格検討。
 
@@ -90,10 +90,10 @@ flowchart LR
 | ID           | 内容                                          | 状態                                                                                  |
 | ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------- |
 | **PSY-V1-0** | 合議起票 · 計画 · WP-0 BT 取り込み            | ✅ **可決** — [entry](../evidence/stage1_standard_psych_v1_council_entry_20260618.md) |
-| **PSY-V1-1** | ベースライン横並び比較                        | **着手** — psych のみ / +remediation / FPA016 / deploy pilot 標準                     |
-| **PSY-V1-2** | 標準深掘り — 2025 · 2026 · 封印窓 · 連敗      | 未着手                                                                                |
-| **PSY-V1-3** | 3 枠方針固定 — **標準のみ変更**               | 未着手                                                                                |
-| **PSY-V1-4** | 採用判定 · shadow 更新 or 現行維持            | 未着手                                                                                |
+| **PSY-V1-1** | ベースライン横並び比較                        | ✅ **完走** — [evidence](../evidence/stage1_psy_v1_1_baseline_comparison_20260619.md) |
+| **PSY-V1-2** | 標準深掘り — 2025 · 2026 · 封印窓 · 連敗      | ✅ B2 スライス記録済み（evidence §3）                                                 |
+| **PSY-V1-3** | 3 枠方針固定 — **標準のみ変更**               | ✅ 標準のみ psych 検討 · 他枠 FPA016 維持                                             |
+| **PSY-V1-4** | 採用判定 · shadow 更新 or 現行維持            | ✅ **現行維持** — [evidence](../evidence/stage1_psy_v1_4_adoption_review_20260620.md) |
 | **PSY-V1-5** | **引き継ぎ** — ギャップ表 · レベル 4 起票可否 | PSY-V1-4 出口                                                                         |
 
 ### PSY-V1-1 比較対象（必須）
@@ -164,6 +164,15 @@ uv run task analysis:run-u4-triple-preset-shadow-bt -- \
 uv run task analysis:run-u4-triple-preset-shadow-bt -- \
   --run-id psych_v1_remediation_20260618 \
   --remediation-config artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json
+
+# PSY-V1-1 B3/B4（OOF 復元後）
+uv run python scripts/run_u4_triple_preset_shadow_bt.py \
+  --run-id psy_v1_1_b3_fpa016 --no-standard-psych-v1 \
+  --remediation-config artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json
+
+uv run python scripts/run_u4_triple_preset_shadow_bt.py \
+  --run-id psy_v1_1_b4_deploy_pilot --no-standard-psych-v1 \
+  --remediation-config artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg9_t7_standard_pilot.json
 ```
 
 ---
@@ -173,3 +182,4 @@ uv run task analysis:run-u4-triple-preset-shadow-bt -- \
 | 日付       | 内容                                                                                     |
 | ---------- | ---------------------------------------------------------------------------------------- |
 | 2026-06-18 | 初版 — L4 Tier S 一時停止 · psych_v1 採用レーン起票 · WP-0 BT 取り込み · フェーズ B 定義 |
+| 2026-06-19 | PSY-V1-1 部分完走 — B1/B2 evidence · `--no-standard-psych-v1` 追加 · B3/B4 OOF 待ち      |

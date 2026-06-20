@@ -16,6 +16,7 @@ from vanguard.services.tactic_profile import (
     apply_defensive_s2_u4,
     apply_diversified_compound_v1,
     apply_standard_psych_v1,
+    apply_standard_psych_v2_participation,
     apply_standard_wide_exclude_u4,
     apply_tactic_delta,
     apply_tactic_profile_to_portfolio_params,
@@ -349,6 +350,22 @@ def test_apply_standard_psych_v1_raises_or_hit_and_ticket_floor() -> None:
     assert resolved.single_race_max_tickets_total == 8
     assert resolved.single_race_gate_min_ticket_count == 2
     assert resolved.single_race_selector_mode == "greedy"
+
+
+def test_apply_standard_psych_v2_participation_lowers_gate_and_raises_ticket_floor() -> None:
+    base = PortfolioParams(
+        max_bet_per_race=5000,
+        single_race_max_tickets_total=6,
+        single_race_min_distinct_horses=1,
+        single_race_gate_min_ticket_count=2,
+        single_race_objective_or_hit_weight=0.0,
+        single_race_objective_ticket_count_weight=0.0,
+    )
+    resolved = apply_standard_psych_v2_participation(base)
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.10)
+    assert resolved.single_race_objective_ticket_count_weight == pytest.approx(0.22)
+    assert resolved.single_race_max_tickets_total == 10
+    assert resolved.single_race_gate_min_ticket_count == 1
 
 
 def test_resolve_standard_pro_race_params_applies_wide_exclude_and_psych() -> None:

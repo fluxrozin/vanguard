@@ -59,7 +59,7 @@ from vanguard.services.prediction_service import (
     _build_ticket_candidates,
     _ev_threshold_eri,
 )
-from vanguard.services.tactic_profile import get_tactic_profile, is_pro_tactic_profile_key
+from vanguard.services.tactic_profile import StandardPsychProfile, get_tactic_profile, is_pro_tactic_profile_key
 from vanguard.services.tactical_policy import apply_standard_bt_doctrine_policy
 
 logger = structlog.get_logger()
@@ -92,17 +92,42 @@ def _portfolio_selector_mode_for_tactic(tactic: ProRaceTactic) -> Literal["greed
     return "milp" if profile.selector_mode == "milp" else "greedy"
 
 
+def _resolve_standard_params_for_bt(
+    base: PortfolioParams,
+    *,
+    standard_psych_profile: Literal["v1", "off"] = "v1",
+) -> PortfolioParams:
+    """標準 BT 用のベース params を返す (psych v1 ON / OFF)."""
+    if standard_psych_profile == "v1":
+        return _apply_pro_race_tactic_preset(params=base, pro_race_tactic="standard")
+    from vanguard.services.tactic_profile import apply_standard_wide_exclude_u4, extract_standard_surface
+
+    standard = apply_standard_wide_exclude_u4(extract_standard_surface(base))
+    pro_cap = max(base.max_bet_per_race, 0)
+    if pro_cap > 0:
+        return standard.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    return standard
+
+
 def portfolio_params_for_preset_milp(
     base: PortfolioParams,
     dashboard_preset_key: str,
     *,
     force_milp: bool = False,
+    standard_psych_profile: StandardPsychProfile = "v1",
 ) -> PortfolioParams:
     """Approach B: 戦術プリセットを single_race 向けに写像する (v2: profile selector_mode)."""
     tactic = DASHBOARD_PRESET_TO_TACTIC[dashboard_preset_key]
-    params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
     if dashboard_preset_key == "standard":
+        resolve_profile: StandardPsychProfile = "v1" if standard_psych_profile == "v1" else "off"
+        params = _resolve_standard_params_for_bt(base, standard_psych_profile=resolve_profile)
         params = apply_standard_bt_doctrine_policy(params=params)
+        if standard_psych_profile == "v2":
+            from vanguard.services.tactic_profile import apply_standard_psych_v2_participation
+
+            params = apply_standard_psych_v2_participation(params)
+    else:
+        params = _apply_pro_race_tactic_preset(params=base, pro_race_tactic=tactic)
     if force_milp:
         return params.model_copy(update={"single_race_selector_mode": "milp"})
     if is_pro_tactic_profile_key(tactic):

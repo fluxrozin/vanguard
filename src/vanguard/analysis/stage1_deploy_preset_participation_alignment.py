@@ -59,6 +59,7 @@ from vanguard.analysis.stage1_deploy_remediation import (
     DEFAULT_OUTPUT_ROOT as DEFAULT_REMEDIATION_ROOT,
 )
 from vanguard.analysis.standard_v3_audit_collect import collect_preset_audit_frames
+from vanguard.services.tactic_profile import StandardPsychProfile
 from vanguard.services.tactical_policy import apply_standard_bt_doctrine_policy
 
 logger = structlog.get_logger()
@@ -78,7 +79,10 @@ ROI_TARGET_PCT = 100.0
 MIN_PURCHASE_RATE_FLOOR = 0.05
 
 PresetKey = Literal["standard", "focus", "defensive"]
+PresetReferenceKey = Literal["standard", "steady", "focus", "defensive", "l4_participation"]
 ParticipationTier = Literal["S", "A", "B", "—"]
+
+PRODUCTION_PRESET_KEYS: tuple[PresetKey, ...] = ("standard", "focus", "defensive")
 
 PERFORMANCE_AUDIT_N_RACES = 4961
 
@@ -95,10 +99,21 @@ FPA009_BASELINE_RECOVERY_PCT: dict[PresetKey, float] = {
 }
 
 # 指南書 B03 / BA03: 購入率 10-30% (BA03 バランス目安 15-30%) · 枠別サブ帯は順位維持
-PRESET_PR_REFERENCE_BANDS: dict[PresetKey, tuple[float, float]] = {
+# steady / l4_participation: 4-preset design candidates (plan 2.3, P1 closure)
+PRESET_PR_REFERENCE_BANDS: dict[PresetReferenceKey, tuple[float, float]] = {
     "standard": (0.14, 0.20),
+    "steady": (0.06, 0.08),
     "focus": (0.20, 0.32),
     "defensive": (0.10, 0.14),
+    "l4_participation": (0.10, 0.14),
+}
+
+PRESET_UI_LABELS: dict[PresetReferenceKey, str] = {
+    "standard": "標準",
+    "steady": "堅実",
+    "focus": "利益最大",
+    "defensive": "別券種",
+    "l4_participation": "参戦(L4)",
 }
 
 # Stage 1 focus_throttle: 目標帯は参考ボーナスのみ (上限ペナルティなし)
@@ -194,12 +209,21 @@ def apply_standard_participation_to_params(
     return params.model_copy(update=updates)
 
 
-def standard_spec_with_participation(knobs: DeployStandardParticipation) -> ExperimentPresetRunSpec:
+def standard_spec_with_participation(
+    knobs: DeployStandardParticipation,
+    *,
+    standard_psych_profile: StandardPsychProfile = "v1",
+    force_milp: bool = False,
+) -> ExperimentPresetRunSpec:
     """標準 preset spec に PG-8 参戦レバーを載せる."""
 
     def _resolve(base_params: PortfolioParams) -> PortfolioParams:
-        params = portfolio_params_for_preset_milp(base_params, "standard")
-        params = apply_standard_bt_doctrine_policy(params=params)
+        params = portfolio_params_for_preset_milp(
+            base_params,
+            "standard",
+            standard_psych_profile=standard_psych_profile,
+            force_milp=force_milp,
+        )
         return apply_standard_participation_to_params(params, knobs)
 
     return ExperimentPresetRunSpec(
@@ -209,7 +233,7 @@ def standard_spec_with_participation(knobs: DeployStandardParticipation) -> Expe
         resolve_params=_resolve,
         enforce_tactic_gates=False,
         scale_stakes_to_budget=False,
-        force_milp=True,
+        force_milp=force_milp,
     )
 
 
@@ -247,10 +271,16 @@ def collect_standard_purchased_with_participation(
     params_toml: Path = DEFAULT_PARAMS_TOML,
     normalize_budget_jpy: int = RACE_BUDGET_JPY,
     max_races_per_window: int = 0,
+    standard_psych_profile: StandardPsychProfile = "v1",
+    force_milp: bool = False,
 ) -> pd.DataFrame:
     """標準購入済み行を PG-8 レバー付きで収集する."""
     base_params = load_params_from_toml(params_toml)
-    spec = standard_spec_with_participation(knobs)
+    spec = standard_spec_with_participation(
+        knobs,
+        standard_psych_profile=standard_psych_profile,
+        force_milp=force_milp,
+    )
     purchased, _, _ = collect_preset_audit_frames(
         spec=spec,
         window_to_path=eval_paths,

@@ -29,6 +29,7 @@ from vanguard.analysis.standard_v3_longterm_comparison import (
     count_oof_races_in_path,
 )
 from vanguard.analysis.standard_v3_unified_comparison import UnifiedQuadCollection
+from vanguard.services.tactic_profile import StandardPsychProfile
 
 logger = structlog.get_logger()
 
@@ -100,6 +101,8 @@ def _collect_u4_slot_frames(
     settlement_supplements: dict[str, Path] | None,
     cfg: LongtermRunConfig,
     remediation: DeployRemediationConfig | None = None,
+    standard_psych_profile: StandardPsychProfile = "v1",
+    standard_force_milp: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int], ExperimentPresetRunSpec]:
     """U4 本番スロット 1 件分の購入・見送り DataFrame を返す."""
     from vanguard.analysis.phase_t_u4_stake_accounting_unification import STANDARD_SLOT
@@ -122,10 +125,16 @@ def _collect_u4_slot_frames(
                 params_toml=cfg.params_toml,
                 normalize_budget_jpy=normalize,
                 max_races_per_window=cfg.max_races_per_window,
+                standard_psych_profile=standard_psych_profile,
+                force_milp=standard_force_milp,
             )
             skipped = pd.DataFrame()
             audit_counters: dict[str, int] = {}
-            spec = standard_spec_with_participation(remediation.standard)
+            spec = standard_spec_with_participation(
+                remediation.standard,
+                standard_psych_profile=standard_psych_profile,
+                force_milp=standard_force_milp,
+            )
             return purchased, skipped, audit_counters, spec
         purchased, skipped, audit_counters, spec = _collect_slot_frames(
             STANDARD_SLOT,
@@ -223,6 +232,8 @@ def collect_u4_production_audit_run(
     config: LongtermRunConfig | None = None,
     slots: Sequence[AuditLineupSlot] = U4_PRODUCTION_LINEUP_SLOTS,
     remediation: DeployRemediationConfig | None = None,
+    standard_psych_profile: StandardPsychProfile = "v1",
+    standard_force_milp: bool = False,
 ) -> UnifiedQuadCollection:
     """U4 本番 3 プリセットを 1 パスずつ収集する (指南書フルレビュー共用)."""
     from vanguard.analysis.guide_backtest_metrics import (
@@ -267,6 +278,8 @@ def collect_u4_production_audit_run(
             settlement_supplements=settlement_supplements,
             cfg=cfg,
             remediation=remediation,
+            standard_psych_profile=standard_psych_profile,
+            standard_force_milp=standard_force_milp,
         )
         params = spec.resolve_params(base_params)
         if cfg.normalize_budget_jpy is not None:

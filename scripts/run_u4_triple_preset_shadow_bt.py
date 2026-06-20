@@ -7,6 +7,7 @@ import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import structlog
 
@@ -33,6 +34,7 @@ from vanguard.analysis.u4_production_lineup_audit import (
     U4_PRODUCTION_LINEUP_SLOTS,
     collect_u4_production_audit_run,
 )
+from vanguard.services.tactic_profile import StandardPsychProfile
 
 logger = structlog.get_logger()
 
@@ -60,7 +62,31 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="出力ファイル名に付与する run_id (省略時は日時)",
     )
+    parser.add_argument(
+        "--no-standard-psych-v1",
+        action="store_true",
+        help="標準スロットに psych オーバーレイを適用しない (PSY-V1-1 B3 比較用 · --psych-profile off と同等)",
+    )
+    parser.add_argument(
+        "--psych-profile",
+        choices=["v1", "v2", "off"],
+        default=None,
+        help="標準 psych プロファイル: v1=現行 · v2=参戦重視 · off=なし",
+    )
+    parser.add_argument(
+        "--standard-force-milp",
+        action="store_true",
+        help="標準スロットの selector を MILP に固定する (greedy 比較用)",
+    )
     return parser.parse_args()
+
+
+def _resolve_psych_profile(args: argparse.Namespace) -> StandardPsychProfile:
+    if args.psych_profile is not None:
+        return cast(StandardPsychProfile, args.psych_profile)
+    if args.no_standard_psych_v1:
+        return "off"
+    return "v1"
 
 
 def _coerce_float(value: object, default: float = 0.0) -> float:
@@ -123,6 +149,8 @@ def main() -> None:
     remediation = None
     if args.remediation_config.is_file():
         remediation = load_deploy_remediation_config(args.remediation_config)
+    standard_psych_profile = _resolve_psych_profile(args)
+    standard_force_milp = bool(args.standard_force_milp)
     run_cfg = LongtermRunConfig(
         params_toml=cfg.params_toml,
         normalize_budget_jpy=cfg.normalize_budget_jpy,
@@ -133,6 +161,8 @@ def main() -> None:
         run_id=run_id,
         races=coverage.get("race_count"),
         remediation=str(args.remediation_config) if remediation is not None else None,
+        psych_profile=standard_psych_profile,
+        standard_force_milp=standard_force_milp,
     )
     run = collect_u4_production_audit_run(
         window_to_path=eval_paths,
@@ -140,6 +170,8 @@ def main() -> None:
         settlement_supplements=supplements,
         config=run_cfg,
         remediation=remediation,
+        standard_psych_profile=standard_psych_profile,
+        standard_force_milp=standard_force_milp,
     )
     artifact: dict[str, object] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
@@ -151,7 +183,9 @@ def main() -> None:
         "normalize_budget_jpy": cfg.normalize_budget_jpy,
         "params_toml": str(cfg.params_toml),
         "remediation_config": str(args.remediation_config) if remediation is not None else None,
-        "standard_psych_v1": True,
+        "standard_psych_profile": standard_psych_profile,
+        "standard_force_milp": standard_force_milp,
+        "standard_psych_v1": standard_psych_profile == "v1",
         "coverage": coverage,
         "presets": run.presets_out,
         "comparison": run.guide_comparison_stats,

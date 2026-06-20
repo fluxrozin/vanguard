@@ -31,10 +31,33 @@ def test_portfolio_params_for_preset_milp_uses_per_tactic_selector() -> None:
     assert standard.single_race_objective_or_hit_weight == pytest.approx(0.20)
 
 
-def test_portfolio_params_for_preset_milp_force_milp_overrides_profile() -> None:
+def test_portfolio_params_for_preset_milp_standard_without_psych_v1() -> None:
+    """standard_psych_profile=off では psych v1 の gate / ticket floor を載せないこと."""
+    base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
+    with_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="v1")
+    without_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="off")
+    assert with_psych.single_race_gate_min_ticket_count == 2
+    assert with_psych.single_race_max_tickets_total == 8
+    assert without_psych.single_race_gate_min_ticket_count == 1
+    assert without_psych.single_race_max_tickets_total == 6
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     params = portfolio_params_for_preset_milp(base, "conservative", force_milp=True)
     assert params.single_race_selector_mode == "milp"
+
+
+def test_portfolio_params_for_preset_milp_standard_psych_v2_participation() -> None:
+    """psych v2 は gate=1 · ticket floor=10 · or_hit 低下で参戦を優先すること."""
+    base = PortfolioParams(
+        max_bet_per_race=2400,
+        single_race_max_bet_per_race=2400,
+        single_race_gate_min_ticket_count=1,
+        single_race_max_tickets_total=6,
+    )
+    params = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="v2")
+    assert params.single_race_gate_min_ticket_count == 1
+    assert params.single_race_max_tickets_total == 10
+    assert params.single_race_objective_or_hit_weight == pytest.approx(0.10)
+    assert params.single_race_objective_ticket_count_weight == pytest.approx(0.22)
 
 
 def test_portfolio_params_for_preset_milp_standard_applies_doctrine_exclusions() -> None:

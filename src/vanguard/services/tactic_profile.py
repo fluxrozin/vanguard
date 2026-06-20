@@ -305,6 +305,15 @@ _STANDARD_PSYCH_V1_MIN_DISTINCT_HORSES = 2
 _STANDARD_PSYCH_V1_MAX_TICKETS_FLOOR = 8
 _STANDARD_PSYCH_V1_GATE_MIN_TICKETS = 2
 
+# PSY-V1 参戦重視案: 購入率 10% 超 · ROI ~150% を目標に緩和 (本番未適用 · shadow BT のみ)
+_STANDARD_PSYCH_V2_OR_HIT_WEIGHT = 0.10
+_STANDARD_PSYCH_V2_TICKET_COUNT_WEIGHT = 0.22
+_STANDARD_PSYCH_V2_MIN_DISTINCT_HORSES = 2
+_STANDARD_PSYCH_V2_MAX_TICKETS_FLOOR = 10
+_STANDARD_PSYCH_V2_GATE_MIN_TICKETS = 1
+
+StandardPsychProfile = Literal["off", "v1", "v2"]
+
 
 def standard_psych_v1_overrides(*, params: PortfolioParams) -> dict[str, float | int | str]:
     """標準(堅実) psych v1: OR 的中限界 · 多点化 · 馬分散 (greedy 専用)."""
@@ -327,9 +336,41 @@ def standard_psych_v1_overrides(*, params: PortfolioParams) -> dict[str, float |
     }
 
 
+def standard_psych_v2_participation_overrides(*, params: PortfolioParams) -> dict[str, float | int | str]:
+    """標準 psych v2: 参戦率優先 · ROI 150% 前後許容 (PSY-V1 レーン shadow のみ)."""
+    return {
+        "single_race_objective_or_hit_weight": _STANDARD_PSYCH_V2_OR_HIT_WEIGHT,
+        "single_race_objective_ticket_count_weight": _STANDARD_PSYCH_V2_TICKET_COUNT_WEIGHT,
+        "single_race_min_distinct_horses": max(
+            int(params.single_race_min_distinct_horses),
+            _STANDARD_PSYCH_V2_MIN_DISTINCT_HORSES,
+        ),
+        "single_race_max_tickets_total": max(
+            int(params.single_race_max_tickets_total),
+            _STANDARD_PSYCH_V2_MAX_TICKETS_FLOOR,
+        ),
+        "single_race_gate_min_ticket_count": _STANDARD_PSYCH_V2_GATE_MIN_TICKETS,
+        "single_race_selector_mode": "greedy",
+    }
+
+
 def apply_standard_psych_v1(params: PortfolioParams) -> PortfolioParams:
     """標準(堅実)に psych v1 オーバーレイを適用する."""
     return params.model_copy(update=standard_psych_v1_overrides(params=params))
+
+
+def apply_standard_psych_v2_participation(params: PortfolioParams) -> PortfolioParams:
+    """標準に psych v2 (参戦重視) オーバーレイを適用する."""
+    return params.model_copy(update=standard_psych_v2_participation_overrides(params=params))
+
+
+def apply_standard_psych_profile(params: PortfolioParams, profile: StandardPsychProfile) -> PortfolioParams:
+    """標準 psych プロファイルを適用する (off は無変更)."""
+    if profile == "off":
+        return params
+    if profile == "v1":
+        return apply_standard_psych_v1(params)
+    return apply_standard_psych_v2_participation(params)
 
 
 def apply_standard_production_preset(params: PortfolioParams) -> PortfolioParams:

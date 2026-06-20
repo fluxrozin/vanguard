@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-06-19T21:30:00+00:00",
+  "calibrated_oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "focus": {
+    "gamble_min_eri_extra": 0.12112431290242091,
+    "focus_spec": {
+      "key": "focus_v0_a_light",
+      "label": "Light Concentration",
+      "max_tickets_per_race": 8,
+      "max_per_bet_type": null,
+      "min_ev_pctile_keep": 0.0,
+      "min_proxy_rank_pctile_keep": 0.1,
+      "wide_policy": "decay",
+      "max_tickets_per_anchor_group": 3,
+      "cut_correlated_in_anchor": true
+    },
+    "race_gates": {
+      "min_total_expected_profit_jpy": 0,
+      "gate_min_profit_p10_jpy": -50000.0,
+      "gate_max_concentration_share": 0.6430501887680301,
+      "gate_min_ticket_count": 2,
+      "min_distinct_horses": 2
+    },
+    "portfolio_levers": {
+      "normalize_budget_jpy": 3000,
+      "single_race_max_tickets_total": 5,
+      "ev_threshold_bump": 0.08,
+      "bet_type_profile": "no_trio"
+    }
+  },
+  "standard": {
+    "min_eri_delta": -0.25,
+    "max_tickets_total": 32,
+    "ev_threshold_relief": 0.28,
+    "gate_min_ticket_count": 1,
+    "doctrine_mode": "free_bet_types",
+    "objective_mode": "max_expected_profit",
+    "wide_post_policy": "exclude_wide",
+    "selector_mode": "greedy",
+    "or_hit_weight": 0.25,
+    "ticket_count_weight": 0.1,
+    "race_gates": {
+      "min_total_expected_profit_jpy": 0,
+      "gate_min_profit_p10_jpy": -1000000.0,
+      "gate_max_concentration_share": 0.65,
+      "gate_min_ticket_count": 1,
+      "min_distinct_horses": 2
+    },
+    "portfolio_levers": {
+      "normalize_budget_jpy": 2500,
+      "single_race_max_tickets_total": 32,
+      "ev_threshold_bump": 0.0,
+      "bet_type_profile": "show_heavy"
+    },
+    "search_space_version": "standard_u4_volume_v2_v1"
+  },
+  "defensive": {
+    "min_expected_return_index": 1.04,
+    "max_tickets_total": 3,
+    "min_odds_wide": 4.5,
+    "milp_base": "gamble_sparse",
+    "wide_policy": "orthogonal_profile",
+    "gamble_min_eri_extra": 0.0811199378865038,
+    "race_gates": {
+      "min_total_expected_profit_jpy": 120,
+      "gate_min_profit_p10_jpy": -50000.0,
+      "gate_max_concentration_share": 0.55,
+      "gate_min_ticket_count": 3,
+      "min_distinct_horses": 1
+    },
+    "portfolio_levers": {
+      "normalize_budget_jpy": 3000,
+      "single_race_max_tickets_total": 3,
+      "ev_threshold_bump": 0.02,
+      "bet_type_profile": "exacta_only"
+    },
+    "selector_mode": "milp",
+    "or_hit_weight": 0.0,
+    "pg7_search_space_version": "pg7_v1"
+  },
+  "notes": "PSY-V1-1b B5b — min_eri_delta -0.25 · ev_threshold_relief 0.28 · psych v2 併用 · shadow のみ"
+}
