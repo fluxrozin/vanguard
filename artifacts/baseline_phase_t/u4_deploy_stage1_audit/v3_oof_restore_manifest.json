@@ -1,0 +1,33 @@
+{
+  "method": "stage1_v3_oof_restore_pipeline",
+  "v2c_oof": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "output_root": "artifacts/baseline_phase_t/u4_deploy_stage1_audit",
+  "steps": {
+    "meta": {
+      "meta_csv": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/predictions_meta_from_v2c.csv",
+      "n_rows": 136962,
+      "n_races": 9999
+    },
+    "rescore": {
+      "status": "skipped",
+      "rescore_csv": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv"
+    },
+    "enrich": {
+      "rescore_csv": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_rescore.csv",
+      "n_rows": 136962,
+      "enriched_columns": [
+        "race_date",
+        "target_win",
+        "fold_id",
+        "odds",
+        "win_payout",
+        "place_payout"
+      ]
+    },
+    "calibration": {
+      "audit_csv": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+      "json_path": "artifacts/monitoring/stage1_deploy_calibration_v3_pre2026_restore.json",
+      "audit_exists": true
+    }
+  }
+}

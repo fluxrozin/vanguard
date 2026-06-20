@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-06-19T20:59:26.890832+00:00",
+  "method": "pr_roi_balance_pick_shadow_bt",
+  "roi_floor_pct": 130.0,
+  "remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pr_roi_balance_pick.json",
+  "pick_meta": {
+    "source": "shadow-optuna",
+    "pick": {
+      "trial": 2,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "utility_pr_x_excess_roi": 8.507793100595123,
+      "min_eri_delta": -0.10864507571985238,
+      "ev_threshold_relief": 0.12431868873739667,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 1,
+      "force_milp": true
+    }
+  },
+  "force_milp": true,
+  "shadow_bt_json": "artifacts/monitoring/u4_triple_preset_shadow_bt_pr_roi_balance_shadow_unified_pick.json"
+}

@@ -1,0 +1,4534 @@
+{
+  "generated_at": "2026-06-19T18:22:55.864457+00:00",
+  "method": "standard_u4_volume_v2_optuna",
+  "study_mode": "standard_volume_v2",
+  "search_space": {
+    "version": "standard_u4_volume_v2_v1",
+    "candidate": "standard_u4_volume_v2",
+    "objective": "maximize_standard_pr_under_g_pr_margin_and_recovery",
+    "study_name": "stage1_deploy_standard_volume_v2",
+    "doctrine_mode_choices": [
+      "full_bt_doctrine",
+      "doctrine_volume_override",
+      "greedy_volume",
+      "free_bet_types"
+    ],
+    "objective_mode_choices": [
+      "min_drawdown",
+      "max_expected_profit",
+      "max_hit_frequency"
+    ],
+    "wide_post_policy_choices": [
+      "exclude_wide",
+      "keep_all"
+    ],
+    "note": "doctrine / 目的関数 / greedy / ワイド後処理を変更 · 集中は Stage 1 固定 · 守備は FPA009 baseline 固定"
+  },
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "fixed_focus_config_path": "artifacts/monitoring/stage1_deploy_preset_participation_alignment/deploy_remediation_config_pg8_stage1_focus.json",
+  "n_trials": 40,
+  "seed": 42,
+  "max_races_per_window": 0,
+  "n_total_races": 4961,
+  "study_name": "stage1_deploy_standard_volume_v2",
+  "plateau": {
+    "n_trials_complete": 40,
+    "best_trial": {
+      "number": 36,
+      "value": -43.60222528489471,
+      "params": {
+        "vol_doctrine_mode": "free_bet_types",
+        "vol_objective_mode": "max_expected_profit",
+        "vol_wide_post_policy": "exclude_wide",
+        "vol_selector_mode": "greedy",
+        "vol_bet_type_profile": "default",
+        "vol_min_total_expected_profit_jpy": 0,
+        "vol_gate_min_profit_p10_jpy": 0.0,
+        "vol_gate_max_concentration_share": 1.0,
+        "vol_gate_min_ticket_count": 1,
+        "vol_min_distinct_horses": 3,
+        "vol_normalize_budget_jpy": 3000,
+        "vol_max_tickets_total": 32,
+        "vol_ev_threshold_bump": 0.02,
+        "vol_min_eri_delta": -0.32772475930106215,
+        "vol_ev_threshold_relief": 0.28,
+        "vol_or_hit_weight": 0.25,
+        "vol_ticket_count_weight": 0.1
+      },
+      "user_attrs": {}
+    },
+    "top_10_trials": [
+      {
+        "number": 36,
+        "value": -43.60222528489471,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.32772475930106215,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 27,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.1367925025981776,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 31,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.24901662999923355,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 32,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2840734386585142,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 33,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2823608066219852,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 15,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.22335321533086153,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 16,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.25675669538527346,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 17,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2429900314683616,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 21,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2327088241749744,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 22,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.21158271853991115,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      }
+    ],
+    "top_50_trials": [
+      {
+        "number": 36,
+        "value": -43.60222528489471,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.32772475930106215,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 27,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.1367925025981776,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 31,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.24901662999923355,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 32,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2840734386585142,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 33,
+        "value": -43.60477125714065,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2823608066219852,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 15,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.22335321533086153,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 16,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.25675669538527346,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 17,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2429900314683616,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 21,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2327088241749744,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 22,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.21158271853991115,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 23,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2654189197300799,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 24,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.95,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.34051098483790543,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 25,
+        "value": -48.85737499101765,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 28,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2649027641056112,
+          "vol_ev_threshold_relief": 0.16,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 38,
+        "value": -50.045300333773916,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.65,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 12,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.3588556952556224,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 18,
+        "value": -52.01781979448095,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 2000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.22882810498566455,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 19,
+        "value": -53.09843969142789,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "win_heavy",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -50000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.3013870248380141,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 20,
+        "value": -53.09843969142789,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "show_heavy",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.2975357163559006,
+          "vol_ev_threshold_relief": 0.24,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 26,
+        "value": -53.362084264902556,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 2000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.20431466223211314,
+          "vol_ev_threshold_relief": 0.12,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 30,
+        "value": -65.64360156007875,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "win_heavy",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.04,
+          "vol_min_eri_delta": -0.39688954382703706,
+          "vol_ev_threshold_relief": 0.0,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 35,
+        "value": -69.68766339482555,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.08,
+          "vol_min_eri_delta": -0.3279411432514068,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 34,
+        "value": -69.71201278586688,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.95,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.1,
+          "vol_min_eri_delta": -0.2890679868885553,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 39,
+        "value": -69.71201278586688,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "exacta_only",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.08,
+          "vol_min_eri_delta": -0.10292199763342158,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 13,
+        "value": -75.6916705293648,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 24,
+          "vol_ev_threshold_bump": 0.04,
+          "vol_min_eri_delta": -0.14848877692355072,
+          "vol_ev_threshold_relief": 0.2,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 7,
+        "value": -75.78036232537367,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "wide_heavy",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 16,
+          "vol_ev_threshold_bump": 0.06,
+          "vol_min_eri_delta": -0.10778478223140603,
+          "vol_ev_threshold_relief": 0.2,
+          "vol_or_hit_weight": 0.0,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 12,
+        "value": -75.78036232537367,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 24,
+          "vol_ev_threshold_bump": 0.06,
+          "vol_min_eri_delta": -0.03167745622148721,
+          "vol_ev_threshold_relief": 0.2,
+          "vol_or_hit_weight": 0.15,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 10,
+        "value": -76.80031797947565,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "no_trio",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 16,
+          "vol_ev_threshold_bump": 0.06,
+          "vol_min_eri_delta": -0.024735843192655885,
+          "vol_ev_threshold_relief": 0.04,
+          "vol_or_hit_weight": 0.15,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 11,
+        "value": -76.80031797947565,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "no_trio",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 16,
+          "vol_ev_threshold_bump": 0.06,
+          "vol_min_eri_delta": -0.020242273316210535,
+          "vol_ev_threshold_relief": 0.04,
+          "vol_or_hit_weight": 0.15,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 3,
+        "value": -79.0176128796974,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "win_heavy",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": -1000000.0,
+          "vol_gate_max_concentration_share": 0.65,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 2000,
+          "vol_max_tickets_total": 20,
+          "vol_ev_threshold_bump": 0.08,
+          "vol_min_eri_delta": -0.18337675536604134,
+          "vol_ev_threshold_relief": 0.08,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 0,
+        "value": -80.7027570038659,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.95,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 2000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.1,
+          "vol_min_eri_delta": -0.1054495271227765,
+          "vol_ev_threshold_relief": 0.0,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.2
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 37,
+        "value": -81.19056188191469,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 500,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.5,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.0,
+          "vol_min_eri_delta": -0.32395618861012254,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 2,
+        "value": -81.54532906595017,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "wide_heavy",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": -50000.0,
+          "vol_gate_max_concentration_share": 0.5,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 20,
+          "vol_ev_threshold_bump": 0.0,
+          "vol_min_eri_delta": -0.3080961294578284,
+          "vol_ev_threshold_relief": 0.08,
+          "vol_or_hit_weight": 0.0,
+          "vol_ticket_count_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 9,
+        "value": -81.76705855597234,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "min_drawdown",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "show_heavy",
+          "vol_min_total_expected_profit_jpy": 0,
+          "vol_gate_min_profit_p10_jpy": -50000.0,
+          "vol_gate_max_concentration_share": 0.5,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 3500,
+          "vol_max_tickets_total": 20,
+          "vol_ev_threshold_bump": 0.1,
+          "vol_min_eri_delta": -0.36951117664857597,
+          "vol_ev_threshold_relief": 0.08,
+          "vol_or_hit_weight": 0.35,
+          "vol_ticket_count_weight": 0.2
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 5,
+        "value": -85.29506401652675,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "min_drawdown",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "exacta_only",
+          "vol_min_total_expected_profit_jpy": 500,
+          "vol_gate_min_profit_p10_jpy": -1000000.0,
+          "vol_gate_max_concentration_share": 1.0,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 12,
+          "vol_ev_threshold_bump": 0.0,
+          "vol_min_eri_delta": -0.07380315429965556,
+          "vol_ev_threshold_relief": 0.16,
+          "vol_or_hit_weight": 0.35,
+          "vol_ticket_count_weight": 0.2
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 28,
+        "value": -85.29506401652675,
+        "params": {
+          "vol_doctrine_mode": "free_bet_types",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "show_heavy",
+          "vol_min_total_expected_profit_jpy": 500,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.65,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 35,
+          "vol_ev_threshold_bump": 0.02,
+          "vol_min_eri_delta": -0.12921395752090242,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 4,
+        "value": -99.52055369406015,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "greedy",
+          "vol_bet_type_profile": "wide_heavy",
+          "vol_min_total_expected_profit_jpy": 120,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 3500,
+          "vol_max_tickets_total": 12,
+          "vol_ev_threshold_bump": 0.06,
+          "vol_min_eri_delta": -0.16754611643094616,
+          "vol_ev_threshold_relief": 0.12,
+          "vol_or_hit_weight": 0.0,
+          "vol_ticket_count_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 1,
+        "value": -107.2105175360167,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "max_expected_profit",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 80,
+          "vol_gate_min_profit_p10_jpy": -10000.0,
+          "vol_gate_max_concentration_share": 0.5,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.08,
+          "vol_min_eri_delta": -0.09317274103765627,
+          "vol_ev_threshold_relief": 0.0,
+          "vol_or_hit_weight": 0.0,
+          "vol_ticket_count_weight": 0.0
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 6,
+        "value": -107.2105175360167,
+        "params": {
+          "vol_doctrine_mode": "doctrine_volume_override",
+          "vol_objective_mode": "min_drawdown",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "exacta_only",
+          "vol_min_total_expected_profit_jpy": 500,
+          "vol_gate_min_profit_p10_jpy": -1000000.0,
+          "vol_gate_max_concentration_share": 0.5,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 16,
+          "vol_ev_threshold_bump": 0.1,
+          "vol_min_eri_delta": -0.25754917978099245,
+          "vol_ev_threshold_relief": 0.2,
+          "vol_or_hit_weight": 0.15,
+          "vol_ticket_count_weight": 0.2
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 8,
+        "value": -107.2105175360167,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "min_drawdown",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "wide_heavy",
+          "vol_min_total_expected_profit_jpy": 2500,
+          "vol_gate_min_profit_p10_jpy": -1000000.0,
+          "vol_gate_max_concentration_share": 0.8,
+          "vol_gate_min_ticket_count": 2,
+          "vol_min_distinct_horses": 1,
+          "vol_normalize_budget_jpy": 3500,
+          "vol_max_tickets_total": 28,
+          "vol_ev_threshold_bump": 0.08,
+          "vol_min_eri_delta": -0.36629303717231887,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.35,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 14,
+        "value": -107.2105175360167,
+        "params": {
+          "vol_doctrine_mode": "full_bt_doctrine",
+          "vol_objective_mode": "max_hit_frequency",
+          "vol_wide_post_policy": "exclude_wide",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "all_adopt",
+          "vol_min_total_expected_profit_jpy": 2500,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.65,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 2,
+          "vol_normalize_budget_jpy": 2500,
+          "vol_max_tickets_total": 24,
+          "vol_ev_threshold_bump": 0.04,
+          "vol_min_eri_delta": -0.17086581637601786,
+          "vol_ev_threshold_relief": 0.2,
+          "vol_or_hit_weight": 0.45,
+          "vol_ticket_count_weight": 0.3
+        },
+        "user_attrs": {}
+      },
+      {
+        "number": 29,
+        "value": -107.2105175360167,
+        "params": {
+          "vol_doctrine_mode": "greedy_volume",
+          "vol_objective_mode": "min_drawdown",
+          "vol_wide_post_policy": "keep_all",
+          "vol_selector_mode": "milp",
+          "vol_bet_type_profile": "default",
+          "vol_min_total_expected_profit_jpy": 2500,
+          "vol_gate_min_profit_p10_jpy": 0.0,
+          "vol_gate_max_concentration_share": 0.95,
+          "vol_gate_min_ticket_count": 1,
+          "vol_min_distinct_horses": 3,
+          "vol_normalize_budget_jpy": 3000,
+          "vol_max_tickets_total": 32,
+          "vol_ev_threshold_bump": 0.0,
+          "vol_min_eri_delta": -0.19301119500842354,
+          "vol_ev_threshold_relief": 0.28,
+          "vol_or_hit_weight": 0.25,
+          "vol_ticket_count_weight": 0.1
+        },
+        "user_attrs": {}
+      }
+    ],
+    "top_50_param_distributions": {
+      "vol_doctrine_mode": {
+        "mode": "free_bet_types"
+      },
+      "vol_objective_mode": {
+        "mode": "max_hit_frequency"
+      },
+      "vol_wide_post_policy": {
+        "mode": "exclude_wide"
+      },
+      "vol_selector_mode": {
+        "mode": "milp"
+      },
+      "vol_bet_type_profile": {
+        "mode": "all_adopt"
+      },
+      "vol_min_total_expected_profit_jpy": {
+        "mean": 270.5,
+        "median": 40.0,
+        "std": 659.4945617084927
+      },
+      "vol_gate_min_profit_p10_jpy": {
+        "mean": -108000.0,
+        "median": -10000.0,
+        "std": 301391.64400647057
+      },
+      "vol_gate_max_concentration_share": {
+        "mean": 0.8625,
+        "median": 0.975,
+        "std": 0.18072148851272893
+      },
+      "vol_gate_min_ticket_count": {
+        "mean": 1.175,
+        "median": 1.0,
+        "std": 0.3848076442547927
+      },
+      "vol_min_distinct_horses": {
+        "mean": 2.3,
+        "median": 2.0,
+        "std": 0.7232405706795789
+      },
+      "vol_normalize_budget_jpy": {
+        "mean": 2725.0,
+        "median": 2500.0,
+        "std": 391.41426673682736
+      },
+      "vol_max_tickets_total": {
+        "mean": 28.325,
+        "median": 32.0,
+        "std": 7.965912956514728
+      },
+      "vol_ev_threshold_bump": {
+        "mean": 0.04,
+        "median": 0.02,
+        "std": 0.03137858162210945
+      },
+      "vol_min_eri_delta": {
+        "mean": -0.22251770681843136,
+        "median": -0.237849427821668,
+        "std": 0.10158852966594431
+      },
+      "vol_ev_threshold_relief": {
+        "mean": 0.198,
+        "median": 0.24,
+        "std": 0.09190853870658311
+      },
+      "vol_or_hit_weight": {
+        "mean": 0.2925,
+        "median": 0.25,
+        "std": 0.14391503903879702
+      },
+      "vol_ticket_count_weight": {
+        "mean": 0.185,
+        "median": 0.2,
+        "std": 0.10989505483379622
+      }
+    },
+    "best_isolated_spike": false,
+    "best_vs_top50_median_ratio": null,
+    "plateau_interpretation": "broad_plateau_or_gradual"
+  },
+  "best_trial": {
+    "trial": 36,
+    "score": -43.60222528489471,
+    "standard_uplift_success": false,
+    "params": {
+      "doctrine_mode": "free_bet_types",
+      "objective_mode": "max_expected_profit",
+      "wide_post_policy": "exclude_wide",
+      "selector_mode": "greedy",
+      "min_eri_delta": -0.32772475930106215,
+      "max_tickets_total": 32,
+      "ev_threshold_relief": 0.28,
+      "or_hit_weight": 0.25,
+      "ticket_count_weight": 0.1,
+      "race_gates": {
+        "min_total_expected_profit_jpy": 0,
+        "gate_min_profit_p10_jpy": 0.0,
+        "gate_max_concentration_share": 1.0,
+        "gate_min_ticket_count": 1,
+        "min_distinct_horses": 3
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 3000,
+        "single_race_max_tickets_total": 32,
+        "ev_threshold_bump": 0.02,
+        "bet_type_profile": "default"
+      },
+      "search_space_version": "standard_u4_volume_v2_v1"
+    },
+    "per_preset_metrics": {
+      "standard": {
+        "preset_key": "standard",
+        "purchase_rate": 0.22455150171336424,
+        "n_bets": 1398,
+        "n_races": 1114,
+        "recovery_rate_pct": 70.63777441332324,
+        "reference_band_low": 0.14,
+        "reference_band_high": 0.2,
+        "fpa009_recovery_rate_pct": 93.77452197665757
+      },
+      "focus": {
+        "preset_key": "focus",
+        "purchase_rate": 0.411005845595646,
+        "n_bets": 2528,
+        "n_races": 2039,
+        "recovery_rate_pct": 80.9939512833088,
+        "reference_band_low": 0.2,
+        "reference_band_high": 0.32,
+        "fpa009_recovery_rate_pct": 91.12310879527905
+      },
+      "defensive": {
+        "preset_key": "defensive",
+        "purchase_rate": 0.00020157226365652087,
+        "n_bets": 2,
+        "n_races": 1,
+        "recovery_rate_pct": 0.0,
+        "reference_band_low": 0.1,
+        "reference_band_high": 0.14,
+        "fpa009_recovery_rate_pct": 92.54352898940944
+      }
+    }
+  },
+  "success_trials_count": 0,
+  "trial_summaries": [
+    {
+      "trial": 0,
+      "score": -80.7027570038659,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.1054495271227765,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.0,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.2,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.95,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.1,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.006853456964321709,
+          "n_bets": 34,
+          "n_races": 34,
+          "recovery_rate_pct": 254.01993355481727,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "score": -107.2105175360167,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.09317274103765627,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.0,
+        "or_hit_weight": 0.0,
+        "ticket_count_weight": 0.0,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.5,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0,
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "score": -81.54532906595017,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.3080961294578284,
+        "max_tickets_total": 20,
+        "ev_threshold_relief": 0.08,
+        "or_hit_weight": 0.0,
+        "ticket_count_weight": 0.0,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.5,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 20,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "wide_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.003023583954847813,
+          "n_bets": 30,
+          "n_races": 15,
+          "recovery_rate_pct": 173.05785123966942,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "score": -79.0176128796974,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.18337675536604134,
+        "max_tickets_total": 20,
+        "ev_threshold_relief": 0.08,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 20,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "win_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.014513202983269502,
+          "n_bets": 72,
+          "n_races": 72,
+          "recovery_rate_pct": 200.1783439490446,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 4,
+      "score": -99.52055369406015,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.16754611643094616,
+        "max_tickets_total": 12,
+        "ev_threshold_relief": 0.12,
+        "or_hit_weight": 0.0,
+        "ticket_count_weight": 0.0,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3500,
+          "single_race_max_tickets_total": 12,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "wide_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0036283007458173754,
+          "n_bets": 37,
+          "n_races": 18,
+          "recovery_rate_pct": 15.045317220543808,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 5,
+      "score": -85.29506401652675,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "min_drawdown",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.07380315429965556,
+        "max_tickets_total": 12,
+        "ev_threshold_relief": 0.16,
+        "or_hit_weight": 0.35,
+        "ticket_count_weight": 0.2,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 12,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0010078613182826044,
+          "n_bets": 7,
+          "n_races": 5,
+          "recovery_rate_pct": 73.33333333333333,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 6,
+      "score": -107.2105175360167,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "min_drawdown",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.25754917978099245,
+        "max_tickets_total": 16,
+        "ev_threshold_relief": 0.2,
+        "or_hit_weight": 0.15,
+        "ticket_count_weight": 0.2,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.5,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 16,
+          "ev_threshold_bump": 0.1,
+          "bet_type_profile": "exacta_only"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0,
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 7,
+      "score": -75.78036232537367,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.10778478223140603,
+        "max_tickets_total": 16,
+        "ev_threshold_relief": 0.2,
+        "or_hit_weight": 0.0,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 16,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "wide_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.029227978230195524,
+          "n_bets": 150,
+          "n_races": 145,
+          "recovery_rate_pct": 105.93968766828216,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 8,
+      "score": -107.2105175360167,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "min_drawdown",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.36629303717231887,
+        "max_tickets_total": 28,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.35,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3500,
+          "single_race_max_tickets_total": 28,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "wide_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0,
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 9,
+      "score": -81.76705855597234,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "min_drawdown",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.36951117664857597,
+        "max_tickets_total": 20,
+        "ev_threshold_relief": 0.08,
+        "or_hit_weight": 0.35,
+        "ticket_count_weight": 0.2,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.5,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3500,
+          "single_race_max_tickets_total": 20,
+          "ev_threshold_bump": 0.1,
+          "bet_type_profile": "show_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0020157226365652087,
+          "n_bets": 20,
+          "n_races": 10,
+          "recovery_rate_pct": 139.52095808383234,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 10,
+      "score": -76.80031797947565,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.024735843192655885,
+        "max_tickets_total": 16,
+        "ev_threshold_relief": 0.04,
+        "or_hit_weight": 0.15,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 16,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.024591816166095546,
+          "n_bets": 122,
+          "n_races": 122,
+          "recovery_rate_pct": 118.0143971205759,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 11,
+      "score": -76.80031797947565,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.020242273316210535,
+        "max_tickets_total": 16,
+        "ev_threshold_relief": 0.04,
+        "or_hit_weight": 0.15,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 16,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.024591816166095546,
+          "n_bets": 122,
+          "n_races": 122,
+          "recovery_rate_pct": 118.0143971205759,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 12,
+      "score": -75.78036232537367,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.03167745622148721,
+        "max_tickets_total": 24,
+        "ev_threshold_relief": 0.2,
+        "or_hit_weight": 0.15,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 24,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.029227978230195524,
+          "n_bets": 150,
+          "n_races": 145,
+          "recovery_rate_pct": 105.93968766828216,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 13,
+      "score": -75.6916705293648,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.14848877692355072,
+        "max_tickets_total": 24,
+        "ev_threshold_relief": 0.2,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.8,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 24,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.029631122757508566,
+          "n_bets": 153,
+          "n_races": 147,
+          "recovery_rate_pct": 104.69930814262906,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 14,
+      "score": -107.2105175360167,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "full_bt_doctrine",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.17086581637601786,
+        "max_tickets_total": 24,
+        "ev_threshold_relief": 0.2,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 24,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0,
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 15,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.22335321533086153,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 16,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.25675669538527346,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 17,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2429900314683616,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 18,
+      "score": -52.01781979448095,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.22882810498566455,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.16307196129812537,
+          "n_bets": 1057,
+          "n_races": 809,
+          "recovery_rate_pct": 86.05137051945563,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 19,
+      "score": -53.09843969142789,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.3013870248380141,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "win_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1574279379157428,
+          "n_bets": 813,
+          "n_races": 781,
+          "recovery_rate_pct": 85.63121652639633,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 20,
+      "score": -53.09843969142789,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2975357163559006,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "show_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1574279379157428,
+          "n_bets": 813,
+          "n_races": 781,
+          "recovery_rate_pct": 85.63121652639633,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 21,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2327088241749744,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 22,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.21158271853991115,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 23,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2654189197300799,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 24,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.34051098483790543,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.24,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.95,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 25,
+      "score": -48.85737499101765,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2649027641056112,
+        "max_tickets_total": 28,
+        "ev_threshold_relief": 0.16,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 28,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.1961298125377948,
+          "n_bets": 1606,
+          "n_races": 973,
+          "recovery_rate_pct": 69.91004497751125,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 26,
+      "score": -53.362084264902556,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.20431466223211314,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.12,
+        "or_hit_weight": 0.45,
+        "ticket_count_weight": 0.3,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.16307196129812537,
+          "n_bets": 1404,
+          "n_races": 809,
+          "recovery_rate_pct": 77.82211138819618,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 27,
+      "score": -43.60477125714065,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.1367925025981776,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.22455150171336424,
+          "n_bets": 1398,
+          "n_races": 1114,
+          "recovery_rate_pct": 70.6244087038789,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 28,
+      "score": -85.29506401652675,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.12921395752090242,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "show_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0010078613182826044,
+          "n_bets": 7,
+          "n_races": 5,
+          "recovery_rate_pct": 73.33333333333333,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 29,
+      "score": -107.2105175360167,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "min_drawdown",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.19301119500842354,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.95,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.0,
+          "n_bets": 0,
+          "n_races": 0,
+          "recovery_rate_pct": null,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 30,
+      "score": -65.64360156007875,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.39688954382703706,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.0,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "win_heavy"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.09897198145535174,
+          "n_bets": 502,
+          "n_races": 491,
+          "recovery_rate_pct": 73.6504854368932,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 31,
+      "score": -43.60477125714065,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.24901662999923355,
+        "max_tickets_total": 35,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 35,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "all_adopt"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.22455150171336424,
+          "n_bets": 1398,
+          "n_races": 1114,
+          "recovery_rate_pct": 70.6244087038789,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 32,
+      "score": -43.60477125714065,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2840734386585142,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.22455150171336424,
+          "n_bets": 1398,
+          "n_races": 1114,
+          "recovery_rate_pct": 70.6244087038789,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 33,
+      "score": -43.60477125714065,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2823608066219852,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.22455150171336424,
+          "n_bets": 1398,
+          "n_races": 1114,
+          "recovery_rate_pct": 70.6244087038789,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 34,
+      "score": -69.71201278586688,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.2890679868885553,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.95,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.1,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.08123362225357791,
+          "n_bets": 430,
+          "n_races": 403,
+          "recovery_rate_pct": 69.01335182937403,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 35,
+      "score": -69.68766339482555,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "max_hit_frequency",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "milp",
+        "min_eri_delta": -0.3279411432514068,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.08103204998992139,
+          "n_bets": 422,
+          "n_races": 402,
+          "recovery_rate_pct": 69.32590141090402,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 36,
+      "score": -43.60222528489471,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.32772475930106215,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.22455150171336424,
+          "n_bets": 1398,
+          "n_races": 1114,
+          "recovery_rate_pct": 70.63777441332324,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 37,
+      "score": -81.19056188191469,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "free_bet_types",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "keep_all",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.32395618861012254,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.0,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.5,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.00463616206409998,
+          "n_bets": 46,
+          "n_races": 23,
+          "recovery_rate_pct": 128.3076923076923,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 38,
+      "score": -50.045300333773916,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "doctrine_volume_override",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.3588556952556224,
+        "max_tickets_total": 12,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 12,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "default"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.18504333803668616,
+          "n_bets": 953,
+          "n_races": 918,
+          "recovery_rate_pct": 74.22818791946308,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    },
+    {
+      "trial": 39,
+      "score": -69.71201278586688,
+      "standard_uplift_success": false,
+      "params": {
+        "doctrine_mode": "greedy_volume",
+        "objective_mode": "max_expected_profit",
+        "wide_post_policy": "exclude_wide",
+        "selector_mode": "greedy",
+        "min_eri_delta": -0.10292199763342158,
+        "max_tickets_total": 32,
+        "ev_threshold_relief": 0.28,
+        "or_hit_weight": 0.25,
+        "ticket_count_weight": 0.1,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 1.0,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 32,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "exacta_only"
+        },
+        "search_space_version": "standard_u4_volume_v2_v1"
+      },
+      "fixed_focus": {
+        "focus_min_eri_extra": 0.15550814525128187,
+        "focus_race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.6932628660912291,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "focus_portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        }
+      },
+      "per_preset_metrics": {
+        "standard": {
+          "preset_key": "standard",
+          "purchase_rate": 0.08123362225357791,
+          "n_bets": 430,
+          "n_races": 403,
+          "recovery_rate_pct": 69.01335182937403,
+          "reference_band_low": 0.14,
+          "reference_band_high": 0.2,
+          "fpa009_recovery_rate_pct": 93.77452197665757
+        },
+        "focus": {
+          "preset_key": "focus",
+          "purchase_rate": 0.411005845595646,
+          "n_bets": 2528,
+          "n_races": 2039,
+          "recovery_rate_pct": 80.9939512833088,
+          "reference_band_low": 0.2,
+          "reference_band_high": 0.32,
+          "fpa009_recovery_rate_pct": 91.12310879527905
+        },
+        "defensive": {
+          "preset_key": "defensive",
+          "purchase_rate": 0.00020157226365652087,
+          "n_bets": 2,
+          "n_races": 1,
+          "recovery_rate_pct": 0.0,
+          "reference_band_low": 0.1,
+          "reference_band_high": 0.14,
+          "fpa009_recovery_rate_pct": 92.54352898940944
+        }
+      }
+    }
+  ],
+  "participation_tier": "B",
+  "g_pr_order": false,
+  "remediation_export_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pr_roi_balance_optuna_pick.json",
+  "extended_block_path": "artifacts/monitoring/stage1_deploy_standard_volume_v2_pr_roi_balance/pg8_standard_volume_v2_block_extended.json"
+}

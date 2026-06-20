@@ -1,0 +1,843 @@
+{
+  "generated_at": "2026-06-19T20:59:23.684369+00:00",
+  "method": "pg8_shadow_contract_optuna",
+  "evaluation_contract": "u4_production_lineup_audit · v2c OOF · PG-8 only · no free_bet_types",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "base_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_psy_v2_participation.json",
+  "psych_profile": "v2",
+  "coverage": {
+    "requested_start": "2025-01-01",
+    "requested_end": "2026-06-07",
+    "actual_data_start": "2025-01-05",
+    "actual_data_end": "2026-06-07",
+    "race_count": 4961,
+    "data_gap_after": null
+  },
+  "roi_floor_pct": 130.0,
+  "n_trials": 40,
+  "seed": 42,
+  "best_trial": 2,
+  "best_pick": {
+    "trial": 2,
+    "params": {
+      "min_eri_delta": -0.10864507571985238,
+      "ev_threshold_relief": 0.12431868873739667,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 1,
+      "force_milp": true
+    },
+    "min_eri_delta": -0.10864507571985238,
+    "ev_threshold_relief": 0.12431868873739667,
+    "max_tickets_total": 10,
+    "gate_min_ticket_count": 1,
+    "force_milp": true,
+    "purchase_rate": 0.06309211852449104,
+    "roi_pct": 234.84716157205239,
+    "total_profit_jpy": 339680,
+    "n_bets": 315,
+    "utility_pr_x_excess_roi": 8.507793100595123
+  },
+  "trial_summaries": [
+    {
+      "trial": 0,
+      "params": {
+        "min_eri_delta": -0.26891095840342316,
+        "ev_threshold_relief": 0.3827500072434707,
+        "max_tickets_total": 28,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.26891095840342316,
+      "ev_threshold_relief": 0.3827500072434707,
+      "max_tickets_total": 28,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 1,
+      "params": {
+        "min_eri_delta": -0.3796707357411302,
+        "ev_threshold_relief": 0.3531616510212273,
+        "max_tickets_total": 24,
+        "gate_min_ticket_count": 2,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.3796707357411302,
+      "ev_threshold_relief": 0.3531616510212273,
+      "max_tickets_total": 24,
+      "gate_min_ticket_count": 2,
+      "force_milp": true,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 2,
+      "params": {
+        "min_eri_delta": -0.10864507571985238,
+        "ev_threshold_relief": 0.12431868873739667,
+        "max_tickets_total": 10,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.10864507571985238,
+      "ev_threshold_relief": 0.12431868873739667,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 3,
+      "params": {
+        "min_eri_delta": -0.2488192434752595,
+        "ev_threshold_relief": 0.15193019906931468,
+        "max_tickets_total": 24,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2488192434752595,
+      "ev_threshold_relief": 0.15193019906931468,
+      "max_tickets_total": 24,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 4,
+      "params": {
+        "min_eri_delta": -0.24037550552403744,
+        "ev_threshold_relief": 0.32481158648755476,
+        "max_tickets_total": 12,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.24037550552403744,
+      "ev_threshold_relief": 0.32481158648755476,
+      "max_tickets_total": 12,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 5,
+      "params": {
+        "min_eri_delta": -0.18735930183449656,
+        "ev_threshold_relief": 0.10968344329055205,
+        "max_tickets_total": 8,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.18735930183449656,
+      "ev_threshold_relief": 0.10968344329055205,
+      "max_tickets_total": 8,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 6,
+      "params": {
+        "min_eri_delta": -0.2933851807893203,
+        "ev_threshold_relief": 0.08418523990223437,
+        "max_tickets_total": 26,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2933851807893203,
+      "ev_threshold_relief": 0.08418523990223437,
+      "max_tickets_total": 26,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 7,
+      "params": {
+        "min_eri_delta": -0.3879640176096736,
+        "ev_threshold_relief": 0.36826214072757374,
+        "max_tickets_total": 14,
+        "gate_min_ticket_count": 2,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.3879640176096736,
+      "ev_threshold_relief": 0.36826214072757374,
+      "max_tickets_total": 14,
+      "gate_min_ticket_count": 2,
+      "force_milp": true,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 8,
+      "params": {
+        "min_eri_delta": -0.20865140222985212,
+        "ev_threshold_relief": 0.11469905943393448,
+        "max_tickets_total": 36,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.20865140222985212,
+      "ev_threshold_relief": 0.11469905943393448,
+      "max_tickets_total": 36,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 9,
+      "params": {
+        "min_eri_delta": -0.1907350074161202,
+        "ev_threshold_relief": 0.37265598225809093,
+        "max_tickets_total": 8,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.1907350074161202,
+      "ev_threshold_relief": 0.37265598225809093,
+      "max_tickets_total": 8,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 10,
+      "params": {
+        "min_eri_delta": -0.06074833221779816,
+        "ev_threshold_relief": 0.21566456250913404,
+        "max_tickets_total": 18,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.06074833221779816,
+      "ev_threshold_relief": 0.21566456250913404,
+      "max_tickets_total": 18,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 11,
+      "params": {
+        "min_eri_delta": -0.09075866364346796,
+        "ev_threshold_relief": 0.18487562131399904,
+        "max_tickets_total": 20,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.09075866364346796,
+      "ev_threshold_relief": 0.18487562131399904,
+      "max_tickets_total": 20,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 12,
+      "params": {
+        "min_eri_delta": -0.13902701365708559,
+        "ev_threshold_relief": 0.18296981443502905,
+        "max_tickets_total": 34,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.13902701365708559,
+      "ev_threshold_relief": 0.18296981443502905,
+      "max_tickets_total": 34,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 13,
+      "params": {
+        "min_eri_delta": -0.3159766959014713,
+        "ev_threshold_relief": 0.2506518421779302,
+        "max_tickets_total": 30,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.3159766959014713,
+      "ev_threshold_relief": 0.2506518421779302,
+      "max_tickets_total": 30,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 14,
+      "params": {
+        "min_eri_delta": -0.12298573371251671,
+        "ev_threshold_relief": 0.05765802925870417,
+        "max_tickets_total": 20,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.12298573371251671,
+      "ev_threshold_relief": 0.05765802925870417,
+      "max_tickets_total": 20,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 15,
+      "params": {
+        "min_eri_delta": -0.13637146209073475,
+        "ev_threshold_relief": 0.14525727257696772,
+        "max_tickets_total": 14,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.13637146209073475,
+      "ev_threshold_relief": 0.14525727257696772,
+      "max_tickets_total": 14,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 16,
+      "params": {
+        "min_eri_delta": -0.33941918509011126,
+        "ev_threshold_relief": 0.28819077798282877,
+        "max_tickets_total": 6,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.33941918509011126,
+      "ev_threshold_relief": 0.28819077798282877,
+      "max_tickets_total": 6,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 17,
+      "params": {
+        "min_eri_delta": -0.05244978702593389,
+        "ev_threshold_relief": 0.15630037968309202,
+        "max_tickets_total": 24,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.05244978702593389,
+      "ev_threshold_relief": 0.15630037968309202,
+      "max_tickets_total": 24,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 18,
+      "params": {
+        "min_eri_delta": -0.25428719475855005,
+        "ev_threshold_relief": 0.23589341062301117,
+        "max_tickets_total": 32,
+        "gate_min_ticket_count": 1,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.25428719475855005,
+      "ev_threshold_relief": 0.23589341062301117,
+      "max_tickets_total": 32,
+      "gate_min_ticket_count": 1,
+      "force_milp": false,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 19,
+      "params": {
+        "min_eri_delta": -0.16738371014482534,
+        "ev_threshold_relief": 0.11762669394081725,
+        "max_tickets_total": 18,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.16738371014482534,
+      "ev_threshold_relief": 0.11762669394081725,
+      "max_tickets_total": 18,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 20,
+      "params": {
+        "min_eri_delta": -0.22296813731365478,
+        "ev_threshold_relief": 0.16189568901711876,
+        "max_tickets_total": 12,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.22296813731365478,
+      "ev_threshold_relief": 0.16189568901711876,
+      "max_tickets_total": 12,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 21,
+      "params": {
+        "min_eri_delta": -0.2971864604975523,
+        "ev_threshold_relief": 0.050183812476268526,
+        "max_tickets_total": 26,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2971864604975523,
+      "ev_threshold_relief": 0.050183812476268526,
+      "max_tickets_total": 26,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 22,
+      "params": {
+        "min_eri_delta": -0.29125870310570123,
+        "ev_threshold_relief": 0.08436600601067006,
+        "max_tickets_total": 24,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.29125870310570123,
+      "ev_threshold_relief": 0.08436600601067006,
+      "max_tickets_total": 24,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 23,
+      "params": {
+        "min_eri_delta": -0.36228000776044855,
+        "ev_threshold_relief": 0.09348701040809054,
+        "max_tickets_total": 28,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.36228000776044855,
+      "ev_threshold_relief": 0.09348701040809054,
+      "max_tickets_total": 28,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 24,
+      "params": {
+        "min_eri_delta": -0.33178314637863887,
+        "ev_threshold_relief": 0.13740599050293822,
+        "max_tickets_total": 22,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.33178314637863887,
+      "ev_threshold_relief": 0.13740599050293822,
+      "max_tickets_total": 22,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 25,
+      "params": {
+        "min_eri_delta": -0.2751536106021752,
+        "ev_threshold_relief": 0.19112182648017653,
+        "max_tickets_total": 30,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2751536106021752,
+      "ev_threshold_relief": 0.19112182648017653,
+      "max_tickets_total": 30,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 26,
+      "params": {
+        "min_eri_delta": -0.0994874159391082,
+        "ev_threshold_relief": 0.0889908355282577,
+        "max_tickets_total": 18,
+        "gate_min_ticket_count": 1,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.0994874159391082,
+      "ev_threshold_relief": 0.0889908355282577,
+      "max_tickets_total": 18,
+      "gate_min_ticket_count": 1,
+      "force_milp": false,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 27,
+      "params": {
+        "min_eri_delta": -0.1644340342802397,
+        "ev_threshold_relief": 0.07983891097601419,
+        "max_tickets_total": 36,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.1644340342802397,
+      "ev_threshold_relief": 0.07983891097601419,
+      "max_tickets_total": 36,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 28,
+      "params": {
+        "min_eri_delta": -0.23131910581435722,
+        "ev_threshold_relief": 0.12356918447557912,
+        "max_tickets_total": 16,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.23131910581435722,
+      "ev_threshold_relief": 0.12356918447557912,
+      "max_tickets_total": 16,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 29,
+      "params": {
+        "min_eri_delta": -0.2630322994674848,
+        "ev_threshold_relief": 0.1659865504203214,
+        "max_tickets_total": 28,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.2630322994674848,
+      "ev_threshold_relief": 0.1659865504203214,
+      "max_tickets_total": 28,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 30,
+      "params": {
+        "min_eri_delta": -0.30202749126387574,
+        "ev_threshold_relief": 0.21459778057732995,
+        "max_tickets_total": 32,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.30202749126387574,
+      "ev_threshold_relief": 0.21459778057732995,
+      "max_tickets_total": 32,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 31,
+      "params": {
+        "min_eri_delta": -0.2086378968706572,
+        "ev_threshold_relief": 0.38630699092651505,
+        "max_tickets_total": 8,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2086378968706572,
+      "ev_threshold_relief": 0.38630699092651505,
+      "max_tickets_total": 8,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 32,
+      "params": {
+        "min_eri_delta": -0.17409306268039976,
+        "ev_threshold_relief": 0.317494256292602,
+        "max_tickets_total": 10,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.17409306268039976,
+      "ev_threshold_relief": 0.317494256292602,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 33,
+      "params": {
+        "min_eri_delta": -0.20021191567060703,
+        "ev_threshold_relief": 0.3346961101456466,
+        "max_tickets_total": 6,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.20021191567060703,
+      "ev_threshold_relief": 0.3346961101456466,
+      "max_tickets_total": 6,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 34,
+      "params": {
+        "min_eri_delta": -0.2579219859215329,
+        "ev_threshold_relief": 0.25709932069747665,
+        "max_tickets_total": 10,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.2579219859215329,
+      "ev_threshold_relief": 0.25709932069747665,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 35,
+      "params": {
+        "min_eri_delta": -0.283967766837503,
+        "ev_threshold_relief": 0.28602649449844586,
+        "max_tickets_total": 26,
+        "gate_min_ticket_count": 1,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.283967766837503,
+      "ev_threshold_relief": 0.28602649449844586,
+      "max_tickets_total": 26,
+      "gate_min_ticket_count": 1,
+      "force_milp": false,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 36,
+      "params": {
+        "min_eri_delta": -0.23527114725791254,
+        "ev_threshold_relief": 0.07216006858590927,
+        "max_tickets_total": 10,
+        "gate_min_ticket_count": 2,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.23527114725791254,
+      "ev_threshold_relief": 0.07216006858590927,
+      "max_tickets_total": 10,
+      "gate_min_ticket_count": 2,
+      "force_milp": true,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 37,
+      "params": {
+        "min_eri_delta": -0.0798953823735179,
+        "ev_threshold_relief": 0.13094041944032395,
+        "max_tickets_total": 14,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.0798953823735179,
+      "ev_threshold_relief": 0.13094041944032395,
+      "max_tickets_total": 14,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    },
+    {
+      "trial": 38,
+      "params": {
+        "min_eri_delta": -0.1097840183364723,
+        "ev_threshold_relief": 0.1068771220409037,
+        "max_tickets_total": 8,
+        "gate_min_ticket_count": 2,
+        "force_milp": false
+      },
+      "min_eri_delta": -0.1097840183364723,
+      "ev_threshold_relief": 0.1068771220409037,
+      "max_tickets_total": 8,
+      "gate_min_ticket_count": 2,
+      "force_milp": false,
+      "purchase_rate": 0.00040314452731304173,
+      "roi_pct": 0.0,
+      "total_profit_jpy": -1800,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": -0.04031445273130417
+    },
+    {
+      "trial": 39,
+      "params": {
+        "min_eri_delta": -0.3999082606933505,
+        "ev_threshold_relief": 0.3634854860920913,
+        "max_tickets_total": 22,
+        "gate_min_ticket_count": 1,
+        "force_milp": true
+      },
+      "min_eri_delta": -0.3999082606933505,
+      "ev_threshold_relief": 0.3634854860920913,
+      "max_tickets_total": 22,
+      "gate_min_ticket_count": 1,
+      "force_milp": true,
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "total_profit_jpy": 339680,
+      "n_bets": 315,
+      "utility_pr_x_excess_roi": 8.507793100595123
+    }
+  ],
+  "n_unique_outcomes": 2
+}

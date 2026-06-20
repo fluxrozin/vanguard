@@ -1,0 +1,26 @@
+{
+  "min_eri_delta": -0.32772475930106215,
+  "max_tickets_total": 32,
+  "ev_threshold_relief": 0.28,
+  "gate_min_ticket_count": 1,
+  "doctrine_mode": "free_bet_types",
+  "objective_mode": "max_expected_profit",
+  "wide_post_policy": "exclude_wide",
+  "selector_mode": "greedy",
+  "or_hit_weight": 0.25,
+  "ticket_count_weight": 0.1,
+  "race_gates": {
+    "min_total_expected_profit_jpy": 0,
+    "gate_min_profit_p10_jpy": 0.0,
+    "gate_max_concentration_share": 1.0,
+    "gate_min_ticket_count": 1,
+    "min_distinct_horses": 3
+  },
+  "portfolio_levers": {
+    "normalize_budget_jpy": 3000,
+    "single_race_max_tickets_total": 32,
+    "ev_threshold_bump": 0.02,
+    "bet_type_profile": "default"
+  },
+  "search_space_version": "standard_u4_volume_v2_v1"
+}
