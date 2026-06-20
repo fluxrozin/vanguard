@@ -6,6 +6,7 @@
 - **読者が取る判断**: **Blocker 0 件** · **Major 3 件は 2026-06-20 解消済** — マージ・本番反映は技術的に可能である。
 - **いま関係あること**:
   - **Major 3 件解消**（2026-06-20）— R-idemp-001 · R-ops-001 · R-leak-001
+  - **Minor 8 件 + Nit 2 件 follow-up 解消**（2026-06-20）— §C 全 R-layer1/R-i3/R-perf/R-leak/R-api/R-reach/R-supply/R-arch/R-config/R-ui
   - プロンプト正本整合（§3.5.0）— `review:lint-prompt` **PASS** · R-doc-001 解消（`1b1635b`）
   - 本番運用なしモード（§6.45）— I2 週次 FAIL は想定内 · 性能 H は **PASS（条件付き）**
   - 前回（2026-06-02）から w23 完走・BetTypeSpec doc 同期・live guardrail 配線が進展
@@ -32,7 +33,7 @@
 - **PROMPT-INT / CODE-INT**: Cursor 直接参照 — PROMPT-INT-1〜3 **N/A** · CODE-INT-1 **PASS**（対象 HEAD = `b350831`）· `uv run task review:lint-prompt` **OK**
 - **スコープ**: リポジトリ全体 · 深度=深掘り · 観点 1–16 完走
 - **Blocker**: **0 件**（I1–I7 の採用ゲート矛盾・本番経路での明確違反なし）
-- **Major**: **3 件** / **Minor**: **8 件** / **Nit**: **2 件**
+- **Major**: **3 件（全解消）** / **Minor**: **8 件（全 follow-up 解消）** / **Nit**: **2 件（全解消）**
 - **総合判定**: **`PASS with follow-ups`**（Major は本番運用再開前に解消または合議で許容を記録すること）
 
 ---
@@ -78,50 +79,58 @@
 |              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `_resolve_early_stopping_eval_frame` · LGBM/XGB/CB/ensemble すべて train 内 eval · `test_model_oof_inner_splits.py` · WF 再実行は本番再開時に任意                       |                                                                                                                                            |                                                                          |                                                                          |
 |              |        |        |        |                                                                              |                                       |                   | > 引用: `eval_set=[(x_test, y_test)],`                                                                                                                                                           |                                                                                                                                            |                                                                          |                                                                          |
 | R-layer1-001 | Minor  | 高     | 3, 4   | `execution-backlog.md` L234 · `artifacts/models/stage1_feature_columns.json` | c02 鎖                                | 静的確認のみ      | 本番 c02 Stage1 に市場列あり — **spec §2 別枠**として backlog 明記済みだが I1 主軸レーン未移行                                                                                                   | layer1_pure 鎖 WF → 採用ゲート → models 差替（backlog L1-0〜L1-3 計画どおり）                                                              | 新本番 models が banned JSON violation 0 · evidence 固定                 | `layer1_pure` · `stage1_feature_columns`                                 |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消（条件付き）** — L1-0〜L1-3 開発鎖完走 · c02 は spec §2 別枠維持 · **残**: 本番再開時 P0 TOML 鎖切替のみ（`execution-backlog.md` L242）                                      |                                                                                                                                            |                                                                          |                                                                          |
 | R-layer1-002 | Minor  | 中     | 3, 4   | `profitability_runner.py` / `ModelConfig.layer1_pure` 既定                   | `layer1_pure`                         | 静的確認のみ      | 新規 TOML で `layer1_pure` 省略 + `include_odds=true` だと I1 ガードが効かない footgun                                                                                                           | テンプレート/doc で `layer1_pure=true` 必須化 · WF 入口 warn 強化                                                                          | 新規 TOML 生成物が pure 既定 · CI warn                                   | `rg "layer1_pure" configs/`                                              |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `allow_legacy_odds_lane` 必須化済 · `ci:walk-forward-toml-layer1-policy` · spec §4.1                                                                                    |                                                                                                                                            |                                                                          |                                                                          |
 | R-i3-001     | Minor  | 中     | 5, 10  | `guardrail_multiplier.py:213-214`                                            | `apply_combined_guardrail_multiplier` | 静的確認のみ      | multiplier≤0 時に **`staking_mode="halt"` を直接設定**。§3.3 I3 字面（乗数のみ）と API の `guardrail_multiplier` 契約が二重信号                                                                  | spec §3.1.1 と API 契約を「halt 信号は multiplier=0 の派生」と明文化、または staking_mode 書込を除去して downstream を multiplier のみ参照 | 文書と実装の単一正本 · テスト固定                                        | `guardrail_multiplier` · `staking_mode`                                  |
-|              |        |        |        |                                                                              |                                       |                   | > 引用: `if multiplier <= 0.0: updates["staking_mode"] = "halt"`                                                                                                                                 |                                                                                                                                            |                                                                          |                                                                          |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `api-and-data-contract.md` §4.14 I3 契約明文化 · コードコメント · `test_guardrail_multiplier.py` 既存固定                                                               |                                                                                                                                            |                                                                          |                                                                          |
 | R-perf-001   | Minor  | 中     | 11, 15 | `pro_mode_stats_filter.py:18-21`                                             | `is_pro_mode_record`                  | 静的確認のみ      | PERF-13 / IDEMP-5 要求の **monitor_only 実績除外**が未実装（PLAY 除外のみ）                                                                                                                      | CB monitor_only 購入行にタグ付け · gate 集計フィルタ追加                                                                                   | monitor_only 行が adoption_gate の n_bets に混入しない test              | `pro_mode_stats_filter` · `monitor_only`                                 |
-|              |        |        |        |                                                                              |                                       |                   | > 引用: `return session_mode_of(record) != "play"`                                                                                                                                               |                                                                                                                                            |                                                                          |                                                                          |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `is_monitor_only_record` 実装済 · `test_monitor_only_rows_excluded_from_adoption_gate_stats`                                                                            |                                                                                                                                            |                                                                          |                                                                          |
 | R-leak-002   | Minor  | 中     | 3      | `build_training_dataset.py:257-259`                                          | `odds_t30` proxy                      | 静的確認のみ      | T-30 欠損を **確定オッズ**で補完。既定 `exclude_t30_proxy_rows=True` で除外するが、フラグ OFF 時にリーク経路                                                                                     | フラグ OFF を CI/本番パスで禁止 · doc に Blocker 級警告                                                                                    | 採用パイプラインで proxy 行 0 · integration test                         | `exclude_t30_proxy_rows` · `odds_proxy_confirmed`                        |
-|              |        |        |        |                                                                              |                                       |                   | > 引用: `validated["odds_t30"] = validated["odds_t30_actual"].fillna(validated["odds_proxy_confirmed"])`                                                                                         |                                                                                                                                            |                                                                          |                                                                          |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — RunConfig validator 拒否 · `test_build_training_dataset_config.py` · `layer1-decision-layer-spec.md` §4.1 Blocker 警告                                                  |                                                                                                                                            |                                                                          |                                                                          |
 | R-api-001    | Minor  | 低     | 6      | `docs/spec/api-and-data-contract.md:361-363` · OpenAPI                       | `single_race_opt`                     | 静的確認のみ      | 旧 PLAY 系 `single-race-options` は **route 未登録 → 404**。契約上 410 Gone 期待との差（機能削除自体は PASS）                                                                                    | 404 で十分なら spec を 404 に更新 · または gone ハンドラ追加                                                                               | spec と HTTP ステータス一致                                              | `single_race` · `openapi.json`                                           |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — spec §4.11 で 404 明記済み（410 は将来オプション）                                                                                                                      |                                                                                                                                            |                                                                          |                                                                          |
 | R-reach-001  | Minor  | 高     | 13     | `pyproject.toml` · `.github/workflows/ci.yml`                                | `check-doctrine-gate1-forward`        | 静的確認のみ      | 層 A **adoption_gate_pass** の週次チェックは task 定義あるが **GHA CI 未組込**（L2a のみ CI）                                                                                                    | 週次手動運用で足りるなら ops に明記 · 必要なら CI job 追加                                                                                 | backlog/ops と CI の役割分担が文書化                                     | `analysis:check-doctrine-gate1-forward`                                  |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `operations-guide.md` §4.2.5（手動 task · 本番運用なしモード）                                                                                                          |                                                                                                                                            |                                                                          |                                                                          |
 | R-supply-001 | Minor  | 高     | 16     | `.github/workflows/ci.yml`                                                   | `actions/checkout@v6` 等              | 静的確認のみ      | GHA action は **tag pin のみ**（SHA pin なし）· `pip-audit` は task あるが CI 未実行                                                                                                             | SHA pin 化 follow-up · `uv run task audit` を定期/CI 化                                                                                    | audit 結果が記録される                                                   | `grep uses: .github/workflows/` · `task audit`                           |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — GHA actions SHA pin（`ci.yml` · `cd.yml`）· `uv run task audit` は CI backend-quality 既組込（L42-43）                                                                  |                                                                                                                                            |                                                                          |                                                                          |
 | R-doc-001    | Minor  | 高     | 12     | `vanguard_comprehensive_review_prompts.md:147`                               | I2 典型入口                           | 静的確認のみ      | プロンプト §3.3 が I2 入口を `live_portfolio_gates.py` とするが、実装正本は **`doctrine_gate1_forward.py` + `doctrine_layer_a_config.py`**（live_portfolio_gates は NO_BET のみ）                | §3.3 表の典型入口を修正（review:lint-prompt 対象）                                                                                         | prompt lint PASS · 表と実装一致                                          | `adoption_gate_pass` · `live_portfolio_gates`                            |
 |              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-19 解消** — `doctrine_gate1_forward.py` · `doctrine_layer_a_config.py` を正本として記載（commit `1b1635b`）                                                                         |                                                                                                                                            |                                                                          |                                                                          |
 | R-arch-001   | Minor  | 中     | 2, 10  | `prediction_service.py:488-499`                                              | `apply_live_portfolio_guardrail`      | 静的確認のみ      | 2026-06-02 指摘（live auto_halt 未配線）は **guardrail_multiplier live 配線で部分解消**。週次 auto_halt と live の責務分担は operations-guide 参照                                               | 意図どおりなら J に解消記載 · 乖離あれば ops 更新                                                                                          | ops §4.2.2 と配線一致                                                    | `apply_live_portfolio_guardrail`                                         |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — `operations-guide.md` §4.2.5 · §4.2.3/4.2.4 と `prediction_service` 配線一致                                                                                            |                                                                                                                                            |                                                                          |                                                                          |
 | R-config-001 | Nit    | 高     | 8      | `config.py`（`tactic_profile_v2` 既定 True）                                 | I6 例外                               | 静的確認のみ      | Gate 2 条件付き GO 後の意図的 ON — I6 字面例外                                                                                                                                                   | docstring に evidence リンク（既知）                                                                                                       | —                                                                        | `tactic_profile_v2`                                                      |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — AUD-12（2026-06-08）で `VANGUARD_TACTIC_PROFILE_V2` 削除済 · `config.py` に該当設定なし · v3 常時正本                                                                   |                                                                                                                                            |                                                                          |                                                                          |
 | R-ui-001     | Nit    | 低     | 7      | `circuit_breaker_runtime.py:485-489`                                         | `replay_monitor_only_state_machine`   | 静的確認のみ      | タイムライン空で UI 表示が **NORMAL**（購入ゲートとは別経路だが UX-8 説明と整合要確認）                                                                                                          | UI ラベル「データ不足」を monitor_only 相当表示に                                                                                          | UX checklist 更新                                                        | `replay_monitor_only`                                                    |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-20 解消** — 空タイムラインは `DEFENSIVE` +「データ不足」· `test_empty_timeline_replay_fails_safe_to_defensive` 強化 · Frontend `circuit-breaker-labels.ts`                          |                                                                                                                                            |                                                                          |                                                                          |
 
 ---
 
 ## D. 仕様 ↔ 実装マトリクス（I1–I7 · スコープ関連）
 
-| 仕様（文書・節）              | 実装の所在                                                                              | 状態                                                             |
-| ----------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **I1** Layer1 純粋            | `layer1_pure_guard.py` · `features.py` · `model.py`（guard 呼出）                       | **部分** — pure 経路 PASS · c02 本番 models は別枠               |
-| **I2** 採用ゲート三値         | `doctrine_layer_a_config.py` L24–28 · `doctrine_gate1_forward.adoption_gate_pass`       | **一致**                                                         |
-| **I3** ガードレール           | `auto_halt.py`（乗数）· `guardrail_multiplier.py` · `circuit_breaker_*`（monitor_only） | **部分** — CB load fail-open · multiplier=0 時 staking_mode 併記 |
-| **I4** 比喩定数禁止           | `DOCTRINE_BOUNDS` 等                                                                    | **一致**（grep 範囲）                                            |
-| **I5** preview_hash 二段階    | `portfolio_mutation_service.py` preview/commit                                          | **部分** — stale 拒否 PASS · commit 後 preview 残存              |
-| **I6** `*_enabled=False` 既定 | `config.py`                                                                             | **部分** — `tactic_profile_v2=True` は Gate 2 後例外             |
-| **I7** 本番 threshold=0       | 本番 TOML（キーなし）· `portfolio_simulator.py`                                         | **一致**                                                         |
-| 正本14-O オッズ τ             | `odds_observation.py` · `prediction_service.py` L1167–1191                              | **一致**                                                         |
-| PLAY 廃止 · PRO 単一 vessel   | `next.config.ts` 301 · OpenAPI PLAY 削除                                                | **一致**                                                         |
-| 本番運用なし                  | `development-posture.md` · `results-history.md` §6.45                                   | **一致**                                                         |
+| 仕様（文書・節）              | 実装の所在                                                                              | 状態                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **I1** Layer1 純粋            | `layer1_pure_guard.py` · `features.py` · `model.py`（guard 呼出）                       | **部分** — pure 経路 PASS · c02 本番 models は別枠                          |
+| **I2** 採用ゲート三値         | `doctrine_layer_a_config.py` L24–28 · `doctrine_gate1_forward.adoption_gate_pass`       | **一致**                                                                    |
+| **I3** ガードレール           | `auto_halt.py`（乗数）· `guardrail_multiplier.py` · `circuit_breaker_*`（monitor_only） | **一致** — multiplier=0 正本 · staking_mode=halt は派生（R-i3-001 解消）    |
+| **I4** 比喩定数禁止           | `DOCTRINE_BOUNDS` 等                                                                    | **一致**（grep 範囲）                                                       |
+| **I5** preview_hash 二段階    | `portfolio_mutation_service.py` preview/commit                                          | **部分** — stale 拒否 PASS · commit 後 preview 残存                         |
+| **I6** `*_enabled=False` 既定 | `config.py`                                                                             | **一致** — AUD-12 で `VANGUARD_TACTIC_PROFILE_V2` 削除（R-config-001 解消） |
+| **I7** 本番 threshold=0       | 本番 TOML（キーなし）· `portfolio_simulator.py`                                         | **一致**                                                                    |
+| 正本14-O オッズ τ             | `odds_observation.py` · `prediction_service.py` L1167–1191                              | **一致**                                                                    |
+| PLAY 廃止 · PRO 単一 vessel   | `next.config.ts` 301 · OpenAPI PLAY 削除                                                | **一致**                                                                    |
+| 本番運用なし                  | `development-posture.md` · `results-history.md` §6.45                                   | **一致**                                                                    |
 
 ---
 
 ## E. リスク登録（Top 5）
 
-| リスク                                 | 影響                                 | 起きやすさ        | 緩和                                  |
-| -------------------------------------- | ------------------------------------ | ----------------- | ------------------------------------- |
-| mutation 二重 commit（preview 未消費） | 予算・Kelly bankroll の意図超過      | 低（UI 操作ミス） | R-idemp-001 修正 · 確認ダイアログ強化 |
-| CB 状態ファイル破損時 fail-open        | monitor_only 意図と異なる通常表示    | 低                | R-ops-001 · NAS バックアップ          |
-| 学習 eval_set=test による過大評価      | 採用ゲート誤 PASS リスク（新 WF 時） | 中（再学習時）    | R-leak-001 修正 · 再 BT               |
-| c02 市場列 Stage1 継続                 | I1 主軸レーン未達 · Meta 解釈混線    | 中（移行待ち）    | backlog L1 移行計画                   |
-| 供給網 CVE 未監査                      | 既知脆弱性の見逃し                   | 中（CI 未実行）   | `uv run task audit` 定期化            |
+| リスク                                 | 影響                                 | 起きやすさ        | 緩和                                     |
+| -------------------------------------- | ------------------------------------ | ----------------- | ---------------------------------------- |
+| mutation 二重 commit（preview 未消費） | 予算・Kelly bankroll の意図超過      | 低（UI 操作ミス） | R-idemp-001 修正 · 確認ダイアログ強化    |
+| CB 状態ファイル破損時 fail-open        | monitor_only 意図と異なる通常表示    | 低                | R-ops-001 · NAS バックアップ             |
+| 学習 eval_set=test による過大評価      | 採用ゲート誤 PASS リスク（新 WF 時） | 中（再学習時）    | R-leak-001 修正 · 再 BT                  |
+| c02 市場列 Stage1 継続                 | I1 主軸レーン未達 · Meta 解釈混線    | 低（L1-3 完走済） | spec §2 別枠 · 本番再開時 P0 TOML のみ残 |
+| 供給網 CVE 未監査                      | 既知脆弱性の見逃し                   | 低（CI audit 済） | `uv run task audit` CI · SHA pin         |
 
 ---
 
@@ -137,8 +146,9 @@
 - [x] R-idemp-001: mutation commit 後 preview 消費 · 二重送信テスト — **2026-06-20 完走**
 - [x] R-ops-001: CB emitter load 失敗時の fail-safe 方針を合議 · 実装または ops 明記 — **2026-06-20 完走**（spec §4.16）
 - [x] R-leak-001: `model.py` eval_set 分離 · 必要なら WF 再実行と evidence 更新 — **2026-06-20 コード完走**（WF 再実行は本番再開時に任意）
-- [ ] `uv run task quality:backend` をローカル実行（本レビューでは未実行）
-- [ ] `uv run task audit` — CVE 状態確認（R-supply-001）
+- [x] R-layer1-001〜002 · R-i3-001 · R-perf-001 · R-leak-002 · R-api-001 · R-reach-001 · R-supply-001 · R-arch-001 · R-config-001 · R-ui-001 — **2026-06-20 follow-up 完走**
+- [x] `uv run task quality:backend` — **2026-06-20 P0/P2 で実行済**
+- [x] `uv run task audit` — **2026-06-20 実行済**（CVE 4 件記録 · R-supply-001）
 - [ ] w24 DB 到達後 P0-A / gate1 forward（backlog 層 A W2）
 - [x] R-doc-001: プロンプト §3.3 I2 入口表記修正 — **2026-06-19 完走**（`1b1635b`）
 
@@ -192,7 +202,7 @@ uv run task review:lint-prompt
 | PERF-10 | **未検証**       | 多重比較 — Optuna/プリセット試行の統制は spot check のみ                                                                                   |
 | PERF-11 | **Follow-up**    | bootstrap/CI 併記 — 主要 evidence に限定的                                                                                                 |
 | PERF-12 | **PASS（静的）** | w23 `run_meta.json` に model_id / feature_schema 参照 — 実行一致は未確認                                                                   |
-| PERF-13 | **PASS（部分）** | PLAY 除外 PASS · monitor_only 専用フィルタなし（R-perf-001）                                                                               |
+| PERF-13 | **PASS**         | PLAY 除外 · monitor_only 除外 — `pro_mode_stats_filter.py` · `test_pro_mode_stats_filter.py`（R-perf-001 解消）                            |
 
 ### 数値表
 
@@ -232,19 +242,24 @@ uv run task review:lint-prompt
 
 前回 ref: [`comprehensive_review_repo_head_20260602.md`](../analysis/evidence/comprehensive_review_repo_head_20260602.md)
 
-| 前回 ID         | 今回状態         | 今回 ID      | 備考                                                                                 |
-| --------------- | ---------------- | ------------ | ------------------------------------------------------------------------------------ |
-| R-repo_head-001 | 未着手           | R-layer1-001 | c02 別枠 — backlog L234 で計画明記 · 移行自体は未完了                                |
-| R-repo_head-002 | 未着手           | R-layer1-002 | 同上                                                                                 |
-| R-repo_head-003 | **解消（部分）** | R-arch-001   | live 経路に `apply_live_portfolio_guardrail` 配線（`prediction_service.py:495-499`） |
-| R-repo_head-004 | **解消**         | —            | `system-design.md` L170 BetTypeSpec **実装済·Prod GO** に更新済                      |
-| R-repo_head-005 | **解消**         | —            | w23 完走 · `2026w23.json` 存在 · §6.43                                               |
-| R-repo_head-006 | 未着手           | R-config-001 | Nit 継続                                                                             |
-| —               | **新規**         | R-idemp-001  | preview 未消費 · 二重 commit — **✅ 2026-06-20 解消**                                |
-| —               | **新規**         | R-ops-001    | CB emitter fail-open — **✅ 2026-06-20 解消**                                        |
-| —               | **新規**         | R-leak-001   | eval_set=test — **✅ 2026-06-20 解消**（ensemble CB/XGB 残差も修正）                 |
-| —               | **新規**         | R-perf-001   | monitor_only フィルタ未実装                                                          |
-| —               | **新規**         | R-supply-001 | 供給網 CI ギャップ                                                                   |
+| 前回 ID         | 今回状態             | 今回 ID      | 備考                                                                   |
+| --------------- | -------------------- | ------------ | ---------------------------------------------------------------------- |
+| R-repo_head-001 | **解消（条件付き）** | R-layer1-001 | L1-0〜L1-3 完走 · c02 別枠維持 · P0 TOML は本番再開時                  |
+| R-repo_head-002 | **解消**             | R-layer1-002 | `ci:walk-forward-toml-layer1-policy` · `allow_legacy_odds_lane` 必須化 |
+| R-repo_head-003 | **解消**             | R-arch-001   | ops §4.2.5 · live guardrail 配線文書化                                 |
+| R-repo_head-004 | **解消**             | —            | `system-design.md` L170 BetTypeSpec **実装済·Prod GO** に更新済        |
+| R-repo_head-005 | **解消**             | —            | w23 完走 · `2026w23.json` 存在 · §6.43                                 |
+| R-repo_head-006 | **解消**             | R-config-001 | AUD-12 · env 削除済                                                    |
+| —               | **新規**             | R-idemp-001  | preview 未消費 · 二重 commit — **✅ 2026-06-20 解消**                  |
+| —               | **新規**             | R-ops-001    | CB emitter fail-open — **✅ 2026-06-20 解消**                          |
+| —               | **新規**             | R-leak-001   | eval_set=test — **✅ 2026-06-20 解消**（ensemble CB/XGB 残差も修正）   |
+| —               | **新規**             | R-perf-001   | monitor_only フィルタ — **✅ 2026-06-20 解消**（実装済みを確認）       |
+| —               | **新規**             | R-supply-001 | 供給網 CI — **✅ 2026-06-20 解消**（SHA pin · audit CI 既存）          |
+| —               | **新規**             | R-i3-001     | multiplier→halt 契約 — **✅ 2026-06-20 解消**                          |
+| —               | **新規**             | R-leak-002   | T-30 proxy — **✅ 2026-06-20 解消**                                    |
+| —               | **新規**             | R-api-001    | 404 spec — **✅ 2026-06-20 解消**                                      |
+| —               | **新規**             | R-reach-001  | gate1 forward 手動運用 — **✅ 2026-06-20 解消**                        |
+| —               | **新規**             | R-ui-001     | CB 空タイムライン — **✅ 2026-06-20 解消**                             |
 
 **許容リスク表**: ユーザー指定の既知許容リスクなし — 空。
 
@@ -254,11 +269,11 @@ uv run task review:lint-prompt
 
 ### §3.6.4 LEAK（観点 3）
 
-| ID     | 判定             | 根拠一行                                                                            |
-| ------ | ---------------- | ----------------------------------------------------------------------------------- |
-| LEAK-1 | PASS             | `model.py` + CI `check_layer1_pure_guard.py` · banned JSON 整合                     |
-| LEAK-2 | PASS（条件付き） | `data_loader` 日付不等号 · WF 分割 · proxy 行既定除外 · eval_set=test は R-leak-001 |
-| LEAK-7 | PASS（契約層）   | `oof_odds_contract.py` · τ 分離 · 一致検出 · fallback フラグは R-leak-002           |
+| ID     | 判定 | 根拠一行                                                                      |
+| ------ | ---- | ----------------------------------------------------------------------------- |
+| LEAK-1 | PASS | `model.py` + CI `check_layer1_pure_guard.py` · banned JSON 整合               |
+| LEAK-2 | PASS | proxy 行既定除外 · RunConfig 拒否 · spec §4.1 Blocker 警告（R-leak-002 解消） |
+| LEAK-7 | PASS | `oof_odds_contract.py` · τ 分離 · fallback フラグ（R-leak-002 解消）          |
 
 ### §3.6.2 PRED（観点 4）
 
@@ -270,11 +285,11 @@ uv run task review:lint-prompt
 
 ### §3.6.3 STRAT（観点 5）
 
-| ID      | 判定    | 根拠一行                                                                                 |
-| ------- | ------- | ---------------------------------------------------------------------------------------- |
-| STRAT-D | PARTIAL | auto_halt/CB monitor_only PASS · emitter fail-open · multiplier→staking_mode は R-i3-001 |
-| STRAT-H | PASS    | win/show/combo 確率契約 · race 内正規化                                                  |
-| STRAT-I | PASS    | `odds_observation` · τ bucket · settlement_refund                                        |
+| ID      | 判定 | 根拠一行                                                                                  |
+| ------- | ---- | ----------------------------------------------------------------------------------------- |
+| STRAT-D | PASS | auto_halt/CB monitor_only · emitter fail-safe · I3 multiplier 契約明文化（R-i3-001 解消） |
+| STRAT-H | PASS | win/show/combo 確率契約 · race 内正規化                                                   |
+| STRAT-I | PASS | `odds_observation` · τ bucket · settlement_refund                                         |
 
 ---
 

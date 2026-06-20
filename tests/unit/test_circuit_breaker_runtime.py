@@ -120,7 +120,8 @@ def test_empty_timeline_replay_fails_safe_to_defensive() -> None:
     result = replay_monitor_only_state_machine([])
     assert result.current_state == "DEFENSIVE"
     assert result.transition_reason is not None
-    assert "defensive" in result.transition_reason
+    assert "データ不足" in result.transition_reason
+    assert "defensive" in result.transition_reason.lower()
 
 
 def test_replay_post_recovery_cooldown_records_flapping() -> None:

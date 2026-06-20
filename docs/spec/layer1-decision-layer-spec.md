@@ -93,7 +93,9 @@ Layer1 純粋レーンでは **確定後オッズを特徴に入れない**。La
 - `layer1_banned_features_json = "<path>"` … 禁止列リスト JSON（§5）へのパス。`layer1_pure=true` のとき **必須**。
 - `layer1_pure=true` のとき **`include_odds` は false 必須**（`ModelConfig` で検証する）。
 
-**新規 Walk-Forward TOML テンプレート**（L1-0 正本）: `configs/backtest/walk_forward_layer1_pure.template.toml` を複製して使うこと。**`layer1_pure` と `layer1_banned_features_json` の省略は禁止**である。省略 + `include_odds=true` の組み合わせは `ModelConfig` ロード時に **structlog warning** を出す（レガシー c02 別枠の footgun 防止）。参照実装: `configs/backtest/layer1_pure_lane_reference.toml`。
+**新規 Walk-Forward TOML テンプレート**（L1-0 正本）: `configs/backtest/walk_forward_layer1_pure.template.toml` を複製して使うこと。**`layer1_pure` と `layer1_banned_features_json` の省略は禁止**である。省略 + `include_odds=true` の組み合わせは `ModelConfig` ロード時に **structlog warning** を出す（レガシー c02 別枠の footgun 防止）。参照実装: `configs/backtest/layer1_pure_lane_reference.toml`。CI は `uv run task ci:walk-forward-toml-layer1-policy` で `include_odds=true` に `allow_legacy_odds_lane=true` 必須を検査する（R-layer1-002）。
+
+**T-30 proxy 行（R-leak-002 · Blocker 級）**: 長期学習データセット CLI（`build_training_dataset.py`）は T-30 欠損を確定オッズで補完するが、**`exclude_t30_proxy_rows=False` は RunConfig で拒否**する。採用パイプラインでは `is_t30_proxy=True` 行を学習から除外すること。
 
 ### 4.2 禁止リスト検証の位置
 

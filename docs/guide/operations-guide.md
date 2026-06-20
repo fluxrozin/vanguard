@@ -399,6 +399,20 @@ v2 PRO ライブ推論で **機械的に賭け金・経路を縮小/停止**す�
 
 fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET となる。手動点検完了まで `_fallback_circuit_open` をリセットすること（`invalidate_cache()` または API 再起動）。
 
+#### 4.2.5 層 A adoption gate と CI の役割分担（R-reach-001 · 2026-06-20）
+
+**本番運用なしモード（2026-06-08〜）**では週次 Doctrine 層 A チェックは **手動 task** とする。GHA CI には組み込まない。
+
+| チェック                             | CI（GHA）                                           | 手動 / NAS 定期                                     |
+| ------------------------------------ | --------------------------------------------------- | --------------------------------------------------- |
+| T2-8 L2a 収益ゲート                  | ✅ `uv run task t2-8-l2a-gate-check-ci`             | —                                                   |
+| 層 A `adoption_gate_pass`（forward） | ❌ 未組込（意図的）                                 | `uv run task analysis:check-doctrine-gate1-forward` |
+| Layer1 純粋 TOML 契約                | ✅ `uv run task ci:walk-forward-toml-layer1-policy` | —                                                   |
+
+層 A forward チェックは **本番再開前の合議用**である。週次パイプライン完走後に手動実行し、結果を evidence に残す。L2a のみ CI で自動ゲートするのは **予算固定 fixture** の回帰検知に限定するためである。
+
+**R-arch-001 解消（2026-06-20）**: §4.2.2 の「live auto_halt 非配線」は維持する。週次 shrink 乗数のライブ配線は §4.2.3 / §4.2.4 が正本であり、`prediction_service._load_portfolio_params()` → `apply_live_portfolio_guardrail` 経路と一致する。`VANGUARD_LIVE_GUARDRAIL_ENABLED=0`（既定）では監視のみである。
+
 ### 4.3 復旧条件
 
 - 自動解除は行わないこと

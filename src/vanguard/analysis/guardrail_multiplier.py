@@ -210,6 +210,7 @@ def apply_combined_guardrail_multiplier(
         )
     multiplier = combine_guardrail_multipliers(*parts)
     updates: dict[str, object] = {"guardrail_multiplier": multiplier}
+    # 購入停止の正本信号は guardrail_multiplier=0。staking_mode=halt は下流互換の派生表現。
     if multiplier <= 0.0:
         updates["staking_mode"] = "halt"
     logger.info(
