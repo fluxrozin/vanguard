@@ -1,6 +1,6 @@
 # EXP-AI-PR-01 — PageRank 対戦ネットワーク特徴 — 設計計画 — 2026-06-19
 
-Status: **approved** — 設計レビュー可決（2026-06-19）· Phase 1 実装済み · Phase 2 未着手  
+Status: **closed** — EXP-AI-PR-01 ablation **FAIL** · 採用見送り — [`paper_benchmark_alphaimpact_blog_2017_20260619.md`](../evidence/paper_benchmark_alphaimpact_blog_2017_20260619.md)  
 Related: [`paper_benchmark_alphaimpact_blog_2017_20260619.md`](../evidence/paper_benchmark_alphaimpact_blog_2017_20260619.md) §G · §I-1 · [AlphaImpact PageRank 記事](https://alphaimpact.co.jp/2017/07/13/pagerank/) · [`exp_ai_pr01_design_review_20260619.md`](../evidence/exp_ai_pr01_design_review_20260619.md)
 
 **本番 TOML 自動反映禁止** — layer1_pure ablation · evidence 完走後にのみ採否合議。

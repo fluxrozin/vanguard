@@ -143,7 +143,8 @@
 | **Phase T U4**    | プリセットラインアップ（標準ワイド除外 · 集中 · 守備）**2026-06-11 完走** · 開発 UI/API 反映済 |
 | **Stage1 deploy** | 本番予測の是正探索 **2026-06-15 完走** · shadow pilot **継続観測** · 本番 TOML 自動反映なし    |
 | **PSY-V1**        | **標準 psych_v1 採用** — **2026-06-20 closed** — 現行維持 · psych 純増 0                       |
-| **preset trial**  | **試験スロット shadow 観測** — **2026-06-20 active** — 堅実 · 参戦 L4 · 本番 3 枠不変          |
+| **preset trial**  | **試験スロット初回検証** — **2026-06-20 closed** — 月次保守観測継続 · 本番 3 枠不変            |
+| **v41**           | 指南書ギャップ · M-10 — **2026-06-20 closed** · W5 封印窓 waived                               |
 
 **North Star への意味:** DB 待ちなしで **新テーマを選べる** 状態。本番 TOML への自動反映は **しない**。
 
@@ -151,14 +152,14 @@
 
 ### 5.5 現行開発計画（2026-06 時点）
 
-| 計画                  | 読者向けの意味                                                                                                                                                                |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **v41 傘計画**        | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../plan/active/v41_guide_gaps_and_m10_plan_2026q2.md) — 指南書ギャップ整理 · M-10 フォロー · W5 封印窓はデータ待ち                  |
-| **PSY-V1**            | **2026-06-20 closed** — 現行維持 — [`stage1_psy_v1_4_adoption_review_20260620.md`](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md)                          |
-| **preset trial**      | **2026-06-20 active** — shadow R1–R5 PASS — [`stage1_preset_trial_observation_20260620_round5.md`](../analysis/evidence/stage1_preset_trial_observation_20260620_round5.md)   |
-| **v39（アーカイブ）** | Q3 四半期計画 — [`history/plans/quarterly/`](../history/plans/quarterly/)（**closed**）                                                                                       |
-| **Phase T U4**        | **2026-06-11 完走** — live 3 択（標準 · 利益最大 · 別券種）— [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                |
-| **Stage1 deploy**     | **2026-06-15 探索完走** — shadow pilot 継続 — [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md) |
+| 計画                  | 読者向けの意味                                                                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **v41 傘計画**        | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md) — **closed** — [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md) |
+| **PSY-V1**            | **2026-06-20 closed** — 現行維持 — [`stage1_psy_v1_4_adoption_review_20260620.md`](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md)                                              |
+| **preset trial**      | **2026-06-20 closed**（初回検証）— **月次保守** — [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                                   |
+| **v39（アーカイブ）** | Q3 四半期計画 — [`history/plans/quarterly/`](../history/plans/quarterly/)（**closed**）                                                                                                           |
+| **Phase T U4**        | **2026-06-11 完走** — live 3 択（標準 · 利益最大 · 別券種）— [`phase_t_u4_lane_closure_20260611.md`](../analysis/evidence/phase_t_u4_lane_closure_20260611.md)                                    |
+| **Stage1 deploy**     | **2026-06-15 探索完走** — shadow pilot 継続 — [`stage1_deploy_remediation_lane_closure_20260615.md`](../analysis/evidence/stage1_deploy_remediation_lane_closure_20260615.md)                     |
 
 ### 5.2 Release B / Release C
 

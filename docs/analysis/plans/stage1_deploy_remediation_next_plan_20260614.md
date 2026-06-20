@@ -1,5 +1,7 @@
 # Stage1 deploy 是正レーン — 次期タスク計画
 
+Status: **closed** — **exploration_lane_closed** · shadow pilot **継続観測** — [`stage1_deploy_remediation_lane_closure_20260615.md`](../evidence/stage1_deploy_remediation_lane_closure_20260615.md)
+
 ## 要点
 
 - **この文書の目的**: FPA006〜011 までの結果と **U4 3 プリセット採用ゴール** を踏まえ、これから何をするか · 何をしないかを固定する。

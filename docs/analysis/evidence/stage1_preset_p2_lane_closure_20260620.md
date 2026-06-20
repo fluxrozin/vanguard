@@ -89,17 +89,18 @@
 
 ## 5. 次アクション
 
-| 優先 | 内容                                                                                              |
-| ---- | ------------------------------------------------------------------------------------------------- |
-| P3   | trial_presets shadow 観測 R1 — ✅ [round 1](./stage1_preset_trial_observation_20260620_round1.md) |
-| P3   | Frontend 試験 UI Phase 1 — ✅ [UI 設計](./stage1_preset_frontend_ui_design_20260620.md)           |
-| P3   | trial_presets shadow 観測 R2 — ✅ [round 2](./stage1_preset_trial_observation_20260620_round2.md) |
-| P3   | Frontend 試験 UI Phase 2 — ✅ [UI 設計](./stage1_preset_frontend_ui_design_20260620.md)           |
-| P3   | trial_presets shadow 観測 R3 — ✅ [round 3](./stage1_preset_trial_observation_20260620_round3.md) |
-| P3   | trial_presets shadow 観測 R4 — ✅ [round 4](./stage1_preset_trial_observation_20260620_round4.md) |
-| P3   | trial_presets shadow 観測 R5 — ✅ [round 5](./stage1_preset_trial_observation_20260620_round5.md) |
-| P3   | trial_presets shadow 観測 round 6（月次目安）                                                     |
-| P3   | レベル 4 再開条件の定期見直し（四半期）                                                           |
+| 優先 | 内容                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- |
+| P3   | trial_presets shadow 観測 R1 — ✅ [round 1](./stage1_preset_trial_observation_20260620_round1.md)                             |
+| P3   | Frontend 試験 UI Phase 1 — ✅ [UI 設計](./stage1_preset_frontend_ui_design_20260620.md)                                       |
+| P3   | trial_presets shadow 観測 R2 — ✅ [round 2](./stage1_preset_trial_observation_20260620_round2.md)                             |
+| P3   | Frontend 試験 UI Phase 2 — ✅ [UI 設計](./stage1_preset_frontend_ui_design_20260620.md)                                       |
+| P3   | trial_presets shadow 観測 R3 — ✅ [round 3](./stage1_preset_trial_observation_20260620_round3.md)                             |
+| P3   | trial_presets shadow 観測 R4 — ✅ [round 4](./stage1_preset_trial_observation_20260620_round4.md)                             |
+| P3   | trial_presets shadow 観測 R5 — ✅ [round 5](./stage1_preset_trial_observation_20260620_round5.md)                             |
+| P3   | trial_presets shadow 観測 R6 — ✅ [round 6](./stage1_preset_trial_observation_20260620_round6.md)                             |
+| —    | **P3 初回検証レーン** — ✅ **closed** — [P3 closure](./stage1_preset_p3_lane_closure_20260620.md) · round 7 以降 **月次保守** |
+| P3   | レベル 4 再開条件の定期見直し（四半期）                                                                                       |
 
 ---
 

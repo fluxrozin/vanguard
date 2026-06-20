@@ -10,11 +10,11 @@
 
 ## 1. 現状の宣言
 
-| 項目           | 状態（2026-06-18）                                                                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **本番運用**   | **なし** — 2026-06-08 宣言以来、実資金での週次本番レーン · NAS 本番同期を必須としない                                                                           |
-| **開発主軸**   | **preset trial active** — trial_presets shadow 観測 · v41 **active**（W1–W4 完走 · W5 封印窓待ち）· PSY-V1 **closed** · L4 Tier S **一時停止** · v40 **closed** |
-| **変更の昇格** | **運用を経て本番へ** の手順は **現時点では不要**                                                                                                                |
+| 項目           | 状態（2026-06-18）                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **本番運用**   | **なし** — 2026-06-08 宣言以来、実資金での週次本番レーン · NAS 本番同期を必須としない                                                       |
+| **開発主軸**   | **preset trial maintenance** — 月次 shadow 観測 · **v41 closed** · PSY-V1 **closed** · L4 Tier S **一時停止** · 必須開発キュー **空に近い** |
+| **変更の昇格** | **運用を経て本番へ** の手順は **現時点では不要**                                                                                            |
 
 `docs/analysis/evidence/` の過去記録（P0-A 完走 · Gate forward · prod GO 等）は **当時の判断の履歴** である。現行の開発優先度の正本は **本書** · [`strategy-and-roadmap.md`](strategy-and-roadmap.md) · [`execution-backlog.md`](execution-backlog.md) とする。**evidence を遡及改訂しない**。
 
@@ -22,17 +22,17 @@
 
 他 guide の「2026-06-0X」表記は **本表を参照** する。イベント日付と「現在地」更新日を混同しないこと。
 
-| 日付           | イベント                                                                              | 開発モードでの意味                                            |
-| -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                        | 週次 P0-A · Gate を **必須ゲートから外す** 起点               |
-| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走 | 計画上の必須開発キューが **一旦空** になる                    |
-| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                    | U レーン後処理の入力                                          |
-| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                           | 開発反映済 · 本番 TOML 自動反映なし                           |
-| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                          | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active** |
-| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**              | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済       |
-| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                   | **PG-L4-1〜4 着手** · shadow 現行維持                         |
-| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                          | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                |
-| **2026-06-20** | **PSY-V1 closed** · **preset trial P3 R1–R5** · Frontend UI Phase 2                   | psych 純増 0 · trial_presets 観測 active · 本番 3 枠不変      |
+| 日付           | イベント                                                                                       | 開発モードでの意味                                            |
+| -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                                 | 週次 P0-A · Gate を **必須ゲートから外す** 起点               |
+| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走          | 計画上の必須開発キューが **一旦空** になる                    |
+| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                             | U レーン後処理の入力                                          |
+| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                                    | 開発反映済 · 本番 TOML 自動反映なし                           |
+| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                                   | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active** |
+| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**                       | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済       |
+| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                            | **PG-L4-1〜4 着手** · shadow 現行維持                         |
+| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                                   | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                |
+| **2026-06-20** | **P3 / v41 / preset 設計 batch closed** · preset **maintenance** · 総合レビュー follow-up 解消 | 必須開発キュー **空に近い** · 本番 3 枠不変                   |
 
 **現在地ラベル**: guide 見出しの「2026-06-13 更新」は **最終同期日** を示す。本番運用停止の **効力開始** は **2026-06-08** である。
 
@@ -123,26 +123,25 @@
 
 ---
 
-## 5. 開発優先キュー（2026-06-20 改定 · post PSY-V1 closed · preset trial active）
+## 5. 開発優先キュー（2026-06-20 改定 · post batch closure）
 
-| 優先   | 内容                                                                                                     | 種別                                                                                                                                                                                          |
-| ------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **P0** | **preset trial_presets** — shadow 観測 · UI 試験表示                                                     | **active** — [P3 R6](../analysis/evidence/stage1_preset_trial_observation_20260620_round6.md) · [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md) · 本番 TOML 禁止 |
-| **—**  | **Stage1 標準 psych_v1 採用（PSY-V1）**                                                                  | **closed** — [PSY-V1-4](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md) · [横断同期](../analysis/evidence/doc_cross_sync_post_psy_v1_preset_closure_20260620.md)            |
-| **—**  | **Stage1 L4 Tier S 追求（L4-WF / L3）**                                                                  | **closed** — レベル 6 一時停止 — [横断同期](../analysis/evidence/doc_cross_sync_post_l4_tier_s_pause_psych_v1_lane_20260618.md)                                                               |
-| **P2** | **外部レビュー保守** — 09 §F P2 · [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) | ✅ **2026-06-13 完走** — [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md)                                                                                |
-| **—**  | **v41 W1** — M-10 Meta スコアコード分離（案 A）                                                          | ✅ **2026-06-13** — [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md)                                                                                                       |
-| **—**  | **v41 W4** — FPA 再実行（DSR/CLV/PNG 反映）                                                              | ✅ **2026-06-13 完走** — [evidence](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md)                                                                                         |
-| **—**  | **v41 W2** — 指南書ギャップ DSR/PBSR · CLV                                                               | ✅ **2026-06-13 完走**                                                                                                                                                                        |
-| **—**  | **Phase T 能動レーン** — show/top3 v2c · T6-proxy · P0 ablation                                          | ✅ **2026-06-09 完走**                                                                                                                                                                        |
-| **P1** | **研究・記録レーン** — BT · Phase M · OTP-E · P5-1 棚上げ                                                | ✅ **2026-06-09 完走**                                                                                                                                                                        |
-| **P0** | **外部レビュー Blocker** — B-1〜B-5 · M-6 · M-12                                                         | ✅ **2026-06-12 完走** — [`p0_closure_report_20260612.md`](../analysis/evidence/p0_closure_report_20260612.md)                                                                                |
-| **P1** | **外部レビュー Major** — M-13〜M-22                                                                      | ✅ **2026-06-12 完走** — [`p1_closure_report_20260612.md`](../analysis/evidence/p1_closure_report_20260612.md)                                                                                |
-| **P1** | 品質サイクル（変更ごと）                                                                                 | 常時                                                                                                                                                                                          |
-| **P2** | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI                                             | ✅ **2026-06-09 完走**                                                                                                                                                                        |
-| P2     | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期                                                           | ✅ **2026-06-09** 完走                                                                                                                                                                        |
-| **—**  | **正式 T-G6** · sealed_2026Q3 · Release C · R5-final audit                                               | **waived**                                                                                                                                                                                    |
-| **—**  | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **保留**（§2.2）                                                                                                                                                                              |
+| 優先   | 内容                                                                                                     | 種別                                                                                                                                                                               |
+| ------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **—**  | **preset trial_presets** — 月次保守観測                                                                  | **maintenance** — P3 R1–R6 **closed** — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · round 7 以降月次 · 本番 TOML 禁止                           |
+| **—**  | **Stage1 標準 psych_v1 採用（PSY-V1）**                                                                  | **closed** — [PSY-V1-4](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md) · [横断同期](../analysis/evidence/doc_cross_sync_post_psy_v1_preset_closure_20260620.md) |
+| **—**  | **Stage1 L4 Tier S 追求（L4-WF / L3）**                                                                  | **closed** — レベル 6 一時停止 — [横断同期](../analysis/evidence/doc_cross_sync_post_l4_tier_s_pause_psych_v1_lane_20260618.md)                                                    |
+| **P2** | **外部レビュー保守** — 09 §F P2 · [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) | ✅ **2026-06-13 完走** — [`p2_closure_report_20260613.md`](../analysis/evidence/p2_closure_report_20260613.md)                                                                     |
+| **—**  | **v41 W1** — M-10 Meta スコアコード分離（案 A）                                                          | ✅ **2026-06-13** — [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md)                                                                                            |
+| **—**  | **v41 傘計画**                                                                                           | **closed** — [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md) · W5 waived · COMBO/FPA は backlog 月次                                                        |
+| **—**  | **Phase T 能動レーン** — show/top3 v2c · T6-proxy · P0 ablation                                          | ✅ **2026-06-09 完走**                                                                                                                                                             |
+| **P1** | **研究・記録レーン** — BT · Phase M · OTP-E · P5-1 棚上げ                                                | ✅ **2026-06-09 完走**                                                                                                                                                             |
+| **P0** | **外部レビュー Blocker** — B-1〜B-5 · M-6 · M-12                                                         | ✅ **2026-06-12 完走** — [`p0_closure_report_20260612.md`](../analysis/evidence/p0_closure_report_20260612.md)                                                                     |
+| **P1** | **外部レビュー Major** — M-13〜M-22                                                                      | ✅ **2026-06-12 完走** — [`p1_closure_report_20260612.md`](../analysis/evidence/p1_closure_report_20260612.md)                                                                     |
+| **P1** | 品質サイクル（変更ごと）                                                                                 | 常時                                                                                                                                                                               |
+| **P2** | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI                                             | ✅ **2026-06-09 完走**                                                                                                                                                             |
+| P2     | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期                                                           | ✅ **2026-06-09** 完走                                                                                                                                                             |
+| **—**  | **正式 T-G6** · sealed_2026Q3 · Release C · R5-final audit                                               | **waived**                                                                                                                                                                         |
+| **—**  | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **保留**（§2.2）                                                                                                                                                                   |
 
 詳細 ID: [`execution-backlog.md`](execution-backlog.md) · 外部レビュー P2: [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)。
 
@@ -179,20 +178,20 @@
 
 ---
 
-## 5.3 次四半期開発計画（2026-06-13 改定 · v41）
+## 5.3 次四半期開発計画（2026-06-13 改定 · v41 · 2026-06-20 closed）
 
-正本: [`v41_guide_gaps_and_m10_plan_2026q2.md`](../plan/active/v41_guide_gaps_and_m10_plan_2026q2.md) · 合議: [`v41_quarterly_plan_council_minutes_20260613.md`](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md)
+正本: [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md) · 合議: [`v41_quarterly_plan_council_minutes_20260613.md`](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md) · クローズ: [`v41_quarterly_plan_closure_20260620.md`](../analysis/evidence/v41_quarterly_plan_closure_20260620.md)
 
-| 子計画 | 内容                            | 状態                                                                                               |
-| ------ | ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **W1** | M-10 Meta スコアコード分離      | ✅ **2026-06-13 完走** — [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md)       |
-| **W2** | 指南書ギャップ — DSR/PBSR · CLV | ✅ **2026-06-13 完走**                                                                             |
-| **W3** | COMBO-87106 継続観察            | ✅ **round 4 2026-06-13** — [observation](../analysis/evidence/combo87106_observation_20260613.md) |
-| **W4** | FPA 定期性能監視                | ✅ **2026-06-13 再生成完走** — DSR/PBSR · CLV · PNG equity                                         |
-| **W5** | 封印窓 · PNG 図表               | **PNG 部分完走** — 封印窓はデータ待ち                                                              |
-| **W6** | 本番再開準備                    | **保留**                                                                                           |
+| 子計画 | 内容                            | 状態                                                                                         |
+| ------ | ------------------------------- | -------------------------------------------------------------------------------------------- |
+| **W1** | M-10 Meta スコアコード分離      | ✅ **2026-06-13 完走** — [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md) |
+| **W2** | 指南書ギャップ — DSR/PBSR · CLV | ✅ **2026-06-13 完走**                                                                       |
+| **W3** | COMBO-87106 継続観察            | ✅ **round 4** — backlog **月次継続**                                                        |
+| **W4** | FPA 定期性能監視                | ✅ **2026-06-13 再生成完走** — backlog **月次継続**                                          |
+| **W5** | 封印窓 · PNG 図表               | **waived** — PNG 完走 · 封印窓は本番再開時                                                   |
+| **W6** | 本番再開準備                    | **保留**                                                                                     |
 
-**Status**: v41 傘計画 **active**（2026-06-13 合議可決）。本番 TOML 自動反映なし。
+**Status**: v41 傘計画 **closed**（2026-06-20）。次の四半期傘計画は **起票なし**。
 
 ---
 
@@ -213,21 +212,20 @@
 
 ---
 
-## 5.5 preset 試験スロット（2026-06-20 active）
+## 5.5 preset 試験スロット（2026-06-20 · P3 closed · maintenance）
 
-正本: [`stage1_preset_trial_manifest.json`](../artifacts/monitoring/stage1_deploy_remediation/stage1_preset_trial_manifest.json) · 合議: [`stage1_preset_p2_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p2_lane_closure_20260620.md)
+正本: [`stage1_preset_trial_manifest.json`](../artifacts/monitoring/stage1_deploy_remediation/stage1_preset_trial_manifest.json) · P3 クローズ: [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)
 
-| 項目                | 状態                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| P1/P2               | ✅ **closed** — 堅実 · 参戦 L4 manifest 登録                                                                  |
-| P3 shadow R1–R6     | ✅ **2026-06-20 PASS** — [R6](../analysis/evidence/stage1_preset_trial_observation_20260620_round6.md)        |
-| Frontend UI Phase 1 | ✅ **2026-06-20** — [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md) · dev フラグ |
-| Frontend UI Phase 2 | ✅ **2026-06-20** — API 配線 · [`preset_trial_runtime.py`](../src/vanguard/services/preset_trial_runtime.py)  |
-| 本番 3 枠           | **不変** — standard / focus / defensive                                                                       |
-| 標準参戦帯（v2c）   | **6.3% 維持** — 10% 超は **L4 試験スロット**（11.7% · round 6 再確認）· 本番標準は変更なし                    |
-| Tier S レベル 4     | **保留** — PSY-V1-5 再開条件 2/3 未了                                                                         |
+| 項目               | 状態                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| P1/P2/P3 初回検証  | ✅ **closed** — R1–R6 PASS — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) |
+| preset 設計 plan   | ✅ **closed** — [plan](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md)           |
+| Frontend UI        | ✅ **closed** — [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md)              |
+| trial_presets 観測 | **maintenance_observation** — round 7 以降 · **月次目安**                                                 |
+| 本番 3 枠          | **不変** — standard / focus / defensive                                                                   |
+| Tier S レベル 4    | **保留** — PSY-V1-5 再開条件 2/3 未了                                                                     |
 
-**Status**: preset trial **active**（shadow 観測継続 · 月次目安）。本番 TOML 自動反映なし。
+**Status**: P3 初回検証 **closed** · 月次保守観測 **継続**。本番 TOML 自動反映なし。
 
 ---
 

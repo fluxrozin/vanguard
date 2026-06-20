@@ -4,7 +4,7 @@
 
 - **この文書の目的**: クローズ済みの四半期傘計画と子計画を保管する
 - **読者が取る判断**: 現行作業は [`docs/plan/active/`](../../../plan/active/) と [`docs/analysis/plans/`](../../../analysis/plans/) を読む
-- **いま関係あること**: v39 · v40 は **参照専用**。現行は v41 + **preset trial active**（PSY-V1 **closed**）
+- **いま関係あること**: v39 · v40 · **v41 closed** — 参照専用。現行作業は **月次保守** + 合議待ちレーン
 
 ---
 
@@ -27,6 +27,15 @@
 
 合議: [`v40_quarterly_plan_council_minutes_20260612.md`](../../../analysis/evidence/v40_quarterly_plan_council_minutes_20260612.md)
 
+## v41 — 指南書ギャップ · M-10（closed · 2026-06-20）
+
+| 文書                                                                               | 状態                   |
+| ---------------------------------------------------------------------------------- | ---------------------- |
+| [`v41_guide_gaps_and_m10_plan_2026q2.md`](./v41_guide_gaps_and_m10_plan_2026q2.md) | **closed** — W5 waived |
+
+合議: [`v41_quarterly_plan_council_minutes_20260613.md`](../../../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md) · クローズ: [`v41_quarterly_plan_closure_20260620.md`](../../../analysis/evidence/v41_quarterly_plan_closure_20260620.md)
+
 ## 後続
 
-- 現行傘計画: [`v41_guide_gaps_and_m10_plan_2026q2.md`](../../../plan/active/v41_guide_gaps_and_m10_plan_2026q2.md)
+- 月次保守: [`execution-backlog.md`](../../../guide/execution-backlog.md) — preset trial · COMBO · FPA · deploy pilot
+- 次の四半期傘計画: **起票なし**（2026-06-20）

@@ -1,5 +1,7 @@
 # preset 試験スロット — Frontend UI 設計 — 2026-06-20
 
+Status: **closed** — Phase 1/2 完走 — [P3 closure](./stage1_preset_p3_lane_closure_20260620.md)
+
 ## 要点
 
 - **この文書の目的**: 本番 3 枠に加え、試験用プリセット（堅実 · 参戦 L4）を PRO 1 レース UI に **開発のみ** 表示する設計を固定する。

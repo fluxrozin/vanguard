@@ -4,7 +4,7 @@
 
 - **この文書の目的**: 複数週にわたる開発計画の置き場と読み方を示す
 - **読者が取る判断**: 今動いている計画は [`active/`](active/) と [`analysis/plans/`](../analysis/plans/)。終わった四半期計画は [`history/plans/quarterly/`](../history/plans/quarterly/)
-- **いま関係あること**: **preset trial active**（shadow 観測）が開発主軸。**PSY-V1 closed**。**v41** は W5 封印窓待ち
+- **いま関係あること**: **preset trial maintenance**（月次）· **v41 closed** · **PSY-V1 closed** · 必須開発キュー **空に近い**
 
 ---
 
@@ -37,14 +37,12 @@
 
 ## 3. 現行計画（active · analysis/plans）
 
-| 計画                          | ファイル                                                                                                                            | 状態                                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| **preset 試験スロット**       | [`stage1_preset_design_and_execution_layers_20260620.md`](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md)  | **active** — P3 R1–R6 PASS · UI Phase 2                                                 |
-| preset 観測 · UI              | [`stage1_preset_trial_observation_20260620_round6.md`](../analysis/evidence/stage1_preset_trial_observation_20260620_round6.md)     | ✅ R1–R6 · [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md) |
-| **PSY-V1 標準 psych_v1 採用** | [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)        | ✅ **closed**（2026-06-20 · 現行維持）                                                  |
-| PSY-V1 合議                   | [`stage1_standard_psych_v1_council_minutes_20260618.md`](../analysis/evidence/stage1_standard_psych_v1_council_minutes_20260618.md) | ✅ 可決                                                                                 |
-| **v41 指南書ギャップ · M-10** | [`v41_guide_gaps_and_m10_plan_2026q2.md`](active/v41_guide_gaps_and_m10_plan_2026q2.md)                                             | **active**（W1–W4 完走 · W5 封印窓はデータ待ち）                                        |
-| v41 合議                      | [`v41_quarterly_plan_council_minutes_20260613.md`](../analysis/evidence/v41_quarterly_plan_council_minutes_20260613.md)             | ✅ 可決                                                                                 |
+| 計画                          | ファイル                                                                                                                           | 状態                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **preset 試験スロット**       | [`stage1_preset_design_and_execution_layers_20260620.md`](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md) | **closed** — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · 月次保守 |
+| preset 観測 · UI              | [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                      | ✅ R1–R6 · maintenance round 7+                                                                      |
+| **PSY-V1 標準 psych_v1 採用** | [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)       | ✅ **closed**（2026-06-20 · 現行維持）                                                               |
+| **v41 指南書ギャップ · M-10** | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md)                        | **closed**（2026-06-20）— [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md)     |
 
 `active/` の索引: [`active/README.md`](active/README.md)
 

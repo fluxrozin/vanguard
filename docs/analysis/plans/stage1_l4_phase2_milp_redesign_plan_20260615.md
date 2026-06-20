@@ -1,6 +1,6 @@
 # Stage1 L4 Phase 2 — MILP 再設計 · ゲート仕上げ — 計画 — 2026-06-15
 
-Status: **active** — 合議起票 [`stage1_l4_phase2_milp_council_entry_20260615.md`](../evidence/stage1_l4_phase2_milp_council_entry_20260615.md) · 可決 [`stage1_l4_phase2_milp_council_minutes_20260615.md`](../evidence/stage1_l4_phase2_milp_council_minutes_20260615.md)  
+Status: **closed** — L4 能力再構築 · Tier S レベル 6 一時停止 — [`stage1_l4_l3_feature_ablation_lane_closure_20260618.md`](../evidence/stage1_l4_l3_feature_ablation_lane_closure_20260618.md) · 2026-06-20 横断同期  
 Related: [`stage1_l4_capability_rebuild_plan_20260615.md`](stage1_l4_capability_rebuild_plan_20260615.md) · [`stage1_deploy_remediation_next_plan_20260614.md`](stage1_deploy_remediation_next_plan_20260614.md)
 
 **本番 TOML 自動反映禁止** — shadow pilot 現行ラインアップは **維持** しつつ L4 執行層を再探索する。
