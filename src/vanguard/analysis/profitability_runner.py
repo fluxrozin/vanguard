@@ -183,6 +183,14 @@ class ModelConfig(BaseModel):
     use_pre_race_odds_t6_for_layer1: bool = False
     layer1_t6_market_stage: Literal["i2_0", "i2_1", "i2_2", "i2_3", "i2_4"] = "i2_0"
     include_odds_trajectory_t2_to_t6: bool = False
+    include_horse_pagerank: bool = Field(
+        default=False,
+        description="対戦ネットワーク PageRank 特徴 (EXP-AI-PR-01 ablation)。",
+    )
+    include_horse_nmf: bool = Field(
+        default=False,
+        description="NMF コース適性特徴 (EXP-AI-NMF-01 ablation)。",
+    )
 
     @field_validator("db_pre_race_odds_snapshot_key")
     @classmethod
@@ -349,6 +357,13 @@ class StrategyConfig(BaseModel):
     max_bets_per_race: int = 2
     min_odds: float = 1.1
     max_odds: float = 80.0
+    entry_class_change_max: float | None = Field(
+        default=None,
+        description=(
+            "設定時、class_change がこの値未満の馬のみシナリオ評価対象とする (shadow preset · 学習は全頭)。"
+            "None のときフィルタなし。"
+        ),
+    )
 
 
 class StakingConfig(BaseModel):
@@ -861,6 +876,47 @@ def _allocate_bets_within_race(bets: pd.DataFrame, staking: StakingConfig) -> pd
     if not out_rows:
         return bets.iloc[0:0].copy()
     return pd.concat(out_rows, ignore_index=False)
+
+
+def _attach_class_change_column(
+    predictions: pd.DataFrame,
+    feat_df: pd.DataFrame,
+    period: PeriodConfig,
+) -> pd.DataFrame:
+    """predictions に class_change を付与する (entry フィルタ shadow preset 用)."""
+    if "class_change" not in feat_df.columns:
+        return predictions
+    scoped = _filter_period(feat_df, period)
+    meta = scoped[["race_id", "horse_number", "class_change"]].drop_duplicates(
+        subset=["race_id", "horse_number"],
+        keep="first",
+    )
+    out = predictions.merge(meta, on=["race_id", "horse_number"], how="left")
+    if out["class_change"].isna().any():
+        logger.warning(
+            "class_change 付与後に欠損行がある",
+            n_null=int(out["class_change"].isna().sum()),
+        )
+    return out
+
+
+def _apply_entry_class_change_filter(predictions: pd.DataFrame, strategy: StrategyConfig) -> pd.DataFrame:
+    """シナリオ評価前に entry_class_change_max フィルタを適用する."""
+    threshold = strategy.entry_class_change_max
+    if threshold is None:
+        return predictions
+    if "class_change" not in predictions.columns:
+        msg = "entry_class_change_max が設定されているが predictions に class_change 列が無い"
+        raise ValueError(msg)
+    mask = predictions["class_change"] < threshold
+    filtered = predictions.loc[mask].copy()
+    logger.info(
+        "entry class_change フィルタを適用",
+        threshold=threshold,
+        n_before=len(predictions),
+        n_after=len(filtered),
+    )
+    return filtered
 
 
 def evaluate_scenario(
@@ -1672,6 +1728,8 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         base_df,
         layer1_t6_market_stage=cfg.model.layer1_t6_market_stage,
         layer1_pure=cfg.model.layer1_pure,
+        include_horse_pagerank=cfg.model.include_horse_pagerank,
+        include_horse_nmf=cfg.model.include_horse_nmf,
     )
     if cfg.model.include_prev_k_pilot and not cfg.run.include_previous_features:
         logger.warning(
@@ -1752,6 +1810,8 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         include_rest_pattern=cfg.run.include_rest_pattern,
         include_prev_time_delta=cfg.run.include_prev_time_delta,
         include_form_peak_index=cfg.run.include_form_peak_index,
+        include_horse_pagerank=cfg.model.include_horse_pagerank,
+        include_horse_nmf=cfg.model.include_horse_nmf,
         include_mining=cfg.model.include_mining,
         include_burden=cfg.model.include_burden,
         importance_audit_enabled=cfg.model.importance_audit_enabled,
@@ -1791,6 +1851,7 @@ def _profitability_build_walk_forward_predictions(cfg: ProfitabilityConfig) -> t
         random_state=cfg.run.seed,
     )
     predictions = wf.predictions.copy()
+    predictions = _attach_class_change_column(predictions, feat_df, cfg.period)
     if cfg.model.bundle_db_pre_race_odds_in_predictions:
         logger.info(
             "predictions に DB 発走前オッズ列を同梱 (export 専用・学習特徴には未使用)",
@@ -1811,6 +1872,7 @@ def _profitability_run_scenario_evaluation(
     run_dir: Path,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, ScenarioResult | None]:
     """EV 閾値・スリッページ・券種の格子評価と scenario_summary 出力."""
+    scenario_predictions = _apply_entry_class_change_filter(predictions, cfg.strategy)
     scenario_rows: list[ScenarioResult] = []
     best_bets = pd.DataFrame()
     best_daily = pd.DataFrame()
@@ -1820,7 +1882,7 @@ def _profitability_run_scenario_evaluation(
         for threshold in cfg.strategy.ev_thresholds:
             for bet_type in cfg.strategy.bet_types:
                 result, bets, daily = evaluate_scenario(
-                    predictions,
+                    scenario_predictions,
                     bet_type=bet_type,
                     ev_threshold=threshold,
                     slippage_rate=slippage,

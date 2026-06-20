@@ -19,6 +19,8 @@ import numpy as np
 import pandas as pd
 import structlog
 
+from vanguard.analysis.horse_course_nmf import HORSE_NMF_FEATURE_COLUMNS
+from vanguard.analysis.horse_pagerank import HORSE_PAGERANK_FEATURE_COLUMNS
 from vanguard.analysis.implicit_knowledge_features import (
     BODY_WEIGHT_Z_3RUNS_COLUMN,
     DISTANCE_CHANGE_SIGNED_COLUMN,
@@ -490,6 +492,8 @@ def get_feature_columns(
     include_rest_pattern: bool = False,
     include_prev_time_delta: bool = False,
     include_form_peak_index: bool = False,
+    include_horse_pagerank: bool = False,
+    include_horse_nmf: bool = False,
     layer1_pure: bool = False,
     layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
     include_odds_trajectory_t2_to_t6: bool = False,
@@ -538,6 +542,10 @@ def get_feature_columns(
             ホワイトリストから除外する (`layer1-decision-layer-spec.md` §4)。
         include_odds_trajectory_t2_to_t6: True の場合、T-30 契約の
             t2〜t6 オッズ軌道特徴をホワイトリストに追加する (Phase T T6 ablation)。
+        include_horse_pagerank: True の場合、対戦ネットワーク PageRank 特徴
+            (``horse_pagerank_raw`` / ``horse_pagerank_log1p``) を含む (EXP-AI-PR-01)。
+        include_horse_nmf: True の場合、NMF コース適性特徴
+            (``horse_nmf_course_aptitude``) を含む (EXP-AI-NMF-01)。
 
     Returns:
         特徴量カラム名のリスト。Target Encoding カラムは含まない
@@ -615,6 +623,10 @@ def get_feature_columns(
         cols = [*cols, PREV_TIME_DELTA_COLUMN]
     if include_form_peak_index:
         cols = [*cols, FORM_PEAK_INDEX_COLUMN]
+    if include_horse_pagerank:
+        cols = cols + list(HORSE_PAGERANK_FEATURE_COLUMNS)
+    if include_horse_nmf:
+        cols = cols + list(HORSE_NMF_FEATURE_COLUMNS)
     if layer1_t6_market_stage != "i2_0":
         from vanguard.analysis.layer1_t6_market_features import extra_columns_for_stage
 
@@ -1020,6 +1032,8 @@ def _bf_stage_flags_targets_validate(out: pd.DataFrame, *, layer1_pure: bool = F
     include_synthetic = "weather_ord" in out.columns
     include_odds = "odds" in out.columns
     include_prev_k_pilot = "prev1_position" in out.columns
+    include_horse_pagerank = HORSE_PAGERANK_FEATURE_COLUMNS[0] in out.columns
+    include_horse_nmf = HORSE_NMF_FEATURE_COLUMNS[0] in out.columns
     feature_cols = get_feature_columns(
         expanded=expanded,
         include_odds=include_odds,
@@ -1032,6 +1046,8 @@ def _bf_stage_flags_targets_validate(out: pd.DataFrame, *, layer1_pure: bool = F
         include_sire_stats=has_sire,
         include_synthetic=include_synthetic,
         include_prev_k_pilot=include_prev_k_pilot,
+        include_horse_pagerank=include_horse_pagerank,
+        include_horse_nmf=include_horse_nmf,
         layer1_pure=layer1_pure,
     )
     present = [c for c in feature_cols if c in out.columns]
@@ -1062,6 +1078,8 @@ def build_features(
     *,
     layer1_t6_market_stage: Layer1T6MarketStage = "i2_0",
     layer1_pure: bool = False,
+    include_horse_pagerank: bool = False,
+    include_horse_nmf: bool = False,
 ) -> pd.DataFrame:
     """バックテスト DataFrame からモデル用の特徴量を生成する.
 
@@ -1069,10 +1087,14 @@ def build_features(
         df: build_backtest_dataframe() の出力。
         layer1_t6_market_stage: Phase I2 t6 market 拡張 stage (i2_0〜i2_4)。
         layer1_pure: True のとき列検証を Layer1 純粋レーンのホワイトリストに合わせる。
+        include_horse_pagerank: True のとき as-of PageRank 特徴を付与する (EXP-AI-PR-01)。
+        include_horse_nmf: True のとき as-of NMF コース適性特徴を付与する (EXP-AI-NMF-01)。
 
     Returns:
         特徴量が追加された DataFrame(元の df は変更しない)。
     """
+    from vanguard.analysis.horse_course_nmf import attach_horse_nmf_features
+    from vanguard.analysis.horse_pagerank import attach_horse_pagerank_features
     from vanguard.analysis.layer1_t6_market_features import append_layer1_t6_market_features_by_stage
 
     out = df.copy()
@@ -1080,6 +1102,10 @@ def build_features(
     out = _bf_stage_odds_through_tm_zscore(out)
     out = append_layer1_t6_market_features_by_stage(out, stage=layer1_t6_market_stage)
     out = _bf_stage_burden_cross_synthetic_sire(out)
+    if include_horse_pagerank:
+        out = attach_horse_pagerank_features(out, out)
+    if include_horse_nmf:
+        out = attach_horse_nmf_features(out, out)
     out = _bf_stage_flags_targets_validate(out, layer1_pure=layer1_pure)
     return out
 

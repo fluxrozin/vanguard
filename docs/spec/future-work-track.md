@@ -410,6 +410,8 @@
 
 Phase B 完走・D2 再実行（**inner OOF 脚間相関が高い**）を踏まえ、**Layer1 拡張（脚の量産）を主作業とせず**、**本番近似の特徴・メタ・`feature-selection-protocol` を主軸**、P5-1 を**仮説付きの限定実験**に留める方針を、手続・ゲート・索引付きで固定した。
 
+**AlphaImpact ブログ照合（2026-06-19）との関係**: [`paper_benchmark_alphaimpact_blog_2017_20260619.md`](../analysis/evidence/paper_benchmark_alphaimpact_blog_2017_20260619.md) §J にて、ブログ NN 系列（AI-NN）の再優先度を **P2 以下 · 本トラック参照のみ** に固定した。PageRank / NMF の Layer1 ablation も FAIL 完走 — **P5-1 から NN 脚の新規起票は不要**。
+
 - **正本（詳細）**: [`p51_p5_1_forward_plan_20260421.md`](../analysis/evidence/p51_p5_1_forward_plan_20260421.md)（ワークストリーム A/B/C、やること・やらないこと、 b4 事前ゲート、マイルストーン）
 - **補助**: 本書 §8.6（診断ガイド・脚・メタ・特徴の推奨順）
 - **ペア脚（LGBM + 単一異種）スクリーニング**: §8.3 項 13（T6-10）・[`p51_pairwise_leg_screening_plan_20260422.md`](../analysis/evidence/p51_pairwise_leg_screening_plan_20260422.md)

@@ -99,6 +99,9 @@ def _feature_columns_for_config(cfg: ProfitabilityConfig) -> list[str]:
         include_rest_pattern=cfg.run.include_rest_pattern,
         include_prev_time_delta=cfg.run.include_prev_time_delta,
         include_form_peak_index=cfg.run.include_form_peak_index,
+        include_horse_pagerank=cfg.model.include_horse_pagerank,
+        include_horse_nmf=cfg.model.include_horse_nmf,
+        include_odds_trajectory_t2_to_t6=cfg.model.include_odds_trajectory_t2_to_t6,
         layer1_pure=cfg.model.layer1_pure,
     )
 
