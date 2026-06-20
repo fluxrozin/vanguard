@@ -182,8 +182,8 @@
 | **P0** | **L4 hybrid 数値再現** — ✅ 2026-06-20 — [L4 調査 doc](./stage1_l4_hybrid_reproduction_investigation_20260619.md)                                                   |
 | **P0** | **フレーム統一** — ✅ [frame_unified](./stage1_pr_roi_balance_frame_unified_20260620.md)                                                                            |
 | **P0** | **プリセット設計方針固定** — ✅ [plan](../plans/stage1_preset_design_and_execution_layers_20260620.md) · [合議](./stage1_preset_design_council_minutes_20260620.md) |
-| **P1** | 折衷目標 A/B/C/D の合議（純利益 / ROI150% / PR8-10% / 複合）                                                                                                        |
-| **P1** | evidence 横断同期 — 本 doc · PSY-V1-1 · L4 調査                                                                                                                     |
+| **P1** | 折衷目標 A/B/C/D の合議 — ✅ 2026-06-20 **D 可決** — [合議](./stage1_preset_design_council_minutes_20260620.md)                                                     |
+| **P1** | evidence 横断同期 — ✅ 2026-06-20 — [横断同期](./doc_cross_sync_post_psy_v1_preset_closure_20260620.md) · PSY-V1-1 · L4 調査                                        |
 
 ---
 
@@ -192,3 +192,4 @@
 | 日付       | 内容                                                                                    |
 | ---------- | --------------------------------------------------------------------------------------- |
 | 2026-06-20 | 初版 — 段階1〜3 完走 · v3 復元 · 108→2 · Optuna 0 success · Shadow BT 横並び · 乖離整理 |
+| 2026-06-20 | §9 P1 完走 — D 可決 · guide 横断同期                                                    |

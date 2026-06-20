@@ -9,7 +9,7 @@ import sys
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import structlog
 
@@ -21,18 +21,22 @@ from vanguard.analysis.five_presets_performance_audit import (
     _ensure_fresh_settlement_supplements,
     load_performance_audit_oof,
 )
+from vanguard.analysis.object_coercion import as_float, as_int
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u0_three_model_full_comparison import write_eval_set_oof_window
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
 from vanguard.analysis.stage1_deploy_remediation import (
     DeployRemediationConfig,
+    DeployStandardParticipation,
     load_deploy_remediation_config,
 )
 from vanguard.analysis.standard_v3_longterm_comparison import LongtermRunConfig
 from vanguard.analysis.u4_production_lineup_audit import (
     U4_PRODUCTION_LINEUP_SLOTS,
+    AuditLineupSlot,
     collect_u4_production_audit_run,
 )
+from vanguard.services.tactic_profile import StandardPsychProfile
 
 logger = structlog.get_logger()
 
@@ -68,11 +72,11 @@ def _evaluate_trial(
     gate_min: int,
     force_milp: bool,
     base_remediation: DeployRemediationConfig,
-    base_std: object,
+    base_std: DeployStandardParticipation,
     eval_paths: dict[str, Path],
-    supplements: object,
-    standard_slot: object,
-    psych_profile: str,
+    supplements: dict[str, Path],
+    standard_slot: AuditLineupSlot,
+    psych_profile: StandardPsychProfile,
 ) -> dict[str, Any]:
     std = replace(
         base_std,
@@ -100,8 +104,8 @@ def _evaluate_trial(
         standard_force_milp=force_milp,
     )
     m = run.presets_out[0]
-    pr = float(m.get("purchase_rate", 0.0))
-    roi_pct = float(m.get("roi", 0.0)) * 100.0
+    pr = as_float(m.get("purchase_rate"))
+    roi_pct = as_float(m.get("roi")) * 100.0
     return {
         "min_eri_delta": eri,
         "ev_threshold_relief": ev,
@@ -110,8 +114,8 @@ def _evaluate_trial(
         "force_milp": force_milp,
         "purchase_rate": pr,
         "roi_pct": roi_pct,
-        "total_profit_jpy": int(m.get("total_profit", 0)),
-        "n_bets": int(m.get("n_bets", 0)),
+        "total_profit_jpy": as_int(m.get("total_profit")),
+        "n_bets": as_int(m.get("n_bets")),
         "utility_pr_x_excess_roi": pr * (roi_pct - 100.0),
     }
 
@@ -159,7 +163,7 @@ def run_shadow_optuna(args: argparse.Namespace) -> dict[str, Any]:
             eval_paths=eval_paths,
             supplements=supplements,
             standard_slot=standard_slot,
-            psych_profile=args.psych_profile,
+            psych_profile=cast(StandardPsychProfile, args.psych_profile),
         )
         trial.set_user_attr("purchase_rate", row["purchase_rate"])
         trial.set_user_attr("roi_pct", row["roi_pct"])

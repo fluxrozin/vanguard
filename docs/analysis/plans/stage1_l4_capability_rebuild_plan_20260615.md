@@ -11,7 +11,7 @@ Related: [`stage1_deploy_remediation_next_plan_20260614.md`](stage1_deploy_remed
 
 - **この文書の目的**: Stage1 L4 能力再構築（Phase 0〜2 · L4-WF/L3）の完走記録である。
 - **読者が取る判断**: **能動レーンは closed** — Tier S レベル 1〜3 は tier_s 0 · 次は psych_v1 → レベル 4。
-- **いま関係あること**: Phase 0〜2 **完走** · L4-L3 **レーンクローズ** · psych_v1 が **active**。
+- **いま関係あること**: Phase 0〜2 **完走** · L4-L3 **レーンクローズ** · **PSY-V1 closed** · **preset trial active**（2026-06-20 以降）。
 
 ---
 

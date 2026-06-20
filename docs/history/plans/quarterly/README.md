@@ -4,7 +4,7 @@
 
 - **この文書の目的**: クローズ済みの四半期傘計画と子計画を保管する
 - **読者が取る判断**: 現行作業は [`docs/plan/active/`](../../../plan/active/) と [`docs/analysis/plans/`](../../../analysis/plans/) を読む
-- **いま関係あること**: v39 · v40 は **参照専用**。現行は v41 + PSY-V1
+- **いま関係あること**: v39 · v40 は **参照専用**。現行は v41 + **preset trial active**（PSY-V1 **closed**）
 
 ---
 

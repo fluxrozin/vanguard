@@ -11,7 +11,7 @@ Related: [`stage1_l4_phase4_tier_s_joint_pursuit_plan_20260616.md`](stage1_l4_ph
 
 - **この文書の目的**: L4-WF 傘計画（レベル 1〜3）の完走記録と、Tier S 再開条件（レベル 4）の正本である。
 - **読者が取る判断**: **2026-06-18 時点で能動追求は停止** — 先に [`stage1_standard_psych_v1_adoption_plan_20260618.md`](stage1_standard_psych_v1_adoption_plan_20260618.md) を完走し、**レベル 4 は別合議**で再開する。
-- **いま関係あること**: レベル 1〜3 **tier_s 0** · **レベル 6（Tier B 維持）** · psych_v1 レーンが **active**。
+- **いま関係あること**: レベル 1〜3 **tier_s 0** · **レベル 6（Tier B 維持）** · **PSY-V1 closed** · **preset trial active**（2026-06-20 以降）。
 
 ---
 

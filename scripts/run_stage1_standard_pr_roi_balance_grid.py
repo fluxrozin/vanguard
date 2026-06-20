@@ -22,6 +22,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     _ensure_fresh_settlement_supplements,
     load_performance_audit_oof,
 )
+from vanguard.analysis.object_coercion import as_float, as_int
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u0_three_model_full_comparison import write_eval_set_oof_window
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
@@ -174,9 +175,9 @@ def run_grid(args: argparse.Namespace) -> dict[str, Any]:
             standard_force_milp=force_milp,
         )
         m = run.presets_out[0]
-        pr = float(m.get("purchase_rate", 0.0))
-        roi_pct = float(m.get("roi", 0.0)) * 100.0
-        profit = int(m.get("total_profit", 0))
+        pr = as_float(m.get("purchase_rate"))
+        roi_pct = as_float(m.get("roi")) * 100.0
+        profit = as_int(m.get("total_profit"))
         row = {
             "combo_index": idx,
             "min_eri_delta": eri,
@@ -188,7 +189,7 @@ def run_grid(args: argparse.Namespace) -> dict[str, Any]:
             "purchase_rate": pr,
             "roi_pct": roi_pct,
             "total_profit_jpy": profit,
-            "n_bets": int(m.get("n_bets", 0)),
+            "n_bets": as_int(m.get("n_bets")),
             "utility_pr_x_excess_roi": pr * (roi_pct - 100.0),
         }
         rows.append(row)

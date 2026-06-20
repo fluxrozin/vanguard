@@ -3,9 +3,10 @@
 ## 要点
 
 - **この文書の目的**: `HEAD`（`b350831`）時点のリポジトリ全体について、§3 の 16 観点深掘りレビュー結果を記録する。
-- **読者が取る判断**: **Blocker 0 件** — マージ・本番反映は技術的に可能だが、**Major 3 件**（mutation 二重送信・CB 状態 fail-open・学習 eval_set リーク疑い）の修正または合議が先である。
+- **読者が取る判断**: **Blocker 0 件** · **Major 3 件は 2026-06-20 解消済** — マージ・本番反映は技術的に可能である。
 - **いま関係あること**:
-  - プロンプト正本整合（§3.5.0）— `review:lint-prompt` **PASS** · Cursor 直接参照で zip 不整合なし
+  - **Major 3 件解消**（2026-06-20）— R-idemp-001 · R-ops-001 · R-leak-001
+  - プロンプト正本整合（§3.5.0）— `review:lint-prompt` **PASS** · R-doc-001 解消（`1b1635b`）
   - 本番運用なしモード（§6.45）— I2 週次 FAIL は想定内 · 性能 H は **PASS（条件付き）**
   - 前回（2026-06-02）から w23 完走・BetTypeSpec doc 同期・live guardrail 配線が進展
 
@@ -51,7 +52,7 @@
 | 9 セキュリティ      | 問題なし   | HMAC compare_digest · dev 二重ゲート · 認証 deny-by-default                             | —            |
 | 10 運用・可観測性   | Major      | w23 週次 JSON 完走 · CB emitter 状態 load 失敗時 fail-open                              | R-ops-001    |
 | 11 性能評価         | 問題なし   | PERF-1/4/13 実装一致 · 週次 I2 FAIL は shrink 想定内 · 層 B+ 非カウント                 | —            |
-| 12 ドキュメント     | Minor      | §6.43 w23 · BetTypeSpec GO 記述は同期済 · prompt §3.3 の I2 入口記述が実装とずれ        | R-doc-001    |
+| 12 ドキュメント     | 問題なし   | §6.43 w23 · BetTypeSpec GO 同期済 · prompt §3.3 I2 入口 — **2026-06-19 修正済**         | —            |
 | 13 実行到達性       | Minor      | 全 API router `main.py` 登録済 · 層 A adoption gate は CI 未組込（手動 task）           | R-reach-001  |
 | 14 DB・migration    | 問題なし   | Alembic/model 整合は spot check · idempotency キー設計は mutation/preview で分離        | —            |
 | 15 同時実行・冪等性 | Major      | preview_hash stale 拒否 PASS · commit 後 preview 残存 · IDEMP-2 fail-open               | R-idemp-001  |
@@ -88,6 +89,7 @@
 | R-reach-001  | Minor  | 高     | 13     | `pyproject.toml` · `.github/workflows/ci.yml`                                | `check-doctrine-gate1-forward`        | 静的確認のみ      | 層 A **adoption_gate_pass** の週次チェックは task 定義あるが **GHA CI 未組込**（L2a のみ CI）                                                                                                    | 週次手動運用で足りるなら ops に明記 · 必要なら CI job 追加                                                                                 | backlog/ops と CI の役割分担が文書化                                     | `analysis:check-doctrine-gate1-forward`                                  |
 | R-supply-001 | Minor  | 高     | 16     | `.github/workflows/ci.yml`                                                   | `actions/checkout@v6` 等              | 静的確認のみ      | GHA action は **tag pin のみ**（SHA pin なし）· `pip-audit` は task あるが CI 未実行                                                                                                             | SHA pin 化 follow-up · `uv run task audit` を定期/CI 化                                                                                    | audit 結果が記録される                                                   | `grep uses: .github/workflows/` · `task audit`                           |
 | R-doc-001    | Minor  | 高     | 12     | `vanguard_comprehensive_review_prompts.md:147`                               | I2 典型入口                           | 静的確認のみ      | プロンプト §3.3 が I2 入口を `live_portfolio_gates.py` とするが、実装正本は **`doctrine_gate1_forward.py` + `doctrine_layer_a_config.py`**（live_portfolio_gates は NO_BET のみ）                | §3.3 表の典型入口を修正（review:lint-prompt 対象）                                                                                         | prompt lint PASS · 表と実装一致                                          | `adoption_gate_pass` · `live_portfolio_gates`                            |
+|              |        |        |        |                                                                              |                                       |                   | **✅ 2026-06-19 解消** — `doctrine_gate1_forward.py` · `doctrine_layer_a_config.py` を正本として記載（commit `1b1635b`）                                                                         |                                                                                                                                            |                                                                          |                                                                          |
 | R-arch-001   | Minor  | 中     | 2, 10  | `prediction_service.py:488-499`                                              | `apply_live_portfolio_guardrail`      | 静的確認のみ      | 2026-06-02 指摘（live auto_halt 未配線）は **guardrail_multiplier live 配線で部分解消**。週次 auto_halt と live の責務分担は operations-guide 参照                                               | 意図どおりなら J に解消記載 · 乖離あれば ops 更新                                                                                          | ops §4.2.2 と配線一致                                                    | `apply_live_portfolio_guardrail`                                         |
 | R-config-001 | Nit    | 高     | 8      | `config.py`（`tactic_profile_v2` 既定 True）                                 | I6 例外                               | 静的確認のみ      | Gate 2 条件付き GO 後の意図的 ON — I6 字面例外                                                                                                                                                   | docstring に evidence リンク（既知）                                                                                                       | —                                                                        | `tactic_profile_v2`                                                      |
 | R-ui-001     | Nit    | 低     | 7      | `circuit_breaker_runtime.py:485-489`                                         | `replay_monitor_only_state_machine`   | 静的確認のみ      | タイムライン空で UI 表示が **NORMAL**（購入ゲートとは別経路だが UX-8 説明と整合要確認）                                                                                                          | UI ラベル「データ不足」を monitor_only 相当表示に                                                                                          | UX checklist 更新                                                        | `replay_monitor_only`                                                    |
@@ -126,7 +128,7 @@
 ## F. 総合判定と次アクション
 
 - **判定**: **`PASS with follow-ups`**
-- **根拠**: Blocker 0 · Major 3 はいずれも本番運用再開前に解消可能 · I2 実装・週次証跡・本番運用なし姿勢は整合
+- **根拠**: Blocker 0 · **Major 3 件は 2026-06-20 解消済** · I2 実装・週次証跡・本番運用なし姿勢は整合
 - **§3.9 H 連動**: 性能総合 **PASS（条件付き）** — 週次 I2 FAIL は shrink 運用想定 · DB 未接続のため forward 再実行は未確認
 - **外部制約**: DB/artifact 全件実行未実施 → 採用判断の上限は follow-ups（§3.5.4）
 
@@ -138,7 +140,7 @@
 - [ ] `uv run task quality:backend` をローカル実行（本レビューでは未実行）
 - [ ] `uv run task audit` — CVE 状態確認（R-supply-001）
 - [ ] w24 DB 到達後 P0-A / gate1 forward（backlog 層 A W2）
-- [ ] R-doc-001: プロンプト §3.3 I2 入口表記修正（任意 · 次回 prompt 編集時）
+- [x] R-doc-001: プロンプト §3.3 I2 入口表記修正 — **2026-06-19 完走**（`1b1635b`）
 
 ---
 

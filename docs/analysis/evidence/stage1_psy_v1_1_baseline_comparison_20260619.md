@@ -216,14 +216,15 @@ uv run python scripts/run_u4_triple_preset_shadow_bt.py \
 
 ## 10. 次アクション
 
-| 優先 | 内容                                                                                                              |
-| ---- | ----------------------------------------------------------------------------------------------------------------- |
-| P0   | **L4 hybrid 数値再現** — ✅ 2026-06-20 — [L4 調査 doc](./stage1_l4_hybrid_reproduction_investigation_20260619.md) |
-| P0   | **フレーム統一** — ✅ [frame_unified](./stage1_pr_roi_balance_frame_unified_20260620.md)                          |
-| P0   | **プリセット ②③ 固定方針** — ✅ [合議](./stage1_preset_design_council_minutes_20260620.md)                        |
-| P0   | **PSY-V1-4 論点整理** — ✅ [現行維持](./stage1_psy_v1_4_adoption_review_20260620.md)                              |
-| P1   | NAS rsync 保護 — ✅ `scripts/ops/rsync_dev_artifacts_to_nas.sh`                                                   |
-| P2   | preset P2 完走 — ✅ [P2 closure](./stage1_preset_p2_lane_closure_20260620.md)                                     |
+| 優先 | 内容                                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| P0   | **L4 hybrid 数値再現** — ✅ 2026-06-20 — [L4 調査 doc](./stage1_l4_hybrid_reproduction_investigation_20260619.md)                  |
+| P0   | **フレーム統一** — ✅ [frame_unified](./stage1_pr_roi_balance_frame_unified_20260620.md)                                           |
+| P0   | **プリセット ②③ 固定方針** — ✅ [合議](./stage1_preset_design_council_minutes_20260620.md)                                         |
+| P0   | **PSY-V1-4 論点整理** — ✅ [現行維持](./stage1_psy_v1_4_adoption_review_20260620.md)                                               |
+| P1   | NAS rsync 保護 — ✅ `scripts/ops/rsync_dev_artifacts_to_nas.sh`                                                                    |
+| P2   | preset P2 完走 — ✅ [P2 closure](./stage1_preset_p2_lane_closure_20260620.md)                                                      |
+| —    | **PSY-V1 レーン** — ✅ **closed** — [PSY-V1-4](./stage1_psy_v1_4_adoption_review_20260620.md) · 参戦目標は preset trial へ引き継ぎ |
 
 ---
 
@@ -238,3 +239,4 @@ uv run python scripts/run_u4_triple_preset_shadow_bt.py \
 | 2026-06-20 | §8 PR-ROI パイプライン完走 · §9 preset 設計 plan 起票 · 次アクション更新  |
 | 2026-06-20 | P0 4 件完走 · L4 再現 · フレーム統一 · preset 合議 · PSY-V1-4 現行維持    |
 | 2026-06-20 | P1 完走 — 堅実 shadow · L4 参戦 · Jaccard · NAS 保護                      |
+| 2026-06-20 | §10 PSY-V1 closed 追記 · §9 P1 横断同期は PR-ROI doc と guide に反映済み  |

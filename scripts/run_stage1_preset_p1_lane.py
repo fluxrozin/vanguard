@@ -23,6 +23,7 @@ from vanguard.analysis.five_presets_performance_audit import (
     load_performance_audit_oof,
 )
 from vanguard.analysis.guide_comparison_statistics import bet_overlap_metrics
+from vanguard.analysis.object_coercion import as_float, as_int
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u0_three_model_full_comparison import write_eval_set_oof_window
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
@@ -136,10 +137,10 @@ def _collect_shadow_standard_tickets(
     )
     metrics = run.presets_out[0]
     return run.purchased_frames["standard"], {
-        "purchase_rate": float(metrics.get("purchase_rate", 0.0)),
-        "roi_pct": float(metrics.get("roi", 0.0)) * 100.0,
-        "n_bets": int(metrics.get("n_bets", 0)),
-        "total_profit_jpy": int(metrics.get("total_profit", 0)),
+        "purchase_rate": as_float(metrics.get("purchase_rate")),
+        "roi_pct": as_float(metrics.get("roi")) * 100.0,
+        "n_bets": as_int(metrics.get("n_bets")),
+        "total_profit_jpy": as_int(metrics.get("total_profit")),
     }
 
 
@@ -242,7 +243,9 @@ def run_p1_lane(args: argparse.Namespace) -> dict[str, Any]:
         },
         "shadow_b5_reference": b5_metrics,
         "jaccard_shadow_steady_vs_l4_hybrid": overlap_shadow_l4,
-        "independence_ok": (overlap_shadow_l4.get("jaccard") is not None and float(overlap_shadow_l4["jaccard"]) < 0.5),
+        "independence_ok": (
+            overlap_shadow_l4.get("jaccard") is not None and as_float(overlap_shadow_l4.get("jaccard")) < 0.5
+        ),
         "p1_done": {
             "steady_shadow_design": steady_band in {"in_band", "below_band"} and steady_metrics["roi_pct"] >= 200.0,
             "l4_participation_10pct": l4_metrics["purchase_rate"] >= 0.10,

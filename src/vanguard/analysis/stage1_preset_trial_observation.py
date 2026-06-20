@@ -412,8 +412,8 @@ def render_preset_trial_observation_markdown(
 ) -> str:
     """観察 evidence Markdown を生成する."""
     round_no = as_int(artifact.get("observation_round")) or 1
-    verdict = cast(dict[str, Any], artifact.get("verdict", {}))
-    presets = cast(dict[str, Any], artifact.get("trial_presets", {}))
+    verdict = artifact.get("verdict", {})
+    presets = artifact.get("trial_presets", {})
     steady = cast(dict[str, Any], presets.get("steady", {}))
     l4 = cast(dict[str, Any], presets.get("l4_participation", {}))
     steady_base = cast(dict[str, Any], steady.get("baseline", {}))
@@ -422,7 +422,7 @@ def render_preset_trial_observation_markdown(
     l4_base = cast(dict[str, Any], l4.get("baseline", {}))
     l4_obs = cast(dict[str, Any], l4.get("observed", {}))
     l4_delta = cast(dict[str, Any], l4.get("delta", {}))
-    jaccard = cast(dict[str, Any], artifact.get("jaccard_steady_vs_l4", {}))
+    jaccard = artifact.get("jaccard_steady_vs_l4", {})
     prior = artifact.get("prior_observation")
     prior_line = f"- 前回: `{prior}`" if prior else "- 前回: **なし**（初回）"
     tol = as_float(artifact.get("tolerance_pp")) or REPRODUCTION_TOLERANCE_PP
