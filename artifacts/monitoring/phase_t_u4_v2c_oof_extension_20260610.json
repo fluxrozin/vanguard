@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-10T05:54:36.369441+00:00",
+  "generated_at": "2026-06-19T11:59:00.035464+00:00",
   "experiment_id": "phase_t_u4_v2c_oof_extension",
   "approach": "phase_t_u4_v2c_oof_extension",
   "approach_version": "u4_oof_extension_v1",
@@ -12,6 +12,10 @@
     "DB 実データは 2026-06-07 まで到着済み。延伸対象は v2c OOF アーティファクトのみ。",
     "既存 2026-02-28 以前の校正済み行は変更しない。"
   ],
+  "backup_paths": {
+    "raw": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline/oof_predictions_full_pre_u4_20260619.csv",
+    "calibrated": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full_pre_u4_20260619.csv"
+  },
   "coverage": {
     "requested_extension_start": "2026-03-01",
     "requested_extension_end": "2026-06-07",

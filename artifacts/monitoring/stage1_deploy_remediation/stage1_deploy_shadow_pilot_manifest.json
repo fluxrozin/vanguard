@@ -120,5 +120,75 @@
     "fpa015": "uv run task analysis:stage1-l4-fpa015-audit",
     "milp_cache": "uv run task analysis:stage1-l4-milp-purchased-cache",
     "gate_optuna": "uv run task analysis:stage1-l4-postpurchase-gate-optuna -- --trials 80 --preset all"
+  },
+  "trial_presets": {
+    "steady": {
+      "ui_label": "堅実",
+      "tier": "trial",
+      "mode": "shadow_bt_trial",
+      "status": "p1_validated",
+      "production_toml_auto_apply": false,
+      "reference_band_pct": [
+        6.0,
+        8.0
+      ],
+      "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+      "psych_profile": "v1",
+      "shadow_bt_json": "artifacts/monitoring/u4_triple_preset_shadow_bt_steady_preset_shadow_b2.json",
+      "shadow_bt_run_id": "steady_preset_shadow_b2",
+      "metrics": {
+        "purchase_rate": 0.06309211852449104,
+        "roi_pct": 234.84716157205239,
+        "n_bets": 315,
+        "total_profit_jpy": 339680
+      },
+      "band_assessment": "in_band",
+      "roi_target_pct": 200.0,
+      "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
+      "note": "FPA016 remediation 正本 · psych v1 · 標準スロットと独立"
+    },
+    "l4_participation": {
+      "ui_label": "参戦(L4)",
+      "tier": "trial",
+      "mode": "gate7d_milp_combo_audit",
+      "status": "p1_validated",
+      "production_toml_auto_apply": false,
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "frame": "gate7d_milp_combo_audit · v3 OOF",
+      "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_l4_postpurchase_gate_v7/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate7d_trial_number": 21,
+      "focus_v7_optuna_json": "artifacts/monitoring/stage1_l4_focus_milp_v7/stage1_l4_focus_milp_v7_optuna.json",
+      "focus_trial_number": 69,
+      "metrics": {
+        "purchase_rate": 0.11711348518443862,
+        "roi_pct": 92.30487549696589,
+        "n_bets": 597,
+        "total_profit_jpy": -36775
+      },
+      "band_assessment": "in_band",
+      "participation_10pct_met": true,
+      "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
+      "note": "参戦 10% 超ルート · v3 OOF · 本番 3 枠とは別試験スロット"
+    }
+  },
+  "trial_presets_meta": {
+    "registered_at": "2026-06-19T21:22:13.326144+00:00",
+    "method": "stage1_preset_trial_manifest_export",
+    "production_toml_auto_apply": false,
+    "p1_closure_json": "artifacts/monitoring/stage1_preset_p1_lane/stage1_preset_p1_lane_closure.json",
+    "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
+    "independence_jaccard": {
+      "overlap_n": 4,
+      "keys_a": 315,
+      "keys_b": 597,
+      "overlap_pct_of_a": 0.012698412698412698,
+      "overlap_pct_of_b": 0.006700167504187605,
+      "jaccard": 0.004405286343612335
+    },
+    "note": "開発試験スロット · 本番 presets 3 枠は変更しない"
   }
 }

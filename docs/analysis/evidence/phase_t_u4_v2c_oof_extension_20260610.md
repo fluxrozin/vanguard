@@ -6,7 +6,7 @@
 - **読者が取る判断**: 延伸成功なら U4 ステップ 1（標準失敗解剖）へ進む。
 - **結論**: status = **extension_complete**
 
-- generated_at: `2026-06-10`
+- generated_at: `2026-06-19`
 - extension: `2026-03-01` 〜 `2026-06-07`
 - prior_oof_end: `2026-02-28`
 

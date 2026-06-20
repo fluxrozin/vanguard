@@ -26,8 +26,8 @@
     "defensive": "artifacts/monitoring/stage1_l4_postpurchase_gates/l4_milp_purchased_cache/defensive_purchased_l4_milp_cache.csv"
   },
   "n_bets": {
-    "standard": 772,
-    "focus": 2579,
-    "defensive": 1707
+    "standard": 807,
+    "focus": 2748,
+    "defensive": 1854
   }
 }
