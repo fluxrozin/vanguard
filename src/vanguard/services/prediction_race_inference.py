@@ -304,7 +304,9 @@ def apply_execution_for_user(
 ) -> PredictionResultPayload:
     """推論キャッシュと per-user 予算から執行結果を組み立てる."""
     del session_mode, play_session_id
-    if is_pro_tactic_profile_key(pro_race_tactic):
+    from vanguard.services.preset_trial_runtime import is_trial_preset_key
+
+    if is_pro_tactic_profile_key(pro_race_tactic) or is_trial_preset_key(pro_race_tactic):
         strategy_mode = "single_race_opt"
         if single_race_preset is None and pro_race_tactic is not None:
             single_race_preset = pro_race_tactic
@@ -314,7 +316,11 @@ def apply_execution_for_user(
     )
     params = overlay_user_budget_on_params(params=ps._load_portfolio_params(), budget=user_budget)
     if strategy_mode == "single_race_opt" and ps._uses_v2_simple_budget():
-        if pro_race_tactic is None:
+        from vanguard.services.preset_trial_runtime import is_trial_preset_key, resolve_trial_preset_portfolio_params
+
+        if is_trial_preset_key(pro_race_tactic) and pro_race_tactic is not None:
+            params = resolve_trial_preset_portfolio_params(params, pro_race_tactic)
+        elif pro_race_tactic is None:
             from vanguard.services.tactic_profile import resolve_standard_pro_race_params
 
             params = resolve_standard_pro_race_params(params)

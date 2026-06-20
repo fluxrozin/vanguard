@@ -1209,7 +1209,7 @@ def run_dev_dry_run_prediction(
     allow_fallback: bool = True,
 ) -> DevPredictDryRunResponse:
     """スナップショット保存なしの dry-run 予測."""
-    from vanguard.models.prediction import ProRaceTactic
+    from vanguard.models.prediction import ProRaceTactic, StrategyMode
     from vanguard.services.dev_debug_service import attach_prediction_dev_debug
     from vanguard.services.prediction_service import (
         _build_data_version,
@@ -1217,6 +1217,7 @@ def run_dev_dry_run_prediction(
         _now_iso,
         _payload_to_latest_response,
     )
+    from vanguard.services.preset_trial_runtime import assert_trial_preset_allowed
     from vanguard.services.race_service import get_race_detail
     from vanguard.services.tactic_profile import assert_pro_race_tactic_not_sealed
 
@@ -1231,13 +1232,16 @@ def run_dev_dry_run_prediction(
     if pro_race_tactic and pro_race_tactic not in ("standard", ""):
         sealed_check_tactic = cast(ProRaceTactic, pro_race_tactic)
         assert_pro_race_tactic_not_sealed(sealed_check_tactic)
+        assert_trial_preset_allowed(sealed_check_tactic)
         tactic = sealed_check_tactic
 
+    strategy_mode: StrategyMode = "single_race_opt" if tactic is not None else "long_horizon"
     payload = _build_prediction_payload(
         detail=detail,
         data_version=data_version,
         snapshot_at=started_at,
         allow_fallback=allow_fallback,
+        strategy_mode=strategy_mode,
         pro_race_tactic=tactic,
         ui_prediction_mode_override=ui_prediction_mode,
     )

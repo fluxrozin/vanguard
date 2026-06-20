@@ -24,7 +24,10 @@ ProRaceTactic = Literal[
     "gamble",
     "focus",
     "defensive",
+    "steady",
+    "l4_participation",
 ]
+TrialPresetKey = Literal["steady", "l4_participation"]
 TacticProfileVersion = Literal["v2", "v3"]
 SingleRacePresetKey = ProRaceTactic
 NoBetStatus = Literal["warn", "stop"]

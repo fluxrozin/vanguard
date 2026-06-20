@@ -23,6 +23,7 @@ import type {
   RaceDevInspectionResponse,
 } from "@/lib/dev-inspection-types";
 import { ProRaceTacticField } from "@/components/v2/pro-race-tactic-field";
+import type { ProRaceTacticFieldValue } from "@/components/v2/pro-race-tactic-field";
 import { V2PredictionResultPanel } from "@/components/v2/v2-prediction-result-panel";
 import { V2PredictionUpdateMetadata } from "@/components/v2/v2-prediction-update-metadata";
 import { V2RaceDetailLayout } from "@/components/v2/v2-race-detail-layout";
@@ -32,8 +33,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   normalizeProRaceTacticForUi,
-  type ProRaceTacticUiKey,
+  type ProRaceTacticKey,
 } from "@/constants/pro-race-tactic";
+import {
+  isTrialPresetSegmentKey,
+  toProRaceTacticApiValue,
+  type TrialPresetSegmentKey,
+} from "@/constants/preset-trial-ui";
 import {
   fetchPortfolioBudget,
   fetchPredictionByVersion,
@@ -69,7 +75,7 @@ function V2ProRaceDetailViewContent({
   const predictionVersionFromUrl = searchParams.get("pv");
 
   const [raceTacticOverride, setRaceTacticOverride] = useState<
-    ProRaceTacticUiKey | null | undefined
+    ProRaceTacticFieldValue | undefined
   >(undefined);
   const [raceCardOnlyRaceId, setRaceCardOnlyRaceId] = useState<string | null>(
     null,
@@ -133,12 +139,13 @@ function V2ProRaceDetailViewContent({
     [],
   );
 
-  const resolveProRaceTacticLiveRef = useRef<() => ProRaceTacticUiKey | null>(
-    () => null,
-  );
+  const resolveProRaceTacticLiveRef = useRef<
+    () => ProRaceTacticKey | TrialPresetSegmentKey | null
+  >(() => null);
 
   const resolveProRaceTacticForPredict = useCallback(
-    (): ProRaceTacticUiKey | null => resolveProRaceTacticLiveRef.current(),
+    (): ProRaceTacticKey | TrialPresetSegmentKey | null =>
+      resolveProRaceTacticLiveRef.current(),
     [],
   );
 
@@ -195,11 +202,18 @@ function V2ProRaceDetailViewContent({
   const entryDisplay = useRaceEntryDisplay(race, activeDevPrediction);
 
   useLayoutEffect(() => {
-    resolveProRaceTacticLiveRef.current = (): ProRaceTacticUiKey | null => {
+    resolveProRaceTacticLiveRef.current = ():
+      | ProRaceTacticKey
+      | TrialPresetSegmentKey
+      | null => {
       if (raceTacticOverride !== undefined) {
-        return raceTacticOverride;
+        return toProRaceTacticApiValue(raceTacticOverride) ?? null;
       }
-      return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null, {
+      const raw = prediction?.pro_race_tactic ?? null;
+      if (isTrialPresetSegmentKey(raw)) {
+        return raw;
+      }
+      return normalizeProRaceTacticForUi(raw, {
         tacticProfileVersion: prediction?.tactic_profile_version ?? null,
       });
     };
@@ -225,11 +239,15 @@ function V2ProRaceDetailViewContent({
     raceDate: race?.race_date,
   });
 
-  const displayedRaceTactic = useMemo((): ProRaceTacticUiKey | null => {
+  const displayedRaceTactic = useMemo((): ProRaceTacticFieldValue => {
     if (raceTacticOverride !== undefined) {
       return raceTacticOverride;
     }
-    return normalizeProRaceTacticForUi(prediction?.pro_race_tactic ?? null, {
+    const raw = prediction?.pro_race_tactic ?? null;
+    if (isTrialPresetSegmentKey(raw)) {
+      return raw;
+    }
+    return normalizeProRaceTacticForUi(raw, {
       tacticProfileVersion: prediction?.tactic_profile_version ?? null,
     });
   }, [

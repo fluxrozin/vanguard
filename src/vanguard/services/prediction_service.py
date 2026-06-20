@@ -199,12 +199,15 @@ def get_pro_race_tactic_budget_caps(*, params: PortfolioParams | None = None) ->
 
 def _apply_pro_race_tactic_preset(*, params: PortfolioParams, pro_race_tactic: ProRaceTactic) -> PortfolioParams:
     """v3 戦術プリセット: TacticDelta を PortfolioParams に写す. standard は PRO 予算を single_race 正本へ写す."""
+    from vanguard.services.preset_trial_runtime import is_trial_preset_key, resolve_trial_preset_portfolio_params
     from vanguard.services.tactic_profile import (
         apply_defensive_s2_u4,
         resolve_defensive_base_params,
         resolve_standard_pro_race_params,
     )
 
+    if is_trial_preset_key(pro_race_tactic):
+        return resolve_trial_preset_portfolio_params(params, pro_race_tactic)
     if pro_race_tactic == "defensive":
         return apply_defensive_s2_u4(resolve_defensive_base_params(params))
     if get_tactic_profile(pro_race_tactic) is not None:
@@ -1712,6 +1715,17 @@ def _maybe_append_single_race_cover(
     return merged
 
 
+def _apply_trial_preset_live_ticket_gate(
+    *,
+    tickets: list[PredictionTicket],
+    detail: RaceDetail,
+    pro_race_tactic: ProRaceTactic | None,
+) -> list[PredictionTicket]:
+    from vanguard.services.preset_trial_runtime import apply_trial_preset_ticket_gate
+
+    return apply_trial_preset_ticket_gate(tickets, detail=detail, pro_race_tactic=pro_race_tactic)
+
+
 def _apply_adopted_ticket_postprocessing(
     *,
     tickets: list[PredictionTicket],
@@ -3100,9 +3114,11 @@ def start_prediction_job(
     pro_race_tactic: ProRaceTactic | None = None,
 ) -> PredictRaceAccepted:
     """予測ジョブを起動し、受理レスポンスを返す."""
+    from vanguard.services.preset_trial_runtime import assert_trial_preset_allowed
     from vanguard.services.tactic_profile import assert_pro_race_tactic_not_sealed
 
     assert_pro_race_tactic_not_sealed(pro_race_tactic)
+    assert_trial_preset_allowed(pro_race_tactic)
     detail = get_race_detail(race_id)
     if detail is None:
         msg = f"レースが見つからない: {race_id}"
@@ -3656,6 +3672,11 @@ def _build_prediction_payload_from_resolved_candidates(
         grade_special_target=grade_special_target,
     )
     total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    tickets = _apply_trial_preset_live_ticket_gate(
+        tickets=tickets,
+        detail=detail,
+        pro_race_tactic=pro_race_tactic,
+    )
     if _uses_v2_pro_race_tactic(pro_race_tactic):
         profile = get_tactic_profile(pro_race_tactic) if pro_race_tactic is not None else None
         snapshot = (
@@ -3950,6 +3971,11 @@ def _build_prediction_payload_odds_approximation_fallback(
         grade_special_target=grade_special_target,
     )
     total_after_finalize = sum(ticket.recommended_bet_unit for ticket in tickets)
+    tickets = _apply_trial_preset_live_ticket_gate(
+        tickets=tickets,
+        detail=detail,
+        pro_race_tactic=pro_race_tactic,
+    )
     if _uses_v2_pro_race_tactic(pro_race_tactic):
         profile = get_tactic_profile(pro_race_tactic) if pro_race_tactic is not None else None
         snapshot = (

@@ -1,5 +1,7 @@
 /** PRO 1 レース戦術プリセット（API 正本） */
 
+import type { TrialPresetSegmentKey } from "@/constants/preset-trial-ui";
+
 export const PRO_RACE_TACTIC_KEYS = [
   "conservative",
   "standard",
@@ -8,6 +10,8 @@ export const PRO_RACE_TACTIC_KEYS = [
   "gamble",
   "focus",
   "defensive",
+  "steady",
+  "l4_participation",
 ] as const;
 
 export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
@@ -19,6 +23,11 @@ export const PRO_RACE_TACTIC_UI_KEYS = ["focus", "defensive"] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
 
+export type ProRaceTacticUiSelection =
+  | ProRaceTacticUiKey
+  | TrialPresetSegmentKey
+  | null;
+
 export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   conservative: "保守",
   standard: "標準(堅実)",
@@ -27,6 +36,8 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   gamble: "勝負",
   focus: "利益最大",
   defensive: "別券種",
+  steady: "堅実",
+  l4_participation: "参戦(L4)",
 };
 
 /** U4 本線外・履歴表示用の長ラベル（UI 選択肢には出さない） */
@@ -119,7 +130,7 @@ export function isLegacyV2AggressiveSnapshot(
 export function normalizeProRaceTacticForUi(
   value: ProRaceTacticKey | null | undefined,
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
-): ProRaceTacticUiKey | null {
+): ProRaceTacticUiSelection {
   if (value == null || value === "standard") {
     return null;
   }
@@ -133,6 +144,9 @@ export function normalizeProRaceTacticForUi(
   }
   if (value === "defensive") {
     return "defensive";
+  }
+  if (value === "steady" || value === "l4_participation") {
+    return value;
   }
   return null;
 }
@@ -155,9 +169,15 @@ export function getProRaceTacticHeadingSegment(
 
 export function resolveProRaceTacticDisplayLabel(
   rawValue: ProRaceTacticKey | null | undefined,
-  uiValue: ProRaceTacticUiKey | null,
+  uiValue: ProRaceTacticUiSelection,
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
 ): string {
+  if (rawValue === "steady" || uiValue === "steady") {
+    return "堅実（試験 · shadow · 6〜8% 帯）";
+  }
+  if (rawValue === "l4_participation" || uiValue === "l4_participation") {
+    return "参戦(L4)（試験 · shadow · 10〜14% 帯）";
+  }
   if (uiValue == null) {
     if (rawValue === "conservative" || rawValue === "diversify") {
       return PRO_RACE_TACTIC_LEGACY_SELECTED_LABELS[rawValue];

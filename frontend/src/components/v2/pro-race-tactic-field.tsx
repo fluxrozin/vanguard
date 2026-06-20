@@ -11,6 +11,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  fromTrialPresetSegmentValue,
+  getTrialPresetUiChoices,
+  trialPresetSegmentValue,
+  TRIAL_PRESET_UI_DISABLED_REASON,
+  type ProRaceTacticFieldValue,
+} from "@/constants/preset-trial-ui";
+import {
   PRO_RACE_TACTIC_HINTS,
   PRO_RACE_TACTIC_SEALED_REASON,
   getProRaceTacticUiChoices,
@@ -32,13 +39,18 @@ const PRO_RACE_TACTIC_SEGMENT_VALUE = {
   standard: "standard",
 } as const;
 
-function toProRaceTacticSegmentValue(value: ProRaceTacticUiKey | null): string {
+function toSegmentValue(value: ProRaceTacticFieldValue): string {
+  if (value === "steady" || value === "l4_participation") {
+    return trialPresetSegmentValue(value);
+  }
   return value ?? PRO_RACE_TACTIC_SEGMENT_VALUE.standard;
 }
 
-function fromProRaceTacticSegmentValue(
-  value: string,
-): ProRaceTacticUiKey | null {
+function fromSegmentValue(value: string): ProRaceTacticFieldValue {
+  const trialKey = fromTrialPresetSegmentValue(value);
+  if (trialKey) {
+    return trialKey;
+  }
   if (value === PRO_RACE_TACTIC_SEGMENT_VALUE.standard) {
     return null;
   }
@@ -50,8 +62,8 @@ export type ProRaceTacticBudgetCaps = Partial<
 >;
 
 interface ProRaceTacticFieldProps {
-  value: ProRaceTacticUiKey | null;
-  onChange: (value: ProRaceTacticUiKey | null) => void;
+  value: ProRaceTacticFieldValue;
+  onChange: (value: ProRaceTacticFieldValue) => void;
   disabled?: boolean;
   tacticBudgetCaps?: ProRaceTacticBudgetCaps | null;
   tacticStreakReference?: ProRaceTacticStreakReference | null;
@@ -83,6 +95,15 @@ function resolveTacticBudgetCap(
   return caps[key];
 }
 
+function resolveDisplayUiKey(
+  value: ProRaceTacticFieldValue,
+): ProRaceTacticUiKey | null {
+  if (value === "steady" || value === "l4_participation") {
+    return null;
+  }
+  return value;
+}
+
 export function ProRaceTacticField({
   value,
   onChange,
@@ -94,12 +115,15 @@ export function ProRaceTacticField({
   sealedTactics = null,
 }: ProRaceTacticFieldProps) {
   const choices = getProRaceTacticUiChoices();
-  const selectedLabel = resolveProRaceTacticDisplayLabel(
-    rawProRaceTactic,
-    value,
-    { tacticProfileVersion },
-  );
-  const streakTacticKey = value ?? "standard";
+  const trialChoices = getTrialPresetUiChoices();
+  const displayUiKey = resolveDisplayUiKey(value);
+  const selectedLabel =
+    value === "steady" || value === "l4_participation"
+      ? resolveProRaceTacticDisplayLabel(value, null, { tacticProfileVersion })
+      : resolveProRaceTacticDisplayLabel(rawProRaceTactic, displayUiKey, {
+          tacticProfileVersion,
+        });
+  const streakTacticKey = displayUiKey ?? "standard";
   const streakSummary = formatProRaceTacticStreakSummary(
     resolveProRaceTacticStreakRow(tacticStreakReference, streakTacticKey),
   );
@@ -113,22 +137,26 @@ export function ProRaceTacticField({
       <TooltipProvider delayDuration={300}>
         <SegmentedControl
           type="single"
-          value={toProRaceTacticSegmentValue(value)}
+          value={toSegmentValue(value)}
           onValueChange={(next) => {
             if (!next) {
               return;
             }
-            const uiKey = fromProRaceTacticSegmentValue(next);
-            if (isProRaceTacticSealedForUi(uiKey, sealedTactics)) {
+            const fieldValue = fromSegmentValue(next);
+            if (
+              fieldValue !== "steady" &&
+              fieldValue !== "l4_participation" &&
+              isProRaceTacticSealedForUi(fieldValue, sealedTactics)
+            ) {
               return;
             }
-            onChange(uiKey);
+            onChange(fieldValue);
           }}
           disabled={disabled}
           className="h-auto flex-wrap gap-1"
         >
           {choices.map((choice) => {
-            const segmentValue = toProRaceTacticSegmentValue(choice.value);
+            const segmentValue = toSegmentValue(choice.value);
             const hintKey = choice.value ?? "standard";
             const sealed = isProRaceTacticSealedForUi(
               choice.value,
@@ -175,6 +203,38 @@ export function ProRaceTacticField({
               </SegmentedControlItem>
             );
           })}
+          {trialChoices.map((trial) => (
+            <SegmentedControlItem
+              key={trial.segmentKey}
+              value={trialPresetSegmentValue(trial.segmentKey)}
+              aria-label={`${trial.label}（試験）`}
+              disabled={!trial.apiWired || disabled}
+              className={cn(
+                "min-w-[4.5rem] flex-1 px-2 py-1.5 text-xs",
+                !trial.apiWired && "opacity-70",
+              )}
+            >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="flex w-full flex-col items-center justify-center gap-0.5">
+                    <span>{trial.label}</span>
+                    <span className="text-muted-foreground/60 text-[10px] font-normal">
+                      試験
+                    </span>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs text-xs">
+                  {!trial.apiWired ? (
+                    <>
+                      {TRIAL_PRESET_UI_DISABLED_REASON}
+                      <br />
+                    </>
+                  ) : null}
+                  {trial.hint}
+                </TooltipContent>
+              </Tooltip>
+            </SegmentedControlItem>
+          ))}
         </SegmentedControl>
       </TooltipProvider>
       {streakSummary ? (
@@ -188,3 +248,5 @@ export function ProRaceTacticField({
     </div>
   );
 }
+
+export type { ProRaceTacticFieldValue };

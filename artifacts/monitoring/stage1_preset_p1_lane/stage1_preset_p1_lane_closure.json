@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-06-19T21:15:47.386630+00:00",
+  "method": "stage1_preset_p1_lane",
+  "steady_preset": {
+    "label": "堅実(新規候補)",
+    "remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+    "psych_profile": "v1",
+    "reference_band_pct": [
+      6.0,
+      8.0
+    ],
+    "shadow_bt_json": "artifacts/monitoring/u4_triple_preset_shadow_bt_steady_preset_shadow_b2.json",
+    "metrics": {
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "n_bets": 315,
+      "total_profit_jpy": 339680
+    },
+    "live_collect_metrics": {
+      "purchase_rate": 0.06309211852449104,
+      "roi_pct": 234.84716157205239,
+      "n_bets": 315,
+      "total_profit_jpy": 339680
+    },
+    "band_assessment": "in_band",
+    "roi_target_pct": 200.0,
+    "roi_met": true
+  },
+  "l4_participation_preset": {
+    "label": "L4 hybrid 参戦候補",
+    "frame": "gate7d_milp_combo_audit · v3 OOF",
+    "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
+    "metrics": {
+      "purchase_rate": 0.11711348518443862,
+      "roi_pct": 92.30487549696589,
+      "n_bets": 597,
+      "total_profit_jpy": -36775
+    },
+    "live_collect_metrics": {
+      "purchase_rate": 0.11711348518443862,
+      "roi_pct": 92.30487549696589,
+      "n_bets": 597,
+      "total_profit_jpy": -36775,
+      "gate_meta": {
+        "gate7d_trial": 21,
+        "gate7d_source": "artifacts/monitoring/stage1_l4_postpurchase_gate_v7/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "fpa015_l4_cache"
+      }
+    },
+    "reference_band_pct": [
+      10.0,
+      14.0
+    ],
+    "band_assessment": "in_band",
+    "participation_10pct_met": true
+  },
+  "shadow_b5_reference": {
+    "purchase_rate": 0.06309211852449104,
+    "roi_pct": 234.84716157205239,
+    "n_bets": 315,
+    "total_profit_jpy": 339680
+  },
+  "jaccard_shadow_steady_vs_l4_hybrid": {
+    "overlap_n": 4,
+    "keys_a": 315,
+    "keys_b": 597,
+    "overlap_pct_of_a": 0.012698412698412698,
+    "overlap_pct_of_b": 0.006700167504187605,
+    "jaccard": 0.004405286343612335
+  },
+  "independence_ok": true,
+  "p1_done": {
+    "steady_shadow_design": true,
+    "l4_participation_10pct": true,
+    "jaccard_recorded": true
+  }
+}

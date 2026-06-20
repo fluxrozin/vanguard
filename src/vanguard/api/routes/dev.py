@@ -27,6 +27,7 @@ from vanguard.services.dev_inspection_service import (
     run_dev_dry_run_prediction,
 )
 from vanguard.services.prediction_service import get_latest_prediction, get_prediction_by_version
+from vanguard.services.preset_trial_runtime import TrialPresetNotEnabledError
 from vanguard.services.tactic_profile import SealedProRaceTacticError
 
 router = APIRouter(prefix="/dev", tags=["dev"])
@@ -94,6 +95,15 @@ def post_race_predict_dry_run(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={
                 "code": "PRO_RACE_TACTIC_SEALED",
+                "message": str(exc),
+                "details": {"pro_race_tactic": body.pro_race_tactic},
+            },
+        ) from exc
+    except TrialPresetNotEnabledError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "code": "TRIAL_PRESET_NOT_ENABLED",
                 "message": str(exc),
                 "details": {"pro_race_tactic": body.pro_race_tactic},
             },

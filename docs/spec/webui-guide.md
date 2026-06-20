@@ -873,6 +873,20 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 
 合議正本: [quarterly psych minutes 2026-06-09](../analysis/evidence/doctrine_integration_quarterly_psych_absorbers_council_minutes_20260609.md)（#21 再確認）
 
+#### 9.4.5.4 試験プリセット UI（2026-06-20 · dev のみ）
+
+**正本 evidence**: [`stage1_preset_frontend_ui_design_20260620.md`](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md)
+
+| 項目      | 仕様                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 本番 UI   | **3 択** — 標準(堅実) / 利益最大 / 別券種（§9.4.5.1 どおり）                                                            |
+| 試験 UI   | `NEXT_PUBLIC_TRIAL_PRESET_UI=1` 時に **+2 ボタン**（堅実 · 参戦(L4)）— **選択可**（`VANGUARD_TRIAL_PRESET_API=1` 必須） |
+| API       | `pro_race_tactic=steady` · `l4_participation` — **開発 Shadow のみ** · 本番 TOML 自動反映禁止                           |
+| 実装      | `preset-trial-ui.ts` · `pro-race-tactic-field.tsx`                                                                      |
+| 本番 TOML | **自動反映禁止**                                                                                                        |
+
+**名称注意**: 本番ボタン「標準(堅実)」と試験「堅実」は **別スロット**（購入率参考帯 14〜20% vs 6〜8%）。
+
 #### 9.4.6 PLAY 買い方（通常 / 勝負 — **廃止済み 2026-06-04**）
 
 **廃止済み**。旧 PLAY モードの `play_race_stance`（通常 / 勝負）は実装から削除した。勝負相当の挙動は **PRO 1 レース**の戦術 **「利益最大」**（`pro_race_tactic=focus`）で選択する（§9.4.5.1）。詳細は [証跡](../analysis/evidence/play_mode_removal_20260604.md)。

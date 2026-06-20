@@ -351,6 +351,11 @@ class ApiSettings(BaseSettings):
             "0 (既定) では監視のみ (ダッシュボード・週次 JSON) で本番購入は止めない。"
         ),
     )
+    trial_preset_api_enabled: bool = Field(
+        default=False,
+        alias="VANGUARD_TRIAL_PRESET_API",
+        description="1 のとき trial_presets (steady / l4_participation) を predict API で受け付ける (開発 Shadow)。",
+    )
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 
