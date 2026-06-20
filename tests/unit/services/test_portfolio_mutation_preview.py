@@ -344,6 +344,33 @@ def test_mutation_preview_api_roundtrip(client: TestClient, tmp_path: Path, monk
     assert commit_resp.status_code == 200
 
 
+def test_mutation_api_rejects_double_commit(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """同一 preview_hash の二重 commit が API で 422 になること (R-idemp-001)."""
+    monkeypatch.chdir(tmp_path)
+    preview_resp = client.post(
+        "/api/portfolio/mutation/preview",
+        json={"mutation_kind": "bankroll_adjustment", "bankroll_delta_jpy": 5000},
+    )
+    assert preview_resp.status_code == 200
+    preview_hash = preview_resp.json()["preview_hash"]
+
+    first_commit = client.post(
+        "/api/portfolio/mutation/commit",
+        json={"preview_hash": preview_hash, "mutation_kind": "bankroll_adjustment"},
+    )
+    assert first_commit.status_code == 200
+
+    second_commit = client.post(
+        "/api/portfolio/mutation/commit",
+        json={"preview_hash": preview_hash, "mutation_kind": "bankroll_adjustment"},
+    )
+    assert second_commit.status_code == 422
+
+
 def test_temporary_guardrail_preview_with_expiry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """一時調整プレビューが期限付きで受理されること."""
     monkeypatch.chdir(tmp_path)
