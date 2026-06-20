@@ -39,3 +39,29 @@ def test_early_stopping_eval_frame_uses_train_inner_split_only() -> None:
     eval_df = _resolve_early_stopping_eval_frame(fit_df)
     assert len(eval_df) < len(fit_df)
     assert set(eval_df["race_date"]).issubset(set(fit_df["race_date"]))
+
+
+def test_early_stopping_eval_frame_excludes_outer_test_dates() -> None:
+    """outer test 期間の日付が early stopping eval に混入しないこと (R-leak-001)."""
+    import pandas as pd
+
+    from vanguard.analysis.model import _resolve_early_stopping_eval_frame
+
+    fit_dates = [f"2024-01-{d:02d}" for d in range(1, 16)]
+    test_dates = [f"2024-01-{d:02d}" for d in range(16, 21)]
+    fit_df = pd.DataFrame(
+        {
+            "race_date": fit_dates,
+            "feature_a": range(len(fit_dates)),
+            "target_win": [0, 1] * (len(fit_dates) // 2) + [0] * (len(fit_dates) % 2),
+        }
+    )
+    test_df = pd.DataFrame(
+        {
+            "race_date": test_dates,
+            "feature_a": range(100, 100 + len(test_dates)),
+            "target_win": [1, 0] * (len(test_dates) // 2) + [1] * (len(test_dates) % 2),
+        }
+    )
+    eval_df = _resolve_early_stopping_eval_frame(fit_df)
+    assert set(eval_df["race_date"]).isdisjoint(set(test_df["race_date"]))

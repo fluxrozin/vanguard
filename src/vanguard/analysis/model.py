@@ -2059,6 +2059,8 @@ def run_walk_forward(
     include_rest_pattern: bool = False,
     include_prev_time_delta: bool = False,
     include_form_peak_index: bool = False,
+    include_horse_pagerank: bool = False,
+    include_horse_nmf: bool = False,
     importance_audit_enabled: bool = False,
     importance_audit_top_n: int = 20,
     permutation_n_repeats: int = 3,
@@ -2187,6 +2189,8 @@ def run_walk_forward(
         include_rest_pattern=include_rest_pattern,
         include_prev_time_delta=include_prev_time_delta,
         include_form_peak_index=include_form_peak_index,
+        include_horse_pagerank=include_horse_pagerank,
+        include_horse_nmf=include_horse_nmf,
         layer1_pure=layer1_pure,
         layer1_t6_market_stage=layer1_t6_market_stage,
     )
@@ -2448,16 +2452,16 @@ def run_walk_forward(
             cb_model = _build_catboost_classifier(catboost_params)
             if sample_weight is not None:
                 cb_pool_fit = cb.Pool(x_fit, y_fit, weight=sample_weight)
-                cb_pool_eval = cb.Pool(x_test, y_test)
+                cb_pool_eval = cb.Pool(x_eval, y_eval)
                 cb_model.fit(cb_pool_fit, eval_set=cb_pool_eval)
             else:
-                cb_model.fit(x_fit, y_fit, eval_set=(x_test, y_test))
+                cb_model.fit(x_fit, y_fit, eval_set=(x_eval, y_eval))
             cb_elapsed_sec = time.perf_counter() - cb_train_started_at
             train_elapsed_sec += cb_elapsed_sec
         if ensemble and ensemble_include_xgboost:
             xgb_train_started_at = time.perf_counter()
             xgb_model = _build_xgb_classifier(xgboost_params, random_state=random_state)
-            xgb_fit_kw: dict[str, Any] = {"eval_set": [(x_test, y_test)], "verbose": False}
+            xgb_fit_kw: dict[str, Any] = {"eval_set": [(x_eval, y_eval)], "verbose": False}
             if sample_weight is not None:
                 xgb_model.fit(x_fit, y_fit, sample_weight=sample_weight, **xgb_fit_kw)
             else:
