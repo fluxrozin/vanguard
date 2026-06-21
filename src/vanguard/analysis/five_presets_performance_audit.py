@@ -334,9 +334,26 @@ def build_performance_audit_lineage(
         "lineup_mode": cfg.lineup_mode,
     }
     comparison_targets: list[dict[str, str]] = []
-    slots = resolve_audit_slots(cfg)
+    if str(artifact.get("lineup_mode", "")) == "standard_preset_candidates":
+        from vanguard.analysis.standard_preset_candidate_comparison_audit import (
+            PACKAGE_VERSION as CANDIDATE_PACKAGE_VERSION,
+        )
+        from vanguard.analysis.standard_preset_candidate_comparison_audit import (
+            PROMOTION_REFERENCE as CANDIDATE_PROMOTION_REFERENCE,
+        )
+        from vanguard.analysis.standard_preset_candidate_comparison_audit import (
+            STANDARD_PRESET_CANDIDATE_SLOTS,
+        )
+
+        preset_package_block["package_version"] = CANDIDATE_PACKAGE_VERSION
+        preset_package_block["promotion_reference"] = CANDIDATE_PROMOTION_REFERENCE
+        preset_package_block["lineup_mode"] = "standard_preset_candidates"
+        slots = STANDARD_PRESET_CANDIDATE_SLOTS
+    else:
+        slots = resolve_audit_slots(cfg)
+    candidate_lineup = str(artifact.get("lineup_mode", "")) == "standard_preset_candidates"
     for slot in slots:
-        if cfg.lineup_mode == "u4_production":
+        if cfg.lineup_mode == "u4_production" or candidate_lineup:
             selector_mode = slot.selector_id.replace("_portfolio_selector", "").replace("_marginal", "")
             selector_id = slot.selector_id
             preset_version = slot.preset_version
