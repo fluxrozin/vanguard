@@ -8,6 +8,7 @@ import pandas as pd
 
 from vanguard.analysis.phase_t_t6_q_asset_reconnect import (
     PROMOTED_CANDIDATE_ID,
+    PROMOTED_OOF_PRO_QUINT_SCORE_COLUMNS,
     RELEASE_C_WINDOW_KEY,
     T_G6_SUBWINDOW_ROI_MIN,
     _normalize_promoted_oof_frame,
@@ -37,10 +38,23 @@ def _synthetic_oof(*, n_races: int = 5) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def test_normalize_promoted_oof_uses_calibrated_score() -> None:
-    """calibrated_score が pred_proba に写されること."""
+def test_normalize_promoted_oof_prefers_pred_proba_column() -> None:
+    """pred_proba 列がある場合は calibrated_score で上書きしないこと."""
     frame = _normalize_promoted_oof_frame(_synthetic_oof())
-    assert (frame["pred_proba"] == frame["calibrated_score"]).all()
+    raw = _synthetic_oof()
+    assert (frame["pred_proba"] == raw["pred_proba"]).all()
+
+
+def test_normalize_promoted_oof_falls_back_to_calibrated_score() -> None:
+    """pred_proba 列が無い場合は calibrated_score を使うこと."""
+    frame = _synthetic_oof().drop(columns=["pred_proba"])
+    normalized = _normalize_promoted_oof_frame(frame)
+    assert (normalized["pred_proba"] == frame["calibrated_score"]).all()
+
+
+def test_promoted_oof_score_column_priority() -> None:
+    """pro_quint スコア列の優先順位が pred_proba → calibrated_score であること."""
+    assert PROMOTED_OOF_PRO_QUINT_SCORE_COLUMNS == ("pred_proba", "calibrated_score")
 
 
 def test_evaluate_t_g6_pending_when_holdout_not_ready() -> None:

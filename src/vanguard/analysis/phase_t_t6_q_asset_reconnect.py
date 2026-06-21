@@ -128,15 +128,27 @@ def build_t6_policy_section(*, run_mode: T6Mode) -> dict[str, object]:
     }
 
 
+PROMOTED_OOF_PRO_QUINT_SCORE_COLUMNS: tuple[str, ...] = ("pred_proba", "calibrated_score")
+
+
+def _resolve_pro_quint_score_series(frame: pd.DataFrame) -> pd.Series:
+    """pro_quint 入力用スコア列を解決する (pred_proba 優先 · calibrated_score フォールバック)."""
+    for column in PROMOTED_OOF_PRO_QUINT_SCORE_COLUMNS:
+        if column not in frame.columns:
+            continue
+        series = pd.to_numeric(frame[column], errors="coerce")
+        if series.notna().any():
+            return series.clip(1e-6, 1.0 - 1e-6)
+    msg = "pred_proba / calibrated_score のいずれかが promoted OOF に必要"
+    raise ValueError(msg)
+
+
 def _normalize_promoted_oof_frame(frame: pd.DataFrame) -> pd.DataFrame:
-    """pro_quint 用 OOF に calibrated_score を pred_proba として載せる."""
+    """pro_quint 用 OOF に解決済みスコアを pred_proba として載せる."""
     work = frame.copy()
     if "race_date" in work.columns:
         work["race_date"] = pd.to_datetime(work["race_date"], errors="coerce")
-    if "calibrated_score" not in work.columns:
-        msg = "calibrated_score 列が無い promoted OOF"
-        raise ValueError(msg)
-    work["pred_proba"] = pd.to_numeric(work["calibrated_score"], errors="coerce").clip(1e-6, 1.0 - 1e-6)
+    work["pred_proba"] = _resolve_pro_quint_score_series(work)
     if "odds" not in work.columns and "pre_race_odds_t6" in work.columns:
         work["odds"] = pd.to_numeric(work["pre_race_odds_t6"], errors="coerce")
     if "popularity" not in work.columns and "pre_race_popularity_t6" in work.columns:
@@ -613,7 +625,7 @@ def build_phase_t6_artifact(
     )
 
     notes = [
-        f"L1={PROMOTED_CANDIDATE_ID} · calibrated_score を pro_quint pred_proba に使用。",
+        f"L1={PROMOTED_CANDIDATE_ID} · pro_quint pred_proba は pred_proba 列優先 (無ければ calibrated_score)。",
         "Q3/Q4/Q5 + pro_quint 5 preset を再接続 (本番 TOML/flag 変更なし)。",
         f"holdout={RELEASE_C_WINDOW_KEY} のみ T-G6 判定対象。eval 窓は採用根拠にしない。",
         "sealed_2026Q2 は Phase T fit/tuning 禁止。",
