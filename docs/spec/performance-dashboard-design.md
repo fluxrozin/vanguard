@@ -1,6 +1,6 @@
 # 競馬予測システム 性能ダッシュボード設計書
 
-**Status**: **Implemented（Perf-1〜4）**（2026-05-28 MVP §15.1 + §15.2 一括完了。Perf-5 は次四半期候補）
+**Status**: **Implemented（Perf-1〜5）**（2026-05-28 Perf-1〜4 · 2026-06-20 Perf-5 — [`doctrine_integration_perf5_closure_20260620.md`](../analysis/evidence/doctrine_integration_perf5_closure_20260620.md)）
 
 **実装証跡**: [`doctrine_integration_P17_performance_dashboard_impl_20260528.md`](../analysis/evidence/doctrine_integration_P17_performance_dashboard_impl_20260528.md)
 

@@ -317,11 +317,7 @@ def _prediction_summary(latest: LatestPredictionResponse | None) -> str:
 
 
 def _portfolio_params_section(params: PortfolioParams) -> str:
-    from vanguard.analysis.guardrail_multiplier import (
-        build_live_guardrail_snapshot,
-        build_weekly_guardrail_monitoring_snapshot,
-        is_live_weekly_guardrail_enabled,
-    )
+    from vanguard.analysis.guardrail_multiplier import build_weekly_guardrail_monitoring_snapshot
 
     nb = params.no_bet
     snapshot = {
@@ -335,7 +331,7 @@ def _portfolio_params_section(params: PortfolioParams) -> str:
         "guardrail_multiplier": params.guardrail_multiplier,
         "max_bet_per_race": params.max_bet_per_race,
         "max_bet_per_day": params.max_bet_per_day,
-        "live_weekly_guardrail_enabled": is_live_weekly_guardrail_enabled(),
+        "live_weekly_guardrail_enabled": False,
     }
     lines = [
         "## ポートフォリオ戦略パラメータ (本番 TOML + runtime override)",
@@ -343,32 +339,18 @@ def _portfolio_params_section(params: PortfolioParams) -> str:
         _json_block(snapshot),
         "",
     ]
-    if is_live_weekly_guardrail_enabled():
-        guardrail = build_live_guardrail_snapshot(params=params)
-        lines.extend(
-            [
-                "## 週次ガードレール状態 (本番予測に適用中)",
-                "",
-                _json_block(guardrail),
-                "",
-                "購入停止中 (`staking_mode=halt`) のとき、ML 推論は成功していても候補チケットは 0 件になる。"
-                "見送り理由が `EV_BELOW_THRESHOLD` だけでは halt 主因を見落としうる。",
-                "",
-            ]
-        )
-    else:
-        monitoring = build_weekly_guardrail_monitoring_snapshot()
-        lines.extend(
-            [
-                "## 週次ガードレール監視 (本番予測には未適用)",
-                "",
-                _json_block(monitoring),
-                "",
-                "`VANGUARD_LIVE_GUARDRAIL_ENABLED=0` のため、週次の停止・縮小信号はダッシュボード監視のみ。"
-                "本番予測の賭け金には反映されない。",
-                "",
-            ]
-        )
+    monitoring = build_weekly_guardrail_monitoring_snapshot()
+    lines.extend(
+        [
+            "## 週次ガードレール監視 (本番予測には未適用 · AUD-30)",
+            "",
+            _json_block(monitoring),
+            "",
+            "週次の停止・縮小信号はダッシュボード監視のみ。"
+            "本番予測の賭け金には反映されない (runtime override の手動縮小のみ適用)。",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
