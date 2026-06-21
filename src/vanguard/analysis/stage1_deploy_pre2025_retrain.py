@@ -154,6 +154,22 @@ def copy_stage1_models(*, source_dir: Path, target_dir: Path) -> list[str]:
     return copied
 
 
+def promote_canonical_stage1_models(
+    *,
+    source_dir: Path,
+    canonical_dir: Path = DEFAULT_CANONICAL_MODELS,
+) -> list[str]:
+    """採用確定 Run の models を本番 canonical へ明示反映する."""
+    copied = copy_stage1_models(source_dir=source_dir, target_dir=canonical_dir)
+    logger.info(
+        "canonical_stage1_promoted",
+        source_dir=str(source_dir),
+        canonical_dir=str(canonical_dir),
+        n_files=len(copied),
+    )
+    return copied
+
+
 def find_latest_run_dir(run_root: Path) -> Path:
     """output_root/<run_name>/<timestamp>/ の最新 run を返す."""
     if not run_root.is_dir():

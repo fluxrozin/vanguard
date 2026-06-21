@@ -9,6 +9,7 @@ from vanguard.analysis.stage1_deploy_pre2025_retrain import (
     build_pre2025_retrain_paths,
     copy_stage1_models,
     find_latest_run_dir,
+    promote_canonical_stage1_models,
     restore_canonical_stage1_models,
 )
 
@@ -44,6 +45,19 @@ def test_copy_stage1_models(tmp_path: Path) -> None:
     copied = copy_stage1_models(source_dir=source, target_dir=target)
     assert "stage1_model.joblib" in copied
     assert (target / "stage1_model.joblib").is_file()
+
+
+def test_promote_canonical_stage1_models(tmp_path: Path) -> None:
+    source = tmp_path / "run" / "models"
+    canonical = tmp_path / "canonical"
+    source.mkdir(parents=True)
+    canonical.mkdir()
+    (source / "stage1_model.joblib").write_bytes(b"promoted")
+    (canonical / "stage1_model.joblib").write_bytes(b"old")
+
+    copied = promote_canonical_stage1_models(source_dir=source, canonical_dir=canonical)
+    assert copied == ["stage1_model.joblib"]
+    assert (canonical / "stage1_model.joblib").read_bytes() == b"promoted"
 
 
 def test_find_latest_run_dir(tmp_path: Path) -> None:
