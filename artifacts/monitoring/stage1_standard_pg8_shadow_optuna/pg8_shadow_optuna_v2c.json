@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-19T20:59:23.684369+00:00",
+  "generated_at": "2026-06-21T03:57:53.660200+00:00",
   "method": "pg8_shadow_contract_optuna",
   "evaluation_contract": "u4_production_lineup_audit · v2c OOF · PG-8 only · no free_bet_types",
   "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
