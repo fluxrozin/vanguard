@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-06-20T13:55:00+00:00",
+  "method": "combo87106_round4_round5_divergence_investigation",
+  "observation_rounds": {
+    "round_4": "2026-06-13",
+    "round_5": "2026-06-20"
+  },
+  "verdict": {
+    "primary_cause": "oof_artifact_loss",
+    "secondary_factor": "materialize_calibrated_score_vs_pred_proba",
+    "code_regression_since_round4": false,
+    "round5_review_required_upheld": true
+  },
+  "round_4_git_artifact": {
+    "commit": "94144a3",
+    "baseline_standard": {
+      "n_bets": 791,
+      "roi_pct": 137.8,
+      "purchase_rate_pct": 17.9
+    },
+    "combo87106_standard": {
+      "n_bets": 16,
+      "roi_pct": 222.6,
+      "purchase_rate_pct": 0.38
+    }
+  },
+  "round_5_regenerated_oof": {
+    "materialize_calibrated_score": {
+      "baseline_n_bets": 6,
+      "baseline_roi_pct": 0.0,
+      "combo_n_bets": 0,
+      "combo_roi_pct": 0.0
+    },
+    "pred_proba_column_ab_test": {
+      "baseline_n_bets": 30,
+      "baseline_roi_pct": 229.5,
+      "combo_n_bets": 0,
+      "combo_roi_pct": null,
+      "note": "同一再生成 OOF · COMBO overlay は依然 0 件"
+    }
+  },
+  "code_diff_since_round4": {
+    "combo87106_observation_py": "unchanged",
+    "phase_p1_unreflected_impl_bt_py": "unchanged",
+    "phase_p1_unreflected_impl_closure_py": "unchanged",
+    "standard_v3_unified_comparison_py": "unchanged"
+  },
+  "recommendations": [
+    "promoted L1 OOF (t5/t6) の月次バックアップ義務化",
+    "materialize が calibrated_score を pred_proba に写す仕様の合議見直し",
+    "round 4 数値は git JSON 正本として参照専用 · 再生成 OOF では再現不可"
+  ]
+}

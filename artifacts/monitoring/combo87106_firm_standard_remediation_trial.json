@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-06-21T00:52:18.528390+00:00",
+  "approach": "combo87106_firm_standard_remediation_trial",
+  "approach_version": "firm_standard_remediation_v1",
+  "firm_bounded_only": {
+    "standard": {
+      "roi_pct": null,
+      "n_bets": 0,
+      "n_races": 0
+    },
+    "artifact": "artifacts/monitoring/p1_unreflected_impl_closure_runs/firm_bounded_only_remediation_trial.json"
+  },
+  "firm_bounded_standard_remediation": {
+    "standard": {
+      "roi_pct": 106.43153526970954,
+      "n_bets": 76,
+      "n_races": 38
+    },
+    "artifact": "artifacts/monitoring/p1_unreflected_impl_closure_runs/firm_bounded_standard_remediation_trial.json"
+  },
+  "verdict": {
+    "standard_n_bets_improved": true,
+    "success_n_bets_ge_1": true,
+    "overall": "SHADOW_TRIAL_PASS",
+    "production_toml_change": false
+  },
+  "notes": [
+    "B2 Shadow 研究 — firm_bounded ベースに deploy remediation 標準レバーのみ追加。",
+    "COMBO-87106 overlay TOML は変更しない。",
+    "remediation: artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json"
+  ]
+}

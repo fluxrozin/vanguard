@@ -29,6 +29,11 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="既存 combo87106_combo_bt.json を使い BT 再実行を省略",
     )
+    parser.add_argument(
+        "--backup-oof-first",
+        action="store_true",
+        help="BT 再実行前に promoted L1 OOF をバックアップ (B3)",
+    )
     return parser.parse_args()
 
 
@@ -42,6 +47,7 @@ def main() -> None:
             md_path=args.md_path,
             previous_json=args.previous_json,
             skip_bt_rerun=args.skip_bt_rerun,
+            backup_oof_first=args.backup_oof_first,
         ),
     )
     logger.info(

@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-06-20T13:01:02.569712+00:00",
+  "approach": "combo87106_continue_observation",
+  "approach_version": "observation_v5",
+  "observation_round": 5,
+  "reference_u1_json": "artifacts/monitoring/combo87106_shadow_deepening_20260609.json",
+  "previous_observation_json": "artifacts/monitoring/combo87106_observation_20260613.json",
+  "combo87106_standard_roi_pct": 0.0,
+  "reference_standard_roi_pct": 222.6,
+  "delta_vs_reference_pp": -222.6,
+  "within_5pp": false,
+  "baseline_standard_roi_pct": 0.0,
+  "delta_vs_baseline_pp": 0.0,
+  "n_bets_pro_quint": 0,
+  "verdict": {
+    "reproduction": "FAIL",
+    "n_bets": "WARN",
+    "overall": "REVIEW_REQUIRED",
+    "production_toml_change": false
+  },
+  "commands": [
+    "COMBO-87106 combo BT re-run (phase_p1_unreflected_impl_closure._run_combo_bt)",
+    "combo artifact: artifacts/monitoring/p1_unreflected_impl_closure_runs/combo87106_combo_bt.json"
+  ],
+  "notes": [
+    "v40 V2 / v41 W3 round 5 — post FPA/指南書ギャップ コード状態で再実行。",
+    "U1 参照 ±5.0pp 以内: False。n_bets=0。",
+    "本番 TOML 自動反映なし。次回観察は定期(月次目安)。"
+  ]
+}
