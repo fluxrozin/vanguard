@@ -98,6 +98,13 @@ class RunConfig(BaseModel):
     db_retry_count: int = 3
     db_retry_wait_seconds: float = 5.0
     db_statement_timeout_ms: int | None = None
+    promote_models_to_canonical: bool = Field(
+        default=False,
+        description=(
+            "Walk-Forward 完走後に run 配下 models に加え artifacts/models へも反映する。"
+            "Shadow / ablation 既定は false — 採用確定 Run のみ true にすること。"
+        ),
+    )
 
 
 class PeriodConfig(BaseModel):
@@ -473,6 +480,7 @@ class ProfitabilityCliOverrides:
     run_name_suffix: str = ""
     single_ev_threshold: float | None = None
     single_slippage_rate: float | None = None
+    promote_models_to_canonical: bool | None = None
 
 
 def apply_profitability_cli_overrides(
@@ -493,6 +501,8 @@ def apply_profitability_cli_overrides(
         period = period.model_copy(update={"test_start": overrides.test_start})
     if overrides.test_end is not None:
         period = period.model_copy(update={"test_end": overrides.test_end})
+    if overrides.promote_models_to_canonical is not None:
+        run = run.model_copy(update={"promote_models_to_canonical": overrides.promote_models_to_canonical})
     ev_one = overrides.single_ev_threshold
     slip_one = overrides.single_slippage_rate
     if (ev_one is None) ^ (slip_one is None):
@@ -1904,6 +1914,32 @@ def _profitability_run_scenario_evaluation(
     return scenario_df, best_bets, best_daily, best_result
 
 
+def _save_wf_model_artifacts(
+    artifacts: ModelArtifacts,
+    run_dir: Path,
+    *,
+    promote_models_to_canonical: bool,
+    canonical_models_dir: Path | None = None,
+) -> None:
+    """Walk-Forward モデル成果物を run 配下へ保存し、明示時のみ canonical へ反映する."""
+    save_model_artifacts(artifacts, run_dir / "models")
+    if not promote_models_to_canonical:
+        logger.info(
+            "モデルアーティファクトを run 配下のみ保存",
+            run_copy=str(run_dir / "models"),
+            promote_models_to_canonical=False,
+        )
+        return
+    models_dir = canonical_models_dir or Path("artifacts/models")
+    save_model_artifacts(artifacts, models_dir)
+    logger.info(
+        "モデルアーティファクトを保存完了",
+        canonical=str(models_dir),
+        run_copy=str(run_dir / "models"),
+        promote_models_to_canonical=True,
+    )
+
+
 def _profitability_export_wf_csv_bundle(
     wf: WalkForwardResult,
     run_dir: Path,
@@ -1911,6 +1947,8 @@ def _profitability_export_wf_csv_bundle(
     best_bets: pd.DataFrame,
     best_daily: pd.DataFrame,
     predictions: pd.DataFrame,
+    promote_models_to_canonical: bool = False,
+    canonical_models_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, dict[str, float], dict[str, float] | None, float | None]:
     """フォールド要約・重要度・予測 CSV とモデルアーティファクトを書き出す."""
     fold_summary = pd.DataFrame(
@@ -2005,10 +2043,12 @@ def _profitability_export_wf_csv_bundle(
     predictions.to_csv(run_dir / "predictions.csv", index=False)
 
     if wf.model_artifacts is not None:
-        models_dir = Path("artifacts/models")
-        save_model_artifacts(wf.model_artifacts, models_dir)
-        save_model_artifacts(wf.model_artifacts, run_dir / "models")
-        logger.info("モデルアーティファクトを保存完了", canonical=str(models_dir), run_copy=str(run_dir / "models"))
+        _save_wf_model_artifacts(
+            wf.model_artifacts,
+            run_dir,
+            promote_models_to_canonical=promote_models_to_canonical,
+            canonical_models_dir=canonical_models_dir,
+        )
 
     return feature_importance_df, diverse_leg_mean, meta_mean_coef, meta_mean_intercept
 
@@ -2064,6 +2104,7 @@ def run(
         best_bets=best_bets,
         best_daily=best_daily,
         predictions=predictions,
+        promote_models_to_canonical=cfg.run.promote_models_to_canonical,
     )
 
     regime_metrics: RegimeMetrics | None = None
@@ -2435,6 +2476,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="[strategy].odds_slippage_rates をこの 1 値のみに置き換える (--single-ev-threshold と併用)",
     )
+    parser.add_argument(
+        "--promote-models-to-canonical",
+        action="store_true",
+        help="Walk-Forward 完走後に artifacts/models へ stage1 成果物を反映する (既定: 反映しない)",
+    )
     return parser.parse_args()
 
 
@@ -2448,6 +2494,7 @@ def _cli_overrides_from_args(args: argparse.Namespace) -> ProfitabilityCliOverri
         and not str(args.run_name_suffix or "").strip()
         and args.single_ev_threshold is None
         and args.single_slippage_rate is None
+        and not args.promote_models_to_canonical
     ):
         return None
     return ProfitabilityCliOverrides(
@@ -2459,6 +2506,7 @@ def _cli_overrides_from_args(args: argparse.Namespace) -> ProfitabilityCliOverri
         run_name_suffix=str(args.run_name_suffix or ""),
         single_ev_threshold=args.single_ev_threshold,
         single_slippage_rate=args.single_slippage_rate,
+        promote_models_to_canonical=True if args.promote_models_to_canonical else None,
     )
 
 

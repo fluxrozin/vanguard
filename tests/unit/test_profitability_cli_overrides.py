@@ -49,6 +49,16 @@ def test_apply_profitability_cli_overrides_single_scenario(repo_root: Path) -> N
     assert out.strategy.odds_slippage_rates == [0.01]
 
 
+def test_apply_profitability_cli_overrides_promote_models(repo_root: Path) -> None:
+    cfg = load_config(repo_root / "configs/backtest/unified_opt_best_t67_fsd21.toml")
+    assert cfg.run.promote_models_to_canonical is False
+    out = apply_profitability_cli_overrides(
+        cfg,
+        ProfitabilityCliOverrides(promote_models_to_canonical=True),
+    )
+    assert out.run.promote_models_to_canonical is True
+
+
 def test_apply_profitability_cli_overrides_single_scenario_partial_raises(repo_root: Path) -> None:
     cfg = load_config(repo_root / "configs/backtest/unified_opt_best_t67_fsd21.toml")
     o = ProfitabilityCliOverrides(single_ev_threshold=0.38, single_slippage_rate=None)
