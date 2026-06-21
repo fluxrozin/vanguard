@@ -893,6 +893,10 @@ def test_build_prediction_payload_single_race_mode_returns_no_bet_when_profit_to
     """単体レース最適化モードで期待利益下限を満たさない場合は見送りになること."""
     monkeypatch.delenv("VANGUARD_UI_PREDICTION_MODE", raising=False)
     monkeypatch.delenv("VANGUARD_LIMITED_RELEASE_MODE", raising=False)
+    monkeypatch.setattr(
+        "vanguard.services.tactic_profile.resolve_standard_pro_race_params",
+        lambda base: base,
+    )
     patch_portfolio_params(
         monkeypatch,
         PortfolioParams(

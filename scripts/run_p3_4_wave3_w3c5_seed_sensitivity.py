@@ -9,6 +9,7 @@ import sys
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
 import structlog
 import tomli_w
@@ -137,9 +138,10 @@ def _write_evidence_md(path: Path, artifact: dict[str, object]) -> None:
         for row in rows:
             if not isinstance(row, dict):
                 continue
+            seed_row = cast(dict[str, object], row)
             lines.append(
-                f"| {row.get('seed')} | {row.get('logloss_rel_improvement')} | "
-                f"{row.get('stage_a_verdict')} | {row.get('ndcg_delta')} |"
+                f"| {seed_row.get('seed')} | {seed_row.get('logloss_rel_improvement')} | "
+                f"{seed_row.get('stage_a_verdict')} | {seed_row.get('ndcg_delta')} |"
             )
     lines.extend(["", "## 2. 更新履歴", "", "| 日付 | 内容 |", "| ---- | ---- |", "| 2026-06-21 | 初版 |", ""])
     path.parent.mkdir(parents=True, exist_ok=True)
