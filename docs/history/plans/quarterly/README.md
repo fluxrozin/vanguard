@@ -4,7 +4,7 @@
 
 - **この文書の目的**: クローズ済みの四半期傘計画と子計画を保管する
 - **読者が取る判断**: 現行作業は [`docs/plan/active/`](../../../plan/active/) と [`docs/analysis/plans/`](../../../analysis/plans/) を読む
-- **いま関係あること**: v39 · v40 · **v41 closed** — 参照専用。現行作業は **月次保守** + 合議待ちレーン
+- **いま関係あること**: v39 · v40 · v41 · **v42 closed** — 参照専用。現行作業は **v43 月次保守**
 
 ---
 
@@ -38,4 +38,12 @@
 ## 後続
 
 - 月次保守: [`execution-backlog.md`](../../../guide/execution-backlog.md) — preset trial · COMBO · FPA · deploy pilot
-- 次の四半期傘計画: **起票なし**（2026-06-20）
+- **v43 active**: [`v43_maintenance_and_research_plan_2026q3.md`](../../../plan/active/v43_maintenance_and_research_plan_2026q3.md) — [v42 closure](../../../analysis/evidence/v42_quarterly_plan_closure_20260620.md)
+
+## v42 — post batch closure（closed · 2026-06-20）
+
+| 文書                                                                               | 状態                      |
+| ---------------------------------------------------------------------------------- | ------------------------- |
+| [`v42_post_batch_closure_plan_2026q3.md`](./v42_post_batch_closure_plan_2026q3.md) | **closed** — v43 引き継ぎ |
+
+合議: [`v42_quarterly_plan_council_minutes_20260620.md`](../../../analysis/evidence/v42_quarterly_plan_council_minutes_20260620.md) · クローズ: [`v42_quarterly_plan_closure_20260620.md`](../../../analysis/evidence/v42_quarterly_plan_closure_20260620.md)

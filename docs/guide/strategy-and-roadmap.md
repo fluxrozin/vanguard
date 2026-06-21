@@ -3,7 +3,7 @@
 ## 目次
 
 - [本書の位置づけ](#本書の位置づけ)
-- [開発姿勢（本番運用なし）](#開発姿勢本番運用なし)
+- [開発姿勢（本番運用あり · 2026-06-21 再開）](#開発姿勢本番運用あり--2026-06-21-再開)
 - [現在地（2026-06-20 更新）](#現在地2026-06-20-更新)
 - [次担当への最短導線](#次担当への最短導線)
 - [戦略方針](#戦略方針)
@@ -27,22 +27,23 @@
 | 運用手順         | [`operations-guide.md`](operations-guide.md) — P0-A 全鎖・停止・復旧                                 |
 | Layer1/Decision  | [`layer1-decision-layer-spec.md`](../spec/layer1-decision-layer-spec.md)                             |
 | Doctrine 計画    | [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) |
-| **開発姿勢**     | [`development-posture.md`](development-posture.md) — **本番運用なしモードの正本**                    |
+| **開発姿勢**     | [`development-posture.md`](development-posture.md) — **本番運用あり（2026-06-21 再開）**             |
 
 ---
 
-## 開発姿勢（本番運用なし）
+## 開発姿勢（本番運用あり · 2026-06-21 再開）
 
-**2026-06-08 宣言: 本番運用（実資金・週次本番レーン）は行っていない。** 日付正本は [`development-posture.md`](development-posture.md) **§1.1 時系列表**。
+**2026-06-21 合議可決: 本番運用（実資金・週次本番レーン）を再有効化した。** 日付正本は [`development-posture.md`](development-posture.md) **§1.1 時系列表**。
 
-| 項目                            | 開発モードでの扱い                                                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **変更の昇格**                  | 運用を経て本番へ反映する手順は **不要**。実装 → 品質サイクル → オフライン BT / holdout で採否を決める                                       |
-| **週次 P0-A · 層 A · Gate 1–4** | **保留** — 手順は [`operations-guide.md`](operations-guide.md) に保管。本番再開時に再有効化                                                 |
-| **開発主軸**                    | **preset trial maintenance** — 月次 shadow 観測 · **v41 closed** · PSY-V1 **closed** · L4 Tier S **一時停止** · 必須開発キュー **空に近い** |
-| **evidence / §6**               | 過去の運用記録は **履歴**。遡及改訂しない                                                                                                   |
+| 項目                      | 本番運用での扱い                                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **変更の昇格**            | **運用を経て本番へ** — 実装 → 品質サイクル → BT → 合議 → 本番 TOML · [`operations-guide.md`](operations-guide.md) §3 |
+| **週次 P0-A · Gate**      | **必須** — w24+ DB 到達後から実行                                                                                    |
+| **preset trial 月次保守** | **継続** — 本番 TOML 自動反映 **禁止**                                                                               |
+| **開発主軸**              | **本番週次 + v43 Y4** · preset 月次 · **合議待ち 0**                                                                 |
+| **evidence / §6**         | P0 完走 · prod GO 時に §6 追記（[`docs-sync.md`](docs-sync.md)）                                                     |
 
-本書・[`execution-backlog.md`](execution-backlog.md) 内の「DB 待ち」「層 A」「Gate」「Release B 実運用」は、**本番運用再開まで開発ブロッカーにしない**（[`development-posture.md`](development-posture.md) §2.2・§3.1）。
+本書・[`execution-backlog.md`](execution-backlog.md) の週次手順は **必須ゲート** である（[`development-posture.md`](development-posture.md) §2.2）。
 
 ---
 
@@ -102,7 +103,7 @@
 
 | 優先     | 内容                                                         | 種別                   | トリガ / 備考                                                                                                                                                 |
 | -------- | ------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **P0**   | **preset trial** — 月次保守観測                              | **maintenance**        | [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · round 7 月次 · 本番 3 枠不変                                                   |
+| **P0**   | **preset trial** — 月次保守観測                              | **maintenance**        | [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · **毎月第1月曜** · 本番 3 枠不変                                                |
 | **—**    | **v41 傘計画**                                               | **closed**             | [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md) · W5 waived                                                                            |
 | **—**    | **PSY-V1** — 標準 psych_v1 採用                              | **closed**             | [PSY-V1-4](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md) · 現行維持 · Tier S L4 **保留**                                                  |
 | **—**    | **L4 Tier S 追求**                                           | **closed**             | レベル 6 一時停止 — [横断同期](../analysis/evidence/doc_cross_sync_post_l4_tier_s_pause_psych_v1_lane_20260618.md)                                            |
@@ -110,7 +111,7 @@
 | **—**    | **v41 W1** — M-10 案 A 実装                                  | ✅ **2026-06-13 完走** | [evidence](../analysis/evidence/m10_meta_ev_separation_20260613.md)                                                                                           |
 | **—**    | **v41 W4** — FPA 再実行                                      | ✅ **2026-06-13 完走** | DSR/PBSR · CLV · equity PNG — [evidence](../analysis/evidence/fpa003_fpa004_performance_audit_20260613.md)                                                    |
 | **次**   | **v41 W5** — 封印窓                                          | **waived**             | PNG 完走 · 本番再開時に再評価                                                                                                                                 |
-| **継続** | **COMBO-87106** 定期観察                                     | 月次目安               | [round 4](../analysis/evidence/combo87106_observation_20260613.md)                                                                                            |
+| **継続** | **COMBO-87106** 定期観察                                     | **毎月第1月曜**        | [round 7](../analysis/evidence/combo87106_observation_20260621_round7.md) · 正本 [`execution-backlog.md`](execution-backlog.md)                               |
 | **—**    | **外部レビュー P0/P1**                                       | ✅ **2026-06-12 完走** | PR #7〜#15                                                                                                                                                    |
 | **P1**   | **研究・記録レーン** — AUD-6〜10 BT · Phase M · OTP-E · P5-1 | ✅ **complete**        | [`phase_p1_research_record_closure_20260609.md`](../analysis/evidence/phase_p1_research_record_closure_20260609.md) **2026-06-09**                            |
 | **P2**   | **開発レーン** — 未反映実装 AUD-6〜10 クローズ · 新機能 · UI | ✅ **2026-06-09 完走** | [`phase_p1_unreflected_impl_closure_20260609.md`](../analysis/evidence/phase_p1_unreflected_impl_closure_20260609.md) · COMBO-87106 推奨 · 本番 TOML 変更なし |
@@ -133,11 +134,11 @@
 
 ## 次担当への最短導線
 
-**開発モード（本番運用なし · 2026-06-20 post batch closure）:**
+**開発モード（本番運用なし · 2026-06-20 post council）:**
 
-1. [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) — **P3 closed · 月次保守観測**
-2. [`doc_cross_sync_post_batch_closure_20260620.md`](../analysis/evidence/doc_cross_sync_post_batch_closure_20260620.md) — **バッチクローズ一覧**
-3. [`development-posture.md`](development-posture.md) — §5 開発キュー
+1. [`v42_quarterly_plan_council_minutes_20260620.md`](../analysis/evidence/v42_quarterly_plan_council_minutes_20260620.md) — **v42 active · AUD-30 主レーン**
+2. [`doc_cross_sync_post_council_20260620.md`](../analysis/evidence/doc_cross_sync_post_council_20260620.md) — **合議待ち一括可決**
+3. [`development-posture.md`](development-posture.md) — §5 · §5.6 開発キュー
 4. [`execution-backlog.md`](execution-backlog.md) 冒頭 **「次アクション」**
 5. 変更後: `uv run task quality`（領域に応じて [`quality-cycle.mdc`](../../.cursor/rules/quality-cycle.mdc)）
 
@@ -171,7 +172,7 @@
 
 **正本**: [`doctrine-integration-plan.md`](../history/plans/doctrine-integration/doctrine-integration-plan.md) · [`doctrine-integration-checklist.md`](../history/plans/doctrine-integration/doctrine-integration-checklist.md) · 直近 [`execution-backlog.md`](execution-backlog.md)
 
-**開発姿勢**: **本番運用なし** — 下表の層 A / Gate / 本番観察は **保留**（[`development-posture.md`](development-posture.md)）。コード統合は完了済みの項目が多い。
+**開発姿勢**: **本番運用あり**（2026-06-21 再開）— 下表の層 A / Gate / 本番観察は **必須**（[`development-posture.md`](development-posture.md)）。
 
 | 優先 | Phase / トラック            | 状態（2026-06-08）                                              |
 | ---- | --------------------------- | --------------------------------------------------------------- |

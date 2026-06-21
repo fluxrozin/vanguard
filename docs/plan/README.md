@@ -4,7 +4,7 @@
 
 - **この文書の目的**: 複数週にわたる開発計画の置き場と読み方を示す
 - **読者が取る判断**: 今動いている計画は [`active/`](active/) と [`analysis/plans/`](../analysis/plans/)。終わった四半期計画は [`history/plans/quarterly/`](../history/plans/quarterly/)
-- **いま関係あること**: **preset trial maintenance**（月次）· **v41 closed** · **PSY-V1 closed** · 必須開発キュー **空に近い**
+- **いま関係あること**: **v43 active**（月次保守主軸）· preset trial maintenance · 本番 TOML 禁止
 
 ---
 
@@ -37,12 +37,17 @@
 
 ## 3. 現行計画（active · analysis/plans）
 
-| 計画                          | ファイル                                                                                                                           | 状態                                                                                                 |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **preset 試験スロット**       | [`stage1_preset_design_and_execution_layers_20260620.md`](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md) | **closed** — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · 月次保守 |
-| preset 観測 · UI              | [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                      | ✅ R1–R6 · maintenance round 7+                                                                      |
-| **PSY-V1 標準 psych_v1 採用** | [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)       | ✅ **closed**（2026-06-20 · 現行維持）                                                               |
-| **v41 指南書ギャップ · M-10** | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md)                        | **closed**（2026-06-20）— [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md)     |
+| 計画                           | ファイル                                                                                                                           | 状態                                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **v43 maintenance & research** | [`v43_maintenance_and_research_plan_2026q3.md`](active/v43_maintenance_and_research_plan_2026q3.md)                                | **active** — [v42 closure](../analysis/evidence/v42_quarterly_plan_closure_20260620.md)              |
+| **P3-4 第3波**                 | [`p3_4_wave3_entry_plan_20260620.md`](../analysis/plans/p3_4_wave3_entry_plan_20260620.md)                                         | **closed** — [closure](../analysis/evidence/p3_4_wave3_lane_closure_20260621.md)                     |
+| **AUD-30 ガードレール削除**    | [`aud30_live_guardrail_removal_plan_20260620.md`](../analysis/plans/aud30_live_guardrail_removal_plan_20260620.md)                 | ✅ **closed** — v42 X1                                                                               |
+| **CAL-01 校正 shadow**         | [`exp_cal01_calibration_lane_design_20260620.md`](../analysis/plans/exp_cal01_calibration_lane_design_20260620.md)                 | ✅ **closed** — v42 X4                                                                               |
+| **preset 試験スロット**        | [`stage1_preset_design_and_execution_layers_20260620.md`](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md) | **closed** — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md) · 月次保守 |
+| preset 観測 · UI               | [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                      | ✅ R1–R6 · maintenance round 7+                                                                      |
+| **PSY-V1 標準 psych_v1 採用**  | [`stage1_standard_psych_v1_adoption_plan_20260618.md`](../analysis/plans/stage1_standard_psych_v1_adoption_plan_20260618.md)       | ✅ **closed**（2026-06-20 · 現行維持）                                                               |
+| **v41 指南書ギャップ · M-10**  | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md)                        | **closed**（2026-06-20）— [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md)     |
+| **v42 post batch closure**     | [`v42_post_batch_closure_plan_2026q3.md`](../history/plans/quarterly/v42_post_batch_closure_plan_2026q3.md)                        | **closed**（2026-06-20）— [closure](../analysis/evidence/v42_quarterly_plan_closure_20260620.md)     |
 
 `active/` の索引: [`active/README.md`](active/README.md)
 
@@ -87,3 +92,4 @@ v39 · v40 は **2026-06-19 に `history/plans/quarterly/` へ移動**した。�
 | ---------- | ------------------------------------------------------------------- |
 | 2026-06-09 | 計画文書を本レイヤへ統合（Phase · 思想統合は `history/plans/` へ）  |
 | 2026-06-19 | v39 · v40 を `active/` から `history/plans/quarterly/` へアーカイブ |
+| 2026-06-20 | v42 を `history/plans/quarterly/` へアーカイブ · v43 active 起票    |

@@ -135,16 +135,17 @@
 
 **計画上の必須開発キューは空** である。
 
-| 完了したレーン    | 意味（平易）                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| **Phase T 能動**  | 能力予測の再設計ラインは **一旦区切り**（show/top3 v2c · 代理検証完走）                        |
-| **P1 研究・記録** | 未反映 BT · Phase M · OTP-E · P5-1 の **記録を締めた**                                         |
-| **P2 開発**       | rank_ratio · shrink · P4-OPT · 裁量予算 · 心理吸収 #19–#21 を **開発環境で実装済**             |
-| **Phase T U4**    | プリセットラインアップ（標準ワイド除外 · 集中 · 守備）**2026-06-11 完走** · 開発 UI/API 反映済 |
-| **Stage1 deploy** | 本番予測の是正探索 **2026-06-15 完走** · shadow pilot **継続観測** · 本番 TOML 自動反映なし    |
-| **PSY-V1**        | **標準 psych_v1 採用** — **2026-06-20 closed** — 現行維持 · psych 純増 0                       |
-| **preset trial**  | **試験スロット初回検証** — **2026-06-20 closed** — 月次保守観測継続 · 本番 3 枠不変            |
-| **v41**           | 指南書ギャップ · M-10 — **2026-06-20 closed** · W5 封印窓 waived                               |
+| 完了したレーン    | 意味（平易）                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Phase T 能動**  | 能力予測の再設計ラインは **一旦区切り**（show/top3 v2c · 代理検証完走）                                                              |
+| **P1 研究・記録** | 未反映 BT · Phase M · OTP-E · P5-1 の **記録を締めた**                                                                               |
+| **P2 開発**       | rank_ratio · shrink · P4-OPT · 裁量予算 · 心理吸収 #19–#21 を **開発環境で実装済**                                                   |
+| **Phase T U4**    | プリセットラインアップ（標準ワイド除外 · 集中 · 守備）**2026-06-11 完走** · 開発 UI/API 反映済                                       |
+| **Stage1 deploy** | 本番予測の是正探索 **2026-06-15 完走** · shadow pilot **継続観測** · 本番 TOML 自動反映なし                                          |
+| **PSY-V1**        | **標準 psych_v1 採用** — **2026-06-20 closed** — 現行維持 · psych 純増 0                                                             |
+| **preset trial**  | **試験スロット初回検証** — **2026-06-20 closed** — 月次保守観測継続 · 本番 3 枠不変                                                  |
+| **v41**           | 指南書ギャップ · M-10 — **2026-06-20 closed** · W5 封印窓 waived                                                                     |
+| **v42**           | AUD-30 · CAL-01 · G-YEAR pilot — **2026-06-20 active** — [合議](../analysis/evidence/v42_quarterly_plan_council_minutes_20260620.md) |
 
 **North Star への意味:** DB 待ちなしで **新テーマを選べる** 状態。本番 TOML への自動反映は **しない**。
 
@@ -155,6 +156,7 @@
 | 計画                  | 読者向けの意味                                                                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **v41 傘計画**        | [`v41_guide_gaps_and_m10_plan_2026q2.md`](../history/plans/quarterly/v41_guide_gaps_and_m10_plan_2026q2.md) — **closed** — [closure](../analysis/evidence/v41_quarterly_plan_closure_20260620.md) |
+| **v42 傘計画**        | [`v42_post_batch_closure_plan_2026q3.md`](../plan/active/v42_post_batch_closure_plan_2026q3.md) — **active** — [合議](../analysis/evidence/v42_quarterly_plan_council_minutes_20260620.md)        |
 | **PSY-V1**            | **2026-06-20 closed** — 現行維持 — [`stage1_psy_v1_4_adoption_review_20260620.md`](../analysis/evidence/stage1_psy_v1_4_adoption_review_20260620.md)                                              |
 | **preset trial**      | **2026-06-20 closed**（初回検証）— **月次保守** — [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                                   |
 | **v39（アーカイブ）** | Q3 四半期計画 — [`history/plans/quarterly/`](../history/plans/quarterly/)（**closed**）                                                                                                           |

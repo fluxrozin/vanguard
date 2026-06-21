@@ -26,12 +26,12 @@
 
 ## 3. 継続（closed ではない）
 
-| 項目                       | 状態                        | 備考                   |
-| -------------------------- | --------------------------- | ---------------------- |
-| trial_presets 月次観測     | **maintenance_observation** | round 7 以降           |
-| COMBO / FPA / deploy pilot | **定期（月次目安）**        | backlog 継続           |
-| Tier S レベル 4            | **保留**                    | G-YEAR 仮説合議待ち    |
-| 本番運用系                 | **保留**                    | §4 development-posture |
+| 項目                       | 状態                        | 備考                                                                                |
+| -------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| trial_presets 月次観測     | **maintenance_observation** | round 7 以降                                                                        |
+| COMBO / FPA / deploy pilot | **定期（月次目安）**        | backlog 継続                                                                        |
+| Tier S レベル 4            | **保留**                    | G-YEAR 仮説 **可決** — [合議](./stage1_tier_s_l4_gyear_council_minutes_20260620.md) |
+| 本番運用系                 | **保留**                    | §4 development-posture                                                              |
 
 ## 4. 更新した正本
 

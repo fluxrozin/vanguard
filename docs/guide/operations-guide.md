@@ -17,18 +17,18 @@
 
 本書は週次運用、停止判定、復旧手順の**手順正本**である。実行優先順位と当週パラメータ（`week-label`・TOML パス・実施ログ）は `docs/guide/execution-backlog.md`、戦略方針は `docs/guide/strategy-and-roadmap.md` を参照すること。
 
-### 1.1 適用前提（2026-06-12）
+### 1.1 適用前提（2026-06-21）
 
-**本番運用なし** — 宣言 **2026-06-08** · 日付正本 [`development-posture.md`](development-posture.md) **§1.1**。**外部レビュー P0/P1 完走（2026-06-12）** — 開発主軸は [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md)。Phase T · v39 Q3 · U4 の完走日は §1.1 時系列表を参照。
+**本番運用あり** — **再開 2026-06-21** · [合議 minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md) · 日付正本 [`development-posture.md`](development-posture.md) **§1.1**。
 
-| 状態                 | 本書の扱い                                                                                      |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| **現状（開発のみ）** | §3 以降の週次手順は **参照用**。P0-A 全鎖・層 A · Gate は **必須としない**                      |
-| **本番運用再開時**   | §3 を **必須ゲート**として再有効化する（[`development-posture.md`](development-posture.md) §4） |
+| 状態                 | 本書の扱い                                                                       |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **現状（本番運用）** | §3 以降の週次手順は **必須ゲート**。P0-A 全鎖・層 A · Gate を **実行する**       |
+| **開発のみに戻す時** | [`development-posture.md`](development-posture.md) §4 逆手順で §3 必須を解除する |
 
-開発中の変更は **実装 → 品質サイクル → オフライン BT / holdout** で採否を決める。運用を経て本番へ昇格する手順は **現時点では不要**である。
+開発中の変更は **実装 → 品質サイクル → オフライン BT / holdout → 合議 → 本番 TOML** の順で昇格する。
 
-**新週の P0-A** は本書 **§3.1.1（全鎖）** を先に読む（**本番再開時**）。**§3.2** は R1〜R3 済み・`test_end` 整合済みのときの R4 単体である。
+**新週の P0-A** は本書 **§3.1.1（全鎖）** を先に読む（**必須**）。**§3.2** は R1〜R3 済み・`test_end` 整合済みのときの R4 単体である。
 
 **運用ポリシー（ゲート · 本番運用時のみ）**:
 
@@ -367,19 +367,34 @@ uv run task analysis:check-weekly-operation-status -- \
 
 証跡: [`dev_lane_impl_batch_20260609.md`](../analysis/evidence/dev_lane_impl_batch_20260609.md)。
 
-#### 4.2.3a 本番ライブへの週次ガードレール適用（2026-06-14）
+#### 4.2.3a 本番ライブへの週次ガードレール適用（AUD-30 · 2026-06-20 削除完了）
 
-**要点**: 週次の「買わないで」信号は画面では見えるが、**本番の買い金額には既定で掛けない**。
+**要点**: 週次の「買わないで」信号は **監視のみ** である。本番の買い金額には **週次信号を掛けない**。
 
-| 項目               | 規則                                                                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 環境変数           | `VANGUARD_LIVE_GUARDRAIL_ENABLED` — **`0` が既定**（監視のみ）                                                                                  |
-| `0` のとき         | 週次 `operation_recommendation` · `auto_halt` は **ダッシュボード・週次 JSON の監視のみ**。本番予測の賭け金・`staking_mode=halt` には反映しない |
-| `1` のとき         | §4.2.3 当初どおり、週次信号を `guardrail_multiplier` 経由で本番に適用する（レガシー）                                                           |
-| 設定 UI の一時調整 | `temporary_bet_size_scale` は **`0` でも** runtime override として適用される（手動縮小）                                                        |
-| 正本コード         | `guardrail_multiplier.apply_live_portfolio_guardrail` · `prediction_service._load_portfolio_params()`                                           |
+| 項目               | 規則                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 週次信号           | `operation_recommendation` · `auto_halt` は **ダッシュボード・週次 JSON の監視のみ**（`build_weekly_guardrail_monitoring_snapshot`） |
+| 本番賭け金への適用 | **削除済み** — `apply_live_portfolio_guardrail` · `VANGUARD_LIVE_GUARDRAIL_ENABLED` は **AUD-30 Phase 1 で廃止**                     |
+| 設定 UI の一時調整 | `temporary_bet_size_scale` は **`0` でも** runtime override として適用される（`apply_runtime_bet_size_override` · 手動縮小）         |
+| 正本コード         | `prediction_service._load_portfolio_params()` → `apply_runtime_bet_size_override` のみ                                               |
 
-**将来方針（運用者合意 · 2026-06-14）**: 本番向けの**購入停止・週次ガードレール適用**は、段階的に**コードから完全削除**する意向である。監視（`mvp_weekly` · PRO/Dev ダッシュボード · `auto_halt` precheck の `monitoring_only`）は残す。削除候補の目安: `apply_live_portfolio_guardrail` · live 経路の `staking_mode=halt`（ガードレール起因）· `STAKING_HALT` 本番ゲート · 購入停止向け UX 読み替え。週次シミュレーション（`run_weekly_pipeline`）側の rollback 記録は、別途合議で整理する。追跡 ID: **AUD-30**（[`execution-backlog.md`](execution-backlog.md)）。
+証跡: [`aud30_live_guardrail_removal_closure_20260620.md`](../analysis/evidence/aud30_live_guardrail_removal_closure_20260620.md) · Phase 2 rollback 記録 — **§4.2.3b**（G-PC-6 可決 2026-06-21）。
+
+#### 4.2.3b 週次 rollback 自動実行の記録（AUD-30 Phase 2.3 · 2026-06-21）
+
+`run_weekly_pipeline` が `--auto-rollback-config-path` 指定で rollback 変種を実行した週は、**同一 evidence 1 枚**に次を記録する。
+
+| 項目        | 正本                                                         |
+| ----------- | ------------------------------------------------------------ |
+| primary 週  | `week_label`（例: `2026w24`）                                |
+| rollback 週 | `{week_label}-rollback-auto`                                 |
+| run_meta    | primary / rollback の `run_meta.json` パス                   |
+| 週次 JSON   | `artifacts/monitoring/mvp_weekly/<week>.json` と rollback 側 |
+| トリガ      | `operation_recommendation.action` · `rollback_reason`        |
+
+**起票先**: `docs/analysis/evidence/weekly_rollback_auto_<yyyymmdd>.md`（月 1 回以上 · rollback 実行週は必須）。
+
+**Done**: evidence に primary vs rollback の ROI · n_bets · recommended_action を表で残す。本番 TOML 自動差替は **禁止**。
 
 **M-S4（破産確率モンテカルロ）**: 週次 `mvp_weekly/<week>.json` の `ruin_probability_monitoring` と `*_auto_halt_precheck.json` の `ruin_probability_mc` は、上記と同様 **監視・合議用の参考信号**である。`ruin_risk_level: halt` や `ruin_probability_mc_high` は **自動停止機構ではない**（fac6a75 レビュー対応 · [`review_fac6a75_residual_design_notes_20260604.md`](../analysis/evidence/review_fac6a75_residual_design_notes_20260604.md)）。
 
@@ -387,15 +402,15 @@ uv run task analysis:check-weekly-operation-status -- \
 
 v2 PRO ライブ推論で **機械的に賭け金・経路を縮小/停止**する層を 1 表に固定する。
 
-| 層                     | 役割                                                                              | 既定                                                | 環境変数 / 正本                                 |
-| ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------- |
-| 週次 shrink 乗数       | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存                                      | §4.2.3 · `guardrail_multiplier.py`              |
-| ライブ週次ガードレール | §4.2.3a — 本番賭け金への週次適用                                                  | **OFF 既定**（`VANGUARD_LIVE_GUARDRAIL_ENABLED=0`） | §4.2.3a · 将来 **AUD-30** で完全削除予定        |
-| ライブ賭け金乗数       | 上記乗数を `_compute_bet_amount` / MILP 後処理へ配線                              | 有効（M-14）                                        | `prediction_service.py`                         |
-| MILP 安全柵            | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）                                        | `milp_selector.py`                              |
-| fallback サーキット    | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）                                | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
-| 予算上限               | レース/日次/券種 cap                                                              | TOML + runtime override                             | `PortfolioParams`                               |
-| auto-halt 直接停止     | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**                                   | §4.2.2                                          |
+| 層                     | 役割                                                                              | 既定                    | 環境変数 / 正本                                 |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
+| 週次 shrink 乗数       | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存          | §4.2.3 · `guardrail_multiplier.py`              |
+| ライブ週次ガードレール | §4.2.3a — 本番賭け金への週次適用                                                  | **削除済み**（AUD-30）  | §4.2.3a · 監視のみ                              |
+| 手動賭け金 override    | `temporary_bet_size_scale` のみ `_compute_bet_amount` / MILP 後処理へ配線         | 有効（M-14）            | `apply_runtime_bet_size_override`               |
+| MILP 安全柵            | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）            | `milp_selector.py`                              |
+| fallback サーキット    | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）    | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
+| 予算上限               | レース/日次/券種 cap                                                              | TOML + runtime override | `PortfolioParams`                               |
+| auto-halt 直接停止     | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**       | §4.2.2                                          |
 
 fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET となる。手動点検完了まで `_fallback_circuit_open` をリセットすること（`invalidate_cache()` または API 再起動）。
 
@@ -411,7 +426,7 @@ fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET
 
 層 A forward チェックは **本番再開前の合議用**である。週次パイプライン完走後に手動実行し、結果を evidence に残す。L2a のみ CI で自動ゲートするのは **予算固定 fixture** の回帰検知に限定するためである。
 
-**R-arch-001 解消（2026-06-20）**: §4.2.2 の「live auto_halt 非配線」は維持する。週次 shrink 乗数のライブ配線は §4.2.3 / §4.2.4 が正本であり、`prediction_service._load_portfolio_params()` → `apply_live_portfolio_guardrail` 経路と一致する。`VANGUARD_LIVE_GUARDRAIL_ENABLED=0`（既定）では監視のみである。
+**R-arch-001 解消（2026-06-20）**: §4.2.2 の「live auto_halt 非配線」は維持する。**AUD-30（2026-06-20）** により週次 shrink 乗数のライブ配線は削除済みである。本番予測は `apply_runtime_bet_size_override`（手動 `temporary_bet_size_scale` のみ）と §4.2.4 の MILP 安全柵 · fallback が正本である。
 
 ### 4.3 復旧条件
 
@@ -1180,6 +1195,33 @@ docker compose exec api uv run python scripts/verify_app_db.py
 - [x] 必須テーブル 5 件存在（`users` 等）
 - [x] JVStable（`DB_*`）と host/dbname が一致しない
 - [x] `export_users` / `export_auto_predict_runs` が成功
+
+### 5.11 promoted L1 OOF バックアップ（再生成前必須）
+
+**背景**: COMBO round 4↔5 乖離調査（2026-06-20）で **凍結 OOF 消失**が主因と判明した。`run_phase_t_t5_ext_a_feature_ablation.py --mode full` 等の **再生成前**に必ずバックアップすること。
+
+**対象**:
+
+| キー              | パス                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| t5 校正源         | `artifacts/baseline_phase_t/t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c/` |
+| t6 materialize 先 | `artifacts/baseline_phase_t/t6_ext_a_positive_residual_v2a_top2_calibrated_v2c/`         |
+
+**コマンド**:
+
+```bash
+uv run task analysis:backup-promoted-l1-oof -- --reason pre_regeneration
+```
+
+**出力**: `artifacts/backups/promoted_l1_oof/<UTCタイムスタンプ>/` + `manifest.json`（行数 · sha256）。
+
+**月次 COMBO 観測**: **施行日は毎月第1月曜**（正本 [`execution-backlog.md`](../guide/execution-backlog.md)「月次保守スケジュール」）。判定正本は **firm_bounded_dual_track**（積極 preset · ±5pp）— [B1 closure](../analysis/evidence/priority_b_combo_observation_axis_closure_20260621.md)。BT 再実行前:
+
+```bash
+uv run task analysis:run-combo87106-observation -- --round N --backup-oof-first
+```
+
+または `uv run task analysis:backup-promoted-l1-oof -- --reason pre_combo_monthly_observation`
 
 ## 6. 変更管理
 

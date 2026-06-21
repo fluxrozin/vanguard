@@ -4,7 +4,7 @@
 
 - **この文書の目的**: v41（指南書ギャップ · M-10）傘計画を **closed** とし、定期観測のみ backlog に残す。
 - **読者が取る判断**: W1–W4 **完走** · W5 封印窓は **waived**（本番運用なし · PNG 完走）· W6 **保留**（本番再開合議）。
-- **次の傘計画**: **起票なし** — 開発キューは preset 保守観測 + 定期監視が中心。
+- **次の傘計画**: **v42 active** — [合議](./v42_quarterly_plan_council_minutes_20260620.md) · [plan](../../plan/active/v42_post_batch_closure_plan_2026q3.md)
 
 ---
 
