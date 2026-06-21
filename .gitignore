@@ -115,8 +115,16 @@ artifacts/monitoring/phase_t_release_b_live_micro_ops_review_latest.json
 # Approach B 連系払戻 supplement（`analysis:build-preset-backtest-milp --export-settlement` で再生成）
 artifacts/monitoring/preset_backtest_milp_settlement/
 
-# Phase M shadow run 日次 artifact（pre-race/settlement JSON は日次バッチで再生成・rollup は monitoring に集約）
+# 監査・Optuna の一時 work（正本は日付付き JSON + evidence/review · rsync exclude 対象）
+artifacts/monitoring/_work_*/
+
+# promoted L1 OOF ローカルバックアップ（`scripts/backup_promoted_l1_oof.py` で再生成）
+artifacts/backups/
+
+# Phase M shadow run 日次 artifact（pre-race/settlement JSON は日次バッチで再生成）
 artifacts/shadow_run/
+# Phase M 観測 rollup 最新ポインタ（日次バッチで再生成 · 正本は evidence MD）
+artifacts/monitoring/shadow_run/
 
 # 週次・全鎖実行時の一時 TOML（`sed` で input_path を差し替え · 正本は同名 `.toml` · 実行後削除）
 configs/backtest/*.toml.run
