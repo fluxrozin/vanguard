@@ -1,0 +1,5 @@
+system_id,n_bets,mean_clv,median_clv,positive_clv_rate
+standard,2,0.0,0.0,0.0
+conservative,1,0.0,0.0,0.0
+aggressive,658,0.0,0.0,0.0
+gamble,412,0.0,0.0,0.0

@@ -1,0 +1,6 @@
+metric_id,system_id,max_drawdown_pct,sharpe_ratio
+K03,standard,0.0,0.0
+K03,conservative,0.0,0.0
+K03,diversified,0.0,
+K03,aggressive,-26.57973921765296,5.215157442403606
+K03,gamble,-37.07121364092277,5.3073943823429515

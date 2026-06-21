@@ -1,0 +1,6 @@
+metric_id,system_id,recovery_rate_pct,total_profit,n_bets
+R04,standard,0.0,-1300,2
+R04,conservative,0.0,-300,1
+R04,diversified,0.0,,
+R04,aggressive,175.008,281280,658
+R04,gamble,205.16866462224698,377240,412

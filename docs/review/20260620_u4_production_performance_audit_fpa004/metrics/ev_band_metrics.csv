@@ -1,0 +1,6 @@
+system_id,band,n_bets,recovery_rate_pct,roi,total_profit
+standard,1.00-1.10,2,0.0,N/A,-1300
+focus,1.00-1.10,215,202.27961432506888,N/A,148510
+focus,1.10-1.25,145,224.1302931596091,N/A,190540
+focus,1.25以上,52,163.65,N/A,38190
+defensive,1.00-1.10,2,0.0,N/A,-1300
