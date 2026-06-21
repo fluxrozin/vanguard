@@ -97,7 +97,7 @@ def _resolve_standard_params_for_bt(
     *,
     standard_psych_profile: Literal["v1", "off"] = "v1",
 ) -> PortfolioParams:
-    """標準 BT 用のベース params を返す (psych v1 ON / OFF)."""
+    """標準 BT 用 params。v1=本番正本 (U0 積極) · off=legacy wide 除外のみ."""
     if standard_psych_profile == "v1":
         return _apply_pro_race_tactic_preset(params=base, pro_race_tactic="standard")
     from vanguard.services.tactic_profile import apply_standard_wide_exclude_u4, extract_standard_surface
@@ -121,7 +121,8 @@ def portfolio_params_for_preset_milp(
     if dashboard_preset_key == "standard":
         resolve_profile: StandardPsychProfile = "v1" if standard_psych_profile == "v1" else "off"
         params = _resolve_standard_params_for_bt(base, standard_psych_profile=resolve_profile)
-        params = apply_standard_bt_doctrine_policy(params=params)
+        if standard_psych_profile in {"off", "v2"}:
+            params = apply_standard_bt_doctrine_policy(params=params)
         if standard_psych_profile == "v2":
             from vanguard.services.tactic_profile import apply_standard_psych_v2_participation
 

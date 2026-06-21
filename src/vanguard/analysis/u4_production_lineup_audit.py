@@ -39,7 +39,7 @@ U4_PROMOTION_REFERENCE = "phase_t_u4_lane_closure_20260611"
 U4_PRESET_PACKAGE_VERSION = "pro_tactic_u4_v1"
 
 U4_PRESET_VERSION_BY_KEY: dict[str, str] = {
-    "standard": "standard_u4_wide_exclude_v1",
+    "standard": "standard_aggressive_u0_v1",
     "focus": "gamble_v1",
     "defensive": "def_s2_wide_exclude_v1",
 }

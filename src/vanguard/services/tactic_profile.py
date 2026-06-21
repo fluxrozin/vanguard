@@ -373,14 +373,20 @@ def apply_standard_psych_profile(params: PortfolioParams, profile: StandardPsych
     return apply_standard_psych_v2_participation(params)
 
 
+STANDARD_PRODUCTION_PRESET_VERSION = "standard_aggressive_u0_v1"
+
+
 def apply_standard_production_preset(params: PortfolioParams) -> PortfolioParams:
-    """標準(堅実) PRO 正本: U4 ワイド除外 + psych v1."""
-    return apply_standard_psych_v1(apply_standard_wide_exclude_u4(params))
+    """標準 PRO 正本: Phase T U0 積極プロファイルを standard スロットへ写像する."""
+    return apply_tactic_delta(
+        standard=extract_standard_surface(params),
+        delta=TACTIC_DELTAS["aggressive"],
+    )
 
 
 def resolve_standard_pro_race_params(base: PortfolioParams) -> PortfolioParams:
-    """標準(堅実): surface 写像 · 本番オーバーレイ · B_0 を single_race 上限へ."""
-    standard = apply_standard_production_preset(extract_standard_surface(base))
+    """標準: U0 積極 surface 写像 · B_0 を single_race 上限へ."""
+    standard = apply_standard_production_preset(base)
     pro_cap = max(base.max_bet_per_race, 0)
     if pro_cap <= 0:
         return standard

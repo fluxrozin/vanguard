@@ -233,7 +233,7 @@ def apply_standard_bt_doctrine_policy(*, params: PortfolioParams) -> PortfolioPa
     - Research (三連系): excluded 相当で本番資金から除外
     - 単レース MILP 目的: min_drawdown (分散・集中度ペナルティ)
 
-    本番 API の ``standard`` は変更しない。pro_quint / MILP BT 経路のみ適用する。
+    本番 API の ``standard`` は U0 積極正本。legacy BT (``standard_psych_profile=off|v2``) のみ適用する。
     """
     adds = _standard_bt_doctrine_ev_threshold_adds()
     weights = _standard_bt_doctrine_normalized_weights()

@@ -20,26 +20,30 @@ from vanguard.models.prediction import PredictionTicket
 
 
 def test_portfolio_params_for_preset_milp_uses_per_tactic_selector() -> None:
-    """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=greedy (psych v1)."""
+    """v3: conservative/diversify/aggressive=greedy, gamble=milp, standard=U0 積極 (greedy)."""
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     assert portfolio_params_for_preset_milp(base, "conservative").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "diversified").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "gamble").single_race_selector_mode == "milp"
     standard = portfolio_params_for_preset_milp(base, "standard")
+    aggressive = portfolio_params_for_preset_milp(base, "aggressive")
     assert standard.single_race_selector_mode == "greedy"
-    assert standard.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert standard.single_race_objective_or_hit_weight == pytest.approx(0.15)
+    assert standard.single_race_objective_ticket_count_weight == aggressive.single_race_objective_ticket_count_weight
 
 
 def test_portfolio_params_for_preset_milp_standard_without_psych_v1() -> None:
-    """standard_psych_profile=off では psych v1 の gate / ticket floor を載せないこと."""
+    """standard_psych_profile=off では wide 除外のみ · v1 は U0 積極正本."""
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     with_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="v1")
     without_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="off")
-    assert with_psych.single_race_gate_min_ticket_count == 2
-    assert with_psych.single_race_max_tickets_total == 8
+    assert with_psych.single_race_gate_min_ticket_count == 1
+    assert with_psych.single_race_max_tickets_total == 9
+    assert with_psych.w_wide == pytest.approx(0.18)
     assert without_psych.single_race_gate_min_ticket_count == 1
     assert without_psych.single_race_max_tickets_total == 6
+    assert without_psych.single_race_objective_concentration_penalty_weight == pytest.approx(0.4)
     base = PortfolioParams(max_bet_per_race=2400, single_race_max_bet_per_race=2400)
     params = portfolio_params_for_preset_milp(base, "conservative", force_milp=True)
     assert params.single_race_selector_mode == "milp"
@@ -61,7 +65,7 @@ def test_portfolio_params_for_preset_milp_standard_psych_v2_participation() -> N
 
 
 def test_portfolio_params_for_preset_milp_standard_applies_doctrine_exclusions() -> None:
-    """standard BT は T-30 ドクトリン (Core/Satellite/Research + min_drawdown) を適用すること."""
+    """legacy standard (psych off) BT のみ T-30 ドクトリンを適用すること."""
     base = PortfolioParams(
         max_bet_per_race=2400,
         single_race_max_bet_per_race=2400,
@@ -69,12 +73,15 @@ def test_portfolio_params_for_preset_milp_standard_applies_doctrine_exclusions()
         ev_threshold_trio=1.05,
         ev_threshold_exacta=1.04,
     )
-    params = portfolio_params_for_preset_milp(base, "standard")
+    params = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="off")
     assert params.ev_threshold_trifecta == pytest.approx(6.03)
     assert params.ev_threshold_trio == pytest.approx(6.05)
     assert params.ev_threshold_exacta == pytest.approx(1.24)
     assert params.w_show > params.w_wide
     assert params.single_race_objective_concentration_penalty_weight == pytest.approx(0.4)
+    production = portfolio_params_for_preset_milp(base, "standard")
+    assert production.single_race_objective_or_hit_weight == pytest.approx(0.15)
+    assert production.w_wide == pytest.approx(0.18)
 
 
 def test_run_and_save_preset_backtest_milp_uses_simulator(

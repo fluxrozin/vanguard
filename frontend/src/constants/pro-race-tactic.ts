@@ -55,7 +55,7 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "標準(堅実)（ワイド除外 · 下落抑制）",
+  standard: "標準(堅実)（参戦重視 · 複数券種 · U0 積極）",
   focus: "利益最大（期待利益の最大化）",
   defensive: "別券種（他枠と違う券種 · 買い目の被りを抑える）",
 };
@@ -78,7 +78,7 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   string
 > = {
   standard:
-    "週次 MILP 正本の堅実運用。ワイド券種は使わず、参戦は控えめ（doctrine · 下落抑制）",
+    "4961 窓 BT で採用した U0 積極。参戦機会を広げ、単勝・複勝・ワイド・連系を組み合わせる",
   focus:
     "期待利益が高い買い目を優先。参戦レースが多め（gamble · MILP 利益最大化）",
   defensive:

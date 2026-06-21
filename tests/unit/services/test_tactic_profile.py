@@ -368,7 +368,7 @@ def test_apply_standard_psych_v2_participation_lowers_gate_and_raises_ticket_flo
     assert resolved.single_race_gate_min_ticket_count == 1
 
 
-def test_resolve_standard_pro_race_params_applies_wide_exclude_and_psych() -> None:
+def test_resolve_standard_pro_race_params_applies_aggressive_u0_v1() -> None:
     base = PortfolioParams(
         max_bet_per_race=5000,
         w_wide=0.2,
@@ -376,10 +376,13 @@ def test_resolve_standard_pro_race_params_applies_wide_exclude_and_psych() -> No
         single_race_max_tickets_total=6,
     )
     resolved = resolve_standard_pro_race_params(base)
-    assert resolved.w_wide == 0.0
+    assert resolved.w_wide == pytest.approx(0.18)
     assert resolved.single_race_max_bet_per_race == 5000
-    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.20)
-    assert resolved.single_race_max_tickets_total == 8
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.15)
+    assert resolved.single_race_objective_ticket_count_weight == pytest.approx(0.48)
+    assert resolved.single_race_max_tickets_total == 19
+    assert resolved.single_race_gate_min_ticket_count == 1
+    assert resolved.single_race_min_distinct_horses == 1
 
 
 def test_apply_defensive_s2_u4_overrides() -> None:
@@ -405,16 +408,16 @@ def test_apply_pro_race_tactic_preset_defensive() -> None:
     assert resolved.w_wide > 0.0
 
 
-def test_apply_pro_race_tactic_preset_standard_excludes_wide() -> None:
+def test_apply_pro_race_tactic_preset_standard_uses_aggressive_u0_v1() -> None:
     from vanguard.services.prediction_service import _apply_pro_race_tactic_preset
 
     base = PortfolioParams(max_bet_per_race=5000, w_wide=0.2)
     resolved = _apply_pro_race_tactic_preset(params=base, pro_race_tactic="standard")
-    assert resolved.w_wide == 0.0
+    assert resolved.w_wide == pytest.approx(0.18)
     assert resolved.single_race_max_bet_per_race == 5000
-    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.20)
-    assert resolved.single_race_max_tickets_total == 8
-    assert resolved.single_race_min_distinct_horses == 2
+    assert resolved.single_race_objective_or_hit_weight == pytest.approx(0.15)
+    assert resolved.single_race_max_tickets_total == 19
+    assert resolved.single_race_min_distinct_horses == 1
 
 
 @pytest.mark.parametrize("tactic", ["conservative", "diversify", "aggressive", "gamble"])
