@@ -144,7 +144,7 @@ def build_shadow_pilot_manifest(
         },
         "presets": {
             "standard": {
-                "ui_label": "標準(堅実)",
+                "ui_label": "標準",
                 "tier": "C",
                 "mode": "shadow_pilot",
                 "milp_remediation_path": str(pg9_remediation_path),

@@ -29,7 +29,7 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 
 ## 3. 戦術プリセット関連（v2.6 / v2.7 / v3 · Phase T U4）
 
-**個数の正本（2026-06-11 U4 以降）**: v3 PRO 単レース UI は **選択可能 3 戦術 + 標準** — **標準(堅実)**（`pro_race_tactic=null`）· **利益最大**（`focus`）· **別券種**（`defensive`）。`standard` は週次 MILP 基準面の別名であり UI ボタンではない。
+**個数の正本（2026-06-11 U4 以降）**: v3 PRO 単レース UI は **選択可能 3 戦術 + 標準** — **標準**（`pro_race_tactic=null`）· **利益最大**（`focus`）· **別券種**（`defensive`）。`standard` は週次 MILP 基準面の別名であり UI ボタンではない。
 
 **API キー空間**: OpenAPI / snapshot 互換のため `conservative` · `diversify` · `aggressive` · `gamble` 等は型に残る。**新規 live 選択**は U4 本線 3 択のみ。`conservative` / `diversify` / `aggressive` は **422**（`U4_OFFLINE_PRO_TACTICS`）。詳細: [`tactic_profile.py`](../../src/vanguard/services/tactic_profile.py) · [`webui-guide.md`](webui-guide.md) §9.4.5.1。
 
@@ -46,7 +46,7 @@ API・DB キーの完全対応表は [`api-and-data-contract.md`](api-and-data-c
 
 | 表示名（日本語） | API キー（live 選択） | v3 PRO UI | U4 本線 | 備考                                                                             |
 | ---------------- | --------------------- | --------- | ------- | -------------------------------------------------------------------------------- |
-| 標準(堅実)       | `null`                | ✅ 既定   | ✅      | `long_horizon` MILP · U4 ワイド除外 · psych v1 標準面                            |
+| 標準             | `null`                | ✅ 既定   | ✅      | `long_horizon` MILP · U4 ワイド除外 · psych v1 標準面                            |
 | 利益最大         | `focus`               | ✅        | ✅      | 実行時 `gamble_v1` · MILP 利益最大化。旧 `gamble` / v2 `aggressive` 表示は正規化 |
 | 別券種           | `defensive`           | ✅        | ✅      | PG-7 券種直交 · `def_s2_wide_exclude`                                            |
 | 保守             | `conservative`        | —         | ❌      | BT 参照用のみ · live **422**                                                     |

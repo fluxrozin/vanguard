@@ -35,7 +35,7 @@ DEFAULT_JSON = Path("artifacts/monitoring/stage1_l4_phase0/stage1_l4_phase0_pres
 DEFAULT_MD = Path("docs/analysis/evidence/stage1_l4_phase0_preset_failure_dissection_20260615.md")
 
 PRESET_UI_LABELS: dict[PresetKey, str] = {
-    "standard": "標準(堅実)",
+    "standard": "標準",
     "focus": "利益最大",
     "defensive": "別券種",
 }

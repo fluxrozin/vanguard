@@ -298,7 +298,7 @@ def apply_standard_wide_exclude_u4(params: PortfolioParams) -> PortfolioParams:
     return params.model_copy(update=standard_wide_exclude_u4_overrides())
 
 
-# 標準(堅実): 的中体験と EV のバランス (保守 or_hit 0.15 / 分散 0.56 の中間帯)
+# 標準: 的中体験と EV のバランス (保守 or_hit 0.15 / 分散 0.56 の中間帯)
 _STANDARD_PSYCH_V1_OR_HIT_WEIGHT = 0.20
 _STANDARD_PSYCH_V1_TICKET_COUNT_WEIGHT = 0.12
 _STANDARD_PSYCH_V1_MIN_DISTINCT_HORSES = 2
@@ -316,7 +316,7 @@ StandardPsychProfile = Literal["off", "v1", "v2"]
 
 
 def standard_psych_v1_overrides(*, params: PortfolioParams) -> dict[str, float | int | str]:
-    """標準(堅実) psych v1: OR 的中限界 · 多点化 · 馬分散 (greedy 専用)."""
+    """標準 psych v1: OR 的中限界 · 多点化 · 馬分散 (greedy 専用)."""
     return {
         "single_race_objective_or_hit_weight": _STANDARD_PSYCH_V1_OR_HIT_WEIGHT,
         "single_race_objective_ticket_count_weight": _STANDARD_PSYCH_V1_TICKET_COUNT_WEIGHT,
@@ -355,7 +355,7 @@ def standard_psych_v2_participation_overrides(*, params: PortfolioParams) -> dic
 
 
 def apply_standard_psych_v1(params: PortfolioParams) -> PortfolioParams:
-    """標準(堅実)に psych v1 オーバーレイを適用する."""
+    """標準に psych v1 オーバーレイを適用する."""
     return params.model_copy(update=standard_psych_v1_overrides(params=params))
 
 

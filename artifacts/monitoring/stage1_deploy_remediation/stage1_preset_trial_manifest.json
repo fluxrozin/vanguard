@@ -16,7 +16,7 @@
   "adoption_tier": "B",
   "presets": {
     "standard": {
-      "ui_label": "標準(堅実)",
+      "ui_label": "標準",
       "tier": "C",
       "mode": "production_tier_b",
       "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",

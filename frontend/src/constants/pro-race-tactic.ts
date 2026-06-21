@@ -18,7 +18,7 @@ export type ProRaceTacticKey = (typeof PRO_RACE_TACTIC_KEYS)[number];
 
 export type TacticProfileVersion = "v2" | "v3";
 
-/** v3 PRO UI で選択可能な戦術（Phase T U4: 利益最大・別券種のみ。`null` = 標準(堅実)） */
+/** v3 PRO UI で選択可能な戦術（Phase T U4: 利益最大・別券種のみ。`null` = 標準） */
 export const PRO_RACE_TACTIC_UI_KEYS = ["focus", "defensive"] as const;
 
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
@@ -30,7 +30,7 @@ export type ProRaceTacticUiSelection =
 
 export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   conservative: "保守",
-  standard: "標準(堅実)",
+  standard: "標準",
   diversify: "分散",
   aggressive: "積極",
   gamble: "勝負",
@@ -55,7 +55,7 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "標準(堅実)（参戦重視 · 複数券種 · U0 積極）",
+  standard: "標準（参戦重視 · 複数券種 · U0 積極）",
   focus: "利益最大（期待利益の最大化）",
   defensive: "別券種（他枠と違う券種 · 買い目の被りを抑える）",
 };
@@ -63,12 +63,12 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
 export const LEGACY_GAMBLE_LABEL = "利益最大（旧: 勝負）";
 
-/** U4 採用ラインアップ: 標準(堅実) + 利益最大 + 別券種 */
+/** U4 採用ラインアップ: 標準 + 利益最大 + 別券種 */
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
 }> = [
-  { value: null, label: "標準(堅実)" },
+  { value: null, label: "標準" },
   { value: "focus", label: "利益最大" },
   { value: "defensive", label: "別券種" },
 ];
@@ -81,8 +81,7 @@ export const PRO_RACE_TACTIC_HINTS: Record<
     "4961 窓 BT で採用した U0 積極。参戦機会を広げ、単勝・複勝・ワイド・連系を組み合わせる",
   focus:
     "期待利益が高い買い目を優先。参戦レースが多め（gamble · MILP 利益最大化）",
-  defensive:
-    "標準(堅実)・利益最大と違う券種の組み合わせで買う。買い目の被りを抑える",
+  defensive: "標準・利益最大と違う券種の組み合わせで買う。買い目の被りを抑える",
 };
 
 /** Q4 封印戦術の UI 無効化理由（Operator 向け） */

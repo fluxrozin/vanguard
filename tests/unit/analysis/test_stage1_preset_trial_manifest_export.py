@@ -57,7 +57,7 @@ def test_build_trial_preset_blocks_from_p1_closure() -> None:
 def test_merge_trial_presets_preserves_production_presets() -> None:
     base = {
         "method": "stage1_l4_production_manifest",
-        "presets": {"standard": {"ui_label": "標準(堅実)"}},
+        "presets": {"standard": {"ui_label": "標準"}},
     }
     trial = {"steady": {"ui_label": "堅実", "tier": "trial"}}
     merged = merge_trial_presets_into_manifest(
@@ -65,7 +65,7 @@ def test_merge_trial_presets_preserves_production_presets() -> None:
         trial,
         p1_closure_path=Path("artifacts/monitoring/stage1_preset_p1_lane/stage1_preset_p1_lane_closure.json"),
     )
-    assert merged["presets"]["standard"]["ui_label"] == "標準(堅実)"
+    assert merged["presets"]["standard"]["ui_label"] == "標準"
     assert merged["trial_presets"]["steady"]["tier"] == "trial"
     assert merged["trial_presets_meta"]["production_toml_auto_apply"] is False
 
@@ -73,7 +73,7 @@ def test_merge_trial_presets_preserves_production_presets() -> None:
 def test_run_preset_trial_manifest_export_roundtrip(tmp_path: Path) -> None:
     base_manifest = {
         "method": "stage1_l4_production_manifest",
-        "presets": {"standard": {"ui_label": "標準(堅実)"}},
+        "presets": {"standard": {"ui_label": "標準"}},
     }
     p1_closure = {
         "steady_preset": {
@@ -103,4 +103,4 @@ def test_run_preset_trial_manifest_export_roundtrip(tmp_path: Path) -> None:
     payload = json.loads(out_path.read_text(encoding="utf-8"))
     assert "trial_presets" in payload
     assert set(payload["trial_presets"]) == {"steady", "l4_participation"}
-    assert payload["presets"]["standard"]["ui_label"] == "標準(堅実)"
+    assert payload["presets"]["standard"]["ui_label"] == "標準"

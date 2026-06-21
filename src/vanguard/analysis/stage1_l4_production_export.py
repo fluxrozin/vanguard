@@ -224,7 +224,7 @@ def build_l4_production_manifest(
         "presets": {
             "standard": _preset_block(
                 "standard",
-                "標準(堅実)",
+                "標準",
                 str(single_tiers.get("standard", "C")),
                 str(std_ref.get("source", "PG-L4-1")),
                 int(std_ref.get("trial_number", DEFAULT_L4_STANDARD_TRIAL_NUMBER)),

@@ -36,7 +36,7 @@ function strategyLabel(row: PredictionSnapshotListItem): string {
   if (row.strategy_mode === "single_race_opt") {
     return "単体最適化";
   }
-  return "標準(堅実)";
+  return "標準";
 }
 
 /** 予測履歴チップ・一覧行の短いラベル */
