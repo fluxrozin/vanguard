@@ -1,0 +1,251 @@
+{
+  "generated_at": "2026-06-20T21:57:51.573295+00:00",
+  "experiment_id": "p3_4_wave3_layer1_ablation",
+  "baseline_config": "configs/backtest/layer1_pure/exp_ai_pr01_baseline_20260619.toml",
+  "baseline_metrics": {
+    "run_dir": "artifacts/backtest/exp_ai_pr01_baseline/20260619-142714",
+    "mean_logloss_calibrated": 0.23041034219494755,
+    "ndcg_at_3_mean": 0.43724555543403454,
+    "n_features": null
+  },
+  "inventory": {
+    "generated_at": "2026-06-20T15:28:35.218513+00:00",
+    "experiment_id": "p3_4_wave3_layer1_ablation",
+    "baseline_config": "configs/backtest/layer1_pure/exp_ai_pr01_baseline_20260619.toml",
+    "success_criteria": {
+      "logloss_rel_improvement_min": 0.01,
+      "ndcg3_max_degradation": 0.01
+    },
+    "candidates": [
+      {
+        "candidate_id": "W3-C1",
+        "label": "prev_k_pilot",
+        "shortlist_columns": [
+          "prev1_position",
+          "prev2_position",
+          "prev3_position",
+          "prev4_position",
+          "prev5_position",
+          "prev_runs_available_5"
+        ],
+        "model_overrides": {
+          "include_prev_k_pilot": true
+        },
+        "run_overrides": {},
+        "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c1_prev_k_pilot.toml",
+        "layer1_feature_column_count": 60
+      },
+      {
+        "candidate_id": "W3-C2",
+        "label": "sire_stats",
+        "shortlist_columns": [
+          "sire_cd",
+          "dam_sire_cd"
+        ],
+        "model_overrides": {
+          "include_sire_stats": true
+        },
+        "run_overrides": {},
+        "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c2_sire_stats.toml",
+        "layer1_feature_column_count": 61
+      },
+      {
+        "candidate_id": "W3-C3",
+        "label": "expanded_stats",
+        "shortlist_columns": [
+          "horse_total_prize"
+        ],
+        "model_overrides": {
+          "include_expanded": true
+        },
+        "run_overrides": {},
+        "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c3_expanded_stats.toml",
+        "layer1_feature_column_count": 65
+      },
+      {
+        "candidate_id": "W3-C4",
+        "label": "cross_features",
+        "shortlist_columns": [],
+        "model_overrides": {
+          "include_cross": true
+        },
+        "run_overrides": {},
+        "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c4_cross_features.toml",
+        "layer1_feature_column_count": 60
+      },
+      {
+        "candidate_id": "W3-C5",
+        "label": "mining_predictions",
+        "shortlist_columns": [],
+        "model_overrides": {
+          "include_mining": true
+        },
+        "run_overrides": {
+          "include_mining_predictions": true
+        },
+        "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c5_mining_predictions.toml",
+        "layer1_feature_column_count": 59
+      }
+    ]
+  },
+  "candidate_results": [
+    {
+      "candidate_id": "W3-C1",
+      "label": "prev_k_pilot",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c1_prev_k_pilot.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c1_prev_k_pilot/20260621-002838",
+      "mean_logloss_calibrated": 0.23018836909971135,
+      "ndcg_at_3_mean": 0.4406955694566793,
+      "n_features": null,
+      "logloss_rel_improvement": 0.0009633816482438334,
+      "logloss_pass": false,
+      "ndcg_delta": 0.003450014022644776,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "candidate_id": "W3-C2",
+      "label": "sire_stats",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c2_sire_stats.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c2_sire_stats/20260621-015356",
+      "mean_logloss_calibrated": 0.230385626380443,
+      "ndcg_at_3_mean": 0.43813513784462793,
+      "n_features": null,
+      "logloss_rel_improvement": 0.00010726868537716877,
+      "logloss_pass": false,
+      "ndcg_delta": 0.0008895824105933925,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "candidate_id": "W3-C3",
+      "label": "expanded_stats",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c3_expanded_stats.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c3_expanded_stats/20260621-031547",
+      "mean_logloss_calibrated": 0.230812050543797,
+      "ndcg_at_3_mean": 0.4358044895636814,
+      "n_features": null,
+      "logloss_rel_improvement": -0.0017434475597869175,
+      "logloss_pass": false,
+      "ndcg_delta": -0.001441065870353142,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "candidate_id": "W3-C4",
+      "label": "cross_features",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c4_cross_features.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c4_cross_features/20260621-043346",
+      "mean_logloss_calibrated": 0.23088163026131772,
+      "ndcg_at_3_mean": 0.4350781100755463,
+      "n_features": null,
+      "logloss_rel_improvement": -0.002045429306169868,
+      "logloss_pass": false,
+      "ndcg_delta": -0.002167445358488229,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "candidate_id": "W3-C5",
+      "label": "mining_predictions",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c5_mining_predictions.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c5_mining_predictions/20260621-054926",
+      "mean_logloss_calibrated": 0.22507318083017344,
+      "ndcg_at_3_mean": 0.45245967580481894,
+      "n_features": null,
+      "logloss_rel_improvement": 0.023163723094766275,
+      "logloss_pass": true,
+      "ndcg_delta": 0.0152141203707844,
+      "ndcg_pass": true,
+      "stage_a_verdict": "PASS"
+    }
+  ],
+  "tier_s_count": 1,
+  "lane_verdict": "tier_s_found",
+  "runs": [
+    {
+      "arm": "baseline",
+      "config": "configs/backtest/layer1_pure/exp_ai_pr01_baseline_20260619.toml",
+      "run_dir": "artifacts/backtest/exp_ai_pr01_baseline/20260619-142714",
+      "mean_logloss_calibrated": 0.23041034219494755,
+      "ndcg_at_3_mean": 0.43724555543403454,
+      "n_features": null,
+      "reused": true
+    },
+    {
+      "arm": "W3-C1",
+      "candidate_id": "W3-C1",
+      "label": "prev_k_pilot",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c1_prev_k_pilot.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c1_prev_k_pilot/20260621-002838",
+      "mean_logloss_calibrated": 0.23018836909971135,
+      "ndcg_at_3_mean": 0.4406955694566793,
+      "n_features": null,
+      "logloss_rel_improvement": 0.0009633816482438334,
+      "logloss_pass": false,
+      "ndcg_delta": 0.003450014022644776,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "arm": "W3-C2",
+      "candidate_id": "W3-C2",
+      "label": "sire_stats",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c2_sire_stats.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c2_sire_stats/20260621-015356",
+      "mean_logloss_calibrated": 0.230385626380443,
+      "ndcg_at_3_mean": 0.43813513784462793,
+      "n_features": null,
+      "logloss_rel_improvement": 0.00010726868537716877,
+      "logloss_pass": false,
+      "ndcg_delta": 0.0008895824105933925,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "arm": "W3-C3",
+      "candidate_id": "W3-C3",
+      "label": "expanded_stats",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c3_expanded_stats.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c3_expanded_stats/20260621-031547",
+      "mean_logloss_calibrated": 0.230812050543797,
+      "ndcg_at_3_mean": 0.4358044895636814,
+      "n_features": null,
+      "logloss_rel_improvement": -0.0017434475597869175,
+      "logloss_pass": false,
+      "ndcg_delta": -0.001441065870353142,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "arm": "W3-C4",
+      "candidate_id": "W3-C4",
+      "label": "cross_features",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c4_cross_features.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c4_cross_features/20260621-043346",
+      "mean_logloss_calibrated": 0.23088163026131772,
+      "ndcg_at_3_mean": 0.4350781100755463,
+      "n_features": null,
+      "logloss_rel_improvement": -0.002045429306169868,
+      "logloss_pass": false,
+      "ndcg_delta": -0.002167445358488229,
+      "ndcg_pass": true,
+      "stage_a_verdict": "FAIL"
+    },
+    {
+      "arm": "W3-C5",
+      "candidate_id": "W3-C5",
+      "label": "mining_predictions",
+      "config_path": "artifacts/monitoring/p3_4_wave3_layer1_ablation/configs/w3-c5_mining_predictions.toml",
+      "run_dir": "artifacts/backtest/p3_4_wave3_w3-c5_mining_predictions/20260621-054926",
+      "mean_logloss_calibrated": 0.22507318083017344,
+      "ndcg_at_3_mean": 0.45245967580481894,
+      "n_features": null,
+      "logloss_rel_improvement": 0.023163723094766275,
+      "logloss_pass": true,
+      "ndcg_delta": 0.0152141203707844,
+      "ndcg_pass": true,
+      "stage_a_verdict": "PASS"
+    }
+  ]
+}
