@@ -1,18 +1,18 @@
 # Phase T T5 — EXT-A Feature Ablation
 
-- generated_at: **2026-06-05**
+- generated_at: **2026-06-20**
 - CORE v2c: [`phase_t_t5_v2c_calibration_20260605.md`](./phase_t_t5_v2c_calibration_20260605.md)
 - T6-B preflight: [`phase_t_t6b_preflight_skeleton_20260605.md`](./phase_t_t6b_preflight_skeleton_20260605.md)
 
 ## 0. Verdict
 
-| 項目                   | 結果                                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| **ablation verdict**   | **ext_a_promoted**                                                                                  |
-| **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c`                                        |
-| **feature set**        | `FT-T-PURE-EXT-A`                                                                                   |
-| **fixed policy**       | `top2_per_race`                                                                                     |
-| **T6-B 送客**          | **CLOSED** — [`phase_t_t6b_handoff_closure_20260608.md`](./phase_t_t6b_handoff_closure_20260608.md) |
+| 項目                   | 結果                                                         |
+| ---------------------- | ------------------------------------------------------------ |
+| **ablation verdict**   | **ext_a_promoted**                                           |
+| **promoted candidate** | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
+| **feature set**        | `FT-T-PURE-EXT-A`                                            |
+| **fixed policy**       | `top2_per_race`                                              |
+| **T6-B 送客**          | **保留** (ablation 完了後 preflight 経由)                    |
 
 **要点**: v2a 分類 + v2c 校正 + top2 を固定し、**FT-T-PURE-CORE → FT-T-PURE-EXT-A** の特徴量差のみを比較する。
 

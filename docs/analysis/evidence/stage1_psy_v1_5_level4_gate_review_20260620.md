@@ -57,9 +57,11 @@
 
 ### レベル 4 再開条件（保留解除）
 
-1. preset 4 枠の shadow 観測が **1 ラウンド以上** 完了していること
-2. G-YEAR スライス改善の **具体仮説** が合議で可決されていること
-3. 200+ trial の **工数見積もりと停止条件** が文書化されていること
+1. preset 4 枠の shadow 観測が **1 ラウンド以上** 完了していること — ✅ round 7（[`stage1_preset_trial_observation_20260620_round7.md`](./stage1_preset_trial_observation_20260620_round7.md)）
+2. G-YEAR スライス改善の **具体仮説** が合議で可決されていること — ✅ [Tier S 合議](./stage1_tier_s_l4_gyear_council_minutes_20260620.md) H-GYEAR-01
+3. 200+ trial の **工数見積もりと停止条件** が文書化されていること — ✅ 40 trial · 中止条件（同上）
+
+**full L4 200+ trial**: 上記充足後も **別合議** で起票可否を再判定する。
 
 ---
 
