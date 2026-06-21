@@ -172,7 +172,8 @@ def test_preset_trial_observation_paths_for_round() -> None:
     r2 = preset_trial_observation_paths_for_round(2)
     assert r2["steady_run_id"] == "trial_steady_obs_r2"
     assert "round2.json" in str(r2["json_path"])
-    assert r2["prior_observation"] == r1["json_path"]
+    assert r2["prior_observation"] is not None
+    assert str(r2["prior_observation"]).endswith("round1.json")
 
 
 def test_render_markdown_contains_round() -> None:

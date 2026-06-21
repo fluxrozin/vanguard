@@ -56,7 +56,6 @@ DEFAULT_MD = Path("docs/analysis/evidence/stage1_preset_trial_observation_202606
 P2_COUNCIL_EVIDENCE = "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md"
 REPRODUCTION_TOLERANCE_PP = 0.5
 AUDIT_RACE_COUNT = 4961
-OBSERVATION_DATE_TAG = "20260620"
 
 
 def preset_trial_observation_paths_for_round(round_no: int) -> dict[str, Path | str | None]:
@@ -64,11 +63,16 @@ def preset_trial_observation_paths_for_round(round_no: int) -> dict[str, Path | 
     if round_no < 1:
         msg = f"observation_round は 1 以上である必要がある: {round_no}"
         raise ValueError(msg)
-    json_path = DEFAULT_OUTPUT_ROOT / f"stage1_preset_trial_observation_{OBSERVATION_DATE_TAG}_round{round_no}.json"
-    md_path = Path(f"docs/analysis/evidence/stage1_preset_trial_observation_{OBSERVATION_DATE_TAG}_round{round_no}.md")
+    date_tag = datetime.now(tz=UTC).strftime("%Y%m%d")
+    json_path = DEFAULT_OUTPUT_ROOT / f"stage1_preset_trial_observation_{date_tag}_round{round_no}.json"
+    md_path = Path(f"docs/analysis/evidence/stage1_preset_trial_observation_{date_tag}_round{round_no}.md")
     prior: Path | None = None
     if round_no > 1:
-        prior = DEFAULT_OUTPUT_ROOT / f"stage1_preset_trial_observation_{OBSERVATION_DATE_TAG}_round{round_no - 1}.json"
+        candidates = sorted(
+            DEFAULT_OUTPUT_ROOT.glob(f"stage1_preset_trial_observation_*_round{round_no - 1}.json"),
+            reverse=True,
+        )
+        prior = candidates[0] if candidates else None
     return {
         "json_path": json_path,
         "md_path": md_path,
@@ -426,7 +430,8 @@ def render_preset_trial_observation_markdown(
     prior = artifact.get("prior_observation")
     prior_line = f"- 前回: `{prior}`" if prior else "- 前回: **なし**（初回）"
     tol = as_float(artifact.get("tolerance_pp")) or REPRODUCTION_TOLERANCE_PP
-    return f"""# trial_presets 開発 Shadow — 観測記録 round {round_no} — 2026-06-20
+    date_tag = datetime.now(tz=UTC).strftime("%Y-%m-%d")
+    return f"""# trial_presets 開発 Shadow — 観測記録 round {round_no} — {date_tag}
 
 - generated_at: `{artifact.get("generated_at", "")}`
 - observation_round: **{round_no}**
