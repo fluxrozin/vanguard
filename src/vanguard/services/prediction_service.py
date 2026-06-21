@@ -489,16 +489,14 @@ def _load_portfolio_params() -> PortfolioParams:
         override_path=override_path,
     )
     from vanguard.analysis.guardrail_multiplier import (
-        MVP_WEEKLY_DIR,
-        apply_live_portfolio_guardrail,
+        apply_runtime_bet_size_override,
     )
     from vanguard.analysis.portfolio_toml import load_effective_budget_dict
 
     runtime_effective = load_effective_budget_dict(override_path=override_path) if override_path.is_file() else None
-    _portfolio_params_cache = apply_live_portfolio_guardrail(
+    _portfolio_params_cache = apply_runtime_bet_size_override(
         _portfolio_params_cache,
         runtime_effective=runtime_effective,
-        monitoring_dir=MVP_WEEKLY_DIR,
     )
     _portfolio_params_cache_key = mtime_key
     override_max_bet = None

@@ -81,9 +81,9 @@ const NO_BET_REASON_UI: Record<string, NoBetReasonUiCopy> = {
     tone: "info",
   },
   STAKING_HALT: {
-    headline: "週次の安全装置により購入を停止している",
+    headline: "購入が停止状態として記録されている",
     explanation:
-      "直近の成績悪化等により週次監視が購入停止を指示している。予測は実行済みだが購入額は0円である。",
+      "週次監視または手動設定により購入額が0円である。本番ライブでは週次ガードレールは賭け金に自動適用しない。",
     tone: "caution",
   },
 };

@@ -9,7 +9,7 @@ type BudgetGuardrailHint = Pick<
   "effective_staking_mode" | "guardrail_multiplier" | "staking_mode"
 >;
 
-/** 週次ガードレール適用後に購入が停止しているか */
+/** 週次監視または手動設定で購入が停止扱いか（live では週次ガードレール非適用） */
 export function isStakingExecutionHalted(
   budget?: BudgetGuardrailHint | null,
 ): boolean {
@@ -26,7 +26,7 @@ export function isStakingExecutionHalted(
   return budget.staking_mode?.trim() === "halt";
 }
 
-/** 週次ガードレール停止中に古いスナップショットの EV 見送りを購入停止へ読み替える */
+/** 停止扱い時に EV 見送りを STAKING_HALT へ読み替える（監視 JSON 参照用） */
 export function resolveEffectiveNoBetReasonCode(
   code: string | null | undefined,
   budget?: BudgetGuardrailHint | null,

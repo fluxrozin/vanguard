@@ -222,11 +222,24 @@ def apply_combined_guardrail_multiplier(
     return params.model_copy(update=updates)
 
 
-def is_live_weekly_guardrail_enabled() -> bool:
-    """週次 operation_recommendation / auto-halt を本番予測の賭け金へ適用するか."""
-    from vanguard.config import settings_api
+def apply_runtime_bet_size_override(
+    params: PortfolioParams,
+    *,
+    runtime_effective: Mapping[str, object] | None = None,
+) -> PortfolioParams:
+    """設定 UI の temporary_bet_size_scale のみを本番予測へ反映する (AUD-30).
 
-    return settings_api.live_guardrail_enabled
+    週次 operation_recommendation / auto-halt は本番賭け金へ適用しない。
+    監視は ``build_weekly_guardrail_monitoring_snapshot`` で別途行う。
+    """
+    if runtime_effective is None:
+        return params
+    return apply_combined_guardrail_multiplier(
+        params,
+        operation_recommendation=None,
+        auto_halt_status=None,
+        runtime_effective=runtime_effective,
+    )
 
 
 def build_weekly_guardrail_monitoring_snapshot(
@@ -244,7 +257,7 @@ def build_weekly_guardrail_monitoring_snapshot(
     )
     monitoring_multiplier = combine_guardrail_multipliers(op_mult, ah_mult)
     return {
-        "live_weekly_guardrail_enabled": is_live_weekly_guardrail_enabled(),
+        "live_weekly_guardrail_enabled": False,
         "monitoring_guardrail_multiplier": monitoring_multiplier,
         "would_halt_if_applied_to_live": monitoring_multiplier <= 0.0,
         "operation_recommendation_action": (
@@ -253,31 +266,3 @@ def build_weekly_guardrail_monitoring_snapshot(
         "recommended_bet_size_scale": operation.get("recommended_bet_size_scale") if operation else None,
         "auto_halt_status": auto_halt_status,
     }
-
-
-def apply_live_portfolio_guardrail(
-    params: PortfolioParams,
-    *,
-    runtime_effective: Mapping[str, object] | None = None,
-    monitoring_dir: Path = MVP_WEEKLY_DIR,
-) -> PortfolioParams:
-    """本番予測向けガードレールを適用する.
-
-    週次監視 (operation_recommendation / auto-halt) は ``live_guardrail_enabled`` が真のときのみ
-    賭け金へ反映する。偽のときは設定 UI の temporary_bet_size_scale (runtime override) のみ適用する。
-    """
-    if is_live_weekly_guardrail_enabled():
-        return apply_combined_guardrail_multiplier(
-            params,
-            operation_recommendation=load_latest_operation_recommendation(monitoring_dir=monitoring_dir),
-            auto_halt_status=load_latest_auto_halt_status(monitoring_dir=monitoring_dir),
-            runtime_effective=runtime_effective,
-        )
-    if runtime_effective is None:
-        return params
-    return apply_combined_guardrail_multiplier(
-        params,
-        operation_recommendation=None,
-        auto_halt_status=None,
-        runtime_effective=runtime_effective,
-    )

@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import pytest
-
 from vanguard.analysis.guardrail_multiplier import (
     DEFAULT_SHRINK_MULTIPLIER,
     apply_combined_guardrail_multiplier,
-    apply_live_portfolio_guardrail,
+    apply_runtime_bet_size_override,
     combine_guardrail_multipliers,
     resolve_guardrail_multiplier_from_auto_halt_status,
     resolve_guardrail_multiplier_from_operation_recommendation,
@@ -46,64 +44,26 @@ def test_apply_combined_sets_halt_on_zero() -> None:
     assert updated.staking_mode == "halt"
 
 
-def test_apply_live_portfolio_guardrail_skips_weekly_when_disabled(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.is_live_weekly_guardrail_enabled",
-        lambda: False,
-    )
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.load_latest_operation_recommendation",
-        lambda **_: {"action": "stop"},
-    )
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.load_latest_auto_halt_status",
-        lambda **_: "halt",
-    )
+def test_apply_runtime_bet_size_override_skips_weekly_signals() -> None:
     params = PortfolioParams()
-    updated = apply_live_portfolio_guardrail(params)
+    updated = apply_runtime_bet_size_override(params)
     assert updated.guardrail_multiplier == 1.0
     assert updated.staking_mode != "halt"
 
 
-def test_apply_live_portfolio_guardrail_applies_runtime_override_when_disabled(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.is_live_weekly_guardrail_enabled",
-        lambda: False,
-    )
+def test_apply_runtime_bet_size_override_applies_runtime_scale() -> None:
     params = PortfolioParams()
-    updated = apply_live_portfolio_guardrail(
+    updated = apply_runtime_bet_size_override(
         params,
         runtime_effective={"temporary_bet_size_scale": 0.5},
     )
     assert updated.guardrail_multiplier == 0.5
 
 
-def test_apply_live_portfolio_guardrail_applies_weekly_when_enabled(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.is_live_weekly_guardrail_enabled",
-        lambda: True,
-    )
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.load_latest_operation_recommendation",
-        lambda **_: {"action": "stop"},
-    )
-    monkeypatch.setattr(
-        "vanguard.analysis.guardrail_multiplier.load_latest_auto_halt_status",
-        lambda **_: None,
-    )
+def test_apply_runtime_bet_size_override_ignores_weekly_stop() -> None:
     params = PortfolioParams()
-    updated = apply_live_portfolio_guardrail(params)
-    assert updated.guardrail_multiplier == 0.0
-    assert updated.staking_mode == "halt"
-
-
-def test_is_live_weekly_guardrail_enabled_defaults_false() -> None:
-    from vanguard.config import settings_api
-
-    assert settings_api.live_guardrail_enabled is False
+    updated = apply_runtime_bet_size_override(
+        params,
+        runtime_effective={"temporary_bet_size_scale": 1.0},
+    )
+    assert updated.guardrail_multiplier == 1.0
