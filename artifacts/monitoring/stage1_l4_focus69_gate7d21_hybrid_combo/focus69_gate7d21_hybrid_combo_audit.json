@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-21T00:40:51.524187+00:00",
+  "generated_at": "2026-06-23T13:56:48.907352+00:00",
   "variant_id": "focus69_gate7d21_hybrid",
   "lane_id": "PG-L4-7b-x-PG-L4-7d-FPA015",
   "method": "gate7d_milp_combo_audit",
@@ -66,7 +66,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 67.5962880096051,
+  "objective_score": 67.32684625006488,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,
@@ -75,7 +75,7 @@
     "g_corr": true,
     "purchase_rates": {
       "standard": 0.11711348518443862,
-      "focus": 0.13565813344083855,
+      "focus": 0.1362628502318081,
       "defensive": 0.08586978431767789
     }
   },
@@ -138,8 +138,8 @@
     },
     "focus": {
       "preset_key": "focus",
-      "purchase_rate": 0.13565813344083855,
-      "n_bets": 673,
+      "purchase_rate": 0.1362628502318081,
+      "n_bets": 676,
       "slices": {
         "overall": {
           "slice_id": "overall",
@@ -148,11 +148,11 @@
             "start": "2025-01-01",
             "end": "2026-06-07"
           },
-          "n_bets": 673,
-          "n_races": 673,
-          "recovery_rate_pct": 72.63001485884101,
-          "total_profit_jpy": -552600,
-          "hit_rate": 0.05200594353640416
+          "n_bets": 676,
+          "n_races": 676,
+          "recovery_rate_pct": 72.3076923076923,
+          "total_profit_jpy": -561600,
+          "hit_rate": 0.051775147928994084
         },
         "year_2025": {
           "slice_id": "year_2025",
@@ -161,11 +161,11 @@
             "start": "2025-01-01",
             "end": "2025-12-31"
           },
-          "n_bets": 429,
-          "n_races": 429,
-          "recovery_rate_pct": 74.40559440559441,
-          "total_profit_jpy": -329400,
-          "hit_rate": 0.04428904428904429
+          "n_bets": 431,
+          "n_races": 431,
+          "recovery_rate_pct": 74.06032482598607,
+          "total_profit_jpy": -335400,
+          "hit_rate": 0.04408352668213457
         },
         "year_2026_ytd": {
           "slice_id": "year_2026_ytd",
@@ -174,16 +174,16 @@
             "start": "2026-01-01",
             "end": "2026-06-07"
           },
-          "n_bets": 244,
-          "n_races": 244,
-          "recovery_rate_pct": 69.50819672131148,
-          "total_profit_jpy": -223200,
-          "hit_rate": 0.06557377049180328
+          "n_bets": 245,
+          "n_races": 245,
+          "recovery_rate_pct": 69.22448979591836,
+          "total_profit_jpy": -226200,
+          "hit_rate": 0.0653061224489796
         }
       },
-      "overall_recovery_rate_pct": 72.63001485884101,
-      "year_2025_recovery_rate_pct": 74.40559440559441,
-      "year_2026_ytd_recovery_rate_pct": 69.50819672131148
+      "overall_recovery_rate_pct": 72.3076923076923,
+      "year_2025_recovery_rate_pct": 74.06032482598607,
+      "year_2026_ytd_recovery_rate_pct": 69.22448979591836
     },
     "defensive": {
       "preset_key": "defensive",
@@ -243,7 +243,7 @@
       "bet_overlap": {
         "overlap_n": 0,
         "keys_a": 772,
-        "keys_b": 673,
+        "keys_b": 676,
         "overlap_pct_of_a": 0.0,
         "overlap_pct_of_b": 0.0,
         "jaccard": 0.0
@@ -274,7 +274,7 @@
       "label": "集中 vs 標準",
       "bet_overlap": {
         "overlap_n": 0,
-        "keys_a": 673,
+        "keys_a": 676,
         "keys_b": 597,
         "overlap_pct_of_a": 0.0,
         "overlap_pct_of_b": 0.0,
@@ -296,17 +296,17 @@
     "milp_trial": 16
   },
   "combo_focus_metrics": {
-    "overall_recovery_rate_pct": 72.63001485884101,
-    "year_2025_recovery_rate_pct": 74.40559440559441,
-    "year_2026_ytd_recovery_rate_pct": 69.50819672131148,
-    "purchase_rate": 0.13565813344083855,
-    "n_bets": 673
+    "overall_recovery_rate_pct": 72.3076923076923,
+    "year_2025_recovery_rate_pct": 74.06032482598607,
+    "year_2026_ytd_recovery_rate_pct": 69.22448979591836,
+    "purchase_rate": 0.1362628502318081,
+    "n_bets": 676
   },
   "delta_focus_vs_fpa015": {
-    "overall_recovery_rate_pct": -6.9293203499241685,
-    "year_2025_recovery_rate_pct": 0.7221297493957906,
-    "year_2026_ytd_recovery_rate_pct": -21.10780327868852,
-    "purchase_rate": -0.22898609151380772
+    "overall_recovery_rate_pct": -7.25164290107287,
+    "year_2025_recovery_rate_pct": 0.37686016978744874,
+    "year_2026_ytd_recovery_rate_pct": -21.39151020408164,
+    "purchase_rate": -0.22838137472283818
   },
   "note": "MILP=PG-L4-1 #56 · PG-L4-7b #69 · PG-7 #17 · ゲート=PG-L4-7d joint #21"
 }

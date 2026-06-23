@@ -1,0 +1,6 @@
+system_id,skip_rate_pct,skipped_virtual_recovery_pct,opportunity_loss_rate_pct
+standard,95.02116508768394,133.25991189427313,
+conservative,99.97984277363436,,
+diversified,100.0,0.0,
+aggressive,92.27978230195525,0.0,
+gamble,92.27978230195525,,
