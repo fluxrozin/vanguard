@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-06-21T14:08:21.926172+00:00",
+  "method": "comp_p1_archetype_baseline",
+  "lane_id": "COMP-P1",
+  "archetype_id": "AT-04",
+  "eval_mode": "l4_hybrid_baseline",
+  "optuna_enabled": false,
+  "baseline": {
+    "purchase_rate": 0.11711348518443862,
+    "roi_pct": 92.30487549696589,
+    "total_profit_jpy": -36775,
+    "n_bets": 597,
+    "utility_pr_x_excess_roi": -0.9012028494784957,
+    "key": "AT-04",
+    "label": "参戦(L4)",
+    "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
+    "optuna_skipped": true
+  },
+  "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json"
+}

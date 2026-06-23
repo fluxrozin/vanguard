@@ -1,0 +1,841 @@
+{
+  "generated_at": "2026-06-21T13:57:57.594926+00:00",
+  "method": "comp_p1_archetype_shadow_optuna",
+  "lane_id": "COMP-P1",
+  "archetype_id": "AT-03",
+  "eval_mode": "defensive_participation",
+  "evaluation_contract": "u4_production_lineup_audit · v2c OOF · candidate_gen window · PG-8 ② only",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "base_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_psy_v2_participation.json",
+  "steady_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+  "psych_profile": "v1",
+  "oof_race_count": 2375,
+  "roi_floor_pct": 130.0,
+  "n_trials": 40,
+  "seed": 42,
+  "best_trial": 2,
+  "best_pick": {
+    "trial": 2,
+    "params": {
+      "min_expected_return_index": 1.0087125418252298,
+      "max_tickets_total": 7,
+      "min_odds_wide": 6.005575058716044
+    },
+    "purchase_rate": 0.05431578947368421,
+    "roi_pct": 313.62196409714886,
+    "total_profit_jpy": 202300,
+    "n_bets": 129,
+    "utility_pr_x_excess_roi": 11.603045628855664,
+    "key": "AT-03",
+    "label": "別券種",
+    "archetype_id": "AT-03",
+    "eval_mode": "defensive_participation",
+    "min_expected_return_index": 1.0087125418252298,
+    "max_tickets_total": 7,
+    "min_odds_wide": 6.005575058716044
+  },
+  "trial_summaries": [
+    {
+      "trial": 0,
+      "params": {
+        "min_expected_return_index": 1.0561810178271043,
+        "max_tickets_total": 8,
+        "min_odds_wide": 6.659969709057025
+      },
+      "purchase_rate": 0.037894736842105266,
+      "roi_pct": 317.58661887694143,
+      "total_profit_jpy": 182120,
+      "n_bets": 90,
+      "utility_pr_x_excess_roi": 8.24538766270515,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0561810178271043,
+      "max_tickets_total": 8,
+      "min_odds_wide": 6.659969709057025
+    },
+    {
+      "trial": 1,
+      "params": {
+        "min_expected_return_index": 1.0897987726295555,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.7799726016810133
+      },
+      "purchase_rate": 0.026105263157894736,
+      "roi_pct": 279.4672754946728,
+      "total_profit_jpy": 117910,
+      "n_bets": 62,
+      "utility_pr_x_excess_roi": 4.685040455018826,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0897987726295555,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.7799726016810133
+    },
+    {
+      "trial": 2,
+      "params": {
+        "min_expected_return_index": 1.0087125418252298,
+        "max_tickets_total": 7,
+        "min_odds_wide": 6.005575058716044
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0087125418252298,
+      "max_tickets_total": 7,
+      "min_odds_wide": 6.005575058716044
+    },
+    {
+      "trial": 3,
+      "params": {
+        "min_expected_return_index": 1.1062108866694067,
+        "max_tickets_total": 1,
+        "min_odds_wide": 7.8495492608099715
+      },
+      "purchase_rate": 0.021052631578947368,
+      "roi_pct": 269.32624113475174,
+      "total_profit_jpy": 95500,
+      "n_bets": 50,
+      "utility_pr_x_excess_roi": 3.5647629712579314,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.1062108866694067,
+      "max_tickets_total": 1,
+      "min_odds_wide": 7.8495492608099715
+    },
+    {
+      "trial": 4,
+      "params": {
+        "min_expected_return_index": 1.1248663961200631,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.9091248360355033
+      },
+      "purchase_rate": 0.016421052631578947,
+      "roi_pct": 242.3326133909287,
+      "total_profit_jpy": 65900,
+      "n_bets": 39,
+      "utility_pr_x_excess_roi": 2.337251335682619,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.1248663961200631,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.9091248360355033
+    },
+    {
+      "trial": 5,
+      "params": {
+        "min_expected_return_index": 1.027510676478015,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.623782158161189
+      },
+      "purchase_rate": 0.05136842105263158,
+      "roi_pct": 310.010718113612,
+      "total_profit_jpy": 195940,
+      "n_bets": 122,
+      "utility_pr_x_excess_roi": 10.78791899362554,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.027510676478015,
+      "max_tickets_total": 3,
+      "min_odds_wide": 5.623782158161189
+    },
+    {
+      "trial": 6,
+      "params": {
+        "min_expected_return_index": 1.0647917527963173,
+        "max_tickets_total": 3,
+        "min_odds_wide": 6.059264473611897
+      },
+      "purchase_rate": 0.03621052631578947,
+      "roi_pct": 315.47123623011015,
+      "total_profit_jpy": 176040,
+      "n_bets": 86,
+      "utility_pr_x_excess_roi": 7.802326869806094,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0647917527963173,
+      "max_tickets_total": 3,
+      "min_odds_wide": 6.059264473611897
+    },
+    {
+      "trial": 7,
+      "params": {
+        "min_expected_return_index": 1.0209240790978062,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.831809216468459
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0209240790978062,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.831809216468459
+    },
+    {
+      "trial": 8,
+      "params": {
+        "min_expected_return_index": 1.0684104976325552,
+        "max_tickets_total": 7,
+        "min_odds_wide": 3.9983689107917986
+      },
+      "purchase_rate": 0.03452631578947368,
+      "roi_pct": 309.25786163522014,
+      "total_profit_jpy": 166360,
+      "n_bets": 82,
+      "utility_pr_x_excess_roi": 7.224903012247601,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0684104976325552,
+      "max_tickets_total": 7,
+      "min_odds_wide": 3.9983689107917986
+    },
+    {
+      "trial": 9,
+      "params": {
+        "min_expected_return_index": 1.0771351657620416,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.2322520635999887
+      },
+      "purchase_rate": 0.031157894736842107,
+      "roi_pct": 283.7196765498652,
+      "total_profit_jpy": 136320,
+      "n_bets": 74,
+      "utility_pr_x_excess_roi": 5.724318343027379,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0771351657620416,
+      "max_tickets_total": 5,
+      "min_odds_wide": 3.2322520635999887
+    },
+    {
+      "trial": 10,
+      "params": {
+        "min_expected_return_index": 1.1428381151835723,
+        "max_tickets_total": 6,
+        "min_odds_wide": 7.847685553939328
+      },
+      "purchase_rate": 0.012210526315789474,
+      "roi_pct": 196.64819944598338,
+      "total_profit_jpy": 34890,
+      "n_bets": 29,
+      "utility_pr_x_excess_roi": 1.1801253827088496,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.1428381151835723,
+      "max_tickets_total": 6,
+      "min_odds_wide": 7.847685553939328
+    },
+    {
+      "trial": 11,
+      "params": {
+        "min_expected_return_index": 1.001283773539541,
+        "max_tickets_total": 5,
+        "min_odds_wide": 5.059424134718899
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.001283773539541,
+      "max_tickets_total": 5,
+      "min_odds_wide": 5.059424134718899
+    },
+    {
+      "trial": 12,
+      "params": {
+        "min_expected_return_index": 1.0014426386784445,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.78574470446911
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0014426386784445,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.78574470446911
+    },
+    {
+      "trial": 13,
+      "params": {
+        "min_expected_return_index": 1.0344043410250408,
+        "max_tickets_total": 8,
+        "min_odds_wide": 6.7369709365260455
+      },
+      "purchase_rate": 0.04715789473684211,
+      "roi_pct": 314.150110375276,
+      "total_profit_jpy": 194020,
+      "n_bets": 112,
+      "utility_pr_x_excess_roi": 10.098868362960383,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0344043410250408,
+      "max_tickets_total": 8,
+      "min_odds_wide": 6.7369709365260455
+    },
+    {
+      "trial": 14,
+      "params": {
+        "min_expected_return_index": 1.028860739405885,
+        "max_tickets_total": 6,
+        "min_odds_wide": 4.712579968688783
+      },
+      "purchase_rate": 0.04968421052631579,
+      "roi_pct": 307.69729729729727,
+      "total_profit_jpy": 192120,
+      "n_bets": 118,
+      "utility_pr_x_excess_roi": 10.319276244665717,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.028860739405885,
+      "max_tickets_total": 6,
+      "min_odds_wide": 4.712579968688783
+    },
+    {
+      "trial": 15,
+      "params": {
+        "min_expected_return_index": 1.0438452091438954,
+        "max_tickets_total": 1,
+        "min_odds_wide": 5.677351642936257
+      },
+      "purchase_rate": 0.042105263157894736,
+      "roi_pct": 319.0961098398169,
+      "total_profit_jpy": 191490,
+      "n_bets": 100,
+      "utility_pr_x_excess_roi": 9.2250993616765,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0438452091438954,
+      "max_tickets_total": 1,
+      "min_odds_wide": 5.677351642936257
+    },
+    {
+      "trial": 16,
+      "params": {
+        "min_expected_return_index": 1.0150187446215189,
+        "max_tickets_total": 4,
+        "min_odds_wide": 6.6258280043994935
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0150187446215189,
+      "max_tickets_total": 4,
+      "min_odds_wide": 6.6258280043994935
+    },
+    {
+      "trial": 17,
+      "params": {
+        "min_expected_return_index": 1.0128808663260993,
+        "max_tickets_total": 7,
+        "min_odds_wide": 5.2076720528453055
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0128808663260993,
+      "max_tickets_total": 7,
+      "min_odds_wide": 5.2076720528453055
+    },
+    {
+      "trial": 18,
+      "params": {
+        "min_expected_return_index": 1.0495922130313347,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.332662856712551
+      },
+      "purchase_rate": 0.04,
+      "roi_pct": 310.9005847953216,
+      "total_profit_jpy": 180320,
+      "n_bets": 95,
+      "utility_pr_x_excess_roi": 8.436023391812864,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0495922130313347,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.332662856712551
+    },
+    {
+      "trial": 19,
+      "params": {
+        "min_expected_return_index": 1.0182631408780372,
+        "max_tickets_total": 7,
+        "min_odds_wide": 6.2544475676470555
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0182631408780372,
+      "max_tickets_total": 7,
+      "min_odds_wide": 6.2544475676470555
+    },
+    {
+      "trial": 20,
+      "params": {
+        "min_expected_return_index": 1.031733424698577,
+        "max_tickets_total": 3,
+        "min_odds_wide": 7.073918595024489
+      },
+      "purchase_rate": 0.048842105263157895,
+      "roi_pct": 309.70620239390644,
+      "total_profit_jpy": 192720,
+      "n_bets": 116,
+      "utility_pr_x_excess_roi": 10.242492411660272,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.031733424698577,
+      "max_tickets_total": 3,
+      "min_odds_wide": 7.073918595024489
+    },
+    {
+      "trial": 21,
+      "params": {
+        "min_expected_return_index": 1.0028620978383476,
+        "max_tickets_total": 5,
+        "min_odds_wide": 5.282037084917497
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0028620978383476,
+      "max_tickets_total": 5,
+      "min_odds_wide": 5.282037084917497
+    },
+    {
+      "trial": 22,
+      "params": {
+        "min_expected_return_index": 1.0019710473576713,
+        "max_tickets_total": 6,
+        "min_odds_wide": 4.985227504520873
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0019710473576713,
+      "max_tickets_total": 6,
+      "min_odds_wide": 4.985227504520873
+    },
+    {
+      "trial": 23,
+      "params": {
+        "min_expected_return_index": 1.0166962454664341,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.655620151757302
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0166962454664341,
+      "max_tickets_total": 4,
+      "min_odds_wide": 5.655620151757302
+    },
+    {
+      "trial": 24,
+      "params": {
+        "min_expected_return_index": 1.0441249427372254,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.523782859194568
+      },
+      "purchase_rate": 0.042105263157894736,
+      "roi_pct": 319.0961098398169,
+      "total_profit_jpy": 191490,
+      "n_bets": 100,
+      "utility_pr_x_excess_roi": 9.2250993616765,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0441249427372254,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.523782859194568
+    },
+    {
+      "trial": 25,
+      "params": {
+        "min_expected_return_index": 1.021787737110958,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.9196415199642285
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.021787737110958,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.9196415199642285
+    },
+    {
+      "trial": 26,
+      "params": {
+        "min_expected_return_index": 1.0120267863290329,
+        "max_tickets_total": 6,
+        "min_odds_wide": 5.1839924433305
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0120267863290329,
+      "max_tickets_total": 6,
+      "min_odds_wide": 5.1839924433305
+    },
+    {
+      "trial": 27,
+      "params": {
+        "min_expected_return_index": 1.0322132077739163,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.21030445360567
+      },
+      "purchase_rate": 0.048842105263157895,
+      "roi_pct": 309.70620239390644,
+      "total_profit_jpy": 192720,
+      "n_bets": 116,
+      "utility_pr_x_excess_roi": 10.242492411660272,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0322132077739163,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.21030445360567
+    },
+    {
+      "trial": 28,
+      "params": {
+        "min_expected_return_index": 1.0001697918012724,
+        "max_tickets_total": 8,
+        "min_odds_wide": 3.34053933440729
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0001697918012724,
+      "max_tickets_total": 8,
+      "min_odds_wide": 3.34053933440729
+    },
+    {
+      "trial": 29,
+      "params": {
+        "min_expected_return_index": 1.0429240379686187,
+        "max_tickets_total": 7,
+        "min_odds_wide": 7.298249375977758
+      },
+      "purchase_rate": 0.04294736842105263,
+      "roi_pct": 323.4318181818182,
+      "total_profit_jpy": 196620,
+      "n_bets": 102,
+      "utility_pr_x_excess_roi": 9.595808612440191,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0429240379686187,
+      "max_tickets_total": 7,
+      "min_odds_wide": 7.298249375977758
+    },
+    {
+      "trial": 30,
+      "params": {
+        "min_expected_return_index": 1.0535026807564958,
+        "max_tickets_total": 8,
+        "min_odds_wide": 6.378663686599909
+      },
+      "purchase_rate": 0.03915789473684211,
+      "roi_pct": 313.8370720188902,
+      "total_profit_jpy": 181120,
+      "n_bets": 93,
+      "utility_pr_x_excess_roi": 8.373409556950227,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0535026807564958,
+      "max_tickets_total": 8,
+      "min_odds_wide": 6.378663686599909
+    },
+    {
+      "trial": 31,
+      "params": {
+        "min_expected_return_index": 1.0083091056987787,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.708520023731982
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0083091056987787,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.708520023731982
+    },
+    {
+      "trial": 32,
+      "params": {
+        "min_expected_return_index": 1.0220840384634338,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.900913631930553
+      },
+      "purchase_rate": 0.053894736842105266,
+      "roi_pct": 313.953488372093,
+      "total_profit_jpy": 202400,
+      "n_bets": 128,
+      "utility_pr_x_excess_roi": 11.53096695226438,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0220840384634338,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.900913631930553
+    },
+    {
+      "trial": 33,
+      "params": {
+        "min_expected_return_index": 1.0079899906253575,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.54684009940543
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0079899906253575,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.54684009940543
+    },
+    {
+      "trial": 34,
+      "params": {
+        "min_expected_return_index": 1.0009798865735007,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.422410467026891
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0009798865735007,
+      "max_tickets_total": 4,
+      "min_odds_wide": 5.422410467026891
+    },
+    {
+      "trial": 35,
+      "params": {
+        "min_expected_return_index": 1.0199206986056497,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.536786764890486
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0199206986056497,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.536786764890486
+    },
+    {
+      "trial": 36,
+      "params": {
+        "min_expected_return_index": 1.097932700395883,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.996473241594032
+      },
+      "purchase_rate": 0.024842105263157895,
+      "roi_pct": 266.87797147385106,
+      "total_profit_jpy": 105300,
+      "n_bets": 59,
+      "utility_pr_x_excess_roi": 4.145600133455669,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.097932700395883,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.996473241594032
+    },
+    {
+      "trial": 37,
+      "params": {
+        "min_expected_return_index": 1.0360972003605629,
+        "max_tickets_total": 1,
+        "min_odds_wide": 4.006818104614414
+      },
+      "purchase_rate": 0.04673684210526316,
+      "roi_pct": 314.49723756906076,
+      "total_profit_jpy": 194120,
+      "n_bets": 111,
+      "utility_pr_x_excess_roi": 10.024923524280315,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0360972003605629,
+      "max_tickets_total": 1,
+      "min_odds_wide": 4.006818104614414
+    },
+    {
+      "trial": 38,
+      "params": {
+        "min_expected_return_index": 1.0251616880174905,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.7534658426253014
+      },
+      "purchase_rate": 0.05263157894736842,
+      "roi_pct": 315.62167906482466,
+      "total_profit_jpy": 202900,
+      "n_bets": 125,
+      "utility_pr_x_excess_roi": 11.348509424464455,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0251616880174905,
+      "max_tickets_total": 4,
+      "min_odds_wide": 3.7534658426253014
+    },
+    {
+      "trial": 39,
+      "params": {
+        "min_expected_return_index": 1.0079277101779753,
+        "max_tickets_total": 3,
+        "min_odds_wide": 5.963706538202838
+      },
+      "purchase_rate": 0.05431578947368421,
+      "roi_pct": 313.62196409714886,
+      "total_profit_jpy": 202300,
+      "n_bets": 129,
+      "utility_pr_x_excess_roi": 11.603045628855664,
+      "key": "AT-03",
+      "label": "別券種",
+      "archetype_id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "min_expected_return_index": 1.0079277101779753,
+      "max_tickets_total": 3,
+      "min_odds_wide": 5.963706538202838
+    }
+  ],
+  "n_unique_outcomes": 21,
+  "production_toml_auto_apply": false
+}

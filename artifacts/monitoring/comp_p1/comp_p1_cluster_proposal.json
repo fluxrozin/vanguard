@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-06-21T14:24:06.223757+00:00",
+  "method": "comp_p1_cluster_proposal",
+  "lane_id": "COMP-P1",
+  "survival_path": "artifacts/monitoring/comp_p1/comp_p1_survival_screen.json",
+  "n_survivors_with_tickets": 0,
+  "clustering": {
+    "n_clusters": 0,
+    "clusters": []
+  },
+  "k_prime_proposal": {
+    "k_prime": 0,
+    "proposal": "standard_only",
+    "production_ui_slots_including_standard": 1,
+    "selected_clusters": []
+  },
+  "notes": "生存 trial 0 — 合議で本線1枠(標準のみ)を提案",
+  "production_toml_auto_apply": false
+}

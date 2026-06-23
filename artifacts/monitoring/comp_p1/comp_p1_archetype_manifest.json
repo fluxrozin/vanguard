@@ -1,0 +1,181 @@
+{
+  "generated_at": "2026-06-21T14:08:21.925634+00:00",
+  "method": "comp_p1_archetype_manifest",
+  "lane_id": "COMP-P1",
+  "plan_path": "docs/analysis/plans/stage1_post_standard_complementary_preset_discovery_plan_20260621.md",
+  "evaluation_contract": "u4_production_lineup_audit · v2c OOF · archetype ③ fixed · PG-8 ② only",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "base_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_psy_v2_participation.json",
+  "fixed_standard": {
+    "preset_version": "standard_aggressive_u0_v1",
+    "apply_fn": "apply_standard_production_preset",
+    "mutation_forbidden": true
+  },
+  "windows": {
+    "candidate_generation": {
+      "start": "2025-01-01",
+      "end": "2025-08-31"
+    },
+    "holdout": {
+      "start": "2025-09-01",
+      "end": "2026-02-28"
+    },
+    "full_audit": {
+      "start": "2025-01-01",
+      "end": "2026-06-07"
+    }
+  },
+  "objective": {
+    "id": "D",
+    "roi_floor_pct": 130.0,
+    "utility": "purchase_rate * (roi_pct - 100)"
+  },
+  "optuna_defaults": {
+    "trials_per_archetype": 40,
+    "seed": 42,
+    "output_root": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna"
+  },
+  "survival_gates_ref": "docs/analysis/plans/stage1_post_standard_complementary_preset_discovery_plan_20260621.md §5.1",
+  "production_toml_auto_apply": false,
+  "archetypes": [
+    {
+      "id": "AT-01",
+      "eval_mode": "gamble_experiment",
+      "identity_layer_3": "U0 勝負 · MILP 利益最大化 (gamble_v1)",
+      "reference_band_key": "gamble",
+      "reference_band_pct": [
+        7.0,
+        12.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "gamble",
+        "preset_version": "gamble_v1",
+        "selector_id": "milp_portfolio_selector"
+      },
+      "notes": "4961: ROI 105% 前後 · 標準と低 Jaccard",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    },
+    {
+      "id": "AT-02",
+      "eval_mode": "standard_participation_steady",
+      "identity_layer_3": "厳選 · 低参戦 (steady · FPA016 remediation · psych v1)",
+      "reference_band_key": "steady",
+      "reference_band_pct": [
+        6.0,
+        8.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "steady",
+        "preset_version": "conservative_v1",
+        "remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+        "psych_profile": "v1",
+        "p1_closure_ref": "artifacts/monitoring/stage1_preset_p1_lane/stage1_preset_p1_lane_closure.json"
+      },
+      "notes": "PG-8 ② のみ探索 · ③ 固定",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    },
+    {
+      "id": "AT-03",
+      "eval_mode": "defensive_participation",
+      "identity_layer_3": "ワイド · 複勝直交 (def_s2_wide_exclude)",
+      "reference_band_key": "defensive",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "preset_version": "def_s2_wide_exclude_v1",
+        "selector_id": "milp_portfolio_selector"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    },
+    {
+      "id": "AT-04",
+      "eval_mode": "l4_hybrid_baseline",
+      "identity_layer_3": "L4 参戦 hybrid (gate7d · MILP combo · キャッシュ正本)",
+      "reference_band_key": "l4_participation",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": false,
+      "seed": {
+        "pro_race_tactic": "l4_participation",
+        "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
+        "p1_closure_ref": "artifacts/monitoring/stage1_preset_p1_lane/stage1_preset_p1_lane_closure.json"
+      },
+      "notes": "WP-1 は baseline 評価のみ · gate7d 再探索は WP-2",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    },
+    {
+      "id": "AT-05",
+      "eval_mode": "focus_remediation",
+      "identity_layer_3": "単勝 · 馬単中心 (focus · gamble_v1 系 PG-L4-2)",
+      "reference_band_key": "focus",
+      "reference_band_pct": [
+        20.0,
+        32.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "focus",
+        "preset_version": "gamble_v1",
+        "selector_id": "milp_portfolio_selector"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    },
+    {
+      "id": "AT-06",
+      "eval_mode": "reference_only",
+      "identity_layer_3": "v3.1 D6 均衡 (4961 ベースライン · 探索対象外)",
+      "reference_band_key": "standard",
+      "reference_band_pct": [
+        14.0,
+        20.0
+      ],
+      "optuna_enabled": false,
+      "seed": {
+        "pro_race_tactic": "standard",
+        "preset_version": "standard_v31_balanced"
+      },
+      "notes": "参照比較のみ · Optuna 対象外",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_archetype",
+        "standard_aggressive_u0_v1_mutation"
+      ]
+    }
+  ],
+  "optuna_archetype_ids": [
+    "AT-01",
+    "AT-02",
+    "AT-03",
+    "AT-05"
+  ]
+}

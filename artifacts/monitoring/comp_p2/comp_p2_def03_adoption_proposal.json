@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-06-22T02:27:07.841141+00:00",
+  "method": "comp_p2_def03_adoption_proposal",
+  "lane_id": "COMP-P2",
+  "survival_path": "artifacts/monitoring/comp_p2/comp_p2_def03_survival_screen.json",
+  "n_survivors_with_tickets": 0,
+  "clustering": {
+    "n_clusters": 0,
+    "clusters": []
+  },
+  "adoption_proposal": {
+    "n_adopt": 0,
+    "proposal": "defensive_replacement_none",
+    "max_defensive_replacements": 1,
+    "representative_jaccard_max": 0.4,
+    "selected_clusters": [],
+    "defensive_ui_slot": {
+      "pro_race_tactic": "defensive",
+      "ui_label": "別券種",
+      "replacement_recommended": false
+    }
+  },
+  "notes": "生存 trial 0 — 合議で別券種差替見送りを提案",
+  "production_toml_auto_apply": false
+}

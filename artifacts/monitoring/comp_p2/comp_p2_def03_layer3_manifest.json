@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-06-22T01:01:15.994340+00:00",
+  "method": "comp_p2_def03_layer3_manifest",
+  "lane_id": "COMP-P2",
+  "plan_path": "docs/analysis/plans/stage1_comp_p2_at03_layer3_independent_plan_20260621.md",
+  "parent_lane": {
+    "lane_id": "COMP-P1",
+    "manifest_path": "artifacts/monitoring/comp_p1/comp_p1_archetype_manifest.json",
+    "at03_baseline_jaccard_vs_standard": 0.8794326241134752,
+    "at03_baseline_monthly_corr_vs_standard": 0.9986212412483675
+  },
+  "evaluation_contract": "u4_production_lineup_audit · v2c OOF · layer3 fixed · layer2 Optuna only",
+  "target_ui_slot": {
+    "pro_race_tactic": "defensive",
+    "ui_label": "別券種",
+    "mutation_forbidden_until_wp5": true
+  },
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "base_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_psy_v2_participation.json",
+  "fixed_standard": {
+    "preset_version": "standard_aggressive_u0_v1",
+    "apply_fn": "apply_standard_production_preset",
+    "mutation_forbidden": true
+  },
+  "windows": {
+    "candidate_generation": {
+      "start": "2025-01-01",
+      "end": "2025-08-31"
+    },
+    "holdout": {
+      "start": "2025-09-01",
+      "end": "2026-02-28"
+    },
+    "full_audit": {
+      "start": "2025-01-01",
+      "end": "2026-06-07"
+    }
+  },
+  "objective": {
+    "id": "D",
+    "roi_floor_pct": 130.0,
+    "utility": "purchase_rate * (roi_pct - 100)"
+  },
+  "optuna_defaults": {
+    "trials_per_variant": 40,
+    "seed": 42,
+    "output_root": "artifacts/monitoring/comp_p2/comp_p2_def03_optuna"
+  },
+  "survival_gates_ref": "docs/analysis/plans/stage1_comp_p2_at03_layer3_independent_plan_20260621.md §5",
+  "primary_gate_emphasis": [
+    "G-SURV-5",
+    "G-SURV-6",
+    "holdout_G-SURV-1"
+  ],
+  "production_toml_auto_apply": false,
+  "variants": [
+    {
+      "id": "DEF-03-A",
+      "eval_mode": "defensive_participation_pg8",
+      "identity_layer_3": "COMP-P1 再現 · def_s2_wide_exclude · PG-8 参戦",
+      "reference_band_key": "defensive",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "preset_version": "def_s2_wide_exclude_v1",
+        "defensive_candidate_key": "def_s2_wide_exclude",
+        "layer2_search": "pg8_participation",
+        "comp_p1_archetype_id": "AT-03"
+      },
+      "notes": "ベースライン · G-SURV-5 不通過想定",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "identity_layer_3": "PG-7 decouple · orthogonal_profile · 券種 mix 直交",
+      "reference_band_key": "defensive",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "preset_version": "def_s2_wide_exclude_v1",
+        "layer2_search": "pg7_decouple_partial",
+        "wide_policy": "orthogonal_profile",
+        "milp_base": "gamble_sparse"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-C",
+      "eval_mode": "defensive_decouple_pg7",
+      "identity_layer_3": "PG-7 decouple · wide_only_post · ワイド中心",
+      "reference_band_key": "defensive",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "preset_version": "def_s2_wide_exclude_v1",
+        "layer2_search": "pg7_decouple_partial",
+        "wide_policy": "wide_only_post",
+        "milp_base": "gamble_sparse"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-D",
+      "eval_mode": "defensive_zerobase_static",
+      "identity_layer_3": "超疎通 greedy · def_s3_ultra_sparse",
+      "reference_band_key": "defensive_sparse",
+      "reference_band_pct": [
+        8.0,
+        12.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "defensive_candidate_key": "def_s3_ultra_sparse",
+        "layer2_search": "pg8_participation_light"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-E",
+      "eval_mode": "defensive_zerobase_static",
+      "identity_layer_3": "的中安定目的 · def_s4_hit_stable",
+      "reference_band_key": "defensive",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "defensive_candidate_key": "def_s4_hit_stable",
+        "layer2_search": "pg8_participation_light"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-F",
+      "eval_mode": "defensive_zerobase_static",
+      "identity_layer_3": "greedy + 高利益ゲート · def_s5_greedy_tight",
+      "reference_band_key": "defensive_sparse",
+      "reference_band_pct": [
+        8.0,
+        12.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "defensive_candidate_key": "def_s5_greedy_tight",
+        "layer2_search": "pg8_participation_light"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    },
+    {
+      "id": "DEF-03-G",
+      "eval_mode": "defensive_zerobase_static",
+      "identity_layer_3": "EV 厳格 + 点数抑制 · def_s1_ev_strict",
+      "reference_band_key": "defensive_sparse",
+      "reference_band_pct": [
+        8.0,
+        12.0
+      ],
+      "optuna_enabled": true,
+      "seed": {
+        "pro_race_tactic": "defensive",
+        "defensive_candidate_key": "def_s1_ev_strict",
+        "layer2_search": "pg8_participation_light"
+      },
+      "notes": "",
+      "exploration_forbidden": [
+        "free_bet_types",
+        "doctrine_mode_cross_variant",
+        "standard_aggressive_u0_v1_mutation",
+        "focus_slot_mutation"
+      ]
+    }
+  ],
+  "optuna_variant_ids": [
+    "DEF-03-A",
+    "DEF-03-B",
+    "DEF-03-C",
+    "DEF-03-D",
+    "DEF-03-E",
+    "DEF-03-F",
+    "DEF-03-G"
+  ]
+}

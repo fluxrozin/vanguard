@@ -1,0 +1,489 @@
+{
+  "generated_at": "2026-06-21T14:24:06.223089+00:00",
+  "method": "comp_p1_survival_screen",
+  "lane_id": "COMP-P1",
+  "manifest_path": "artifacts/monitoring/comp_p1/comp_p1_archetype_manifest.json",
+  "trial_selection": "best_only",
+  "windows": {
+    "full_audit": {
+      "start": "2025-01-01",
+      "end": "2026-06-07"
+    },
+    "holdout": {
+      "start": "2025-09-01",
+      "end": "2026-02-28"
+    }
+  },
+  "gate_thresholds": {
+    "roi_floor_pct": 130.0,
+    "jaccard_max_vs_standard": 0.4,
+    "monthly_corr_max_vs_standard": 0.4,
+    "min_bets_full_window": 100,
+    "min_positive_months": 2,
+    "pr_tolerance_pct": 2.0
+  },
+  "fixed_standard": {
+    "preset_version": "standard_aggressive_u0_v1",
+    "apply_fn": "apply_standard_production_preset",
+    "mutation_forbidden": true
+  },
+  "archetype_results": {
+    "AT-01": {
+      "eval_mode": "gamble_experiment",
+      "optuna_json": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna/at-01_shadow_optuna.json",
+      "n_trials_screened": 1,
+      "n_survived": 0,
+      "trials": [
+        {
+          "trial": 3,
+          "params": {
+            "min_eri_delta": -0.10864507571985238,
+            "ev_threshold_relief": 0.12431868873739667,
+            "max_tickets_total": 10,
+            "gate_min_ticket_count": 1
+          },
+          "metrics": {
+            "full_audit": {
+              "purchase_rate": 0.0888933682725257,
+              "roi_pct": 187.19931271477662,
+              "total_profit_jpy": 355250,
+              "n_bets": 477,
+              "utility_pr_x_excess_roi": 7.751440618265771
+            },
+            "holdout": {
+              "purchase_rate": 0.08791208791208792,
+              "roi_pct": 106.93313953488372,
+              "total_profit_jpy": 9540,
+              "n_bets": 153,
+              "utility_pr_x_excess_roi": 0.6095067722974701
+            }
+          },
+          "gates": {
+            "full_audit": [
+              {
+                "id": "G-SURV-1",
+                "passed": true,
+                "roi_pct": 187.19931271477662,
+                "floor_pct": 130.0
+              },
+              {
+                "id": "G-SURV-2",
+                "passed": true,
+                "purchase_rate": 0.0888933682725257,
+                "band_decimal": [
+                  0.07,
+                  0.12
+                ],
+                "tolerance_pct": 2.0
+              },
+              {
+                "id": "G-SURV-3",
+                "passed": true,
+                "positive_months": 14,
+                "required": 2
+              },
+              {
+                "id": "G-SURV-4",
+                "passed": true,
+                "n_bets": 477,
+                "required": 100
+              },
+              {
+                "id": "G-SURV-5",
+                "passed": false,
+                "jaccard_vs_standard": 0.5911949685534591,
+                "max": 0.4
+              },
+              {
+                "id": "G-SURV-6",
+                "passed": false,
+                "monthly_profit_correlation": 0.871285860334854,
+                "max_abs": 0.4,
+                "n_months": 18
+              }
+            ],
+            "holdout": [
+              {
+                "id": "G-SURV-1",
+                "passed": false,
+                "roi_pct": 106.93313953488372,
+                "floor_pct": 130.0
+              }
+            ]
+          },
+          "pairwise_vs_standard": {
+            "overlap_n": 282,
+            "keys_a": 477,
+            "keys_b": 282,
+            "overlap_pct_of_a": 0.5911949685534591,
+            "overlap_pct_of_b": 1.0,
+            "jaccard": 0.5911949685534591,
+            "monthly_profit_correlation": 0.871285860334854,
+            "n_common_months": 18
+          },
+          "survived": false,
+          "utility_pr_x_excess_roi": 7.751440618265771
+        }
+      ]
+    },
+    "AT-02": {
+      "eval_mode": "standard_participation_steady",
+      "optuna_json": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna/at-02_shadow_optuna.json",
+      "n_trials_screened": 1,
+      "n_survived": 0,
+      "trials": [
+        {
+          "trial": 3,
+          "params": {
+            "min_eri_delta": -0.10864507571985238,
+            "ev_threshold_relief": 0.12431868873739667,
+            "max_tickets_total": 10,
+            "gate_min_ticket_count": 1
+          },
+          "metrics": {
+            "full_audit": {
+              "purchase_rate": 0.05644023382382584,
+              "roi_pct": 241.77709296353362,
+              "total_profit_jpy": 276040,
+              "n_bets": 282,
+              "utility_pr_x_excess_roi": 8.00193227772413
+            },
+            "holdout": {
+              "purchase_rate": 0.05616605616605617,
+              "roi_pct": 119.47976878612717,
+              "total_profit_jpy": 13480,
+              "n_bets": 93,
+              "utility_pr_x_excess_roi": 1.0941017877434063
+            }
+          },
+          "gates": {
+            "full_audit": [
+              {
+                "id": "G-SURV-1",
+                "passed": true,
+                "roi_pct": 241.77709296353362,
+                "floor_pct": 130.0
+              },
+              {
+                "id": "G-SURV-2",
+                "passed": true,
+                "purchase_rate": 0.05644023382382584,
+                "band_decimal": [
+                  0.06,
+                  0.08
+                ],
+                "tolerance_pct": 2.0
+              },
+              {
+                "id": "G-SURV-3",
+                "passed": true,
+                "positive_months": 13,
+                "required": 2
+              },
+              {
+                "id": "G-SURV-4",
+                "passed": true,
+                "n_bets": 282,
+                "required": 100
+              },
+              {
+                "id": "G-SURV-5",
+                "passed": false,
+                "jaccard_vs_standard": 1.0,
+                "max": 0.4
+              },
+              {
+                "id": "G-SURV-6",
+                "passed": false,
+                "monthly_profit_correlation": 1.0,
+                "max_abs": 0.4,
+                "n_months": 18
+              }
+            ],
+            "holdout": [
+              {
+                "id": "G-SURV-1",
+                "passed": false,
+                "roi_pct": 119.47976878612717,
+                "floor_pct": 130.0
+              }
+            ]
+          },
+          "pairwise_vs_standard": {
+            "overlap_n": 282,
+            "keys_a": 282,
+            "keys_b": 282,
+            "overlap_pct_of_a": 1.0,
+            "overlap_pct_of_b": 1.0,
+            "jaccard": 1.0,
+            "monthly_profit_correlation": 1.0,
+            "n_common_months": 18
+          },
+          "survived": false,
+          "utility_pr_x_excess_roi": 8.00193227772413
+        }
+      ]
+    },
+    "AT-03": {
+      "eval_mode": "defensive_participation",
+      "optuna_json": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna/at-03_shadow_optuna.json",
+      "n_trials_screened": 1,
+      "n_survived": 0,
+      "trials": [
+        {
+          "trial": 2,
+          "params": {
+            "min_expected_return_index": 1.0087125418252298,
+            "max_tickets_total": 7,
+            "min_odds_wide": 6.005575058716044
+          },
+          "metrics": {
+            "full_audit": {
+              "purchase_rate": 0.04978834912316065,
+              "roi_pct": 248.16258351893094,
+              "total_profit_jpy": 266100,
+              "n_bets": 248,
+              "utility_pr_x_excess_roi": 7.376770435229982
+            },
+            "holdout": {
+              "purchase_rate": 0.05067155067155067,
+              "roi_pct": 112.28615863141525,
+              "total_profit_jpy": 7900,
+              "n_bets": 84,
+              "utility_pr_x_excess_roi": 0.6225587096504673
+            }
+          },
+          "gates": {
+            "full_audit": [
+              {
+                "id": "G-SURV-1",
+                "passed": true,
+                "roi_pct": 248.16258351893094,
+                "floor_pct": 130.0
+              },
+              {
+                "id": "G-SURV-2",
+                "passed": false,
+                "purchase_rate": 0.04978834912316065,
+                "band_decimal": [
+                  0.1,
+                  0.14
+                ],
+                "tolerance_pct": 2.0
+              },
+              {
+                "id": "G-SURV-3",
+                "passed": true,
+                "positive_months": 13,
+                "required": 2
+              },
+              {
+                "id": "G-SURV-4",
+                "passed": true,
+                "n_bets": 248,
+                "required": 100
+              },
+              {
+                "id": "G-SURV-5",
+                "passed": false,
+                "jaccard_vs_standard": 0.8794326241134752,
+                "max": 0.4
+              },
+              {
+                "id": "G-SURV-6",
+                "passed": false,
+                "monthly_profit_correlation": 0.9986212412483675,
+                "max_abs": 0.4,
+                "n_months": 18
+              }
+            ],
+            "holdout": [
+              {
+                "id": "G-SURV-1",
+                "passed": false,
+                "roi_pct": 112.28615863141525,
+                "floor_pct": 130.0
+              }
+            ]
+          },
+          "pairwise_vs_standard": {
+            "overlap_n": 248,
+            "keys_a": 248,
+            "keys_b": 282,
+            "overlap_pct_of_a": 1.0,
+            "overlap_pct_of_b": 0.8794326241134752,
+            "jaccard": 0.8794326241134752,
+            "monthly_profit_correlation": 0.9986212412483675,
+            "n_common_months": 18
+          },
+          "survived": false,
+          "utility_pr_x_excess_roi": 7.376770435229982
+        }
+      ]
+    },
+    "AT-04": {
+      "eval_mode": "l4_hybrid_baseline",
+      "optuna_json": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna/at-04_shadow_optuna.json",
+      "n_trials_screened": 1,
+      "n_survived": 0,
+      "trials": [
+        {
+          "trial": null,
+          "metrics": {
+            "full_audit": {
+              "purchase_rate": 0.11711348518443862,
+              "roi_pct": 92.30487549696589,
+              "total_profit_jpy": -36775,
+              "n_bets": 597,
+              "utility_pr_x_excess_roi": -0.9012028494784957
+            },
+            "holdout": {
+              "purchase_rate": 0.11711348518443862,
+              "roi_pct": 92.30487549696589,
+              "total_profit_jpy": -36775,
+              "n_bets": 597,
+              "utility_pr_x_excess_roi": -0.9012028494784957
+            }
+          },
+          "gates": {
+            "full_audit": [
+              {
+                "id": "G-SURV-1",
+                "passed": false,
+                "roi_pct": 92.30487549696589,
+                "floor_pct": 130.0
+              },
+              {
+                "id": "G-SURV-2",
+                "passed": true,
+                "purchase_rate": 0.11711348518443862,
+                "band_decimal": [
+                  0.1,
+                  0.14
+                ],
+                "tolerance_pct": 2.0
+              },
+              {
+                "id": "G-SURV-4",
+                "passed": true,
+                "n_bets": 597,
+                "required": 100
+              }
+            ],
+            "holdout": []
+          },
+          "pairwise_vs_standard": {
+            "skipped": true,
+            "reason": "AT-04 hybrid JSON · ticket 未収集"
+          },
+          "survived": false,
+          "utility_pr_x_excess_roi": -0.9012028494784957,
+          "evaluation_limited": true
+        }
+      ]
+    },
+    "AT-05": {
+      "eval_mode": "focus_remediation",
+      "optuna_json": "artifacts/monitoring/comp_p1/comp_p1_archetype_optuna/at-05_shadow_optuna.json",
+      "n_trials_screened": 1,
+      "n_survived": 0,
+      "trials": [
+        {
+          "trial": 1,
+          "params": {
+            "min_eri_delta": -0.3454019178823291,
+            "ev_threshold_relief": 0.07032926425886982,
+            "max_tickets_total": 32,
+            "gate_min_ticket_count": 2,
+            "gamble_min_eri_extra": 0.16242177333881364
+          },
+          "metrics": {
+            "full_audit": {
+              "purchase_rate": 0.00020157226365652087,
+              "roi_pct": 212.5,
+              "total_profit_jpy": 3150,
+              "n_bets": 4,
+              "utility_pr_x_excess_roi": 0.022676879661358597
+            },
+            "holdout": {
+              "purchase_rate": 0.0,
+              "roi_pct": 0.0,
+              "total_profit_jpy": 0,
+              "n_bets": 0,
+              "utility_pr_x_excess_roi": 0.0
+            }
+          },
+          "gates": {
+            "full_audit": [
+              {
+                "id": "G-SURV-1",
+                "passed": true,
+                "roi_pct": 212.5,
+                "floor_pct": 130.0
+              },
+              {
+                "id": "G-SURV-2",
+                "passed": false,
+                "purchase_rate": 0.00020157226365652087,
+                "band_decimal": [
+                  0.2,
+                  0.32
+                ],
+                "tolerance_pct": 2.0
+              },
+              {
+                "id": "G-SURV-3",
+                "passed": false,
+                "positive_months": 1,
+                "required": 2
+              },
+              {
+                "id": "G-SURV-4",
+                "passed": false,
+                "n_bets": 4,
+                "required": 100
+              },
+              {
+                "id": "G-SURV-5",
+                "passed": true,
+                "jaccard_vs_standard": 0.0,
+                "max": 0.4
+              },
+              {
+                "id": "G-SURV-6",
+                "passed": false,
+                "monthly_profit_correlation": null,
+                "n_months": 1,
+                "required_months": 10,
+                "reason": "月次共通月不足または分散ゼロ"
+              }
+            ],
+            "holdout": [
+              {
+                "id": "G-SURV-1",
+                "passed": false,
+                "roi_pct": 0.0,
+                "floor_pct": 130.0
+              }
+            ]
+          },
+          "pairwise_vs_standard": {
+            "overlap_n": 0,
+            "keys_a": 4,
+            "keys_b": 282,
+            "overlap_pct_of_a": 0.0,
+            "overlap_pct_of_b": 0.0,
+            "jaccard": 0.0,
+            "monthly_profit_correlation": null,
+            "n_common_months": 1
+          },
+          "survived": false,
+          "utility_pr_x_excess_roi": 0.022676879661358597
+        }
+      ]
+    }
+  },
+  "survivors": [],
+  "n_survivors": 0,
+  "production_toml_auto_apply": false
+}

@@ -1,0 +1,2650 @@
+{
+  "generated_at": "2026-06-22T01:17:36.588129+00:00",
+  "method": "comp_p2_def03_shadow_optuna",
+  "lane_id": "COMP-P2",
+  "variant_id": "DEF-03-B",
+  "eval_mode": "defensive_decouple_pg7",
+  "layer3_seed": {
+    "pro_race_tactic": "defensive",
+    "preset_version": "def_s2_wide_exclude_v1",
+    "layer2_search": "pg7_decouple_partial",
+    "wide_policy": "orthogonal_profile",
+    "milp_base": "gamble_sparse"
+  },
+  "evaluation_contract": "u4_production_lineup_audit · v2c OOF · candidate_gen window · layer3 fixed",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "base_remediation_config": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_psy_v2_participation.json",
+  "oof_race_count": 2375,
+  "roi_floor_pct": 130.0,
+  "n_trials": 40,
+  "seed": 42,
+  "best_trial": 12,
+  "best_pick": {
+    "trial": 12,
+    "params": {
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "gamble_min_eri_extra": 0.1798407405908211,
+      "race_gates": {
+        "min_total_expected_profit_jpy": 120,
+        "gate_min_profit_p10_jpy": -1000000.0,
+        "gate_max_concentration_share": 0.65,
+        "gate_min_ticket_count": 2,
+        "min_distinct_horses": 2
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 2000,
+        "single_race_max_tickets_total": 2,
+        "ev_threshold_bump": 0.0,
+        "bet_type_profile": "no_trio"
+      },
+      "selector_mode": "milp",
+      "or_hit_weight": 0.35
+    },
+    "purchase_rate": 0.0004210526315789474,
+    "roi_pct": 425.0,
+    "total_profit_jpy": 650,
+    "n_bets": 2,
+    "utility_pr_x_excess_roi": 0.1368421052631579,
+    "key": "DEF-03-B",
+    "label": "別券種",
+    "milp_base": "gamble_sparse",
+    "wide_policy": "orthogonal_profile",
+    "min_expected_return_index": 1.1,
+    "max_tickets_total": 2,
+    "min_odds_wide": 5.0,
+    "variant_id": "DEF-03-B",
+    "eval_mode": "defensive_decouple_pg7",
+    "lane_id": "COMP-P2",
+    "decouple_params": {
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "gamble_min_eri_extra": 0.1798407405908211,
+      "race_gates": {
+        "min_total_expected_profit_jpy": 120,
+        "gate_min_profit_p10_jpy": -1000000.0,
+        "gate_max_concentration_share": 0.65,
+        "gate_min_ticket_count": 2,
+        "min_distinct_horses": 2
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 2000,
+        "single_race_max_tickets_total": 2,
+        "ev_threshold_bump": 0.0,
+        "bet_type_profile": "no_trio"
+      },
+      "selector_mode": "milp",
+      "or_hit_weight": 0.35
+    }
+  },
+  "trial_summaries": [
+    {
+      "trial": 0,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.04957671288408433,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.12,
+      "max_tickets_total": 5,
+      "min_odds_wide": 3.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.04957671288408433,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 1,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.10137131058635244,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.10137131058635244,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 2,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14185913845259482,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14185913845259482,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 3,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.13070323163083092,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.13070323163083092,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      }
+    },
+    {
+      "trial": 4,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.13852297884067272,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 3,
+      "min_odds_wide": 3.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.13852297884067272,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 5,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.06003886370633525,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.12,
+      "max_tickets_total": 5,
+      "min_odds_wide": 3.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 5,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.06003886370633525,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 6,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.1292810837466171,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 3,
+      "min_odds_wide": 3.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.1292810837466171,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      }
+    },
+    {
+      "trial": 7,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.16203266924132795,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.16203266924132795,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 8,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.13131979023753876,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.12,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.13131979023753876,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 9,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.1711625167811885,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.12,
+      "max_tickets_total": 4,
+      "min_odds_wide": 3.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.12,
+        "max_tickets_total": 4,
+        "min_odds_wide": 3.5,
+        "gamble_min_eri_extra": 0.1711625167811885,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 10,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08254163146264067,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 900,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08254163146264067,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 11,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.09700615887456367,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0016842105263157896,
+      "roi_pct": 35.41666666666667,
+      "total_profit_jpy": -1550,
+      "n_bets": 10,
+      "utility_pr_x_excess_roi": -0.1087719298245614,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.09700615887456367,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 12,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.1798407405908211,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 425.0,
+      "total_profit_jpy": 650,
+      "n_bets": 2,
+      "utility_pr_x_excess_roi": 0.1368421052631579,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.1798407405908211,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 13,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.02075841914449429,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0016842105263157896,
+      "roi_pct": 83.46153846153847,
+      "total_profit_jpy": -430,
+      "n_bets": 8,
+      "utility_pr_x_excess_roi": -0.027854251012145743,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.02075841914449429,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 14,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.10641520321817505,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.10641520321817505,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 15,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.17752616740608446,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.17752616740608446,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 16,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.10760954164954599,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0012631578947368421,
+      "roi_pct": 70.83333333333334,
+      "total_profit_jpy": -350,
+      "n_bets": 8,
+      "utility_pr_x_excess_roi": -0.036842105263157884,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.10760954164954599,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 17,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.0695868672352016,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 4,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.0695868672352016,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      }
+    },
+    {
+      "trial": 18,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.03233848045753189,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0012631578947368421,
+      "roi_pct": 47.22222222222222,
+      "total_profit_jpy": -950,
+      "n_bets": 6,
+      "utility_pr_x_excess_roi": -0.06666666666666667,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.03233848045753189,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 19,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.1556865245642486,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.1556865245642486,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 20,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.08517927152159596,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.08517927152159596,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.75,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 21,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.16663154983498263,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.16663154983498263,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 22,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.15266991954897066,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.15266991954897066,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 23,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.17972537378656056,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.17972537378656056,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 24,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.15954503798086156,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 450,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.15954503798086156,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 0,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 25,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.1553910461801808,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.1553910461801808,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 2500,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 26,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.11825250985139485,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0008421052631578948,
+      "roi_pct": 121.42857142857142,
+      "total_profit_jpy": 300,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.018045112781954878,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 2,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 2,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.11825250985139485,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 27,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.14741887307841908,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      },
+      "purchase_rate": 0.0008421052631578948,
+      "roi_pct": 94.44444444444444,
+      "total_profit_jpy": -100,
+      "n_bets": 5,
+      "utility_pr_x_excess_roi": -0.004678362573099417,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.14741887307841908,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 2,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.25
+      }
+    },
+    {
+      "trial": 28,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.1659629034707423,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.1,
+      "max_tickets_total": 5,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.1,
+        "max_tickets_total": 5,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.1659629034707423,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2000,
+          "single_race_max_tickets_total": 5,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.35
+      }
+    },
+    {
+      "trial": 29,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.04693717023384028,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 900,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 5.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 5.0,
+        "gamble_min_eri_extra": 0.04693717023384028,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -1000000.0,
+          "gate_max_concentration_share": 0.65,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 1
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.0,
+          "bet_type_profile": "default"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 30,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.11953007002352392,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 2,
+      "min_odds_wide": 3.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.04,
+        "max_tickets_total": 2,
+        "min_odds_wide": 3.0,
+        "gamble_min_eri_extra": 0.11953007002352392,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 80,
+          "gate_min_profit_p10_jpy": -50000.0,
+          "gate_max_concentration_share": 0.55,
+          "gate_min_ticket_count": 1,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 2,
+          "ev_threshold_bump": 0.02,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "milp",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 31,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08420301202438402,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 900,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.08420301202438402,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 32,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.07411860730698293,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 900,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.07411860730698293,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 33,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.052476558511624735,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 212.5,
+      "total_profit_jpy": 900,
+      "n_bets": 4,
+      "utility_pr_x_excess_roi": 0.04736842105263158,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.06,
+      "max_tickets_total": 4,
+      "min_odds_wide": 4.5,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.06,
+        "max_tickets_total": 4,
+        "min_odds_wide": 4.5,
+        "gamble_min_eri_extra": 0.052476558511624735,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.45,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 4,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.0
+      }
+    },
+    {
+      "trial": 34,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09222250400098325,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 283.33333333333337,
+      "total_profit_jpy": 1100,
+      "n_bets": 3,
+      "utility_pr_x_excess_roi": 0.07719298245614037,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09222250400098325,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 2500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.06,
+          "bet_type_profile": "no_trio"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 35,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09895653657933737,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0,
+      "roi_pct": 0.0,
+      "total_profit_jpy": 0,
+      "n_bets": 0,
+      "utility_pr_x_excess_roi": -0.0,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.09895653657933737,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 5000,
+          "gate_min_profit_p10_jpy": -10000.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 3
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 3000,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.08,
+          "bet_type_profile": "win_heavy"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 36,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14435062184223538,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 283.33333333333337,
+      "total_profit_jpy": 550,
+      "n_bets": 3,
+      "utility_pr_x_excess_roi": 0.07719298245614037,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14435062184223538,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 37,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.1383824682937895,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 283.33333333333337,
+      "total_profit_jpy": 550,
+      "n_bets": 3,
+      "utility_pr_x_excess_roi": 0.07719298245614037,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.1383824682937895,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 38,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14180152454552059,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 283.33333333333337,
+      "total_profit_jpy": 550,
+      "n_bets": 3,
+      "utility_pr_x_excess_roi": 0.07719298245614037,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.14180152454552059,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    },
+    {
+      "trial": 39,
+      "params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.11961440775016174,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      },
+      "purchase_rate": 0.0004210526315789474,
+      "roi_pct": 283.33333333333337,
+      "total_profit_jpy": 550,
+      "n_bets": 3,
+      "utility_pr_x_excess_roi": 0.07719298245614037,
+      "key": "DEF-03-B",
+      "label": "別券種",
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.08,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.0,
+      "variant_id": "DEF-03-B",
+      "eval_mode": "defensive_decouple_pg7",
+      "lane_id": "COMP-P2",
+      "decouple_params": {
+        "milp_base": "gamble_sparse",
+        "wide_policy": "orthogonal_profile",
+        "min_expected_return_index": 1.08,
+        "max_tickets_total": 3,
+        "min_odds_wide": 4.0,
+        "gamble_min_eri_extra": 0.11961440775016174,
+        "race_gates": {
+          "min_total_expected_profit_jpy": 120,
+          "gate_min_profit_p10_jpy": 0.0,
+          "gate_max_concentration_share": 0.85,
+          "gate_min_ticket_count": 3,
+          "min_distinct_horses": 2
+        },
+        "portfolio_levers": {
+          "normalize_budget_jpy": 1500,
+          "single_race_max_tickets_total": 3,
+          "ev_threshold_bump": 0.04,
+          "bet_type_profile": "exacta_only"
+        },
+        "selector_mode": "greedy",
+        "or_hit_weight": 0.15
+      }
+    }
+  ],
+  "n_unique_outcomes": 12,
+  "production_toml_auto_apply": false
+}
