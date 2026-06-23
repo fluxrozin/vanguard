@@ -1,15 +1,15 @@
 # Phase T Release B — Dry-run Log Review Gate
 
-- generated_at: **2026-06-06**
+- generated_at: **2026-06-23**
 - 前提: [`phase_t_release_b_dry_run_activation_20260605.md`](./phase_t_release_b_dry_run_activation_20260605.md)
 
 ## 0. Verdict
 
 | 項目                                | 結果        |
 | ----------------------------------- | ----------- |
-| **dry_run_log_review**              | **PASS**    |
+| **dry_run_log_review**              | **NG**      |
 | **real_betting**                    | **False**   |
-| **live_micro_experiment_readiness** | **allowed** |
+| **live_micro_experiment_readiness** | **blocked** |
 
 **要点**: dry-run ログを監査し、live 小額実験へ進める運用品質があるかを判定する。
 **実投票・一般公開・本番 TOML/flag 変更は未実施**である。
@@ -17,9 +17,9 @@
 ## 1. ログ概要
 
 - log path: `var/release_b/experimental_events.jsonl`
-- event_count: **55**
-- observation_span_hours: **24.916666666666668**
-- distinct_race_dates: **2**
+- event_count: **3327**
+- observation_span_hours: **461.7666935288889**
+- distinct_race_dates: **20**
 
 ## 2. 監査観点
 
@@ -36,7 +36,7 @@
 | 本番隔離    | 本番 TOML/flag が変化していない                         |
 | rollback    | rollback 後に evaluate が停止する                       |
 
-- review verdict: **PASS**
+- review verdict: **NG**
 - activation prerequisite: **ok**
 
 ## 3. live 小額実験へ進む条件
