@@ -45,6 +45,23 @@ def test_metrics_from_portfolio_bets_computes_roi_and_drawdown(tmp_path: Path) -
     assert float(metrics["max_drawdown"]) <= 0.0
 
 
+def test_build_shadow_weekly_json_without_bets_file(tmp_path: Path) -> None:
+    prod_path = tmp_path / "2026w25.json"
+    prod_path.write_text(
+        json.dumps({"week_label": "2026w25", "run_meta_path": "artifacts/meta/run_meta.json"}),
+        encoding="utf-8",
+    )
+    bets_path = tmp_path / "2026w25_shadow_kelly_full_portfolio_bets.csv"
+
+    payload = build_shadow_weekly_json(
+        week_label="2026w25",
+        prod_weekly_path=prod_path,
+        bets_path=bets_path,
+    )
+    assert payload["n_bets"] == 0
+    assert float(payload["roi_proxy_corrected"]) == 0.0
+
+
 def test_build_shadow_weekly_json(tmp_path: Path) -> None:
     prod_path = tmp_path / "2026w23.json"
     prod_path.write_text(

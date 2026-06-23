@@ -22,8 +22,8 @@ db_retry_wait_seconds = 5.0
 [period]
 train_start = "2023-04-01"
 train_end = "2026-05-31"
-test_start = "2026-06-01"
-test_end = "2026-06-07"
+test_start = "2026-06-15"
+test_end = "2026-06-21"
 fold_size_days = 7
 
 [model]

@@ -46,12 +46,14 @@ def build_shadow_weekly_json(
     if not prod_weekly_path.is_file():
         msg = f"prod 週次 JSON が見つかりません: {prod_weekly_path}"
         raise FileNotFoundError(msg)
-    if not bets_path.is_file():
-        msg = f"shadow portfolio_bets が見つかりません: {bets_path}"
-        raise FileNotFoundError(msg)
+
+    if bets_path.is_file():
+        metrics = metrics_from_portfolio_bets(bets_path=bets_path)
+    else:
+        # auto_halt 等で portfolio_bets が出力されない週は 0 件として記録する
+        metrics = {"n_bets": 0, "roi_proxy_corrected": 0.0, "max_drawdown": 0.0}
 
     prod = json.loads(prod_weekly_path.read_text(encoding="utf-8"))
-    metrics = metrics_from_portfolio_bets(bets_path=bets_path)
     return {
         "week_label": week_label,
         "variant_label": variant_label,

@@ -13,7 +13,7 @@ odds_snapshot = "t6"
 
 [period]
 train_start = "2023-04-01"
-test_end = "2026-06-07"
+test_end = "2026-06-21"
 fold_size_days = 30
 min_train_days = 120
 

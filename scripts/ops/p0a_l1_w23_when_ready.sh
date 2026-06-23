@@ -22,7 +22,8 @@ PRIMARY_META_RUN_NAME="meta_model_layer1_pure_l1_1_i2_production_w23_20260602"
 SHADOW_META="${SHADOW_META:-configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13.toml}"
 
 META_BASE="${META_BASE:-artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_w22_merged_20260602.csv}"
-META_OUT="${META_OUT:-artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_w23_merged_20260602.csv}"
+META_SLICE="${META_SLICE:-artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_${WEEK_LABEL}_slice_20260602.csv}"
+META_OUT="${META_OUT:-artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_${WEEK_LABEL}_merged_20260602.csv}"
 CONFIRMED_ODDS_OUT="artifacts/confirmed_odds/full_confirmed_odds_p0a_${WEEK_LABEL}_test_end_${TEST_END//-/}.csv"
 
 log() { echo "[p0a_l1] $(date -Iseconds) $*"; }
@@ -77,8 +78,8 @@ if [[ "${START_STEP}" -ge 4 ]]; then
 fi
 
 if [[ "${START_STEP}" -le 1 ]]; then
-  if [[ ! -d "${L1_RUN_DIR}/models" ]]; then
-    echo "ERROR: L1-1 models が無い: ${L1_RUN_DIR}/models（L1-3 本番または L1_RUN_DIR を確認）" >&2
+  if [[ ! -d "${L1_RUN_DIR}/models" && ! -f "artifacts/models/stage1_model.joblib" ]]; then
+    echo "ERROR: L1-1 models が無い: ${L1_RUN_DIR}/models および artifacts/models/stage1_model.joblib（L1-3 本番または L1_RUN_DIR を確認）" >&2
     exit 1
   fi
   log "Step 1: w23 stage1 推論 (profitability_runner · artifacts/models は L1-3 本番想定)"
@@ -100,7 +101,6 @@ if [[ "${START_STEP}" -le 2 ]]; then
 fi
 
 if [[ "${START_STEP}" -le 3 ]]; then
-  W23_META_SLICE="artifacts/meta_dataset/layer1_l1_1_i2/l1_1_i2_meta_dataset_w23_slice_20260602.csv"
   if [[ ! -f "${META_BASE}" ]]; then
     log "Step 3a: build_meta_dataset (L1-1 全期間 base · ${L1_RUN_DIR})"
     mkdir -p "$(dirname "${META_BASE}")"
@@ -115,27 +115,27 @@ if [[ "${START_STEP}" -le 3 ]]; then
     log "Step 3a: skip (既存 ${META_BASE})"
   fi
 
-  log "Step 3b: build_meta_dataset (w23 slice · ${L1_PRED})"
+  log "Step 3b: build_meta_dataset (${WEEK_LABEL} slice · ${L1_PRED})"
   run_with_lan_db uv run python -m vanguard.analysis.build_meta_dataset \
     --predictions-path "${L1_PRED}" \
-    --output-path "${W23_META_SLICE}" \
+    --output-path "${META_SLICE}" \
     --odds-snapshot t6 \
     --force-predictions-odds-fallback \
     --confirmed-odds-source "${CONFIRMED_ODDS_OUT}" \
     --return-clip-max 20.0
 
-  log "Step 3c: merge meta base + w23 slice → ${META_OUT}"
+  log "Step 3c: merge meta base + ${WEEK_LABEL} slice → ${META_OUT}"
   run_with_lan_db uv run python -c "
 import pandas as pd
 from pathlib import Path
 base = pd.read_csv('${META_BASE}')
-w23 = pd.read_csv('${W23_META_SLICE}')
+slice_df = pd.read_csv('${META_SLICE}')
 keys = ['race_id', 'horse_number']
-out = pd.concat([base, w23], ignore_index=True).drop_duplicates(subset=keys, keep='last')
+out = pd.concat([base, slice_df], ignore_index=True).drop_duplicates(subset=keys, keep='last')
 out_path = Path('${META_OUT}')
 out_path.parent.mkdir(parents=True, exist_ok=True)
 out.to_csv(out_path, index=False)
-print('merged_rows', len(out), 'w23_rows', len(w23))
+print('merged_rows', len(out), 'slice_rows', len(slice_df))
 "
 fi
 

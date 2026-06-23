@@ -33,7 +33,7 @@ run_with_lan_db() {
 
 _latest_run_dir() {
   local base="$1"
-  ls -1dt "${base}"/*/ 2>/dev/null | head -1 | sed 's:/$::'
+  ls -1dt "${base}"/*/ "${base}_LEGACY_ODDS"/*/ 2>/dev/null | head -1 | sed 's:/$::'
 }
 
 run_preflight() {
