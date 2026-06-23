@@ -95,8 +95,8 @@
 当週の `WEEK_LABEL`・ISO 日付レンジ・`TEST_END`（= 週末日）は **`execution-backlog.md` P0-B.1** のプレースホルダ表を正本とする。
 
 ```bash
-# 例: 2026w24（ISO 2026-06-08〜06-14）。TEST_END は 4 TOML を先に 2026-06-14 へ延長したうえで実行すること。
-WEEK_LABEL=2026w24 TEST_END=2026-06-14 WEEK_PROBE_START=2026-06-08 WEEK_PROBE_END=2026-06-14 \
+# 例: 2026w26（ISO 2026-06-22〜06-28）。TEST_END は 4 TOML を先に 2026-06-28 へ延長したうえで実行すること。
+WEEK_LABEL=2026w26 TEST_END=2026-06-28 WEEK_PROBE_START=2026-06-22 WEEK_PROBE_END=2026-06-28 \
   bash scripts/ops/p0a_w21_full_chain.sh 2>&1 | tee "logs/p0a_${WEEK_LABEL}_$(date +%Y%m%d).log"
 ```
 
@@ -655,7 +655,7 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**最終プローブ 2026-06-09**: W1=**2026w23 687 行** · **W2=2026w24 DB 待ち**（0 行）— [lightweight batch](../analysis/evidence/lightweight_ops_batch_20260609.md)。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**最終プローブ 2026-06-23**: W1=**2026w23** · W2=**2026w24** · W3=**2026w25** **P0-A 完走** · W4=**2026w26 DB 待ち**（0 行）。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 
@@ -664,7 +664,7 @@ OAuth 関連（Phase 5 以降）:
 | `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                                                                           |
 | API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                                                                        |
 | Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨                                                     |
-| 週次 P0                         | **2026w23 完走**（2026-06-08）      | [`results-history.md`](../history/results-history.md) §6.43 · 次は **2026w24**（DB 到達後） |
+| 週次 P0                         | **2026w25 完走**（2026-06-23）      | [`results-history.md`](../history/results-history.md) §6.47 · 次は **2026w26**（DB 到達後） |
 
 詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 

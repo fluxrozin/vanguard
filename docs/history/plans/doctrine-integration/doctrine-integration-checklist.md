@@ -57,7 +57,7 @@
 
 #### Gate 正式（層 A forward）
 
-- [ ] Gate 1–3: 層 A **連続2週** PASS（W1=`2026w23` **1 週目完走** 2026-06-08 · W2=`2026w24` **DB 待ち**）
+- [ ] Gate 1–3: 層 A **連続2週** PASS（W1=`2026w23` ✅ · W2=`2026w24` ✅ **2026-06-23 層 A 完走** · W3=`2026w25` 層 A 完走だが P1 shadow ❌）
 - [ ] Gate 4: 層 A **連続4週** PASS（P5 Stage 3 本番の前提）
 
 #### 本番 TOML / prod 反映（コード済 · Gate または合議待ち）
@@ -439,7 +439,7 @@ Gate 前リハーサル（層 B）と forward 正式判定（層 A）を分離�
 
 - [x] 合議準備パックを三者に配布した — [pack](../../../analysis/evidence/doctrine_integration_gate1_council_pack_20260525.md)
 - [x] セッション A（層 A 2週短縮 + ⅛ Kelly Prod GO）を実施した — [議事録](../../../analysis/evidence/doctrine_integration_gate1_council_minutes_20260525.md)
-- [ ] セッション B（Gate 1 正式・層 A 2週 PASS 後）を実施した — **2026-05-28 延期可決**（[pending closure §4.25](../../../analysis/evidence/doctrine_integration_pending_closure_council_minutes_20260528.md)）— W1=w23 / W2=w24 で DB 到達後に `run_doctrine_layer_a_weekly.sh` 実行（2026-05-26 プローブ: w23/w24 とも **0 行**・preflight ✅ / dry-run ✅）
+- [x] セッション B（Gate 1 正式）を実施した — **2026-06-23 · 延期可決** — [minutes](../../../analysis/evidence/doctrine_integration_gate1_session_b_council_minutes_20260623.md) · [ballot](../../../analysis/evidence/doctrine_integration_gate1_session_b_council_ballot_20260623.md) — G1-B1 **否決**（W1–W2 prod n_bets=0）· 再開: 採用ゲート **連続 2 週 PASS**
 
 ### 4.17a Gate 2 部分合議 — P6 SKIP filter waiver（2026-05-27）
 
