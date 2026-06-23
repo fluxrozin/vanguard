@@ -22,19 +22,22 @@
 
 他 guide の「2026-06-0X」表記は **本表を参照** する。イベント日付と「現在地」更新日を混同しないこと。
 
-| 日付           | イベント                                                                                                                  | 開発モードでの意味                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                                                            | 週次 P0-A · Gate を **必須ゲートから外す** 起点               |
-| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走                                     | 計画上の必須開発キューが **一旦空** になる                    |
-| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                                                        | U レーン後処理の入力                                          |
-| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                                                               | 開発反映済 · 本番 TOML 自動反映なし                           |
-| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                                                              | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active** |
-| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**                                                  | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済       |
-| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                                                       | **PG-L4-1〜4 着手** · shadow 現行維持                         |
-| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                                                              | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                |
-| **2026-06-20** | **P3 / v41 / preset 設計 batch closed** · preset **maintenance** · 総合レビュー follow-up 解消                            | 必須開発キュー **空に近い** · 本番 3 枠不変                   |
-| **2026-06-20** | **v42 傘計画合議可決** · AUD-30 · G-YEAR pilot — [合議同期](../analysis/evidence/doc_cross_sync_post_council_20260620.md) | **v42 closed** · **v43 active** · 月次保守主軸                |
-| **2026-06-21** | **合議待ち一括可決** · **本番運用再開** — [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)  | Y4 **active** · 週次ゲート再有効化 · 合議待ち **0**           |
+| 日付           | イベント                                                                                                                                      | 開発モードでの意味                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                                                                                | 週次 P0-A · Gate を **必須ゲートから外す** 起点                   |
+| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走                                                         | 計画上の必須開発キューが **一旦空** になる                        |
+| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                                                                            | U レーン後処理の入力                                              |
+| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                                                                                   | 開発反映済 · 本番 TOML 自動反映なし                               |
+| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                                                                                  | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active**     |
+| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**                                                                      | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済           |
+| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                                                                           | **PG-L4-1〜4 着手** · shadow 現行維持                             |
+| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                                                                                  | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                    |
+| **2026-06-20** | **P3 / v41 / preset 設計 batch closed** · preset **maintenance** · 総合レビュー follow-up 解消                                                | 必須開発キュー **空に近い** · 本番 3 枠不変                       |
+| **2026-06-20** | **v42 傘計画合議可決** · AUD-30 · G-YEAR pilot — [合議同期](../analysis/evidence/doc_cross_sync_post_council_20260620.md)                     | **v42 closed** · **v43 active** · 月次保守主軸                    |
+| **2026-06-21** | **合議待ち一括可決** · **本番運用再開** — [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)                      | Y4 **active** · 週次ゲート再有効化 · 合議待ち **0**               |
+| **2026-06-23** | **P0-A w24/w25 全鎖**（c02 primary · `stop`）· **stepe w25 shadow 完走** · Gate1 / Kelly 差分再集計                                           | stepe **w24+w25 完走** · 層 A W2/W3 完走 · 次 **2026w26** DB 待ち |
+| **2026-06-23** | **Gate 1 セッション B** — 延期可決 — [minutes](../analysis/evidence/doctrine_integration_gate1_session_b_council_minutes_20260623.md)         | G1-B1 否決 · ¼ Kelly フル見送り · 再開: 採用ゲート 2 週 PASS      |
+| **2026-06-23** | **§3 即時タスク完走** — プローブ · AUD-26 smoke · Gate1 · docs 同期 — [immediate](../analysis/evidence/data_wait_immediate_tasks_20260623.md) | w26 **0 行** 継続 · T2-8 ローカル artifacts 欠落は CI 凍結で代替  |
 
 **現在地ラベル**: 本番運用停止の **効力開始** は **2026-06-08** · **再開** は **2026-06-21** である。
 
@@ -63,17 +66,17 @@
 
 ### 2.2 本番運用再開後に必須とすること（2026-06-21 再有効化）
 
-| 手順                                     | 旧ドキュメント上の名称  | 本番運用での扱い             |
-| ---------------------------------------- | ----------------------- | ---------------------------- |
-| 週次 P0-A 全鎖                           | 新週到達後の必須ゲート  | **必須** — w24+ DB 到達後    |
-| Doctrine 層 A forward                    | W1–W4 週次本番 + Shadow | **必須** — Gate 正式カウント |
-| Gate 1〜4 正式合議                       | 本番 TOML 反映の前提    | **必須** — 段階反映          |
-| 日次 forward 週プローブ                  | DB 到着監視（運用目的） | **推奨** — 新週待ち          |
-| Release B 手動購入ログ                   | 実開催日の実験運用      | **必須** — Y4 計画に従う     |
-| AUD-26 等の本番観察                      | 試用 GO 後 1〜2 週監視  | **必須** — 戦術 v3           |
-| NAS / 本番 `artifacts/models` 同期       | 別ホスト本番整合        | **必須** — P0 鎖完走時       |
-| `results-history` §6 週次追記            | P0 完走の節目要約       | **P0 完走時必須**            |
-| shrink / `recommended_action` 運用ゲート | 週次停止判定            | **必須** — operations §4     |
+| 手順                                     | 旧ドキュメント上の名称  | 本番運用での扱い                                       |
+| ---------------------------------------- | ----------------------- | ------------------------------------------------------ |
+| 週次 P0-A 全鎖                           | 新週到達後の必須ゲート  | **必須** — **w25 まで完走** · 次 **2026w26** DB 到達後 |
+| Doctrine 層 A forward                    | W1–W4 週次本番 + Shadow | **必須** — Gate 正式カウント                           |
+| Gate 1〜4 正式合議                       | 本番 TOML 反映の前提    | **必須** — 段階反映                                    |
+| 日次 forward 週プローブ                  | DB 到着監視（運用目的） | **推奨** — 新週待ち                                    |
+| Release B 手動購入ログ                   | 実開催日の実験運用      | **必須** — Y4 計画に従う                               |
+| AUD-26 等の本番観察                      | 試用 GO 後 1〜2 週監視  | **必須** — 戦術 v3                                     |
+| NAS / 本番 `artifacts/models` 同期       | 別ホスト本番整合        | **必須** — P0 鎖完走時                                 |
+| `results-history` §6 週次追記            | P0 完走の節目要約       | **P0 完走時必須**                                      |
+| shrink / `recommended_action` 運用ゲート | 週次停止判定            | **必須** — operations §4                               |
 
 ### 2.3 引き続き有効な規律
 
@@ -102,15 +105,15 @@
 
 ### 3.1 用語の読み替え（一覧）
 
-| ドキュメント上の表現               | 開発モードでの意味                                               |
-| ---------------------------------- | ---------------------------------------------------------------- |
-| 「今週の優先タスク」               | 開発キュー（運用週次ではない）                                   |
-| 「DB 待ち」                        | その検証に週データが要るときだけ待つ                             |
-| 「層 A forward PASS」              | スキップ（将来本番開始時に再開）                                 |
-| 「本番 TOML 未反映」               | 開発用設定で BT 検証可能                                         |
-| 「Release B 手動購入ログ運用待ち」 | スキップ                                                         |
-| 「Gate 1 セッション B」            | スキップ                                                         |
-| 「conditional_active」             | **履歴用語** — 能動レーンは **active_lane_closed**（2026-06-09） |
+| ドキュメント上の表現               | 開発モードでの意味                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 「今週の優先タスク」               | 開発キュー（運用週次ではない）                                                                                                    |
+| 「DB 待ち」                        | その検証に週データが要るときだけ待つ                                                                                              |
+| 「層 A forward PASS」              | スキップ（将来本番開始時に再開）                                                                                                  |
+| 「本番 TOML 未反映」               | 開発用設定で BT 検証可能                                                                                                          |
+| 「Release B 手動購入ログ運用待ち」 | スキップ                                                                                                                          |
+| 「Gate 1 セッション B」            | **2026-06-23 実施 · 延期可決** — [minutes](../analysis/evidence/doctrine_integration_gate1_session_b_council_minutes_20260623.md) |
+| 「conditional_active」             | **履歴用語** — 能動レーンは **active_lane_closed**（2026-06-09）                                                                  |
 
 ---
 
@@ -149,7 +152,7 @@
 | P2     | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期                                                           | ✅ **2026-06-09** 完走                                                                                                                                                             |
 | **—**  | **正式 T-G6** · sealed_2026Q3 · Release C · R5-final audit                                               | **waived**                                                                                                                                                                         |
 | **P0** | **v43 Y4** — 本番再開準備                                                                                | **active** — [plan](../analysis/plans/v43_y4_prod_resume_prep_plan_20260621.md) · [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)                   |
-| **P0** | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **必須**（§2.2 解除 · w24 DB 到達後から実行）                                                                                                                                      |
+| **P0** | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **必須**（§2.2 解除 · w24/w25 完走 · 次 w26 DB 到達後）                                                                                                                            |
 
 詳細 ID: [`execution-backlog.md`](execution-backlog.md) · 外部レビュー P2: [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)。
 
@@ -224,16 +227,18 @@
 
 正本: [`stage1_preset_trial_manifest.json`](../artifacts/monitoring/stage1_deploy_remediation/stage1_preset_trial_manifest.json) · P3 クローズ: [`stage1_preset_p3_lane_closure_20260620.md`](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)
 
-| 項目               | 状態                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| P1/P2/P3 初回検証  | ✅ **closed** — R1–R6 PASS — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)           |
-| preset 設計 plan   | ✅ **closed** — [plan](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md)                     |
-| Frontend UI        | ✅ **closed** — [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md)                        |
-| trial_presets 観測 | **maintenance_observation** — round 9 以降 · **毎月第1月曜**（正本 [`execution-backlog.md`](execution-backlog.md)） |
-| 本番 3 枠          | **不変** — standard / focus / defensive                                                                             |
-| Tier S レベル 4    | **保留** — PSY-V1-5 再開条件 2/3 未了                                                                               |
+| 項目               | 状態                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1/P2/P3 初回検証  | ✅ **closed** — R1–R6 PASS — [P3 closure](../analysis/evidence/stage1_preset_p3_lane_closure_20260620.md)                                                                                                                                                                                         |
+| preset 設計 plan   | ✅ **closed** — [plan](../analysis/plans/stage1_preset_design_and_execution_layers_20260620.md)                                                                                                                                                                                                   |
+| Frontend UI        | ✅ **closed** — [UI 設計](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md)                                                                                                                                                                                                      |
+| trial_presets 観測 | **maintenance_observation** — round 9 以降 · **毎月第1月曜**（正本 [`execution-backlog.md`](execution-backlog.md)）                                                                                                                                                                               |
+| 本番 3 枠          | **凍結（差替なし）** — standard（U0 積極）/ focus / defensive · [COMP-P1](../analysis/evidence/stage1_comp_p1_council_minutes_20260621.md) · [COMP-P2](../analysis/evidence/stage1_comp_p2_council_minutes_20260622.md) 可決：採用候補 0 · 名称・個数 **変更なし**                                |
+| COMP-P1 探索       | ✅ **closed** — 2026-06-21 — [plan](../analysis/plans/stage1_post_standard_complementary_preset_discovery_plan_20260621.md) · [minutes](../analysis/evidence/stage1_comp_p1_council_minutes_20260621.md) · 生存 0                                                                                 |
+| COMP-P2 探索       | ✅ **closed** — 2026-06-22 — [plan](../analysis/plans/stage1_comp_p2_at03_layer3_independent_plan_20260621.md) · [minutes](../analysis/evidence/stage1_comp_p2_council_minutes_20260622.md) · [closure](../analysis/evidence/stage1_comp_p2_lane_closure_20260622.md) · 生存 0 · 別券種差替見送り |
+| Tier S レベル 4    | **保留** — PSY-V1-5 再開条件 2/3 未了                                                                                                                                                                                                                                                             |
 
-**Status**: P3 初回検証 **closed** · 月次保守観測 **継続**。本番 TOML 自動反映なし。
+**Status**: P3 初回検証 **closed** · 月次保守観測 **継続** · COMP-P1 **closed** · COMP-P2 **closed**。本番 TOML 自動反映なし。
 
 ---
 

@@ -22,26 +22,45 @@
         "B": 0.8127090301003345,
         "C": 0.04882943143812709
       },
+      "zone_share_within_anchor": false
+    },
+    {
+      "week_label": "2026w24",
+      "prod_weekly_exists": true,
+      "shadow_weekly_exists": true,
+      "shadow_diff_exists": true,
+      "adoption_gate_pass": false,
+      "p1_shadow_pass": true,
+      "doctrine_alignment_present": true,
+      "roi_proxy_corrected": 0.0,
+      "max_drawdown": 0.0,
+      "n_bets": 0,
+      "zone_share": {
+        "A": 0.006711409395973154,
+        "B": 0.46308724832214765,
+        "C": 0.5302013422818792
+      },
       "zone_share_within_anchor": false,
       "staking_mode_shadow_diff_present": true
     },
     {
-      "week_label": "2026w24",
-      "prod_weekly_exists": false,
-      "shadow_weekly_exists": false,
-      "shadow_diff_exists": false,
-      "adoption_gate_pass": false,
-      "p1_shadow_pass": false,
-      "doctrine_alignment_present": false
-    },
-    {
       "week_label": "2026w25",
-      "prod_weekly_exists": false,
-      "shadow_weekly_exists": false,
-      "shadow_diff_exists": false,
+      "prod_weekly_exists": true,
+      "shadow_weekly_exists": true,
+      "shadow_diff_exists": true,
       "adoption_gate_pass": false,
       "p1_shadow_pass": false,
-      "doctrine_alignment_present": false
+      "doctrine_alignment_present": true,
+      "roi_proxy_corrected": 1.2875,
+      "max_drawdown": -0.000996710854181202,
+      "n_bets": 8,
+      "zone_share": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0
+      },
+      "zone_share_within_anchor": false,
+      "staking_mode_shadow_diff_present": true
     },
     {
       "week_label": "2026w26",
@@ -65,10 +84,10 @@
       "2026w25",
       "2026w26"
     ],
-    "layer_a_streak": 1,
-    "layer_a_completed_weeks": 1,
+    "layer_a_streak": 2,
+    "layer_a_completed_weeks": 2,
     "accelerated_ready": true,
-    "forward_only_ready": false,
+    "forward_only_ready": true,
     "gate_ready": true
   },
   "zone_share_forward": {
@@ -97,25 +116,46 @@
         },
         "within_anchor": false,
         "prod_weekly_exists": true
+      },
+      {
+        "doctrine_week": "W2",
+        "week_label": "2026w24",
+        "zone_share": {
+          "A": 0.006711409395973154,
+          "B": 0.46308724832214765,
+          "C": 0.5302013422818792
+        },
+        "within_anchor": false,
+        "prod_weekly_exists": true
+      },
+      {
+        "doctrine_week": "W3",
+        "week_label": "2026w25",
+        "zone_share": {
+          "A": 0.0,
+          "B": 0.0,
+          "C": 0.0
+        },
+        "within_anchor": false,
+        "prod_weekly_exists": true
       }
     ],
     "summary": {
-      "n_weeks": 1,
+      "n_weeks": 3,
       "within_anchor_weeks": 0,
-      "outside_anchor_weeks": 1
+      "outside_anchor_weeks": 3
     }
   },
   "summary": {
-    "prod_forward_weeks_completed": 1,
-    "p1_shadow_pass_weeks": 1,
+    "prod_forward_weeks_completed": 3,
+    "p1_shadow_pass_weeks": 2,
     "p13_alignment_streak": 0,
     "p13_gate_ready": true,
     "p13_accelerated_ready": true,
     "p13_layer_b_streak": 2,
-    "p13_layer_a_completed": 1,
+    "p13_layer_a_completed": 2,
     "gate1_layer_a_started": true,
-    "zone_share_forward_weeks": 1,
+    "zone_share_forward_weeks": 3,
     "zone_share_within_anchor_weeks": 0
-  },
-  "generated_at": "2026-06-08T07:13:50.729217+00:00"
+  }
 }

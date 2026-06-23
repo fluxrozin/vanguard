@@ -3,7 +3,7 @@
 Status: **active** — 2026-06-20 v42 closed 引き継ぎ — [v42 closure](../../analysis/evidence/v42_quarterly_plan_closure_20260620.md)  
 Related: [`development-posture.md`](../../guide/development-posture.md) · [`execution-backlog.md`](../../guide/execution-backlog.md)
 
-**開発姿勢**: **本番運用なし** — 成果は **spec / テスト / 開発 Shadow / evidence** に留め、Gate · 層 A · 本番 TOML 自動反映は **行わない**。
+**開発姿勢**: **本番運用あり**（2026-06-21 再開）— Y1 月次保守は継続。**Y4** で週次 P0-A · Gate を **必須** とする。
 
 ---
 
@@ -11,7 +11,7 @@ Related: [`development-posture.md`](../../guide/development-posture.md) · [`exe
 
 - **この文書の目的**: v42 closed 後の **2026-06 〜 2026-09（Q3 目安）** を **月次保守 + 条件付き研究** で束ねる傘計画である。
 - **読者が取る判断**: 主軸は **月次 shadow 観測**（**毎月第1月曜**）。P3-4 第3波 **closed**（W3-C5 shadow 採用）。
-- **いま関係あること**: v43 **active** · 本番 TOML 自動反映 **禁止**
+- **いま関係あること**: v43 **active** · **本番運用再開**（2026-06-21）· w24/w25 P0-A 完走 · 次 **2026w26** DB 待ち
 
 ---
 
@@ -48,12 +48,12 @@ v42（AUD-30 · CAL-01 · G-YEAR · Perf-5 等）完走後、必須開発キュ�
 
 ## 2. Q3 優先順（2026-06-20 引き継ぎ）
 
-| 順   | レーン | 内容                          | 状態                                                                                                        |
-| ---- | ------ | ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 並行 | **Y1** | 月次保守観測                  | ⏳ **継続** — preset R9 ✅ · COMBO R7 ✅ · deploy R4 ✅ · B2 remediation trial ✅                           |
-| 2    | **Y2** | P3-4 第3波                    | **closed** — W3-C5 shadow — [closure](../../analysis/evidence/p3_4_wave3_lane_closure_20260621.md)          |
-| 任意 | **Y3** | paper benchmark / AlphaImpact | 起票済み evidence 参照 · 深掘りは任意                                                                       |
-| 保留 | **Y4** | 本番再開                      | **active** — 2026-06-21 — [minutes](../../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md) |
+| 順   | レーン | 内容                          | 状態                                                                                                                               |
+| ---- | ------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 並行 | **Y1** | 月次保守観測                  | ⏳ **継続** — R10/R8/R5 **2026-06-23 前倒し完走** · 次 **2026-07-06**（round 11/9/6）                                              |
+| 2    | **Y2** | P3-4 第3波                    | **closed** — W3-C5 shadow — [closure](../../analysis/evidence/p3_4_wave3_lane_closure_20260621.md)                                 |
+| 任意 | **Y3** | paper benchmark / AlphaImpact | 起票済み evidence 参照 · 深掘りは任意                                                                                              |
+| 保留 | **Y4** | 本番再開                      | **active** — w24/w25 P0-A ✅ 2026-06-23 · 層 A / Gate 継続 — [plan](../../analysis/plans/v43_y4_prod_resume_prep_plan_20260621.md) |
 
 ---
 
@@ -90,6 +90,7 @@ v42（AUD-30 · CAL-01 · G-YEAR · Perf-5 等）完走後、必須開発キュ�
 
 | 日付       | 内容                                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| 2026-06-23 | w24/w25 P0-A 完走 · Y4 継続タスク更新                                                                       |
 | 2026-06-21 | **月次スケジュール固定** — 毎月第1月曜 · 正本 [`execution-backlog.md`](../../guide/execution-backlog.md)    |
 | 2026-06-21 | Y1 月次 — preset R9 · COMBO R7 · B2 remediation trial 完走                                                  |
 | 2026-06-21 | 優先度 B1–B6 完走 — [minutes](../../analysis/evidence/priority_b_council_minutes_20260621.md)               |

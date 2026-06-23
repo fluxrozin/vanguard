@@ -47,6 +47,7 @@ def build_trial_preset_blocks(p1_closure: dict[str, Any]) -> dict[str, Any]:
             "reference_band_pct": _band_pct("steady"),
             "milp_remediation_path": steady["remediation_config"],
             "psych_profile": steady.get("psych_profile", "v1"),
+            "bt_psych_profile": steady.get("bt_psych_profile", "off"),
             "shadow_bt_json": steady["shadow_bt_json"],
             "shadow_bt_run_id": Path(str(steady["shadow_bt_json"])).stem.removeprefix("u4_triple_preset_shadow_bt_"),
             "metrics": {
@@ -58,7 +59,7 @@ def build_trial_preset_blocks(p1_closure: dict[str, Any]) -> dict[str, Any]:
             "band_assessment": steady.get("band_assessment"),
             "roi_target_pct": steady.get("roi_target_pct"),
             "council_evidence": P2_COUNCIL_EVIDENCE,
-            "note": "FPA016 remediation 正本 · psych v1 · 標準スロットと独立",
+            "note": "FPA016 remediation 正本 · manifest psych v1 (P1 登録ラベル) · BT 再現は bt_psych_profile=off",
         },
         "l4_participation": {
             "ui_label": PRESET_UI_LABELS["l4_participation"],

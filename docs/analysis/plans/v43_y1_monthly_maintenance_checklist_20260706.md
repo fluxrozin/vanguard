@@ -11,7 +11,7 @@ Related: [`execution-backlog.md`](../../guide/execution-backlog.md)「月次保�
 
 - **この文書の目的**: 2026-07 月次 Y1 バッチ（4 件）の **実行順 · round 番号 · Done 条件** を固定する。
 - **読者が取る判断**: **2026-07-06 第1月曜** に 1〜4 を同一日で完走し、サマリ evidence を 1 枚残す。
-- **いま関係あること**: 2026-06 は ad hoc 完走済み — **本 checklist が初の定例施行**
+- **いま関係あること**: 2026-06 ad hoc 完走済み（R10/R8/R5）— **7/6 は round 11/9/6 またはサマリ再確認**
 
 ---
 
@@ -29,52 +29,58 @@ Related: [`execution-backlog.md`](../../guide/execution-backlog.md)「月次保�
 
 | 順  | 項目                | 今回 round     | 前回正本                                                                    |
 | --- | ------------------- | -------------- | --------------------------------------------------------------------------- |
-| 1   | preset trial        | **10**         | [R9](../evidence/stage1_preset_trial_observation_20260621_round9.md)        |
-| 2   | COMBO-87106         | **8**          | [R7](../evidence/combo87106_observation_20260621_round7.md)                 |
-| 3   | deploy shadow pilot | **5**          | [R4](../evidence/stage1_deploy_shadow_pilot_observation_20260620_round4.md) |
-| 4   | FPA003/FPA004       | **2026-07-06** | [2026-06-20](../evidence/fpa003_fpa004_performance_audit_20260620.md)       |
+| 1   | preset trial        | **11**         | [R10](../evidence/stage1_preset_trial_observation_20260623_round10.md)      |
+| 2   | COMBO-87106         | **9**          | [R8](../evidence/combo87106_observation_20260623_round8.md)                 |
+| 3   | deploy shadow pilot | **6**          | [R5](../evidence/stage1_deploy_shadow_pilot_observation_20260623_round5.md) |
+| 4   | FPA003/FPA004       | **2026-07-06** | [2026-06-23](../analysis/evidence/data_wait_research_bt_batch_20260623.md)  |
 
 ---
 
 ## 2. 実行コマンド（同一日 · 順序固定）
 
-### 2.1 preset trial（round 10）
+### 2.1 preset trial（round 11）
 
 ```bash
-uv run python scripts/run_stage1_preset_p3_trial_observation.py --round 10
+uv run python scripts/run_stage1_preset_p3_trial_observation.py --round 11
 ```
 
 **Done**: 堅実 · 参戦 L4 が manifest 比 ±0.5pp · 参考帯 PASS · **CONTINUE_OBSERVATION**
 
 **出力（目安）**:
 
-- `artifacts/monitoring/stage1_preset_p3_lane/stage1_preset_trial_observation_20260706_round10.json`
-- `docs/analysis/evidence/stage1_preset_trial_observation_20260706_round10.md`
+- `artifacts/monitoring/stage1_preset_p3_lane/stage1_preset_trial_observation_20260706_round11.json`
+- `docs/analysis/evidence/stage1_preset_trial_observation_20260706_round11.md`
 
-### 2.2 COMBO-87106（round 8 · OOF バックアップ先）
+**注**: round **10** は **2026-06-23 前倒し完走** — [R10](../evidence/stage1_preset_trial_observation_20260623_round10.md)
+
+### 2.2 COMBO-87106（round 9 · OOF バックアップ先）
 
 ```bash
-uv run task analysis:run-combo87106-observation -- --round 8 --backup-oof-first \
-  --previous-json artifacts/monitoring/combo87106_observation_20260621_round7.json \
-  --json-path artifacts/monitoring/combo87106_observation_20260706_round8.json \
-  --md-path docs/analysis/evidence/combo87106_observation_20260706_round8.md
+uv run task analysis:run-combo87106-observation -- --round 9 --backup-oof-first \
+  --previous-json artifacts/monitoring/combo87106_observation_20260623_round8.json \
+  --json-path artifacts/monitoring/combo87106_observation_20260706_round9.json \
+  --md-path docs/analysis/evidence/combo87106_observation_20260706_round9.md
 ```
 
 **Done**: 積極 preset が firm_bounded 比 ±5pp · 標準 0 件は **structural_standard_zero** として副記録
 
-### 2.3 deploy shadow pilot（round 5 · cache continuity）
+**注**: round **8** は **2026-06-23 前倒し完走** — [R8](../evidence/combo87106_observation_20260623_round8.md)
+
+### 2.3 deploy shadow pilot（round 6 · cache continuity）
 
 ```bash
-uv run task analysis:stage1-deploy-shadow-pilot-observation -- --round 5 \
-  --prior-observation artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_observation_20260620_round4.json
+uv run task analysis:stage1-deploy-shadow-pilot-observation -- --round 6 \
+  --prior-observation artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_observation_20260623_round5.json
 ```
 
 **Done**: 標準 · 利益最大とも前回比 ±0.5pp · **CONTINUE_OBSERVATION**
 
 **出力（目安）**:
 
-- `artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_observation_20260706_round5.json`
-- `docs/analysis/evidence/stage1_deploy_shadow_pilot_observation_20260706_round5.md`
+- `artifacts/monitoring/stage1_deploy_remediation/stage1_deploy_shadow_pilot_observation_20260706_round6.json`
+- `docs/analysis/evidence/stage1_deploy_shadow_pilot_observation_20260706_round6.md`
+
+**注**: round **5** は **2026-06-23 前倒し完走** — [R5](../evidence/stage1_deploy_shadow_pilot_observation_20260623_round5.md)
 
 ### 2.4 FPA 性能監査
 

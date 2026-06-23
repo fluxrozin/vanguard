@@ -56,6 +56,20 @@ DEFAULT_MD = Path("docs/analysis/evidence/stage1_preset_trial_observation_202606
 P2_COUNCIL_EVIDENCE = "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md"
 REPRODUCTION_TOLERANCE_PP = 0.5
 AUDIT_RACE_COUNT = 4961
+# P1/P2 manifest の psych_profile=v1 は 2026-06-19 時点の保守 psych + legacy BT を指す。
+# 2026-06-21 以降 BT CLI の v1 は U0 積極正本へ再定義されたため、凍結再現には off を使う。
+STEADY_TRIAL_MANIFEST_PSYCH_LABEL = "v1"
+STEADY_TRIAL_BT_PSYCH_PROFILE: StandardPsychProfile = "off"
+
+
+def steady_trial_bt_psych_profile(manifest_steady: dict[str, Any]) -> StandardPsychProfile:
+    """trial_presets.steady の manifest から Shadow BT 用 psych プロファイルを解決する."""
+    explicit = manifest_steady.get("bt_psych_profile")
+    if explicit in {"off", "v1", "v2"}:
+        return cast(StandardPsychProfile, explicit)
+    if manifest_steady.get("psych_profile") == STEADY_TRIAL_MANIFEST_PSYCH_LABEL:
+        return STEADY_TRIAL_BT_PSYCH_PROFILE
+    return cast(StandardPsychProfile, manifest_steady.get("psych_profile", STEADY_TRIAL_BT_PSYCH_PROFILE))
 
 
 def preset_trial_observation_paths_for_round(round_no: int) -> dict[str, Path | str | None]:
@@ -166,7 +180,12 @@ def _reproduction_pass(delta_pp: dict[str, float], tolerance_pp: float) -> bool:
     return all(abs(value) <= tolerance_pp for value in delta_pp.values())
 
 
-def _run_steady_shadow_bt(*, run_id: str, remediation_path: Path) -> Path:
+def _run_steady_shadow_bt(
+    *,
+    run_id: str,
+    remediation_path: Path,
+    psych_profile: StandardPsychProfile,
+) -> Path:
     cmd = [
         "uv",
         "run",
@@ -177,7 +196,7 @@ def _run_steady_shadow_bt(*, run_id: str, remediation_path: Path) -> Path:
         "--remediation-config",
         str(remediation_path),
         "--psych-profile",
-        "v1",
+        psych_profile,
     ]
     logger.info("steady_trial_shadow_bt_start", command=" ".join(cmd))
     subprocess.run(cmd, check=True)
@@ -193,7 +212,7 @@ def _run_l4_hybrid_refresh() -> None:
 def _collect_shadow_standard_tickets(
     remediation_path: Path,
     *,
-    psych_profile: str = "v1",
+    psych_profile: StandardPsychProfile = STEADY_TRIAL_BT_PSYCH_PROFILE,
 ) -> pd.DataFrame:
     cfg = PerformanceAuditConfig(
         oof_path=V2C_CALIBRATED_OOF,
@@ -298,16 +317,19 @@ def run_preset_trial_observation(
     trial_presets = cast(dict[str, Any], manifest["trial_presets"])
     steady_baseline = cast(dict[str, Any], trial_presets["steady"])
     l4_baseline = cast(dict[str, Any], trial_presets["l4_participation"])
+    steady_bt_psych = steady_trial_bt_psych_profile(steady_baseline)
 
     commands: dict[str, str] = {}
     if not config.skip_steady_bt:
         steady_json = _run_steady_shadow_bt(
             run_id=config.steady_run_id,
             remediation_path=config.steady_remediation,
+            psych_profile=steady_bt_psych,
         )
         commands["steady"] = (
             f"uv run python scripts/run_u4_triple_preset_shadow_bt.py "
-            f"--run-id {config.steady_run_id} --remediation-config {config.steady_remediation} --psych-profile v1"
+            f"--run-id {config.steady_run_id} --remediation-config {config.steady_remediation} "
+            f"--psych-profile {steady_bt_psych}"
         )
     else:
         steady_json = Path(f"artifacts/monitoring/u4_triple_preset_shadow_bt_{config.steady_run_id}.json")
@@ -333,7 +355,10 @@ def run_preset_trial_observation(
 
     jaccard_block: dict[str, Any] = {"skipped": True}
     if not config.skip_live_collect:
-        steady_tickets = _collect_shadow_standard_tickets(config.steady_remediation)
+        steady_tickets = _collect_shadow_standard_tickets(
+            config.steady_remediation,
+            psych_profile=steady_bt_psych,
+        )
         l4_tickets = _collect_l4_hybrid_gated_standard()
         jaccard_block = bet_overlap_metrics(_ticket_keys(steady_tickets), _ticket_keys(l4_tickets))
         jaccard_block["skipped"] = False

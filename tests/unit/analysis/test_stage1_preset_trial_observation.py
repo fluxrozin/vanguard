@@ -18,7 +18,14 @@ from vanguard.analysis.stage1_preset_trial_observation import (
     preset_trial_observation_paths_for_round,
     render_preset_trial_observation_markdown,
     run_preset_trial_observation,
+    steady_trial_bt_psych_profile,
 )
+
+
+def test_steady_trial_bt_psych_profile_maps_manifest_v1_to_off() -> None:
+    """manifest psych v1 (P1 ラベル) は凍結再現のため BT off に解決されること."""
+    assert steady_trial_bt_psych_profile({"psych_profile": "v1"}) == "off"
+    assert steady_trial_bt_psych_profile({"psych_profile": "v1", "bt_psych_profile": "off"}) == "off"
 
 
 def test_band_assessment_in_and_out_of_band() -> None:

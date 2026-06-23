@@ -134,6 +134,7 @@
       ],
       "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
       "psych_profile": "v1",
+      "bt_psych_profile": "off",
       "shadow_bt_json": "artifacts/monitoring/u4_triple_preset_shadow_bt_steady_preset_shadow_b2.json",
       "shadow_bt_run_id": "steady_preset_shadow_b2",
       "metrics": {
@@ -145,7 +146,7 @@
       "band_assessment": "in_band",
       "roi_target_pct": 200.0,
       "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
-      "note": "FPA016 remediation 正本 · psych v1 · 標準スロットと独立"
+      "note": "FPA016 remediation 正本 · manifest psych v1 (P1 登録ラベル) · BT 再現は bt_psych_profile=off (legacy) · 標準スロットと独立"
     },
     "l4_participation": {
       "ui_label": "参戦(L4)",
