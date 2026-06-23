@@ -1,0 +1,88 @@
+{
+  "generated_at": "2026-06-23T12:11:39.947190+00:00",
+  "layer": "B",
+  "p4_opt": "OPT-2",
+  "trials_csv": "artifacts/portfolio_opt/hard_20260528/portfolio_trials.csv",
+  "top_k": 5,
+  "soft_config": "artifacts/portfolio_opt/firm_bounded_20260527/best_portfolio_config.toml",
+  "week_labels": [
+    "2026w24",
+    "2026w25"
+  ],
+  "study_best_trial": 36,
+  "study_best_oof_score": 1.0559783547859958,
+  "gate10_best_trial": 47,
+  "gate10_best_candidate_id": "trial_47",
+  "gate10_best_config": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_47.toml",
+  "gate10_best_mean_roi": 1.4764575153958508,
+  "study_vs_gate10_divergence": true,
+  "candidates": [
+    {
+      "candidate_id": "trial_36",
+      "trial_number": 36,
+      "oof_score": 1.0559783547859958,
+      "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_36.toml",
+      "replay_status": "FAIL",
+      "gate10_pass": true,
+      "mean_roi": 0.7554981736123886,
+      "worst_max_drawdown": 0.0,
+      "n_bets_total": 70,
+      "roi_delta": 0.2027360781014581,
+      "dd_delta": 4400.0
+    },
+    {
+      "candidate_id": "trial_46",
+      "trial_number": 46,
+      "oof_score": 0.5010598362535961,
+      "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_46.toml",
+      "replay_status": "FAIL",
+      "gate10_pass": true,
+      "mean_roi": 1.265589923236775,
+      "worst_max_drawdown": 0.0,
+      "n_bets_total": 70,
+      "roi_delta": 0.7128278277258446,
+      "dd_delta": 4400.0
+    },
+    {
+      "candidate_id": "trial_41",
+      "trial_number": 41,
+      "oof_score": 0.4211620487871376,
+      "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_41.toml",
+      "replay_status": "FAIL",
+      "gate10_pass": false,
+      "mean_roi": 0.18291503658191946,
+      "worst_max_drawdown": -5700.0,
+      "n_bets_total": 49,
+      "roi_delta": -0.36984705892901104,
+      "dd_delta": -1300.0
+    },
+    {
+      "candidate_id": "trial_1",
+      "trial_number": 1,
+      "oof_score": 0.3889758192109854,
+      "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_1.toml",
+      "replay_status": "FAIL",
+      "gate10_pass": false,
+      "mean_roi": 0.3592428893460118,
+      "worst_max_drawdown": -4500.0,
+      "n_bets_total": 57,
+      "roi_delta": -0.1935192061649187,
+      "dd_delta": -100.0
+    },
+    {
+      "candidate_id": "trial_47",
+      "trial_number": 47,
+      "oof_score": 0.3530883175201721,
+      "portfolio_config_path": "artifacts/portfolio_sim_shadow/p4_opt2_20260623/trial_configs/trial_47.toml",
+      "replay_status": "FAIL",
+      "gate10_pass": true,
+      "mean_roi": 1.4764575153958508,
+      "worst_max_drawdown": 0.0,
+      "n_bets_total": 61,
+      "roi_delta": 0.9236954198849203,
+      "dd_delta": 4400.0
+    }
+  ],
+  "prod_go": false,
+  "status": "FAIL"
+}

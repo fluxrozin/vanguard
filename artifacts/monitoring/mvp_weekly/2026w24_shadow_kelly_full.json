@@ -1,0 +1,11 @@
+{
+  "week_label": "2026w24",
+  "variant_label": "shadow_kelly_full",
+  "source": "doctrine_shadow_weekly_builder",
+  "prod_weekly_path": "artifacts/monitoring/mvp_weekly/2026w24.json",
+  "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w24_shadow_kelly_full_portfolio_bets.csv",
+  "run_meta_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260623-025001/run_meta.json",
+  "n_bets": 147,
+  "roi_proxy_corrected": 1.618066953519938,
+  "max_drawdown": 0.0
+}

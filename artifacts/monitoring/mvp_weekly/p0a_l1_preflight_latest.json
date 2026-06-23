@@ -1,9 +1,9 @@
 {
   "ready": true,
-  "week_label": "2026w23",
-  "week_end": "2026-06-07",
-  "unified_test_end": "2026-06-07",
-  "expected_test_end": "2026-06-07",
+  "week_label": "2026w24",
+  "week_end": "2026-06-14",
+  "unified_test_end": "2026-06-14",
+  "expected_test_end": "2026-06-14",
   "checks": [
     {
       "name": "config_exists:stage1_l1",
@@ -13,7 +13,7 @@
     {
       "name": "test_end_covers_week:stage1_l1",
       "ok": true,
-      "detail": "test_end=2026-06-07 week_end=2026-06-07"
+      "detail": "test_end=2026-06-14 week_end=2026-06-14"
     },
     {
       "name": "config_exists:meta_primary_l1",
@@ -23,17 +23,17 @@
     {
       "name": "test_end_covers_week:meta_primary_l1",
       "ok": true,
-      "detail": "test_end=2026-06-07 week_end=2026-06-07"
+      "detail": "test_end=2026-06-14 week_end=2026-06-14"
     },
     {
       "name": "test_end_all_configs_match",
       "ok": true,
-      "detail": "unified=2026-06-07"
+      "detail": "unified=2026-06-14"
     },
     {
       "name": "expected_test_end_matches_toml",
       "ok": true,
-      "detail": "expected=2026-06-07 toml=2026-06-07"
+      "detail": "expected=2026-06-14 toml=2026-06-14"
     }
   ]
 }

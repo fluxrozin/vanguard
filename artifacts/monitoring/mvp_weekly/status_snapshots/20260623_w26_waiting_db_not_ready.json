@@ -1,0 +1,29 @@
+{
+  "snapshot_at": "2026-06-23T12:03:00+09:00",
+  "week_label": "2026w26",
+  "status": "waiting_db",
+  "reason": "指定週は mvp_weekly に未登録（P0-A 未実施）。forward probe で w26 区間 0 行。",
+  "probe_summary": {
+    "w1_ready": true,
+    "p0_ready": true,
+    "db_ready_count": 3,
+    "first_db_ready_week": "2026w23"
+  },
+  "week_probe": {
+    "start": "2026-06-22",
+    "end": "2026-06-28",
+    "db_entry_rows": 0,
+    "db_ready": false
+  },
+  "p0b_template": {
+    "test_end": "2026-06-28",
+    "toml_test_end_extended": true,
+    "toml_test_end_extended_at": "2026-06-23",
+    "c02_chain": "scripts/ops/p0a_w21_full_chain.sh",
+    "doctrine_layer_a": "scripts/run_doctrine_layer_a_weekly.sh 2026w26"
+  },
+  "check_weekly_operation_status": {
+    "attempted": true,
+    "error": "指定週が見つからない: 2026w26"
+  }
+}

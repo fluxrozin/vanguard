@@ -1,0 +1,12 @@
+{
+  "week_label": "2026w24",
+  "variant_label": "p4_firm_20260623_trial_41_firm",
+  "monitoring_only": true,
+  "status": "active",
+  "triggered": [],
+  "should_halt": false,
+  "staking_mode_for_simulation": "fractional_kelly",
+  "prior_bet_count": 49,
+  "prior_weekly_roi": null,
+  "ruin_probability_mc": 0.0
+}
