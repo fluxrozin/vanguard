@@ -18,8 +18,21 @@ from vanguard.analysis.u4_plus_trial_presets_performance_audit import _collect_u
 from vanguard.analysis.u4_production_lineup_audit import U4_PRODUCTION_LINEUP_SLOTS
 
 
-def test_lane_c_resolution_to_dict_roundtrip() -> None:
+def _mock_lane_c_dependencies(mocker: MockerFixture) -> None:
+    """CI では decouple cache CSV が無いため独立性計測をモックする."""
+    mocker.patch(
+        "vanguard.analysis.stage1_fpa005_lane_c_closure._defensive_vs_l4_independence",
+        return_value={"jaccard": 0.025, "phase2_d4_pass": True},
+    )
+    mocker.patch(
+        "vanguard.analysis.stage1_fpa005_lane_c_closure.resolve_l4_participation_hybrid_json",
+        return_value=Path("/tmp/l4_hybrid.json"),
+    )
+
+
+def test_lane_c_resolution_to_dict_roundtrip(mocker: MockerFixture) -> None:
     """LaneCResolution の dict 変換に必須キーが含まれること."""
+    _mock_lane_c_dependencies(mocker)
     resolutions = build_lane_c_resolutions()
     first = lane_c_resolution_to_dict(resolutions[0])
     assert first["preset_key"] == "standard"
@@ -27,15 +40,17 @@ def test_lane_c_resolution_to_dict_roundtrip() -> None:
     assert "resolution_summary" in first
 
 
-def test_build_lane_c_resolutions_has_five_presets() -> None:
+def test_build_lane_c_resolutions_has_five_presets(mocker: MockerFixture) -> None:
     """レーン C は 5 系すべての完走記録を返すこと."""
+    _mock_lane_c_dependencies(mocker)
     resolutions = build_lane_c_resolutions()
     keys = {item.preset_key for item in resolutions}
     assert keys == {"standard", "steady", "l4_participation", "focus", "defensive"}
 
 
-def test_defensive_lane_c_is_escalated_for_roi() -> None:
+def test_defensive_lane_c_is_escalated_for_roi(mocker: MockerFixture) -> None:
     """別券種は購入率は解消・ROI は PATB-4 へエスカレーションであること."""
+    _mock_lane_c_dependencies(mocker)
     resolutions = build_lane_c_resolutions()
     defensive = next(r for r in resolutions if r.preset_key == "defensive")
     assert defensive.status == "escalated"
