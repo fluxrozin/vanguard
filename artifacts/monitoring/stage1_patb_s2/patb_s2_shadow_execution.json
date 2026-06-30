@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-06-28T15:15:43.789852+00:00",
+  "manifest_path": "artifacts/monitoring/stage1_patb_s2/patb_s2_design_manifest.json",
+  "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+  "s2_d1": {
+    "generated_at": "2026-06-28T14:04:19.585309+00:00",
+    "design_id": "S2-D1",
+    "max_roi_pct": 130.0,
+    "purchase_rate": 0.00020157226365652087,
+    "n_bets": 1,
+    "d1_roi_ge_100": false,
+    "d1_roi_only": true,
+    "d2_purchase_rate_in_band": false,
+    "verdict": "s2_r_rejected_candidate",
+    "artifacts": {
+      "decouple": {
+        "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+        "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+        "remediation_export_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg7_defensive.json",
+        "extended_defensive_block_path": "artifacts/monitoring/stage1_patb_s2/s2_d1/decouple/pg7_defensive_block_extended.json"
+      },
+      "full_window": {
+        "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+      },
+      "roi_recovery": {
+        "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+      },
+      "gate_recovery": {
+        "method": "pg7_defensive_gate_recovery_optuna"
+      }
+    }
+  },
+  "s2_d2": {
+    "generated_at": "2026-06-28T14:04:19.585309+00:00",
+    "design_id": "S2-D2",
+    "jobs": {
+      "exacta_only": {
+        "generated_at": "2026-06-28T14:04:19.587567+00:00",
+        "design_id": "S2-D2-exacta_only",
+        "max_roi_pct": 87.57291879730006,
+        "purchase_rate": 0.10300342672848216,
+        "n_bets": 929,
+        "d1_roi_ge_100": false,
+        "d1_roi_only": false,
+        "d2_purchase_rate_in_band": true,
+        "verdict": "s2_r_rejected_candidate",
+        "artifacts": {
+          "full_window": {
+            "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+          },
+          "gate_recovery": {
+            "method": "pg7_defensive_gate_recovery_optuna"
+          }
+        }
+      },
+      "no_trio": {
+        "generated_at": "2026-06-28T14:04:19.589021+00:00",
+        "design_id": "S2-D2-no_trio",
+        "max_roi_pct": 87.11070835221265,
+        "purchase_rate": 0.10320499899213868,
+        "n_bets": 931,
+        "d1_roi_ge_100": false,
+        "d1_roi_only": false,
+        "d2_purchase_rate_in_band": true,
+        "verdict": "s2_r_rejected_candidate",
+        "artifacts": {
+          "full_window": {
+            "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+          },
+          "gate_recovery": {
+            "method": "pg7_defensive_gate_recovery_optuna"
+          }
+        }
+      }
+    }
+  },
+  "s2_d3": {
+    "generated_at": "2026-06-28T15:15:43.789429+00:00",
+    "design_id": "S2-D3",
+    "variants": [
+      "DEF-03-F",
+      "DEF-03-G"
+    ],
+    "jobs": {
+      "DEF-03-F": {
+        "generated_at": "2026-06-28T14:42:47.158703+00:00",
+        "design_id": "S2-D3-DEF-03-F",
+        "max_roi_pct": 346.28428927680795,
+        "purchase_rate": 0.005845595646039105,
+        "n_bets": 29,
+        "d1_roi_ge_100": false,
+        "d1_roi_only": true,
+        "d2_purchase_rate_in_band": false,
+        "verdict": "s2_r_rejected_candidate",
+        "artifacts": {
+          "optuna": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-f/s2_d3_def-03-f_optuna.json",
+          "full_window": {
+            "defensive_vs_standard": {
+              "metrics": {
+                "recovery_rate_pct": 229.04652936689553,
+                "purchase_rate": 0.019552509574682523,
+                "n_bets": 97
+              }
+            },
+            "variant_id": "DEF-03-F",
+            "defensive_candidate_key": "def_s5_greedy_tight"
+          },
+          "gate_recovery": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-f/s2_d3_def-03-f_gate_recovery.json"
+        }
+      },
+      "DEF-03-G": {
+        "generated_at": "2026-06-28T15:15:28.910832+00:00",
+        "design_id": "S2-D3-DEF-03-G",
+        "max_roi_pct": 307.4545454545455,
+        "purchase_rate": 0.008869179600886918,
+        "n_bets": 44,
+        "d1_roi_ge_100": false,
+        "d1_roi_only": true,
+        "d2_purchase_rate_in_band": false,
+        "verdict": "s2_r_rejected_candidate",
+        "artifacts": {
+          "optuna": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-g/s2_d3_def-03-g_optuna.json",
+          "full_window": {
+            "defensive_vs_standard": {
+              "metrics": {
+                "recovery_rate_pct": 254.81742472773865,
+                "purchase_rate": 0.024793388429752067,
+                "n_bets": 123
+              }
+            },
+            "variant_id": "DEF-03-G",
+            "defensive_candidate_key": "def_s1_ev_strict"
+          },
+          "gate_recovery": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-g/s2_d3_def-03-g_gate_recovery.json"
+        }
+      }
+    },
+    "verdict": "s2_r_rejected_candidate"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-06-28T14:02:21.278910+00:00",
+  "design_id": "S2-D2-no_trio",
+  "max_roi_pct": 87.11070835221265,
+  "d1_roi_ge_100": false,
+  "verdict": "s2_r_rejected_candidate",
+  "artifacts": {
+    "full_window": {
+      "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+      "json_path": "artifacts/monitoring/stage1_patb_s2/s2_d2/no_trio/s2_d2_no_trio_t17_full_window.json"
+    },
+    "gate_recovery": {
+      "json_path": "artifacts/monitoring/stage1_patb_s2/s2_d2/no_trio/s2_d2_no_trio_gate_recovery.json"
+    }
+  }
+}

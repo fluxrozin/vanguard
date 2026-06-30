@@ -1,0 +1,2322 @@
+{
+  "generated_at": "2026-06-26T02:34:48.810548+00:00",
+  "lane_id": "PATB-1PR-WP3",
+  "method": "patb1pr_milp_gate_joint_scan",
+  "swap_preset": "standard",
+  "milp_v7_json": "artifacts/monitoring/stage1_l4_standard_milp_v7/stage1_l4_standard_milp_v7_optuna.json",
+  "gate7d_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+  "gate_trials": [
+    3,
+    79
+  ],
+  "baseline_milp_trial": 56,
+  "milp_trials_requested": [
+    27,
+    18,
+    79,
+    67,
+    58,
+    0,
+    48,
+    12,
+    41,
+    42,
+    43,
+    44,
+    46,
+    7,
+    21,
+    56
+  ],
+  "n_scan_rows": 32,
+  "patb1pr_thresholds": {
+    "p1_purchase_rate_pct_min_exclusive": 11.79,
+    "p2_roi_pct_min_inclusive": 100.0,
+    "baseline_pr_tune_pct": 11.79
+  },
+  "architecture_note": "l4_participation は hybrid JSON の standard ゲート後買い目のみ使用する。focus MILP 差し替えは standard スロットに影響しないため、WP-3 の主スキャンは swap_preset=standard (PG-L4-7a) とする。",
+  "best_roi_ok_by_standard_pr": {
+    "milp_trial": 79,
+    "gate_trial": 3,
+    "swap_preset": "standard",
+    "raw_standard_n_bets": 751,
+    "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+    "gate_bundle_meta": {
+      "gate7d_trial": 3,
+      "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "lane_id": "PG-L4-7d",
+      "milp_input": "focus69_v7"
+    },
+    "standard_metrics": {
+      "preset_key": "standard",
+      "purchase_rate": 0.10663172747429954,
+      "n_bets": 542,
+      "slices": {
+        "overall": {
+          "slice_id": "overall",
+          "slice_label": "全体",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 542,
+          "n_races": 529,
+          "recovery_rate_pct": 100.64075920475703,
+          "total_profit_jpy": 2667,
+          "hit_rate": 0.09225092250922509
+        },
+        "year_2025": {
+          "slice_id": "year_2025",
+          "slice_label": "2025通年",
+          "period": {
+            "start": "2025-01-01",
+            "end": "2025-12-31"
+          },
+          "n_bets": 304,
+          "n_races": 296,
+          "recovery_rate_pct": 106.71701610100777,
+          "total_profit_jpy": 14497,
+          "hit_rate": 0.09539473684210527
+        },
+        "year_2026_ytd": {
+          "slice_id": "year_2026_ytd",
+          "slice_label": "2026 YTD",
+          "period": {
+            "start": "2026-01-01",
+            "end": "2026-06-07"
+          },
+          "n_bets": 238,
+          "n_races": 233,
+          "recovery_rate_pct": 94.09680638722556,
+          "total_profit_jpy": -11830,
+          "hit_rate": 0.08823529411764706
+        }
+      },
+      "overall_recovery_rate_pct": 100.64075920475703,
+      "year_2025_recovery_rate_pct": 106.71701610100777,
+      "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+    },
+    "purchase_rate_pct": 10.663172747429954,
+    "overall_recovery_rate_pct": 100.64075920475703,
+    "n_bets": 542,
+    "objective_score": 114.09871616426184,
+    "adoption_tier": "C",
+    "patb1pr_pass": {
+      "p1_purchase_rate": false,
+      "p2_roi": true,
+      "p1_p2_both": false
+    }
+  },
+  "p1_p2_candidates": [],
+  "scan_rows": [
+    {
+      "milp_trial": 27,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 1054,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.14956661963313847,
+        "n_bets": 764,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 764,
+            "n_races": 742,
+            "recovery_rate_pct": 73.87257450281086,
+            "total_profit_jpy": -216113,
+            "hit_rate": 0.07591623036649214
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 420,
+            "n_races": 411,
+            "recovery_rate_pct": 61.972413793103456,
+            "total_profit_jpy": -162663,
+            "hit_rate": 0.07380952380952381
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 344,
+            "n_races": 331,
+            "recovery_rate_pct": 86.6174261392088,
+            "total_profit_jpy": -53450,
+            "hit_rate": 0.07848837209302326
+          }
+        },
+        "overall_recovery_rate_pct": 73.87257450281086,
+        "year_2025_recovery_rate_pct": 61.972413793103456,
+        "year_2026_ytd_recovery_rate_pct": 86.6174261392088
+      },
+      "purchase_rate_pct": 14.956661963313847,
+      "overall_recovery_rate_pct": 73.87257450281086,
+      "n_bets": 764,
+      "objective_score": 94.39585753672601,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 27,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 1054,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.14452731304172545,
+        "n_bets": 738,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 738,
+            "n_races": 717,
+            "recovery_rate_pct": 74.40660411843548,
+            "total_profit_jpy": -210045,
+            "hit_rate": 0.07723577235772358
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 394,
+            "n_races": 386,
+            "recovery_rate_pct": 62.83052456681699,
+            "total_profit_jpy": -156595,
+            "hit_rate": 0.07614213197969544
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 344,
+            "n_races": 331,
+            "recovery_rate_pct": 86.6174261392088,
+            "total_profit_jpy": -53450,
+            "hit_rate": 0.07848837209302326
+          }
+        },
+        "overall_recovery_rate_pct": 74.40660411843548,
+        "year_2025_recovery_rate_pct": 62.83052456681699,
+        "year_2026_ytd_recovery_rate_pct": 86.6174261392088
+      },
+      "purchase_rate_pct": 14.452731304172545,
+      "overall_recovery_rate_pct": 74.40660411843548,
+      "n_bets": 738,
+      "objective_score": 95.79636057198934,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 18,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 922,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.13162668816770812,
+        "n_bets": 666,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 666,
+            "n_races": 653,
+            "recovery_rate_pct": 78.05518027183201,
+            "total_profit_jpy": -134818,
+            "hit_rate": 0.07807807807807808
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 373,
+            "n_races": 366,
+            "recovery_rate_pct": 72.41924933810932,
+            "total_profit_jpy": -88548,
+            "hit_rate": 0.0777479892761394
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 293,
+            "n_races": 287,
+            "recovery_rate_pct": 84.22434367541766,
+            "total_profit_jpy": -46270,
+            "hit_rate": 0.07849829351535836
+          }
+        },
+        "overall_recovery_rate_pct": 78.05518027183201,
+        "year_2025_recovery_rate_pct": 72.41924933810932,
+        "year_2026_ytd_recovery_rate_pct": 84.22434367541766
+      },
+      "purchase_rate_pct": 13.162668816770811,
+      "overall_recovery_rate_pct": 78.05518027183201,
+      "n_bets": 666,
+      "objective_score": 102.058032876291,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 18,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 922,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.1265873815762951,
+        "n_bets": 640,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 640,
+            "n_races": 628,
+            "recovery_rate_pct": 78.75575279421433,
+            "total_profit_jpy": -129250,
+            "hit_rate": 0.0796875
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 347,
+            "n_races": 341,
+            "recovery_rate_pct": 73.6655030149159,
+            "total_profit_jpy": -82980,
+            "hit_rate": 0.08069164265129683
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 293,
+            "n_races": 287,
+            "recovery_rate_pct": 84.22434367541766,
+            "total_profit_jpy": -46270,
+            "hit_rate": 0.07849829351535836
+          }
+        },
+        "overall_recovery_rate_pct": 78.75575279421433,
+        "year_2025_recovery_rate_pct": 73.6655030149159,
+        "year_2026_ytd_recovery_rate_pct": 84.22434367541766
+      },
+      "purchase_rate_pct": 12.658738157629509,
+      "overall_recovery_rate_pct": 78.75575279421433,
+      "n_bets": 640,
+      "objective_score": 103.63144036639794,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 79,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 751,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10663172747429954,
+        "n_bets": 542,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 542,
+            "n_races": 529,
+            "recovery_rate_pct": 100.64075920475703,
+            "total_profit_jpy": 2667,
+            "hit_rate": 0.09225092250922509
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 304,
+            "n_races": 296,
+            "recovery_rate_pct": 106.71701610100777,
+            "total_profit_jpy": 14497,
+            "hit_rate": 0.09539473684210527
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 100.64075920475703,
+        "year_2025_recovery_rate_pct": 106.71701610100777,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.663172747429954,
+      "overall_recovery_rate_pct": 100.64075920475703,
+      "n_bets": 542,
+      "objective_score": 114.09871616426184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 79,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 751,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10199556541019955,
+        "n_bets": 519,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 519,
+            "n_races": 506,
+            "recovery_rate_pct": 101.77772373540857,
+            "total_profit_jpy": 7310,
+            "hit_rate": 0.09441233140655106
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 281,
+            "n_races": 273,
+            "recovery_rate_pct": 109.0796963946869,
+            "total_profit_jpy": 19140,
+            "hit_rate": 0.099644128113879
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 101.77772373540857,
+        "year_2025_recovery_rate_pct": 109.0796963946869,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.199556541019955,
+      "overall_recovery_rate_pct": 101.77772373540857,
+      "n_bets": 519,
+      "objective_score": 114.79414047387685,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 67,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10945373916549082,
+        "n_bets": 552,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 552,
+            "n_races": 543,
+            "recovery_rate_pct": 79.69246898479818,
+            "total_profit_jpy": -116220,
+            "hit_rate": 0.07246376811594203
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 309,
+            "n_races": 304,
+            "recovery_rate_pct": 71.74296371651407,
+            "total_profit_jpy": -83330,
+            "hit_rate": 0.06472491909385113
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 243,
+            "n_races": 239,
+            "recovery_rate_pct": 88.1434751261716,
+            "total_profit_jpy": -32890,
+            "hit_rate": 0.0823045267489712
+          }
+        },
+        "overall_recovery_rate_pct": 79.69246898479818,
+        "year_2025_recovery_rate_pct": 71.74296371651407,
+        "year_2026_ytd_recovery_rate_pct": 88.1434751261716
+      },
+      "purchase_rate_pct": 10.945373916549082,
+      "overall_recovery_rate_pct": 79.69246898479818,
+      "n_bets": 552,
+      "objective_score": 107.50244784153388,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 67,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10501914936504737,
+        "n_bets": 529,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 529,
+            "n_races": 521,
+            "recovery_rate_pct": 80.50127967522725,
+            "total_profit_jpy": -110470,
+            "hit_rate": 0.07561436672967864
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 286,
+            "n_races": 282,
+            "recovery_rate_pct": 73.1696351374719,
+            "total_profit_jpy": -77580,
+            "hit_rate": 0.06993006993006994
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 243,
+            "n_races": 239,
+            "recovery_rate_pct": 88.1434751261716,
+            "total_profit_jpy": -32890,
+            "hit_rate": 0.0823045267489712
+          }
+        },
+        "overall_recovery_rate_pct": 80.50127967522725,
+        "year_2025_recovery_rate_pct": 73.1696351374719,
+        "year_2026_ytd_recovery_rate_pct": 88.1434751261716
+      },
+      "purchase_rate_pct": 10.501914936504738,
+      "overall_recovery_rate_pct": 80.50127967522725,
+      "n_bets": 529,
+      "objective_score": 109.10939181302889,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 58,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 897,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.12719209836726467,
+        "n_bets": 644,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 644,
+            "n_races": 631,
+            "recovery_rate_pct": 79.17969040247678,
+            "total_profit_jpy": -126093,
+            "hit_rate": 0.08074534161490683
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 358,
+            "n_races": 351,
+            "recovery_rate_pct": 73.78088060293534,
+            "total_profit_jpy": -82623,
+            "hit_rate": 0.08100558659217877
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 286,
+            "n_races": 280,
+            "recovery_rate_pct": 85.03614457831326,
+            "total_profit_jpy": -43470,
+            "hit_rate": 0.08041958041958042
+          }
+        },
+        "overall_recovery_rate_pct": 79.17969040247678,
+        "year_2025_recovery_rate_pct": 73.78088060293534,
+        "year_2026_ytd_recovery_rate_pct": 85.03614457831326
+      },
+      "purchase_rate_pct": 12.719209836726467,
+      "overall_recovery_rate_pct": 79.17969040247678,
+      "n_bets": 644,
+      "objective_score": 104.08823527283926,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 58,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 897,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.12235436403950817,
+        "n_bets": 619,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 619,
+            "n_races": 607,
+            "recovery_rate_pct": 79.89828247457062,
+            "total_profit_jpy": -120550,
+            "hit_rate": 0.08239095315024232
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 333,
+            "n_races": 327,
+            "recovery_rate_pct": 75.07115135834411,
+            "total_profit_jpy": -77080,
+            "hit_rate": 0.08408408408408409
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 286,
+            "n_races": 280,
+            "recovery_rate_pct": 85.03614457831326,
+            "total_profit_jpy": -43470,
+            "hit_rate": 0.08041958041958042
+          }
+        },
+        "overall_recovery_rate_pct": 79.89828247457062,
+        "year_2025_recovery_rate_pct": 75.07115135834411,
+        "year_2026_ytd_recovery_rate_pct": 85.03614457831326
+      },
+      "purchase_rate_pct": 12.235436403950818,
+      "overall_recovery_rate_pct": 79.89828247457062,
+      "n_bets": 619,
+      "objective_score": 105.64696866004479,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": true,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 0,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10663172747429954,
+        "n_bets": 539,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 539,
+            "n_races": 529,
+            "recovery_rate_pct": 100.88313564934674,
+            "total_profit_jpy": 3667,
+            "hit_rate": 0.09276437847866419
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 301,
+            "n_races": 296,
+            "recovery_rate_pct": 107.21377865704645,
+            "total_profit_jpy": 15497,
+            "hit_rate": 0.09634551495016612
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 100.88313564934674,
+        "year_2025_recovery_rate_pct": 107.21377865704645,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.663172747429954,
+      "overall_recovery_rate_pct": 100.88313564934674,
+      "n_bets": 539,
+      "objective_score": 114.09871616426184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 0,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10199556541019955,
+        "n_bets": 516,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 516,
+            "n_races": 506,
+            "recovery_rate_pct": 102.0258410531448,
+            "total_profit_jpy": 8310,
+            "hit_rate": 0.09496124031007752
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 278,
+            "n_races": 273,
+            "recovery_rate_pct": 109.5996186844614,
+            "total_profit_jpy": 20140,
+            "hit_rate": 0.10071942446043165
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 102.0258410531448,
+        "year_2025_recovery_rate_pct": 109.5996186844614,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.199556541019955,
+      "overall_recovery_rate_pct": 102.0258410531448,
+      "n_bets": 516,
+      "objective_score": 114.79414047387685,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 48,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10663172747429954,
+        "n_bets": 539,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 539,
+            "n_races": 529,
+            "recovery_rate_pct": 100.88313564934674,
+            "total_profit_jpy": 3667,
+            "hit_rate": 0.09276437847866419
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 301,
+            "n_races": 296,
+            "recovery_rate_pct": 107.21377865704645,
+            "total_profit_jpy": 15497,
+            "hit_rate": 0.09634551495016612
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 100.88313564934674,
+        "year_2025_recovery_rate_pct": 107.21377865704645,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.663172747429954,
+      "overall_recovery_rate_pct": 100.88313564934674,
+      "n_bets": 539,
+      "objective_score": 114.09871616426184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 48,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10199556541019955,
+        "n_bets": 516,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 516,
+            "n_races": 506,
+            "recovery_rate_pct": 102.0258410531448,
+            "total_profit_jpy": 8310,
+            "hit_rate": 0.09496124031007752
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 278,
+            "n_races": 273,
+            "recovery_rate_pct": 109.5996186844614,
+            "total_profit_jpy": 20140,
+            "hit_rate": 0.10071942446043165
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 102.0258410531448,
+        "year_2025_recovery_rate_pct": 109.5996186844614,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.199556541019955,
+      "overall_recovery_rate_pct": 102.0258410531448,
+      "n_bets": 516,
+      "objective_score": 114.79414047387685,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 12,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 12,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 41,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 41,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 42,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 42,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 43,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 43,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 44,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 44,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 46,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10481757710139085,
+        "n_bets": 530,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 530,
+            "n_races": 520,
+            "recovery_rate_pct": 100.9013609538721,
+            "total_profit_jpy": 3742,
+            "hit_rate": 0.09433962264150944
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 295,
+            "n_races": 290,
+            "recovery_rate_pct": 107.10160427807487,
+            "total_profit_jpy": 15272,
+            "hit_rate": 0.09830508474576272
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 100.9013609538721,
+        "year_2025_recovery_rate_pct": 107.10160427807487,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.481757710139085,
+      "overall_recovery_rate_pct": 100.9013609538721,
+      "n_bets": 530,
+      "objective_score": 114.38409951015184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 46,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 738,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10038298730094738,
+        "n_bets": 508,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 508,
+            "n_races": 498,
+            "recovery_rate_pct": 102.03827867853224,
+            "total_profit_jpy": 8360,
+            "hit_rate": 0.09645669291338582
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 273,
+            "n_races": 268,
+            "recovery_rate_pct": 109.46917400618901,
+            "total_profit_jpy": 19890,
+            "hit_rate": 0.10256410256410256
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 235,
+            "n_races": 230,
+            "recovery_rate_pct": 94.23788105947027,
+            "total_profit_jpy": -11530,
+            "hit_rate": 0.08936170212765958
+          }
+        },
+        "overall_recovery_rate_pct": 102.03827867853224,
+        "year_2025_recovery_rate_pct": 109.46917400618901,
+        "year_2026_ytd_recovery_rate_pct": 94.23788105947027
+      },
+      "purchase_rate_pct": 10.038298730094738,
+      "overall_recovery_rate_pct": 102.03827867853224,
+      "n_bets": 508,
+      "objective_score": 115.04928798021835,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 7,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10663172747429954,
+        "n_bets": 539,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 539,
+            "n_races": 529,
+            "recovery_rate_pct": 100.88313564934674,
+            "total_profit_jpy": 3667,
+            "hit_rate": 0.09276437847866419
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 301,
+            "n_races": 296,
+            "recovery_rate_pct": 107.21377865704645,
+            "total_profit_jpy": 15497,
+            "hit_rate": 0.09634551495016612
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 100.88313564934674,
+        "year_2025_recovery_rate_pct": 107.21377865704645,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.663172747429954,
+      "overall_recovery_rate_pct": 100.88313564934674,
+      "n_bets": 539,
+      "objective_score": 114.09871616426184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 7,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10199556541019955,
+        "n_bets": 516,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 516,
+            "n_races": 506,
+            "recovery_rate_pct": 102.0258410531448,
+            "total_profit_jpy": 8310,
+            "hit_rate": 0.09496124031007752
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 278,
+            "n_races": 273,
+            "recovery_rate_pct": 109.5996186844614,
+            "total_profit_jpy": 20140,
+            "hit_rate": 0.10071942446043165
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 102.0258410531448,
+        "year_2025_recovery_rate_pct": 109.5996186844614,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.199556541019955,
+      "overall_recovery_rate_pct": 102.0258410531448,
+      "n_bets": 516,
+      "objective_score": 114.79414047387685,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 21,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10663172747429954,
+        "n_bets": 539,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 539,
+            "n_races": 529,
+            "recovery_rate_pct": 100.88313564934674,
+            "total_profit_jpy": 3667,
+            "hit_rate": 0.09276437847866419
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 301,
+            "n_races": 296,
+            "recovery_rate_pct": 107.21377865704645,
+            "total_profit_jpy": 15497,
+            "hit_rate": 0.09634551495016612
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 100.88313564934674,
+        "year_2025_recovery_rate_pct": 107.21377865704645,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.663172747429954,
+      "overall_recovery_rate_pct": 100.88313564934674,
+      "n_bets": 539,
+      "objective_score": 114.09871616426184,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 21,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 748,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {
+        "preset_key": "standard",
+        "purchase_rate": 0.10199556541019955,
+        "n_bets": 516,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 516,
+            "n_races": 506,
+            "recovery_rate_pct": 102.0258410531448,
+            "total_profit_jpy": 8310,
+            "hit_rate": 0.09496124031007752
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 278,
+            "n_races": 273,
+            "recovery_rate_pct": 109.5996186844614,
+            "total_profit_jpy": 20140,
+            "hit_rate": 0.10071942446043165
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 238,
+            "n_races": 233,
+            "recovery_rate_pct": 94.09680638722556,
+            "total_profit_jpy": -11830,
+            "hit_rate": 0.08823529411764706
+          }
+        },
+        "overall_recovery_rate_pct": 102.0258410531448,
+        "year_2025_recovery_rate_pct": 109.5996186844614,
+        "year_2026_ytd_recovery_rate_pct": 94.09680638722556
+      },
+      "purchase_rate_pct": 10.199556541019955,
+      "overall_recovery_rate_pct": 102.0258410531448,
+      "n_bets": 516,
+      "objective_score": 114.79414047387685,
+      "adoption_tier": "C",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": true,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 56,
+      "gate_trial": 3,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 0,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 3,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1pr_l4_gate7d_pr_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {},
+      "purchase_rate_pct": 0.0,
+      "overall_recovery_rate_pct": 0.0,
+      "n_bets": 0,
+      "objective_score": -Infinity,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    },
+    {
+      "milp_trial": 56,
+      "gate_trial": 79,
+      "swap_preset": "standard",
+      "raw_standard_n_bets": 0,
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate_bundle_meta": {
+        "gate7d_trial": 79,
+        "gate7d_source": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+        "lane_id": "PG-L4-7d",
+        "milp_input": "focus69_v7"
+      },
+      "standard_metrics": {},
+      "purchase_rate_pct": 0.0,
+      "overall_recovery_rate_pct": 0.0,
+      "n_bets": 0,
+      "objective_score": -Infinity,
+      "adoption_tier": "—",
+      "patb1pr_pass": {
+        "p1_purchase_rate": false,
+        "p2_roi": false,
+        "p1_p2_both": false
+      }
+    }
+  ],
+  "status": "complete"
+}

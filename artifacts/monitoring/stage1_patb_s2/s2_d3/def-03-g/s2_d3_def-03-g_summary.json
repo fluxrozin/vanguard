@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-06-28T15:15:28.910832+00:00",
+  "design_id": "S2-D3-DEF-03-G",
+  "max_roi_pct": 307.4545454545455,
+  "purchase_rate": 0.008869179600886918,
+  "n_bets": 44,
+  "d1_roi_ge_100": false,
+  "d1_roi_only": true,
+  "d2_purchase_rate_in_band": false,
+  "verdict": "s2_r_rejected_candidate",
+  "artifacts": {
+    "optuna": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-g/s2_d3_def-03-g_optuna.json",
+    "full_window": {
+      "defensive_vs_standard": {
+        "metrics": {
+          "recovery_rate_pct": 254.81742472773865,
+          "purchase_rate": 0.024793388429752067,
+          "n_bets": 123
+        }
+      },
+      "variant_id": "DEF-03-G",
+      "defensive_candidate_key": "def_s1_ev_strict"
+    },
+    "gate_recovery": "artifacts/monitoring/stage1_patb_s2/s2_d3/def-03-g/s2_d3_def-03-g_gate_recovery.json"
+  }
+}

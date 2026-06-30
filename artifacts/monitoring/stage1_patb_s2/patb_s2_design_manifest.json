@@ -1,0 +1,100 @@
+{
+  "schema_version": "patb_s2_design_manifest_v1",
+  "generated_at": "2026-06-27",
+  "lane_id": "PATB-S2",
+  "council_minutes": "docs/analysis/evidence/stage1_patb_s2_design_council_minutes_20260627.md",
+  "production_toml_auto_apply": false,
+  "fixed_anchors": {
+    "standard_preset_version": "steady_trial_v1",
+    "l4_participation": "phase1_done_gate79_hybrid",
+    "evaluation_oof": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+    "comparison_window": "2025-01-01--2026-06-07",
+    "stake_mode": "flat",
+    "flat_stake_per_bet": 100,
+    "gcorr_baseline": "steady_trial_v1"
+  },
+  "done_criteria": {
+    "D1_roi_pct_min": 100.0,
+    "D2_purchase_rate_band": [0.1, 0.14],
+    "D3_jaccard_vs_standard_max": 0.4,
+    "D4_holdout_proxy_roi_pct_min": 95.0
+  },
+  "stop_rules": {
+    "S2-R_max_trials_per_design": 160,
+    "S2-M_production_toml_auto_apply": "forbidden"
+  },
+  "approved_designs": [
+    {
+      "design_id": "S2-D1",
+      "status": "approved_shadow",
+      "layer3_bet_type": {
+        "def_bet_type_profile": ["default", "win_heavy", "exacta_only", "no_trio"],
+        "wide_policy": ["orthogonal_profile", "wide_only_post", "legacy_wide_exclude"]
+      },
+      "pg7": {
+        "hard_g_corr_reject": false,
+        "standard_baseline": "steady_trial_v1",
+        "decouple_trials": 80,
+        "roi_recovery_trials": 80,
+        "gate_recovery_trials": 80,
+        "warm_start_trial_17": "optional"
+      },
+      "stake": {
+        "comparison_flat_jpy": 100,
+        "postpurchase_gate": "second_stage_top_k_only"
+      }
+    },
+    {
+      "design_id": "S2-D2",
+      "status": "approved_shadow",
+      "layer3_bet_type": {
+        "fixed_profiles": [
+          {
+            "job": "S2-D2a",
+            "def_bet_type_profile": "exacta_only",
+            "wide_policy": ["orthogonal_profile", "wide_only_post"]
+          },
+          {
+            "job": "S2-D2b",
+            "def_bet_type_profile": "no_trio",
+            "wide_policy": ["orthogonal_profile", "wide_only_post"]
+          }
+        ]
+      },
+      "pg7": {
+        "decouple_mode": "t17_structure_fixed",
+        "decouple_trials_max": 40,
+        "exploration_hard_constraint": "jaccard_vs_standard_le_0.05",
+        "g_corr_eval": "post_hoc_only"
+      },
+      "stake": {
+        "comparison_flat_jpy": 100,
+        "gate_recovery_seed": 77,
+        "gate_recovery_trials": 80,
+        "gate_seed_axes": ["halt_month_08", "exclude_odds_5_10", "exclude_odds_20_plus"]
+      }
+    }
+  ],
+  "approved_designs_d3": [
+    {
+      "design_id": "S2-D3",
+      "status": "s2_r_rejected",
+      "council_reopen": "docs/analysis/evidence/stage1_patb_s2_d3_design_council_reopen_20260628.md",
+      "execution_evidence": "docs/analysis/evidence/stage1_patb_s2_d3_shadow_execution_20260628.md",
+      "variants": ["DEF-03-F", "DEF-03-G"],
+      "optuna_trials_per_variant": 80,
+      "gate_recovery_trials": 80,
+      "gate_seed_trial": 77,
+      "evaluation_window": "performance_audit_full_4961",
+      "verdict": "s2_r_rejected_candidate"
+    }
+  ],
+  "deferred_designs": [],
+  "rejected_designs": [
+    {
+      "design_id": "S2-D0",
+      "status": "rejected",
+      "reason": "D1_roi_ge_100_not_relaxed"
+    }
+  ]
+}

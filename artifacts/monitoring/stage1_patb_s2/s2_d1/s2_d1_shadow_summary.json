@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-06-28T14:04:19.585309+00:00",
+  "design_id": "S2-D1",
+  "max_roi_pct": 130.0,
+  "purchase_rate": 0.00020157226365652087,
+  "n_bets": 1,
+  "d1_roi_ge_100": false,
+  "d1_roi_only": true,
+  "d2_purchase_rate_in_band": false,
+  "verdict": "s2_r_rejected_candidate",
+  "artifacts": {
+    "decouple": {
+      "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv",
+      "remediation_config_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
+      "remediation_export_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config_pg7_defensive.json",
+      "extended_defensive_block_path": "artifacts/monitoring/stage1_patb_s2/s2_d1/decouple/pg7_defensive_block_extended.json"
+    },
+    "full_window": {
+      "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+    },
+    "roi_recovery": {
+      "oof_path": "artifacts/baseline_phase_t/u4_deploy_stage1_audit/oof_deploy_calibrated_v3_for_audit.csv"
+    },
+    "gate_recovery": {
+      "method": "pg7_defensive_gate_recovery_optuna"
+    }
+  }
+}

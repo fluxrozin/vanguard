@@ -1,0 +1,405 @@
+{
+  "generated_at": "2026-06-25T15:13:58.859161+00:00",
+  "method": "defensive_decouple_best_full_window_eval",
+  "standard_baseline": "steady_trial_v1",
+  "n_total_races": 4961,
+  "pg7": {
+    "optuna_json": "artifacts/monitoring/stage1_deploy_defensive_decouple/defensive_decouple_optuna.json",
+    "trial_number": 17,
+    "trial_meta": {
+      "trial_number": 17,
+      "score": 128.93524830717493,
+      "decouple_success": true,
+      "tier": "A",
+      "source": "artifacts/monitoring/stage1_deploy_defensive_decouple/defensive_decouple_optuna.json",
+      "optuna_window_metrics": {
+        "purchase_rate": 0.098,
+        "n_bets": 147,
+        "n_races": 49,
+        "recovery_rate_pct": 99.95238095238095,
+        "return_correlation_vs_standard": -0.015030067884388902,
+        "overlap_pct_of_defensive": 0.006802721088435374,
+        "overlap_pct_of_standard": 0.017241379310344827
+      },
+      "optuna_max_races_per_window": 500
+    },
+    "knobs": {
+      "milp_base": "gamble_sparse",
+      "wide_policy": "orthogonal_profile",
+      "min_expected_return_index": 1.04,
+      "max_tickets_total": 3,
+      "min_odds_wide": 4.5,
+      "gamble_min_eri_extra": 0.0811199378865038,
+      "race_gates": {
+        "min_total_expected_profit_jpy": 120,
+        "gate_min_profit_p10_jpy": -50000.0,
+        "gate_max_concentration_share": 0.55,
+        "gate_min_ticket_count": 3,
+        "min_distinct_horses": 1
+      },
+      "portfolio_levers": {
+        "normalize_budget_jpy": 3000,
+        "single_race_max_tickets_total": 3,
+        "ev_threshold_bump": 0.02,
+        "bet_type_profile": "exacta_only"
+      },
+      "selector_mode": "milp",
+      "or_hit_weight": 0.0
+    }
+  },
+  "cache_paths": {
+    "standard": "artifacts/monitoring/stage1_patb3b_defensive_pg7_v2c/defensive_decouple_purchased_cache/standard_purchased_defensive_decouple_cache.csv",
+    "focus": "artifacts/monitoring/stage1_patb3b_defensive_pg7_v2c/defensive_decouple_purchased_cache/focus_purchased_defensive_decouple_cache.csv",
+    "defensive": "artifacts/monitoring/stage1_patb3b_defensive_pg7_v2c/defensive_decouple_purchased_cache/defensive_purchased_defensive_decouple_cache.csv"
+  },
+  "defensive_vs_standard": {
+    "metrics": {
+      "purchase_rate": 0.00020157226365652087,
+      "n_bets": 3,
+      "n_races": 1,
+      "recovery_rate_pct": 283.33333333333337,
+      "return_correlation_vs_standard": -0.01045185179884994,
+      "overlap_pct_of_defensive": 0.0,
+      "overlap_pct_of_standard": 0.0
+    },
+    "pairwise": {
+      "return_correlation": -0.01045185179884994,
+      "bet_overlap": {
+        "overlap_n": 0,
+        "keys_a": 3,
+        "keys_b": 315,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0,
+        "jaccard": 0.0
+      },
+      "overlap_pct_of_defensive": 0.0,
+      "overlap_pct_of_standard": 0.0
+    },
+    "tier": "S"
+  },
+  "triple_preset_context": {
+    "per_preset_metrics": {
+      "standard": {
+        "preset_key": "standard",
+        "purchase_rate": 0.06309211852449104,
+        "n_bets": 315,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 315,
+            "n_races": 313,
+            "recovery_rate_pct": 234.84716157205239,
+            "total_profit_jpy": 339680,
+            "hit_rate": 0.17142857142857143
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 231,
+            "n_races": 229,
+            "recovery_rate_pct": 221.47609147609145,
+            "total_profit_jpy": 233720,
+            "hit_rate": 0.1774891774891775
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 84,
+            "n_races": 84,
+            "recovery_rate_pct": 278.08403361344534,
+            "total_profit_jpy": 105960,
+            "hit_rate": 0.15476190476190477
+          }
+        },
+        "overall_recovery_rate_pct": 234.84716157205239,
+        "year_2025_recovery_rate_pct": 221.47609147609145,
+        "year_2026_ytd_recovery_rate_pct": 278.08403361344534
+      },
+      "focus": {
+        "preset_key": "focus",
+        "purchase_rate": 0.00020157226365652087,
+        "n_bets": 2,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 2,
+            "n_races": 1,
+            "recovery_rate_pct": 425.0,
+            "total_profit_jpy": 9750,
+            "hit_rate": 0.5
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 2,
+            "n_races": 1,
+            "recovery_rate_pct": 425.0,
+            "total_profit_jpy": 9750,
+            "hit_rate": 0.5
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 0,
+            "n_races": 0,
+            "recovery_rate_pct": null,
+            "total_profit_jpy": 0
+          }
+        },
+        "overall_recovery_rate_pct": 425.0,
+        "year_2025_recovery_rate_pct": 425.0,
+        "year_2026_ytd_recovery_rate_pct": null
+      },
+      "defensive": {
+        "preset_key": "defensive",
+        "purchase_rate": 0.00020157226365652087,
+        "n_bets": 3,
+        "slices": {
+          "overall": {
+            "slice_id": "overall",
+            "slice_label": "全体",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 3,
+            "n_races": 1,
+            "recovery_rate_pct": 283.33333333333337,
+            "total_profit_jpy": 1100,
+            "hit_rate": 0.3333333333333333
+          },
+          "year_2025": {
+            "slice_id": "year_2025",
+            "slice_label": "2025通年",
+            "period": {
+              "start": "2025-01-01",
+              "end": "2025-12-31"
+            },
+            "n_bets": 3,
+            "n_races": 1,
+            "recovery_rate_pct": 283.33333333333337,
+            "total_profit_jpy": 1100,
+            "hit_rate": 0.3333333333333333
+          },
+          "year_2026_ytd": {
+            "slice_id": "year_2026_ytd",
+            "slice_label": "2026 YTD",
+            "period": {
+              "start": "2026-01-01",
+              "end": "2026-06-07"
+            },
+            "n_bets": 0,
+            "n_races": 0,
+            "recovery_rate_pct": null,
+            "total_profit_jpy": 0
+          }
+        },
+        "overall_recovery_rate_pct": 283.33333333333337,
+        "year_2025_recovery_rate_pct": 283.33333333333337,
+        "year_2026_ytd_recovery_rate_pct": null
+      }
+    },
+    "pairwise_stats": [
+      {
+        "a": "defensive",
+        "b": "focus",
+        "label": "守備 vs 集中",
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 3,
+          "keys_b": 2,
+          "overlap_pct_of_a": 0.6666666666666666,
+          "overlap_pct_of_b": 1.0,
+          "jaccard": 0.6666666666666666
+        },
+        "return_correlation": null,
+        "overlap_pct_of_a": 0.6666666666666666,
+        "overlap_pct_of_b": 1.0
+      },
+      {
+        "a": "defensive",
+        "b": "standard",
+        "label": "守備 vs 標準",
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 3,
+          "keys_b": 315,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "return_correlation": -0.01045185179884994,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0
+      },
+      {
+        "a": "focus",
+        "b": "standard",
+        "label": "集中 vs 標準",
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 2,
+          "keys_b": 315,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "return_correlation": -0.010451851798849943,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0
+      }
+    ]
+  },
+  "goal_assessment": {
+    "g_corr": true,
+    "g_band_defensive": false,
+    "g_band_all_presets": false,
+    "g_pr_product_order": false,
+    "g_roi_defensive": true,
+    "purchase_rates": {
+      "standard": 0.06309211852449104,
+      "focus": 0.00020157226365652087,
+      "defensive": 0.00020157226365652087
+    },
+    "preset_pr_reference_bands": {
+      "standard": [
+        0.06,
+        0.08
+      ],
+      "steady": [
+        0.06,
+        0.08
+      ],
+      "focus": [
+        0.2,
+        0.32
+      ],
+      "defensive": [
+        0.1,
+        0.14
+      ],
+      "l4_participation": [
+        0.1,
+        0.14
+      ]
+    },
+    "corr_threshold": 0.4,
+    "overlap_threshold": 0.4,
+    "pairwise_preset_stats": [
+      {
+        "a": "defensive",
+        "b": "focus",
+        "label": "守備 vs 集中",
+        "bet_overlap": {
+          "overlap_n": 2,
+          "keys_a": 3,
+          "keys_b": 2,
+          "overlap_pct_of_a": 0.6666666666666666,
+          "overlap_pct_of_b": 1.0,
+          "jaccard": 0.6666666666666666
+        },
+        "return_correlation": null,
+        "overlap_pct_of_a": 0.6666666666666666,
+        "overlap_pct_of_b": 1.0
+      },
+      {
+        "a": "defensive",
+        "b": "standard",
+        "label": "守備 vs 標準",
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 3,
+          "keys_b": 315,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "return_correlation": -0.01045185179884994,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0
+      },
+      {
+        "a": "focus",
+        "b": "standard",
+        "label": "集中 vs 標準",
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 2,
+          "keys_b": 315,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": 0.0,
+          "jaccard": 0.0
+        },
+        "return_correlation": -0.010451851798849943,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0
+      }
+    ]
+  },
+  "optuna_vs_full_window": {
+    "optuna_max_races_per_window": 500,
+    "optuna_trial_number": 17,
+    "optuna_window": {
+      "purchase_rate": 0.098,
+      "recovery_rate_pct": 99.95238095238095,
+      "return_correlation_vs_standard": -0.015030067884388902,
+      "overlap_pct_of_defensive": 0.006802721088435374,
+      "tier": "A"
+    },
+    "full_window": {
+      "purchase_rate": 0.00020157226365652087,
+      "n_bets": 3,
+      "n_races": 1,
+      "recovery_rate_pct": 283.33333333333337,
+      "return_correlation_vs_standard": -0.01045185179884994,
+      "overlap_pct_of_defensive": 0.0,
+      "overlap_pct_of_standard": 0.0
+    },
+    "full_window_pairwise_vs_standard": {
+      "return_correlation": -0.01045185179884994,
+      "bet_overlap": {
+        "overlap_n": 0,
+        "keys_a": 3,
+        "keys_b": 315,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0,
+        "jaccard": 0.0
+      },
+      "overlap_pct_of_defensive": 0.0,
+      "overlap_pct_of_standard": 0.0
+    },
+    "delta_full_minus_optuna": {
+      "purchase_rate": -0.09779842773634348,
+      "recovery_rate_pct": 183.3809523809524,
+      "return_correlation_vs_standard": 0.004578216085538963,
+      "overlap_pct_of_defensive": -0.006802721088435374
+    },
+    "pg7_holds_on_full_window": true
+  }
+}
