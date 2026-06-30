@@ -1,0 +1,215 @@
+{
+  "generated_at": "2026-06-27T16:04:05.513820+00:00",
+  "lane_a_verdict": "closed_with_escalation",
+  "escalated_items": [
+    "patb3_continued_roi"
+  ],
+  "deferred_items": [
+    "patb5_manifest_ui"
+  ],
+  "patb4_adoption": {
+    "generated_at": "2026-06-27T16:04:05.468457+00:00",
+    "patb4_verdict": "rejected",
+    "phase2_adoption": "rejected",
+    "adoption_tier": "none",
+    "failed_criteria": [
+      "D1"
+    ],
+    "criteria": [
+      {
+        "criterion_id": "D1",
+        "label": "別券種 ROI",
+        "status": "fail",
+        "measured": 86.97,
+        "threshold": "≥ 100%",
+        "note": "PG-7 MILP #17 + gate 最良"
+      },
+      {
+        "criterion_id": "D2",
+        "label": "別券種購入率",
+        "status": "pass",
+        "measured": 10.7,
+        "threshold": "10〜14%",
+        "note": ""
+      },
+      {
+        "criterion_id": "D3",
+        "label": "vs 標準 Jaccard",
+        "status": "pass",
+        "measured": 2.46,
+        "threshold": "< 40%",
+        "note": "部分集合脱却済み"
+      },
+      {
+        "criterion_id": "D4",
+        "label": "vs 機会最大 Jaccard",
+        "status": "pass",
+        "measured": 1.45,
+        "threshold": "< 40%",
+        "note": "gate #79 hybrid 正本"
+      },
+      {
+        "criterion_id": "D5",
+        "label": "|収益相関|",
+        "status": "pass",
+        "measured": "std=0.16556359390844597, l4=0.16672267684981196",
+        "threshold": "< 0.4",
+        "note": "標準 · 機会最大とのペア"
+      }
+    ],
+    "pg7_best": {
+      "gate_trial_number": 77,
+      "milp_decouple_trial": 17,
+      "roi_pct": 86.96598101265823,
+      "purchase_rate_pct": 10.703487200161257,
+      "vs_standard_jaccard_pct": 2.459016393442623,
+      "vs_standard_abs_corr": 0.16556359390844597,
+      "n_bets": 965
+    },
+    "pg7_roi_ceiling": {
+      "gate_trials": 80,
+      "gate_max_roi_pct": 90.97272727272727,
+      "gate_trials_at_roi_target": 0,
+      "milp_optuna_trials": 80,
+      "milp_optuna_max_roi_pct": null,
+      "combined_max_roi_pct": 90.97272727272727,
+      "combined_trials_at_roi_target": 0,
+      "roi_target_pct": 100.0,
+      "ceiling_confirmed": true
+    },
+    "production_toml_auto_apply": false,
+    "shadow_manifest_change": false
+  },
+  "s1s2_council": {
+    "generated_at": "2026-06-27T16:04:05.513794+00:00",
+    "council_date": "2026-06-27",
+    "S1_subset_of_standard": {
+      "status": "resolved",
+      "label": "100%⊂標準が解消しない",
+      "measured_jaccard_pct": 2.459016393442623,
+      "resolution": "PG-7 decouple で Jaccard 2%台 — S1 は解消済み"
+    },
+    "S2_roi_gcorr_tradeoff": {
+      "status": "triggered",
+      "label": "ROI≥100% と G-CORR のトレードオフのみ",
+      "measured_max_roi_pct": 90.97272727272727,
+      "measured_best_roi_pct": 86.96598101265823,
+      "resolution": "160 trial 探索で ROI 上限 90.97% — Tier A 限定 Shadow 継続。券種固定③設計変更は別チケットで合議。"
+    },
+    "recommended_next": [
+      "PG-7 Shadow 継続（本番 manifest 不変）",
+      "券種固定③身分の設計変更チケット起票（S2 フォロー）",
+      "PATB-5 は Phase 2 Done まで着手禁止"
+    ],
+    "production_toml_auto_apply": false
+  },
+  "resolutions": [
+    {
+      "item_key": "patb3_remaining_d4",
+      "label": "PATB-3 残: 別券種 vs 機会最大 独立性(D4)",
+      "status": "closed",
+      "resolution_summary": "別券種 vs 機会最大 Jaccard 1.45% — D4 PASS。|r| 計測は PATB-4 D5 に含む。",
+      "evidence": {
+        "overlap_n": 22,
+        "keys_a": 965,
+        "keys_b": 575,
+        "overlap_pct_of_a": 0.022797927461139896,
+        "overlap_pct_of_b": 0.03826086956521739,
+        "jaccard": 0.014492753623188406,
+        "phase2_d4_pass": true,
+        "threshold_jaccard_lt": 0.4,
+        "jaccard_pct": 1.4492753623188406
+      }
+    },
+    {
+      "item_key": "patb3_continued_roi",
+      "label": "PATB-3 続き: PG-7 追加探索と ROI 上限確認",
+      "status": "escalated",
+      "resolution_summary": "gate 80 + MILP Optuna 80 trial で ROI 上限 90.97% — 100% 未達。最良 gate 適用 87.0%。",
+      "evidence": {
+        "gate_trials": 80,
+        "gate_max_roi_pct": 90.97272727272727,
+        "gate_trials_at_roi_target": 0,
+        "milp_optuna_trials": 80,
+        "milp_optuna_max_roi_pct": null,
+        "combined_max_roi_pct": 90.97272727272727,
+        "combined_trials_at_roi_target": 0,
+        "roi_target_pct": 100.0,
+        "ceiling_confirmed": true
+      }
+    },
+    {
+      "item_key": "patb3b_v2c_probe",
+      "label": "PATB-3b: 堅実標準 G-CORR 差し替え",
+      "status": "closed",
+      "resolution_summary": "堅実標準 G-CORR 差し替え済み — v3 上は PATB-3 数値と等価。正本: docs/analysis/evidence/stage1_patb3b_steady_standard_pg7_20260625.md",
+      "evidence": {
+        "evidence_path": "docs/analysis/evidence/stage1_patb3b_steady_standard_pg7_20260625.md",
+        "status": "closed"
+      }
+    },
+    {
+      "item_key": "patb4_phase2_adoption",
+      "label": "PATB-4: 別券種 Phase 2 採用判定",
+      "status": "closed",
+      "resolution_summary": "Phase 2 採用 **rejected** — 未達: D1。本番 manifest / Shadow 昇格なし。",
+      "evidence": {
+        "patb4_verdict": "rejected",
+        "failed_criteria": [
+          "D1"
+        ],
+        "pg7_best": {
+          "gate_trial_number": 77,
+          "milp_decouple_trial": 17,
+          "roi_pct": 86.96598101265823,
+          "purchase_rate_pct": 10.703487200161257,
+          "vs_standard_jaccard_pct": 2.459016393442623,
+          "vs_standard_abs_corr": 0.16556359390844597,
+          "n_bets": 965
+        }
+      }
+    },
+    {
+      "item_key": "s1s2_council",
+      "label": "S1/S2 合議: 停止条件エスカレーション",
+      "status": "closed",
+      "resolution_summary": "S1 解消済み(部分集合脱却) · S2 発動(ROI 上限<100%) — Shadow 継続 + 券種固定③設計変更は別チケット。",
+      "evidence": {
+        "generated_at": "2026-06-27T16:04:05.364586+00:00",
+        "council_date": "2026-06-27",
+        "S1_subset_of_standard": {
+          "status": "resolved",
+          "label": "100%⊂標準が解消しない",
+          "measured_jaccard_pct": 2.459016393442623,
+          "resolution": "PG-7 decouple で Jaccard 2%台 — S1 は解消済み"
+        },
+        "S2_roi_gcorr_tradeoff": {
+          "status": "triggered",
+          "label": "ROI≥100% と G-CORR のトレードオフのみ",
+          "measured_max_roi_pct": 90.97272727272727,
+          "measured_best_roi_pct": 86.96598101265823,
+          "resolution": "160 trial 探索で ROI 上限 90.97% — Tier A 限定 Shadow 継続。券種固定③設計変更は別チケットで合議。"
+        },
+        "recommended_next": [
+          "PG-7 Shadow 継続（本番 manifest 不変）",
+          "券種固定③身分の設計変更チケット起票（S2 フォロー）",
+          "PATB-5 は Phase 2 Done まで着手禁止"
+        ],
+        "production_toml_auto_apply": false
+      }
+    },
+    {
+      "item_key": "patb5_manifest_ui",
+      "label": "PATB-5: 本番3枠 manifest/UI 切替",
+      "status": "deferred",
+      "resolution_summary": "Phase 2 Done 未達のため PATB-5 は着手禁止 — Phase 3 へ defer。",
+      "evidence": {
+        "blocked_by": "patb4_phase2_adoption_rejected",
+        "failed_criteria": [
+          "D1"
+        ]
+      }
+    }
+  ],
+  "production_toml_auto_apply": false
+}

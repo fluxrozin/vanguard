@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-06-27T14:43:17.726736+00:00",
+  "method": "stage1_fpa005_lane_c_closure",
+  "fpa005_review_id": "20260625_u4_plus_trial_presets_performance_audit_fpa005",
+  "lane_c_verdict": "closed_with_escalation",
+  "defensive_vs_l4_independence": {
+    "overlap_n": 22,
+    "keys_a": 965,
+    "keys_b": 575,
+    "overlap_pct_of_a": 0.022797927461139896,
+    "overlap_pct_of_b": 0.03826086956521739,
+    "jaccard": 0.014492753623188406,
+    "phase2_d4_pass": true,
+    "threshold_jaccard_lt": 0.4
+  },
+  "resolutions": [
+    {
+      "preset_key": "standard",
+      "label": "標準",
+      "status": "closed",
+      "fpa005_issue": "購入率5%未満・利益捕捉70%未満（旧 standard_aggressive 経路）",
+      "resolution_summary": "Pattern B: 標準を堅実 steady_trial_v1 に固定。監査収集も堅実経路へ差し替え（購入率6.31%・参考帯6-8%内）。",
+      "resolved_metrics": {
+        "purchase_rate_pct": 6.309211852449104,
+        "roi_pct": 234.84716157205239,
+        "reference_band": "6-8%",
+        "band_status": "in_band"
+      },
+      "next_lane": null
+    },
+    {
+      "preset_key": "steady",
+      "label": "堅実",
+      "status": "closed",
+      "fpa005_issue": "標準と実質同一（標準へ昇格済み）",
+      "resolution_summary": "presets.standard へ昇格済み。試験スロットは BT 凍結再現のみ。",
+      "resolved_metrics": {
+        "purchase_rate_pct": 6.309211852449104,
+        "roi_pct": 234.84716157205239,
+        "merged_to": "presets.standard"
+      },
+      "next_lane": null
+    },
+    {
+      "preset_key": "l4_participation",
+      "label": "機会最大",
+      "status": "closed",
+      "fpa005_issue": "回収100%未満・低EV帯で大損（旧 gate #21）",
+      "resolution_summary": "PATB-1 gate #79 で ROI 101.4%・購入率11.27%。監査は manifest hybrid 正本を参照するよう修正。",
+      "resolved_metrics": {
+        "purchase_rate_pct": 11.267889538399515,
+        "roi_pct": 101.36410848240047,
+        "gate7d_trial": 79,
+        "reference_band": "10-14%"
+      },
+      "next_lane": "PATB-1PR 棄却 · PR-TUNE 副候補維持"
+    },
+    {
+      "preset_key": "focus",
+      "label": "集中",
+      "status": "closed",
+      "fpa005_issue": "標準と買い目重複60%（Pattern B で降格予定）",
+      "resolution_summary": "Pattern B PATB-5 で本番3枠から外す設計。現状は監査・後方互換 API のみ。独立性問題は UI 降格で解消予定。",
+      "resolved_metrics": {
+        "purchase_rate_pct": 7.72,
+        "roi_pct": 205.17,
+        "jaccard_vs_standard_pct": 60.2,
+        "demotion_phase": "PATB-5"
+      },
+      "next_lane": "PATB-5 manifest/UI 切替"
+    },
+    {
+      "preset_key": "defensive",
+      "label": "守備",
+      "status": "escalated",
+      "fpa005_issue": "購入率極低・機会損失93%（旧 remediation なし経路）",
+      "resolution_summary": "PATB-3 PG-7 で購入率10.7%・独立性2.5%を達成。ROI 87%のため Phase 2 Done 未達 — PATB-4/S2 へエスカレーション。",
+      "resolved_metrics": {
+        "fpa005_legacy_purchase_rate_pct": 3.49,
+        "pg7_purchase_rate_pct": 10.703487200161257,
+        "pg7_roi_pct": 86.96598101265823,
+        "pg7_gate_trial": 77,
+        "vs_l4_jaccard": 0.014492753623188406,
+        "phase2_d4_pass": true,
+        "purchase_rate_lane_c": "closed",
+        "roi_lane_c": "escalated"
+      },
+      "next_lane": "PATB-4 · PG-7 ROI 追加探索 or S1/S2 合議"
+    }
+  ],
+  "audit_fixes": [
+    "u4_plus_trial: standard → steady_trial_v1 収集",
+    "u4_plus_trial: l4_participation → manifest hybrid_json (gate #79)"
+  ],
+  "next_actions": [
+    "PATB-1PR 棄却 · PR-TUNE 副候補維持",
+    "PATB-5 manifest/UI 切替",
+    "PATB-4 · PG-7 ROI 追加探索 or S1/S2 合議"
+  ]
+}

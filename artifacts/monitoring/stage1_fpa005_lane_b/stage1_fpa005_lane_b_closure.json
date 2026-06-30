@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-06-27T15:10:52.344350+00:00",
+  "lane_b_verdict": "closed",
+  "fpa005_artifact": "docs/review/20260625_u4_plus_trial_presets_performance_audit_fpa005/artifact.json",
+  "open_items": [],
+  "resolutions": [
+    {
+      "item_key": "sealed_test_design",
+      "label": "封印テスト窓の設計記載（未開封・planned_period）",
+      "status": "closed",
+      "resolution_summary": "封印テストは未実施 (null)。計画期間 2026-07-01--TBD を artifact / stats に記載。",
+      "evidence": {
+        "planned_period": "2026-07-01--TBD",
+        "status": "not_opened",
+        "sealed_test_period": null
+      }
+    },
+    {
+      "item_key": "holdout_proxy_table",
+      "label": "後半窓参考表（2024_2025）",
+      "status": "closed",
+      "resolution_summary": "後半窓 2024_2025 に 4 系の感度参考行を掲載（機会最大はキャッシュ制約で N/A）。",
+      "evidence": {
+        "row_count": 5,
+        "measured_count": 4,
+        "proxy_window": "2024_2025"
+      }
+    },
+    {
+      "item_key": "checklist_guide_coverage",
+      "label": "§15 チェックリスト guide_coverage 正本反映",
+      "status": "closed",
+      "resolution_summary": "guide_coverage 正本に従い §15 を yes 表示。",
+      "evidence": {
+        "coverage_keys": 24,
+        "partial_keys": []
+      }
+    },
+    {
+      "item_key": "l4_eval_window_purchase_rate",
+      "label": "機会最大 eval window 購入率 0% バグ修正",
+      "status": "closed",
+      "resolution_summary": "機会最大の performance_audit_202501_20260607 購入率 11.27%。",
+      "evidence": {
+        "purchase_rate": 0.11267889538399516,
+        "n_bet_races": 559,
+        "oof_race_count": 4961,
+        "orphan_performance_audit_key": false
+      }
+    }
+  ],
+  "sealed_test_design": {
+    "status": "not_opened",
+    "configured_period": null,
+    "planned_period": "2026-07-01--TBD",
+    "prerequisite": "全候補系・設定 hash・採用候補の固定後に 1 回だけ開封",
+    "rationale": "本監査は performance_test 期間の eval 窓を比較に使用済み。真の封印は未開封データ確保後に実施する。",
+    "holdout_proxy_note": "2024_2025 は感度参考のみ(封印代替禁止)"
+  },
+  "holdout_proxy_window": "2024_2025"
+}
