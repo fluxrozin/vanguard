@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T13:56:48.907352+00:00",
+  "generated_at": "2026-06-25T13:32:51.884779+00:00",
   "variant_id": "focus69_gate7d21_hybrid",
   "lane_id": "PG-L4-7b-x-PG-L4-7d-FPA015",
   "method": "gate7d_milp_combo_audit",
@@ -66,7 +66,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 67.32684625006488,
+  "objective_score": 66.1886886205547,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,

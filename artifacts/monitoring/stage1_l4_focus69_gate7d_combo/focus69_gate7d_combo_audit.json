@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T13:58:09.285335+00:00",
+  "generated_at": "2026-06-25T13:34:08.206960+00:00",
   "variant_id": "focus69_gate7d_best",
   "lane_id": "PG-L4-7b-x-PG-L4-7d",
   "method": "gate7d_milp_combo_audit",
@@ -66,7 +66,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 34.88221087726618,
+  "objective_score": 33.034518879685045,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,

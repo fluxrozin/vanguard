@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T14:00:01.799645+00:00",
+  "generated_at": "2026-06-25T13:36:00.080034+00:00",
   "review_id": "20260616_u4_production_performance_audit_fpa016_l4_phase3_combo_matrix",
   "lane_id": "FPA016",
   "method": "fpa016_l4_phase3_combo_matrix_audit",
@@ -63,7 +63,7 @@
       "gate_summary": "PG-L4-4 #4 · #38 · #49",
       "source_json": "artifacts/monitoring/stage1_l4_fpa015_audit/fpa015_l4_milp_gates_audit.json",
       "adoption_tier": "—",
-      "objective_score": 112.99607726254017,
+      "objective_score": 103.64038284609187,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -350,7 +350,7 @@
       "gate_summary": "PG-L4-4 #4 · #38 · #49",
       "source_json": "artifacts/monitoring/stage1_l4_focus69_fpa015_gate38_combo/focus69_fpa015_gate38_combo_audit.json",
       "adoption_tier": "—",
-      "objective_score": 116.55567917310097,
+      "objective_score": 107.19998475665267,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -643,7 +643,7 @@
       "gate_summary": "PG-L4-7d joint #21",
       "source_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
       "adoption_tier": "—",
-      "objective_score": 67.32684625006488,
+      "objective_score": 66.1886886205547,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -936,7 +936,7 @@
       "gate_summary": "PG-L4-7d joint #21",
       "source_json": "artifacts/monitoring/stage1_l4_fpa015_gate7d_combo/fpa015_gate7d_combo_audit.json",
       "adoption_tier": "—",
-      "objective_score": 73.5305562408223,
+      "objective_score": 72.39239861131213,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -1229,7 +1229,7 @@
       "gate_summary": "PG-L4-7d focus69 joint #44",
       "source_json": "artifacts/monitoring/stage1_l4_focus69_gate7d_combo/focus69_gate7d_combo_audit.json",
       "adoption_tier": "—",
-      "objective_score": 34.88221087726618,
+      "objective_score": 33.034518879685045,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -1522,7 +1522,7 @@
       "gate_summary": "PG-L4-4 #4 · #38 · #49",
       "source_json": "artifacts/monitoring/stage1_l4_standard7a_fpa015_combo/standard7a_fpa015_combo_audit.json",
       "adoption_tier": "—",
-      "objective_score": 109.28536768295955,
+      "objective_score": 104.95430539713007,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -1814,8 +1814,8 @@
       "milp_summary": "PG-L4-1 #56 · PG-L4-2 #16 · PG-L4-7c #45",
       "gate_summary": "PG-L4-4 #4 · #38 · #49",
       "source_json": "artifacts/monitoring/stage1_l4_defensive7c_fpa015_combo/defensive7c_fpa015_combo_audit.json",
-      "adoption_tier": "C",
-      "objective_score": 105.8233561958734,
+      "adoption_tier": "—",
+      "objective_score": 98.73639188139244,
       "goal_assessment": {
         "g_roi": false,
         "g_year": false,
@@ -1825,7 +1825,7 @@
         "purchase_rates": {
           "standard": 0.1469461802056037,
           "focus": 0.36464422495464627,
-          "defensive": 0.012900624874017335
+          "defensive": 0.03366256803063898
         }
       },
       "tier_s_assessment": {
@@ -1833,7 +1833,7 @@
         "g_year": false,
         "g_pr": true,
         "g_corr": false,
-        "adoption_tier": "C"
+        "adoption_tier": "—"
       },
       "per_preset_metrics": {
         "standard": {
@@ -1936,8 +1936,8 @@
         },
         "defensive": {
           "preset_key": "defensive",
-          "purchase_rate": 0.012900624874017335,
-          "n_bets": 64,
+          "purchase_rate": 0.03366256803063898,
+          "n_bets": 167,
           "slices": {
             "overall": {
               "slice_id": "overall",
@@ -1946,11 +1946,11 @@
                 "start": "2025-01-01",
                 "end": "2026-06-07"
               },
-              "n_bets": 64,
-              "n_races": 64,
-              "recovery_rate_pct": 137.65116279069767,
-              "total_profit_jpy": 32380,
-              "hit_rate": 0.09375
+              "n_bets": 167,
+              "n_races": 167,
+              "recovery_rate_pct": 76.14209004543578,
+              "total_profit_jpy": -57760,
+              "hit_rate": 0.05389221556886228
             },
             "year_2025": {
               "slice_id": "year_2025",
@@ -1959,11 +1959,11 @@
                 "start": "2025-01-01",
                 "end": "2025-12-31"
               },
-              "n_bets": 37,
-              "n_races": 37,
-              "recovery_rate_pct": 154.62474645030426,
-              "total_profit_jpy": 26930,
-              "hit_rate": 0.10810810810810811
+              "n_bets": 96,
+              "n_races": 96,
+              "recovery_rate_pct": 65.71324067300658,
+              "total_profit_jpy": -46870,
+              "hit_rate": 0.052083333333333336
             },
             "year_2026_ytd": {
               "slice_id": "year_2026_ytd",
@@ -1972,16 +1972,16 @@
                 "start": "2026-01-01",
                 "end": "2026-06-07"
               },
-              "n_bets": 27,
-              "n_races": 27,
-              "recovery_rate_pct": 114.85013623978202,
-              "total_profit_jpy": 5450,
-              "hit_rate": 0.07407407407407407
+              "n_bets": 71,
+              "n_races": 71,
+              "recovery_rate_pct": 89.66793168880456,
+              "total_profit_jpy": -10890,
+              "hit_rate": 0.056338028169014086
             }
           },
-          "overall_recovery_rate_pct": 137.65116279069767,
-          "year_2025_recovery_rate_pct": 154.62474645030426,
-          "year_2026_ytd_recovery_rate_pct": 114.85013623978202
+          "overall_recovery_rate_pct": 76.14209004543578,
+          "year_2025_recovery_rate_pct": 65.71324067300658,
+          "year_2026_ytd_recovery_rate_pct": 89.66793168880456
         }
       },
       "pairwise_stats": [
@@ -1991,14 +1991,14 @@
           "label": "守備 vs 集中",
           "bet_overlap": {
             "overlap_n": 2,
-            "keys_a": 64,
+            "keys_a": 167,
             "keys_b": 2297,
-            "overlap_pct_of_a": 0.03125,
+            "overlap_pct_of_a": 0.011976047904191617,
             "overlap_pct_of_b": 0.0008707009142359599,
-            "jaccard": 0.000847816871555744
+            "jaccard": 0.0008123476848090983
           },
           "return_correlation": null,
-          "overlap_pct_of_a": 0.03125,
+          "overlap_pct_of_a": 0.011976047904191617,
           "overlap_pct_of_b": 0.0008707009142359599
         },
         {
@@ -2006,16 +2006,16 @@
           "b": "standard",
           "label": "守備 vs 標準",
           "bet_overlap": {
-            "overlap_n": 64,
-            "keys_a": 64,
+            "overlap_n": 104,
+            "keys_a": 167,
             "keys_b": 751,
-            "overlap_pct_of_a": 1.0,
-            "overlap_pct_of_b": 0.085219707057257,
-            "jaccard": 0.085219707057257
+            "overlap_pct_of_a": 0.6227544910179641,
+            "overlap_pct_of_b": 0.1384820239680426,
+            "jaccard": 0.12776412776412777
           },
           "return_correlation": null,
-          "overlap_pct_of_a": 1.0,
-          "overlap_pct_of_b": 0.085219707057257
+          "overlap_pct_of_a": 0.6227544910179641,
+          "overlap_pct_of_b": 0.1384820239680426
         },
         {
           "a": "focus",
@@ -2095,7 +2095,7 @@
         "focus_roi_2026_ytd": 90.616,
         "focus_roi_overall": 79.55933520876518,
         "focus_pr": 0.36464422495464627,
-        "overlap_def_vs_focus_pct_of_def": 0.03125,
+        "overlap_def_vs_focus_pct_of_def": 0.011976047904191617,
         "overlap_def_vs_focus_pct_of_focus": 0.0008707009142359599,
         "overlap_focus_vs_std": 0.00130605137135394
       }
@@ -2128,7 +2128,7 @@
     },
     "defensive7c_fpa015": {
       "json_path": "artifacts/monitoring/stage1_l4_defensive7c_fpa015_combo/defensive7c_fpa015_combo_audit.json",
-      "adoption_tier": "C"
+      "adoption_tier": "—"
     }
   },
   "comparison_md": "docs/review/20260616_u4_production_performance_audit_fpa016_l4_phase3_combo_matrix/fpa016_phase3_combo_comparison.md",

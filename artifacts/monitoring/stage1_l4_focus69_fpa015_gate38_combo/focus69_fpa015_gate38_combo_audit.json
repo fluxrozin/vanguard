@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T13:55:34.292838+00:00",
+  "generated_at": "2026-06-25T13:31:41.321529+00:00",
   "review_id": "20260616_u4_production_performance_audit_focus69_fpa015_gate38_combo",
   "lane_id": "PG-L4-7b-x-FPA015",
   "method": "focus69_milp_fpa015_gate38_combo_audit",
@@ -245,7 +245,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 116.55567917310097,
+  "objective_score": 107.19998475665267,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,

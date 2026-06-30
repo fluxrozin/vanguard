@@ -209,7 +209,7 @@
     },
     "production_unchanged": {
       "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
-      "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+      "production_toml_sha256": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5",
       "production_toml_exists": true,
       "production_activation": false,
       "production_flag_unchanged": true,
@@ -233,7 +233,7 @@
   },
   "production_unchanged": {
     "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
-    "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+    "production_toml_sha256": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5",
     "production_toml_exists": true,
     "production_activation": false,
     "production_flag_unchanged": true,

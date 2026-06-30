@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T13:59:05.503415+00:00",
+  "generated_at": "2026-06-25T13:35:02.969062+00:00",
   "review_id": "20260616_u4_production_performance_audit_standard7a_fpa015_combo",
   "lane_id": "PG-L4-7a-x-FPA015",
   "method": "standard7a_milp_fpa015_combo_audit",
@@ -264,7 +264,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 109.28536768295955,
+  "objective_score": 104.95430539713007,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,

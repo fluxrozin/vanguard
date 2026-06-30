@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-23T13:56:49.028473+00:00",
+  "generated_at": "2026-06-25T13:32:52.011417+00:00",
   "variant_id": "fpa015_gate7d_best",
   "lane_id": "PG-L4-7d-x-FPA015-MILP",
   "method": "gate7d_milp_combo_audit",
@@ -66,7 +66,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 73.5305562408223,
+  "objective_score": 72.39239861131213,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,

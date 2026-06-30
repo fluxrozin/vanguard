@@ -1,0 +1,14 @@
+{
+  "week_label": "2026w24",
+  "variant_label": "p4_firm_20260625_trial_1_soft",
+  "monitoring_only": true,
+  "status": "halt",
+  "triggered": [
+    "consecutive_losses_20"
+  ],
+  "should_halt": true,
+  "staking_mode_for_simulation": "fractional_kelly",
+  "prior_bet_count": 79,
+  "prior_weekly_roi": null,
+  "ruin_probability_mc": 0.0
+}
