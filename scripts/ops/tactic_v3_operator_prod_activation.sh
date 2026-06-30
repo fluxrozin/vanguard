@@ -34,4 +34,4 @@ else
   echo "  VANGUARD_API_BASE=https://keiba-lab.com bash scripts/ops/tactic_v3_operator_prod_activation.sh"
 fi
 
-log "完了 — 目視: / → /race/[id] で戦術 5 択 · snapshot tactic_profile_version=v3"
+log "完了 — 目視: / → /race/[id] で U4 本線 3 択（標準/利益最大/別券種）各で予測 · snapshot tactic_profile_version=v3"
