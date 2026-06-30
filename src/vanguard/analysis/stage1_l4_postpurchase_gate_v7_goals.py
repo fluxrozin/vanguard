@@ -19,7 +19,7 @@ from vanguard.analysis.stage1_l4_tier_s_goals import (
     g_corr_pair_row_met,
 )
 
-ScoringMode = Literal["soft", "hard"]
+ScoringMode = Literal["soft", "hard", "participation_first"]
 DEFAULT_SCORING_MODE: ScoringMode = "hard"
 
 L4_POSTPURCHASE_GATE_V7_LANE_ID = "PG-L4-7d"
@@ -29,6 +29,10 @@ L4_POSTPURCHASE_GATE_V7_PARENT_LANE = "PG-L4-7"
 G_ROI_MIN_PCT = ROI_TARGET_PCT
 G_YEAR_MIN_PCT = 100.0
 TIER_S_BONUS = 50.0
+# PATB-1PR: standard ROI 100% 未満は参加率に関わらず大ペナルティ
+PARTICIPATION_FIRST_STD_ROI_FAIL_MULT = 80.0
+PARTICIPATION_FIRST_CORR_PENALTY_SCALE = 0.5
+PARTICIPATION_FIRST_PR_ORDER_PENALTY_SCALE = 0.25
 
 
 class L4PostpurchaseGateV7ScoreDetail(TypedDict):
@@ -42,6 +46,8 @@ class L4PostpurchaseGateV7ScoreDetail(TypedDict):
     g_corr: bool
     tier_s_pass: bool
     focus_purchase_rate: float
+    standard_purchase_rate: float
+    standard_overall_roi_pct: float | None
     min_overall_roi_pct: float
     scoring_mode: ScoringMode
     roi_below_penalty: float
@@ -117,6 +123,9 @@ def score_l4_postpurchase_gate_v7_bundle(
     hard_fail_penalty = roi_below_penalty + g_year_penalty + g_corr_penalty + g_pr_penalty
 
     focus_pr = metrics_by_preset["focus"].purchase_rate
+    std_pr = metrics_by_preset["standard"].purchase_rate
+    std_roi_raw = metrics_by_preset["standard"].recovery_pct("overall")
+    std_roi = float(std_roi_raw) if isinstance(std_roi_raw, (int, float)) else None
     overall_rois: list[float] = []
     for key in ("standard", "focus", "defensive"):
         roi = metrics_by_preset[key].recovery_pct("overall")
@@ -127,7 +136,15 @@ def score_l4_postpurchase_gate_v7_bundle(
     roi_floor_bonus = max(0.0, min_overall - G_ROI_MIN_PCT) * 0.25
     tier_bonus = TIER_S_BONUS if tier_s_pass else 0.0
 
-    if scoring_mode == "hard" and not tier_s_pass:
+    if scoring_mode == "participation_first":
+        std_roi_penalty = _slice_gap(std_roi, min_pct=G_ROI_MIN_PCT) * PARTICIPATION_FIRST_STD_ROI_FAIL_MULT
+        corr_scaled = g_corr_penalty * PARTICIPATION_FIRST_CORR_PENALTY_SCALE
+        pr_order_scaled = g_pr_penalty * PARTICIPATION_FIRST_PR_ORDER_PENALTY_SCALE
+        if std_roi is None or std_roi < G_ROI_MIN_PCT:
+            score = HARD_BAND_FAIL_SCORE - std_roi_penalty - corr_scaled - pr_order_scaled
+        else:
+            score = std_pr * 100.0 - corr_scaled - pr_order_scaled
+    elif scoring_mode == "hard" and not tier_s_pass:
         score = HARD_BAND_FAIL_SCORE - hard_fail_penalty
     elif scoring_mode == "soft":
         score = pr_component + roi_floor_bonus + tier_bonus - hard_fail_penalty
@@ -143,6 +160,8 @@ def score_l4_postpurchase_gate_v7_bundle(
         g_corr=g_corr,
         tier_s_pass=tier_s_pass,
         focus_purchase_rate=focus_pr,
+        standard_purchase_rate=std_pr,
+        standard_overall_roi_pct=std_roi,
         min_overall_roi_pct=min_overall,
         scoring_mode=scoring_mode,
         roi_below_penalty=roi_below_penalty,

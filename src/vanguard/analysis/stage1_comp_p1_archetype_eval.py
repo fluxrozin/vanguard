@@ -30,6 +30,7 @@ from vanguard.analysis.stage1_comp_p1_archetype_manifest import (
     archetype_definition,
 )
 from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
+    PRESET_UI_LABELS,
     apply_standard_participation_to_params,
     collect_defensive_purchased_with_participation,
     collect_standard_purchased_with_participation,
@@ -311,7 +312,7 @@ def evaluate_l4_hybrid_baseline(*, hybrid_json: Path = DEFAULT_L4_HYBRID_JSON) -
         n_bets=int(metrics["n_bets"]),
         extra={
             "key": "AT-04",
-            "label": "参戦(L4)",
+            "label": PRESET_UI_LABELS["l4_participation"],
             "hybrid_json": str(hybrid_json),
             "optuna_skipped": True,
         },

@@ -307,6 +307,8 @@ def _build_sealed_and_holdout(
                 {
                     "key": key,
                     "label": slot_labels.get(key, key),
+                    "available": row.get("available", True),
+                    "reason": row.get("reason"),
                     "roi": row.get("roi"),
                     "total_profit": row.get("total_profit"),
                     "purchase_rate": row.get("purchase_rate"),

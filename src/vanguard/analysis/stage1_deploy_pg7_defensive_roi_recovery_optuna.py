@@ -51,7 +51,7 @@ from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import (
     purchase_rate_band_penalty,
 )
 from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
-    collect_baseline_standard_purchased,
+    collect_steady_standard_purchased,
     compute_purchase_rate,
     recovery_rate_pct_from_purchased,
 )
@@ -364,7 +364,7 @@ def run_pg7_defensive_roi_recovery_optuna(
     if max_races_per_window > 0:
         n_total_races = min(n_total_races, max_races_per_window)
 
-    standard_purchased = collect_baseline_standard_purchased(
+    standard_purchased = collect_steady_standard_purchased(
         eval_paths=eval_paths,
         supplements=supplements,
         params_toml=params_toml,
@@ -463,6 +463,7 @@ def run_pg7_defensive_roi_recovery_optuna(
     artifact: dict[str, Any] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "method": "pg7_defensive_roi_recovery_optuna",
+        "standard_baseline": "steady_trial_v1",
         "study_name": resolved_study,
         "search_space": describe_roi_recovery_search_space(hard_g_corr_reject=hard_g_corr_reject),
         "hard_g_corr_reject": hard_g_corr_reject,

@@ -39,6 +39,7 @@ from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import (
 from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
     collect_baseline_defensive_purchased,
     collect_baseline_standard_purchased,
+    collect_steady_standard_purchased,
     compute_purchase_rate,
     recovery_rate_pct_from_purchased,
 )
@@ -642,7 +643,7 @@ def run_defensive_decouple_optuna(
     if max_races_per_window > 0:
         n_total_races = min(n_total_races, max_races_per_window)
 
-    standard_purchased = collect_baseline_standard_purchased(
+    standard_purchased = collect_steady_standard_purchased(
         eval_paths=eval_paths,
         supplements=supplements,
         params_toml=params_toml,

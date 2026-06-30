@@ -229,6 +229,7 @@ def run_pg7_defensive_gate_recovery(
     n_total_races: int = PERFORMANCE_AUDIT_N_RACES,
     output_json_name: str = DEFAULT_OUTPUT_JSON,
     enqueue_identity_gate_trial: bool = True,
+    extra_enqueue_trial_params: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """PG-7 守備のみ購入後ゲート Optuna を実行し JSON を保存する."""
     import optuna
@@ -278,6 +279,9 @@ def run_pg7_defensive_gate_recovery(
     if enqueue_identity_gate_trial:
         study.enqueue_trial(defensive_identity_gate_trial_params())
         logger.info("pg7_defensive_gate_identity_enqueued")
+    for params in extra_enqueue_trial_params or []:
+        study.enqueue_trial(params)
+        logger.info("pg7_defensive_gate_extra_enqueued", params=params)
 
     study.optimize(objective, n_trials=n_trials)
 

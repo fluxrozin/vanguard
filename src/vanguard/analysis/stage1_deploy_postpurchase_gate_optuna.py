@@ -60,7 +60,7 @@ DEFAULT_OUTPUT_JSON_NAME_V3_G_BAND_VOLUME_V2 = "stage1_deploy_postpurchase_gate_
 DEFAULT_VOLUME_V2_CACHE_ROOT = Path("artifacts/monitoring/stage1_deploy_standard_volume_v2/volume_v2_purchased_cache")
 OPTUNA_STUDY_NAME_V3_G_BAND_VOLUME_V2 = "stage1_deploy_postpurchase_gate_optuna_v3_gband_volume_v2"
 SEARCH_SPACE_MONTHS: tuple[int, ...] = (7, 8, 9, 10)
-STAKE_SCALE_CHOICES: tuple[float, ...] = (1.0, 0.5, 0.0)
+STAKE_SCALE_CHOICES: tuple[float, ...] = (1.0, 0.5, 0.25, 0.0)
 APPLY_MODE_CHOICES: tuple[ApplyMode, ...] = (
     "global",
     "year_2025_only",

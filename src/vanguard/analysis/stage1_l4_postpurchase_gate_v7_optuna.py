@@ -91,6 +91,65 @@ def gate_configs_from_bundle_trial_params(params: dict[str, Any]) -> dict[Preset
     return {key: gate_config_from_trial_params(params, key) for key in PRESET_KEYS}
 
 
+DEFAULT_PATB1_GATE7D_JSON = Path(
+    "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json"
+)
+PATB1_GATE7D_BEST_TRIAL = 79
+
+
+def load_gate_v7_trial_params(optuna_json: Path, trial_number: int) -> dict[str, Any]:
+    """PG-L4-7d Optuna JSON から指定 trial の joint params を読み込む."""
+    if not optuna_json.is_file():
+        msg = f"PG-L4-7d Optuna JSON が無い: {optuna_json}"
+        raise FileNotFoundError(msg)
+    payload = json.loads(optuna_json.read_text(encoding="utf-8"))
+    best_raw = payload.get("best_trial")
+    if isinstance(best_raw, dict) and int(best_raw.get("number", -1)) == trial_number:
+        params = best_raw.get("params")
+        if isinstance(params, dict):
+            return dict(params)
+    for row in payload.get("trial_summaries", []):
+        if not isinstance(row, dict):
+            continue
+        if int(row.get("trial", -1)) == trial_number:
+            params = row.get("params")
+            if isinstance(params, dict):
+                return dict(params)
+    plateau = payload.get("plateau")
+    if isinstance(plateau, dict):
+        for key in ("top_50_trials", "top_10_trials"):
+            trials = plateau.get(key)
+            if not isinstance(trials, list):
+                continue
+            for trial in trials:
+                if not isinstance(trial, dict):
+                    continue
+                if int(trial.get("number", -1)) == trial_number:
+                    params = trial.get("params")
+                    if isinstance(params, dict):
+                        return dict(params)
+    msg = f"PG-L4-7d trial #{trial_number} が JSON に無い: {optuna_json}"
+    raise ValueError(msg)
+
+
+def build_patb1pr_pr_tune_trial_params(
+    *,
+    patb1_json: Path = DEFAULT_PATB1_GATE7D_JSON,
+    parent_trial: int = PATB1_GATE7D_BEST_TRIAL,
+) -> dict[str, Any]:
+    """PATB-1 gate #79 ベース · standard スロット PR-TUNE warm-start params."""
+    from dataclasses import replace
+
+    params = load_gate_v7_trial_params(patb1_json, parent_trial)
+    configs = gate_configs_from_bundle_trial_params(params)
+    configs["standard"] = replace(
+        configs["standard"],
+        halt_month_10=False,
+        stake_scale_month_10=0.25,
+    )
+    return gate_bundle_trial_params_from_configs(configs)
+
+
 def resolve_gate_v7_purchased_by_key(
     milp_input: MilpInput,
     *,
@@ -125,6 +184,7 @@ def run_l4_postpurchase_gate_v7_optuna(
     scoring_mode: ScoringMode = DEFAULT_SCORING_MODE,
     enqueue_identity_gate_trial: bool = True,
     enqueue_fpa015_warm_start: bool = True,
+    enqueue_patb1_warm_start: bool = False,
     regenerate_cache: bool = False,
     output_json_name: str | None = None,
 ) -> dict[str, Any]:
@@ -176,6 +236,10 @@ def run_l4_postpurchase_gate_v7_optuna(
         trial.set_user_attr("g_corr", detail["g_corr"])
         trial.set_user_attr("gate_configs", {k: v.to_dict() for k, v in configs.items()})
         trial.set_user_attr("per_preset_metrics", _metrics_to_dict(metrics))
+        std_dict = _metrics_to_dict(metrics).get("standard", {})
+        if isinstance(std_dict, dict):
+            trial.set_user_attr("standard_purchase_rate", std_dict.get("purchase_rate"))
+            trial.set_user_attr("standard_overall_recovery_rate_pct", std_dict.get("overall_recovery_rate_pct"))
         trial.set_user_attr("pairwise", pairwise)
         trial.set_user_attr("score_detail", cast(dict[str, Any], dict(detail)))
         trial_summaries.append(
@@ -211,6 +275,15 @@ def run_l4_postpurchase_gate_v7_optuna(
             )
         except (FileNotFoundError, ValueError) as exc:
             logger.warning("gate_v7_fpa015_warm_start_skipped", error=str(exc))
+
+    if enqueue_patb1_warm_start:
+        try:
+            study.enqueue_trial(load_gate_v7_trial_params(DEFAULT_PATB1_GATE7D_JSON, PATB1_GATE7D_BEST_TRIAL))
+            logger.info("gate_v7_patb1_trial79_warm_start_enqueued", trial=PATB1_GATE7D_BEST_TRIAL)
+            study.enqueue_trial(build_patb1pr_pr_tune_trial_params())
+            logger.info("gate_v7_patb1pr_pr_tune_warm_start_enqueued")
+        except (FileNotFoundError, ValueError) as exc:
+            logger.warning("gate_v7_patb1_warm_start_skipped", error=str(exc))
 
     study.optimize(objective, n_trials=n_trials)
 
@@ -255,6 +328,7 @@ def run_l4_postpurchase_gate_v7_optuna(
         "study_name": OPTUNA_STUDY_NAME,
         "enqueue_identity_gate_trial": enqueue_identity_gate_trial,
         "enqueue_fpa015_warm_start": enqueue_fpa015_warm_start,
+        "enqueue_patb1_warm_start": enqueue_patb1_warm_start,
         "tier_s_pass_count": tier_s_pass_count,
         "hard_pass_count": tier_s_pass_count if scoring_mode == "hard" else None,
         "best_trial": {

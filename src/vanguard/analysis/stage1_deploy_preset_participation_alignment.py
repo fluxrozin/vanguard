@@ -101,7 +101,7 @@ FPA009_BASELINE_RECOVERY_PCT: dict[PresetKey, float] = {
 # 指南書 B03 / BA03: 購入率 10-30% (BA03 バランス目安 15-30%) · 枠別サブ帯は順位維持
 # steady / l4_participation: 4-preset design candidates (plan 2.3, P1 closure)
 PRESET_PR_REFERENCE_BANDS: dict[PresetReferenceKey, tuple[float, float]] = {
-    "standard": (0.14, 0.20),
+    "standard": (0.06, 0.08),
     "steady": (0.06, 0.08),
     "focus": (0.20, 0.32),
     "defensive": (0.10, 0.14),
@@ -113,7 +113,7 @@ PRESET_UI_LABELS: dict[PresetReferenceKey, str] = {
     "steady": "堅実",
     "focus": "利益最大",
     "defensive": "別券種",
-    "l4_participation": "参戦(L4)",
+    "l4_participation": "機会最大",
 }
 
 # Stage 1 focus_throttle: 目標帯は参考ボーナスのみ (上限ペナルティなし)
@@ -413,6 +413,49 @@ def collect_baseline_standard_purchased(
         cfg=cfg,
     )
     return exclude_wide_tickets(purchased)
+
+
+def collect_steady_standard_purchased(
+    *,
+    eval_paths: dict[str, Path],
+    supplements: dict[str, Path],
+    params_toml: Path = DEFAULT_PARAMS_TOML,
+    normalize_budget_jpy: int = RACE_BUDGET_JPY,
+    max_races_per_window: int = 0,
+    remediation_config_path: Path | None = None,
+) -> pd.DataFrame:
+    """堅実試験スロット (trial_presets.steady) の標準購入済み行を収集する (PG-7 G-CORR 正本).
+
+    manifest の remediation + bt_psych_profile を用いる。
+    v3 性能監査 OOF では FPA009 標準スロットと購入集合が一致する場合がある。
+    FPA005 / 独立性監査 (315 bets) と揃えるには呼び出し側で v2c OOF を渡すこと。
+    """
+    from vanguard.analysis.stage1_preset_trial_observation import steady_trial_bt_psych_profile
+    from vanguard.services.preset_trial_runtime import load_trial_manifest
+
+    manifest = load_trial_manifest()
+    trial_presets = cast(dict[str, object], manifest["trial_presets"])
+    steady_block = cast(dict[str, object], trial_presets["steady"])
+    remediation_path = (
+        remediation_config_path
+        if remediation_config_path is not None
+        else Path(str(steady_block["milp_remediation_path"]))
+    )
+    remediation_cfg = load_deploy_remediation_config(remediation_path)
+    if remediation_cfg.standard is None:
+        msg = f"堅実 remediation.standard が無い: {remediation_path}"
+        raise ValueError(msg)
+    psych = steady_trial_bt_psych_profile(cast(dict[str, Any], steady_block))
+    return collect_standard_purchased_with_participation(
+        remediation_cfg.standard,
+        eval_paths=eval_paths,
+        supplements=supplements,
+        params_toml=params_toml,
+        normalize_budget_jpy=normalize_budget_jpy,
+        max_races_per_window=max_races_per_window,
+        standard_psych_profile=psych,
+        force_milp=False,
+    )
 
 
 def collect_baseline_defensive_purchased(

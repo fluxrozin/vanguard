@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pandas as pd
+
 from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
     FPA009_BASELINE_PURCHASE_RATE,
     FPA009_BASELINE_RECOVERY_PCT,
     PresetKey,
     PresetParticipationMetrics,
     assign_participation_tier,
+    collect_steady_standard_purchased,
     compute_focus_throttle_score,
     compute_participation_score,
     compute_purchase_rate,
@@ -297,3 +303,54 @@ def test_focus_throttle_knobs_from_dict_roundtrip() -> None:
     restored = focus_throttle_knobs_from_dict(focus_throttle_knobs_to_dict(knobs))
     assert restored.focus_min_eri_extra == 0.18
     assert restored.focus_portfolio_levers.single_race_max_tickets_total == 3
+
+
+def test_collect_steady_standard_purchased_uses_manifest_remediation(tmp_path: Path) -> None:
+    """堅実標準収集は manifest の remediation.standard 経路を使うこと."""
+    from vanguard.analysis.stage1_deploy_remediation import DeployStandardParticipation
+
+    expected = pd.DataFrame({"race_id": ["r1"], "profit": [100]})
+    steady_standard = DeployStandardParticipation(
+        min_eri_delta=0.02,
+        max_tickets_total=2,
+    )
+    remediation = MagicMock()
+    remediation.standard = steady_standard
+
+    with (
+        patch(
+            "vanguard.services.preset_trial_runtime.load_trial_manifest",
+            return_value={
+                "trial_presets": {
+                    "steady": {
+                        "milp_remediation_path": str(tmp_path / "remediation.json"),
+                        "psych_profile": "v1",
+                    }
+                }
+            },
+        ),
+        patch(
+            "vanguard.analysis.stage1_deploy_preset_participation_alignment.load_deploy_remediation_config",
+            return_value=remediation,
+        ),
+        patch(
+            "vanguard.analysis.stage1_preset_trial_observation.steady_trial_bt_psych_profile",
+            return_value="off",
+        ) as psych_mock,
+        patch(
+            "vanguard.analysis.stage1_deploy_preset_participation_alignment.collect_standard_purchased_with_participation",
+            return_value=expected,
+        ) as collect_mock,
+    ):
+        result = collect_steady_standard_purchased(
+            eval_paths={"w": tmp_path / "oof.csv"},
+            supplements={"w": tmp_path / "settle.csv"},
+        )
+
+    assert result.equals(expected)
+    psych_mock.assert_called_once()
+    collect_mock.assert_called_once()
+    kwargs = collect_mock.call_args.kwargs
+    assert kwargs["standard_psych_profile"] == "off"
+    assert kwargs["force_milp"] is False
+    assert collect_mock.call_args.args[0] is steady_standard

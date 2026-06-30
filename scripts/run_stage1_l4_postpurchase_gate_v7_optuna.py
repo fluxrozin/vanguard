@@ -48,13 +48,23 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--scoring-mode",
         type=str,
-        choices=("soft", "hard"),
+        choices=("soft", "hard", "participation_first"),
         default=DEFAULT_SCORING_MODE,
-        help="Tier S 採点 hard=未達大負値",
+        help="Tier S 採点 hard=未達大負値 · participation_first=standard 購入率優先",
     )
     parser.add_argument("--regenerate-cache", action="store_true", help="MILP 購入キャッシュを再生成する")
     parser.add_argument("--no-identity-enqueue", action="store_true", help="identity ゲート enqueue をスキップ")
     parser.add_argument("--no-fpa015-warm-start", action="store_true", help="FPA015 ゲート warm-start をスキップ")
+    parser.add_argument(
+        "--patb1-warm-start",
+        action="store_true",
+        help="PATB-1 gate #79 / PR-TUNE を warm-start enqueue する",
+    )
+    parser.add_argument(
+        "--no-patb1-warm-start",
+        action="store_true",
+        help="participation_first でも PATB-1 warm-start をスキップする",
+    )
     return parser.parse_args()
 
 
@@ -62,6 +72,7 @@ def main() -> None:
     args = _parse_args()
     milp_input: MilpInput = args.milp_input
     scoring_mode: ScoringMode = args.scoring_mode
+    enqueue_patb1 = args.patb1_warm_start or (scoring_mode == "participation_first" and not args.no_patb1_warm_start)
     artifact = run_l4_postpurchase_gate_v7_optuna(
         milp_input=milp_input,
         cache_root=args.cache_root,
@@ -74,6 +85,7 @@ def main() -> None:
         scoring_mode=scoring_mode,
         enqueue_identity_gate_trial=not args.no_identity_enqueue,
         enqueue_fpa015_warm_start=not args.no_fpa015_warm_start,
+        enqueue_patb1_warm_start=enqueue_patb1,
         regenerate_cache=args.regenerate_cache,
     )
     print(json.dumps(artifact, ensure_ascii=False, indent=2, default=str))  # noqa: T201

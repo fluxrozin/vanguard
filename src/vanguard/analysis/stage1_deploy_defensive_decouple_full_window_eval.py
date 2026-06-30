@@ -47,8 +47,8 @@ from vanguard.analysis.stage1_deploy_preset_participation_alignment import (
     DEFAULT_FOCUS_THROTTLE_EXPORT,
     PRESET_PR_REFERENCE_BANDS,
     PresetKey,
-    collect_baseline_standard_purchased,
     collect_focus_purchased_with_throttle_knobs,
+    collect_steady_standard_purchased,
     compute_purchase_rate,
     focus_throttle_knobs_from_remediation_config,
     recovery_rate_pct_from_purchased,
@@ -176,7 +176,7 @@ def collect_defensive_decouple_triple_preset_purchased(
         tmp_root=work_root,
     )
 
-    standard = collect_baseline_standard_purchased(
+    standard = collect_steady_standard_purchased(
         eval_paths=eval_paths,
         supplements=supplements,
         params_toml=params_toml,
@@ -401,6 +401,8 @@ def run_defensive_decouple_best_full_window_eval(
     artifact: dict[str, Any] = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "method": "defensive_decouple_best_full_window_eval",
+        "standard_baseline": "steady_trial_v1",
+        "oof_path": str(oof_path),
         "n_total_races": n_total_races,
         "pg7": {
             "optuna_json": str(optuna_json_path),
