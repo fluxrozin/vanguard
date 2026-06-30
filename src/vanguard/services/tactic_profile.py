@@ -373,11 +373,12 @@ def apply_standard_psych_profile(params: PortfolioParams, profile: StandardPsych
     return apply_standard_psych_v2_participation(params)
 
 
-STANDARD_PRODUCTION_PRESET_VERSION = "standard_aggressive_u0_v1"
+STANDARD_PRODUCTION_PRESET_VERSION = "steady_trial_v1"
+LEGACY_STANDARD_AGGRESSIVE_U0_PRESET_VERSION = "standard_aggressive_u0_v1"
 
 
 def apply_standard_production_preset(params: PortfolioParams) -> PortfolioParams:
-    """標準 PRO 正本: Phase T U0 積極プロファイルを standard スロットへ写像する."""
+    """旧標準 PRO 正本: Phase T U0 積極プロファイル (COMP-P2 固定 baseline · 本番未使用)."""
     return apply_tactic_delta(
         standard=extract_standard_surface(params),
         delta=TACTIC_DELTAS["aggressive"],
@@ -385,12 +386,10 @@ def apply_standard_production_preset(params: PortfolioParams) -> PortfolioParams
 
 
 def resolve_standard_pro_race_params(base: PortfolioParams) -> PortfolioParams:
-    """標準: U0 積極 surface 写像 · B_0 を single_race 上限へ."""
-    standard = apply_standard_production_preset(base)
-    pro_cap = max(base.max_bet_per_race, 0)
-    if pro_cap <= 0:
-        return standard
-    return standard.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+    """標準: 堅実正本 (PG-8 参戦 + psych v1) · B_0 を single_race 上限へ."""
+    from vanguard.services.standard_preset_runtime import resolve_steady_style_standard_params
+
+    return resolve_steady_style_standard_params(base, standard_psych_profile="v1", force_milp=False)
 
 
 def defensive_s2_wide_exclude_overrides(*, base_eri: float) -> dict[str, float | bool]:
