@@ -17,14 +17,16 @@ from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import (
     PresetGateConfig,
     _gated_row_mask,
 )
-from vanguard.analysis.stage1_deploy_preset_participation_alignment import standard_spec_with_participation
 from vanguard.analysis.stage1_deploy_q3_gate_sensitivity import GateScenario, apply_gate_scenario
-from vanguard.analysis.stage1_deploy_remediation import load_deploy_remediation_config
 from vanguard.analysis.stage1_l4_gate7d_combo_audit import load_gate7d_bundle_from_json
 from vanguard.analysis.stage1_preset_trial_manifest_export import DEFAULT_TRIAL_MANIFEST_NAME
 from vanguard.config import settings_api
 from vanguard.models.prediction import PredictionTicket, ProRaceTactic
 from vanguard.models.race import RaceDetail
+from vanguard.services.standard_preset_runtime import (
+    DEFAULT_STANDARD_REMEDIATION_CONFIG,
+    resolve_steady_style_standard_params,
+)
 from vanguard.services.tactic_profile import StandardPsychProfile
 
 logger = structlog.get_logger()
@@ -33,7 +35,7 @@ TrialPresetKey = Literal["steady", "l4_participation"]
 TRIAL_PRESET_KEYS: tuple[TrialPresetKey, ...] = ("steady", "l4_participation")
 
 DEFAULT_TRIAL_MANIFEST = Path("artifacts/monitoring/stage1_deploy_remediation") / DEFAULT_TRIAL_MANIFEST_NAME
-DEFAULT_REMEDIATION_CONFIG = Path("artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json")
+DEFAULT_REMEDIATION_CONFIG = DEFAULT_STANDARD_REMEDIATION_CONFIG
 
 
 class TrialPresetNotEnabledError(ValueError):
@@ -85,11 +87,17 @@ def _trial_block(key: TrialPresetKey) -> dict[str, object]:
     return cast(dict[str, object], block)
 
 
-def _apply_pro_cap(base: PortfolioParams, resolved: PortfolioParams) -> PortfolioParams:
-    pro_cap = max(base.max_bet_per_race, 0)
-    if pro_cap <= 0:
-        return resolved
-    return resolved.model_copy(update={"single_race_max_bet_per_race": pro_cap})
+def resolve_l4_participation_hybrid_json(*, refresh: bool = False) -> Path:
+    """trial manifest 正本の機会最大 hybrid 監査 JSON パスを返す."""
+    block = _trial_block("l4_participation")
+    hybrid_json = block.get("hybrid_json")
+    if not isinstance(hybrid_json, str) or not hybrid_json.strip():
+        msg = "trial_presets.l4_participation.hybrid_json が manifest に無い"
+        raise KeyError(msg)
+    path = Path(hybrid_json)
+    if refresh:
+        _load_trial_manifest_cached.cache_clear()
+    return path
 
 
 def _resolve_steady_params(base: PortfolioParams) -> PortfolioParams:
@@ -97,31 +105,23 @@ def _resolve_steady_params(base: PortfolioParams) -> PortfolioParams:
     remediation_path = Path(str(block["milp_remediation_path"]))
     psych_raw = str(block.get("psych_profile", "v1"))
     psych: StandardPsychProfile = "v1" if psych_raw == "v1" else "v2" if psych_raw == "v2" else "off"
-    remediation = load_deploy_remediation_config(remediation_path)
-    if remediation.standard is None:
-        msg = f"steady remediation.standard が無い: {remediation_path}"
-        raise ValueError(msg)
-    spec = standard_spec_with_participation(
-        remediation.standard,
+    return resolve_steady_style_standard_params(
+        base,
+        remediation_path=remediation_path,
         standard_psych_profile=psych,
         force_milp=False,
     )
-    return _apply_pro_cap(base, spec.resolve_params(base))
 
 
 def _resolve_l4_participation_params(base: PortfolioParams) -> PortfolioParams:
     block = _trial_block("l4_participation")
     remediation_path = Path(str(block.get("milp_remediation_path", DEFAULT_REMEDIATION_CONFIG)))
-    remediation = load_deploy_remediation_config(remediation_path)
-    if remediation.standard is None:
-        msg = f"l4_participation remediation.standard が無い: {remediation_path}"
-        raise ValueError(msg)
-    spec = standard_spec_with_participation(
-        remediation.standard,
+    return resolve_steady_style_standard_params(
+        base,
+        remediation_path=remediation_path,
         standard_psych_profile="v2",
         force_milp=True,
     )
-    return _apply_pro_cap(base, spec.resolve_params(base))
 
 
 def resolve_trial_preset_portfolio_params(

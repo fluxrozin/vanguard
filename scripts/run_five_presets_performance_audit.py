@@ -33,9 +33,9 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--max-races-per-window", type=int, default=0)
     parser.add_argument(
         "--lineup",
-        choices=("u4_production", "legacy_five"),
+        choices=("u4_production", "u4_plus_trial", "legacy_five"),
         default="u4_production",
-        help="u4_production=標準+集中+守備 (本番正本) / legacy_five=旧5プリセット",
+        help="u4_production=標準+集中+守備 / u4_plus_trial=本番3+堅実+参戦L4 / legacy_five=旧5プリセット",
     )
     parser.add_argument("--review-date", default=None, help="YYYYMMDD (default: 今日 UTC)")
     parser.add_argument("--review-id", default=None, help="review_id 全体 (指定時は run-id を無視)")

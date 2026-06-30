@@ -25,10 +25,12 @@ from vanguard.analysis.object_coercion import as_float, as_int
 from vanguard.analysis.performance_dashboard_preset_backtest import DEFAULT_PARAMS_TOML
 from vanguard.analysis.phase_t_u0_three_model_full_comparison import write_eval_set_oof_window
 from vanguard.analysis.phase_t_u1_conservative_preset_ablation import V2C_CALIBRATED_OOF
-from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import apply_preset_postpurchase_gate
+from vanguard.analysis.stage1_deploy_postpurchase_gate_optuna import (
+    PresetGateConfig,
+    apply_preset_postpurchase_gate,
+)
 from vanguard.analysis.stage1_deploy_remediation import load_deploy_remediation_config
 from vanguard.analysis.stage1_l4_gate7d_combo_audit import (
-    FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG,
     load_gate7d_bundle_from_json,
 )
 from vanguard.analysis.stage1_l4_milp_purchased_cache import (
@@ -235,7 +237,7 @@ def _collect_shadow_standard_tickets(
         config=LongtermRunConfig(normalize_budget_jpy=3000),
         slots=[standard_slot],
         remediation=remediation,
-        standard_psych_profile=cast(StandardPsychProfile, psych_profile),
+        standard_psych_profile=psych_profile,
         standard_force_milp=False,
     )
     return run.purchased_frames["standard"]
@@ -243,16 +245,27 @@ def _collect_shadow_standard_tickets(
 
 def _collect_l4_hybrid_gated_standard(
     *,
+    l4_hybrid_json: Path,
     l4_cache_root: Path = DEFAULT_L4_MILP_CACHE_ROOT,
 ) -> pd.DataFrame:
-    hybrid_cfg = FOCUS69_GATE7D21_HYBRID_COMBO_CONFIG
+    """hybrid 監査 JSON から参戦（standard ゲート後）買い目を収集する."""
+    payload = json.loads(l4_hybrid_json.read_text(encoding="utf-8"))
+    gate_configs_inline = payload.get("gate_configs")
+    if isinstance(gate_configs_inline, dict) and "standard" in gate_configs_inline:
+        gate_config = PresetGateConfig.from_dict(
+            cast(dict[str, Any], gate_configs_inline["standard"]),
+        )
+    else:
+        optuna_json = Path(str(payload["gate7d_optuna_json"]))
+        trial_number = int(payload["gate7d_trial_number"])
+        gate_configs, _gate_meta = load_gate7d_bundle_from_json(
+            optuna_json,
+            trial_number=trial_number,
+        )
+        gate_config = gate_configs["standard"]
     purchased_by_key = load_l4_milp_purchased_cache(l4_cache_root)
-    gate_configs, _gate_meta = load_gate7d_bundle_from_json(
-        hybrid_cfg.gate7d_optuna_json,
-        trial_number=hybrid_cfg.gate7d_trial_number,
-    )
     raw_standard = purchased_by_key["standard"]
-    return apply_preset_postpurchase_gate(raw_standard, gate_configs["standard"])
+    return apply_preset_postpurchase_gate(raw_standard, gate_config)
 
 
 def _preset_observation_block(
@@ -319,6 +332,11 @@ def run_preset_trial_observation(
     l4_baseline = cast(dict[str, Any], trial_presets["l4_participation"])
     steady_bt_psych = steady_trial_bt_psych_profile(steady_baseline)
 
+    l4_hybrid_json = config.l4_hybrid_json
+    manifest_hybrid = l4_baseline.get("hybrid_json")
+    if config.l4_hybrid_json == DEFAULT_L4_HYBRID_JSON and manifest_hybrid:
+        l4_hybrid_json = Path(str(manifest_hybrid))
+
     commands: dict[str, str] = {}
     if not config.skip_steady_bt:
         steady_json = _run_steady_shadow_bt(
@@ -341,17 +359,17 @@ def run_preset_trial_observation(
         _run_l4_hybrid_refresh()
         commands["l4_participation"] = "uv run task analysis:stage1-l4-fpa016-combo-audit -- --refresh"
     else:
-        commands["l4_participation"] = f"cached: {config.l4_hybrid_json}"
+        commands["l4_participation"] = f"cached: {l4_hybrid_json}"
 
     if not steady_json.is_file():
         msg = f"堅実 Shadow BT JSON が無い: {steady_json}"
         raise FileNotFoundError(msg)
-    if not config.l4_hybrid_json.is_file():
-        msg = f"L4 hybrid JSON が無い: {config.l4_hybrid_json}"
+    if not l4_hybrid_json.is_file():
+        msg = f"L4 hybrid JSON が無い: {l4_hybrid_json}"
         raise FileNotFoundError(msg)
 
     steady_metrics = _load_json_metrics(steady_json)
-    l4_metrics = _load_json_metrics(config.l4_hybrid_json)
+    l4_metrics = _load_json_metrics(l4_hybrid_json)
 
     jaccard_block: dict[str, Any] = {"skipped": True}
     if not config.skip_live_collect:
@@ -359,7 +377,7 @@ def run_preset_trial_observation(
             config.steady_remediation,
             psych_profile=steady_bt_psych,
         )
-        l4_tickets = _collect_l4_hybrid_gated_standard()
+        l4_tickets = _collect_l4_hybrid_gated_standard(l4_hybrid_json=l4_hybrid_json)
         jaccard_block = bet_overlap_metrics(_ticket_keys(steady_tickets), _ticket_keys(l4_tickets))
         jaccard_block["skipped"] = False
 
@@ -374,7 +392,7 @@ def run_preset_trial_observation(
         key="l4_participation",
         baseline=l4_baseline,
         observed_metrics=l4_metrics,
-        observed_json=config.l4_hybrid_json,
+        observed_json=l4_hybrid_json,
         tolerance_pp=REPRODUCTION_TOLERANCE_PP,
     )
 

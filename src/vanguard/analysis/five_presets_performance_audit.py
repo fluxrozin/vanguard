@@ -44,7 +44,10 @@ from vanguard.analysis.pro_preset_quint_backtest_review import (
     build_pro_quint_backtest_review_artifact,
     build_u4_production_backtest_review_artifact,
 )
-from vanguard.analysis.pro_preset_quint_full_report import render_pro_quint_full_work_review_markdown
+from vanguard.analysis.pro_preset_quint_full_report import (
+    _stats_available,
+    render_pro_quint_full_work_review_markdown,
+)
 from vanguard.analysis.standard_v3_backtest_review import BacktestReviewArtifact, _attach_equity_svg_files
 from vanguard.analysis.standard_v3_longterm_comparison import LongtermRunConfig
 from vanguard.analysis.standard_v3_unified_comparison import PRO_PRESET_SLOTS, collect_unified_quad_run
@@ -192,6 +195,10 @@ class PerformanceAuditResult:
 
 def resolve_audit_slots(cfg: PerformanceAuditConfig) -> tuple[AuditLineupSlot, ...]:
     """監査の比較スロット一覧を返す."""
+    if cfg.lineup_mode == "u4_plus_trial":
+        from vanguard.analysis.u4_plus_trial_presets_performance_audit import U4_PLUS_TRIAL_SLOTS
+
+        return U4_PLUS_TRIAL_SLOTS
     if cfg.lineup_mode == "u4_production":
         return U4_PRODUCTION_LINEUP_SLOTS
     return tuple(
@@ -207,18 +214,24 @@ def resolve_audit_slots(cfg: PerformanceAuditConfig) -> tuple[AuditLineupSlot, .
 
 
 def _audit_topic_slug(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_plus_trial":
+        return "u4_plus_trial_presets_performance_audit"
     if cfg.lineup_mode == "u4_production":
         return "u4_production_performance_audit"
     return "five_presets_performance_audit"
 
 
 def _audit_review_title(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_plus_trial":
+        return "# U4本番3+試験2戦術長期性能監査レビュー (完全版)"
     if cfg.lineup_mode == "u4_production":
         return "# U4本番ラインアップ長期性能監査レビュー (完全版)"
     return "# 完成済み五プリセット長期性能監査レビュー (完全版)"
 
 
 def _audit_lineup_description(cfg: PerformanceAuditConfig) -> str:
+    if cfg.lineup_mode == "u4_plus_trial":
+        return "U4 本番 3 + 試験 2 (標準/利益最大/別券種/堅実/参戦L4)"
     if cfg.lineup_mode == "u4_production":
         return "U4 本番ラインアップ (標準/集中/守備)"
     return "五プリセット (標準/保守/分散/積極/勝負)"
@@ -327,8 +340,12 @@ def build_performance_audit_lineage(
         "note": "OOF CSV に較正済み win/show 確率を同梱",
     }
     preset_package_block = {
-        "package_version": U4_PRESET_PACKAGE_VERSION if cfg.lineup_mode == "u4_production" else PRESET_PACKAGE_VERSION,
-        "promotion_reference": U4_PROMOTION_REFERENCE if cfg.lineup_mode == "u4_production" else PROMOTION_REFERENCE,
+        "package_version": (
+            U4_PRESET_PACKAGE_VERSION
+            if cfg.lineup_mode in {"u4_production", "u4_plus_trial"}
+            else PRESET_PACKAGE_VERSION
+        ),
+        "promotion_reference": (U4_PROMOTION_REFERENCE if cfg.lineup_mode == "u4_production" else PROMOTION_REFERENCE),
         "promotion_approach_version": U_PROD_PROMOTION_VERSION,
         "standard_reopt_root": str(DEFAULT_REOPT_ROOT),
         "lineup_mode": cfg.lineup_mode,
@@ -353,7 +370,7 @@ def build_performance_audit_lineage(
         slots = resolve_audit_slots(cfg)
     candidate_lineup = str(artifact.get("lineup_mode", "")) == "standard_preset_candidates"
     for slot in slots:
-        if cfg.lineup_mode == "u4_production" or candidate_lineup:
+        if cfg.lineup_mode in {"u4_production", "u4_plus_trial"} or candidate_lineup:
             selector_mode = slot.selector_id.replace("_portfolio_selector", "").replace("_marginal", "")
             selector_id = slot.selector_id
             preset_version = slot.preset_version
@@ -508,6 +525,15 @@ def format_performance_audit_command(*, lineup_mode: LineupMode, review_id: str)
     return f"uv run python scripts/run_five_presets_performance_audit.py --lineup {lineup_mode} --review-id {review_id}"
 
 
+def format_performance_audit_task_command(*, lineup_mode: LineupMode, review_id: str) -> str:
+    """性能監査の taskipy 再現コマンドを返す."""
+    if lineup_mode == "u4_plus_trial":
+        return f"uv run task analysis:run-u4-plus-trial-presets-performance-audit -- --review-id {review_id}"
+    if lineup_mode == "u4_production":
+        return "uv run task analysis:run-five-presets-performance-audit"
+    return format_performance_audit_command(lineup_mode=lineup_mode, review_id=review_id)
+
+
 def load_performance_audit_oof(cfg: PerformanceAuditConfig) -> tuple[pd.DataFrame, dict[str, object]]:
     """v2c 正本 OOF を性能監査期間で切り出す."""
     if not cfg.oof_path.is_file():
@@ -630,7 +656,19 @@ def build_performance_audit_artifact(
         max_races_per_window=audit_cfg.max_races_per_window,
     )
     slots = resolve_audit_slots(audit_cfg)
-    if audit_cfg.lineup_mode == "u4_production":
+    if audit_cfg.lineup_mode == "u4_plus_trial":
+        from vanguard.analysis.u4_plus_trial_presets_performance_audit import (
+            build_u4_plus_trial_backtest_review_artifact,
+        )
+
+        artifact_out = build_u4_plus_trial_backtest_review_artifact(
+            window_to_path=eval_paths,
+            params_toml=audit_cfg.params_toml,
+            settlement_supplements=supplements,
+            config=run_cfg,
+            remediation=remediation,
+        )
+    elif audit_cfg.lineup_mode == "u4_production":
         artifact_out = build_u4_production_backtest_review_artifact(
             window_to_path=eval_paths,
             params_toml=audit_cfg.params_toml,
@@ -646,7 +684,7 @@ def build_performance_audit_artifact(
             config=run_cfg,
         )
     artifact: dict[str, object] = dict(artifact_out)
-    artifact["comparison_design"] = "F" if audit_cfg.lineup_mode == "u4_production" else "D"
+    artifact["comparison_design"] = "F" if audit_cfg.lineup_mode in {"u4_production", "u4_plus_trial"} else "D"
     artifact["comparison_purpose"] = COMPARISON_PURPOSE
     artifact["comparison_type"] = COMPARISON_TYPE
     artifact["lineup_mode"] = audit_cfg.lineup_mode
@@ -661,7 +699,17 @@ def build_performance_audit_artifact(
     }
 
     if purchased_frames is None:
-        if audit_cfg.lineup_mode == "u4_production":
+        if audit_cfg.lineup_mode == "u4_plus_trial":
+            from vanguard.analysis.u4_plus_trial_presets_performance_audit import collect_u4_plus_trial_audit_run
+
+            run = collect_u4_plus_trial_audit_run(
+                window_to_path=eval_paths,
+                params_toml=audit_cfg.params_toml,
+                settlement_supplements=supplements,
+                config=run_cfg,
+                remediation=remediation,
+            )
+        elif audit_cfg.lineup_mode == "u4_production":
             run = collect_u4_production_audit_run(
                 window_to_path=eval_paths,
                 params_toml=audit_cfg.params_toml,
@@ -998,6 +1046,70 @@ def _replace_executive_summary_section(
     return head + new_section
 
 
+def _build_audit_conclusion_section(
+    artifact: BacktestReviewArtifact,
+    cfg: PerformanceAuditConfig,
+) -> list[str]:
+    """性能監査向け §16 結論ブロックを生成する."""
+    comp = as_dict(artifact.get("comparison"))
+    baseline_key = str(comp.get("baseline_key", "standard"))
+    winner = str(comp.get("winner_by_roi", "—"))
+    stats = as_dict(artifact.get("guide_comparison_stats"))
+    sealed_configured = bool(as_dict(stats.get("sealed_test")).get("configured"))
+    if _stats_available(stats) and sealed_configured:
+        next_action = "DSR/PBSR・真の封印窓の確保、ゲート後の再評価。"
+    elif not sealed_configured:
+        next_action = "封印テスト未設定 — 月次再監査継続。採用判断は合議・ゲート後。"
+    else:
+        next_action = "artifact 再 BT で §6 統計・相関を artifact に載せる。"
+    return [
+        "## 16. 結論・次アクション (指南書 §9 / §11)",
+        "",
+        f"- **相対優位 (ROI)**: {winner} (baseline={baseline_key})",
+        "- **判定**: 性能監査 · **continue_review** — 採用テストではない。本番 TOML 自動反映禁止。",
+        f"- **次**: {next_action}",
+    ]
+
+
+def _replace_conclusion_and_reproduction_sections(
+    body: str,
+    *,
+    review_id: str,
+    artifact: BacktestReviewArtifact,
+    cfg: PerformanceAuditConfig,
+) -> str:
+    """§16・§17 を性能監査向けに差し替える."""
+    start_marker = "## 16. 結論・次アクション (指南書 §9 / §11)"
+    end_marker = "## 18.1 性能監査期間分解"
+    if start_marker not in body:
+        return body
+    head, rest = body.split(start_marker, 1)
+    if end_marker in rest:
+        _, tail = rest.split(end_marker, 1)
+        tail = end_marker + tail
+    else:
+        tail_parts = rest.split("## 18.", 1)
+        tail = "## 18." + tail_parts[1] if len(tail_parts) > 1 else ""
+    command = format_performance_audit_task_command(lineup_mode=cfg.lineup_mode, review_id=review_id)
+    new_middle = "\n".join(
+        [
+            *_build_audit_conclusion_section(artifact, cfg),
+            "",
+            "---",
+            "",
+            "## 17. 再現手順",
+            "",
+            "```bash",
+            command,
+            "```",
+            "",
+            f"正本: `docs/review/{review_id}/summary.json` · `reproduction.md`",
+            "",
+        ]
+    )
+    return head + new_middle + tail
+
+
 def render_performance_audit_review_markdown(
     *,
     review_id: str,
@@ -1019,6 +1131,12 @@ def render_performance_audit_review_markdown(
         "採用テストではなく完成品プリセットの性能測定が目的である。",
     )
     body = _replace_executive_summary_section(body, artifact, coverage, cfg)
+    body = _replace_conclusion_and_reproduction_sections(
+        body,
+        review_id=review_id,
+        artifact=artifact,
+        cfg=cfg,
+    )
     body = _inject_component_identity_section(body, lineage)
     frontmatter = _build_frontmatter(
         review_id=review_id,
@@ -1291,6 +1409,10 @@ def _write_metrics_bundle(review_dir: Path, artifact: BacktestReviewArtifact) ->
 def _slots_from_artifact(artifact: BacktestReviewArtifact) -> tuple[AuditLineupSlot, ...]:
     """artifact の lineup_mode から比較スロットを復元する."""
     lineup_mode = str(artifact.get("lineup_mode", "legacy_five"))
+    if lineup_mode == "u4_plus_trial":
+        from vanguard.analysis.u4_plus_trial_presets_performance_audit import U4_PLUS_TRIAL_SLOTS
+
+        return U4_PLUS_TRIAL_SLOTS
     if lineup_mode == "u4_production":
         return U4_PRODUCTION_LINEUP_SLOTS
     return tuple(

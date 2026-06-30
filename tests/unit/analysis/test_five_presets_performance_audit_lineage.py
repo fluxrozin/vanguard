@@ -12,7 +12,9 @@ from vanguard.analysis.five_presets_performance_audit import (
     _build_audit_executive_summary,
     _build_frontmatter,
     _build_summary_json,
+    _replace_conclusion_and_reproduction_sections,
     build_performance_audit_lineage,
+    format_performance_audit_task_command,
 )
 from vanguard.analysis.standard_v3_backtest_review import BacktestReviewArtifact
 from vanguard.analysis.u4_production_lineup_audit import U4_PRESET_VERSION_BY_KEY
@@ -151,3 +153,57 @@ def test_build_audit_executive_summary_deduplicates_small_sample_notes() -> None
 
     assert summary.count("分散は購入数 16 と極小") == 1
     assert summary.count("保守は購入数 13 と極小") == 1
+
+
+def test_format_performance_audit_task_command_u4_plus_trial() -> None:
+    command = format_performance_audit_task_command(
+        lineup_mode="u4_plus_trial",
+        review_id="20260625_u4_plus_trial_presets_performance_audit_fpa005",
+    )
+    assert command.startswith("uv run task analysis:run-u4-plus-trial-presets-performance-audit")
+    assert "20260625_u4_plus_trial_presets_performance_audit_fpa005" in command
+
+
+def test_replace_conclusion_and_reproduction_sections_uses_task_command() -> None:
+    body = "\n".join(
+        [
+            "## 15. チェックリスト",
+            "",
+            "## 16. 結論・次アクション (指南書 §9 / §11)",
+            "",
+            "- **旧**",
+            "",
+            "## 17. 再現手順",
+            "",
+            "```bash",
+            "uv run task analysis:build-pro-preset-quint-backtest-review",
+            "```",
+            "",
+            "## 18.1 性能監査期間分解",
+            "",
+            "tail",
+        ]
+    )
+    artifact = cast(
+        BacktestReviewArtifact,
+        {
+            "comparison": {"baseline_key": "standard", "winner_by_roi": "defensive"},
+            "guide_comparison_stats": {"sealed_test": {"configured": False}},
+        },
+    )
+    cfg = PerformanceAuditConfig(lineup_mode="u4_plus_trial")
+    review_id = "20260625_u4_plus_trial_presets_performance_audit_fpa005"
+
+    updated = _replace_conclusion_and_reproduction_sections(
+        body,
+        review_id=review_id,
+        artifact=artifact,
+        cfg=cfg,
+    )
+
+    assert "build-pro-preset-quint-backtest-review" not in updated
+    assert "run-u4-plus-trial-presets-performance-audit" in updated
+    assert "continue_review" in updated
+    assert f"docs/review/{review_id}/summary.json" in updated
+    assert "## 18.1 性能監査期間分解" in updated
+    assert updated.index("## 16.") < updated.index("## 17.") < updated.index("## 18.1")

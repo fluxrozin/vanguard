@@ -87,6 +87,45 @@ def _strategy_rules_table_rows(
         "—",
         f"{lt.get('target_tickets_min', '')}〜{lt.get('target_tickets_max', '')} 点",
     ]
+    if _lineup_mode_from_artifact(artifact) == "u4_plus_trial":
+        return [
+            [
+                "標準",
+                "standard",
+                "standard",
+                _selector_mode_cell(m, "standard"),
+                "MILP 正本 · U4 ワイド除外 · psych v1",
+            ],
+            [
+                "利益最大",
+                "focus",
+                "focus",
+                _selector_mode_cell(m, "focus"),
+                "gamble_v1 · EV最大化 (MILP)",
+            ],
+            [
+                "別券種",
+                "defensive",
+                "defensive",
+                _selector_mode_cell(m, "defensive"),
+                "def_s2_wide_exclude · 券種直交",
+            ],
+            [
+                "堅実",
+                "steady",
+                "steady",
+                _selector_mode_cell(m, "steady"),
+                "trial_presets · participation MILP · psych off",
+            ],
+            [
+                "機会最大",
+                "l4_participation",
+                "l4_participation",
+                _selector_mode_cell(m, "l4_participation"),
+                "gate7d focus69 hybrid · 購入後ゲート",
+            ],
+            target_row,
+        ]
     if _lineup_mode_from_artifact(artifact) == "u4_production":
         return [
             [
@@ -480,6 +519,11 @@ def _section_12_sealed(stats: Mapping[str, object]) -> list[str]:
         lines.append(f"- **封印評価窓**: `{sealed.get('window_keys', [])}`")
     else:
         lines.append(f"- **封印テスト期間**: 未設定 — {sealed.get('note', '')}")
+    design = as_dict(sealed.get("design"))
+    if design:
+        lines.append(
+            f"- **封印設計 (未開封)**: 計画期間 `{design.get('planned_period', '—')}` — {design.get('rationale', '')}"
+        )
     bias = as_dict(stats.get("selection_bias"))
     if bias.get("available"):
         dsr = as_float(bias.get("deflated_sharpe_ratio"))
@@ -507,6 +551,19 @@ def _section_12_sealed(stats: Mapping[str, object]) -> list[str]:
     )
     for row in as_list(holdout.get("rows")):
         r = as_dict(row)
+        if r.get("available") is False or r.get("roi") is None:
+            lines.append(
+                _md_table_row(
+                    [
+                        str(r.get("label", r.get("key", ""))),
+                        str(r.get("window", "")),
+                        "N/A",
+                        "—",
+                        f"— ({r.get('reason', '未実施')})",
+                    ]
+                )
+            )
+            continue
         lines.append(
             _md_table_row(
                 [
@@ -1141,6 +1198,20 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
                 for row_obj in rows:
                     if isinstance(row_obj, dict):
                         row = as_dict(row_obj)
+                        if row.get("available") is False or row.get("roi") is None:
+                            lines.append(
+                                _md_table_row(
+                                    [
+                                        str(row.get("label") or row.get("key", "")),
+                                        str(row.get("n_bet_races", "—")),
+                                        f"— ({row.get('reason', '未実施')})",
+                                        "N/A",
+                                        "—",
+                                        "—",
+                                    ]
+                                )
+                            )
+                            continue
                         lines.append(
                             _md_table_row(
                                 [
@@ -1336,17 +1407,8 @@ def render_pro_quint_full_work_review_markdown(artifact: BacktestReviewArtifact)
     coverage = as_dict(artifact.get("guide_coverage"))
     lines.append(_md_table_row(["実装項目", "MD掲載"]))
     lines.append(_md_table_row(["---", "---"]))
-    md_done = {
-        "section_5_1_revenue": True,
-        "section_5_5_model": True,
-        "section_5_6_skip_quality": True,
-        "equity_curve_plot": True,
-        "calibration_ece_detail": True,
-        "section_10_checklist": True,
-    }
-    for key_cov, _ok in sorted(coverage.items()):
-        in_md = md_done.get(key_cov, key_cov.startswith("section_"))
-        lines.append(_md_table_row([key_cov, "yes" if in_md else "partial"]))
+    for key_cov, ok in sorted(coverage.items()):
+        lines.append(_md_table_row([key_cov, "yes" if ok else "partial"]))
     lines.append("")
     for item in (
         _checklist_line(True, "メタデータ・比較設計を記載した"),

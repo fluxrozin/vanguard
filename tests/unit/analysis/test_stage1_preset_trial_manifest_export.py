@@ -23,7 +23,7 @@ def test_preset_reference_bands_include_steady_and_l4_participation() -> None:
 
 def test_preset_ui_labels_include_steady() -> None:
     assert PRESET_UI_LABELS["steady"] == "堅実"
-    assert PRESET_UI_LABELS["l4_participation"] == "参戦(L4)"
+    assert PRESET_UI_LABELS["l4_participation"] == "機会最大"
 
 
 def test_build_trial_preset_blocks_from_p1_closure() -> None:
@@ -50,7 +50,7 @@ def test_build_trial_preset_blocks_from_p1_closure() -> None:
     assert blocks["steady"]["ui_label"] == "堅実"
     assert blocks["steady"]["production_toml_auto_apply"] is False
     assert blocks["steady"]["reference_band_pct"] == [6.0, 8.0]
-    assert blocks["l4_participation"]["ui_label"] == "参戦(L4)"
+    assert blocks["l4_participation"]["ui_label"] == "機会最大"
     assert blocks["l4_participation"]["participation_10pct_met"] is True
 
 

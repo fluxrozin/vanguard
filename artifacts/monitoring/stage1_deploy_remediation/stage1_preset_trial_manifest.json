@@ -17,36 +17,34 @@
   "presets": {
     "standard": {
       "ui_label": "標準",
-      "tier": "C",
-      "mode": "production_tier_b",
+      "tier": "B",
+      "mode": "production_steady_v1",
+      "preset_version": "steady_trial_v1",
+      "production_toml_auto_apply": false,
+      "reference_band_pct": [
+        6.0,
+        8.0
+      ],
       "milp_remediation_path": "artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json",
-      "milp_trial": {
-        "source": "PG-L4-1",
-        "trial_number": 56
+      "psych_profile": "v1",
+      "bt_psych_profile": "off",
+      "postpurchase_gate": null,
+      "metrics": {
+        "purchase_rate": 0.06309211852449104,
+        "roi_pct": 234.84716157205239,
+        "n_bets": 315,
+        "total_profit_jpy": 339680
       },
-      "postpurchase_gate": {
-        "source": "l4_postpurchase_gate_optuna",
-        "json_path": "artifacts/monitoring/stage1_l4_postpurchase_gates/stage1_l4_postpurchase_gate_standard_optuna.json",
-        "trial_number": 4,
-        "config": {
-          "exclude_odds_under_3": false,
-          "exclude_odds_3_5": true,
-          "exclude_odds_5_10": false,
-          "exclude_odds_10_20": false,
-          "exclude_odds_20_plus": false,
-          "halt_month_07": true,
-          "halt_month_08": false,
-          "halt_month_09": false,
-          "halt_month_10": true,
-          "stake_scale_month_07": 1.0,
-          "stake_scale_month_08": 0.5,
-          "stake_scale_month_09": 1.0,
-          "stake_scale_month_10": 0.5,
-          "apply_mode": "year_2025_q3_only"
-        }
+      "supersedes": {
+        "preset_version": "standard_aggressive_u0_v1",
+        "mode": "production_tier_b",
+        "postpurchase_gate_trial": 4,
+        "audit_review_id": "20260615_u4_production_performance_audit_fpa015_l4_phase2_milp_gates"
       },
-      "audit_review_id": "20260615_u4_production_performance_audit_fpa015_l4_phase2_milp_gates",
-      "audit_task": "analysis:stage1-l4-fpa015-audit"
+      "audit_review_id": "20260625_u4_plus_trial_presets_performance_audit_fpa005",
+      "audit_task": "analysis:u4-plus-trial-presets-performance-audit",
+      "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
+      "note": "試験堅実 (trial_presets.steady) を本番標準へ昇格 · psych v1 live · BT 再現は bt_psych_profile=off"
     },
     "focus": {
       "ui_label": "利益最大",
@@ -146,34 +144,72 @@
       "band_assessment": "in_band",
       "roi_target_pct": 200.0,
       "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
-      "note": "FPA016 remediation 正本 · manifest psych v1 (P1 登録ラベル) · BT 再現は bt_psych_profile=off (legacy) · 標準スロットと独立"
+      "note": "presets.standard に昇格済み (2026-06-25) · 本ブロックは BT 凍結再現 · manifest psych v1 · BT は bt_psych_profile=off"
     },
     "l4_participation": {
-      "ui_label": "参戦(L4)",
+      "ui_label": "機会最大",
       "tier": "trial",
       "mode": "gate7d_milp_combo_audit",
-      "status": "p1_validated",
+      "status": "patb1_promotion_candidate",
       "production_toml_auto_apply": false,
       "reference_band_pct": [
         10.0,
         14.0
       ],
       "frame": "gate7d_milp_combo_audit · v3 OOF",
-      "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
-      "gate7d_optuna_json": "artifacts/monitoring/stage1_l4_postpurchase_gate_v7/stage1_l4_postpurchase_gate_v7_optuna.json",
-      "gate7d_trial_number": 21,
+      "hybrid_json": "artifacts/monitoring/stage1_patb1_l4_focus69_gate7d79_hybrid_combo/focus69_gate7d79_hybrid_combo_audit.json",
+      "gate7d_optuna_json": "artifacts/monitoring/stage1_patb1_l4_gate7d_optuna/stage1_l4_postpurchase_gate_v7_optuna.json",
+      "gate7d_trial_number": 79,
       "focus_v7_optuna_json": "artifacts/monitoring/stage1_l4_focus_milp_v7/stage1_l4_focus_milp_v7_optuna.json",
       "focus_trial_number": 69,
       "metrics": {
-        "purchase_rate": 0.11711348518443862,
-        "roi_pct": 92.30487549696589,
-        "n_bets": 597,
-        "total_profit_jpy": -36775
+        "purchase_rate": 0.11267889538399516,
+        "roi_pct": 101.36410848240047,
+        "n_bets": 575,
+        "total_profit_jpy": 5910
       },
       "band_assessment": "in_band",
       "participation_10pct_met": true,
+      "promotion_candidate": true,
+      "patb_phase": 1,
+      "patb_evidence": "docs/analysis/evidence/stage1_patb1_l4_roi_improvement_20260625.md",
+      "patb1pr_evidence": "docs/analysis/evidence/stage1_patb1pr_l4_participation_uplift_entry_20260626.md",
+      "promotion_candidates": [
+        {
+          "id": "patb1_gate79",
+          "role": "primary",
+          "gate7d_trial_number": 79,
+          "hybrid_json": "artifacts/monitoring/stage1_patb1_l4_focus69_gate7d79_hybrid_combo/focus69_gate7d79_hybrid_combo_audit.json",
+          "metrics": {
+            "purchase_rate": 0.11267889538399516,
+            "roi_pct": 101.36410848240047,
+            "n_bets": 575,
+            "total_profit_jpy": 5910
+          },
+          "note": "PATB-1 Phase 1 正本候補"
+        },
+        {
+          "id": "patb1pr_pr_tune",
+          "role": "participation_uplift_shadow",
+          "parent_gate_trial": 79,
+          "hybrid_json": "artifacts/monitoring/stage1_patb_opportunity_max_pr_tune/focus69_gate7d79_pr_tuned_hybrid_combo_audit.json",
+          "metrics": {
+            "purchase_rate": 0.1179197742390647,
+            "roi_pct": 100.17480485442425,
+            "n_bets": 601,
+            "total_profit_jpy": 767
+          },
+          "note": "PATB-1PR WP-1 · gate #79 standard 10月 stake 0.25 · 正本差替え前の副候補"
+        }
+      ],
+      "supersedes": {
+        "gate7d_trial_number": 21,
+        "hybrid_json": "artifacts/monitoring/stage1_l4_focus69_gate7d21_hybrid_combo/focus69_gate7d21_hybrid_combo_audit.json",
+        "metrics_roi_pct": 92.30487549696589,
+        "metrics_purchase_rate": 0.11711348518443862
+      },
       "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
-      "note": "参戦 10% 超ルート · v3 OOF · 本番 3 枠とは別試験スロット"
+      "note": "PATB-1 候補 gate #79 · PATB-1PR 参加率引き上げ起票 · UI「機会最大」· 本番 3 枠不変（PATB-5 まで）"
     }
   },
   "trial_presets_meta": {
@@ -183,13 +219,14 @@
     "p1_closure_json": "artifacts/monitoring/stage1_preset_p1_lane/stage1_preset_p1_lane_closure.json",
     "council_evidence": "docs/analysis/evidence/stage1_preset_p2_lane_closure_20260620.md",
     "independence_jaccard": {
-      "overlap_n": 4,
+      "overlap_n": 5,
       "keys_a": 315,
-      "keys_b": 597,
-      "overlap_pct_of_a": 0.012698412698412698,
-      "overlap_pct_of_b": 0.006700167504187605,
-      "jaccard": 0.004405286343612335
+      "keys_b": 575,
+      "overlap_pct_of_a": 0.015873015873015872,
+      "overlap_pct_of_b": 0.008695652173913044,
+      "jaccard": 0.005649717514124294,
+      "note": "PATB-1 候補 gate #79 vs 堅実標準 · UI 表示名「機会最大」"
     },
-    "note": "開発試験スロット · 本番 presets 3 枠は変更しない"
+    "note": "開発試験スロット · 標準は堅実正本 · 参戦は PATB-1 候補 #79 昇格候補 (2026-06-25)"
   }
 }

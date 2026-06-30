@@ -37,7 +37,7 @@ export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   focus: "利益最大",
   defensive: "別券種",
   steady: "堅実",
-  l4_participation: "参戦(L4)",
+  l4_participation: "機会最大",
 };
 
 /** U4 本線外・履歴表示用の長ラベル（UI 選択肢には出さない） */
@@ -55,7 +55,7 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
   ProRaceTacticUiKey | "standard",
   string
 > = {
-  standard: "標準（参戦重視 · 複数券種 · U0 積極）",
+  standard: "標準（堅実 · 参戦 6〜8% 帯 · psych v1）",
   focus: "利益最大（期待利益の最大化）",
   defensive: "別券種（他枠と違う券種 · 買い目の被りを抑える）",
 };
@@ -63,7 +63,16 @@ export const PRO_RACE_TACTIC_SELECTED_LABELS: Record<
 export const LEGACY_V2_AGGRESSIVE_LABEL = "勝負（旧:積極）";
 export const LEGACY_GAMBLE_LABEL = "利益最大（旧: 勝負）";
 
-/** U4 採用ラインアップ: 標準 + 利益最大 + 別券種 */
+/** Pattern B 本番3枠（PATB-5 以降）: 標準 / 機会最大 / 別券種 — API キー `l4_participation` は維持 */
+export const PATTERN_B_PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
+  value: ProRaceTacticUiKey | "l4_participation" | null;
+  label: string;
+}> = [
+  { value: null, label: "標準" },
+  { value: "l4_participation", label: "機会最大" },
+  { value: "defensive", label: "別券種" },
+] as const;
+
 export const PRO_RACE_TACTIC_UI_CHOICES: ReadonlyArray<{
   value: ProRaceTacticUiKey | null;
   label: string;
@@ -78,7 +87,7 @@ export const PRO_RACE_TACTIC_HINTS: Record<
   string
 > = {
   standard:
-    "4961 窓 BT で採用した U0 積極。参戦機会を広げ、単勝・複勝・ワイド・連系を組み合わせる",
+    "試験堅実を本番標準に採用。購入率 6〜8% 帯 · PG-8 参戦レバー + psych v1（greedy）",
   focus:
     "期待利益が高い買い目を優先。参戦レースが多め（gamble · MILP 利益最大化）",
   defensive: "標準・利益最大と違う券種の組み合わせで買う。買い目の被りを抑える",
@@ -172,10 +181,10 @@ export function resolveProRaceTacticDisplayLabel(
   options?: { tacticProfileVersion?: TacticProfileVersion | null },
 ): string {
   if (rawValue === "steady" || uiValue === "steady") {
-    return "堅実（試験 · shadow · 6〜8% 帯）";
+    return "堅実（試験 · 標準と同一正本 · BT 凍結再現用）";
   }
   if (rawValue === "l4_participation" || uiValue === "l4_participation") {
-    return "参戦(L4)（試験 · shadow · 10〜14% 帯）";
+    return "機会最大（10〜14% 帯 · 標準と買い目を分ける · shadow）";
   }
   if (uiValue == null) {
     if (rawValue === "conservative" || rawValue === "diversify") {

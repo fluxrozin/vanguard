@@ -148,7 +148,7 @@
       "note": "FPA016 remediation 正本 · psych v1 · 標準スロットと独立"
     },
     "l4_participation": {
-      "ui_label": "参戦(L4)",
+      "ui_label": "機会最大",
       "tier": "trial",
       "mode": "gate7d_milp_combo_audit",
       "status": "p1_validated",

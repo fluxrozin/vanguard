@@ -24,9 +24,9 @@ const TRIAL_PRESET_UI_CHOICES_BASE: readonly Omit<
   },
   {
     segmentKey: "l4_participation",
-    label: "参戦(L4)",
+    label: "機会最大",
     referenceBandPct: [10, 14],
-    hint: "試験スロット（L4 hybrid · shadow 検証中）。購入率 10〜14% 帯 · ROI 約 92%（P3 R2）。開発 Shadow のみ",
+    hint: "試験スロット（L4 hybrid · shadow）。10〜14% 帯で参加を広げる · ROI 約 101%（gate #79 · P3 R12）",
   },
 ] as const;
 

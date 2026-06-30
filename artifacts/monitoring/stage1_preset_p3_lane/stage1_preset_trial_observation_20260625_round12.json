@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-06-25T14:07:32.040088+00:00",
+  "method": "stage1_preset_trial_observation",
+  "observation_round": 12,
+  "status": "continue_observation",
+  "production_toml_auto_apply": false,
+  "manifest_path": "artifacts/monitoring/stage1_deploy_remediation/stage1_preset_trial_manifest.json",
+  "prior_observation": "artifacts/monitoring/stage1_preset_p3_lane/stage1_preset_trial_observation_20260625_round11.json",
+  "tolerance_pp": 0.5,
+  "commands": {
+    "steady": "uv run python scripts/run_u4_triple_preset_shadow_bt.py --run-id trial_steady_obs_r12 --remediation-config artifacts/monitoring/stage1_deploy_remediation/deploy_remediation_config.json --psych-profile off",
+    "l4_participation": "cached: artifacts/monitoring/stage1_patb1_l4_focus69_gate7d79_hybrid_combo/focus69_gate7d79_hybrid_combo_audit.json"
+  },
+  "trial_presets": {
+    "steady": {
+      "key": "steady",
+      "ui_label": "堅実",
+      "tier": "trial",
+      "baseline": {
+        "purchase_rate_pct": 6.309211852449104,
+        "roi_pct": 234.84716157205239,
+        "n_bets": 315,
+        "total_profit_jpy": 339680
+      },
+      "observed": {
+        "purchase_rate_pct": 6.309211852449104,
+        "roi_pct": 234.84716157205239,
+        "n_bets": 315,
+        "total_profit_jpy": 339680
+      },
+      "delta": {
+        "roi_pct": 0.0,
+        "purchase_rate_pct": 0.0,
+        "n_bets": 0
+      },
+      "reproduction_pass": true,
+      "band_assessment": "in_band",
+      "reference_band_pct": [
+        6.0,
+        8.0
+      ],
+      "json_path": "artifacts/monitoring/u4_triple_preset_shadow_bt_trial_steady_obs_r12.json",
+      "roi_target_pct": 200.0,
+      "roi_met": true
+    },
+    "l4_participation": {
+      "key": "l4_participation",
+      "ui_label": "参戦(L4)",
+      "tier": "trial",
+      "baseline": {
+        "purchase_rate_pct": 11.267889538399515,
+        "roi_pct": 101.36410848240047,
+        "n_bets": 575,
+        "total_profit_jpy": 5910
+      },
+      "observed": {
+        "purchase_rate_pct": 11.267889538399515,
+        "roi_pct": 101.36410848240047,
+        "n_bets": 575,
+        "total_profit_jpy": 5910
+      },
+      "delta": {
+        "roi_pct": 0.0,
+        "purchase_rate_pct": 0.0,
+        "n_bets": 0
+      },
+      "reproduction_pass": true,
+      "band_assessment": "in_band",
+      "reference_band_pct": [
+        10.0,
+        14.0
+      ],
+      "json_path": "artifacts/monitoring/stage1_patb1_l4_focus69_gate7d79_hybrid_combo/focus69_gate7d79_hybrid_combo_audit.json",
+      "participation_10pct_met": true
+    }
+  },
+  "jaccard_steady_vs_l4": {
+    "overlap_n": 5,
+    "keys_a": 315,
+    "keys_b": 575,
+    "overlap_pct_of_a": 0.015873015873015872,
+    "overlap_pct_of_b": 0.008695652173913044,
+    "jaccard": 0.005649717514124294,
+    "skipped": false
+  },
+  "verdict": {
+    "reproduction": "PASS",
+    "reference_bands": "PASS",
+    "independence": "PASS",
+    "recommendation": "CONTINUE_OBSERVATION",
+    "production_toml_change": false,
+    "notes": "round 12 — manifest 基準 ±0.5pp · 堅実 band [6.0, 8.0] · 参戦 L4 band [10.0, 14.0]"
+  }
+}

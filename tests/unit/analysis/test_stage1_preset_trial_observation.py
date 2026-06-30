@@ -74,7 +74,7 @@ def test_run_preset_trial_observation_roundtrip(tmp_path: Path, mocker: MockerFi
                 },
             },
             "l4_participation": {
-                "ui_label": "参戦(L4)",
+                "ui_label": "機会最大",
                 "tier": "trial",
                 "reference_band_pct": [10.0, 14.0],
                 "metrics": {
@@ -87,9 +87,44 @@ def test_run_preset_trial_observation_roundtrip(tmp_path: Path, mocker: MockerFi
         }
     }
     manifest_path = tmp_path / "manifest.json"
+    steady_json = tmp_path / "steady.json"
+    l4_json = tmp_path / "l4.json"
+    l4_json.write_text(
+        json.dumps(
+            {
+                "gate_configs": {
+                    "standard": {
+                        "exclude_odds_under_3": False,
+                        "exclude_odds_3_5": False,
+                        "exclude_odds_5_10": False,
+                        "exclude_odds_10_20": False,
+                        "exclude_odds_20_plus": False,
+                        "halt_month_07": False,
+                        "halt_month_08": False,
+                        "halt_month_09": False,
+                        "halt_month_10": False,
+                        "stake_scale_month_07": 1.0,
+                        "stake_scale_month_08": 1.0,
+                        "stake_scale_month_09": 1.0,
+                        "stake_scale_month_10": 1.0,
+                        "apply_mode": "global",
+                    }
+                },
+                "per_preset_metrics": {
+                    "standard": {
+                        "purchase_rate": 0.11711,
+                        "overall_recovery_rate_pct": 92.3,
+                        "n_bets": 597,
+                        "slices": {"overall": {"total_profit_jpy": -36775}},
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    manifest["trial_presets"]["l4_participation"]["hybrid_json"] = str(l4_json)
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-    steady_json = tmp_path / "steady.json"
     steady_json.write_text(
         json.dumps(
             {
@@ -102,22 +137,6 @@ def test_run_preset_trial_observation_roundtrip(tmp_path: Path, mocker: MockerFi
                         "total_profit": 339680,
                     }
                 ]
-            }
-        ),
-        encoding="utf-8",
-    )
-    l4_json = tmp_path / "l4.json"
-    l4_json.write_text(
-        json.dumps(
-            {
-                "per_preset_metrics": {
-                    "standard": {
-                        "purchase_rate": 0.11711,
-                        "overall_recovery_rate_pct": 92.3,
-                        "n_bets": 597,
-                        "slices": {"overall": {"total_profit_jpy": -36775}},
-                    }
-                }
             }
         ),
         encoding="utf-8",
@@ -151,11 +170,10 @@ def test_run_preset_trial_observation_roundtrip(tmp_path: Path, mocker: MockerFi
     artifact = run_preset_trial_observation(
         cfg=PresetTrialObservationConfig(
             manifest_path=manifest_path,
-            l4_hybrid_json=l4_json,
             json_path=out_json,
             md_path=out_md,
             skip_steady_bt=False,
-            skip_l4_refresh=False,
+            skip_l4_refresh=True,
             steady_run_id="test_steady",
         ),
     )
