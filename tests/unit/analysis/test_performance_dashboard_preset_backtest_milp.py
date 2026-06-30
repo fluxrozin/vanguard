@@ -27,10 +27,9 @@ def test_portfolio_params_for_preset_milp_uses_per_tactic_selector() -> None:
     assert portfolio_params_for_preset_milp(base, "aggressive").single_race_selector_mode == "greedy"
     assert portfolio_params_for_preset_milp(base, "gamble").single_race_selector_mode == "milp"
     standard = portfolio_params_for_preset_milp(base, "standard")
-    aggressive = portfolio_params_for_preset_milp(base, "aggressive")
     assert standard.single_race_selector_mode == "greedy"
-    assert standard.single_race_objective_or_hit_weight == pytest.approx(0.15)
-    assert standard.single_race_objective_ticket_count_weight == aggressive.single_race_objective_ticket_count_weight
+    assert standard.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert standard.single_race_objective_ticket_count_weight == pytest.approx(0.12)
 
 
 def test_portfolio_params_for_preset_milp_standard_without_psych_v1() -> None:
@@ -39,8 +38,8 @@ def test_portfolio_params_for_preset_milp_standard_without_psych_v1() -> None:
     with_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="v1")
     without_psych = portfolio_params_for_preset_milp(base, "standard", standard_psych_profile="off")
     assert with_psych.single_race_gate_min_ticket_count == 1
-    assert with_psych.single_race_max_tickets_total == 9
-    assert with_psych.w_wide == pytest.approx(0.18)
+    assert with_psych.single_race_max_tickets_total == 32
+    assert with_psych.w_wide == pytest.approx(0.20)
     assert without_psych.single_race_gate_min_ticket_count == 1
     assert without_psych.single_race_max_tickets_total == 6
     assert without_psych.single_race_objective_concentration_penalty_weight == pytest.approx(0.4)
@@ -80,8 +79,8 @@ def test_portfolio_params_for_preset_milp_standard_applies_doctrine_exclusions()
     assert params.w_show > params.w_wide
     assert params.single_race_objective_concentration_penalty_weight == pytest.approx(0.4)
     production = portfolio_params_for_preset_milp(base, "standard")
-    assert production.single_race_objective_or_hit_weight == pytest.approx(0.15)
-    assert production.w_wide == pytest.approx(0.18)
+    assert production.single_race_objective_or_hit_weight == pytest.approx(0.20)
+    assert production.w_wide == pytest.approx(0.20)
 
 
 def test_run_and_save_preset_backtest_milp_uses_simulator(

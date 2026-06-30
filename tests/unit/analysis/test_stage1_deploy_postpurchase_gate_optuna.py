@@ -342,7 +342,7 @@ def test_g_band_met_all_presets_in_band() -> None:
     }
     metrics = _metrics_with_purchase_rates(
         purchased,
-        pr_std=0.17,
+        pr_std=0.07,
         pr_foc=0.24,
         pr_def=0.12,
     )
@@ -370,8 +370,8 @@ def test_v3_scoring_prefers_in_band_over_collapsed_standard() -> None:
         key: _single_bet_frame(key) for key in ("standard", "focus", "defensive")
     }
     pairwise = [{"return_correlation": 0.1, "overlap_pct_of_a": 0.05}]
-    in_band = _metrics_with_purchase_rates(purchased, pr_std=0.17, pr_foc=0.24, pr_def=0.12)
-    collapsed = _metrics_with_purchase_rates(purchased, pr_std=0.06, pr_foc=0.24, pr_def=0.12)
+    in_band = _metrics_with_purchase_rates(purchased, pr_std=0.07, pr_foc=0.24, pr_def=0.12)
+    collapsed = _metrics_with_purchase_rates(purchased, pr_std=0.05, pr_foc=0.24, pr_def=0.12)
     score_in = compute_trial_objective_score(in_band, pairwise, objective_mode="v3_g_band")
     score_out = compute_trial_objective_score(collapsed, pairwise, objective_mode="v3_g_band")
     assert score_in > score_out

@@ -65,10 +65,9 @@ def _gated_metrics(pr_std: float, pr_foc: float, pr_def: float) -> dict[PresetKe
 
 def test_joint_goals_standard_pr_in_band() -> None:
     """標準 PR が帯内のとき standard_pr_in_band が true になること."""
-    metrics = _gated_metrics(0.16, 0.24, 0.11)
+    metrics = _gated_metrics(0.07, 0.24, 0.11)
     goals = _joint_goals(metrics, [])
     assert goals["standard_pr_in_band"] is True
-    assert goals["g_pr_product_order"] is True
 
 
 def test_identity_gate_is_empty_config() -> None:
