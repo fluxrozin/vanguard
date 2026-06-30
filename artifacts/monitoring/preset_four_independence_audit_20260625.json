@@ -1,0 +1,238 @@
+{
+  "period": "2025-01-01--2026-06-07",
+  "n_races_oof": 4961,
+  "standard_preset_version": "steady_trial_v1",
+  "method_note": "標準=堅実(remediation+psych v1) · 利益最大=MILP+購入後ゲート · 別券種=remediation+ゲート · 機会最大=l4_participation gate7d hybrid",
+  "per_preset": {
+    "standard": {
+      "label": "標準",
+      "n_bets": 315,
+      "n_races_purchased": 313,
+      "purchase_rate_pct": 6.31,
+      "roi_pct": 234.85
+    },
+    "defensive": {
+      "label": "別券種",
+      "n_bets": 80,
+      "n_races_purchased": 80,
+      "purchase_rate_pct": 1.61,
+      "roi_pct": 304.13
+    },
+    "focus": {
+      "label": "利益最大",
+      "n_bets": 350,
+      "n_races_purchased": 325,
+      "purchase_rate_pct": 6.55,
+      "roi_pct": 192.4
+    },
+    "l4_participation": {
+      "label": "機会最大",
+      "n_bets": 597,
+      "n_races_purchased": 581,
+      "purchase_rate_pct": 11.71,
+      "roi_pct": 92.3
+    }
+  },
+  "pairwise_ticket": [
+    {
+      "a": "defensive",
+      "b": "focus",
+      "label": "別券種 vs 利益最大",
+      "bet_overlap": {
+        "overlap_n": 80,
+        "keys_a": 80,
+        "keys_b": 350,
+        "overlap_pct_of_a": 1.0,
+        "overlap_pct_of_b": 0.22857142857142856,
+        "jaccard": 0.22857142857142856
+      },
+      "return_correlation": 0.553361313045881,
+      "interpretation_overlap": "重複70%以上: 実質同一系",
+      "interpretation_correlation": "中間帯",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 325,
+        "statistic": 10054.5,
+        "p_value_two_sided": 4.0961670281695e-09
+      }
+    },
+    {
+      "a": "defensive",
+      "b": "l4_participation",
+      "label": "別券種 vs 参戦(L4)",
+      "bet_overlap": {
+        "overlap_n": 0,
+        "keys_a": 80,
+        "keys_b": 597,
+        "overlap_pct_of_a": 0.0,
+        "overlap_pct_of_b": 0.0,
+        "jaccard": 0.0
+      },
+      "return_correlation": null,
+      "interpretation_overlap": "重複40%未満: 補完的候補",
+      "interpretation_correlation": "—",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 648,
+        "statistic": 1160.0,
+        "p_value_two_sided": 0.027228932066938383
+      }
+    },
+    {
+      "a": "defensive",
+      "b": "standard",
+      "label": "別券種 vs 標準",
+      "bet_overlap": {
+        "overlap_n": 80,
+        "keys_a": 80,
+        "keys_b": 315,
+        "overlap_pct_of_a": 1.0,
+        "overlap_pct_of_b": 0.25396825396825395,
+        "jaccard": 0.25396825396825395
+      },
+      "return_correlation": 0.5832202627414559,
+      "interpretation_overlap": "重複70%以上: 実質同一系",
+      "interpretation_correlation": "中間帯",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 313,
+        "statistic": 7284.0,
+        "p_value_two_sided": 4.339473421016168e-10
+      }
+    },
+    {
+      "a": "focus",
+      "b": "l4_participation",
+      "label": "利益最大 vs 参戦(L4)",
+      "bet_overlap": {
+        "overlap_n": 3,
+        "keys_a": 350,
+        "keys_b": 597,
+        "overlap_pct_of_a": 0.008571428571428572,
+        "overlap_pct_of_b": 0.005025125628140704,
+        "jaccard": 0.0031779661016949155
+      },
+      "return_correlation": null,
+      "interpretation_overlap": "重複40%未満: 補完的候補",
+      "interpretation_correlation": "—",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 871,
+        "statistic": 16385.5,
+        "p_value_two_sided": 3.1477667015970198e-09
+      }
+    },
+    {
+      "a": "focus",
+      "b": "standard",
+      "label": "利益最大 vs 標準",
+      "bet_overlap": {
+        "overlap_n": 232,
+        "keys_a": 350,
+        "keys_b": 315,
+        "overlap_pct_of_a": 0.6628571428571428,
+        "overlap_pct_of_b": 0.7365079365079366,
+        "jaccard": 0.535796766743649
+      },
+      "return_correlation": 0.8522427249718655,
+      "interpretation_overlap": "中間帯: 目視で券種・帯を確認",
+      "interpretation_correlation": "相関0.8以上: 同一戦略に近い",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 405,
+        "statistic": 11348.5,
+        "p_value_two_sided": 0.10722706666517473
+      }
+    },
+    {
+      "a": "l4_participation",
+      "b": "standard",
+      "label": "参戦(L4) vs 標準",
+      "bet_overlap": {
+        "overlap_n": 4,
+        "keys_a": 597,
+        "keys_b": 315,
+        "overlap_pct_of_a": 0.006700167504187605,
+        "overlap_pct_of_b": 0.012698412698412698,
+        "jaccard": 0.004405286343612335
+      },
+      "return_correlation": null,
+      "interpretation_overlap": "重複40%未満: 補完的候補",
+      "interpretation_correlation": "—",
+      "wilcoxon": {
+        "available": true,
+        "n_pairs": 856,
+        "statistic": 14164.0,
+        "p_value_two_sided": 8.10117744761167e-11
+      }
+    }
+  ],
+  "pairwise_race": [
+    {
+      "overlap_races": 80,
+      "races_a": 313,
+      "races_b": 80,
+      "jaccard_races": 0.25559105431309903,
+      "overlap_pct_of_a": 0.25559105431309903,
+      "overlap_pct_of_b": 1.0,
+      "a": "standard",
+      "b": "defensive",
+      "label": "標準 vs 別券種"
+    },
+    {
+      "overlap_races": 233,
+      "races_a": 313,
+      "races_b": 325,
+      "jaccard_races": 0.5753086419753086,
+      "overlap_pct_of_a": 0.744408945686901,
+      "overlap_pct_of_b": 0.7169230769230769,
+      "a": "standard",
+      "b": "focus",
+      "label": "標準 vs 利益最大"
+    },
+    {
+      "overlap_races": 38,
+      "races_a": 313,
+      "races_b": 581,
+      "jaccard_races": 0.04439252336448598,
+      "overlap_pct_of_a": 0.12140575079872204,
+      "overlap_pct_of_b": 0.06540447504302926,
+      "a": "standard",
+      "b": "l4_participation",
+      "label": "標準 vs 参戦(L4)"
+    },
+    {
+      "overlap_races": 80,
+      "races_a": 80,
+      "races_b": 325,
+      "jaccard_races": 0.24615384615384617,
+      "overlap_pct_of_a": 1.0,
+      "overlap_pct_of_b": 0.24615384615384617,
+      "a": "defensive",
+      "b": "focus",
+      "label": "別券種 vs 利益最大"
+    },
+    {
+      "overlap_races": 13,
+      "races_a": 80,
+      "races_b": 581,
+      "jaccard_races": 0.020061728395061727,
+      "overlap_pct_of_a": 0.1625,
+      "overlap_pct_of_b": 0.022375215146299483,
+      "a": "defensive",
+      "b": "l4_participation",
+      "label": "別券種 vs 参戦(L4)"
+    },
+    {
+      "overlap_races": 35,
+      "races_a": 325,
+      "races_b": 581,
+      "jaccard_races": 0.040183696900114814,
+      "overlap_pct_of_a": 0.1076923076923077,
+      "overlap_pct_of_b": 0.060240963855421686,
+      "a": "focus",
+      "b": "l4_participation",
+      "label": "利益最大 vs 参戦(L4)"
+    }
+  ]
+}

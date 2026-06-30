@@ -33,13 +33,13 @@ from vanguard.services.tactic_profile import StandardPsychProfile
 
 logger = structlog.get_logger()
 
-LineupMode = Literal["legacy_five", "u4_production"]
+LineupMode = Literal["legacy_five", "u4_production", "u4_plus_trial"]
 
 U4_PROMOTION_REFERENCE = "phase_t_u4_lane_closure_20260611"
 U4_PRESET_PACKAGE_VERSION = "pro_tactic_u4_v1"
 
 U4_PRESET_VERSION_BY_KEY: dict[str, str] = {
-    "standard": "standard_aggressive_u0_v1",
+    "standard": "steady_trial_v1",
     "focus": "gamble_v1",
     "defensive": "def_s2_wide_exclude_v1",
 }
