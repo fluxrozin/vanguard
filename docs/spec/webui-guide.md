@@ -877,15 +877,15 @@ Doctrine Vol.III §07「全プリセット × 採用券種マトリクス」の 
 
 **正本 evidence**: [`stage1_preset_frontend_ui_design_20260620.md`](../analysis/evidence/stage1_preset_frontend_ui_design_20260620.md)
 
-| 項目      | 仕様                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 本番 UI   | **3 択** — 標準 / 利益最大 / 別券種（§9.4.5.1 どおり）                                                                  |
-| 試験 UI   | `NEXT_PUBLIC_TRIAL_PRESET_UI=1` 時に **+2 ボタン**（堅実 · 参戦(L4)）— **選択可**（`VANGUARD_TRIAL_PRESET_API=1` 必須） |
-| API       | `pro_race_tactic=steady` · `l4_participation` — **開発 Shadow のみ** · 本番 TOML 自動反映禁止                           |
-| 実装      | `preset-trial-ui.ts` · `pro-race-tactic-field.tsx`                                                                      |
-| 本番 TOML | **自動反映禁止**                                                                                                        |
+| 項目      | 仕様                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 本番 UI   | **3 択** — 標準 / 利益最大 / 別券種（§9.4.5.1 どおり）                                                                      |
+| 試験 UI   | `NEXT_PUBLIC_TRIAL_PRESET_UI=1` 時に **+2 ボタン**（堅実 · **機会最大**）— **選択可**（`VANGUARD_TRIAL_PRESET_API=1` 必須） |
+| API       | `pro_race_tactic=steady` · `l4_participation` — **開発 Shadow のみ** · 本番 TOML 自動反映禁止                               |
+| 実装      | `preset-trial-ui.ts` · `pro-race-tactic-field.tsx`                                                                          |
+| 本番 TOML | **自動反映禁止**                                                                                                            |
 
-**名称注意**: 本番ボタン「標準」と試験「堅実」は **別スロット**（購入率参考帯 14〜20% vs 6〜8%）。
+**名称注意**: 本番ボタン「標準」と試験「堅実」は **別スロット**（購入率参考帯 6〜8% vs 旧 U4 標準帯）。試験 **`l4_participation`** の UI 表示名は **「機会最大」**（2026-06-26 · Pattern B）。API キーは変更しない。**PATB-5** 以降、本番 3 択は **標準 / 機会最大 / 別券種**（`PATTERN_B_PRO_RACE_TACTIC_UI_CHOICES` 正本 · 現行本番 UI は未切替）。
 
 #### 9.4.6 PLAY 買い方（通常 / 勝負 — **廃止済み 2026-06-04**）
 

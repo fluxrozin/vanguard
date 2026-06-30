@@ -1,6 +1,6 @@
 # Phase T Release B — Live Micro Ops Review
 
-- generated_at: **2026-06-23**
+- generated_at: **2026-06-25**
 - race_date: **2026-06-08**
 - bootstrap: [`phase_t_release_b_live_micro_ops_20260608.md`](./phase_t_release_b_live_micro_ops_20260608.md)
 
@@ -19,9 +19,9 @@
 ## 1. 監査窓
 
 - window events: **325**
-- full log events: **3327**
+- full log events: **3338**
 - purchase_submitted (window): **1**
-- log path: `var/release_b/experimental_events.jsonl`
+- log path: `var/release_b/experimental_events.20260625_083658.bak.jsonl`
 
 ## 2. ログ監査
 

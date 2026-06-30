@@ -18,12 +18,12 @@ Status: **active（管理者限定 · 観察継続）**
 
 ## 2. スコープと禁止事項
 
-| 項目     | 本 GO                                        | 禁止・凍結                       |
-| -------- | -------------------------------------------- | -------------------------------- |
-| UI       | `/race/[id]` の 5 択（標準 + 4 戦術）        | `/pro/*` 復活                    |
-| 実行     | `StandardRuntimeProfile` + `TacticDelta`     | prod 週次 TOML 自動差替          |
-| 観察     | AUD-26 forward 1〜2 週                       | Phase Q 封印窓を採用根拠にしない |
-| 分散戦術 | UI 選択可（Q4 sealed は BT/selector 分析用） | 分散を「正式推奨」にしない       |
+| 項目    | 本 GO                                                                                                                          | 禁止・凍結                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| UI      | `/race/[id]` の **3 択**（標準 / 利益最大 / 別券種）— Phase T U4 本線 · [`webui-guide.md`](../../spec/webui-guide.md) §9.4.5.1 | `/pro/*` 復活 · 保守/分散/積極の live 選択（422） |
+| 実行    | `StandardRuntimeProfile` + `TacticDelta`                                                                                       | prod 週次 TOML 自動差替                           |
+| 観察    | AUD-26 forward 1〜2 週                                                                                                         | Phase Q 封印窓を採用根拠にしない                  |
+| 試験 UI | `NEXT_PUBLIC_TRIAL_PRESET_UI=1` 時のみ +2（堅実 · 参戦L4）— **本番 NAS では通常 OFF**                                          | 試験枠を本番推奨にしない                          |
 
 ---
 
@@ -80,13 +80,19 @@ bash scripts/ops/tactic_v3_operator_prod_activation.sh
 
 ---
 
-## 6. 目視確認（1 レース × 各戦術）
+## 6. 目視確認（1 レース × U4 本線 3 戦術）
+
+> **改訂（2026-06-25）**: Phase T U4（2026-06-11）以降、本番 Operator UI は **3 択** のみ。旧 §6 の「標準 + 保守/分散/積極/勝負（5 択）」は **実施不可** — [U4 closure](./phase_t_u4_lane_closure_20260611.md) · [`webui-guide.md`](../../spec/webui-guide.md) §9.4.5.1
 
 1. `https://keiba-lab.com/` に管理者でログイン
 2. 開催日 → レース → `/race/[race_id]`
-3. 戦術を **標準 → 保守 → 分散 → 積極 → 勝負** と切替
-4. 予測実行後、snapshot に `tactic_profile_version: "v3"` があること
-5. v2 保存 snapshot の `aggressive` は **「勝負（旧:積極）」** 表示のまま（後方互換）
+3. 戦術を **標準 → 利益最大 → 別券種** と切替（画面上の **3 ボタンすべて**）
+4. 各切替のあと **予測実行** し、応答 snapshot に `tactic_profile_version: "v3"` があること
+5. （任意）v2 保存 snapshot の `aggressive` は **「勝負（旧:積極）」** 表示のまま（後方互換）
+
+**本線外（UI 非表示 · API 422）**: `conservative` · `diversify` · `aggressive` — BT 参照用のみ。目視で切替確認 **不要**。
+
+**機械 smoke**（§5）はバックエンド 4 Delta プロファイルの解決を検証する。UI ボタン数とは独立である。
 
 ---
 
@@ -113,8 +119,11 @@ bash scripts/ops/tactic_v3_operator_prod_activation.sh
 
 ## 9. 実施ログ
 
-| 日付       | 実施者 | 内容                                                | 結果                                                                                                                     |
-| ---------- | ------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 2026-06-08 | —      | Operator 本番試用 GO 宣言 · ops スクリプト追加      | 文書化完了 · NAS 反映は運用者実施                                                                                        |
-| 2026-06-23 | —      | AUD-26 チェックポイント（約 2 週）· 機械 smoke PASS | [`tactic_preset_v3_operator_observation_20260623.md`](./tactic_preset_v3_operator_observation_20260623.md)               |
-| 2026-06-23 | —      | §3 即時タスク再確認 · 機械 smoke PASS               | [`tactic_preset_v3_operator_observation_20260623_batch2.md`](./tactic_preset_v3_operator_observation_20260623_batch2.md) |
+| 日付       | 実施者 | 内容                                                       | 結果                                                                                                                         |
+| ---------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-08 | —      | Operator 本番試用 GO 宣言 · ops スクリプト追加             | 文書化完了 · NAS 反映は運用者実施                                                                                            |
+| 2026-06-23 | —      | AUD-26 チェックポイント（約 2 週）· 機械 smoke PASS        | [`tactic_preset_v3_operator_observation_20260623.md`](./tactic_preset_v3_operator_observation_20260623.md)                   |
+| 2026-06-23 | —      | §3 即時タスク再確認 · 機械 smoke PASS                      | [`tactic_preset_v3_operator_observation_20260623_batch2.md`](./tactic_preset_v3_operator_observation_20260623_batch2.md)     |
+| 2026-06-25 | —      | §6 · §2 UI を U4 **3 択** に改訂（旧 5 択手順は obsolete） | 本節 §6 · [`operations-guide.md`](../../guide/operations-guide.md) §3.1.2                                                    |
+| 2026-06-25 | 運用者 | **NAS 目視** — §6 改訂（1 レース × 3 戦術 · v3 確認）      | ✅ PASS — [`tactic_preset_v3_operator_observation_20260625_nas.md`](./tactic_preset_v3_operator_observation_20260625_nas.md) |
+| 2026-06-25 | —      | AUD-26 **週次 KPI** メモ · 機械 smoke PASS                 | [`tactic_preset_v3_operator_observation_20260625_weekly.md`](./tactic_preset_v3_operator_observation_20260625_weekly.md)     |

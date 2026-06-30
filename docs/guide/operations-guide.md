@@ -513,12 +513,12 @@ uv run task app:verify-bet-type-spec-staging
 
 管理者のみが利用する Operator UI（`/` · `/race/[id]`）で **戦術プリセット v3** を試用する手順。Phase Q 正式 GO ではなく **AUD-26 観察** の位置づけ。
 
-| 段階                | 手順                                                                              | 完了条件                             |
-| ------------------- | --------------------------------------------------------------------------------- | ------------------------------------ |
-| 1. 開発ホスト smoke | `uv run task ops:tactic-v3-operator-prod-activation`                              | exit 0 · 4 戦術 v3 PASS              |
-| 2. NAS 反映         | `git pull` → `bash scripts/deploy/deploy-vanguard.sh "${PROJECT_PATH}"`           | `/health` 200                        |
-| 3. NAS smoke        | `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py` | exit 0                               |
-| 4. 目視             | 管理者ログイン → `/race/[id]` で戦術 5 択                                         | snapshot `tactic_profile_version=v3` |
+| 段階                | 手順                                                                                      | 完了条件                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1. 開発ホスト smoke | `uv run task ops:tactic-v3-operator-prod-activation`                                      | exit 0 · バックエンド 4 Delta v3 PASS（UI ボタン数とは独立） |
+| 2. NAS 反映         | `git pull` → `bash scripts/deploy/deploy-vanguard.sh "${PROJECT_PATH}"`                   | `/health` 200                                                |
+| 3. NAS smoke        | `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py`         | exit 0                                                       |
+| 4. 目視             | 管理者ログイン → `/race/[id]` で **U4 本線 3 択**（標準 / 利益最大 / 別券種）各で予測実行 | 各 snapshot `tactic_profile_version=v3`                      |
 
 正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26**。
 

@@ -1,6 +1,6 @@
 # Phase T Release B — Live Micro Experiment Readiness
 
-- generated_at: **2026-06-07**
+- generated_at: **2026-06-25**
 - 前提: [`phase_t_release_b_dry_run_log_review_20260605.md`](./phase_t_release_b_dry_run_log_review_20260605.md)
 
 ## 0. Verdict
@@ -49,15 +49,14 @@
 ## 4. 本番設定の非変更
 
 - portfolio TOML: `artifacts/portfolio_opt/best_portfolio_config.toml`
-- sha256 (記録): `a6acc300e80a6a51…`
+- sha256 (記録): `afc09623e3e9b14c…`
 - production_activation: **False**
 
 ## 5. 次の運用
 
-1. 運用ドリル + ログ監査 — [`phase_t_release_b_live_micro_ops_20260608.md`](./phase_t_release_b_live_micro_ops_20260608.md)
-2. 開催日に evaluate (dry-run) → ガード OK の馬のみ人手で購入
-3. `manual-purchase` で submitted / result を記録
-4. 日次で JSONL 完全性・予算・rollback を確認
-5. Release C (T-G6) は別工程 · 新 sealed holdout 必須
+1. 開催日に evaluate (dry-run) → ガード OK の馬のみ人手で購入
+2. `manual-purchase` で submitted / result を記録
+3. 日次で JSONL 完全性・予算・rollback を確認
+4. Release C (T-G6) は別工程 · 新 sealed holdout 必須
 
 JSON 正本: `artifacts/monitoring/phase_t_release_b_live_micro_experiment_readiness_20260608.json`

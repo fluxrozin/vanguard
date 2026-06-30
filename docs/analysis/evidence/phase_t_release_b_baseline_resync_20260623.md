@@ -35,3 +35,5 @@ uv run task analysis:run-phase-t-release-b-live-micro-ops -- --mode review --rac
 ## 判定
 
 Release B 手動購入ログ監査は **再開可能**。以降の review は現行本番 TOML を baseline とする。
+
+**追記（2026-06-25）**: 本 JSON への SHA 反映は同日の [`phase_t_release_b_log_remediation_20260625.md`](./phase_t_release_b_log_remediation_20260625.md) で実施。dry-run 再監査 **PASS**。
