@@ -43,9 +43,14 @@ def test_run_checks_pass_with_shadow_dual(tmp_path: Path, mocker: MockerFixture)
     manifest_dir.mkdir(parents=True)
     (manifest_dir / "cal_live_1_shadow_pilot_manifest.json").write_text("{}", encoding="utf-8")
 
-    mocker.patch.dict("os.environ", {"VANGUARD_STAGE1_CALIBRATION_LAYER": "shadow_dual"})
+    mocker.patch.dict(
+        "os.environ",
+        {
+            "VANGUARD_STAGE1_CALIBRATION_LAYER": "shadow_dual",
+            "VANGUARD_MODELS_DIR": str(models_dir),
+        },
+    )
     manifest_path = manifest_dir / "cal_live_1_shadow_pilot_manifest.json"
-    mocker.patch("scripts.verify_cal_live_1_shadow_dual._models_dir", return_value=models_dir)
     mocker.patch("scripts.verify_cal_live_1_shadow_dual.DEFAULT_MANIFEST", manifest_path)
 
     results = run_checks(require_shadow_dual=True)
