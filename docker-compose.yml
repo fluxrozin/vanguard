@@ -68,6 +68,8 @@ services:
       # C#25 BetTypeSpec（案 C）— 既定 OFF。有効化は .env（NAS 本番）または docker-compose.dev.yml（WSL）
       - VANGUARD_BET_TYPE_SPEC=${VANGUARD_BET_TYPE_SPEC:-0}
       - VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL=${VANGUARD_BET_TYPE_SPEC_BUDGET_NEUTRAL:-0}
+      # CAL-LIVE-1: wf_default（省略可）| shadow_dual（観測）| eval_lomo_platt（合議後のみ）
+      - VANGUARD_STAGE1_CALIBRATION_LAYER=${VANGUARD_STAGE1_CALIBRATION_LAYER:-wf_default}
       - VANGUARD_APP_DATABASE_URL=postgresql://${VANGUARD_APP_DB_USER:-vanguard_app}:${VANGUARD_APP_DB_PASSWORD}@app-db:5432/vanguard_app
       # structlog / uvicorn のログ行時刻を JST に揃える（Vector の ./logs/*.log は message のみ出力）
       - TZ=Asia/Tokyo

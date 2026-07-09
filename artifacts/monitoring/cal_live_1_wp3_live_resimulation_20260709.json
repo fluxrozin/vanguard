@@ -1,0 +1,2901 @@
+{
+  "generated_at": "2026-07-09T02:46:27.837770+00:00",
+  "approach": "cal_live_1_wp3_live_resimulation",
+  "lane_id": "CAL-LIVE-1",
+  "race_dates": [
+    "2026-07-04",
+    "2026-07-05"
+  ],
+  "production_min_confidence_gap": 0.09963795977435588,
+  "production_min_race_ev": 0.09684028990128832,
+  "json_path": "artifacts/monitoring/cal_live_1_wp3_live_resimulation_20260709.json",
+  "race_rows": [
+    {
+      "race_id": "202607040201",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0027783930241694343,
+        "live_calibrated_normalized": 0.010052039500129867,
+        "live_entry_metrics": 0.20092700000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040202",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03638710482198021,
+        "live_calibrated_normalized": 0.037545690801432746,
+        "live_entry_metrics": 0.037545999999999996
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040203",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03235746192506661,
+        "live_calibrated_normalized": 0.01572247965254725,
+        "live_entry_metrics": 0.015722000000000014
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040204",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.011497503782112325,
+        "live_calibrated_normalized": 0.012687989153924134,
+        "live_entry_metrics": 0.012688000000000005
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040205",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.02511364540081462,
+        "live_calibrated_normalized": 0.06397762427496409,
+        "live_entry_metrics": 0.06397799999999998
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040206",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.022034501728636954,
+        "live_calibrated_normalized": 0.03438186316163881,
+        "live_entry_metrics": 0.034381999999999996
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040207",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.06061388694873587,
+        "live_calibrated_normalized": 0.0361420028658985,
+        "live_entry_metrics": 0.03614200000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040208",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.07357033189228032,
+        "live_calibrated_normalized": 0.0819589083586626,
+        "live_entry_metrics": 0.081959
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040209",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.019094764963301758,
+        "live_calibrated_normalized": 0.0228965963035353,
+        "live_entry_metrics": 0.022897
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040210",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.016059364076227017,
+        "live_calibrated_normalized": 0.030459670561722746,
+        "live_entry_metrics": 0.03046
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040211",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.019351733696450213,
+        "live_calibrated_normalized": 0.014872968131307479,
+        "live_entry_metrics": 0.014872999999999997
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040212",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.11448617558448326,
+        "live_calibrated_normalized": 0.1286890531842162,
+        "live_entry_metrics": 0.128689
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040301",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.1255367547298606,
+        "live_calibrated_normalized": 0.1276146403434485,
+        "live_entry_metrics": 0.127615
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040302",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03982086977177099,
+        "live_calibrated_normalized": 0.0605258496413508,
+        "live_entry_metrics": 0.060524999999999995
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040303",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.04840563623541555,
+        "live_calibrated_normalized": 0.06329872405015352,
+        "live_entry_metrics": 0.06329900000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040304",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.039523781565264274,
+        "live_calibrated_normalized": 0.038191350660336534,
+        "live_entry_metrics": 0.03819099999999999
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040305",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.007125455533888186,
+        "live_calibrated_normalized": 0.030734423886754098,
+        "live_entry_metrics": 0.030733999999999997
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040306",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.013251157277389805,
+        "live_calibrated_normalized": 0.016614873149350756,
+        "live_entry_metrics": 0.23902600000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040307",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.05186340834315903,
+        "live_calibrated_normalized": 0.08820228372526548,
+        "live_entry_metrics": 0.088202
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040308",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.04207621844530118,
+        "live_calibrated_normalized": 0.03731245906086629,
+        "live_entry_metrics": 0.037313
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040309",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.15568961464149325,
+        "live_calibrated_normalized": 0.16541038477286515,
+        "live_entry_metrics": 0.16541000000000003
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040310",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.05645171073832686,
+        "live_calibrated_normalized": 0.0590937203617905,
+        "live_entry_metrics": 0.09665299999999999
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040311",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03349398584684987,
+        "live_calibrated_normalized": 0.007304120399917596,
+        "live_entry_metrics": 0.007304000000000005
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607040312",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.059875176627299465,
+        "live_calibrated_normalized": 0.07132263648926035,
+        "live_entry_metrics": 0.07132200000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041001",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 3,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.01007291187952769,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041002",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03671928879573705,
+        "live_calibrated_normalized": 0.041136156012705136,
+        "live_entry_metrics": 0.04113700000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041003",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.05788516482223158,
+        "live_calibrated_normalized": 0.06832924129190579,
+        "live_entry_metrics": 0.068329
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041004",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.030110611484451322,
+        "live_calibrated_normalized": 0.035350583204012825,
+        "live_entry_metrics": 0.03535100000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041005",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.019207020845200234,
+        "live_calibrated_normalized": 0.018764786956744856,
+        "live_entry_metrics": 0.018764000000000003
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041006",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.00611546699453093,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041007",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0049197887311650534,
+        "live_calibrated_normalized": 0.008162027187363419,
+        "live_entry_metrics": 0.156964
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041008",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0337695181752959,
+        "live_calibrated_normalized": 0.04600982555797872,
+        "live_entry_metrics": 0.046008999999999994
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041009",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.02406904537118751,
+        "live_calibrated_normalized": 0.0498662298209856,
+        "live_entry_metrics": 0.049865999999999994
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041010",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03102408534363027,
+        "live_calibrated_normalized": 0.048013340138104946,
+        "live_entry_metrics": 0.048013
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041011",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.07692030811428428,
+        "live_calibrated_normalized": 0.07005662442317516,
+        "live_entry_metrics": 0.070057
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607041012",
+      "race_date": "2026-07-04",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.022380371437903168,
+        "live_calibrated_normalized": 0.04105121052297736,
+        "live_entry_metrics": 0.041051000000000004
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050201",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0017079035790627806,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050202",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.030668625758185936,
+        "live_calibrated_normalized": 0.04289710100540278,
+        "live_entry_metrics": 0.272196
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050203",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.013518316848236622,
+        "live_calibrated_normalized": 0.004769236824966466,
+        "live_entry_metrics": 0.0047689999999999955
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050204",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.001295546030048736,
+        "live_calibrated_normalized": 0.007862865209847969,
+        "live_entry_metrics": 0.033213999999999994
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050205",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 4,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.01605279187162245,
+        "live_calibrated_normalized": 0.06491904023026951,
+        "live_entry_metrics": 0.064919
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050206",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.007162086473041812,
+        "live_calibrated_normalized": 0.004390817139868025,
+        "live_entry_metrics": 0.164142
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050207",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.006002592180483324,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050208",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.014346709149510417,
+        "live_calibrated_normalized": 0.011715803670546338,
+        "live_entry_metrics": 0.011716000000000004
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050209",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.019367986086801042,
+        "live_calibrated_normalized": 0.028808981838242542,
+        "live_entry_metrics": 0.028809
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050210",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.017049751872966937,
+        "live_calibrated_normalized": 0.03517035324904447,
+        "live_entry_metrics": 0.03517000000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050211",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.001097428794095412,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050212",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.051215323019977554,
+        "live_calibrated_normalized": 0.0361424722045707,
+        "live_entry_metrics": 0.03614200000000001
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050301",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.002012997139972675,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050302",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.066151961226795,
+        "live_calibrated_normalized": 0.054630828628471684,
+        "live_entry_metrics": 0.054629999999999984
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050303",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.04803013033197637,
+        "live_calibrated_normalized": 0.0522422531242661,
+        "live_entry_metrics": 0.052242
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050304",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0023475470314393287,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050305",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0016665092458078568,
+        "live_calibrated_normalized": 0.004743083036381976,
+        "live_entry_metrics": 0.004743999999999998
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050306",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.04597449040797413,
+        "live_calibrated_normalized": 0.029841619924296903,
+        "live_entry_metrics": 0.029841000000000006
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050307",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.016979410028101882,
+        "live_calibrated_normalized": 0.03748273853087321,
+        "live_entry_metrics": 0.037483
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050308",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.02136242179781847,
+        "live_calibrated_normalized": 0.025964298932395435,
+        "live_entry_metrics": 0.248222
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050309",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.022066509640499846,
+        "live_calibrated_normalized": 0.018898844725100103,
+        "live_entry_metrics": 0.10348100000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050310",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "BET",
+      "no_bet_reason_code": null,
+      "adopted_ticket_count": 1,
+      "reference_ticket_count": 0,
+      "portfolio_gate_reasons": [],
+      "gaps_by_variant": {
+        "raw_normalized": 0.1462979558239027,
+        "live_calibrated_normalized": 0.16351236197990981,
+        "live_entry_metrics": 0.16351299999999996
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050311",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03775840210857148,
+        "live_calibrated_normalized": 0.031476432233316726,
+        "live_entry_metrics": 0.03147699999999999
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607050312",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.01070316635624248,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051001",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.002574562361081695,
+        "live_calibrated_normalized": 0.0063300198178725675,
+        "live_entry_metrics": 0.006330000000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051002",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0007314004000628926,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051003",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.005442704304814083,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051004",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 2,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.0008872279347946627,
+        "live_calibrated_normalized": 0.0,
+        "live_entry_metrics": 0.0
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051005",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03927829042283541,
+        "live_calibrated_normalized": 0.057400680274278984,
+        "live_entry_metrics": 0.057400999999999994
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051006",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.05782253887089453,
+        "live_calibrated_normalized": 0.07055358898119378,
+        "live_entry_metrics": 0.070554
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051007",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.03755490342300856,
+        "live_calibrated_normalized": 0.03116420375825832,
+        "live_entry_metrics": 0.031165000000000012
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051008",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.06018926885727485,
+        "live_calibrated_normalized": 0.08172473320531265,
+        "live_entry_metrics": 0.08172399999999999
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051009",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.13769784980010058,
+        "live_calibrated_normalized": 0.1313206110089816,
+        "live_entry_metrics": 0.13132100000000002
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051010",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.02603735599097047,
+        "live_calibrated_normalized": 0.012923993944783968,
+        "live_entry_metrics": 0.012923999999999991
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051011",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.06122588394709767,
+        "live_calibrated_normalized": 0.08089367525694437,
+        "live_entry_metrics": 0.080894
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    },
+    {
+      "race_id": "202607051012",
+      "race_date": "2026-07-05",
+      "status": "ok",
+      "ml_status": "ok",
+      "calibration_method": "isotonic",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "adopted_ticket_count": 0,
+      "reference_ticket_count": 1,
+      "portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "gaps_by_variant": {
+        "raw_normalized": 0.02442344779616018,
+        "live_calibrated_normalized": 0.047267406730175404,
+        "live_entry_metrics": 0.047266999999999976
+      },
+      "threshold_pass": {
+        "raw_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_calibrated_normalized": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "live_entry_metrics": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "only_min_confidence_gap_blocker": false
+    }
+  ],
+  "summary": {
+    "n_races_total": 72,
+    "n_races_ok": 72,
+    "by_race_date": {
+      "2026-07-04": 36,
+      "2026-07-05": 36
+    },
+    "decision_counts": {
+      "NO_BET": 71,
+      "BET": 1
+    },
+    "no_bet_reason_counts": {
+      "EV_BELOW_THRESHOLD": 13,
+      "MIN_CONFIDENCE_GAP": 50,
+      "RACE_TYPE_SKIP": 8
+    },
+    "adopted_ticket_rate": 0.013888888888888888,
+    "summary_by_variant": {
+      "raw_normalized": {
+        "n_races": 72,
+        "gap_p50": 0.0247685465984874,
+        "gap_p90": 0.06565935349882525,
+        "gap_mean": 0.03492158634038408,
+        "gap_zero_rate": 0.0,
+        "min_confidence_gap_fire_rate": 0.9305555555555556,
+        "threshold_pass_rates": {
+          "0.10": {
+            "pass_count": 5,
+            "pass_rate": 0.06944444444444445,
+            "threshold": 0.1
+          },
+          "0.07": {
+            "pass_count": 7,
+            "pass_rate": 0.09722222222222222,
+            "threshold": 0.07
+          },
+          "0.05": {
+            "pass_count": 17,
+            "pass_rate": 0.2361111111111111,
+            "threshold": 0.05
+          }
+        }
+      },
+      "live_calibrated_normalized": {
+        "n_races": 72,
+        "gap_p50": 0.03477610820534164,
+        "gap_p90": 0.08164162741047581,
+        "gap_mean": 0.039677783653789794,
+        "gap_zero_rate": 0.1527777777777778,
+        "min_confidence_gap_fire_rate": 0.9305555555555556,
+        "threshold_pass_rates": {
+          "0.10": {
+            "pass_count": 5,
+            "pass_rate": 0.06944444444444445,
+            "threshold": 0.1
+          },
+          "0.07": {
+            "pass_count": 12,
+            "pass_rate": 0.16666666666666666,
+            "threshold": 0.07
+          },
+          "0.05": {
+            "pass_count": 21,
+            "pass_rate": 0.2916666666666667,
+            "threshold": 0.05
+          }
+        }
+      },
+      "live_entry_metrics": {
+        "n_races": 72,
+        "gap_p50": 0.0375145,
+        "gap_p90": 0.15439969999999995,
+        "gap_mean": 0.05802344444444444,
+        "gap_zero_rate": 0.1527777777777778,
+        "min_confidence_gap_fire_rate": 0.8333333333333334,
+        "threshold_pass_rates": {
+          "0.10": {
+            "pass_count": 12,
+            "pass_rate": 0.16666666666666666,
+            "threshold": 0.1
+          },
+          "0.07": {
+            "pass_count": 20,
+            "pass_rate": 0.2777777777777778,
+            "threshold": 0.07
+          },
+          "0.05": {
+            "pass_count": 28,
+            "pass_rate": 0.3888888888888889,
+            "threshold": 0.05
+          }
+        }
+      }
+    },
+    "gap_only_blocker_count": 0,
+    "counterfactual_bet_rate_if_only_gap": {
+      "0.10": 0.0,
+      "0.07": 0.0,
+      "0.05": 0.0
+    }
+  }
+}

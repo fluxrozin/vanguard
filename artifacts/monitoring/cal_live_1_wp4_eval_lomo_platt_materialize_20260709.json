@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-07-09T02:54:26.530028+00:00",
+  "approach": "cal_live_1_wp4_materialize_eval_lomo_platt",
+  "oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "output_path": "artifacts/models/stage1_calibrator_eval_lomo_platt.joblib",
+  "json_path": "artifacts/monitoring/cal_live_1_wp4_eval_lomo_platt_materialize_20260709.json",
+  "metadata": {
+    "approach": "cal_live_1_wp4_materialize_eval_lomo_platt",
+    "source_oof": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+    "n_rows": 136962,
+    "n_eval_rows": 57186,
+    "n_month_models": 16,
+    "months": [
+      "2023-07",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-01",
+      "2025-02"
+    ],
+    "generated_at": "2026-07-09T02:54:26.527062+00:00"
+  }
+}

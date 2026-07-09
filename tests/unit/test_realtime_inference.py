@@ -358,6 +358,73 @@ class TestInferenceEngine:
         p_probs = np.array([p for _hn, p in plain.predictions])
         assert not np.allclose(b_probs, p_probs, rtol=1e-6, atol=1e-6)
 
+    def test_predict_race_honors_calibration_layer_env(self, tmp_path: Path, mocker: MockerFixture) -> None:
+        """eval_lomo_platt レイヤ指定時に校正経路が切り替わること."""
+        import joblib
+        import lightgbm as lgb
+
+        from vanguard.services.inference_engine import (
+            RaceScoreLayers,
+            RealtimeMlEngineResult,
+            invalidate_cache,
+            predict_race_score_layers,
+        )
+        from vanguard.services.realtime_features import SingleRaceFeaturesBuildResult
+
+        invalidate_cache()
+        rng = np.random.default_rng(55)
+        model = lgb.LGBMClassifier(n_estimators=5, verbosity=-1)
+        x_train = pd.DataFrame(rng.random((50, 3)), columns=["f1", "f2", "f3"])
+        y_train = (rng.random(50) > 0.5).astype(int)
+        model.fit(x_train, y_train)
+
+        models_dir = tmp_path / "models_layer"
+        models_dir.mkdir()
+        joblib.dump(model, models_dir / "stage1_model.joblib")
+        joblib.dump({"calibrator": None, "method": "none"}, models_dir / "stage1_calibrator.joblib")
+        joblib.dump({"te_maps": {}, "global_mean": 0.1}, models_dir / "stage1_te_maps.joblib")
+        (models_dir / "stage1_feature_columns.json").write_text(json.dumps(["f1", "f2", "f3"]))
+
+        from sklearn.linear_model import LogisticRegression
+
+        platt = LogisticRegression(C=1e10, solver="lbfgs", max_iter=200)
+        platt.fit(np.array([[0.2], [0.8]]), np.array([0, 1]))
+        eval_payload = {
+            "schema_version": 1,
+            "layer_id": "eval_lomo_platt",
+            "method": "platt_by_month",
+            "default_calibrator": platt,
+            "month_calibrators": {"2026-07": platt},
+            "metadata": {},
+        }
+        joblib.dump(eval_payload, models_dir / "stage1_calibrator_eval_lomo_platt.joblib")
+
+        mock_feat_df = pd.DataFrame(
+            {
+                "race_id": ["202607040201"] * 3,
+                "horse_number": [1, 2, 3],
+                "horse_cd": ["H1", "H2", "H3"],
+                "f1": rng.random(3),
+                "f2": rng.random(3),
+                "f3": rng.random(3),
+            }
+        )
+
+        mocker.patch("vanguard.services.inference_engine._resolve_models_dir", return_value=models_dir)
+        mocker.patch(
+            "vanguard.services.inference_engine.build_single_race_features",
+            return_value=SingleRaceFeaturesBuildResult(mock_feat_df),
+        )
+        mocker.patch.dict("os.environ", {"VANGUARD_STAGE1_CALIBRATION_LAYER": "shadow_dual"})
+
+        invalidate_cache()
+        layers = predict_race_score_layers("202607040201")
+        assert not isinstance(layers, RealtimeMlEngineResult)
+        assert isinstance(layers, RaceScoreLayers)
+        assert layers.active_calibration_layer_id == "shadow_dual"
+        assert layers.alternate_calibrated_proba_by_horse is not None
+        assert layers.alternate_calibration_method == "eval_lomo_platt:2026-07"
+
     def test_predict_race_disables_ranker_when_column_names_mismatch(
         self, tmp_path: Path, mocker: MockerFixture
     ) -> None:

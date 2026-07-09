@@ -25,6 +25,16 @@ from vanguard.analysis.features import get_target_encoding_keys
 from vanguard.analysis.layer1_t6_market_features import infer_layer1_t6_market_stage_from_feature_columns
 from vanguard.analysis.model import _softmax_by_race
 from vanguard.services.realtime_features import build_single_race_features
+from vanguard.services.stage1_calibration_layer import (
+    EvalLomoPlattBundle,
+    Stage1CalibrationLayerId,
+    WfCalibratorBundle,
+    apply_stage1_calibration_layers,
+    apply_wf_calibration,
+    load_eval_lomo_platt_bundle,
+    load_wf_calibrator_bundle,
+    resolve_active_layer_id,
+)
 
 logger = structlog.get_logger()
 
@@ -43,6 +53,19 @@ class RealtimeMlEngineResult:
     failure_message: str | None = None
     failure_detail_code: str | None = None
     failure_detail_message: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class RaceScoreLayers:
+    """1 レース分の生スコアと校正後スコア (レース内未正規化)."""
+
+    horse_numbers: list[int]
+    raw_proba_by_horse: dict[int, float]
+    calibrated_proba_by_horse: dict[int, float]
+    calibration_method: str
+    active_calibration_layer_id: str = "wf_default"
+    alternate_calibrated_proba_by_horse: dict[int, float] | None = None
+    alternate_calibration_method: str | None = None
 
 
 _MODELS_DIR_DEFAULT = "artifacts/models"
@@ -74,6 +97,9 @@ class _InferenceEngineState:
         xgboost_model: Any | None = None,
         stack_meta: Any | None = None,
         stack_meta_include_xgboost: bool = False,
+        wf_calibrator_bundle: WfCalibratorBundle | None = None,
+        calibration_layer_id: Stage1CalibrationLayerId = "wf_default",
+        eval_lomo_bundle: EvalLomoPlattBundle | None = None,
     ) -> None:
         self.lgbm_model = lgbm_model
         self.calibrator = calibrator
@@ -89,6 +115,12 @@ class _InferenceEngineState:
         self.xgboost_model = xgboost_model
         self.stack_meta = stack_meta
         self.stack_meta_include_xgboost = stack_meta_include_xgboost
+        self.wf_calibrator_bundle = wf_calibrator_bundle or WfCalibratorBundle(
+            calibrator=calibrator,
+            method=calibration_method,
+        )
+        self.calibration_layer_id = calibration_layer_id
+        self.eval_lomo_bundle = eval_lomo_bundle
 
 
 def _lgbm_sklearn_feature_names(est: Any) -> list[str] | None:
@@ -175,6 +207,17 @@ def _load_engine() -> _InferenceEngineState | None:
         calibrator_path = models_dir / "stage1_calibrator.joblib"
         if calibrator_path.exists():
             calibrator_data = joblib.load(calibrator_path)
+
+        wf_bundle = load_wf_calibrator_bundle(models_dir)
+        layer_id = resolve_active_layer_id()
+        eval_lomo_bundle = load_eval_lomo_platt_bundle(models_dir) if layer_id != "wf_default" else None
+        effective_layer_id = layer_id
+        if layer_id == "eval_lomo_platt" and eval_lomo_bundle is None:
+            logger.warning(
+                "eval_lomo_platt 成果物が無いため wf_default で起動",
+                models_dir=str(models_dir),
+            )
+            effective_layer_id = "wf_default"
 
         te_data_raw: object = {"te_maps": {}, "global_mean": 0.0}
         te_path = models_dir / "stage1_te_maps.joblib"
@@ -340,6 +383,9 @@ def _load_engine() -> _InferenceEngineState | None:
             xgboost_model=xgboost_model,
             stack_meta=stack_meta,
             stack_meta_include_xgboost=stack_meta_include_xgboost,
+            wf_calibrator_bundle=wf_bundle,
+            calibration_layer_id=effective_layer_id,
+            eval_lomo_bundle=eval_lomo_bundle,
         )
         rank_blend_on = ranking_ranker is not None and ranking_aux_mode == "blend" and ranking_aux_weight > 0.01
         tree_blend_on = tree_blend_weights is not None
@@ -349,6 +395,7 @@ def _load_engine() -> _InferenceEngineState | None:
             model_path=str(model_path),
             n_features=len(feature_columns),
             calibration=_cached_engine.calibration_method,
+            calibration_layer=_cached_engine.calibration_layer_id,
             ranking_aux_enabled=rank_blend_on,
             tree_blend_enabled=tree_blend_on,
             stack_meta_enabled=stack_meta_on,
@@ -382,6 +429,20 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
         成功時は predictions に (horse_number, pred_proba) のリスト。
         失敗時は predictions が None で failure_code / failure_message が埋まる。
     """
+    layers = _infer_race_score_layers(race_id)
+    if isinstance(layers, RealtimeMlEngineResult):
+        return layers
+    results = list(zip(layers.horse_numbers, layers.calibrated_proba_by_horse.values(), strict=True))
+    logger.info("リアルタイム推論完了", race_id=race_id, n_entries=len(results))
+    return RealtimeMlEngineResult(predictions=results, failure_code=None, failure_message=None)
+
+
+def predict_race_score_layers(race_id: str) -> RaceScoreLayers | RealtimeMlEngineResult:
+    """生スコアと校正後スコアを返す (監査・CAL-LIVE 再シミュ用)."""
+    return _infer_race_score_layers(race_id)
+
+
+def _infer_race_score_layers(race_id: str) -> RaceScoreLayers | RealtimeMlEngineResult:
     engine = _load_engine()
     if engine is None:
         model_path = _resolve_models_dir() / "stage1_model.joblib"
@@ -499,12 +560,32 @@ def predict_race(race_id: str) -> RealtimeMlEngineResult:
             logger.warning("補助 rank ブレンドに失敗したため分類器のみ使用", race_id=race_id, exc_info=True)
             raw_proba = raw_tree
 
-    calibrated = _apply_calibration(raw_proba, engine)
+    cal_result = apply_stage1_calibration_layers(
+        raw_proba,
+        layer_id=engine.calibration_layer_id,
+        wf_bundle=engine.wf_calibrator_bundle,
+        eval_lomo_bundle=engine.eval_lomo_bundle,
+        race_id=race_id,
+    )
+    calibrated = cal_result.calibrated
 
     horse_numbers = feat_df["horse_number"].astype(int).tolist()
-    results = list(zip(horse_numbers, calibrated.tolist(), strict=True))
-    logger.info("リアルタイム推論完了", race_id=race_id, n_entries=len(results))
-    return RealtimeMlEngineResult(predictions=results, failure_code=None, failure_message=None)
+    raw_by_horse = {hn: float(p) for hn, p in zip(horse_numbers, raw_proba.tolist(), strict=True)}
+    cal_by_horse = {hn: float(p) for hn, p in zip(horse_numbers, calibrated.tolist(), strict=True)}
+    alt_by_horse: dict[int, float] | None = None
+    if cal_result.alternate_calibrated is not None:
+        alt_by_horse = {
+            hn: float(p) for hn, p in zip(horse_numbers, cal_result.alternate_calibrated.tolist(), strict=True)
+        }
+    return RaceScoreLayers(
+        horse_numbers=horse_numbers,
+        raw_proba_by_horse=raw_by_horse,
+        calibrated_proba_by_horse=cal_by_horse,
+        calibration_method=cal_result.effective_method,
+        active_calibration_layer_id=cal_result.active_layer_id,
+        alternate_calibrated_proba_by_horse=alt_by_horse,
+        alternate_calibration_method=cal_result.alternate_method,
+    )
 
 
 def _apply_target_encoding(df: pd.DataFrame, engine: _InferenceEngineState) -> pd.DataFrame:
@@ -521,16 +602,5 @@ def _apply_target_encoding(df: pd.DataFrame, engine: _InferenceEngineState) -> p
 
 
 def _apply_calibration(raw_proba: np.ndarray, engine: _InferenceEngineState) -> np.ndarray:
-    """保存済みキャリブレーターで予測確率を補正する."""
-    if engine.calibrator is None or engine.calibration_method == "none":
-        return raw_proba
-
-    try:
-        if engine.calibration_method == "isotonic":
-            return engine.calibrator.predict(raw_proba)
-        if engine.calibration_method == "platt":
-            return engine.calibrator.predict_proba(raw_proba.reshape(-1, 1))[:, 1]
-    except Exception:
-        logger.warning("キャリブレーション適用に失敗、生予測を使用", exc_info=True)
-
-    return raw_proba
+    """保存済みキャリブレーターで予測確率を補正する (後方互換ラッパー)."""
+    return apply_wf_calibration(raw_proba, engine.wf_calibrator_bundle)

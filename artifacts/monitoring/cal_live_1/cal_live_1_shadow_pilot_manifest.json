@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-07-09T03:09:18.982478+00:00",
+  "lane_id": "CAL-LIVE-1",
+  "method": "cal_live_1_shadow_pilot_manifest",
+  "status": "shadow_observation_open",
+  "production_toml_auto_apply": false,
+  "calibration_layer_env": "VANGUARD_STAGE1_CALIBRATION_LAYER",
+  "shadow_mode": "shadow_dual",
+  "production_mode": "wf_default",
+  "candidate_layer": "eval_lomo_platt",
+  "artifact": {
+    "eval_lomo_platt": "artifacts/models/stage1_calibrator_eval_lomo_platt.joblib",
+    "wf_default": "artifacts/models/stage1_calibrator.joblib"
+  },
+  "council_evidence": {
+    "entry": "docs/analysis/evidence/stage1_live_calibration_remediation_entry_20260709.md",
+    "minutes": "docs/analysis/evidence/stage1_live_calibration_council_minutes_20260709.md",
+    "adoption_proposal": "docs/analysis/evidence/stage1_live_calibration_adoption_proposal_20260709.md"
+  },
+  "observation": {
+    "window_days": 7,
+    "baseline_json": "artifacts/monitoring/cal_live_1_wp3_live_resimulation_20260709.json",
+    "shadow_json": "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260709.json",
+    "observation_round": 1
+  },
+  "reproduction": {
+    "materialize_eval_lomo": "uv run task analysis:cal-live-1-wp4-materialize-eval-lomo-platt",
+    "wp3_resimulation": "uv run task analysis:cal-live-1-wp3-live-resimulation",
+    "wp5_shadow_observation": "uv run task analysis:cal-live-1-wp5-shadow-pilot-observation"
+  },
+  "rollback": {
+    "env": "VANGUARD_STAGE1_CALIBRATION_LAYER=wf_default",
+    "cache": "docker compose restart api",
+    "note": "operations-guide.md §5.1.3 準拠"
+  }
+}
