@@ -1,6 +1,6 @@
 # v43 Y1 — 月次保守バッチ checklist — 2026-07-06
 
-Status: **scheduled** — 施行日 **2026-07-06（第1月曜）**  
+Status: **closed** — 施行日 **2026-07-08**（2026-07-06 から繰越完走）  
 Related: [`execution-backlog.md`](../../guide/execution-backlog.md)「月次保守スケジュール」 · [`v43_maintenance_and_research_plan_2026q3.md`](../../plan/active/v43_maintenance_and_research_plan_2026q3.md)
 
 **本番 TOML 自動反映禁止** — shadow · evidence 完走後にのみ採否合議。

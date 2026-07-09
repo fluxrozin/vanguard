@@ -755,17 +755,18 @@ flowchart TD
 
 第1段（馬単位 ML、`inference_engine`）:
 
-| ファイル                       | 備考                                                                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stage1_model.joblib`          | 無いとリアルタイム ML は動かない                                                                                                              |
-| `stage1_feature_columns.json`  | 学習時と同一の特徴量列名リスト（空だと推論が破綻しやすい）                                                                                    |
-| `stage1_calibrator.joblib`     | 無い／`none` なら未校正の `pred_proba` を使用                                                                                                 |
-| `stage1_te_maps.joblib`        | 無いと TE 特徴は全体平均埋めに近い挙動                                                                                                        |
-| `stage1_ranker.joblib`         | 任意。`stage1_ranking_aux.json` と **両方**あるときのみ補助ブレンド有効                                                                       |
-| `stage1_ranking_aux.json`      | 同上                                                                                                                                          |
-| `stage1_tree_ensemble.json`    | 任意。**`ranking_aux` オフ**かつ学習が **ツリー blend** のとき `save_model_artifacts` が出力（`schema_version`・`w_lgb` / `w_cat` / `w_xgb`） |
-| `stage1_catboost_model.joblib` | 任意。上記 JSON で `w_cat>0` のとき必須（無いと推論は警告のうえ LGBM のみ）                                                                   |
-| `stage1_xgboost_model.joblib`  | 任意。上記 JSON で `w_xgb>0` のとき必須（同上）                                                                                               |
+| ファイル                                   | 備考                                                                                                                                          |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage1_model.joblib`                      | 無いとリアルタイム ML は動かない                                                                                                              |
+| `stage1_feature_columns.json`              | 学習時と同一の特徴量列名リスト（空だと推論が破綻しやすい）                                                                                    |
+| `stage1_calibrator.joblib`                 | 無い／`none` なら未校正の `pred_proba` を使用                                                                                                 |
+| `stage1_calibrator_eval_lomo_platt.joblib` | 任意。**`VANGUARD_STAGE1_CALIBRATION_LAYER=shadow_dual`** 時は必須（無いと wf_default にフォールバック）                                      |
+| `stage1_te_maps.joblib`                    | 無いと TE 特徴は全体平均埋めに近い挙動                                                                                                        |
+| `stage1_ranker.joblib`                     | 任意。`stage1_ranking_aux.json` と **両方**あるときのみ補助ブレンド有効                                                                       |
+| `stage1_ranking_aux.json`                  | 同上                                                                                                                                          |
+| `stage1_tree_ensemble.json`                | 任意。**`ranking_aux` オフ**かつ学習が **ツリー blend** のとき `save_model_artifacts` が出力（`schema_version`・`w_lgb` / `w_cat` / `w_xgb`） |
+| `stage1_catboost_model.joblib`             | 任意。上記 JSON で `w_cat>0` のとき必須（無いと推論は警告のうえ LGBM のみ）                                                                   |
+| `stage1_xgboost_model.joblib`              | 任意。上記 JSON で `w_xgb>0` のとき必須（同上）                                                                                               |
 
 第2段 Meta live（`meta_inference_engine`・R3 完了時に `persist_meta_deployment_artifacts` が出力）:
 
@@ -833,6 +834,24 @@ flowchart TD
 **参照**: `strategy-and-roadmap.md` トラック B（B-1 / B-2）、§5.4.2、§5.4.3。
 
 **R0〜R5 全体**: **§5.0** を参照する（P4-3 / T3-1 で `operations-guide.md` に昇格済み）。単一 `analysis:retrain-stack` は**当面追加しない**（§5.0.3）。
+
+#### 5.1.3.1 CAL-LIVE-1 shadow_dual 有効化（2026-07-09 合議）
+
+**目的**: 本番 ML 出力は WF Isotonic のまま、**eval_lomo_platt** 候補スコアを shadow 記録する（採用券ロジックは変更しない）。
+
+| 順  | 作業                                                      | コマンド・確認                                                               |
+| --- | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1   | eval_lomo 成果物を `artifacts/models/` に配置             | `stage1_calibrator_eval_lomo_platt.joblib`（materialize 済みなら sync のみ） |
+| 2   | `.env` に `VANGUARD_STAGE1_CALIBRATION_LAYER=shadow_dual` | `.env.example` §Stage1 校正レイヤ 参照                                       |
+| 3   | 投入前検証                                                | `uv run task app:verify-cal-live-1-shadow-dual -- --require-shadow-dual`     |
+| 4   | API 再起動（キャッシュ破棄）                              | `docker compose restart api`                                                 |
+| 5   | ログ確認                                                  | `推論エンジンをロード` の `calibration_layer=shadow_dual`                    |
+
+**ロールバック**: `VANGUARD_STAGE1_CALIBRATION_LAYER=wf_default` またはキー削除 → 手順 4 再実行。
+
+**禁止**: 本番 TOML の自動差替 · `eval_lomo_platt` への切替は round 2 合議後のみ。
+
+正本: [`stage1_live_calibration_council_minutes_20260709.md`](../analysis/evidence/stage1_live_calibration_council_minutes_20260709.md) · manifest `artifacts/monitoring/cal_live_1/cal_live_1_shadow_pilot_manifest.json`
 
 ### 5.2 予測品質の監査
 

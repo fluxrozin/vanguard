@@ -5,5 +5,5 @@
   "text_embedding_enabled": true,
   "n_feature_columns": 65,
   "meta_softmax_temperature": 0.3038461538461538,
-  "meta_softmax_oof_logloss": 0.22358130682381214
+  "meta_softmax_oof_logloss": 0.22404855182446884
 }

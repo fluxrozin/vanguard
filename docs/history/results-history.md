@@ -38,7 +38,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 開発優先キュー · [`development-posture.md`](../guide/development-posture.md)。
 
-**直近 §6**: §6.47 **2026w25** P0-A（`stop`）· §6.46 **2026w24** P0-A · §6.48 **本番運用再開**（2026-06-21）· §6.45 は **2026-06-08 時点の履歴**。
+**直近 §6**: §6.49 **2026w26** P0-A（`stop`）· §6.47 **2026w25** P0-A · §6.48 **本番運用再開**（2026-06-21）· §6.45 は **2026-06-08 時点の履歴**。
 
 ## 2. 基準線履歴
 
@@ -628,6 +628,16 @@
 | 鎖         | c02 R1 `.../LEGACY_ODDS/20260623-020109/`                                                                                                                                  |
 | 未了       | stepe shadow R1/R3b · Doctrine 層 A W3                                                                                                                                     |
 | 証跡       | [`p0a_w25_prep_20260623.md`](../analysis/evidence/p0a_w25_prep_20260623.md)                                                                                                |
+
+### 6.49 週次 P0-A **2026w26**（2026-07-09）
+
+| 項目       | 内容                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| データ到達 | DB **906 行**（2026-06-27〜28）· c02 全鎖（手動再開含む · `--continue-on-primary-stop`）                                                                                 |
+| Primary    | `mvp_weekly/2026w26.json`（`stop` · `rollback_guardrail_streak` · `n_bets=5` · ROI 補正後 **252%**）· 確定オッズ `full_confirmed_odds_p0a_2026w26_test_end_20260628.csv` |
+| 鎖         | c02 R1 `.../LEGACY_ODDS/20260708-235136/` · Meta Run `.../20260709-041642/`                                                                                              |
+| 層 A       | W4 完走（`--skip-primary` · shadow 0 bets · P1 shadow ❌）                                                                                                               |
+| 証跡       | [`p0a_w26_prep_20260709.md`](../analysis/evidence/p0a_w26_prep_20260709.md)                                                                                              |
 
 ### 6.48 開発姿勢 — 本番運用再開（2026-06-21）
 

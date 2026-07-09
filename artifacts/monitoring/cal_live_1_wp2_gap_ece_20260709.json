@@ -1,0 +1,154 @@
+{
+  "generated_at": "2026-07-09T02:32:32.046159+00:00",
+  "approach": "cal_live_1_wp2_gap_ece_supplement",
+  "lane_id": "CAL-LIVE-1",
+  "prod_oof_path": "artifacts/baseline_phase_t/t5_ft_pure_ext_a_snapshot_ablation_baseline_top2_calibrated_v2c/oof_predictions_full.csv",
+  "min_confidence_gap_threshold": 0.09963795977435588,
+  "v2d_official_rerun_status": "PREFLIGHT_NG_show_top3_raw_oof_missing",
+  "v2d_archived_show_top3_ablation": {
+    "foldwise_platt": {
+      "ece": 0.014000344482741223,
+      "auc": 0.8527682830436174,
+      "source": "archived_20260609_show_top3"
+    },
+    "eval_lomo_platt": {
+      "ece": 0.013593797364297708,
+      "auc": 0.8527431479430692,
+      "source": "archived_20260609_show_top3"
+    },
+    "band_foldwise_platt": {
+      "ece": 0.0006125508864726252,
+      "auc": 0.8521538412898682,
+      "source": "archived_20260609_show_top3"
+    },
+    "_verdict": {
+      "verdict": "drift_guard_promoted",
+      "promoted_candidate_id": "t5_ft_pure_ext_a_positive_residual_v2d_show_top3_cal_drift_guard_top2_calibrated_v2d",
+      "promoted_calibration_method": "band_foldwise_platt",
+      "baseline_method": "foldwise_platt",
+      "baseline_method_pass": true,
+      "best_ece_improved": true,
+      "next_actions": [
+        "t6_proxy_show_top3_recheck_with_drift_guard_cal",
+        "document_drift_guard_promotion"
+      ]
+    }
+  },
+  "prod_oof_variant_rows": [
+    {
+      "variant": "raw_pred_proba",
+      "slice": "eval_combined",
+      "ece_pt": 0.05518178656518583,
+      "n_races": 4198,
+      "gap_p50": 0.10949733455210785,
+      "gap_p90": 0.33945016066009914,
+      "gap_mean": 0.14936925998822287,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.46736541210100047
+    },
+    {
+      "variant": "raw_pred_proba",
+      "slice": "year_2026_ytd_to_0607",
+      "ece_pt": 0.056231188889093134,
+      "n_races": 1506,
+      "gap_p50": 0.10410571522213335,
+      "gap_p90": 0.32374097493523335,
+      "gap_mean": 0.1416887414233368,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.48339973439575035
+    },
+    {
+      "variant": "v2c_foldwise_platt_artifact",
+      "slice": "eval_combined",
+      "ece_pt": 0.014649307129966385,
+      "n_races": 4198,
+      "gap_p50": 0.15261374425877988,
+      "gap_p90": 0.5487879211318974,
+      "gap_mean": 0.22387158258827328,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.3854216293473082
+    },
+    {
+      "variant": "v2c_foldwise_platt_artifact",
+      "slice": "year_2026_ytd_to_0607",
+      "ece_pt": 0.014272608717774662,
+      "n_races": 1506,
+      "gap_p50": 0.14631996602544817,
+      "gap_p90": 0.5314823339784507,
+      "gap_mean": 0.2140621285016824,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.39176626826029215
+    },
+    {
+      "variant": "foldwise_platt",
+      "slice": "eval_combined",
+      "ece_pt": 0.014757096854355245,
+      "n_races": 4198,
+      "gap_p50": 0.15215803355654767,
+      "gap_p90": 0.5478582034547704,
+      "gap_mean": 0.2233631344169658,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.3863744640304907
+    },
+    {
+      "variant": "foldwise_platt",
+      "slice": "year_2026_ytd_to_0607",
+      "ece_pt": 0.014313102469362706,
+      "n_races": 1506,
+      "gap_p50": 0.14594539939511214,
+      "gap_p90": 0.5309141514700843,
+      "gap_mean": 0.2138834469711336,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.39243027888446214
+    },
+    {
+      "variant": "eval_lomo_platt",
+      "slice": "eval_combined",
+      "ece_pt": 0.013557913871638036,
+      "n_races": 4198,
+      "gap_p50": 0.15703598045678457,
+      "gap_p90": 0.5612909231179087,
+      "gap_mean": 0.22909955996245032,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.37565507384468794
+    },
+    {
+      "variant": "eval_lomo_platt",
+      "slice": "year_2026_ytd_to_0607",
+      "ece_pt": 0.015143982698736496,
+      "n_races": 1506,
+      "gap_p50": 0.14238006699066375,
+      "gap_p90": 0.5229385357670422,
+      "gap_mean": 0.21011478785447557,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.40106241699867196
+    },
+    {
+      "variant": "band_foldwise_platt",
+      "slice": "eval_combined",
+      "ece_pt": 0.001494118991305014,
+      "n_races": 4198,
+      "gap_p50": 0.08862111120699442,
+      "gap_p90": 0.3432394493781724,
+      "gap_mean": 0.13868354089535004,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.5352548832777513
+    },
+    {
+      "variant": "band_foldwise_platt",
+      "slice": "year_2026_ytd_to_0607",
+      "ece_pt": 0.004527679161730242,
+      "n_races": 1506,
+      "gap_p50": 0.07885986832425573,
+      "gap_p90": 0.3242075058474811,
+      "gap_mean": 0.1293409760851538,
+      "gap_zero_rate": 0.0,
+      "min_confidence_gap_fire_rate": 0.5657370517928287
+    }
+  ],
+  "notes": [
+    "v2d 公式 ablation は show_top3 raw OOF 欠損のため再実行不可",
+    "本番 v2c snapshot OOF で gap/ECE を再計算",
+    "2026-07-04/05 は OOF 窓外"
+  ]
+}

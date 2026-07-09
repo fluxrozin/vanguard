@@ -77,6 +77,14 @@ jobs:
           RUN_PIT_AUDIT: ${{ github.event.inputs.run_pit_audit || 'auto' }}
         run: |
           set -euo pipefail
-          ssh -o BatchMode=yes -o ConnectTimeout=30 -o StrictHostKeyChecking=yes -p "${NAS_PORT}" \
+          SSH_OPTS=(
+            -o BatchMode=yes
+            -o ConnectTimeout=30
+            -o StrictHostKeyChecking=yes
+            -o ServerAliveInterval=30
+            -o ServerAliveCountMax=120
+            -o TCPKeepAlive=yes
+          )
+          ssh "${SSH_OPTS[@]}" -p "${NAS_PORT}" \
             "${NAS_USER}@${NAS_HOST}" \
             "cd '${NAS_PROJECT_PATH}' && RUN_PIT_AUDIT='${RUN_PIT_AUDIT}' bash scripts/ci/nas_scheduled_run.sh"
