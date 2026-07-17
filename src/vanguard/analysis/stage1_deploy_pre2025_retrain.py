@@ -175,9 +175,10 @@ def find_latest_run_dir(run_root: Path) -> Path:
     if not run_root.is_dir():
         msg = f"学習 run ルートが無い: {run_root}"
         raise FileNotFoundError(msg)
+    # mtime が同値でも決定的になるよう、タイムスタンプ形式のディレクトリ名をタイブレークに使う
     candidates = sorted(
         (p for p in run_root.iterdir() if p.is_dir()),
-        key=lambda p: p.stat().st_mtime,
+        key=lambda p: (p.stat().st_mtime, p.name),
         reverse=True,
     )
     if not candidates:
