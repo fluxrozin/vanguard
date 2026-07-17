@@ -18,8 +18,8 @@ DOCTRINE_FORWARD_WEEKS: dict[str, str] = {
     "W4": "2026w26",
 }
 
-# execution-backlog P0-B.1 placeholder (update weekly until w23 starts)
-P0_WEEK_LABEL = "2026w22"
+# execution-backlog P0-B.1 の次週データ到達プローブ
+P0_WEEK_LABEL = "2026w29"
 
 ADOPTION_GATE_ROI_MIN = 1.00
 ADOPTION_GATE_MAX_DRAWDOWN_MIN = -0.20

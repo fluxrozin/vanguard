@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "run_name": "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13",
+  "run_name": "meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_stepe_w098_w13",
   "target_column": "target_return",
   "text_embedding_enabled": true,
-  "n_feature_columns": 65,
-  "meta_softmax_temperature": 0.3038461538461538,
-  "meta_softmax_oof_logloss": 0.22404855182446884
+  "n_feature_columns": 63,
+  "meta_softmax_temperature": 0.1769230769230769,
+  "meta_softmax_oof_logloss": 0.22138288815900525
 }

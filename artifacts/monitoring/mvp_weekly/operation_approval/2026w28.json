@@ -1,0 +1,16 @@
+{
+  "week_label": "2026w28",
+  "generated_at": "2026-07-17T06:48:34.060593+00:00",
+  "weekly_summary_path": "artifacts/monitoring/mvp_weekly/2026w28.json",
+  "action": "stop",
+  "requires_approval": true,
+  "approved": false,
+  "decision_reason": "approval_required_but_token_mismatch",
+  "approval_actions": [
+    "shrink",
+    "stop"
+  ],
+  "approval_token_provided": false,
+  "approval_token_env_present": false,
+  "approval_token_env_key": "VANGUARD_OPERATION_APPROVAL_TOKEN"
+}

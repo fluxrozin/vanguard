@@ -32,8 +32,21 @@ run_with_lan_db() {
 }
 
 _latest_run_dir() {
+  # LEGACY_ODDS のみ存在する構成で、非 LEGACY グロブ欠落が pipefail+set -e を落とさないようにする
+  # （2026w26 / 2026w27 で R1 直後に中断した既知問題）
   local base="$1"
-  ls -1dt "${base}"/*/ "${base}_LEGACY_ODDS"/*/ 2>/dev/null | head -1 | sed 's:/$::'
+  local found
+  found="$(
+    {
+      ls -1dt "${base}_LEGACY_ODDS"/*/ 2>/dev/null || true
+      ls -1dt "${base}"/*/ 2>/dev/null || true
+    } | head -1 | sed 's:/$::'
+  )"
+  if [[ -z "${found}" ]]; then
+    echo "ERROR: run dir not found under ${base} or ${base}_LEGACY_ODDS" >&2
+    return 1
+  fi
+  printf '%s\n' "${found}"
 }
 
 run_preflight() {
@@ -61,26 +74,37 @@ if [[ "${SKIP_PREFLIGHT}" != "1" ]]; then
   run_preflight
 fi
 
-if [[ "${START_STEP}" -ge 4 ]]; then
+if [[ "${START_STEP}" -ge 2 ]]; then
+  # Step 2 以降からの再開は R1 成果物（predictions.csv）を既存 run から解決する
   C02_RUN_DIR="${C02_RUN_DIR:-$(_latest_run_dir artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003)}"
   STEPE_RUN_DIR="${STEPE_RUN_DIR:-$(_latest_run_dir artifacts/backtest/unified_opt_p24_stepe_catboost_blend_w098_w13)}"
   C02_PRED="${C02_RUN_DIR}/predictions.csv"
   STEPE_PRED="${STEPE_RUN_DIR}/predictions.csv"
-  if [[ ! -f "${CONFIRMED_ODDS_OUT}" ]]; then
+  if [[ "${START_STEP}" -ge 3 && ! -f "${CONFIRMED_ODDS_OUT}" ]]; then
     echo "ERROR: 確定オッズ CSV が存在しない: ${CONFIRMED_ODDS_OUT}" >&2
-    echo "R1–R3 済み再開時は START_STEP=4 と CONFIRMED_ODDS_OUT を確認すること。" >&2
+    echo "R1–R3 済み再開時は START_STEP と CONFIRMED_ODDS_OUT を確認すること。" >&2
     exit 1
   fi
   log "再開: c02_run=${C02_RUN_DIR} stepe_run=${STEPE_RUN_DIR} confirmed_odds=${CONFIRMED_ODDS_OUT}"
 fi
 
 if [[ "${START_STEP}" -le 1 ]]; then
-  log "Step 1a: c02 profitability_runner ([period].test_end は TOML 正本・preflight 済)"
-  run_with_lan_db uv run python -m vanguard.analysis.profitability_runner --config "${C02_CONFIG}"
+  if [[ "${SKIP_C02:-0}" == "1" ]]; then
+    C02_RUN_DIR="${C02_RUN_DIR:-$(_latest_run_dir artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003)}"
+    C02_PRED="${C02_RUN_DIR}/predictions.csv"
+    log "Step 1a: SKIP_C02=1 — 既存 c02 を使用 run_dir=${C02_RUN_DIR}"
+    if [[ ! -f "${C02_PRED}" ]]; then
+      echo "ERROR: C02 predictions が無い: ${C02_PRED}" >&2
+      exit 1
+    fi
+  else
+    log "Step 1a: c02 profitability_runner ([period].test_end は TOML 正本・preflight 済)"
+    run_with_lan_db uv run python -m vanguard.analysis.profitability_runner --config "${C02_CONFIG}"
 
-  C02_RUN_DIR="$(_latest_run_dir artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003)"
-  C02_PRED="${C02_RUN_DIR}/predictions.csv"
-  log "c02 run_dir=${C02_RUN_DIR}"
+    C02_RUN_DIR="$(_latest_run_dir artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003)"
+    C02_PRED="${C02_RUN_DIR}/predictions.csv"
+    log "c02 run_dir=${C02_RUN_DIR}"
+  fi
 
   log "Step 1b: stepe profitability_runner"
   run_with_lan_db uv run python -m vanguard.analysis.profitability_runner --config "${STEPE_CONFIG}"
@@ -122,12 +146,18 @@ if [[ "${START_STEP}" -le 3 ]]; then
 fi
 
 log "Step 4: run-weekly-pipeline (${WEEK_LABEL})"
+# rollback_guardrail_streak 等で primary が stop でも週次成果物・shadow を完走させる（w26 運用と同型）
+WEEKLY_EXTRA=()
+if [[ "${CONTINUE_ON_PRIMARY_STOP:-1}" == "1" ]]; then
+  WEEKLY_EXTRA+=(--continue-on-primary-stop)
+fi
 run_with_lan_db uv run task analysis:run-weekly-pipeline -- \
   --week-label "${WEEK_LABEL}" \
   --run-config-path "${PRIMARY_META}" \
   --shadow-config-path "${SHADOW_META}" \
   --confirmed-odds-source "${CONFIRMED_ODDS_OUT}" \
-  --count-for-cg1
+  --count-for-cg1 \
+  "${WEEKLY_EXTRA[@]}"
 
 if [[ "${START_STEP}" -le 4 && "${SKIP_DLC1:-0}" != "1" ]]; then
   META_RUN_DIR="$(dlc1_latest_meta_run_dir "${PRIMARY_META_RUN_NAME}")"
