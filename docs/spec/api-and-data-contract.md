@@ -358,6 +358,13 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
   - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
   - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（見送り・チケット 0 件・レース不一致）
 
+**返還・取消の現行境界（2026-07-17）**:
+
+- 過去検証では `settlement_refund.py` が返還券を `profit=0` として分離する。
+- 本 API は払戻表だけを参照し、取消馬・全額返還の情報を取得しない。返還対象を通常の外れとして評価する可能性がある。
+- 本番評価へ接続する前に、券種別の返還規則、枠連の枠番変換、全額返還の正式データ源を決めること。
+- 未確定のまま返還判定を推測して本番評価へ追加しないこと。
+
 ### 4.11 廃止 REST: `single-race-options` / `single-race-ui-overrides`（**ルート未登録**）
 
 **現行実装（2026-06）**: `GET /api/predictions/single-race-options` および `GET/PUT /api/predictions/single-race-ui-overrides` は **FastAPI ルート未登録**。認証後の呼び出しは **404 Not Found** となる（`main.py` にハンドラなし）。
@@ -395,7 +402,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - 用途: PRO 予算設定の参照、変更影響プレビュー、2 段階確定（Vol.VI §04）
 - `GET /api/portfolio/budget`:
   - response: `200 OK` — `PortfolioBudgetSnapshot`（有効値: `budget_profile` + `active_overrides` マージ）
-  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `staking_mode`（budget_profile 参照）, `effective_staking_mode`（週次ガードレール適用後 · UI 見送り理由読み替えに使用）, `guardrail_multiplier`（**0=購入停止の正本信号**）, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 暫定 · 過去検証の連敗指標）
+  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `staking_mode`（budget_profile 参照）, `effective_staking_mode`（週次ガードレール適用後 · UI 見送り理由読み替えに使用）, `guardrail_multiplier`（**0=購入停止の正本信号**）, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 正式表示 · 過去検証の連敗指標）
   - **I3 ガードレール契約（R-i3-001 · AUD-30 2026-06-20/21）**: 週次シミュレーションの購入停止は **`guardrail_multiplier=0` を正本**とする。`apply_combined_guardrail_multiplier` が `staking_mode=halt` を併記するのは MILP / `live_portfolio_gates` 等の **下流互換派生**であり、二重の独立停止信号ではない。**本番ライブ**では週次 `guardrail_multiplier` は **賭け金に適用しない**（`apply_runtime_bet_size_override` は手動 `temporary_bet_size_scale` のみ）。UI は `guardrail_multiplier` を **週次監視**として表示し、live 購入停止の主因と混同しない（AUD-30 Phase 2 · 2026-06-21）。
 - `POST /api/portfolio/mutation/preview`:
   - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
@@ -499,6 +506,13 @@ type RecoveryChecklistItem = {
 ```
 
 復帰承認（`RECOVERY_PENDING` → `NORMAL`）では、チェックリストに加え **`all_triggers_below_fire_threshold`**（`measured_on: registered_trigger_streams`）が必須。承認直後は `post_recovery_cooldown`（既定 10 買い目）で同一 ticket/race の再発火を抑制する。**自動復帰禁止**（ヒステリシス）。
+
+**monitor_only 実装差（2026-07-17）**:
+
+- 監視用の再生処理は条件成立後に状態を自動で `NORMAL` へ戻す。手動復帰 API は未実装である。
+- `cooldown_unit="races"` も内部の買い目番号で残数を計算しており、レース単位との一致を保証しない。
+- API は復帰後クールダウンの設定値を返すが、現在の残数は返さない。
+- 上記は表示・監査上の差である。`monitor_only` のため、実際の戦術や購入額は自動変更しない。
 
 #### 4.16.2 `breaker_state` 監査フィールド（`BreakerStatePayload`）
 

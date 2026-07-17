@@ -5,14 +5,14 @@
 
 数値・週次手順・API 契約の **正本** は guide / spec 側にある。本書は **概念の地図** として、そこへ詳細を逃がす。
 
-**開発姿勢（2026-06-09）**: **本番運用なし**。週次検証や Gate を経た本番昇格は **現時点では不要**。正本は [`../guide/development-posture.md`](../guide/development-posture.md)。
+**開発姿勢（2026-06-21）**: **本番運用あり**。新しい週のデータが届いたら、週次検証と採用条件の確認を行う。正本は [`../guide/development-posture.md`](../guide/development-posture.md)。
 
 ---
 
 ## 思想体系（Doctrine）との関係
 
 [`docs/doctrine/`](../doctrine/) に **Vanguard 思想体系**（認識・計量・手段・規律・統合・資金の 6 巻 HTML）がある。  
-本カタログはそのうち **現行実装と一致している部分** だけを、平易な日本語に **横断同期** している（2026-06 時点）。
+本カタログはそのうち **現行実装と一致している部分** だけを、平易な日本語に **横断同期** している（2026-07 時点）。
 
 | 思想資料（巻） | 本カタログでの主な反映先                                     |
 | -------------- | ------------------------------------------------------------ |
@@ -80,9 +80,9 @@
 
 | 必要なこと                | 参照先（カタログ外）                                                                                                            |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 開発姿勢（本番運用なし）  | [`../guide/development-posture.md`](../guide/development-posture.md)                                                            |
+| 開発姿勢（本番運用あり）  | [`../guide/development-posture.md`](../guide/development-posture.md)                                                            |
 | 開発優先キュー            | [`../guide/execution-backlog.md`](../guide/execution-backlog.md)                                                                |
-| 週次運用（本番再開時）    | [`../guide/operations-guide.md`](../guide/operations-guide.md)                                                                  |
+| 週次運用（現在有効）      | [`../guide/operations-guide.md`](../guide/operations-guide.md)                                                                  |
 | アーキテクチャ・API       | [`../spec/system-design.md`](../spec/system-design.md) · [`../spec/api-and-data-contract.md`](../spec/api-and-data-contract.md) |
 | リポジトリ全体の doc 索引 | [`../README.md`](../README.md)                                                                                                  |
 

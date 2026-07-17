@@ -127,3 +127,5 @@ bash scripts/ops/tactic_v3_operator_prod_activation.sh
 | 2026-06-25 | —      | §6 · §2 UI を U4 **3 択** に改訂（旧 5 択手順は obsolete） | 本節 §6 · [`operations-guide.md`](../../guide/operations-guide.md) §3.1.2                                                    |
 | 2026-06-25 | 運用者 | **NAS 目視** — §6 改訂（1 レース × 3 戦術 · v3 確認）      | ✅ PASS — [`tactic_preset_v3_operator_observation_20260625_nas.md`](./tactic_preset_v3_operator_observation_20260625_nas.md) |
 | 2026-06-25 | —      | AUD-26 **週次 KPI** メモ · 機械 smoke PASS                 | [`tactic_preset_v3_operator_observation_20260625_weekly.md`](./tactic_preset_v3_operator_observation_20260625_weekly.md)     |
+| 2026-07-09 | —      | AUD-26 週次 KPI（w26）· CAL-LIVE-1 リンク                  | [`tactic_preset_v3_operator_observation_20260709_weekly.md`](./tactic_preset_v3_operator_observation_20260709_weekly.md)     |
+| 2026-07-17 | —      | AUD-26 週次 KPI（w27）· smoke PASS · CAL-LIVE round2       | [`tactic_preset_v3_operator_observation_20260717_weekly.md`](./tactic_preset_v3_operator_observation_20260717_weekly.md)     |

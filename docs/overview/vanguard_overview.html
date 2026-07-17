@@ -1072,7 +1072,7 @@
       <div class="nav-header">
         <div class="nav-logo">Vanguard</div>
         <div class="nav-subtitle">入門カタログ</div>
-        <span class="nav-version">git 43d9c87 · 2026-06-08</span>
+        <span class="nav-version">同期 · 2026-07-17</span>
       </div>
       <nav class="nav-toc">
         <div class="nav-section">システム概要</div>
@@ -2896,8 +2896,10 @@
                 <td>執行層だけの改善では封印期間の回収率 100% 超えなかった</td>
               </tr>
               <tr>
-                <td>Phase T が条件付き進行中</td>
-                <td>第 1 段階（能力予測）の再設計が現在の主戦場</td>
+                <td>Phase T（能力予測の再設計）が完了</td>
+                <td>
+                  能力予測の再設計は一区切りし、週次運用と観察を続けている
+                </td>
               </tr>
               <tr>
                 <td>長期バックテストで全系回収率 100% 未満の報告あり</td>
@@ -3441,32 +3443,30 @@
         </div>
 
         <div class="note-box" style="margin-bottom: 1.25rem">
-          <strong>開発姿勢（2026-06-08）</strong><br />
+          <strong>開発姿勢（2026-06-21）</strong><br />
           <span style="font-size: 13px"
-            >本番運用（実資金・週次本番レーン）は行っていない。週次検証や Gate
-            を経た本番反映は今は不要。変更は実装とオフライン検証（バックテスト等）で進める。正本:
+            >本番運用を再開した。変更は、実装と過去データでの検証を済ませ、週次確認と合議を経て本番へ反映する。正本:
             <code>docs/guide/development-posture.md</code></span
           >
         </div>
 
-        <h3>開発ロードマップ（2026-06-08 更新）</h3>
+        <h3>開発ロードマップ（2026-07-17 更新）</h3>
         <div class="timeline">
           <div class="tl-item">
             <div class="tl-dot-wrap">
-              <div class="tl-dot" style="background: var(--amber)"></div>
+              <div class="tl-dot" style="background: var(--green)"></div>
               <div class="tl-line"></div>
             </div>
-            <div class="tl-date">進行中</div>
+            <div class="tl-date">完了</div>
             <div class="tl-content">
               <div class="tl-title">
                 Phase T — 能力予測の再設計
-                <span class="badge badge-partial" style="margin-left: 6px"
-                  >conditional_active</span
+                <span class="badge badge-active" style="margin-left: 6px"
+                  >完走</span
                 >
               </div>
               <div class="tl-body">
-                市場ベースラインの確立・特徴量と目的関数の見直し。North Star
-                への主戦場。Release B コードはリポジトリに存在
+                能力予測の再設計は一区切りした。現在の主作業は週次運用と月次観察である
               </div>
             </div>
           </div>
@@ -3475,17 +3475,16 @@
               <div class="tl-dot" style="background: var(--navy)"></div>
               <div class="tl-line"></div>
             </div>
-            <div class="tl-date">2026-07 中旬</div>
+            <div class="tl-date">2026-06-21〜</div>
             <div class="tl-content">
               <div class="tl-title">
                 Release B — 管理者限定の実験リリース
                 <span class="badge badge-research" style="margin-left: 6px"
-                  >予定</span
+                  >運用中</span
                 >
               </div>
               <div class="tl-body">
-                admin ロール限定で Phase T
-                改善モデルを試験的に有効化する（本番運用なしのため実運用は保留）
+                管理者だけが改善モデルを試験的に利用し、購入記録と安全条件を確認する
               </div>
             </div>
           </div>
@@ -3535,12 +3534,12 @@
           <span class="badge badge-active">週次思想整合パネル統合</span>
           <span class="badge badge-active">⅛ Kelly 移行（P1 Gate1）</span>
           <span class="badge badge-active"
-            >週次検証 2026w23 完走（Doctrine W1）</span
+            >週次検証 2026w28 まで完走（次は 2026w29 のデータ待ち）</span
           >
           <span class="badge badge-active">マルチユーザー自動予測 GO</span>
           <span class="badge badge-active">戦術 U4 完走（live 3 択）</span>
           <span class="badge badge-active"
-            >Release B コード準備完了（実運用は保留）</span
+            >Release B 実験準備完了（管理者限定で実開催の記録を継続）</span
           >
         </div>
 
@@ -3597,16 +3596,7 @@
               Vanguard 入門カタログ
             </div>
             <div style="font-size: 12px; line-height: 1.6">
-              git
-              <code
-                style="
-                  background: rgba(255, 255, 255, 0.1);
-                  color: #fff;
-                  font-size: 11px;
-                "
-                >43d9c87</code
-              >
-              · 2026-06-08<br />
+              同期 · 2026-07-17<br />
               Python 3.13 · FastAPI · Next.js 16 · LightGBM / CatBoost /
               XGBoost<br />
               本カタログは <code>docs/overview/</code> 配下の 10

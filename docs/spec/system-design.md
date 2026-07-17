@@ -4,7 +4,7 @@
 
 本書は Vanguard のシステム全体設計、予測アルゴリズム、運用境界の正本である。運用導線は `docs/guide/*.md` を参照すること。
 
-**開発姿勢（2026-06-08）**: **本番運用なし**。週次 P0-A · 層 A · Gate による本番昇格は **現時点では不要**（[`development-posture.md`](../guide/development-posture.md)）。本書の週次運用契約は **本番再開時**に有効化する。
+**開発姿勢（2026-06-21）**: **本番運用あり**。週次 P0-A · 層 A · Gate による確認は現在有効である（[`development-posture.md`](../guide/development-posture.md)）。
 
 ## 2. 対象範囲
 

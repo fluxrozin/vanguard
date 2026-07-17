@@ -560,7 +560,7 @@ uv run task analysis:build-preset-backtest-milp
 
 | 層    | 用途                                               | データ                                                                                                                                               |
 | ----- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **O** | OOF 戦術比較（legacy 4 キー + U4）· UI-19 連敗暫定 | `preset_backtest_milp.json` — **係数決定に使わない**                                                                                                 |
+| **O** | OOF 戦術比較（legacy 4 キー + U4）· UI-19 連敗表示 | `preset_backtest_milp.json` — 正式な参考表示だが **係数決定に使わない**                                                                              |
 | **C** | §4.27 係数 v1 凍結の正本                           | `race_date >= T_preset`（**2026-05-28**）の本番 `portfolio_bets` — [T_preset](../analysis/evidence/doctrine_integration_preset_T_preset_20260528.md) |
 | **A** | Gate・採用ゲート                                   | カレンダー新週 forward — 層 C の**代替不可**（#22）                                                                                                  |
 
