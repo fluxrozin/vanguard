@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-08T20:36:51.194284+00:00",
+  "generated_at": "2026-07-16T19:24:40.421465+00:00",
   "review_id": "20260616_u4_production_performance_audit_standard7a_fpa015_combo",
   "lane_id": "PG-L4-7a-x-FPA015",
   "method": "standard7a_milp_fpa015_combo_audit",
@@ -264,7 +264,7 @@
   },
   "objective_mode": "v3_g_band",
   "adoption_tier": "—",
-  "objective_score": 105.31919990617254,
+  "objective_score": 104.94041855611397,
   "goal_assessment": {
     "g_roi": false,
     "g_year": false,
@@ -272,7 +272,7 @@
     "g_band_met": false,
     "g_corr": false,
     "purchase_rates": {
-      "standard": 0.13545656117718202,
+      "standard": 0.13848014513202983,
       "focus": 0.36464422495464627,
       "defensive": 0.08586978431767789
     }
@@ -287,8 +287,8 @@
   "per_preset_metrics": {
     "standard": {
       "preset_key": "standard",
-      "purchase_rate": 0.13545656117718202,
-      "n_bets": 689,
+      "purchase_rate": 0.13848014513202983,
+      "n_bets": 706,
       "slices": {
         "overall": {
           "slice_id": "overall",
@@ -297,11 +297,11 @@
             "start": "2025-01-01",
             "end": "2026-06-07"
           },
-          "n_bets": 689,
-          "n_races": 672,
-          "recovery_rate_pct": 84.41097604576332,
-          "total_profit_jpy": -87205,
-          "hit_rate": 0.09143686502177069
+          "n_bets": 706,
+          "n_races": 687,
+          "recovery_rate_pct": 84.63468504284832,
+          "total_profit_jpy": -86960,
+          "hit_rate": 0.09206798866855524
         },
         "year_2025": {
           "slice_id": "year_2025",
@@ -310,11 +310,11 @@
             "start": "2025-01-01",
             "end": "2025-12-31"
           },
-          "n_bets": 455,
-          "n_races": 443,
-          "recovery_rate_pct": 78.65363283416528,
-          "total_profit_jpy": -76975,
-          "hit_rate": 0.09230769230769231
+          "n_bets": 467,
+          "n_races": 453,
+          "recovery_rate_pct": 78.5446587334154,
+          "total_profit_jpy": -78430,
+          "hit_rate": 0.09207708779443255
         },
         "year_2026_ytd": {
           "slice_id": "year_2026_ytd",
@@ -323,16 +323,16 @@
             "start": "2026-01-01",
             "end": "2026-06-07"
           },
-          "n_bets": 234,
-          "n_races": 229,
-          "recovery_rate_pct": 94.85412474849095,
-          "total_profit_jpy": -10230,
-          "hit_rate": 0.08974358974358974
+          "n_bets": 239,
+          "n_races": 234,
+          "recovery_rate_pct": 95.7435129740519,
+          "total_profit_jpy": -8530,
+          "hit_rate": 0.09205020920502092
         }
       },
-      "overall_recovery_rate_pct": 84.41097604576332,
-      "year_2025_recovery_rate_pct": 78.65363283416528,
-      "year_2026_ytd_recovery_rate_pct": 94.85412474849095
+      "overall_recovery_rate_pct": 84.63468504284832,
+      "year_2025_recovery_rate_pct": 78.5446587334154,
+      "year_2026_ytd_recovery_rate_pct": 95.7435129740519
     },
     "focus": {
       "preset_key": "focus",
@@ -457,14 +457,14 @@
       "bet_overlap": {
         "overlap_n": 17,
         "keys_a": 772,
-        "keys_b": 689,
+        "keys_b": 706,
         "overlap_pct_of_a": 0.022020725388601035,
-        "overlap_pct_of_b": 0.02467343976777939,
-        "jaccard": 0.011772853185595568
+        "overlap_pct_of_b": 0.024079320113314446,
+        "jaccard": 0.01163586584531143
       },
       "return_correlation": null,
       "overlap_pct_of_a": 0.022020725388601035,
-      "overlap_pct_of_b": 0.02467343976777939
+      "overlap_pct_of_b": 0.024079320113314446
     },
     {
       "a": "focus",
@@ -473,14 +473,14 @@
       "bet_overlap": {
         "overlap_n": 3,
         "keys_a": 2297,
-        "keys_b": 689,
+        "keys_b": 706,
         "overlap_pct_of_a": 0.00130605137135394,
-        "overlap_pct_of_b": 0.0043541364296081275,
-        "jaccard": 0.0010056989607777405
+        "overlap_pct_of_b": 0.00424929178470255,
+        "jaccard": 0.001
       },
       "return_correlation": null,
       "overlap_pct_of_a": 0.00130605137135394,
-      "overlap_pct_of_b": 0.0043541364296081275
+      "overlap_pct_of_b": 0.00424929178470255
     }
   ],
   "fpa015_baseline_json": "artifacts/monitoring/stage1_l4_fpa015_audit/fpa015_l4_milp_gates_audit.json",

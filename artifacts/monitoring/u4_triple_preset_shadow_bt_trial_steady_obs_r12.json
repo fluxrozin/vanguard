@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-25T14:06:59.423589+00:00",
+  "generated_at": "2026-07-16T19:20:22.349541+00:00",
   "run_id": "trial_steady_obs_r12",
   "approach": "u4_triple_preset_shadow_bt",
   "preset_package_version": "pro_tactic_u4_v1",
@@ -1662,7 +1662,7 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 2,
-        "mean_roi_diff": 0.5486966838153504,
+        "mean_roi_diff": 0.5334476779755285,
         "ci_95_low": 0.0,
         "ci_95_high": 1.0701056729699667,
         "excludes_zero": false
@@ -1674,9 +1674,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 18,
-        "mean_roi_diff": 0.09122532221824647,
-        "ci_95_low": -0.09316745146140235,
-        "ci_95_high": 0.31731040401536637,
+        "mean_roi_diff": 0.09193989944725803,
+        "ci_95_low": -0.09510430791917977,
+        "ci_95_high": 0.3129279630756092,
         "excludes_zero": false
       },
       {
@@ -1686,7 +1686,7 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 2,
-        "mean_roi_diff": -0.6247605680604906,
+        "mean_roi_diff": -0.6245461345569957,
         "ci_95_low": -0.841445623342175,
         "ci_95_high": -0.4125786163522013,
         "excludes_zero": true
