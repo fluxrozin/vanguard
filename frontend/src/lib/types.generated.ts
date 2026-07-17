@@ -3217,7 +3217,7 @@ export interface components {
     };
     /**
      * ProRaceTacticStreakReference
-     * @description UI-19 暫定: 戦術別最大連敗・最長低迷.
+     * @description UI-19: 過去検証に基づく戦術別最大連敗・最長低迷.
      */
     ProRaceTacticStreakReference: {
       /**

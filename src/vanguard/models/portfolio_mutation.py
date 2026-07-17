@@ -82,7 +82,7 @@ class ProRaceTacticStreakRow(BaseModel):
 
 
 class ProRaceTacticStreakReference(BaseModel):
-    """UI-19 暫定: 戦術別最大連敗・最長低迷."""
+    """UI-19: 過去検証に基づく戦術別最大連敗・最長低迷."""
 
     available: bool = False
     reason: str | None = None

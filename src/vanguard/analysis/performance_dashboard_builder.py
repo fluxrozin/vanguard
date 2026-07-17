@@ -272,13 +272,13 @@ def _build_preset_streak_reference(backtest_presets: list[PresetMetrics]) -> dic
         return {
             "available": False,
             "reason": "preset_backtest_not_found",
-            "note": "MILP バックテスト artifact 整備後に暫定テーブルを表示する",
+            "note": "MILP バックテスト artifact 整備後に過去検証の連敗指標を表示する",
             "rows": [],
         }
     return {
         "available": True,
         "reason": "ok",
-        "note": "UI-19 暫定: single_race MILP フル BT から算出した戦術プリセット別連敗指標",
+        "note": "UI-19 正式表示: single_race MILP フル BT から算出した戦術プリセット別連敗指標",
         "rows": rows,
     }
 

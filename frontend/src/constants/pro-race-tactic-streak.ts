@@ -21,6 +21,7 @@ export const PRO_RACE_TACTIC_STREAK_COPY = {
   betUnit: "購入",
   dayUnit: "日",
   unavailable: "過去検証データを読み込めない",
+  missingTactic: "この戦術の過去検証データは未整備",
   disclaimer:
     "数値は過去の検証結果であり、今後も同じとは限らない。配分は自動では変わらない。",
 } as const;

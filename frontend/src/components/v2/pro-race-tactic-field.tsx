@@ -127,6 +127,11 @@ export function ProRaceTacticField({
   const streakSummary = formatProRaceTacticStreakSummary(
     resolveProRaceTacticStreakRow(tacticStreakReference, streakTacticKey),
   );
+  const streakHint =
+    streakSummary ??
+    (tacticStreakReference?.available
+      ? PRO_RACE_TACTIC_STREAK_COPY.missingTactic
+      : null);
 
   return (
     <div className="space-y-2" data-testid="pro-race-tactic-field">
@@ -237,12 +242,12 @@ export function ProRaceTacticField({
           ))}
         </SegmentedControl>
       </TooltipProvider>
-      {streakSummary ? (
+      {streakHint ? (
         <p
           className="text-muted-foreground text-[11px] leading-snug"
           data-testid="pro-race-tactic-streak-hint"
         >
-          {PRO_RACE_TACTIC_STREAK_COPY.hintTitle}: {streakSummary}
+          {PRO_RACE_TACTIC_STREAK_COPY.hintTitle}: {streakHint}
         </p>
       ) : null}
     </div>
