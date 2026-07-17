@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-09T03:09:18.982478+00:00",
+  "generated_at": "2026-07-16T19:25:08.148937+00:00",
   "lane_id": "CAL-LIVE-1",
   "method": "cal_live_1_shadow_pilot_manifest",
   "status": "shadow_observation_open",
@@ -20,8 +20,8 @@
   "observation": {
     "window_days": 7,
     "baseline_json": "artifacts/monitoring/cal_live_1_wp3_live_resimulation_20260709.json",
-    "shadow_json": "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260709.json",
-    "observation_round": 1
+    "shadow_json": "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260717_round2.json",
+    "observation_round": 2
   },
   "reproduction": {
     "materialize_eval_lomo": "uv run task analysis:cal-live-1-wp4-materialize-eval-lomo-platt",

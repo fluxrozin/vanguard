@@ -236,6 +236,7 @@ def export_shadow_pilot_manifest(
     council_minutes: str = "docs/analysis/evidence/stage1_live_calibration_council_minutes_20260709.md",
     wp3_json: str = str(WP3_JSON),
     wp5_json: str = str(DEFAULT_JSON),
+    observation_round: int = 1,
 ) -> dict[str, object]:
     """shadow pilot manifest を書き出す."""
     payload: dict[str, object] = {
@@ -261,7 +262,7 @@ def export_shadow_pilot_manifest(
             "window_days": 7,
             "baseline_json": wp3_json,
             "shadow_json": wp5_json,
-            "observation_round": 1,
+            "observation_round": observation_round,
         },
         "reproduction": {
             "materialize_eval_lomo": "uv run task analysis:cal-live-1-wp4-materialize-eval-lomo-platt",
@@ -285,8 +286,9 @@ def run_cal_live_1_wp5_shadow_pilot_observation(
     json_path: Path = DEFAULT_JSON,
     manifest_path: Path = DEFAULT_MANIFEST,
     max_workers: int = 4,
+    observation_round: int = 1,
 ) -> dict[str, object]:
-    """shadow_dual で 07/04-05 を再観測し、採用判定 JSON を書き出す."""
+    """shadow_dual で指定日を再観測し、採用判定 JSON を書き出す."""
     from vanguard.services.inference_engine import invalidate_cache
 
     prior_layer = os.environ.get(ENV_CALIBRATION_LAYER)
@@ -326,13 +328,17 @@ def run_cal_live_1_wp5_shadow_pilot_observation(
 
     summary = _aggregate_shadow_rows(rows, production_gap_threshold=production_gap_threshold)
     verdict = build_shadow_pilot_verdict(summary)
-    manifest = export_shadow_pilot_manifest(manifest_path=manifest_path, wp5_json=str(json_path))
+    manifest = export_shadow_pilot_manifest(
+        manifest_path=manifest_path,
+        wp5_json=str(json_path),
+        observation_round=observation_round,
+    )
 
     artifact: dict[str, object] = {
         "generated_at": datetime.now(UTC).isoformat(),
         "approach": APPROACH,
         "lane_id": LANE_ID,
-        "observation_round": 1,
+        "observation_round": observation_round,
         "race_dates": list(race_dates),
         "calibration_layer": SHADOW_LAYER,
         "production_min_confidence_gap": production_gap_threshold,
