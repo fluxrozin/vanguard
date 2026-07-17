@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-07-16T19:33:42.977586+00:00",
+  "approach": "combo87106_continue_observation",
+  "approach_version": "observation_v10",
+  "observation_round": 10,
+  "reference_u1_json": "artifacts/monitoring/combo87106_shadow_deepening_20260609.json",
+  "previous_observation_json": "artifacts/monitoring/combo87106_observation_20260706_round9.json",
+  "reference_mode": "firm_bounded_dual_track",
+  "histor_u1_historical_roi_pct": 222.6,
+  "default_baseline_standard_roi_pct": 116.94506517690874,
+  "firm_bounded_baseline_standard_roi_pct": 122.35253569670112,
+  "firm_bounded_baseline_aggressive_roi_pct": 118.2858187134503,
+  "combo87106_standard_roi_pct": 117.44415375327029,
+  "combo87106_aggressive_roi_pct": 118.33077653590473,
+  "delta_vs_default_baseline_pp": 0.4990885763615438,
+  "delta_vs_firm_bounded_aggressive_pp": 0.04495782245443536,
+  "within_firm_bounded_aggressive_tolerance": true,
+  "structural_standard_zero": false,
+  "delta_vs_historical_u1_pp": -105.15584624672971,
+  "n_bets_standard": 520,
+  "n_bets_aggressive": 2037,
+  "verdict": {
+    "aggressive_reproduction": "PASS",
+    "structural_standard_zero": false,
+    "n_bets": "OK",
+    "overall": "CONTINUE_OBSERVATION",
+    "production_toml_change": false
+  },
+  "commands": [
+    "COMBO-87106 combo BT re-run (phase_p1_unreflected_impl_closure._run_combo_bt)",
+    "combo artifact: artifacts/monitoring/p1_unreflected_impl_closure_runs/combo87106_combo_bt.json",
+    "firm_bounded baseline: artifacts/monitoring/p1_unreflected_impl_closure_runs/firm_bounded_baseline_pro_quint_bt.json"
+  ],
+  "notes": [
+    "v43 B1 round 10 — firm_bounded_dual_track 判定。",
+    "積極 preset firm_bounded 比 ±5.0pp: True。",
+    "標準 preset 0 件は構造的非適合として記録 (expected=False)。",
+    "U1 歴史参照 222.6% は判定に使わない (参考: -105.2pp)。",
+    "本番 TOML 自動反映なし。"
+  ]
+}

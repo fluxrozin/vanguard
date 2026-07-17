@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-07-08T20:46:17.450716+00:00",
+  "generated_at": "2026-07-16T19:33:38.130107+00:00",
   "approach_version": "pro_preset_quint_backtest_review_v2_full",
   "guide_reference": "docs/guide/backtest_reporting_guide.md",
   "longterm": {
-    "generated_at": "2026-07-08T20:46:12.750519+00:00",
+    "generated_at": "2026-07-16T19:33:33.388608+00:00",
     "approach": "pro_preset_quint",
     "approach_version": "pro_preset_quint_longterm_v1",
     "note": "現行 PRO 正本: 標準 (MILP) + 保守/分散/積極/勝負 (v3 TacticProfile)。同一 OOF・予算正規化・実験パイプライン (preset_experiment + audit)。比較設計 B: 系全体 (モデル + プリセット + ゲート) として比較。",
@@ -39,29 +39,29 @@
         "key": "standard",
         "label": "標準",
         "available": true,
-        "roi": 1.1740212808672956,
-        "hit_rate": 0.09980806142034548,
+        "roi": 1.1744415375327029,
+        "hit_rate": 0.09807692307692308,
         "max_drawdown": -0.4078993978037549,
         "monthly_positive_rate": 0.5,
-        "n_bets": 521,
-        "n_races": 516,
-        "total_bet": 498100,
-        "total_return": 584780,
+        "n_bets": 520,
+        "n_races": 515,
+        "total_bet": 496900,
+        "total_return": 583580,
         "total_profit": 86680,
         "max_losing_streak_bets": 41,
         "max_losing_streak_races": 41,
         "longest_slump_days": 28,
         "race_budget_jpy": 3000,
-        "mean_tickets_per_bet_race": 1.0096899224806202,
+        "mean_tickets_per_bet_race": 1.0097087378640777,
         "median_tickets_per_bet_race": 1.0,
-        "mean_stake_per_bet_race_jpy": 965.3100775193799,
-        "mean_budget_utilization": 0.3217700258397933,
+        "mean_stake_per_bet_race_jpy": 964.8543689320388,
+        "mean_budget_utilization": 0.32161812297734627,
         "pct_races_in_target_tickets": 0.0,
-        "purchase_rate": 0.12291567413053835,
-        "n_bet_races": 516,
+        "purchase_rate": 0.12267746545974273,
+        "n_bet_races": 515,
         "oof_race_count": 4198,
-        "profit_per_bet_race_jpy": 167.984496124031,
-        "profit_per_bet_jpy": 166.37236084452974,
+        "profit_per_bet_race_jpy": 168.3106796116505,
+        "profit_per_bet_jpy": 166.69230769230768,
         "selector_mode": "greedy",
         "experiment_flags": {
           "enforce_tactic_gates": false,
@@ -220,13 +220,13 @@
           },
           {
             "month": "2024-09",
-            "n_bets": 34,
-            "n_races": 31,
-            "total_bet": 39200,
-            "total_return": 100090,
+            "n_bets": 33,
+            "n_races": 30,
+            "total_bet": 38000,
+            "total_return": 98890,
             "total_profit": 60890,
-            "roi": 2.553316326530612,
-            "hit_rate": 0.23529411764705882,
+            "roi": 2.6023684210526317,
+            "hit_rate": 0.21212121212121213,
             "max_drawdown": -0.059617745046466775,
             "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 9,
@@ -315,7 +315,7 @@
             "bet_type_ja": "単勝",
             "n_bets": 520,
             "n_hits": 51,
-            "share_of_bets": 0.9980806142034548,
+            "share_of_bets": 1.0,
             "roi": 1.1744415375327029,
             "recovery_rate_pct": 117.44415375327029,
             "hit_rate": 0.09807692307692308,
@@ -325,22 +325,6 @@
             "avg_payout_per_hit_jpy": 11442.745098039215,
             "profit_contribution_pct": 100.0,
             "max_drawdown": -0.4078993978037549
-          },
-          {
-            "bet_type": "wide",
-            "bet_type_ja": "ワイド",
-            "n_bets": 1,
-            "n_hits": 1,
-            "share_of_bets": 0.0019193857965451055,
-            "roi": 1.0,
-            "recovery_rate_pct": 100.0,
-            "hit_rate": 1.0,
-            "total_profit": 0,
-            "total_bet": 1200,
-            "total_return": 1200,
-            "avg_payout_per_hit_jpy": 1200.0,
-            "profit_contribution_pct": 0.0,
-            "max_drawdown": 0.0
           }
         ],
         "sharpe_ratio": 1.6492278418853281,
@@ -530,29 +514,29 @@
             "key": "standard",
             "label": "標準",
             "available": true,
-            "roi": 1.2625645843118836,
-            "hit_rate": 0.10714285714285714,
+            "roi": 1.264052905054322,
+            "hit_rate": 0.1031390134529148,
             "max_drawdown": -0.3405123339658444,
             "monthly_positive_rate": 0.5,
-            "n_bets": 224,
-            "n_races": 220,
-            "total_bet": 212900,
-            "total_return": 268800,
+            "n_bets": 223,
+            "n_races": 219,
+            "total_bet": 211700,
+            "total_return": 267600,
             "total_profit": 55900,
             "max_losing_streak_bets": 32,
             "max_losing_streak_races": 31,
             "longest_slump_days": 16,
             "race_budget_jpy": 3000,
-            "mean_tickets_per_bet_race": 1.018181818181818,
+            "mean_tickets_per_bet_race": 1.0182648401826484,
             "median_tickets_per_bet_race": 1.0,
-            "mean_stake_per_bet_race_jpy": 967.7272727272727,
-            "mean_budget_utilization": 0.32257575757575757,
+            "mean_stake_per_bet_race_jpy": 966.6666666666666,
+            "mean_budget_utilization": 0.3222222222222222,
             "pct_races_in_target_tickets": 0.0,
-            "purchase_rate": 0.10794896957801767,
-            "n_bet_races": 220,
+            "purchase_rate": 0.10745829244357213,
+            "n_bet_races": 219,
             "oof_race_count": 2038,
-            "profit_per_bet_race_jpy": 254.0909090909091,
-            "profit_per_bet_jpy": 249.55357142857142,
+            "profit_per_bet_race_jpy": 255.25114155251143,
+            "profit_per_bet_jpy": 250.6726457399103,
             "selector_mode": "greedy",
             "experiment_flags": {
               "enforce_tactic_gates": false,
@@ -591,13 +575,13 @@
               },
               {
                 "month": "2024-09",
-                "n_bets": 34,
-                "n_races": 31,
-                "total_bet": 39200,
-                "total_return": 100090,
+                "n_bets": 33,
+                "n_races": 30,
+                "total_bet": 38000,
+                "total_return": 98890,
                 "total_profit": 60890,
-                "roi": 2.553316326530612,
-                "hit_rate": 0.23529411764705882,
+                "roi": 2.6023684210526317,
+                "hit_rate": 0.21212121212121213,
                 "max_drawdown": -0.059617745046466775,
                 "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 9,
@@ -686,7 +670,7 @@
                 "bet_type_ja": "単勝",
                 "n_bets": 223,
                 "n_hits": 23,
-                "share_of_bets": 0.9955357142857143,
+                "share_of_bets": 1.0,
                 "roi": 1.264052905054322,
                 "recovery_rate_pct": 126.4052905054322,
                 "hit_rate": 0.1031390134529148,
@@ -696,22 +680,6 @@
                 "avg_payout_per_hit_jpy": 11634.782608695652,
                 "profit_contribution_pct": 100.0,
                 "max_drawdown": -0.3405123339658444
-              },
-              {
-                "bet_type": "wide",
-                "bet_type_ja": "ワイド",
-                "n_bets": 1,
-                "n_hits": 1,
-                "share_of_bets": 0.004464285714285714,
-                "roi": 1.0,
-                "recovery_rate_pct": 100.0,
-                "hit_rate": 1.0,
-                "total_profit": 0,
-                "total_bet": 1200,
-                "total_return": 1200,
-                "avg_payout_per_hit_jpy": 1200.0,
-                "profit_contribution_pct": 0.0,
-                "max_drawdown": 0.0
               }
             ],
             "sharpe_ratio": 1.9882151208285859,
@@ -725,237 +693,9 @@
       {
         "key": "conservative",
         "label": "保守",
-        "available": true,
-        "roi": 0.0,
-        "hit_rate": 0.0,
-        "max_drawdown": -0.003009027081243731,
-        "monthly_positive_rate": 0.0,
-        "n_bets": 2,
-        "n_races": 2,
-        "total_bet": 600,
-        "total_return": 0,
-        "total_profit": -600,
-        "max_losing_streak_bets": 2,
-        "max_losing_streak_races": 2,
-        "longest_slump_days": 1,
-        "race_budget_jpy": 1900,
-        "mean_tickets_per_bet_race": 1.0,
-        "median_tickets_per_bet_race": 1.0,
-        "mean_stake_per_bet_race_jpy": 300.0,
-        "mean_budget_utilization": 0.15789473684210525,
-        "pct_races_in_target_tickets": 0.0,
-        "purchase_rate": 0.0004764173415912339,
-        "n_bet_races": 2,
-        "oof_race_count": 4198,
-        "profit_per_bet_race_jpy": -300.0,
-        "profit_per_bet_jpy": -300.0,
-        "selector_mode": "greedy",
-        "experiment_flags": {
-          "enforce_tactic_gates": false,
-          "scale_stakes_to_budget": false
-        },
-        "monthly": [
-          {
-            "month": "2023-08",
-            "n_bets": 1,
-            "n_races": 1,
-            "total_bet": 300,
-            "total_return": 0,
-            "total_profit": -300,
-            "roi": 0.0,
-            "hit_rate": 0.0,
-            "max_drawdown": 0.0,
-            "monthly_positive_rate": 0.0,
-            "max_losing_streak_bets": 1,
-            "max_losing_streak_races": 1,
-            "longest_slump_days": 0
-          },
-          {
-            "month": "2024-10",
-            "n_bets": 1,
-            "n_races": 1,
-            "total_bet": 300,
-            "total_return": 0,
-            "total_profit": -300,
-            "roi": 0.0,
-            "hit_rate": 0.0,
-            "max_drawdown": 0.0,
-            "monthly_positive_rate": 0.0,
-            "max_losing_streak_bets": 1,
-            "max_losing_streak_races": 1,
-            "longest_slump_days": 0
-          }
-        ],
-        "by_bet_type": [
-          {
-            "bet_type": "wide",
-            "bet_type_ja": "ワイド",
-            "n_bets": 2,
-            "n_hits": 0,
-            "share_of_bets": 1.0,
-            "roi": 0.0,
-            "recovery_rate_pct": 0.0,
-            "hit_rate": 0.0,
-            "total_profit": -600,
-            "total_bet": 600,
-            "total_return": 0,
-            "avg_payout_per_hit_jpy": 0.0,
-            "profit_contribution_pct": 100.0,
-            "max_drawdown": -0.003009027081243731
-          }
-        ],
-        "sharpe_ratio": 0.0,
-        "profit_volatility_daily": 0.0,
-        "best_day_profit": -300.0,
-        "worst_day_profit": -300.0,
-        "by_window": {
-          "eval_2023_2024": {
-            "key": "conservative",
-            "label": "保守",
-            "available": true,
-            "roi": 0.0,
-            "hit_rate": 0.0,
-            "max_drawdown": 0.0,
-            "monthly_positive_rate": 0.0,
-            "n_bets": 1,
-            "n_races": 1,
-            "total_bet": 300,
-            "total_return": 0,
-            "total_profit": -300,
-            "max_losing_streak_bets": 1,
-            "max_losing_streak_races": 1,
-            "longest_slump_days": 0,
-            "race_budget_jpy": 1900,
-            "mean_tickets_per_bet_race": 1.0,
-            "median_tickets_per_bet_race": 1.0,
-            "mean_stake_per_bet_race_jpy": 300.0,
-            "mean_budget_utilization": 0.15789473684210525,
-            "pct_races_in_target_tickets": 0.0,
-            "purchase_rate": 0.000462962962962963,
-            "n_bet_races": 1,
-            "oof_race_count": 2160,
-            "profit_per_bet_race_jpy": -300.0,
-            "profit_per_bet_jpy": -300.0,
-            "selector_mode": "greedy",
-            "experiment_flags": {
-              "enforce_tactic_gates": false,
-              "scale_stakes_to_budget": false
-            },
-            "monthly": [
-              {
-                "month": "2023-08",
-                "n_bets": 1,
-                "n_races": 1,
-                "total_bet": 300,
-                "total_return": 0,
-                "total_profit": -300,
-                "roi": 0.0,
-                "hit_rate": 0.0,
-                "max_drawdown": 0.0,
-                "monthly_positive_rate": 0.0,
-                "max_losing_streak_bets": 1,
-                "max_losing_streak_races": 1,
-                "longest_slump_days": 0
-              }
-            ],
-            "by_bet_type": [
-              {
-                "bet_type": "wide",
-                "bet_type_ja": "ワイド",
-                "n_bets": 1,
-                "n_hits": 0,
-                "share_of_bets": 1.0,
-                "roi": 0.0,
-                "recovery_rate_pct": 0.0,
-                "hit_rate": 0.0,
-                "total_profit": -300,
-                "total_bet": 300,
-                "total_return": 0,
-                "avg_payout_per_hit_jpy": 0.0,
-                "profit_contribution_pct": 100.0,
-                "max_drawdown": 0.0
-              }
-            ],
-            "sharpe_ratio": 0.0,
-            "profit_volatility_daily": 0.0,
-            "best_day_profit": -300.0,
-            "worst_day_profit": -300.0,
-            "by_window": {}
-          },
-          "eval_2024_2025": {
-            "key": "conservative",
-            "label": "保守",
-            "available": true,
-            "roi": 0.0,
-            "hit_rate": 0.0,
-            "max_drawdown": 0.0,
-            "monthly_positive_rate": 0.0,
-            "n_bets": 1,
-            "n_races": 1,
-            "total_bet": 300,
-            "total_return": 0,
-            "total_profit": -300,
-            "max_losing_streak_bets": 1,
-            "max_losing_streak_races": 1,
-            "longest_slump_days": 0,
-            "race_budget_jpy": 1900,
-            "mean_tickets_per_bet_race": 1.0,
-            "median_tickets_per_bet_race": 1.0,
-            "mean_stake_per_bet_race_jpy": 300.0,
-            "mean_budget_utilization": 0.15789473684210525,
-            "pct_races_in_target_tickets": 0.0,
-            "purchase_rate": 0.0004906771344455348,
-            "n_bet_races": 1,
-            "oof_race_count": 2038,
-            "profit_per_bet_race_jpy": -300.0,
-            "profit_per_bet_jpy": -300.0,
-            "selector_mode": "greedy",
-            "experiment_flags": {
-              "enforce_tactic_gates": false,
-              "scale_stakes_to_budget": false
-            },
-            "monthly": [
-              {
-                "month": "2024-10",
-                "n_bets": 1,
-                "n_races": 1,
-                "total_bet": 300,
-                "total_return": 0,
-                "total_profit": -300,
-                "roi": 0.0,
-                "hit_rate": 0.0,
-                "max_drawdown": 0.0,
-                "monthly_positive_rate": 0.0,
-                "max_losing_streak_bets": 1,
-                "max_losing_streak_races": 1,
-                "longest_slump_days": 0
-              }
-            ],
-            "by_bet_type": [
-              {
-                "bet_type": "wide",
-                "bet_type_ja": "ワイド",
-                "n_bets": 1,
-                "n_hits": 0,
-                "share_of_bets": 1.0,
-                "roi": 0.0,
-                "recovery_rate_pct": 0.0,
-                "hit_rate": 0.0,
-                "total_profit": -300,
-                "total_bet": 300,
-                "total_return": 0,
-                "avg_payout_per_hit_jpy": 0.0,
-                "profit_contribution_pct": 100.0,
-                "max_drawdown": 0.0
-              }
-            ],
-            "sharpe_ratio": 0.0,
-            "profit_volatility_daily": 0.0,
-            "best_day_profit": -300.0,
-            "worst_day_profit": -300.0,
-            "by_window": {}
-          }
-        }
+        "available": false,
+        "reason": "no_bets_simulated",
+        "race_budget_jpy": 1900
       },
       {
         "key": "diversified",
@@ -968,29 +708,29 @@
         "key": "aggressive",
         "label": "積極",
         "available": true,
-        "roi": 1.1823017266608136,
-        "hit_rate": 0.09354997538158542,
+        "roi": 1.1833077653590474,
+        "hit_rate": 0.09671084928816888,
         "max_drawdown": -0.24432044639298525,
-        "monthly_positive_rate": 0.6875,
-        "n_bets": 2031,
-        "n_races": 1715,
-        "total_bet": 1366800,
-        "total_return": 1615970,
-        "total_profit": 249170,
-        "max_losing_streak_bets": 62,
-        "max_losing_streak_races": 54,
+        "monthly_positive_rate": 0.75,
+        "n_bets": 2037,
+        "n_races": 1718,
+        "total_bet": 1368900,
+        "total_return": 1619830,
+        "total_profit": 250930,
+        "max_losing_streak_bets": 59,
+        "max_losing_streak_races": 51,
         "longest_slump_days": 39,
         "race_budget_jpy": 3000,
-        "mean_tickets_per_bet_race": 1.1842565597667638,
+        "mean_tickets_per_bet_race": 1.1856810244470315,
         "median_tickets_per_bet_race": 1.0,
-        "mean_stake_per_bet_race_jpy": 796.9679300291546,
-        "mean_budget_utilization": 0.2656559766763848,
+        "mean_stake_per_bet_race_jpy": 796.7986030267754,
+        "mean_budget_utilization": 0.26559953434225836,
         "pct_races_in_target_tickets": 0.0,
-        "purchase_rate": 0.4085278704144831,
-        "n_bet_races": 1715,
+        "purchase_rate": 0.40924249642686994,
+        "n_bet_races": 1718,
         "oof_race_count": 4198,
-        "profit_per_bet_race_jpy": 145.28862973760934,
-        "profit_per_bet_jpy": 122.68340718857705,
+        "profit_per_bet_race_jpy": 146.0593713620489,
+        "profit_per_bet_jpy": 123.18605792832597,
         "selector_mode": "greedy",
         "experiment_flags": {
           "enforce_tactic_gates": false,
@@ -1017,10 +757,10 @@
             "n_bets": 132,
             "n_races": 110,
             "total_bet": 87100,
-            "total_return": 126860,
-            "total_profit": 39760,
-            "roi": 1.4564867967853043,
-            "hit_rate": 0.09848484848484848,
+            "total_return": 128260,
+            "total_profit": 41160,
+            "roi": 1.4725602755453502,
+            "hit_rate": 0.10606060606060606,
             "max_drawdown": -0.1729906160750714,
             "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 42,
@@ -1029,13 +769,13 @@
           },
           {
             "month": "2023-09",
-            "n_bets": 139,
+            "n_bets": 140,
             "n_races": 116,
-            "total_bet": 92600,
-            "total_return": 135520,
-            "total_profit": 42920,
-            "roi": 1.463498920086393,
-            "hit_rate": 0.1223021582733813,
+            "total_bet": 92800,
+            "total_return": 133390,
+            "total_profit": 40590,
+            "roi": 1.4373922413793103,
+            "hit_rate": 0.12142857142857143,
             "max_drawdown": -0.0635264951967772,
             "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 22,
@@ -1045,13 +785,13 @@
           {
             "month": "2023-10",
             "n_bets": 137,
-            "n_races": 120,
-            "total_bet": 96000,
-            "total_return": 99630,
-            "total_profit": 3630,
-            "roi": 1.0378125,
+            "n_races": 121,
+            "total_bet": 96300,
+            "total_return": 99680,
+            "total_profit": 3380,
+            "roi": 1.035098650051921,
             "hit_rate": 0.08759124087591241,
-            "max_drawdown": -0.1722843450479233,
+            "max_drawdown": -0.1742811501597444,
             "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 31,
             "max_losing_streak_races": 28,
@@ -1089,32 +829,32 @@
           },
           {
             "month": "2024-01",
-            "n_bets": 142,
-            "n_races": 121,
-            "total_bet": 96400,
+            "n_bets": 143,
+            "n_races": 122,
+            "total_bet": 96900,
             "total_return": 100640,
-            "total_profit": 4240,
-            "roi": 1.0439834024896266,
-            "hit_rate": 0.09154929577464789,
-            "max_drawdown": -0.17375378244943462,
+            "total_profit": 3740,
+            "roi": 1.03859649122807,
+            "hit_rate": 0.09090909090909091,
+            "max_drawdown": -0.17391304347826086,
             "monthly_positive_rate": 1.0,
-            "max_losing_streak_bets": 27,
-            "max_losing_streak_races": 23,
+            "max_losing_streak_bets": 28,
+            "max_losing_streak_races": 24,
             "longest_slump_days": 5
           },
           {
             "month": "2024-02",
-            "n_bets": 138,
-            "n_races": 114,
-            "total_bet": 90700,
-            "total_return": 117800,
-            "total_profit": 27100,
-            "roi": 1.298787210584344,
-            "hit_rate": 0.08695652173913043,
-            "max_drawdown": -0.19565514414537505,
+            "n_bets": 139,
+            "n_races": 115,
+            "total_bet": 91200,
+            "total_return": 118890,
+            "total_profit": 27690,
+            "roi": 1.3036184210526316,
+            "hit_rate": 0.10071942446043165,
+            "max_drawdown": -0.19322288129815232,
             "monthly_positive_rate": 1.0,
-            "max_losing_streak_bets": 39,
-            "max_losing_streak_races": 30,
+            "max_losing_streak_bets": 20,
+            "max_losing_streak_races": 16,
             "longest_slump_days": 6
           },
           {
@@ -1134,14 +874,14 @@
           },
           {
             "month": "2024-08",
-            "n_bets": 164,
+            "n_bets": 165,
             "n_races": 140,
-            "total_bet": 112000,
-            "total_return": 147220,
-            "total_profit": 35220,
-            "roi": 1.3144642857142856,
-            "hit_rate": 0.08536585365853659,
-            "max_drawdown": -0.10545129579982127,
+            "total_bet": 112200,
+            "total_return": 148620,
+            "total_profit": 36420,
+            "roi": 1.3245989304812835,
+            "hit_rate": 0.09090909090909091,
+            "max_drawdown": -0.10433244916003537,
             "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 26,
             "max_losing_streak_races": 20,
@@ -1149,29 +889,29 @@
           },
           {
             "month": "2024-09",
-            "n_bets": 123,
+            "n_bets": 124,
             "n_races": 105,
-            "total_bet": 83800,
-            "total_return": 83620,
-            "total_profit": -180,
-            "roi": 0.9978520286396182,
-            "hit_rate": 0.08130081300813008,
-            "max_drawdown": -0.19869942196531792,
-            "monthly_positive_rate": 0.0,
+            "total_bet": 84000,
+            "total_return": 84120,
+            "total_profit": 120,
+            "roi": 1.0014285714285713,
+            "hit_rate": 0.08870967741935484,
+            "max_drawdown": -0.19816249324446045,
+            "monthly_positive_rate": 1.0,
             "max_losing_streak_bets": 32,
             "max_losing_streak_races": 28,
             "longest_slump_days": 7
           },
           {
             "month": "2024-10",
-            "n_bets": 126,
+            "n_bets": 125,
             "n_races": 112,
-            "total_bet": 89600,
+            "total_bet": 89400,
             "total_return": 87240,
-            "total_profit": -2360,
-            "roi": 0.9736607142857143,
-            "hit_rate": 0.07936507936507936,
-            "max_drawdown": -0.1617445054945055,
+            "total_profit": -2160,
+            "roi": 0.9758389261744966,
+            "hit_rate": 0.08,
+            "max_drawdown": -0.16002747252747251,
             "monthly_positive_rate": 0.0,
             "max_losing_streak_bets": 34,
             "max_losing_streak_races": 31,
@@ -1179,17 +919,17 @@
           },
           {
             "month": "2024-11",
-            "n_bets": 127,
+            "n_bets": 128,
             "n_races": 111,
-            "total_bet": 88800,
-            "total_return": 36520,
-            "total_profit": -52280,
-            "roi": 0.4112612612612613,
-            "hit_rate": 0.03937007874015748,
-            "max_drawdown": -0.48599741490736753,
+            "total_bet": 89000,
+            "total_return": 37520,
+            "total_profit": -51480,
+            "roi": 0.42157303370786514,
+            "hit_rate": 0.046875,
+            "max_drawdown": -0.47738043946574754,
             "monthly_positive_rate": 0.0,
-            "max_losing_streak_bets": 62,
-            "max_losing_streak_races": 54,
+            "max_losing_streak_bets": 59,
+            "max_losing_streak_races": 51,
             "longest_slump_days": 6
           },
           {
@@ -1209,16 +949,16 @@
           },
           {
             "month": "2025-01",
-            "n_bets": 100,
+            "n_bets": 101,
             "n_races": 87,
-            "total_bet": 69400,
-            "total_return": 89580,
-            "total_profit": 20180,
-            "roi": 1.290778097982709,
-            "hit_rate": 0.09,
-            "max_drawdown": -0.14035087719298245,
+            "total_bet": 69600,
+            "total_return": 90130,
+            "total_profit": 20530,
+            "roi": 1.2949712643678162,
+            "hit_rate": 0.09900990099009901,
+            "max_drawdown": -0.13994169096209913,
             "monthly_positive_rate": 1.0,
-            "max_losing_streak_bets": 37,
+            "max_losing_streak_bets": 36,
             "max_losing_streak_races": 29,
             "longest_slump_days": 3
           },
@@ -1242,68 +982,68 @@
           {
             "bet_type": "win",
             "bet_type_ja": "単勝",
-            "n_bets": 2026,
-            "n_hits": 189,
-            "share_of_bets": 0.9975381585425899,
-            "roi": 1.183111176212099,
-            "recovery_rate_pct": 118.31111762120989,
-            "hit_rate": 0.09328726554787758,
-            "total_profit": 250020,
-            "total_bet": 1365400,
-            "total_return": 1615420,
-            "avg_payout_per_hit_jpy": 8547.195767195768,
-            "profit_contribution_pct": 100.34113256009952,
+            "n_bets": 2028,
+            "n_hits": 191,
+            "share_of_bets": 0.9955817378497791,
+            "roi": 1.1833956180845606,
+            "recovery_rate_pct": 118.33956180845607,
+            "hit_rate": 0.09418145956607495,
+            "total_profit": 250280,
+            "total_bet": 1364700,
+            "total_return": 1614980,
+            "avg_payout_per_hit_jpy": 8455.392670157067,
+            "profit_contribution_pct": 99.74096361535089,
             "max_drawdown": -0.24432044639298525
           },
           {
             "bet_type": "wide",
             "bet_type_ja": "ワイド",
-            "n_bets": 5,
-            "n_hits": 1,
-            "share_of_bets": 0.002461841457410143,
-            "roi": 0.39285714285714285,
-            "recovery_rate_pct": 39.285714285714285,
-            "hit_rate": 0.2,
-            "total_profit": -850,
-            "total_bet": 1400,
-            "total_return": 550,
-            "avg_payout_per_hit_jpy": 550.0,
-            "profit_contribution_pct": -0.34113256009953047,
-            "max_drawdown": -0.0080040020010005
+            "n_bets": 9,
+            "n_hits": 6,
+            "share_of_bets": 0.004418262150220913,
+            "roi": 1.1547619047619047,
+            "recovery_rate_pct": 115.47619047619047,
+            "hit_rate": 0.6666666666666666,
+            "total_profit": 650,
+            "total_bet": 4200,
+            "total_return": 4850,
+            "avg_payout_per_hit_jpy": 808.3333333333334,
+            "profit_contribution_pct": 0.25903638464910533,
+            "max_drawdown": -0.0050200803212851405
           }
         ],
-        "sharpe_ratio": 3.3221866757660603,
-        "profit_volatility_daily": 10614.129544446052,
+        "sharpe_ratio": 3.3399064068450497,
+        "profit_volatility_daily": 10632.391350099635,
         "best_day_profit": 41760.0,
-        "worst_day_profit": -13600.0,
+        "worst_day_profit": -13300.0,
         "by_window": {
           "eval_2023_2024": {
             "key": "aggressive",
             "label": "積極",
             "available": true,
-            "roi": 1.3126464026770774,
-            "hit_rate": 0.10341643582640812,
+            "roi": 1.3104772505913456,
+            "hit_rate": 0.10589318600368323,
             "max_drawdown": -0.24432044639298525,
             "monthly_positive_rate": 0.875,
-            "n_bets": 1083,
-            "n_races": 901,
-            "total_bet": 717200,
-            "total_return": 941430,
-            "total_profit": 224230,
+            "n_bets": 1086,
+            "n_races": 904,
+            "total_bet": 718700,
+            "total_return": 941840,
+            "total_profit": 223140,
             "max_losing_streak_bets": 42,
             "max_losing_streak_races": 33,
             "longest_slump_days": 8,
             "race_budget_jpy": 3000,
-            "mean_tickets_per_bet_race": 1.201997780244173,
+            "mean_tickets_per_bet_race": 1.2013274336283186,
             "median_tickets_per_bet_race": 1.0,
-            "mean_stake_per_bet_race_jpy": 796.0044395116537,
-            "mean_budget_utilization": 0.2653348131705512,
+            "mean_stake_per_bet_race_jpy": 795.0221238938053,
+            "mean_budget_utilization": 0.2650073746312684,
             "pct_races_in_target_tickets": 0.0,
-            "purchase_rate": 0.41712962962962963,
-            "n_bet_races": 901,
+            "purchase_rate": 0.4185185185185185,
+            "n_bet_races": 904,
             "oof_race_count": 2160,
-            "profit_per_bet_race_jpy": 248.8679245283019,
-            "profit_per_bet_jpy": 207.04524469067405,
+            "profit_per_bet_race_jpy": 246.8362831858407,
+            "profit_per_bet_jpy": 205.4696132596685,
             "selector_mode": "greedy",
             "experiment_flags": {
               "enforce_tactic_gates": false,
@@ -1330,10 +1070,10 @@
                 "n_bets": 132,
                 "n_races": 110,
                 "total_bet": 87100,
-                "total_return": 126860,
-                "total_profit": 39760,
-                "roi": 1.4564867967853043,
-                "hit_rate": 0.09848484848484848,
+                "total_return": 128260,
+                "total_profit": 41160,
+                "roi": 1.4725602755453502,
+                "hit_rate": 0.10606060606060606,
                 "max_drawdown": -0.1729906160750714,
                 "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 42,
@@ -1342,13 +1082,13 @@
               },
               {
                 "month": "2023-09",
-                "n_bets": 139,
+                "n_bets": 140,
                 "n_races": 116,
-                "total_bet": 92600,
-                "total_return": 135520,
-                "total_profit": 42920,
-                "roi": 1.463498920086393,
-                "hit_rate": 0.1223021582733813,
+                "total_bet": 92800,
+                "total_return": 133390,
+                "total_profit": 40590,
+                "roi": 1.4373922413793103,
+                "hit_rate": 0.12142857142857143,
                 "max_drawdown": -0.0635264951967772,
                 "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 22,
@@ -1358,13 +1098,13 @@
               {
                 "month": "2023-10",
                 "n_bets": 137,
-                "n_races": 120,
-                "total_bet": 96000,
-                "total_return": 99630,
-                "total_profit": 3630,
-                "roi": 1.0378125,
+                "n_races": 121,
+                "total_bet": 96300,
+                "total_return": 99680,
+                "total_profit": 3380,
+                "roi": 1.035098650051921,
                 "hit_rate": 0.08759124087591241,
-                "max_drawdown": -0.1722843450479233,
+                "max_drawdown": -0.1742811501597444,
                 "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 31,
                 "max_losing_streak_races": 28,
@@ -1402,32 +1142,32 @@
               },
               {
                 "month": "2024-01",
-                "n_bets": 142,
-                "n_races": 121,
-                "total_bet": 96400,
+                "n_bets": 143,
+                "n_races": 122,
+                "total_bet": 96900,
                 "total_return": 100640,
-                "total_profit": 4240,
-                "roi": 1.0439834024896266,
-                "hit_rate": 0.09154929577464789,
-                "max_drawdown": -0.17375378244943462,
+                "total_profit": 3740,
+                "roi": 1.03859649122807,
+                "hit_rate": 0.09090909090909091,
+                "max_drawdown": -0.17391304347826086,
                 "monthly_positive_rate": 1.0,
-                "max_losing_streak_bets": 27,
-                "max_losing_streak_races": 23,
+                "max_losing_streak_bets": 28,
+                "max_losing_streak_races": 24,
                 "longest_slump_days": 5
               },
               {
                 "month": "2024-02",
-                "n_bets": 138,
-                "n_races": 114,
-                "total_bet": 90700,
-                "total_return": 117800,
-                "total_profit": 27100,
-                "roi": 1.298787210584344,
-                "hit_rate": 0.08695652173913043,
-                "max_drawdown": -0.19565514414537505,
+                "n_bets": 139,
+                "n_races": 115,
+                "total_bet": 91200,
+                "total_return": 118890,
+                "total_profit": 27690,
+                "roi": 1.3036184210526316,
+                "hit_rate": 0.10071942446043165,
+                "max_drawdown": -0.19322288129815232,
                 "monthly_positive_rate": 1.0,
-                "max_losing_streak_bets": 39,
-                "max_losing_streak_races": 30,
+                "max_losing_streak_bets": 20,
+                "max_losing_streak_races": 16,
                 "longest_slump_days": 6
               }
             ],
@@ -1435,69 +1175,69 @@
               {
                 "bet_type": "win",
                 "bet_type_ja": "単勝",
-                "n_bets": 1080,
-                "n_hits": 111,
-                "share_of_bets": 0.997229916897507,
-                "roi": 1.3131612002791346,
-                "recovery_rate_pct": 131.31612002791346,
-                "hit_rate": 0.10277777777777777,
-                "total_profit": 224380,
-                "total_bet": 716500,
-                "total_return": 940880,
-                "avg_payout_per_hit_jpy": 8476.396396396396,
-                "profit_contribution_pct": 100.06689559826964,
+                "n_bets": 1082,
+                "n_hits": 113,
+                "share_of_bets": 0.996316758747698,
+                "roi": 1.3121808287986605,
+                "recovery_rate_pct": 131.21808287986605,
+                "hit_rate": 0.1044362292051756,
+                "total_profit": 223740,
+                "total_bet": 716700,
+                "total_return": 940440,
+                "avg_payout_per_hit_jpy": 8322.477876106195,
+                "profit_contribution_pct": 100.26888948642109,
                 "max_drawdown": -0.24432044639298525
               },
               {
                 "bet_type": "wide",
                 "bet_type_ja": "ワイド",
-                "n_bets": 3,
-                "n_hits": 1,
-                "share_of_bets": 0.002770083102493075,
-                "roi": 0.7857142857142857,
-                "recovery_rate_pct": 78.57142857142857,
-                "hit_rate": 0.3333333333333333,
-                "total_profit": -150,
-                "total_bet": 700,
-                "total_return": 550,
-                "avg_payout_per_hit_jpy": 550.0,
-                "profit_contribution_pct": -0.06689559826963386,
-                "max_drawdown": -0.0010005002501250625
+                "n_bets": 4,
+                "n_hits": 2,
+                "share_of_bets": 0.003683241252302026,
+                "roi": 0.7,
+                "recovery_rate_pct": 70.0,
+                "hit_rate": 0.5,
+                "total_profit": -600,
+                "total_bet": 2000,
+                "total_return": 1400,
+                "avg_payout_per_hit_jpy": 700.0,
+                "profit_contribution_pct": -0.26888948642108096,
+                "max_drawdown": -0.0050200803212851405
               }
             ],
-            "sharpe_ratio": 5.386846923341569,
-            "profit_volatility_daily": 11694.902405724119,
+            "sharpe_ratio": 5.346415944434791,
+            "profit_volatility_daily": 11726.062508575387,
             "best_day_profit": 41760.0,
-            "worst_day_profit": -13600.0,
+            "worst_day_profit": -13300.0,
             "by_window": {}
           },
           "eval_2024_2025": {
             "key": "aggressive",
             "label": "積極",
             "available": true,
-            "roi": 1.0383928571428571,
-            "hit_rate": 0.08227848101265822,
-            "max_drawdown": -0.5375430292598967,
-            "monthly_positive_rate": 0.5,
-            "n_bets": 948,
+            "roi": 1.0427406951707168,
+            "hit_rate": 0.08622502628811778,
+            "max_drawdown": -0.5279052395688827,
+            "monthly_positive_rate": 0.625,
+            "n_bets": 951,
             "n_races": 814,
-            "total_bet": 649600,
-            "total_return": 674540,
-            "total_profit": 24940,
-            "max_losing_streak_bets": 62,
-            "max_losing_streak_races": 54,
+            "total_bet": 650200,
+            "total_return": 677990,
+            "total_profit": 27790,
+            "max_losing_streak_bets": 59,
+            "max_losing_streak_races": 51,
             "longest_slump_days": 39,
             "race_budget_jpy": 3000,
-            "mean_tickets_per_bet_race": 1.1646191646191646,
+            "mean_tickets_per_bet_race": 1.1683046683046683,
             "median_tickets_per_bet_race": 1.0,
-            "mean_stake_per_bet_race_jpy": 798.034398034398,
-            "mean_budget_utilization": 0.26601146601146597,
+            "mean_stake_per_bet_race_jpy": 798.7714987714987,
+            "mean_budget_utilization": 0.2662571662571662,
             "pct_races_in_target_tickets": 0.0,
             "purchase_rate": 0.3994111874386654,
             "n_bet_races": 814,
             "oof_race_count": 2038,
-            "profit_per_bet_race_jpy": 30.63882063882064,
-            "profit_per_bet_jpy": 26.30801687763713,
+            "profit_per_bet_race_jpy": 34.14004914004914,
+            "profit_per_bet_jpy": 29.22187171398528,
             "selector_mode": "greedy",
             "experiment_flags": {
               "enforce_tactic_gates": false,
@@ -1521,14 +1261,14 @@
               },
               {
                 "month": "2024-08",
-                "n_bets": 164,
+                "n_bets": 165,
                 "n_races": 140,
-                "total_bet": 112000,
-                "total_return": 147220,
-                "total_profit": 35220,
-                "roi": 1.3144642857142856,
-                "hit_rate": 0.08536585365853659,
-                "max_drawdown": -0.10545129579982127,
+                "total_bet": 112200,
+                "total_return": 148620,
+                "total_profit": 36420,
+                "roi": 1.3245989304812835,
+                "hit_rate": 0.09090909090909091,
+                "max_drawdown": -0.10433244916003537,
                 "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 26,
                 "max_losing_streak_races": 20,
@@ -1536,29 +1276,29 @@
               },
               {
                 "month": "2024-09",
-                "n_bets": 123,
+                "n_bets": 124,
                 "n_races": 105,
-                "total_bet": 83800,
-                "total_return": 83620,
-                "total_profit": -180,
-                "roi": 0.9978520286396182,
-                "hit_rate": 0.08130081300813008,
-                "max_drawdown": -0.19869942196531792,
-                "monthly_positive_rate": 0.0,
+                "total_bet": 84000,
+                "total_return": 84120,
+                "total_profit": 120,
+                "roi": 1.0014285714285713,
+                "hit_rate": 0.08870967741935484,
+                "max_drawdown": -0.19816249324446045,
+                "monthly_positive_rate": 1.0,
                 "max_losing_streak_bets": 32,
                 "max_losing_streak_races": 28,
                 "longest_slump_days": 7
               },
               {
                 "month": "2024-10",
-                "n_bets": 126,
+                "n_bets": 125,
                 "n_races": 112,
-                "total_bet": 89600,
+                "total_bet": 89400,
                 "total_return": 87240,
-                "total_profit": -2360,
-                "roi": 0.9736607142857143,
-                "hit_rate": 0.07936507936507936,
-                "max_drawdown": -0.1617445054945055,
+                "total_profit": -2160,
+                "roi": 0.9758389261744966,
+                "hit_rate": 0.08,
+                "max_drawdown": -0.16002747252747251,
                 "monthly_positive_rate": 0.0,
                 "max_losing_streak_bets": 34,
                 "max_losing_streak_races": 31,
@@ -1566,17 +1306,17 @@
               },
               {
                 "month": "2024-11",
-                "n_bets": 127,
+                "n_bets": 128,
                 "n_races": 111,
-                "total_bet": 88800,
-                "total_return": 36520,
-                "total_profit": -52280,
-                "roi": 0.4112612612612613,
-                "hit_rate": 0.03937007874015748,
-                "max_drawdown": -0.48599741490736753,
+                "total_bet": 89000,
+                "total_return": 37520,
+                "total_profit": -51480,
+                "roi": 0.42157303370786514,
+                "hit_rate": 0.046875,
+                "max_drawdown": -0.47738043946574754,
                 "monthly_positive_rate": 0.0,
-                "max_losing_streak_bets": 62,
-                "max_losing_streak_races": 54,
+                "max_losing_streak_bets": 59,
+                "max_losing_streak_races": 51,
                 "longest_slump_days": 6
               },
               {
@@ -1596,16 +1336,16 @@
               },
               {
                 "month": "2025-01",
-                "n_bets": 100,
+                "n_bets": 101,
                 "n_races": 87,
-                "total_bet": 69400,
-                "total_return": 89580,
-                "total_profit": 20180,
-                "roi": 1.290778097982709,
-                "hit_rate": 0.09,
-                "max_drawdown": -0.14035087719298245,
+                "total_bet": 69600,
+                "total_return": 90130,
+                "total_profit": 20530,
+                "roi": 1.2949712643678162,
+                "hit_rate": 0.09900990099009901,
+                "max_drawdown": -0.13994169096209913,
                 "monthly_positive_rate": 1.0,
-                "max_losing_streak_bets": 37,
+                "max_losing_streak_bets": 36,
                 "max_losing_streak_races": 29,
                 "longest_slump_days": 3
               },
@@ -1631,38 +1371,38 @@
                 "bet_type_ja": "単勝",
                 "n_bets": 946,
                 "n_hits": 78,
-                "share_of_bets": 0.9978902953586498,
-                "roi": 1.039513022037294,
-                "recovery_rate_pct": 103.95130220372938,
+                "share_of_bets": 0.9947423764458465,
+                "roi": 1.0409567901234569,
+                "recovery_rate_pct": 104.09567901234568,
                 "hit_rate": 0.0824524312896406,
-                "total_profit": 25640,
-                "total_bet": 648900,
+                "total_profit": 26540,
+                "total_bet": 648000,
                 "total_return": 674540,
                 "avg_payout_per_hit_jpy": 8647.948717948719,
-                "profit_contribution_pct": 102.80673616680032,
-                "max_drawdown": -0.53502843042592
+                "profit_contribution_pct": 95.50197912918316,
+                "max_drawdown": -0.5325621251071122
               },
               {
                 "bet_type": "wide",
                 "bet_type_ja": "ワイド",
-                "n_bets": 2,
-                "n_hits": 0,
-                "share_of_bets": 0.002109704641350211,
-                "roi": 0.0,
-                "recovery_rate_pct": 0.0,
-                "hit_rate": 0.0,
-                "total_profit": -700,
-                "total_bet": 700,
-                "total_return": 0,
-                "avg_payout_per_hit_jpy": 0.0,
-                "profit_contribution_pct": -2.8067361668003206,
-                "max_drawdown": -0.0020100502512562816
+                "n_bets": 5,
+                "n_hits": 4,
+                "share_of_bets": 0.005257623554153523,
+                "roi": 1.5681818181818181,
+                "recovery_rate_pct": 156.8181818181818,
+                "hit_rate": 0.8,
+                "total_profit": 1250,
+                "total_bet": 2200,
+                "total_return": 3450,
+                "avg_payout_per_hit_jpy": 862.5,
+                "profit_contribution_pct": 4.49802087081684,
+                "max_drawdown": -0.004940711462450593
               }
             ],
-            "sharpe_ratio": 0.7765017786299392,
-            "profit_volatility_daily": 9158.526867937491,
+            "sharpe_ratio": 0.8641447774473862,
+            "profit_volatility_daily": 9170.09144930864,
             "best_day_profit": 22240.0,
-            "worst_day_profit": -13600.0,
+            "worst_day_profit": -12800.0,
             "by_window": {}
           }
         }
@@ -2504,105 +2244,32 @@
           "by_window": {}
         },
         {
-          "key": "conservative",
-          "label": "保守",
-          "available": true,
-          "roi": 0.0,
-          "hit_rate": 0.0,
-          "max_drawdown": 0.0,
-          "monthly_positive_rate": 0.0,
-          "n_bets": 1,
-          "n_races": 1,
-          "total_bet": 300,
-          "total_return": 0,
-          "total_profit": -300,
-          "max_losing_streak_bets": 1,
-          "max_losing_streak_races": 1,
-          "longest_slump_days": 0,
-          "race_budget_jpy": 1900,
-          "mean_tickets_per_bet_race": 1.0,
-          "median_tickets_per_bet_race": 1.0,
-          "mean_stake_per_bet_race_jpy": 300.0,
-          "mean_budget_utilization": 0.15789473684210525,
-          "pct_races_in_target_tickets": 0.0,
-          "purchase_rate": 0.000462962962962963,
-          "n_bet_races": 1,
-          "oof_race_count": 2160,
-          "profit_per_bet_race_jpy": -300.0,
-          "profit_per_bet_jpy": -300.0,
-          "selector_mode": "greedy",
-          "experiment_flags": {
-            "enforce_tactic_gates": false,
-            "scale_stakes_to_budget": false
-          },
-          "monthly": [
-            {
-              "month": "2023-08",
-              "n_bets": 1,
-              "n_races": 1,
-              "total_bet": 300,
-              "total_return": 0,
-              "total_profit": -300,
-              "roi": 0.0,
-              "hit_rate": 0.0,
-              "max_drawdown": 0.0,
-              "monthly_positive_rate": 0.0,
-              "max_losing_streak_bets": 1,
-              "max_losing_streak_races": 1,
-              "longest_slump_days": 0
-            }
-          ],
-          "by_bet_type": [
-            {
-              "bet_type": "wide",
-              "bet_type_ja": "ワイド",
-              "n_bets": 1,
-              "n_hits": 0,
-              "share_of_bets": 1.0,
-              "roi": 0.0,
-              "recovery_rate_pct": 0.0,
-              "hit_rate": 0.0,
-              "total_profit": -300,
-              "total_bet": 300,
-              "total_return": 0,
-              "avg_payout_per_hit_jpy": 0.0,
-              "profit_contribution_pct": 100.0,
-              "max_drawdown": 0.0
-            }
-          ],
-          "sharpe_ratio": 0.0,
-          "profit_volatility_daily": 0.0,
-          "best_day_profit": -300.0,
-          "worst_day_profit": -300.0,
-          "by_window": {}
-        },
-        {
           "key": "aggressive",
           "label": "積極",
           "available": true,
-          "roi": 1.3126464026770774,
-          "hit_rate": 0.10341643582640812,
+          "roi": 1.3104772505913456,
+          "hit_rate": 0.10589318600368323,
           "max_drawdown": -0.24432044639298525,
           "monthly_positive_rate": 0.875,
-          "n_bets": 1083,
-          "n_races": 901,
-          "total_bet": 717200,
-          "total_return": 941430,
-          "total_profit": 224230,
+          "n_bets": 1086,
+          "n_races": 904,
+          "total_bet": 718700,
+          "total_return": 941840,
+          "total_profit": 223140,
           "max_losing_streak_bets": 42,
           "max_losing_streak_races": 33,
           "longest_slump_days": 8,
           "race_budget_jpy": 3000,
-          "mean_tickets_per_bet_race": 1.201997780244173,
+          "mean_tickets_per_bet_race": 1.2013274336283186,
           "median_tickets_per_bet_race": 1.0,
-          "mean_stake_per_bet_race_jpy": 796.0044395116537,
-          "mean_budget_utilization": 0.2653348131705512,
+          "mean_stake_per_bet_race_jpy": 795.0221238938053,
+          "mean_budget_utilization": 0.2650073746312684,
           "pct_races_in_target_tickets": 0.0,
-          "purchase_rate": 0.41712962962962963,
-          "n_bet_races": 901,
+          "purchase_rate": 0.4185185185185185,
+          "n_bet_races": 904,
           "oof_race_count": 2160,
-          "profit_per_bet_race_jpy": 248.8679245283019,
-          "profit_per_bet_jpy": 207.04524469067405,
+          "profit_per_bet_race_jpy": 246.8362831858407,
+          "profit_per_bet_jpy": 205.4696132596685,
           "selector_mode": "greedy",
           "experiment_flags": {
             "enforce_tactic_gates": false,
@@ -2629,10 +2296,10 @@
               "n_bets": 132,
               "n_races": 110,
               "total_bet": 87100,
-              "total_return": 126860,
-              "total_profit": 39760,
-              "roi": 1.4564867967853043,
-              "hit_rate": 0.09848484848484848,
+              "total_return": 128260,
+              "total_profit": 41160,
+              "roi": 1.4725602755453502,
+              "hit_rate": 0.10606060606060606,
               "max_drawdown": -0.1729906160750714,
               "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 42,
@@ -2641,13 +2308,13 @@
             },
             {
               "month": "2023-09",
-              "n_bets": 139,
+              "n_bets": 140,
               "n_races": 116,
-              "total_bet": 92600,
-              "total_return": 135520,
-              "total_profit": 42920,
-              "roi": 1.463498920086393,
-              "hit_rate": 0.1223021582733813,
+              "total_bet": 92800,
+              "total_return": 133390,
+              "total_profit": 40590,
+              "roi": 1.4373922413793103,
+              "hit_rate": 0.12142857142857143,
               "max_drawdown": -0.0635264951967772,
               "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 22,
@@ -2657,13 +2324,13 @@
             {
               "month": "2023-10",
               "n_bets": 137,
-              "n_races": 120,
-              "total_bet": 96000,
-              "total_return": 99630,
-              "total_profit": 3630,
-              "roi": 1.0378125,
+              "n_races": 121,
+              "total_bet": 96300,
+              "total_return": 99680,
+              "total_profit": 3380,
+              "roi": 1.035098650051921,
               "hit_rate": 0.08759124087591241,
-              "max_drawdown": -0.1722843450479233,
+              "max_drawdown": -0.1742811501597444,
               "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 31,
               "max_losing_streak_races": 28,
@@ -2701,32 +2368,32 @@
             },
             {
               "month": "2024-01",
-              "n_bets": 142,
-              "n_races": 121,
-              "total_bet": 96400,
+              "n_bets": 143,
+              "n_races": 122,
+              "total_bet": 96900,
               "total_return": 100640,
-              "total_profit": 4240,
-              "roi": 1.0439834024896266,
-              "hit_rate": 0.09154929577464789,
-              "max_drawdown": -0.17375378244943462,
+              "total_profit": 3740,
+              "roi": 1.03859649122807,
+              "hit_rate": 0.09090909090909091,
+              "max_drawdown": -0.17391304347826086,
               "monthly_positive_rate": 1.0,
-              "max_losing_streak_bets": 27,
-              "max_losing_streak_races": 23,
+              "max_losing_streak_bets": 28,
+              "max_losing_streak_races": 24,
               "longest_slump_days": 5
             },
             {
               "month": "2024-02",
-              "n_bets": 138,
-              "n_races": 114,
-              "total_bet": 90700,
-              "total_return": 117800,
-              "total_profit": 27100,
-              "roi": 1.298787210584344,
-              "hit_rate": 0.08695652173913043,
-              "max_drawdown": -0.19565514414537505,
+              "n_bets": 139,
+              "n_races": 115,
+              "total_bet": 91200,
+              "total_return": 118890,
+              "total_profit": 27690,
+              "roi": 1.3036184210526316,
+              "hit_rate": 0.10071942446043165,
+              "max_drawdown": -0.19322288129815232,
               "monthly_positive_rate": 1.0,
-              "max_losing_streak_bets": 39,
-              "max_losing_streak_races": 30,
+              "max_losing_streak_bets": 20,
+              "max_losing_streak_races": 16,
               "longest_slump_days": 6
             }
           ],
@@ -2734,40 +2401,40 @@
             {
               "bet_type": "win",
               "bet_type_ja": "単勝",
-              "n_bets": 1080,
-              "n_hits": 111,
-              "share_of_bets": 0.997229916897507,
-              "roi": 1.3131612002791346,
-              "recovery_rate_pct": 131.31612002791346,
-              "hit_rate": 0.10277777777777777,
-              "total_profit": 224380,
-              "total_bet": 716500,
-              "total_return": 940880,
-              "avg_payout_per_hit_jpy": 8476.396396396396,
-              "profit_contribution_pct": 100.06689559826964,
+              "n_bets": 1082,
+              "n_hits": 113,
+              "share_of_bets": 0.996316758747698,
+              "roi": 1.3121808287986605,
+              "recovery_rate_pct": 131.21808287986605,
+              "hit_rate": 0.1044362292051756,
+              "total_profit": 223740,
+              "total_bet": 716700,
+              "total_return": 940440,
+              "avg_payout_per_hit_jpy": 8322.477876106195,
+              "profit_contribution_pct": 100.26888948642109,
               "max_drawdown": -0.24432044639298525
             },
             {
               "bet_type": "wide",
               "bet_type_ja": "ワイド",
-              "n_bets": 3,
-              "n_hits": 1,
-              "share_of_bets": 0.002770083102493075,
-              "roi": 0.7857142857142857,
-              "recovery_rate_pct": 78.57142857142857,
-              "hit_rate": 0.3333333333333333,
-              "total_profit": -150,
-              "total_bet": 700,
-              "total_return": 550,
-              "avg_payout_per_hit_jpy": 550.0,
-              "profit_contribution_pct": -0.06689559826963386,
-              "max_drawdown": -0.0010005002501250625
+              "n_bets": 4,
+              "n_hits": 2,
+              "share_of_bets": 0.003683241252302026,
+              "roi": 0.7,
+              "recovery_rate_pct": 70.0,
+              "hit_rate": 0.5,
+              "total_profit": -600,
+              "total_bet": 2000,
+              "total_return": 1400,
+              "avg_payout_per_hit_jpy": 700.0,
+              "profit_contribution_pct": -0.26888948642108096,
+              "max_drawdown": -0.0050200803212851405
             }
           ],
-          "sharpe_ratio": 5.386846923341569,
-          "profit_volatility_daily": 11694.902405724119,
+          "sharpe_ratio": 5.346415944434791,
+          "profit_volatility_daily": 11726.062508575387,
           "best_day_profit": 41760.0,
-          "worst_day_profit": -13600.0,
+          "worst_day_profit": -13300.0,
           "by_window": {}
         },
         {
@@ -2954,29 +2621,29 @@
           "key": "standard",
           "label": "標準",
           "available": true,
-          "roi": 1.2625645843118836,
-          "hit_rate": 0.10714285714285714,
+          "roi": 1.264052905054322,
+          "hit_rate": 0.1031390134529148,
           "max_drawdown": -0.3405123339658444,
           "monthly_positive_rate": 0.5,
-          "n_bets": 224,
-          "n_races": 220,
-          "total_bet": 212900,
-          "total_return": 268800,
+          "n_bets": 223,
+          "n_races": 219,
+          "total_bet": 211700,
+          "total_return": 267600,
           "total_profit": 55900,
           "max_losing_streak_bets": 32,
           "max_losing_streak_races": 31,
           "longest_slump_days": 16,
           "race_budget_jpy": 3000,
-          "mean_tickets_per_bet_race": 1.018181818181818,
+          "mean_tickets_per_bet_race": 1.0182648401826484,
           "median_tickets_per_bet_race": 1.0,
-          "mean_stake_per_bet_race_jpy": 967.7272727272727,
-          "mean_budget_utilization": 0.32257575757575757,
+          "mean_stake_per_bet_race_jpy": 966.6666666666666,
+          "mean_budget_utilization": 0.3222222222222222,
           "pct_races_in_target_tickets": 0.0,
-          "purchase_rate": 0.10794896957801767,
-          "n_bet_races": 220,
+          "purchase_rate": 0.10745829244357213,
+          "n_bet_races": 219,
           "oof_race_count": 2038,
-          "profit_per_bet_race_jpy": 254.0909090909091,
-          "profit_per_bet_jpy": 249.55357142857142,
+          "profit_per_bet_race_jpy": 255.25114155251143,
+          "profit_per_bet_jpy": 250.6726457399103,
           "selector_mode": "greedy",
           "experiment_flags": {
             "enforce_tactic_gates": false,
@@ -3015,13 +2682,13 @@
             },
             {
               "month": "2024-09",
-              "n_bets": 34,
-              "n_races": 31,
-              "total_bet": 39200,
-              "total_return": 100090,
+              "n_bets": 33,
+              "n_races": 30,
+              "total_bet": 38000,
+              "total_return": 98890,
               "total_profit": 60890,
-              "roi": 2.553316326530612,
-              "hit_rate": 0.23529411764705882,
+              "roi": 2.6023684210526317,
+              "hit_rate": 0.21212121212121213,
               "max_drawdown": -0.059617745046466775,
               "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 9,
@@ -3110,7 +2777,7 @@
               "bet_type_ja": "単勝",
               "n_bets": 223,
               "n_hits": 23,
-              "share_of_bets": 0.9955357142857143,
+              "share_of_bets": 1.0,
               "roi": 1.264052905054322,
               "recovery_rate_pct": 126.4052905054322,
               "hit_rate": 0.1031390134529148,
@@ -3120,22 +2787,6 @@
               "avg_payout_per_hit_jpy": 11634.782608695652,
               "profit_contribution_pct": 100.0,
               "max_drawdown": -0.3405123339658444
-            },
-            {
-              "bet_type": "wide",
-              "bet_type_ja": "ワイド",
-              "n_bets": 1,
-              "n_hits": 1,
-              "share_of_bets": 0.004464285714285714,
-              "roi": 1.0,
-              "recovery_rate_pct": 100.0,
-              "hit_rate": 1.0,
-              "total_profit": 0,
-              "total_bet": 1200,
-              "total_return": 1200,
-              "avg_payout_per_hit_jpy": 1200.0,
-              "profit_contribution_pct": 0.0,
-              "max_drawdown": 0.0
             }
           ],
           "sharpe_ratio": 1.9882151208285859,
@@ -3145,105 +2796,32 @@
           "by_window": {}
         },
         {
-          "key": "conservative",
-          "label": "保守",
-          "available": true,
-          "roi": 0.0,
-          "hit_rate": 0.0,
-          "max_drawdown": 0.0,
-          "monthly_positive_rate": 0.0,
-          "n_bets": 1,
-          "n_races": 1,
-          "total_bet": 300,
-          "total_return": 0,
-          "total_profit": -300,
-          "max_losing_streak_bets": 1,
-          "max_losing_streak_races": 1,
-          "longest_slump_days": 0,
-          "race_budget_jpy": 1900,
-          "mean_tickets_per_bet_race": 1.0,
-          "median_tickets_per_bet_race": 1.0,
-          "mean_stake_per_bet_race_jpy": 300.0,
-          "mean_budget_utilization": 0.15789473684210525,
-          "pct_races_in_target_tickets": 0.0,
-          "purchase_rate": 0.0004906771344455348,
-          "n_bet_races": 1,
-          "oof_race_count": 2038,
-          "profit_per_bet_race_jpy": -300.0,
-          "profit_per_bet_jpy": -300.0,
-          "selector_mode": "greedy",
-          "experiment_flags": {
-            "enforce_tactic_gates": false,
-            "scale_stakes_to_budget": false
-          },
-          "monthly": [
-            {
-              "month": "2024-10",
-              "n_bets": 1,
-              "n_races": 1,
-              "total_bet": 300,
-              "total_return": 0,
-              "total_profit": -300,
-              "roi": 0.0,
-              "hit_rate": 0.0,
-              "max_drawdown": 0.0,
-              "monthly_positive_rate": 0.0,
-              "max_losing_streak_bets": 1,
-              "max_losing_streak_races": 1,
-              "longest_slump_days": 0
-            }
-          ],
-          "by_bet_type": [
-            {
-              "bet_type": "wide",
-              "bet_type_ja": "ワイド",
-              "n_bets": 1,
-              "n_hits": 0,
-              "share_of_bets": 1.0,
-              "roi": 0.0,
-              "recovery_rate_pct": 0.0,
-              "hit_rate": 0.0,
-              "total_profit": -300,
-              "total_bet": 300,
-              "total_return": 0,
-              "avg_payout_per_hit_jpy": 0.0,
-              "profit_contribution_pct": 100.0,
-              "max_drawdown": 0.0
-            }
-          ],
-          "sharpe_ratio": 0.0,
-          "profit_volatility_daily": 0.0,
-          "best_day_profit": -300.0,
-          "worst_day_profit": -300.0,
-          "by_window": {}
-        },
-        {
           "key": "aggressive",
           "label": "積極",
           "available": true,
-          "roi": 1.0383928571428571,
-          "hit_rate": 0.08227848101265822,
-          "max_drawdown": -0.5375430292598967,
-          "monthly_positive_rate": 0.5,
-          "n_bets": 948,
+          "roi": 1.0427406951707168,
+          "hit_rate": 0.08622502628811778,
+          "max_drawdown": -0.5279052395688827,
+          "monthly_positive_rate": 0.625,
+          "n_bets": 951,
           "n_races": 814,
-          "total_bet": 649600,
-          "total_return": 674540,
-          "total_profit": 24940,
-          "max_losing_streak_bets": 62,
-          "max_losing_streak_races": 54,
+          "total_bet": 650200,
+          "total_return": 677990,
+          "total_profit": 27790,
+          "max_losing_streak_bets": 59,
+          "max_losing_streak_races": 51,
           "longest_slump_days": 39,
           "race_budget_jpy": 3000,
-          "mean_tickets_per_bet_race": 1.1646191646191646,
+          "mean_tickets_per_bet_race": 1.1683046683046683,
           "median_tickets_per_bet_race": 1.0,
-          "mean_stake_per_bet_race_jpy": 798.034398034398,
-          "mean_budget_utilization": 0.26601146601146597,
+          "mean_stake_per_bet_race_jpy": 798.7714987714987,
+          "mean_budget_utilization": 0.2662571662571662,
           "pct_races_in_target_tickets": 0.0,
           "purchase_rate": 0.3994111874386654,
           "n_bet_races": 814,
           "oof_race_count": 2038,
-          "profit_per_bet_race_jpy": 30.63882063882064,
-          "profit_per_bet_jpy": 26.30801687763713,
+          "profit_per_bet_race_jpy": 34.14004914004914,
+          "profit_per_bet_jpy": 29.22187171398528,
           "selector_mode": "greedy",
           "experiment_flags": {
             "enforce_tactic_gates": false,
@@ -3267,14 +2845,14 @@
             },
             {
               "month": "2024-08",
-              "n_bets": 164,
+              "n_bets": 165,
               "n_races": 140,
-              "total_bet": 112000,
-              "total_return": 147220,
-              "total_profit": 35220,
-              "roi": 1.3144642857142856,
-              "hit_rate": 0.08536585365853659,
-              "max_drawdown": -0.10545129579982127,
+              "total_bet": 112200,
+              "total_return": 148620,
+              "total_profit": 36420,
+              "roi": 1.3245989304812835,
+              "hit_rate": 0.09090909090909091,
+              "max_drawdown": -0.10433244916003537,
               "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 26,
               "max_losing_streak_races": 20,
@@ -3282,29 +2860,29 @@
             },
             {
               "month": "2024-09",
-              "n_bets": 123,
+              "n_bets": 124,
               "n_races": 105,
-              "total_bet": 83800,
-              "total_return": 83620,
-              "total_profit": -180,
-              "roi": 0.9978520286396182,
-              "hit_rate": 0.08130081300813008,
-              "max_drawdown": -0.19869942196531792,
-              "monthly_positive_rate": 0.0,
+              "total_bet": 84000,
+              "total_return": 84120,
+              "total_profit": 120,
+              "roi": 1.0014285714285713,
+              "hit_rate": 0.08870967741935484,
+              "max_drawdown": -0.19816249324446045,
+              "monthly_positive_rate": 1.0,
               "max_losing_streak_bets": 32,
               "max_losing_streak_races": 28,
               "longest_slump_days": 7
             },
             {
               "month": "2024-10",
-              "n_bets": 126,
+              "n_bets": 125,
               "n_races": 112,
-              "total_bet": 89600,
+              "total_bet": 89400,
               "total_return": 87240,
-              "total_profit": -2360,
-              "roi": 0.9736607142857143,
-              "hit_rate": 0.07936507936507936,
-              "max_drawdown": -0.1617445054945055,
+              "total_profit": -2160,
+              "roi": 0.9758389261744966,
+              "hit_rate": 0.08,
+              "max_drawdown": -0.16002747252747251,
               "monthly_positive_rate": 0.0,
               "max_losing_streak_bets": 34,
               "max_losing_streak_races": 31,
@@ -3312,17 +2890,17 @@
             },
             {
               "month": "2024-11",
-              "n_bets": 127,
+              "n_bets": 128,
               "n_races": 111,
-              "total_bet": 88800,
-              "total_return": 36520,
-              "total_profit": -52280,
-              "roi": 0.4112612612612613,
-              "hit_rate": 0.03937007874015748,
-              "max_drawdown": -0.48599741490736753,
+              "total_bet": 89000,
+              "total_return": 37520,
+              "total_profit": -51480,
+              "roi": 0.42157303370786514,
+              "hit_rate": 0.046875,
+              "max_drawdown": -0.47738043946574754,
               "monthly_positive_rate": 0.0,
-              "max_losing_streak_bets": 62,
-              "max_losing_streak_races": 54,
+              "max_losing_streak_bets": 59,
+              "max_losing_streak_races": 51,
               "longest_slump_days": 6
             },
             {
@@ -3342,16 +2920,16 @@
             },
             {
               "month": "2025-01",
-              "n_bets": 100,
+              "n_bets": 101,
               "n_races": 87,
-              "total_bet": 69400,
-              "total_return": 89580,
-              "total_profit": 20180,
-              "roi": 1.290778097982709,
-              "hit_rate": 0.09,
-              "max_drawdown": -0.14035087719298245,
+              "total_bet": 69600,
+              "total_return": 90130,
+              "total_profit": 20530,
+              "roi": 1.2949712643678162,
+              "hit_rate": 0.09900990099009901,
+              "max_drawdown": -0.13994169096209913,
               "monthly_positive_rate": 1.0,
-              "max_losing_streak_bets": 37,
+              "max_losing_streak_bets": 36,
               "max_losing_streak_races": 29,
               "longest_slump_days": 3
             },
@@ -3377,38 +2955,38 @@
               "bet_type_ja": "単勝",
               "n_bets": 946,
               "n_hits": 78,
-              "share_of_bets": 0.9978902953586498,
-              "roi": 1.039513022037294,
-              "recovery_rate_pct": 103.95130220372938,
+              "share_of_bets": 0.9947423764458465,
+              "roi": 1.0409567901234569,
+              "recovery_rate_pct": 104.09567901234568,
               "hit_rate": 0.0824524312896406,
-              "total_profit": 25640,
-              "total_bet": 648900,
+              "total_profit": 26540,
+              "total_bet": 648000,
               "total_return": 674540,
               "avg_payout_per_hit_jpy": 8647.948717948719,
-              "profit_contribution_pct": 102.80673616680032,
-              "max_drawdown": -0.53502843042592
+              "profit_contribution_pct": 95.50197912918316,
+              "max_drawdown": -0.5325621251071122
             },
             {
               "bet_type": "wide",
               "bet_type_ja": "ワイド",
-              "n_bets": 2,
-              "n_hits": 0,
-              "share_of_bets": 0.002109704641350211,
-              "roi": 0.0,
-              "recovery_rate_pct": 0.0,
-              "hit_rate": 0.0,
-              "total_profit": -700,
-              "total_bet": 700,
-              "total_return": 0,
-              "avg_payout_per_hit_jpy": 0.0,
-              "profit_contribution_pct": -2.8067361668003206,
-              "max_drawdown": -0.0020100502512562816
+              "n_bets": 5,
+              "n_hits": 4,
+              "share_of_bets": 0.005257623554153523,
+              "roi": 1.5681818181818181,
+              "recovery_rate_pct": 156.8181818181818,
+              "hit_rate": 0.8,
+              "total_profit": 1250,
+              "total_bet": 2200,
+              "total_return": 3450,
+              "avg_payout_per_hit_jpy": 862.5,
+              "profit_contribution_pct": 4.49802087081684,
+              "max_drawdown": -0.004940711462450593
             }
           ],
-          "sharpe_ratio": 0.7765017786299392,
-          "profit_volatility_daily": 9158.526867937491,
+          "sharpe_ratio": 0.8641447774473862,
+          "profit_volatility_daily": 9170.09144930864,
           "best_day_profit": 22240.0,
-          "worst_day_profit": -13600.0,
+          "worst_day_profit": -12800.0,
           "by_window": {}
         },
         {
@@ -3601,104 +3179,61 @@
         "gamble"
       ],
       "deltas_vs_baseline": {
-        "conservative": {
-          "roi": -1.1740212808672956,
-          "hit_rate": -0.09980806142034548,
-          "max_drawdown": 0.40489037072251116,
-          "n_bets": -519.0,
-          "n_bet_races": -514.0,
-          "purchase_rate": -0.12243925678894711,
-          "total_profit": -87280.0,
-          "mean_tickets_per_bet_race": -0.009689922480620172,
-          "mean_budget_utilization": -0.16387528899768805,
-          "monthly_positive_rate": -0.5,
-          "max_losing_streak_bets": -39.0,
-          "sharpe_ratio": -1.6492278418853281
-        },
+        "conservative": {},
         "diversified": {},
         "aggressive": {
-          "roi": 0.008280445793517943,
-          "hit_rate": -0.006258086038760061,
+          "roi": 0.008866227826344497,
+          "hit_rate": -0.0013660737887541963,
           "max_drawdown": 0.16357895141076964,
-          "n_bets": 1510.0,
-          "n_bet_races": 1199.0,
-          "purchase_rate": 0.28561219628394474,
-          "total_profit": 162490.0,
-          "mean_tickets_per_bet_race": 0.17456663728614363,
-          "mean_budget_utilization": -0.05611404916340851,
-          "monthly_positive_rate": 0.1875,
-          "max_losing_streak_bets": 21.0,
-          "sharpe_ratio": 1.6729588338807322
+          "n_bets": 1517.0,
+          "n_bet_races": 1203.0,
+          "purchase_rate": 0.2865650309671272,
+          "total_profit": 164250.0,
+          "mean_tickets_per_bet_race": 0.17597228658295383,
+          "mean_budget_utilization": -0.05601858863508791,
+          "monthly_positive_rate": 0.25,
+          "max_losing_streak_bets": 18.0,
+          "sharpe_ratio": 1.6906785649597216
         },
         "gamble": {
-          "roi": 0.013162982261906597,
-          "hit_rate": -0.005626601854270538,
+          "roi": 0.01274272559649936,
+          "hit_rate": -0.0038954635108481295,
           "max_drawdown": 0.028615833101298838,
-          "n_bets": 1507.0,
-          "n_bet_races": 1199.0,
-          "purchase_rate": 0.28561219628394474,
+          "n_bets": 1508.0,
+          "n_bet_races": 1200.0,
+          "purchase_rate": 0.28585040495474034,
           "total_profit": 325350.0,
-          "mean_tickets_per_bet_race": 0.17281736614911747,
-          "mean_budget_utilization": 0.106062821584891,
+          "mean_tickets_per_bet_race": 0.17279855076565998,
+          "mean_budget_utilization": 0.10621472444733804,
           "monthly_positive_rate": 0.25,
           "max_losing_streak_bets": 20.0,
           "sharpe_ratio": 1.7370779520285689
         }
       },
       "winner_by_roi": "gamble",
-      "winner_by_drawdown": "conservative",
+      "winner_by_drawdown": "aggressive",
       "by_bet_type": [
         {
           "bet_type": "wide",
           "bet_type_ja": "ワイド",
-          "standard": {
-            "bet_type": "wide",
-            "bet_type_ja": "ワイド",
-            "n_bets": 1,
-            "n_hits": 1,
-            "share_of_bets": 0.0019193857965451055,
-            "roi": 1.0,
-            "recovery_rate_pct": 100.0,
-            "hit_rate": 1.0,
-            "total_profit": 0,
-            "total_bet": 1200,
-            "total_return": 1200,
-            "avg_payout_per_hit_jpy": 1200.0,
-            "profit_contribution_pct": 0.0,
-            "max_drawdown": 0.0
-          },
-          "conservative": {
-            "bet_type": "wide",
-            "bet_type_ja": "ワイド",
-            "n_bets": 2,
-            "n_hits": 0,
-            "share_of_bets": 1.0,
-            "roi": 0.0,
-            "recovery_rate_pct": 0.0,
-            "hit_rate": 0.0,
-            "total_profit": -600,
-            "total_bet": 600,
-            "total_return": 0,
-            "avg_payout_per_hit_jpy": 0.0,
-            "profit_contribution_pct": 100.0,
-            "max_drawdown": -0.003009027081243731
-          },
+          "standard": {},
+          "conservative": {},
           "diversified": {},
           "aggressive": {
             "bet_type": "wide",
             "bet_type_ja": "ワイド",
-            "n_bets": 5,
-            "n_hits": 1,
-            "share_of_bets": 0.002461841457410143,
-            "roi": 0.39285714285714285,
-            "recovery_rate_pct": 39.285714285714285,
-            "hit_rate": 0.2,
-            "total_profit": -850,
-            "total_bet": 1400,
-            "total_return": 550,
-            "avg_payout_per_hit_jpy": 550.0,
-            "profit_contribution_pct": -0.34113256009953047,
-            "max_drawdown": -0.0080040020010005
+            "n_bets": 9,
+            "n_hits": 6,
+            "share_of_bets": 0.004418262150220913,
+            "roi": 1.1547619047619047,
+            "recovery_rate_pct": 115.47619047619047,
+            "hit_rate": 0.6666666666666666,
+            "total_profit": 650,
+            "total_bet": 4200,
+            "total_return": 4850,
+            "avg_payout_per_hit_jpy": 808.3333333333334,
+            "profit_contribution_pct": 0.25903638464910533,
+            "max_drawdown": -0.0050200803212851405
           },
           "gamble": {}
         },
@@ -3710,7 +3245,7 @@
             "bet_type_ja": "単勝",
             "n_bets": 520,
             "n_hits": 51,
-            "share_of_bets": 0.9980806142034548,
+            "share_of_bets": 1.0,
             "roi": 1.1744415375327029,
             "recovery_rate_pct": 117.44415375327029,
             "hit_rate": 0.09807692307692308,
@@ -3726,17 +3261,17 @@
           "aggressive": {
             "bet_type": "win",
             "bet_type_ja": "単勝",
-            "n_bets": 2026,
-            "n_hits": 189,
-            "share_of_bets": 0.9975381585425899,
-            "roi": 1.183111176212099,
-            "recovery_rate_pct": 118.31111762120989,
-            "hit_rate": 0.09328726554787758,
-            "total_profit": 250020,
-            "total_bet": 1365400,
-            "total_return": 1615420,
-            "avg_payout_per_hit_jpy": 8547.195767195768,
-            "profit_contribution_pct": 100.34113256009952,
+            "n_bets": 2028,
+            "n_hits": 191,
+            "share_of_bets": 0.9955817378497791,
+            "roi": 1.1833956180845606,
+            "recovery_rate_pct": 118.33956180845607,
+            "hit_rate": 0.09418145956607495,
+            "total_profit": 250280,
+            "total_bet": 1364700,
+            "total_return": 1614980,
+            "avg_payout_per_hit_jpy": 8455.392670157067,
+            "profit_contribution_pct": 99.74096361535089,
             "max_drawdown": -0.24432044639298525
           },
           "gamble": {
@@ -3967,85 +3502,73 @@
   "skip_metrics": {
     "standard": {
       "oof_race_count": 4198,
-      "n_bet_races": 516,
-      "skipped_races": 3682,
-      "skip_rate": 0.8770843258694616,
+      "n_bet_races": 515,
+      "skipped_races": 3683,
+      "skip_rate": 0.8773225345402572,
       "n_below_ev_threshold": 0,
-      "n_executable_skipped_bets": 2133,
-      "n_executable_not_selected": 2133,
-      "n_skipped_bets_total": 2133,
+      "n_executable_skipped_bets": 2149,
+      "n_executable_not_selected": 2149,
+      "n_skipped_bets_total": 2149,
       "virtual_skipped_executable": {
         "available": true,
-        "n_bets": 2133,
-        "total_bet": 9080100,
-        "total_return": 10772890,
-        "total_profit": 1692790,
-        "recovery_rate_pct": 118.64285635620753,
-        "roi": 1.1864285635620753
+        "n_bets": 2149,
+        "total_bet": 9160100,
+        "total_return": 10891890,
+        "total_profit": 1731790,
+        "recovery_rate_pct": 118.90579797163787,
+        "roi": 1.1890579797163787
       },
       "virtual_skipped_below_ev": {
         "available": false,
         "n_bets": 0,
         "recovery_rate_pct": null
       },
-      "virtual_recovery_rate_pct": 118.64285635620753,
+      "virtual_recovery_rate_pct": 118.90579797163787,
       "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "選抜未採用",
-          "n_bets": 2133,
-          "recovery_rate_pct": 118.64285635620753,
-          "roi": 1.1864285635620753,
-          "total_profit": 1692790,
-          "hit_rate": 0.0923581809657759
+          "n_bets": 2149,
+          "recovery_rate_pct": 118.90579797163787,
+          "roi": 1.1890579797163787,
+          "total_profit": 1731790,
+          "hit_rate": 0.09725453699395067
         }
       ]
     },
     "conservative": {
       "oof_race_count": 4198,
-      "n_bet_races": 2,
-      "skipped_races": 4196,
-      "skip_rate": 0.9995235826584088,
-      "n_below_ev_threshold": 2647,
-      "n_executable_skipped_bets": 1,
-      "n_executable_not_selected": 1,
-      "n_skipped_bets_total": 2648,
+      "n_bet_races": 0,
+      "skipped_races": 4198,
+      "skip_rate": 1.0,
+      "n_below_ev_threshold": 2649,
+      "n_executable_skipped_bets": 0,
+      "n_executable_not_selected": 0,
+      "n_skipped_bets_total": 2649,
       "virtual_skipped_executable": {
-        "available": true,
-        "n_bets": 1,
-        "total_bet": 5000,
-        "total_return": 0,
-        "total_profit": -5000,
-        "recovery_rate_pct": 0.0,
-        "roi": 0.0
+        "available": false,
+        "n_bets": 0,
+        "recovery_rate_pct": null
       },
       "virtual_skipped_below_ev": {
         "available": true,
-        "n_bets": 2647,
-        "total_bet": 9547000,
-        "total_return": 11350970,
-        "total_profit": 1803970,
-        "recovery_rate_pct": 118.89567403372787,
-        "roi": 1.1889567403372787
+        "n_bets": 2649,
+        "total_bet": 9557000,
+        "total_return": 11385970,
+        "total_profit": 1828970,
+        "recovery_rate_pct": 119.13749084440724,
+        "roi": 1.1913749084440723
       },
-      "virtual_recovery_rate_pct": 0.0,
+      "virtual_recovery_rate_pct": null,
       "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
-          "n_bets": 2647,
-          "recovery_rate_pct": 118.89567403372787,
-          "roi": 1.1889567403372787,
-          "total_profit": 1803970,
-          "hit_rate": 0.0933131847374386
-        },
-        {
-          "skip_reason": "選抜未採用",
-          "n_bets": 1,
-          "recovery_rate_pct": 0.0,
-          "roi": 0.0,
-          "total_profit": -5000,
-          "hit_rate": 0.0
+          "n_bets": 2649,
+          "recovery_rate_pct": 119.13749084440724,
+          "roi": 1.1913749084440723,
+          "total_profit": 1828970,
+          "hit_rate": 0.09362023405058513
         }
       ]
     },
@@ -4054,94 +3577,70 @@
       "n_bet_races": 0,
       "skipped_races": 4198,
       "skip_rate": 1.0,
-      "n_below_ev_threshold": 2648,
-      "n_executable_skipped_bets": 2,
-      "n_executable_not_selected": 2,
-      "n_skipped_bets_total": 2650,
+      "n_below_ev_threshold": 2649,
+      "n_executable_skipped_bets": 0,
+      "n_executable_not_selected": 0,
+      "n_skipped_bets_total": 2649,
       "virtual_skipped_executable": {
-        "available": true,
-        "n_bets": 2,
-        "total_bet": 10000,
-        "total_return": 0,
-        "total_profit": -10000,
-        "recovery_rate_pct": 0.0,
-        "roi": 0.0
+        "available": false,
+        "n_bets": 0,
+        "recovery_rate_pct": null
       },
       "virtual_skipped_below_ev": {
         "available": true,
-        "n_bets": 2648,
-        "total_bet": 9552000,
-        "total_return": 11350970,
-        "total_profit": 1798970,
-        "recovery_rate_pct": 118.83343802345058,
-        "roi": 1.1883343802345059
+        "n_bets": 2649,
+        "total_bet": 9557000,
+        "total_return": 11385970,
+        "total_profit": 1828970,
+        "recovery_rate_pct": 119.13749084440724,
+        "roi": 1.1913749084440723
       },
-      "virtual_recovery_rate_pct": 0.0,
+      "virtual_recovery_rate_pct": null,
       "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
-          "n_bets": 2648,
-          "recovery_rate_pct": 118.83343802345058,
-          "roi": 1.1883343802345059,
-          "total_profit": 1798970,
-          "hit_rate": 0.09327794561933535
-        },
-        {
-          "skip_reason": "選抜未採用",
-          "n_bets": 2,
-          "recovery_rate_pct": 0.0,
-          "roi": 0.0,
-          "total_profit": -10000,
-          "hit_rate": 0.0
+          "n_bets": 2649,
+          "recovery_rate_pct": 119.13749084440724,
+          "roi": 1.1913749084440723,
+          "total_profit": 1828970,
+          "hit_rate": 0.09362023405058513
         }
       ]
     },
     "aggressive": {
       "oof_race_count": 4198,
-      "n_bet_races": 1715,
-      "skipped_races": 2483,
-      "skip_rate": 0.5914721295855169,
-      "n_below_ev_threshold": 621,
-      "n_executable_skipped_bets": 2,
-      "n_executable_not_selected": 2,
-      "n_skipped_bets_total": 623,
+      "n_bet_races": 1718,
+      "skipped_races": 2480,
+      "skip_rate": 0.5907575035731301,
+      "n_below_ev_threshold": 632,
+      "n_executable_skipped_bets": 0,
+      "n_executable_not_selected": 0,
+      "n_skipped_bets_total": 632,
       "virtual_skipped_executable": {
-        "available": true,
-        "n_bets": 2,
-        "total_bet": 9900,
-        "total_return": 83100,
-        "total_profit": 73200,
-        "recovery_rate_pct": 839.3939393939395,
-        "roi": 8.393939393939394
+        "available": false,
+        "n_bets": 0,
+        "recovery_rate_pct": null
       },
       "virtual_skipped_below_ev": {
         "available": true,
-        "n_bets": 621,
-        "total_bet": 734400,
-        "total_return": 687880,
-        "total_profit": -46520,
-        "recovery_rate_pct": 93.66557734204794,
-        "roi": 0.9366557734204793
+        "n_bets": 632,
+        "total_bet": 793200,
+        "total_return": 741680,
+        "total_profit": -51520,
+        "recovery_rate_pct": 93.50479072112961,
+        "roi": 0.935047907211296
       },
-      "virtual_recovery_rate_pct": 839.3939393939395,
+      "virtual_recovery_rate_pct": null,
       "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
-          "n_bets": 621,
-          "recovery_rate_pct": 93.66557734204794,
-          "roi": 0.9366557734204793,
-          "total_profit": -46520,
-          "hit_rate": 0.09178743961352658
-        },
-        {
-          "skip_reason": "選抜未採用",
-          "n_bets": 2,
-          "recovery_rate_pct": 839.3939393939395,
-          "roi": 8.393939393939394,
-          "total_profit": 73200,
-          "hit_rate": 1.0
+          "n_bets": 632,
+          "recovery_rate_pct": 93.50479072112961,
+          "roi": 0.935047907211296,
+          "total_profit": -51520,
+          "hit_rate": 0.09968354430379747
         }
       ]
     },
@@ -4150,10 +3649,10 @@
       "n_bet_races": 1715,
       "skipped_races": 2483,
       "skip_rate": 0.5914721295855169,
-      "n_below_ev_threshold": 626,
+      "n_below_ev_threshold": 641,
       "n_executable_skipped_bets": 0,
       "n_executable_not_selected": 0,
-      "n_skipped_bets_total": 626,
+      "n_skipped_bets_total": 641,
       "virtual_skipped_executable": {
         "available": false,
         "n_bets": 0,
@@ -4161,23 +3660,23 @@
       },
       "virtual_skipped_below_ev": {
         "available": true,
-        "n_bets": 626,
-        "total_bet": 759400,
-        "total_return": 693380,
-        "total_profit": -66020,
-        "recovery_rate_pct": 91.30629444298131,
-        "roi": 0.9130629444298131
+        "n_bets": 641,
+        "total_bet": 838200,
+        "total_return": 811180,
+        "total_profit": -27020,
+        "recovery_rate_pct": 96.77642567406347,
+        "roi": 0.9677642567406347
       },
       "virtual_recovery_rate_pct": null,
       "note": "S04 仮想回収 (virtual_skipped_executable) は EV 閾値通過後に選抜されなかった候補 (executable_not_selected) のみ。below_ev は virtual_skipped_below_ev / S08 を参照",
       "by_skip_reason": [
         {
           "skip_reason": "期待値不足",
-          "n_bets": 626,
-          "recovery_rate_pct": 91.30629444298131,
-          "roi": 0.9130629444298131,
-          "total_profit": -66020,
-          "hit_rate": 0.0926517571884984
+          "n_bets": 641,
+          "recovery_rate_pct": 96.77642567406347,
+          "roi": 0.9677642567406347,
+          "total_profit": -27020,
+          "hit_rate": 0.10764430577223089
         }
       ]
     }
@@ -4185,24 +3684,21 @@
   "payout_concentration": {
     "standard": {
       "available": true,
-      "total_return": 584780,
-      "top1_payout_share_pct": 4.309312903998085,
-      "top5_payout_share_pct": 18.530045487191764
+      "total_return": 583580,
+      "top1_payout_share_pct": 4.318174029267624,
+      "top5_payout_share_pct": 18.568148325850782
     },
     "conservative": {
-      "available": true,
-      "total_return": 0,
-      "top1_payout_share_pct": 0.0,
-      "top5_payout_share_pct": 0.0
+      "available": false
     },
     "diversified": {
       "available": false
     },
     "aggressive": {
       "available": true,
-      "total_return": 1615970,
-      "top1_payout_share_pct": 0.9109079995296943,
-      "top5_payout_share_pct": 4.514935302016745
+      "total_return": 1619830,
+      "top1_payout_share_pct": 0.9087373366340912,
+      "top5_payout_share_pct": 4.504176364186365
     },
     "gamble": {
       "available": true,
@@ -4216,9 +3712,9 @@
       "ev_band_purchased": [
         {
           "band": "1.00-1.10",
-          "n_bets": 521,
-          "recovery_rate_pct": 117.40212808672956,
-          "hit_rate": 0.09980806142034548,
+          "n_bets": 520,
+          "recovery_rate_pct": 117.44415375327029,
+          "hit_rate": 0.09807692307692308,
           "total_profit": 86680
         }
       ],
@@ -4236,144 +3732,97 @@
           "recovery_rate_pct": 127.73741567202906,
           "hit_rate": 0.12682926829268293,
           "total_profit": 53450
-        },
-        {
-          "band": "〜3.0",
-          "n_bets": 1,
-          "recovery_rate_pct": 100.0,
-          "hit_rate": 1.0,
-          "total_profit": 0
         }
       ],
       "ev_band_skipped_executable": [
         {
           "band": "1.00-1.10",
-          "n_bets": 343,
-          "recovery_rate_pct": 114.8675194152581,
-          "hit_rate": 0.10495626822157435,
-          "total_profit": 130180
+          "n_bets": 355,
+          "recovery_rate_pct": 113.37964942283027,
+          "hit_rate": 0.12112676056338029,
+          "total_profit": 125180
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 951,
-          "recovery_rate_pct": 120.36780290751314,
-          "hit_rate": 0.09779179810725552,
-          "total_profit": 816810
+          "n_bets": 955,
+          "recovery_rate_pct": 121.23439942436048,
+          "hit_rate": 0.10157068062827225,
+          "total_profit": 855810
         },
         {
           "band": "1.25以上",
           "n_bets": 839,
-          "recovery_rate_pct": 117.78169853607363,
-          "hit_rate": 0.08104886769964244,
-          "total_profit": 745800
+          "recovery_rate_pct": 117.9009107815555,
+          "hit_rate": 0.08224076281287247,
+          "total_profit": 750800
         }
       ]
     },
     "conservative": {
-      "ev_band_purchased": [
-        {
-          "band": "1.10-1.25",
-          "n_bets": 2,
-          "recovery_rate_pct": 0.0,
-          "hit_rate": 0.0,
-          "total_profit": -600
-        }
-      ],
-      "odds_band_purchased": [
-        {
-          "band": "10〜20",
-          "n_bets": 2,
-          "recovery_rate_pct": 0.0,
-          "hit_rate": 0.0,
-          "total_profit": -600
-        }
-      ],
-      "ev_band_skipped_executable": [
-        {
-          "band": "1.10-1.25",
-          "n_bets": 1,
-          "recovery_rate_pct": 0.0,
-          "hit_rate": 0.0,
-          "total_profit": -5000
-        }
-      ]
+      "ev_band_purchased": [],
+      "odds_band_purchased": [],
+      "ev_band_skipped_executable": []
     },
     "diversified": {
       "ev_band_purchased": [],
       "odds_band_purchased": [],
-      "ev_band_skipped_executable": [
-        {
-          "band": "1.10-1.25",
-          "n_bets": 2,
-          "recovery_rate_pct": 0.0,
-          "hit_rate": 0.0,
-          "total_profit": -10000
-        }
-      ]
+      "ev_band_skipped_executable": []
     },
     "aggressive": {
       "ev_band_purchased": [
         {
           "band": "1.00-1.10",
           "n_bets": 243,
-          "recovery_rate_pct": 135.2850356294537,
+          "recovery_rate_pct": 134.25936942296252,
           "hit_rate": 0.12757201646090535,
-          "total_profit": 59420
+          "total_profit": 57590
         },
         {
           "band": "1.10-1.25",
-          "n_bets": 949,
-          "recovery_rate_pct": 117.85880167208546,
-          "hit_rate": 0.0958904109589041,
-          "total_profit": 115350
+          "n_bets": 955,
+          "recovery_rate_pct": 118.15996301433194,
+          "hit_rate": 0.10157068062827225,
+          "total_profit": 117840
         },
         {
           "band": "1.25以上",
           "n_bets": 839,
-          "recovery_rate_pct": 113.46606334841628,
-          "hit_rate": 0.08104886769964244,
-          "total_profit": 74400
+          "recovery_rate_pct": 113.6800144953796,
+          "hit_rate": 0.08224076281287247,
+          "total_profit": 75500
         }
       ],
       "odds_band_purchased": [
         {
           "band": "10〜20",
-          "n_bets": 1820,
-          "recovery_rate_pct": 118.84565708750404,
-          "hit_rate": 0.08626373626373626,
-          "total_profit": 233460
+          "n_bets": 1819,
+          "recovery_rate_pct": 119.00670273762417,
+          "hit_rate": 0.0868609125893348,
+          "total_profit": 235360
         },
         {
           "band": "3.0〜5.0",
-          "n_bets": 3,
-          "recovery_rate_pct": 283.33333333333337,
-          "hit_rate": 0.6666666666666666,
-          "total_profit": 1100
+          "n_bets": 4,
+          "recovery_rate_pct": 387.5,
+          "hit_rate": 0.75,
+          "total_profit": 2300
         },
         {
           "band": "5.0〜10",
-          "n_bets": 206,
-          "recovery_rate_pct": 111.91455696202533,
-          "hit_rate": 0.14563106796116504,
-          "total_profit": 15060
+          "n_bets": 205,
+          "recovery_rate_pct": 110.84327764518696,
+          "hit_rate": 0.14634146341463414,
+          "total_profit": 13630
         },
         {
           "band": "〜3.0",
-          "n_bets": 2,
-          "recovery_rate_pct": 55.00000000000001,
-          "hit_rate": 0.5,
-          "total_profit": -450
+          "n_bets": 9,
+          "recovery_rate_pct": 91.21951219512195,
+          "hit_rate": 0.6666666666666666,
+          "total_profit": -360
         }
       ],
-      "ev_band_skipped_executable": [
-        {
-          "band": "1.10-1.25",
-          "n_bets": 2,
-          "recovery_rate_pct": 839.3939393939395,
-          "hit_rate": 1.0,
-          "total_profit": 73200
-        }
-      ]
+      "ev_band_skipped_executable": []
     },
     "gamble": {
       "ev_band_purchased": [
@@ -4436,12 +3885,12 @@
     "standard": {
       "risk_advanced": {
         "available": true,
-        "n_races": 516,
-        "sortino_ratio": 0.033914728682170533,
+        "n_races": 515,
+        "sortino_ratio": 0.03398058252427183,
         "calmar_ratio": 2.1250337820234475,
         "var_95_pct": -100.0,
         "cvar_95_pct": -100.0,
-        "mean_race_return": 0.033914728682170533
+        "mean_race_return": 0.03398058252427183
       },
       "rolling_roi": {
         "available": true,
@@ -4455,6 +3904,11 @@
         "race_rolling_roi_100": -0.048,
         "bet_rolling_dd_100": 0.0,
         "race_rolling_series": [
+          {
+            "end_index": 395,
+            "window": 50,
+            "rolling_roi": 0.968
+          },
           {
             "end_index": 396,
             "window": 50,
@@ -4473,12 +3927,12 @@
           {
             "end_index": 399,
             "window": 50,
-            "rolling_roi": 0.968
+            "rolling_roi": 0.752
           },
           {
             "end_index": 400,
             "window": 50,
-            "rolling_roi": 0.752
+            "rolling_roi": 0.49599999999999994
           },
           {
             "end_index": 401,
@@ -4493,7 +3947,7 @@
           {
             "end_index": 403,
             "window": 50,
-            "rolling_roi": 0.49599999999999994
+            "rolling_roi": 0.312
           },
           {
             "end_index": 404,
@@ -4508,7 +3962,7 @@
           {
             "end_index": 406,
             "window": 50,
-            "rolling_roi": 0.312
+            "rolling_roi": 0.11599999999999998
           },
           {
             "end_index": 407,
@@ -4518,12 +3972,12 @@
           {
             "end_index": 408,
             "window": 50,
-            "rolling_roi": 0.11599999999999998
+            "rolling_roi": -0.098
           },
           {
             "end_index": 409,
             "window": 50,
-            "rolling_roi": -0.098
+            "rolling_roi": -0.35200000000000004
           },
           {
             "end_index": 410,
@@ -4548,7 +4002,7 @@
           {
             "end_index": 414,
             "window": 50,
-            "rolling_roi": -0.35200000000000004
+            "rolling_roi": -0.13599999999999998
           },
           {
             "end_index": 415,
@@ -4558,7 +4012,7 @@
           {
             "end_index": 416,
             "window": 50,
-            "rolling_roi": -0.13599999999999998
+            "rolling_roi": 0.04200000000000003
           },
           {
             "end_index": 417,
@@ -4623,7 +4077,7 @@
           {
             "end_index": 429,
             "window": 50,
-            "rolling_roi": 0.04200000000000003
+            "rolling_roi": 0.21600000000000003
           },
           {
             "end_index": 430,
@@ -4633,7 +4087,7 @@
           {
             "end_index": 431,
             "window": 50,
-            "rolling_roi": 0.21600000000000003
+            "rolling_roi": 0.03800000000000003
           },
           {
             "end_index": 432,
@@ -4673,7 +4127,7 @@
           {
             "end_index": 439,
             "window": 50,
-            "rolling_roi": 0.03800000000000003
+            "rolling_roi": -0.16599999999999995
           },
           {
             "end_index": 440,
@@ -4693,7 +4147,7 @@
           {
             "end_index": 443,
             "window": 50,
-            "rolling_roi": -0.16599999999999995
+            "rolling_roi": -0.43199999999999994
           },
           {
             "end_index": 444,
@@ -4783,7 +4237,7 @@
           {
             "end_index": 461,
             "window": 50,
-            "rolling_roi": -0.43199999999999994
+            "rolling_roi": -0.23399999999999999
           },
           {
             "end_index": 462,
@@ -4793,22 +4247,22 @@
           {
             "end_index": 463,
             "window": 50,
-            "rolling_roi": -0.23399999999999999
+            "rolling_roi": -0.007999999999999953
           },
           {
             "end_index": 464,
             "window": 50,
-            "rolling_roi": -0.007999999999999953
+            "rolling_roi": -0.22399999999999998
           },
           {
             "end_index": 465,
             "window": 50,
-            "rolling_roi": -0.22399999999999998
+            "rolling_roi": 0.05000000000000002
           },
           {
             "end_index": 466,
             "window": 50,
-            "rolling_roi": 0.05000000000000002
+            "rolling_roi": -0.128
           },
           {
             "end_index": 467,
@@ -4828,7 +4282,7 @@
           {
             "end_index": 470,
             "window": 50,
-            "rolling_roi": -0.128
+            "rolling_roi": 0.11200000000000002
           },
           {
             "end_index": 471,
@@ -4873,7 +4327,7 @@
           {
             "end_index": 479,
             "window": 50,
-            "rolling_roi": 0.11200000000000002
+            "rolling_roi": -0.06199999999999999
           },
           {
             "end_index": 480,
@@ -4918,12 +4372,12 @@
           {
             "end_index": 488,
             "window": 50,
-            "rolling_roi": -0.06199999999999999
+            "rolling_roi": 0.132
           },
           {
             "end_index": 489,
             "window": 50,
-            "rolling_roi": 0.132
+            "rolling_roi": 0.36200000000000004
           },
           {
             "end_index": 490,
@@ -4983,7 +4437,7 @@
           {
             "end_index": 501,
             "window": 50,
-            "rolling_roi": 0.36200000000000004
+            "rolling_roi": 0.552
           },
           {
             "end_index": 502,
@@ -5033,7 +4487,7 @@
           {
             "end_index": 511,
             "window": 50,
-            "rolling_roi": 0.552
+            "rolling_roi": 0.354
           },
           {
             "end_index": 512,
@@ -5043,15 +4497,10 @@
           {
             "end_index": 513,
             "window": 50,
-            "rolling_roi": 0.354
-          },
-          {
-            "end_index": 514,
-            "window": 50,
             "rolling_roi": 0.12799999999999997
           },
           {
-            "end_index": 515,
+            "end_index": 514,
             "window": 50,
             "rolling_roi": 0.12799999999999997
           }
@@ -5727,43 +5176,31 @@
     },
     "conservative": {
       "risk_advanced": {
-        "available": true,
-        "n_races": 2,
-        "sortino_ratio": -1.0,
-        "calmar_ratio": -1.9940000000000002,
-        "var_95_pct": -100.0,
-        "cvar_95_pct": -100.0,
-        "mean_race_return": -1.0
+        "available": false,
+        "n_races": 0,
+        "sortino_ratio": 0.0,
+        "calmar_ratio": 0.0,
+        "var_95_pct": null,
+        "cvar_95_pct": null,
+        "mean_race_return": 0.0
       },
       "rolling_roi": {
-        "available": true,
+        "available": false,
         "bet_rolling_roi_20": null,
         "race_rolling_roi_20": null,
-        "bet_rolling_dd_20": -1.0,
+        "bet_rolling_dd_20": null,
         "bet_rolling_roi_50": null,
         "race_rolling_roi_50": null,
-        "bet_rolling_dd_50": -1.0,
+        "bet_rolling_dd_50": null,
         "bet_rolling_roi_100": null,
         "race_rolling_roi_100": null,
-        "bet_rolling_dd_100": -1.0,
+        "bet_rolling_dd_100": null,
         "race_rolling_series": []
       },
       "equity_curve": {
-        "available": true,
-        "initial_capital_jpy": 100000,
-        "final_equity_jpy": 99400,
-        "points": [
-          {
-            "date": "2023-08-27",
-            "equity_jpy": 99700,
-            "daily_profit_jpy": -300
-          },
-          {
-            "date": "2024-10-19",
-            "equity_jpy": 99400,
-            "daily_profit_jpy": -300
-          }
-        ]
+        "available": false,
+        "points": [],
+        "final_equity_jpy": 100000
       }
     },
     "diversified": {
@@ -5798,12 +5235,12 @@
     "aggressive": {
       "risk_advanced": {
         "available": true,
-        "n_races": 1715,
-        "sortino_ratio": 0.18592322441150175,
-        "calmar_ratio": 10.198491517128874,
+        "n_races": 1718,
+        "sortino_ratio": 0.18783331348657203,
+        "calmar_ratio": 10.27052805872757,
         "var_95_pct": -100.0,
         "cvar_95_pct": -100.0,
-        "mean_race_return": 0.1858746355685131
+        "mean_race_return": 0.18768723321691888
       },
       "rolling_roi": {
         "available": true,
@@ -5818,149 +5255,134 @@
         "bet_rolling_dd_100": 0.0,
         "race_rolling_series": [
           {
-            "end_index": 1595,
-            "window": 50,
-            "rolling_roi": -0.23
-          },
-          {
-            "end_index": 1596,
-            "window": 50,
-            "rolling_roi": -0.23
-          },
-          {
-            "end_index": 1597,
-            "window": 50,
-            "rolling_roi": -0.23
-          },
-          {
             "end_index": 1598,
             "window": 50,
-            "rolling_roi": -0.47600000000000003
+            "rolling_roi": -0.21899999999999997
           },
           {
             "end_index": 1599,
             "window": 50,
-            "rolling_roi": -0.20600000000000002
+            "rolling_roi": -0.21899999999999997
           },
           {
             "end_index": 1600,
             "window": 50,
-            "rolling_roi": -0.20600000000000002
+            "rolling_roi": -0.21899999999999997
           },
           {
             "end_index": 1601,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": -0.465
           },
           {
             "end_index": 1602,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": -0.195
           },
           {
             "end_index": 1603,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": -0.195
           },
           {
             "end_index": 1604,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1605,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1606,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1607,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1608,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1609,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1610,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1611,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1612,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1613,
             "window": 50,
-            "rolling_roi": 0.15600000000000003
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1614,
             "window": 50,
-            "rolling_roi": -0.05599999999999998
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1615,
             "window": 50,
-            "rolling_roi": -0.05599999999999998
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1616,
             "window": 50,
-            "rolling_roi": -0.05599999999999998
+            "rolling_roi": 0.16700000000000004
           },
           {
             "end_index": 1617,
             "window": 50,
-            "rolling_roi": -0.05599999999999998
+            "rolling_roi": -0.044999999999999984
           },
           {
             "end_index": 1618,
             "window": 50,
-            "rolling_roi": -0.05599999999999998
+            "rolling_roi": -0.044999999999999984
           },
           {
             "end_index": 1619,
             "window": 50,
-            "rolling_roi": -0.368
+            "rolling_roi": -0.044999999999999984
           },
           {
             "end_index": 1620,
             "window": 50,
-            "rolling_roi": -0.09599999999999997
+            "rolling_roi": -0.044999999999999984
           },
           {
             "end_index": 1621,
             "window": 50,
-            "rolling_roi": -0.09599999999999997
+            "rolling_roi": -0.044999999999999984
           },
           {
             "end_index": 1622,
             "window": 50,
-            "rolling_roi": -0.09599999999999997
+            "rolling_roi": -0.357
           },
           {
             "end_index": 1623,
             "window": 50,
-            "rolling_roi": -0.09599999999999997
+            "rolling_roi": -0.08499999999999998
           },
           {
             "end_index": 1624,
@@ -6075,42 +5497,42 @@
           {
             "end_index": 1646,
             "window": 50,
-            "rolling_roi": 0.08800000000000001
+            "rolling_roi": -0.09599999999999997
           },
           {
             "end_index": 1647,
             "window": 50,
-            "rolling_roi": 0.18266666666666664
+            "rolling_roi": -0.09599999999999997
           },
           {
             "end_index": 1648,
             "window": 50,
-            "rolling_roi": 0.36266666666666664
+            "rolling_roi": -0.09599999999999997
           },
           {
             "end_index": 1649,
             "window": 50,
-            "rolling_roi": 0.09266666666666667
+            "rolling_roi": 0.08800000000000001
           },
           {
             "end_index": 1650,
             "window": 50,
-            "rolling_roi": 0.4146666666666667
+            "rolling_roi": 0.18266666666666664
           },
           {
             "end_index": 1651,
             "window": 50,
-            "rolling_roi": 0.05266666666666664
+            "rolling_roi": 0.36266666666666664
           },
           {
             "end_index": 1652,
             "window": 50,
-            "rolling_roi": 0.05266666666666664
+            "rolling_roi": 0.09266666666666667
           },
           {
             "end_index": 1653,
             "window": 50,
-            "rolling_roi": 0.05266666666666664
+            "rolling_roi": 0.4146666666666667
           },
           {
             "end_index": 1654,
@@ -6130,32 +5552,32 @@
           {
             "end_index": 1657,
             "window": 50,
-            "rolling_roi": 0.2866666666666666
+            "rolling_roi": 0.05266666666666664
           },
           {
             "end_index": 1658,
             "window": 50,
-            "rolling_roi": 0.2866666666666666
+            "rolling_roi": 0.05266666666666664
           },
           {
             "end_index": 1659,
             "window": 50,
-            "rolling_roi": 0.2866666666666666
+            "rolling_roi": 0.05266666666666664
           },
           {
             "end_index": 1660,
             "window": 50,
-            "rolling_roi": 0.42666666666666664
+            "rolling_roi": 0.2866666666666666
           },
           {
             "end_index": 1661,
             "window": 50,
-            "rolling_roi": 0.42666666666666664
+            "rolling_roi": 0.2866666666666666
           },
           {
             "end_index": 1662,
             "window": 50,
-            "rolling_roi": 0.42666666666666664
+            "rolling_roi": 0.2866666666666666
           },
           {
             "end_index": 1663,
@@ -6195,17 +5617,17 @@
           {
             "end_index": 1670,
             "window": 50,
-            "rolling_roi": 0.15466666666666662
+            "rolling_roi": 0.42666666666666664
           },
           {
             "end_index": 1671,
             "window": 50,
-            "rolling_roi": 0.15466666666666662
+            "rolling_roi": 0.42666666666666664
           },
           {
             "end_index": 1672,
             "window": 50,
-            "rolling_roi": 0.15466666666666662
+            "rolling_roi": 0.42666666666666664
           },
           {
             "end_index": 1673,
@@ -6275,27 +5697,27 @@
           {
             "end_index": 1686,
             "window": 50,
-            "rolling_roi": 0.38066666666666665
+            "rolling_roi": 0.15466666666666662
           },
           {
             "end_index": 1687,
             "window": 50,
-            "rolling_roi": 0.38066666666666665
+            "rolling_roi": 0.15466666666666662
           },
           {
             "end_index": 1688,
             "window": 50,
-            "rolling_roi": 0.5016666666666666
+            "rolling_roi": 0.15466666666666662
           },
           {
             "end_index": 1689,
             "window": 50,
-            "rolling_roi": 0.5016666666666666
+            "rolling_roi": 0.38066666666666665
           },
           {
             "end_index": 1690,
             "window": 50,
-            "rolling_roi": 0.5016666666666666
+            "rolling_roi": 0.38066666666666665
           },
           {
             "end_index": 1691,
@@ -6315,47 +5737,47 @@
           {
             "end_index": 1694,
             "window": 50,
-            "rolling_roi": 0.6916666666666665
+            "rolling_roi": 0.5016666666666666
           },
           {
             "end_index": 1695,
             "window": 50,
-            "rolling_roi": 0.6916666666666665
+            "rolling_roi": 0.5016666666666666
           },
           {
             "end_index": 1696,
             "window": 50,
-            "rolling_roi": 0.5076666666666667
+            "rolling_roi": 0.5016666666666666
           },
           {
             "end_index": 1697,
             "window": 50,
-            "rolling_roi": 0.413
+            "rolling_roi": 0.6916666666666665
           },
           {
             "end_index": 1698,
             "window": 50,
-            "rolling_roi": 0.23299999999999998
+            "rolling_roi": 0.6916666666666665
           },
           {
             "end_index": 1699,
             "window": 50,
-            "rolling_roi": 0.23299999999999998
+            "rolling_roi": 0.5076666666666667
           },
           {
             "end_index": 1700,
             "window": 50,
-            "rolling_roi": -0.08900000000000001
+            "rolling_roi": 0.413
           },
           {
             "end_index": 1701,
             "window": 50,
-            "rolling_roi": -0.08900000000000001
+            "rolling_roi": 0.23299999999999998
           },
           {
             "end_index": 1702,
             "window": 50,
-            "rolling_roi": -0.08900000000000001
+            "rolling_roi": 0.23299999999999998
           },
           {
             "end_index": 1703,
@@ -6375,37 +5797,37 @@
           {
             "end_index": 1706,
             "window": 50,
-            "rolling_roi": 0.12499999999999999
+            "rolling_roi": -0.08900000000000001
           },
           {
             "end_index": 1707,
             "window": 50,
-            "rolling_roi": -0.109
+            "rolling_roi": -0.08900000000000001
           },
           {
             "end_index": 1708,
             "window": 50,
-            "rolling_roi": -0.045666666666666675
+            "rolling_roi": -0.08900000000000001
           },
           {
             "end_index": 1709,
             "window": 50,
-            "rolling_roi": -0.045666666666666675
+            "rolling_roi": 0.12499999999999999
           },
           {
             "end_index": 1710,
             "window": 50,
-            "rolling_roi": -0.18566666666666667
+            "rolling_roi": -0.109
           },
           {
             "end_index": 1711,
             "window": 50,
-            "rolling_roi": -0.18566666666666667
+            "rolling_roi": -0.045666666666666675
           },
           {
             "end_index": 1712,
             "window": 50,
-            "rolling_roi": -0.18566666666666667
+            "rolling_roi": -0.045666666666666675
           },
           {
             "end_index": 1713,
@@ -6416,13 +5838,28 @@
             "end_index": 1714,
             "window": 50,
             "rolling_roi": -0.18566666666666667
+          },
+          {
+            "end_index": 1715,
+            "window": 50,
+            "rolling_roi": -0.18566666666666667
+          },
+          {
+            "end_index": 1716,
+            "window": 50,
+            "rolling_roi": -0.18566666666666667
+          },
+          {
+            "end_index": 1717,
+            "window": 50,
+            "rolling_roi": -0.18566666666666667
           }
         ]
       },
       "equity_curve": {
         "available": true,
         "initial_capital_jpy": 100000,
-        "final_equity_jpy": 349170,
+        "final_equity_jpy": 350930,
         "points": [
           {
             "date": "2023-07-15",
@@ -6491,612 +5928,612 @@
           },
           {
             "date": "2023-08-27",
-            "equity_jpy": 134520,
-            "daily_profit_jpy": 13500
+            "equity_jpy": 135920,
+            "daily_profit_jpy": 14900
           },
           {
             "date": "2023-09-02",
-            "equity_jpy": 124920,
+            "equity_jpy": 126320,
             "daily_profit_jpy": -9600
           },
           {
             "date": "2023-09-03",
-            "equity_jpy": 123800,
+            "equity_jpy": 125200,
             "daily_profit_jpy": -1120
           },
           {
             "date": "2023-09-09",
-            "equity_jpy": 137440,
+            "equity_jpy": 138840,
             "daily_profit_jpy": 13640
           },
           {
             "date": "2023-09-10",
-            "equity_jpy": 163600,
+            "equity_jpy": 165000,
             "daily_profit_jpy": 26160
           },
           {
             "date": "2023-09-16",
-            "equity_jpy": 155400,
+            "equity_jpy": 156800,
             "daily_profit_jpy": -8200
           },
           {
             "date": "2023-09-17",
-            "equity_jpy": 165800,
+            "equity_jpy": 167200,
             "daily_profit_jpy": 10400
           },
           {
             "date": "2023-09-18",
-            "equity_jpy": 161200,
+            "equity_jpy": 162600,
             "daily_profit_jpy": -4600
           },
           {
             "date": "2023-09-23",
-            "equity_jpy": 174320,
+            "equity_jpy": 175720,
             "daily_profit_jpy": 13120
           },
           {
             "date": "2023-09-24",
-            "equity_jpy": 172000,
-            "daily_profit_jpy": -2320
+            "equity_jpy": 171070,
+            "daily_profit_jpy": -4650
           },
           {
             "date": "2023-09-30",
-            "equity_jpy": 177440,
+            "equity_jpy": 176510,
             "daily_profit_jpy": 5440
           },
           {
             "date": "2023-10-01",
-            "equity_jpy": 171840,
+            "equity_jpy": 170910,
             "daily_profit_jpy": -5600
           },
           {
             "date": "2023-10-07",
-            "equity_jpy": 191280,
+            "equity_jpy": 190350,
             "daily_profit_jpy": 19440
           },
           {
             "date": "2023-10-08",
-            "equity_jpy": 197280,
+            "equity_jpy": 196350,
             "daily_profit_jpy": 6000
           },
           {
             "date": "2023-10-09",
-            "equity_jpy": 202640,
+            "equity_jpy": 201710,
             "daily_profit_jpy": 5360
           },
           {
             "date": "2023-10-14",
-            "equity_jpy": 199400,
-            "daily_profit_jpy": -3240
+            "equity_jpy": 198570,
+            "daily_profit_jpy": -3140
           },
           {
             "date": "2023-10-15",
-            "equity_jpy": 201190,
-            "daily_profit_jpy": 1790
+            "equity_jpy": 200010,
+            "daily_profit_jpy": 1440
           },
           {
             "date": "2023-10-21",
-            "equity_jpy": 190790,
+            "equity_jpy": 189610,
             "daily_profit_jpy": -10400
           },
           {
             "date": "2023-10-22",
-            "equity_jpy": 189230,
+            "equity_jpy": 188050,
             "daily_profit_jpy": -1560
           },
           {
             "date": "2023-10-28",
-            "equity_jpy": 187430,
+            "equity_jpy": 186250,
             "daily_profit_jpy": -1800
           },
           {
             "date": "2023-10-29",
-            "equity_jpy": 181070,
+            "equity_jpy": 179890,
             "daily_profit_jpy": -6360
           },
           {
             "date": "2023-11-04",
-            "equity_jpy": 177030,
+            "equity_jpy": 175850,
             "daily_profit_jpy": -4040
           },
           {
             "date": "2023-11-05",
-            "equity_jpy": 184470,
+            "equity_jpy": 183290,
             "daily_profit_jpy": 7440
           },
           {
             "date": "2023-11-11",
-            "equity_jpy": 212950,
+            "equity_jpy": 211770,
             "daily_profit_jpy": 28480
           },
           {
             "date": "2023-11-12",
-            "equity_jpy": 222170,
+            "equity_jpy": 220990,
             "daily_profit_jpy": 9220
           },
           {
             "date": "2023-11-18",
-            "equity_jpy": 221810,
+            "equity_jpy": 220630,
             "daily_profit_jpy": -360
           },
           {
             "date": "2023-11-19",
-            "equity_jpy": 218570,
+            "equity_jpy": 217390,
             "daily_profit_jpy": -3240
           },
           {
             "date": "2023-11-25",
-            "equity_jpy": 213770,
+            "equity_jpy": 212590,
             "daily_profit_jpy": -4800
           },
           {
             "date": "2023-11-26",
-            "equity_jpy": 233850,
+            "equity_jpy": 232670,
             "daily_profit_jpy": 20080
           },
           {
             "date": "2023-12-02",
-            "equity_jpy": 221050,
+            "equity_jpy": 219870,
             "daily_profit_jpy": -12800
           },
           {
             "date": "2023-12-03",
-            "equity_jpy": 209050,
+            "equity_jpy": 207870,
             "daily_profit_jpy": -12000
           },
           {
             "date": "2023-12-09",
-            "equity_jpy": 226890,
+            "equity_jpy": 225710,
             "daily_profit_jpy": 17840
           },
           {
             "date": "2023-12-10",
-            "equity_jpy": 256570,
+            "equity_jpy": 255390,
             "daily_profit_jpy": 29680
           },
           {
             "date": "2023-12-16",
-            "equity_jpy": 275210,
+            "equity_jpy": 274030,
             "daily_profit_jpy": 18640
           },
           {
             "date": "2023-12-17",
-            "equity_jpy": 286130,
+            "equity_jpy": 284950,
             "daily_profit_jpy": 10920
           },
           {
             "date": "2023-12-23",
-            "equity_jpy": 278130,
+            "equity_jpy": 276950,
             "daily_profit_jpy": -8000
           },
           {
             "date": "2023-12-24",
-            "equity_jpy": 278210,
+            "equity_jpy": 277030,
             "daily_profit_jpy": 80
           },
           {
             "date": "2023-12-28",
-            "equity_jpy": 292890,
+            "equity_jpy": 291710,
             "daily_profit_jpy": 14680
           },
           {
             "date": "2024-01-06",
-            "equity_jpy": 295050,
+            "equity_jpy": 293870,
             "daily_profit_jpy": 2160
           },
           {
             "date": "2024-01-07",
-            "equity_jpy": 297130,
+            "equity_jpy": 295950,
             "daily_profit_jpy": 2080
           },
           {
             "date": "2024-01-08",
-            "equity_jpy": 309310,
+            "equity_jpy": 308130,
             "daily_profit_jpy": 12180
           },
           {
             "date": "2024-01-13",
-            "equity_jpy": 318470,
+            "equity_jpy": 317290,
             "daily_profit_jpy": 9160
           },
           {
             "date": "2024-01-14",
-            "equity_jpy": 313070,
+            "equity_jpy": 311890,
             "daily_profit_jpy": -5400
           },
           {
             "date": "2024-01-20",
-            "equity_jpy": 307850,
+            "equity_jpy": 306670,
             "daily_profit_jpy": -5220
           },
           {
             "date": "2024-01-21",
-            "equity_jpy": 296650,
+            "equity_jpy": 295470,
             "daily_profit_jpy": -11200
           },
           {
             "date": "2024-01-27",
-            "equity_jpy": 303370,
-            "daily_profit_jpy": 6720
+            "equity_jpy": 301690,
+            "daily_profit_jpy": 6220
           },
           {
             "date": "2024-01-28",
-            "equity_jpy": 297130,
+            "equity_jpy": 295450,
             "daily_profit_jpy": -6240
           },
           {
             "date": "2024-02-03",
-            "equity_jpy": 301750,
-            "daily_profit_jpy": 4620
+            "equity_jpy": 300360,
+            "daily_profit_jpy": 4910
           },
           {
             "date": "2024-02-04",
-            "equity_jpy": 343510,
+            "equity_jpy": 342120,
             "daily_profit_jpy": 41760
           },
           {
             "date": "2024-02-10",
-            "equity_jpy": 341590,
+            "equity_jpy": 340200,
             "daily_profit_jpy": -1920
           },
           {
             "date": "2024-02-11",
-            "equity_jpy": 335430,
+            "equity_jpy": 334040,
             "daily_profit_jpy": -6160
           },
           {
             "date": "2024-02-17",
-            "equity_jpy": 334710,
+            "equity_jpy": 333320,
             "daily_profit_jpy": -720
           },
           {
             "date": "2024-02-18",
-            "equity_jpy": 321110,
-            "daily_profit_jpy": -13600
+            "equity_jpy": 320020,
+            "daily_profit_jpy": -13300
           },
           {
             "date": "2024-02-24",
-            "equity_jpy": 314870,
+            "equity_jpy": 313780,
             "daily_profit_jpy": -6240
           },
           {
             "date": "2024-02-25",
-            "equity_jpy": 324230,
+            "equity_jpy": 323140,
             "daily_profit_jpy": 9360
           },
           {
             "date": "2024-07-20",
-            "equity_jpy": 345590,
+            "equity_jpy": 344500,
             "daily_profit_jpy": 21360
           },
           {
             "date": "2024-07-21",
-            "equity_jpy": 346430,
+            "equity_jpy": 345340,
             "daily_profit_jpy": 840
           },
           {
             "date": "2024-07-27",
-            "equity_jpy": 355910,
+            "equity_jpy": 354820,
             "daily_profit_jpy": 9480
           },
           {
             "date": "2024-07-28",
-            "equity_jpy": 358630,
+            "equity_jpy": 357540,
             "daily_profit_jpy": 2720
           },
           {
             "date": "2024-08-03",
-            "equity_jpy": 353030,
+            "equity_jpy": 351940,
             "daily_profit_jpy": -5600
           },
           {
             "date": "2024-08-04",
-            "equity_jpy": 350710,
+            "equity_jpy": 349620,
             "daily_profit_jpy": -2320
           },
           {
             "date": "2024-08-10",
-            "equity_jpy": 359930,
-            "daily_profit_jpy": 9220
+            "equity_jpy": 360040,
+            "daily_profit_jpy": 10420
           },
           {
             "date": "2024-08-11",
-            "equity_jpy": 367050,
+            "equity_jpy": 367160,
             "daily_profit_jpy": 7120
           },
           {
             "date": "2024-08-17",
-            "equity_jpy": 370530,
+            "equity_jpy": 370640,
             "daily_profit_jpy": 3480
           },
           {
             "date": "2024-08-18",
-            "equity_jpy": 366930,
+            "equity_jpy": 367040,
             "daily_profit_jpy": -3600
           },
           {
             "date": "2024-08-24",
-            "equity_jpy": 358730,
+            "equity_jpy": 358840,
             "daily_profit_jpy": -8200
           },
           {
             "date": "2024-08-25",
-            "equity_jpy": 380970,
+            "equity_jpy": 381080,
             "daily_profit_jpy": 22240
           },
           {
             "date": "2024-08-31",
-            "equity_jpy": 393850,
+            "equity_jpy": 393960,
             "daily_profit_jpy": 12880
           },
           {
             "date": "2024-09-01",
-            "equity_jpy": 382650,
+            "equity_jpy": 382760,
             "daily_profit_jpy": -11200
           },
           {
             "date": "2024-09-07",
-            "equity_jpy": 404250,
-            "daily_profit_jpy": 21600
+            "equity_jpy": 404660,
+            "daily_profit_jpy": 21900
           },
           {
             "date": "2024-09-08",
-            "equity_jpy": 404570,
+            "equity_jpy": 404980,
             "daily_profit_jpy": 320
           },
           {
             "date": "2024-09-14",
-            "equity_jpy": 398170,
+            "equity_jpy": 398580,
             "daily_profit_jpy": -6400
           },
           {
             "date": "2024-09-15",
-            "equity_jpy": 389370,
+            "equity_jpy": 389780,
             "daily_profit_jpy": -8800
           },
           {
             "date": "2024-09-16",
-            "equity_jpy": 382570,
+            "equity_jpy": 382980,
             "daily_profit_jpy": -6800
           },
           {
             "date": "2024-09-21",
-            "equity_jpy": 386530,
+            "equity_jpy": 386940,
             "daily_profit_jpy": 3960
           },
           {
             "date": "2024-09-22",
-            "equity_jpy": 388610,
+            "equity_jpy": 389020,
             "daily_profit_jpy": 2080
           },
           {
             "date": "2024-09-28",
-            "equity_jpy": 384550,
+            "equity_jpy": 384960,
             "daily_profit_jpy": -4060
           },
           {
             "date": "2024-09-29",
-            "equity_jpy": 393670,
+            "equity_jpy": 394080,
             "daily_profit_jpy": 9120
           },
           {
             "date": "2024-10-05",
-            "equity_jpy": 395910,
+            "equity_jpy": 396320,
             "daily_profit_jpy": 2240
           },
           {
             "date": "2024-10-06",
-            "equity_jpy": 396470,
+            "equity_jpy": 396880,
             "daily_profit_jpy": 560
           },
           {
             "date": "2024-10-12",
-            "equity_jpy": 391710,
+            "equity_jpy": 392120,
             "daily_profit_jpy": -4760
           },
           {
             "date": "2024-10-13",
-            "equity_jpy": 388390,
+            "equity_jpy": 388800,
             "daily_profit_jpy": -3320
           },
           {
             "date": "2024-10-14",
-            "equity_jpy": 410150,
+            "equity_jpy": 410560,
             "daily_profit_jpy": 21760
           },
           {
             "date": "2024-10-19",
-            "equity_jpy": 407070,
-            "daily_profit_jpy": -3080
+            "equity_jpy": 407680,
+            "daily_profit_jpy": -2880
           },
           {
             "date": "2024-10-20",
-            "equity_jpy": 398270,
+            "equity_jpy": 398880,
             "daily_profit_jpy": -8800
           },
           {
             "date": "2024-10-26",
-            "equity_jpy": 399310,
+            "equity_jpy": 399920,
             "daily_profit_jpy": 1040
           },
           {
             "date": "2024-10-27",
-            "equity_jpy": 391310,
+            "equity_jpy": 391920,
             "daily_profit_jpy": -8000
           },
           {
             "date": "2024-11-02",
-            "equity_jpy": 384110,
+            "equity_jpy": 384720,
             "daily_profit_jpy": -7200
           },
           {
             "date": "2024-11-03",
-            "equity_jpy": 380710,
+            "equity_jpy": 381320,
             "daily_profit_jpy": -3400
           },
           {
             "date": "2024-11-09",
-            "equity_jpy": 384150,
+            "equity_jpy": 384760,
             "daily_profit_jpy": 3440
           },
           {
             "date": "2024-11-10",
-            "equity_jpy": 370550,
-            "daily_profit_jpy": -13600
+            "equity_jpy": 371960,
+            "daily_profit_jpy": -12800
           },
           {
             "date": "2024-11-16",
-            "equity_jpy": 359350,
+            "equity_jpy": 360760,
             "daily_profit_jpy": -11200
           },
           {
             "date": "2024-11-17",
-            "equity_jpy": 346550,
+            "equity_jpy": 347960,
             "daily_profit_jpy": -12800
           },
           {
             "date": "2024-11-23",
-            "equity_jpy": 344310,
+            "equity_jpy": 345720,
             "daily_profit_jpy": -2240
           },
           {
             "date": "2024-11-24",
-            "equity_jpy": 346230,
+            "equity_jpy": 347640,
             "daily_profit_jpy": 1920
           },
           {
             "date": "2024-11-30",
-            "equity_jpy": 339030,
+            "equity_jpy": 340440,
             "daily_profit_jpy": -7200
           },
           {
             "date": "2024-12-01",
-            "equity_jpy": 330950,
+            "equity_jpy": 332360,
             "daily_profit_jpy": -8080
           },
           {
             "date": "2024-12-07",
-            "equity_jpy": 320550,
+            "equity_jpy": 321960,
             "daily_profit_jpy": -10400
           },
           {
             "date": "2024-12-08",
-            "equity_jpy": 310210,
+            "equity_jpy": 311620,
             "daily_profit_jpy": -10340
           },
           {
             "date": "2024-12-14",
-            "equity_jpy": 321890,
+            "equity_jpy": 323300,
             "daily_profit_jpy": 11680
           },
           {
             "date": "2024-12-15",
-            "equity_jpy": 325410,
+            "equity_jpy": 326820,
             "daily_profit_jpy": 3520
           },
           {
             "date": "2024-12-21",
-            "equity_jpy": 330330,
+            "equity_jpy": 331740,
             "daily_profit_jpy": 4920
           },
           {
             "date": "2024-12-22",
-            "equity_jpy": 326450,
+            "equity_jpy": 327860,
             "daily_profit_jpy": -3880
           },
           {
             "date": "2024-12-28",
-            "equity_jpy": 325330,
+            "equity_jpy": 326740,
             "daily_profit_jpy": -1120
           },
           {
             "date": "2025-01-05",
-            "equity_jpy": 329170,
+            "equity_jpy": 330580,
             "daily_profit_jpy": 3840
           },
           {
             "date": "2025-01-06",
-            "equity_jpy": 343830,
+            "equity_jpy": 345240,
             "daily_profit_jpy": 14660
           },
           {
             "date": "2025-01-11",
-            "equity_jpy": 339030,
+            "equity_jpy": 340440,
             "daily_profit_jpy": -4800
           },
           {
             "date": "2025-01-12",
-            "equity_jpy": 340070,
+            "equity_jpy": 341480,
             "daily_profit_jpy": 1040
           },
           {
             "date": "2025-01-13",
-            "equity_jpy": 342150,
+            "equity_jpy": 343560,
             "daily_profit_jpy": 2080
           },
           {
             "date": "2025-01-18",
-            "equity_jpy": 345030,
-            "daily_profit_jpy": 2880
+            "equity_jpy": 346790,
+            "daily_profit_jpy": 3230
           },
           {
             "date": "2025-01-19",
-            "equity_jpy": 337830,
+            "equity_jpy": 339590,
             "daily_profit_jpy": -7200
           },
           {
             "date": "2025-01-25",
-            "equity_jpy": 328230,
+            "equity_jpy": 329990,
             "daily_profit_jpy": -9600
           },
           {
             "date": "2025-01-26",
-            "equity_jpy": 345510,
+            "equity_jpy": 347270,
             "daily_profit_jpy": 17280
           },
           {
             "date": "2025-02-01",
-            "equity_jpy": 346790,
+            "equity_jpy": 348550,
             "daily_profit_jpy": 1280
           },
           {
             "date": "2025-02-02",
-            "equity_jpy": 335590,
+            "equity_jpy": 337350,
             "daily_profit_jpy": -11200
           },
           {
             "date": "2025-02-08",
-            "equity_jpy": 330790,
+            "equity_jpy": 332550,
             "daily_profit_jpy": -4800
           },
           {
             "date": "2025-02-09",
-            "equity_jpy": 352470,
+            "equity_jpy": 354230,
             "daily_profit_jpy": 21680
           },
           {
             "date": "2025-02-10",
-            "equity_jpy": 357030,
+            "equity_jpy": 358790,
             "daily_profit_jpy": 4560
           },
           {
             "date": "2025-02-15",
-            "equity_jpy": 352230,
+            "equity_jpy": 353990,
             "daily_profit_jpy": -4800
           },
           {
             "date": "2025-02-16",
-            "equity_jpy": 342630,
+            "equity_jpy": 344390,
             "daily_profit_jpy": -9600
           },
           {
             "date": "2025-02-22",
-            "equity_jpy": 350510,
+            "equity_jpy": 352270,
             "daily_profit_jpy": 7880
           },
           {
             "date": "2025-02-23",
-            "equity_jpy": 349170,
+            "equity_jpy": 350930,
             "daily_profit_jpy": -1340
           }
         ]
@@ -8416,20 +7853,16 @@
     "roi_z_tests": {
       "aggressive": {
         "available": true,
-        "n_races": 1715,
-        "roi": 1.1823017266608136,
-        "z_stat": 2.0521278177605873,
-        "p_value_two_sided": 0.040157242130277604,
+        "n_races": 1718,
+        "roi": 1.1833077653590474,
+        "z_stat": 2.0679053831089593,
+        "p_value_two_sided": 0.038648921133132674,
         "reject_h0_roi_eq_null_at_alpha": true,
         "label": "積極"
       },
       "conservative": {
-        "available": true,
-        "n_races": 2,
-        "roi": 0.0,
-        "z_stat": null,
-        "p_value_two_sided": null,
-        "note": "分散ゼロまたは n<2",
+        "available": false,
+        "reason": "購入レースなし",
         "label": "保守"
       },
       "diversified": {
@@ -8448,18 +7881,18 @@
       },
       "standard": {
         "available": true,
-        "n_races": 516,
-        "roi": 1.1740212808672956,
-        "z_stat": 1.2388900343962823,
-        "p_value_two_sided": 0.215386224766287,
+        "n_races": 515,
+        "roi": 1.1744415375327029,
+        "z_stat": 1.2394729718292994,
+        "p_value_two_sided": 0.21517039216402623,
         "reject_h0_roi_eq_null_at_alpha": false,
         "label": "標準"
       }
     },
     "bh_fdr": {
       "aggressive": {
-        "p_value_raw": 0.040157242130277604,
-        "q_value_bh_fdr": 0.060235863195416406,
+        "p_value_raw": 0.038648921133132674,
+        "q_value_bh_fdr": 0.05797338169969901,
         "significant_at_alpha": false
       },
       "conservative": {
@@ -8474,19 +7907,19 @@
       },
       "gamble": {
         "p_value_raw": 0.03515307446275129,
-        "q_value_bh_fdr": 0.060235863195416406,
+        "q_value_bh_fdr": 0.05797338169969901,
         "significant_at_alpha": false
       },
       "standard": {
-        "p_value_raw": 0.215386224766287,
-        "q_value_bh_fdr": 0.215386224766287,
+        "p_value_raw": 0.21517039216402623,
+        "q_value_bh_fdr": 0.21517039216402623,
         "significant_at_alpha": false
       }
     },
     "bonferroni": {
       "aggressive": {
-        "p_value_raw": 0.040157242130277604,
-        "p_value_bonferroni": 0.20078621065138802,
+        "p_value_raw": 0.038648921133132674,
+        "p_value_bonferroni": 0.19324460566566337,
         "significant_at_alpha": false
       },
       "conservative": {
@@ -8505,7 +7938,7 @@
         "significant_at_alpha": false
       },
       "standard": {
-        "p_value_raw": 0.215386224766287,
+        "p_value_raw": 0.21517039216402623,
         "p_value_bonferroni": 1.0,
         "significant_at_alpha": false
       }
@@ -8520,30 +7953,8 @@
         "b": "conservative",
         "label": "積極 vs 保守",
         "bet_overlap": {
-          "overlap_n": 2,
-          "keys_a": 2031,
-          "keys_b": 2,
-          "overlap_pct_of_a": 0.0009847365829640572,
-          "overlap_pct_of_b": 1.0,
-          "jaccard": 0.0009847365829640572
-        },
-        "return_correlation": -0.009821789163528272,
-        "interpretation_overlap": "重複40%未満: 補完的候補",
-        "interpretation_correlation": "相関0.4未満: 分散効果の余地",
-        "wilcoxon": {
-          "available": true,
-          "n_pairs": 1715,
-          "statistic": 300274.0,
-          "p_value_two_sided": 2.5099322177089295e-120
-        }
-      },
-      {
-        "a": "aggressive",
-        "b": "diversified",
-        "label": "積極 vs 分散",
-        "bet_overlap": {
           "overlap_n": 0,
-          "keys_a": 2031,
+          "keys_a": 2037,
           "keys_b": 0,
           "overlap_pct_of_a": 0.0,
           "overlap_pct_of_b": null,
@@ -8554,9 +7965,31 @@
         "interpretation_correlation": "—",
         "wilcoxon": {
           "available": true,
-          "n_pairs": 1715,
-          "statistic": 300273.5,
-          "p_value_two_sided": 2.5083619953641118e-120
+          "n_pairs": 1718,
+          "statistic": 303713.5,
+          "p_value_two_sided": 8.393159933194709e-119
+        }
+      },
+      {
+        "a": "aggressive",
+        "b": "diversified",
+        "label": "積極 vs 分散",
+        "bet_overlap": {
+          "overlap_n": 0,
+          "keys_a": 2037,
+          "keys_b": 0,
+          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_b": null,
+          "jaccard": 0.0
+        },
+        "return_correlation": null,
+        "interpretation_overlap": "重複40%未満: 補完的候補",
+        "interpretation_correlation": "—",
+        "wilcoxon": {
+          "available": true,
+          "n_pairs": 1718,
+          "statistic": 303713.5,
+          "p_value_two_sided": 8.393159933194709e-119
         }
       },
       {
@@ -8564,21 +7997,21 @@
         "b": "gamble",
         "label": "積極 vs 勝負",
         "bet_overlap": {
-          "overlap_n": 2026,
-          "keys_a": 2031,
+          "overlap_n": 2028,
+          "keys_a": 2037,
           "keys_b": 2028,
-          "overlap_pct_of_a": 0.9975381585425899,
-          "overlap_pct_of_b": 0.9990138067061144,
-          "jaccard": 0.9965568125922283
+          "overlap_pct_of_a": 0.9955817378497791,
+          "overlap_pct_of_b": 1.0,
+          "jaccard": 0.9955817378497791
         },
-        "return_correlation": 0.9996008898451103,
+        "return_correlation": 0.9994260600193718,
         "interpretation_overlap": "重複70%以上: 実質同一系",
         "interpretation_correlation": "相関0.8以上: 同一戦略に近い",
         "wilcoxon": {
           "available": true,
-          "n_pairs": 1715,
-          "statistic": 304832.5,
-          "p_value_two_sided": 4.938491174713036e-110
+          "n_pairs": 1718,
+          "statistic": 306237.0,
+          "p_value_two_sided": 5.957774065032565e-110
         }
       },
       {
@@ -8587,20 +8020,20 @@
         "label": "積極 vs 標準",
         "bet_overlap": {
           "overlap_n": 21,
-          "keys_a": 2031,
-          "keys_b": 521,
-          "overlap_pct_of_a": 0.0103397341211226,
-          "overlap_pct_of_b": 0.04030710172744722,
-          "jaccard": 0.008297115764519953
+          "keys_a": 2037,
+          "keys_b": 520,
+          "overlap_pct_of_a": 0.010309278350515464,
+          "overlap_pct_of_b": 0.04038461538461539,
+          "jaccard": 0.008280757097791799
         },
-        "return_correlation": 0.023057249433923153,
+        "return_correlation": 0.023012334400395178,
         "interpretation_overlap": "重複40%未満: 補完的候補",
         "interpretation_correlation": "相関0.4未満: 分散効果の余地",
         "wilcoxon": {
           "available": true,
-          "n_pairs": 2062,
-          "statistic": 718963.5,
-          "p_value_two_sided": 5.4058557318832416e-40
+          "n_pairs": 2064,
+          "statistic": 722758.5,
+          "p_value_two_sided": 2.6077188196422045e-39
         }
       },
       {
@@ -8609,14 +8042,14 @@
         "label": "保守 vs 分散",
         "bet_overlap": {
           "overlap_n": 0,
-          "keys_a": 2,
+          "keys_a": 0,
           "keys_b": 0,
-          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_a": null,
           "overlap_pct_of_b": null,
-          "jaccard": 0.0
+          "jaccard": null
         },
         "return_correlation": null,
-        "interpretation_overlap": "重複40%未満: 補完的候補",
+        "interpretation_overlap": "—",
         "interpretation_correlation": "—",
         "wilcoxon": {
           "available": false,
@@ -8629,15 +8062,15 @@
         "label": "保守 vs 勝負",
         "bet_overlap": {
           "overlap_n": 0,
-          "keys_a": 2,
+          "keys_a": 0,
           "keys_b": 2028,
-          "overlap_pct_of_a": 0.0,
+          "overlap_pct_of_a": null,
           "overlap_pct_of_b": 0.0,
           "jaccard": 0.0
         },
-        "return_correlation": -0.023995032879272106,
-        "interpretation_overlap": "重複40%未満: 補完的候補",
-        "interpretation_correlation": "相関0.4未満: 分散効果の余地",
+        "return_correlation": null,
+        "interpretation_overlap": "—",
+        "interpretation_correlation": "—",
         "wilcoxon": {
           "available": true,
           "n_pairs": 1715,
@@ -8651,20 +8084,20 @@
         "label": "保守 vs 標準",
         "bet_overlap": {
           "overlap_n": 0,
-          "keys_a": 2,
-          "keys_b": 521,
-          "overlap_pct_of_a": 0.0,
+          "keys_a": 0,
+          "keys_b": 520,
+          "overlap_pct_of_a": null,
           "overlap_pct_of_b": 0.0,
           "jaccard": 0.0
         },
-        "return_correlation": 0.0027177145332302555,
-        "interpretation_overlap": "重複40%未満: 補完的候補",
-        "interpretation_correlation": "相関0.4未満: 分散効果の余地",
+        "return_correlation": null,
+        "interpretation_overlap": "—",
+        "interpretation_correlation": "—",
         "wilcoxon": {
           "available": true,
-          "n_pairs": 518,
-          "statistic": 24688.0,
-          "p_value_two_sided": 1.5023295388136085e-35
+          "n_pairs": 515,
+          "statistic": 24460.0,
+          "p_value_two_sided": 1.7670784108597454e-35
         }
       },
       {
@@ -8696,7 +8129,7 @@
         "bet_overlap": {
           "overlap_n": 0,
           "keys_a": 0,
-          "keys_b": 521,
+          "keys_b": 520,
           "overlap_pct_of_a": null,
           "overlap_pct_of_b": 0.0,
           "jaccard": 0.0
@@ -8706,7 +8139,7 @@
         "interpretation_correlation": "—",
         "wilcoxon": {
           "available": true,
-          "n_pairs": 516,
+          "n_pairs": 515,
           "statistic": 24460.0,
           "p_value_two_sided": 1.7670784108597454e-35
         }
@@ -8718,10 +8151,10 @@
         "bet_overlap": {
           "overlap_n": 21,
           "keys_a": 2028,
-          "keys_b": 521,
+          "keys_b": 520,
           "overlap_pct_of_a": 0.010355029585798817,
-          "overlap_pct_of_b": 0.04030710172744722,
-          "jaccard": 0.008306962025316455
+          "overlap_pct_of_b": 0.04038461538461539,
+          "jaccard": 0.008310249307479225
         },
         "return_correlation": 0.023209124990374738,
         "interpretation_overlap": "重複40%未満: 補完的候補",
@@ -8739,13 +8172,8 @@
         "a": "aggressive",
         "b": "conservative",
         "label": "積極 vs 保守",
-        "available": true,
-        "n_bootstrap": 2000,
-        "n_blocks": 2,
-        "mean_roi_diff": 1.215677288138634,
-        "ci_95_low": 0.9736607142857143,
-        "ci_95_high": 1.4564867967853043,
-        "excludes_zero": true
+        "available": false,
+        "reason": "共通月ブロック<2"
       },
       {
         "a": "aggressive",
@@ -8761,9 +8189,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": -0.005136985002999796,
-        "ci_95_low": -0.011707283750060738,
-        "ci_95_high": 0.0013501446086685261,
+        "mean_roi_diff": -0.004186163500506445,
+        "ci_95_low": -0.010482403676002745,
+        "ci_95_high": 0.0017885787034625281,
         "excludes_zero": false
       },
       {
@@ -8773,9 +8201,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.02577288561901772,
-        "ci_95_low": -0.4335369950350939,
-        "ci_95_high": 0.4640578553916702,
+        "mean_roi_diff": 0.020014378462600492,
+        "ci_95_low": -0.42686278839493663,
+        "ci_95_high": 0.44681046594932056,
         "excludes_zero": false
       },
       {
@@ -8789,25 +8217,15 @@
         "a": "conservative",
         "b": "gamble",
         "label": "保守 vs 勝負",
-        "available": true,
-        "n_bootstrap": 2000,
-        "n_blocks": 2,
-        "mean_roi_diff": -1.2297701397499075,
-        "ci_95_low": -1.4907932011331444,
-        "ci_95_high": -0.9705678670360111,
-        "excludes_zero": true
+        "available": false,
+        "reason": "共通月ブロック<2"
       },
       {
         "a": "conservative",
         "b": "standard",
         "label": "保守 vs 標準",
-        "available": true,
-        "n_bootstrap": 2000,
-        "n_blocks": 2,
-        "mean_roi_diff": -1.2469761996114619,
-        "ci_95_low": -1.5054187192118227,
-        "ci_95_high": -0.9861971830985915,
-        "excludes_zero": true
+        "available": false,
+        "reason": "共通月ブロック<2"
       },
       {
         "a": "diversified",
@@ -8830,9 +8248,9 @@
         "available": true,
         "n_bootstrap": 2000,
         "n_blocks": 16,
-        "mean_roi_diff": 0.029537671960269463,
-        "ci_95_low": -0.40036993569266827,
-        "ci_95_high": 0.4642762246533735,
+        "mean_roi_diff": 0.03292749016045319,
+        "ci_95_low": -0.4259209418415257,
+        "ci_95_high": 0.47167443045770147,
         "excludes_zero": false
       }
     ],
@@ -8841,12 +8259,7 @@
         "a": "aggressive",
         "b": "conservative",
         "label": "積極 vs 保守",
-        "available": true,
-        "top_a_n": 86,
-        "top_b_n": 1,
-        "overlap_n": 0,
-        "overlap_pct_of_a": 0.0,
-        "overlap_pct_of_b": 0.0
+        "available": false
       },
       {
         "a": "aggressive",
@@ -8886,23 +8299,13 @@
         "a": "conservative",
         "b": "gamble",
         "label": "保守 vs 勝負",
-        "available": true,
-        "top_a_n": 1,
-        "top_b_n": 86,
-        "overlap_n": 0,
-        "overlap_pct_of_a": 0.0,
-        "overlap_pct_of_b": 0.0
+        "available": false
       },
       {
         "a": "conservative",
         "b": "standard",
         "label": "保守 vs 標準",
-        "available": true,
-        "top_a_n": 1,
-        "top_b_n": 26,
-        "overlap_n": 0,
-        "overlap_pct_of_a": 0.0,
-        "overlap_pct_of_b": 0.0
+        "available": false
       },
       {
         "a": "diversified",
@@ -8943,16 +8346,15 @@
     "selection_bias": {
       "available": true,
       "n_trials": 5,
-      "n_observations": 2,
+      "n_observations": 132,
       "sharpe_by_preset": {
         "standard": 1.6492278418853281,
-        "conservative": 0.0,
-        "aggressive": 3.3221866757660603,
+        "aggressive": 3.3399064068450497,
         "gamble": 3.386305793913897
       },
       "best_preset_key": "gamble",
       "best_sharpe": 3.386305793913897,
-      "deflated_sharpe_ratio": 0.5447422825955719,
+      "deflated_sharpe_ratio": 1.0,
       "pbo_cscv": 0.05,
       "pbo_warning": false,
       "notes": [
@@ -8962,21 +8364,18 @@
     },
     "clv_summary": {
       "available": true,
-      "n_valid_rows": 4582,
+      "n_valid_rows": 4585,
       "by_preset": {
         "standard": {
           "available": true,
-          "n_bets": 521,
+          "n_bets": 520,
           "mean_clv": 0.0,
           "median_clv": 0.0,
           "positive_clv_rate": 0.0
         },
         "conservative": {
-          "available": true,
-          "n_bets": 2,
-          "mean_clv": 0.0,
-          "median_clv": 0.0,
-          "positive_clv_rate": 0.0
+          "available": false,
+          "reason": "購入0件"
         },
         "diversified": {
           "available": false,
@@ -8984,7 +8383,7 @@
         },
         "aggressive": {
           "available": true,
-          "n_bets": 2031,
+          "n_bets": 2037,
           "mean_clv": 0.0,
           "median_clv": 0.0,
           "positive_clv_rate": 0.0
