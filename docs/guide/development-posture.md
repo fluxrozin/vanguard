@@ -22,23 +22,29 @@
 
 他 guide の「2026-06-0X」表記は **本表を参照** する。イベント日付と「現在地」更新日を混同しないこと。
 
-| 日付           | イベント                                                                                                                                              | 開発モードでの意味                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                                                                                        | 週次 P0-A · Gate を **必須ゲートから外す** 起点                   |
-| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走                                                                 | 計画上の必須開発キューが **一旦空** になる                        |
-| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                                                                                    | U レーン後処理の入力                                              |
-| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                                                                                           | 開発反映済 · 本番 TOML 自動反映なし                               |
-| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                                                                                          | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active**     |
-| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**                                                                              | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済           |
-| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                                                                                   | **PG-L4-1〜4 着手** · shadow 現行維持                             |
-| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                                                                                          | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                    |
-| **2026-06-20** | **P3 / v41 / preset 設計 batch closed** · preset **maintenance** · 総合レビュー follow-up 解消                                                        | 必須開発キュー **空に近い** · 本番 3 枠不変                       |
-| **2026-06-20** | **v42 傘計画合議可決** · AUD-30 · G-YEAR pilot — [合議同期](../analysis/evidence/doc_cross_sync_post_council_20260620.md)                             | **v42 closed** · **v43 active** · 月次保守主軸                    |
-| **2026-06-21** | **合議待ち一括可決** · **本番運用再開** — [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)                              | Y4 **active** · 週次ゲート再有効化 · 合議待ち **0**               |
-| **2026-06-23** | **P0-A w24/w25 全鎖**（c02 primary · `stop`）· **stepe w25 shadow 完走** · Gate1 / Kelly 差分再集計                                                   | stepe **w24+w25 完走** · 層 A W2/W3 完走 · 次 **2026w26** DB 待ち |
-| **2026-06-23** | **Gate 1 セッション B** — 延期可決 — [minutes](../analysis/evidence/doctrine_integration_gate1_session_b_council_minutes_20260623.md)                 | G1-B1 否決 · ¼ Kelly フル見送り · 再開: 採用ゲート 2 週 PASS      |
-| **2026-06-23** | **§3 即時タスク完走** — プローブ · AUD-26 smoke · Gate1 · docs 同期 — [immediate](../analysis/evidence/data_wait_immediate_tasks_20260623.md)         | w26 **0 行** 継続 · T2-8 ローカル artifacts 欠落は CI 凍結で代替  |
-| **2026-07-17** | **P0-A w27/w28 全鎖** · **Y1 月次前倒し**（R12/R10/R7/FPA）· **CAL-LIVE round2** · AUD-26 週次 — [w28](../analysis/evidence/p0a_w28_prep_20260717.md) | 次 **2026w29**（DB 待ち）· Gate1 は 2 週 PASS 待ち                |
+| 日付           | イベント                                                                                                                                                                                                                    | 開発モードでの意味                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **2026-06-08** | **本番運用なし宣言** · C25 NAS 反映 · P17 4b · 層 A W1 · AUD-5                                                                                                                                                              | 週次 P0-A · Gate を **必須ゲートから外す** 起点                   |
+| **2026-06-09** | v39 Q3 **closed** · Phase T 能動 **active_lane_closed** · P1 研究 · P2 開発レーン完走                                                                                                                                       | 計画上の必須開発キューが **一旦空** になる                        |
+| **2026-06-10** | Phase T U0–U2 プリセット再設計完走                                                                                                                                                                                          | U レーン後処理の入力                                              |
+| **2026-06-11** | Phase T **U4 完走**（CB monitor_only · ラインアップ再設計）                                                                                                                                                                 | 開発反映済 · 本番 TOML 自動反映なし                               |
+| **2026-06-12** | **外部レビュー P0/P1 完走** · P2 計画起票 · **v40 合議可決**                                                                                                                                                                | 09 **PASS with follow-ups** · 主軸は P2 保守 · v40 **active**     |
+| **2026-06-13** | **v41 合議可決** · **指南書 W2 完走** · **COMBO round 4** · **FPA 監査**                                                                                                                                                    | v41 **active** · v40 **closed** · DSR/PBSR · CLV 配線済           |
+| **2026-06-15** | **Stage1 L4 Phase 2 MILP 合議可決**                                                                                                                                                                                         | **PG-L4-1〜4 着手** · shadow 現行維持                             |
+| **2026-06-18** | **L4 Tier S 一時停止** · **PSY-V1 起票可決**                                                                                                                                                                                | L4-WF/L3 closed · 標準 psych_v1 採用レーン起票                    |
+| **2026-06-20** | **P3 / v41 / preset 設計 batch closed** · preset **maintenance** · 総合レビュー follow-up 解消                                                                                                                              | 必須開発キュー **空に近い** · 本番 3 枠不変                       |
+| **2026-06-20** | **v42 傘計画合議可決** · AUD-30 · G-YEAR pilot — [合議同期](../analysis/evidence/doc_cross_sync_post_council_20260620.md)                                                                                                   | **v42 closed** · **v43 active** · 月次保守主軸                    |
+| **2026-06-21** | **合議待ち一括可決** · **本番運用再開** — [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)                                                                                                    | Y4 **active** · 週次ゲート再有効化 · 合議待ち **0**               |
+| **2026-06-23** | **P0-A w24/w25 全鎖**（c02 primary · `stop`）· **stepe w25 shadow 完走** · Gate1 / Kelly 差分再集計                                                                                                                         | stepe **w24+w25 完走** · 層 A W2/W3 完走 · 次 **2026w26** DB 待ち |
+| **2026-06-23** | **Gate 1 セッション B** — 延期可決 — [minutes](../analysis/evidence/doctrine_integration_gate1_session_b_council_minutes_20260623.md)                                                                                       | G1-B1 否決 · ¼ Kelly フル見送り · 再開: 採用ゲート 2 週 PASS      |
+| **2026-06-23** | **§3 即時タスク完走** — プローブ · AUD-26 smoke · Gate1 · docs 同期 — [immediate](../analysis/evidence/data_wait_immediate_tasks_20260623.md)                                                                               | w26 **0 行** 継続 · T2-8 ローカル artifacts 欠落は CI 凍結で代替  |
+| **2026-07-17** | **P0-A w27/w28 全鎖** · **Y1 月次前倒し**（R12/R10/R7/FPA）· **CAL-LIVE round2** · AUD-26 週次 — [w28](../analysis/evidence/p0a_w28_prep_20260717.md)                                                                       | 次 **2026w29**（DB 待ち）· Gate1 は 2 週 PASS 待ち                |
+| **2026-07-29** | **P0-A w29/w30 全鎖** · Doctrine 層 A（skip-primary）· プローブ更新 — [w30](../analysis/evidence/p0a_w30_prep_20260729.md)                                                                                                  | 次 **2026w31**（DB 待ち）· Gate1 は 2 週 PASS 待ち                |
+| **2026-07-29** | **運用継続 B** — AUD-26 週次 · Release B 監査 · CAL-LIVE r3/r4 · 停止判定 — [batch B](../analysis/evidence/ops_weekly_batch_b_20260729.md)                                                                                  | 正式 GO / eval_lomo 採用は保留 · 慎重モード継続                   |
+| **2026-07-30** | **連続 stop 診断** — 週次ガードレールが全期間シナリオ由来 — [diagnosis](../analysis/evidence/guardrail_streak_stop_diagnosis_20260730.md)                                                                                   | 次: A1 週ローカル再計算 · 見送り率は副経路                        |
+| **2026-07-30** | **A1 完了** — 週ローカル guardrail · w22–w30 バックフィル — [A1](../analysis/evidence/guardrail_week_local_a1_20260730.md)                                                                                                  | F1 解消 · stop 残因は見送り率（F3 / A4）                          |
+| **2026-07-30** | **eval_lomo 本番投入**（開発ホスト）— [activation](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md) · [2b](../analysis/evidence/stage1_live_calibration_q_cal_live_2_reopen_20260730.md) | NAS `.env` 反映と API 再起動が残 · TOML 不変                      |
+| **2026-08-07** | **P0-A w31 全鎖** · Doctrine 層 A（skip-primary）· 運用継続 B — [w31](../analysis/evidence/p0a_w31_prep_20260807.md) · [batch B](../analysis/evidence/ops_weekly_batch_b_20260807.md)                                       | 次 **2026w32**（DB 待ち）· Gate1 は 2 週 PASS 待ち · `stop` 継続  |
 
 **現在地ラベル**: 本番運用停止の **効力開始** は **2026-06-08** · **再開** は **2026-06-21** である。
 
@@ -69,7 +75,7 @@
 
 | 手順                                     | 旧ドキュメント上の名称  | 本番運用での扱い                                        |
 | ---------------------------------------- | ----------------------- | ------------------------------------------------------- |
-| 週次 P0-A 全鎖                           | 新週到達後の必須ゲート  | **必須** — **w28 まで完走** · 次 **2026w29**（DB 待ち） |
+| 週次 P0-A 全鎖                           | 新週到達後の必須ゲート  | **必須** — **w31 まで完走** · 次 **2026w32**（DB 待ち） |
 | Doctrine 層 A forward                    | W1–W4 週次本番 + Shadow | **必須** — Gate 正式カウント                            |
 | Gate 1〜4 正式合議                       | 本番 TOML 反映の前提    | **必須** — 段階反映                                     |
 | 日次 forward 週プローブ                  | DB 到着監視（運用目的） | **推奨** — 新週待ち                                     |
@@ -153,7 +159,7 @@
 | P2     | **心理吸収 #19–#21** · **DEV-1〜4** · DOC 同期                                                           | ✅ **2026-06-09** 完走                                                                                                                                                             |
 | **—**  | **正式 T-G6** · sealed_2026Q3 · Release C · R5-final audit                                               | **waived**                                                                                                                                                                         |
 | **P0** | **v43 Y4** — 本番再開準備                                                                                | **active** — [plan](../analysis/plans/v43_y4_prod_resume_prep_plan_20260621.md) · [minutes](../analysis/evidence/v43_pending_councils_batch_minutes_20260621.md)                   |
-| **P0** | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **必須**（§2.2 解除 · w24–w28 完走 · 次 **w29** DB 待ち）                                                                                                                          |
+| **P0** | 週次 P0-A · 層 A · Gate 正式 · Release B 実運用                                                          | **必須**（§2.2 解除 · w24–w31 完走 · 次 **w32** DB 待ち）                                                                                                                          |
 
 詳細 ID: [`execution-backlog.md`](execution-backlog.md) · 外部レビュー P2: [`p2_fix_plan_20260612.md`](../analysis/plans/p2_fix_plan_20260612.md) · Phase T 履歴: [`v38_phase_t_strong_l1_rebuild.md`](../history/plans/phase-remediation/v38_phase_t_strong_l1_rebuild.md)。
 
@@ -269,7 +275,7 @@
 | **Y1** | 月次保守（preset · COMBO · FPA · deploy） | ⏳ **継続** — 2026-08 定例分は 2026-07-17 前倒し完走 · 次回 **2026-09-07** — [batch](../analysis/evidence/v43_y1_monthly_maintenance_batch_20260717.md) |
 | **Y2** | P3-4 第3波                                | **closed** — [closure](../analysis/evidence/p3_4_wave3_lane_closure_20260621.md)                                                                        |
 | **Y3** | paper benchmark（任意）                   | 起票済み evidence 参照                                                                                                                                  |
-| **Y4** | 本番運用                                  | **active** — 2026-06-21 再開 · P0-A は w28 まで完走 — [plan](../analysis/plans/v43_y4_prod_resume_prep_plan_20260621.md)                                |
+| **Y4** | 本番運用                                  | **active** — 2026-06-21 再開 · P0-A は w31 まで完走 — [plan](../analysis/plans/v43_y4_prod_resume_prep_plan_20260621.md)                                |
 
 **Status**: v43 傘計画 **active**（2026-06-20 v42 引き継ぎ）。Tier S full L4 200+ trial は **起票しない**。
 

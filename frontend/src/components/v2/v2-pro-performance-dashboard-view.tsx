@@ -290,9 +290,7 @@ export function V2ProPerformanceDashboardView({
   const traceability = parseWeeklyTraceabilityFromLatest(latest);
   const metricsByBetType = resolveMetricsByBetType(
     progress?.latest_metrics_by_bet_type as
-      | Record<string, unknown>
-      | null
-      | undefined,
+      Record<string, unknown> | null | undefined,
     latest?.metrics_by_bet_type as Record<string, unknown> | null | undefined,
   );
   const autoHalt = parseAutoHaltFromLatest(latest);

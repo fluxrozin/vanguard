@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-06-25T08:36:59.165876+00:00",
+  "generated_at": "2026-08-07T07:06:15.870667+00:00",
   "approach": "phase_t_release_b_dry_run_log_review",
   "log_path": "var/release_b/experimental_events.jsonl",
   "activation_prerequisite": {

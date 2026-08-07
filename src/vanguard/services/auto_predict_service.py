@@ -192,6 +192,7 @@ def run_auto_predict_poll_cycle(*, reference_date: date | None = None) -> None:
             logger.info(
                 "t6 オッズ未到着 — 次 poll でリトライ",
                 race_id=race.race_id,
+                starter_count=race.starter_count,
                 t6_ratio=round(ratio, 3),
                 threshold=settings.t6_coverage_ratio,
             )

@@ -36,7 +36,7 @@
   "operation_recommendation": {
     "action": "shrink",
     "recommended_bet_size_scale": 0.5,
-    "reason": "cf_drift_status_ok|consecutive_no_bet_races_warn|rollback_roi_streak_and_guardrail_streak_warn"
+    "reason": "cf_drift_status_ok|consecutive_no_bet_races_warn|rollback_roi_streak_warn"
   },
   "metrics_source": "correction_summary.metrics_t30",
   "slippage_band_monitoring": null,
@@ -234,12 +234,33 @@
   },
   "guardrail_monitoring": {
     "scenario_summary_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/scenario_summary.csv",
-    "guardrail_triggered": true,
-    "guardrail_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
-    "guardrail_blocked_races": 25
+    "scope": "full_period_fallback:bets_detail_missing",
+    "guardrail_triggered": false,
+    "guardrail_reasons": "",
+    "guardrail_blocked_races": 0,
+    "full_period": {
+      "scenario_summary_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/scenario_summary.csv",
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "guardrail_blocked_races": 0
+    },
+    "week_local": {
+      "scope_status": "bets_detail_missing",
+      "week_label": "2026w23",
+      "week_start": "2026-06-01",
+      "week_end": "2026-06-07",
+      "bets_detail_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/bets_detail.csv",
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "guardrail_blocked_races": 0,
+      "max_loss_streak": 0,
+      "n_bets": 0,
+      "daily_stop_loss_rate": -1.01,
+      "daily_stop_consecutive_losses": 6
+    }
   },
-  "guardrail_triggered": true,
-  "guardrail_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+  "guardrail_triggered": false,
+  "guardrail_reasons": "",
   "no_bet_rate": 1.0,
   "no_bet_reason_top": "min_confidence_gap",
   "consecutive_no_bet_races": 48,
@@ -316,8 +337,8 @@
   "no_bet_warn_bet_types": [],
   "no_bet_stop_bet_types": [],
   "rollback_status": "warn",
-  "rollback_reason": "rollback_roi_streak_and_guardrail_streak_warn",
+  "rollback_reason": "rollback_roi_streak_warn",
   "rollback_consecutive_roi_lt_1_weeks": 3,
-  "rollback_consecutive_guardrail_weeks": 2,
+  "rollback_consecutive_guardrail_weeks": 0,
   "non_stop_recommendation_streak_weeks": 50
 }

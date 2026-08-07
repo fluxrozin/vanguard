@@ -24,9 +24,7 @@ export const PRO_RACE_TACTIC_UI_KEYS = ["focus", "defensive"] as const;
 export type ProRaceTacticUiKey = (typeof PRO_RACE_TACTIC_UI_KEYS)[number];
 
 export type ProRaceTacticUiSelection =
-  | ProRaceTacticUiKey
-  | TrialPresetSegmentKey
-  | null;
+  ProRaceTacticUiKey | TrialPresetSegmentKey | null;
 
 export const PRO_RACE_TACTIC_LABELS: Record<ProRaceTacticKey, string> = {
   conservative: "保守",

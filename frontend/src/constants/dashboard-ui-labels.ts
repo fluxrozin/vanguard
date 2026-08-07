@@ -4,11 +4,7 @@
 export const PRODUCTION_OPS_LABEL = "実際の購入成績";
 
 export type DashboardSectionId =
-  | "weekly"
-  | "forward_ops"
-  | "model"
-  | "analysis"
-  | "audit";
+  "weekly" | "forward_ops" | "model" | "analysis" | "audit";
 
 export const DASHBOARD_SECTIONS: {
   id: DashboardSectionId;

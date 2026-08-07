@@ -64,7 +64,7 @@ _MODEL_NAMES: tuple[str, ...] = (
 
 _bundle_lock = Lock()
 _UNSET: object = object()
-_cached_bundle: RaceMetaModelBundle | None | object = _UNSET
+_cached_bundle: RaceMetaModelBundle | object | None = _UNSET
 
 
 @dataclass(frozen=True, slots=True)

@@ -10,11 +10,30 @@ import pytest
 
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.auth.context import DevBypassUser
-from vanguard.config import AppAuthSettings
+from vanguard.config import AppAuthSettings, settings_api
 from vanguard.services import inference_engine, prediction_service
 from vanguard.services.meta_inference_engine import invalidate_cache as invalidate_meta_inference_cache
 
 TEST_USER_ID = DevBypassUser().user_id
+
+
+@pytest.fixture(autouse=True)
+def _isolate_prediction_snapshots_dir(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """予測スナップショットを ``var/predictions`` へ書かないよう一時ディレクトリへ隔離する.
+
+    API 予測テストなどが本番パスへ JSON を残すのを防ぐ。個別テストで
+    ``prediction_snapshots_dir`` を差し替えた場合はそちらが優先される。
+    """
+    fspath = getattr(request.node, "fspath", None)
+    if fspath is not None and "tests/integration" in str(fspath):
+        return
+    snapshots_dir = tmp_path / "prediction_snapshots"
+    snapshots_dir.mkdir()
+    monkeypatch.setattr(settings_api, "prediction_snapshots_dir", snapshots_dir)
 
 
 @pytest.fixture(autouse=True)

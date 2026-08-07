@@ -1,0 +1,2392 @@
+{
+  "generated_at": "2026-07-29T15:07:45.498276+00:00",
+  "approach": "cal_live_1_wp5_shadow_pilot_observation",
+  "lane_id": "CAL-LIVE-1",
+  "observation_round": 4,
+  "race_dates": [
+    "2026-07-25",
+    "2026-07-26"
+  ],
+  "calibration_layer": "shadow_dual",
+  "production_min_confidence_gap": 0.09963795977435588,
+  "json_path": "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260729_round4.json",
+  "manifest_path": "artifacts/monitoring/cal_live_1/cal_live_1_shadow_pilot_manifest.json",
+  "wp3_baseline_json": "artifacts/monitoring/cal_live_1_wp3_live_resimulation_20260709.json",
+  "race_rows": [
+    {
+      "race_id": "202607250101",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.04662707949841205,
+        "eval_lomo_platt": 0.07658077912265679
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250102",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.08218995606695853,
+        "eval_lomo_platt": 0.19068284268168584
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250103",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0601931303776323,
+        "eval_lomo_platt": 0.12601512195478545
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250104",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.019623002461649594,
+        "eval_lomo_platt": 0.025624663133470393
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250105",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.12136928647327017,
+        "eval_lomo_platt": 0.20824858195927698
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250106",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.018401482545576997
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250107",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.011835661708299819,
+        "eval_lomo_platt": 0.04318808188949494
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250108",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.017243760849118148,
+        "eval_lomo_platt": 0.018721144759992148
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250109",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.058368155625251356,
+        "eval_lomo_platt": 0.13770144031659184
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250110",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.008825928998254046,
+        "eval_lomo_platt": 0.01755387594408392
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250111",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.0244677857132288
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250112",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.0612906855808068,
+        "eval_lomo_platt": 0.16490002501767073
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250401",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.0013107956296242174
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250402",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.0017564712307175934
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250403",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.07503780780684335,
+        "eval_lomo_platt": 0.18060663714778613
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250404",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.10154256300427889,
+        "eval_lomo_platt": 0.2075289111920217
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250405",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.08827730221450936,
+        "eval_lomo_platt": 0.1793076656568699
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250406",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05949192638341343,
+        "eval_lomo_platt": 0.16754099206994943
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250407",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0350505919483656,
+        "eval_lomo_platt": 0.08573467749700744
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250408",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.021868551061571012
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250409",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.012302971300023668
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250410",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.038840909750144134,
+        "eval_lomo_platt": 0.0078237297207501
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250411",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.01715946585999037,
+        "eval_lomo_platt": 0.02209197139649194
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250412",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.033045234442066654,
+        "eval_lomo_platt": 0.07678115509774755
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250701",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.08775586199224034,
+        "eval_lomo_platt": 0.1830100785833353
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250702",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.011918510464530213
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250703",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.1366622054199413,
+        "eval_lomo_platt": 0.2793643482535605
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250704",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.012526653184865025,
+        "eval_lomo_platt": 0.03562614039108308
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250705",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.05475832261175745,
+        "eval_lomo_platt": 0.11137100215318288
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250706",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0073690208299339865,
+        "eval_lomo_platt": 0.014777528837329829
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250707",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.11974999888605858,
+        "eval_lomo_platt": 0.23570692210739724
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250708",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.027482299089134077,
+        "eval_lomo_platt": 0.0931847800591751
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250709",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0548855201457976,
+        "eval_lomo_platt": 0.11844013696184444
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250710",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.014951964101514698,
+        "eval_lomo_platt": 0.03905367709907026
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250711",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.11126388058517928,
+        "eval_lomo_platt": 0.20665703450202325
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607250712",
+      "race_date": "2026-07-25",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05806099347433134,
+        "eval_lomo_platt": 0.12885191312981495
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260101",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.013281149505701279,
+        "eval_lomo_platt": 0.03786713508874362
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260102",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05902829336750398,
+        "eval_lomo_platt": 0.11172782639725101
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260103",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.009043623109266916,
+        "eval_lomo_platt": 0.06031775444478915
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260104",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.019103395159977554,
+        "eval_lomo_platt": 0.045629674903985326
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260105",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.041587280069277616,
+        "eval_lomo_platt": 0.06102609012211116
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260106",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.021942400656388583,
+        "eval_lomo_platt": 0.03234929389102473
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260107",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.07739547467609506,
+        "eval_lomo_platt": 0.145856482370701
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260108",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.038165003876654655,
+        "eval_lomo_platt": 0.08221743270782084
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260109",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05302077637119404,
+        "eval_lomo_platt": 0.06098474641168661
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260110",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.04420779712576861,
+        "eval_lomo_platt": 0.05049444972512396
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260111",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0031934961814134716,
+        "eval_lomo_platt": 0.020060808149498927
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260112",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.027234759462421154,
+        "eval_lomo_platt": 0.06012071935735708
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260401",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.09346508832886635,
+        "eval_lomo_platt": 0.1374515116844517
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260402",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.14138284386577255,
+        "eval_lomo_platt": 0.2668013480317096
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260403",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.01874569654644176,
+        "eval_lomo_platt": 0.026099357945448765
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260404",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05549855660908162,
+        "eval_lomo_platt": 0.08833425495021772
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260405",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.08590687778467895,
+        "eval_lomo_platt": 0.2269778558642977
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260406",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.01030155737447358,
+        "eval_lomo_platt": 0.028872774102057186
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260407",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.03407959078139344,
+        "eval_lomo_platt": 0.08510623257695113
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260408",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.014786890075200329,
+        "eval_lomo_platt": 0.03910275209668217
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260409",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.0,
+        "eval_lomo_platt": 0.0006498866175743967
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260410",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.04621645655167861,
+        "eval_lomo_platt": 0.06854596579830938
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260411",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.03428276116712185,
+        "eval_lomo_platt": 0.08969987984749277
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260412",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.08559896418430597,
+        "eval_lomo_platt": 0.16353182415525103
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260701",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.10766207269146569,
+        "eval_lomo_platt": 0.28750076473048247
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260702",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "RACE_TYPE_SKIP",
+      "gaps_by_variant": {
+        "wf_default": 0.0487295616598884,
+        "eval_lomo_platt": 0.18540638309338653
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "race_type_skip"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260703",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.056317579250577565,
+        "eval_lomo_platt": 0.25543156067517614
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260704",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.016776816345307144,
+        "eval_lomo_platt": 0.020674409467100363
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260705",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.03270739426647175,
+        "eval_lomo_platt": 0.06937690631176643
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260706",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.026357859818991858,
+        "eval_lomo_platt": 0.0767074083713449
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260707",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.05924142307629601,
+        "eval_lomo_platt": 0.11903030403177958
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": true
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260708",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.02003490322258271,
+        "eval_lomo_platt": 0.02892748130036496
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260709",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "EV_BELOW_THRESHOLD",
+      "gaps_by_variant": {
+        "wf_default": 0.04915058524784216,
+        "eval_lomo_platt": 0.10416823346018977
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260710",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.008646150818931303,
+        "eval_lomo_platt": 0.0251313121172686
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260711",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.022328350938057684,
+        "eval_lomo_platt": 0.04110594288686299
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev",
+        "min_confidence_gap"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    },
+    {
+      "race_id": "202607260712",
+      "race_date": "2026-07-26",
+      "status": "ok",
+      "active_calibration_layer_id": "shadow_dual",
+      "wf_calibration_method": "isotonic",
+      "eval_lomo_calibration_method": "eval_lomo_platt:default",
+      "decision": "NO_BET",
+      "no_bet_reason_code": "MIN_CONFIDENCE_GAP",
+      "gaps_by_variant": {
+        "wf_default": 0.02776068430505607,
+        "eval_lomo_platt": 0.10296307689809209
+      },
+      "threshold_pass": {
+        "wf_default": {
+          "0.10": false,
+          "0.07": false,
+          "0.05": false
+        },
+        "eval_lomo_platt": {
+          "0.10": true,
+          "0.07": true,
+          "0.05": true
+        }
+      },
+      "production_gap_threshold": 0.09963795977435588,
+      "eval_lomo_portfolio_gate_reasons": [
+        "min_race_ev"
+      ],
+      "eval_lomo_would_pass_gap_only": false
+    }
+  ],
+  "summary": {
+    "n_races_total": 72,
+    "n_races_ok": 72,
+    "summary_by_variant": {
+      "wf_default": {
+        "n_races": 72,
+        "gap_p50": 0.03466667655774373,
+        "gap_p90": 0.09294630971743065,
+        "gap_mean": 0.04339807338669673,
+        "gap_zero_rate": 0.1111111111111111,
+        "min_confidence_gap_fire_rate": 0.9027777777777778,
+        "threshold_pass_rates": {
+          "0.10": {
+            "pass_count": 7,
+            "pass_rate": 0.09722222222222222,
+            "threshold": 0.1
+          },
+          "0.07": {
+            "pass_count": 15,
+            "pass_rate": 0.20833333333333334,
+            "threshold": 0.07
+          },
+          "0.05": {
+            "pass_count": 27,
+            "pass_rate": 0.375,
+            "threshold": 0.05
+          }
+        }
+      },
+      "eval_lomo_platt": {
+        "n_races": 72,
+        "gap_p50": 0.07664409374700085,
+        "gap_p90": 0.20744172352302184,
+        "gap_mean": 0.09417989259952465,
+        "gap_zero_rate": 0.0,
+        "min_confidence_gap_fire_rate": 0.6111111111111112,
+        "threshold_pass_rates": {
+          "0.10": {
+            "pass_count": 28,
+            "pass_rate": 0.3888888888888889,
+            "threshold": 0.1
+          },
+          "0.07": {
+            "pass_count": 37,
+            "pass_rate": 0.5138888888888888,
+            "threshold": 0.07
+          },
+          "0.05": {
+            "pass_count": 44,
+            "pass_rate": 0.6111111111111112,
+            "threshold": 0.05
+          }
+        }
+      }
+    },
+    "eval_lomo_gap_improved_race_count": 71,
+    "eval_lomo_gap_improved_rate": 0.9861111111111112
+  },
+  "verdict": {
+    "shadow_dual_pilot": "continue_shadow_observation",
+    "eval_lomo_production": "defer_eval_lomo_production",
+    "threshold_relaxation": "reject_threshold_only_relaxation",
+    "band_foldwise_platt": "reject_band_foldwise_platt",
+    "recommended_action": "CONTINUE_SHADOW_OBSERVATION",
+    "production_toml_auto_apply": false
+  },
+  "manifest": {
+    "generated_at": "2026-07-29T15:07:45.494956+00:00",
+    "lane_id": "CAL-LIVE-1",
+    "method": "cal_live_1_shadow_pilot_manifest",
+    "status": "shadow_observation_open",
+    "production_toml_auto_apply": false,
+    "calibration_layer_env": "VANGUARD_STAGE1_CALIBRATION_LAYER",
+    "shadow_mode": "shadow_dual",
+    "production_mode": "wf_default",
+    "candidate_layer": "eval_lomo_platt",
+    "artifact": {
+      "eval_lomo_platt": "artifacts/models/stage1_calibrator_eval_lomo_platt.joblib",
+      "wf_default": "artifacts/models/stage1_calibrator.joblib"
+    },
+    "council_evidence": {
+      "entry": "docs/analysis/evidence/stage1_live_calibration_remediation_entry_20260709.md",
+      "minutes": "docs/analysis/evidence/stage1_live_calibration_council_minutes_20260709.md",
+      "adoption_proposal": "docs/analysis/evidence/stage1_live_calibration_adoption_proposal_20260709.md"
+    },
+    "observation": {
+      "window_days": 7,
+      "baseline_json": "artifacts/monitoring/cal_live_1_wp3_live_resimulation_20260709.json",
+      "shadow_json": "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260729_round4.json",
+      "observation_round": 4
+    },
+    "reproduction": {
+      "materialize_eval_lomo": "uv run task analysis:cal-live-1-wp4-materialize-eval-lomo-platt",
+      "wp3_resimulation": "uv run task analysis:cal-live-1-wp3-live-resimulation",
+      "wp5_shadow_observation": "uv run task analysis:cal-live-1-wp5-shadow-pilot-observation"
+    },
+    "rollback": {
+      "env": "VANGUARD_STAGE1_CALIBRATION_LAYER=wf_default",
+      "cache": "docker compose restart api",
+      "note": "operations-guide.md §5.1.3 準拠"
+    }
+  }
+}

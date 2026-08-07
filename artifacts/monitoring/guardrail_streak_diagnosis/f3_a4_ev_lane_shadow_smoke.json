@@ -1,0 +1,3213 @@
+{
+  "generated_at": "2026-07-29T16:12:26.070156+00:00",
+  "approach": "f3_a4_ev_lane_shadow",
+  "race_dates": [
+    "2026-07-18"
+  ],
+  "n_races_total": 36,
+  "n_races_ok": 36,
+  "production_gap_threshold": 0.09963795977435588,
+  "production_min_race_ev": 0.09684028990128832,
+  "note": "候補チケットを WF / eval_lomo それぞれの勝率で再計算してからゲート評価する。本番 TOML は未変更。min_race_ev 感度は in-memory のみ。",
+  "stages_by_variant": {
+    "wf_default": {
+      "variant": "wf_default",
+      "n_races": 36,
+      "gap_pass_count": 1,
+      "gap_pass_rate": 0.027777777777777776,
+      "gap_and_ev_ok_count": 1,
+      "gap_and_ev_ok_rate": 0.027777777777777776,
+      "final_bet_count": 1,
+      "final_bet_rate": 0.027777777777777776,
+      "gate_reason_counts": {
+        "min_confidence_gap": 33,
+        "min_race_ev": 4,
+        "race_type_skip": 2
+      },
+      "max_eri_p50": 1.603,
+      "max_eri_gt_prod_threshold_count": 32
+    },
+    "eval_lomo_platt": {
+      "variant": "eval_lomo_platt",
+      "n_races": 36,
+      "gap_pass_count": 13,
+      "gap_pass_rate": 0.3611111111111111,
+      "gap_and_ev_ok_count": 12,
+      "gap_and_ev_ok_rate": 0.3333333333333333,
+      "final_bet_count": 12,
+      "final_bet_rate": 0.3333333333333333,
+      "gate_reason_counts": {
+        "min_confidence_gap": 21,
+        "min_race_ev": 2,
+        "race_type_skip": 2
+      },
+      "max_eri_p50": 1.4669,
+      "max_eri_gt_prod_threshold_count": 34
+    }
+  },
+  "sensitivity_min_race_ev": {
+    "wf_default": {
+      "0.0968403": {
+        "min_race_ev": 0.09684028990128832,
+        "bet_count": 1,
+        "bet_rate": 0.027777777777777776,
+        "n_races": 36
+      },
+      "0.05": {
+        "min_race_ev": 0.05,
+        "bet_count": 1,
+        "bet_rate": 0.027777777777777776,
+        "n_races": 36
+      },
+      "0": {
+        "min_race_ev": 0.0,
+        "bet_count": 1,
+        "bet_rate": 0.027777777777777776,
+        "n_races": 36
+      },
+      "-0.05": {
+        "min_race_ev": -0.05,
+        "bet_count": 1,
+        "bet_rate": 0.027777777777777776,
+        "n_races": 36
+      }
+    },
+    "eval_lomo_platt": {
+      "0.0968403": {
+        "min_race_ev": 0.09684028990128832,
+        "bet_count": 12,
+        "bet_rate": 0.3333333333333333,
+        "n_races": 36
+      },
+      "0.05": {
+        "min_race_ev": 0.05,
+        "bet_count": 12,
+        "bet_rate": 0.3333333333333333,
+        "n_races": 36
+      },
+      "0": {
+        "min_race_ev": 0.0,
+        "bet_count": 12,
+        "bet_rate": 0.3333333333333333,
+        "n_races": 36
+      },
+      "-0.05": {
+        "min_race_ev": -0.05,
+        "bet_count": 12,
+        "bet_rate": 0.3333333333333333,
+        "n_races": 36
+      }
+    }
+  },
+  "recommendation": {
+    "production_toml_changed": false,
+    "q_f3_2_threshold_only": "reject_maintain",
+    "q_f3_3_eval_lomo_prod_alone": "reject_unless_ticket_rebuild_promotes",
+    "recommended_action": "consider_reopen_cal_live_2_with_ticket_rebuild",
+    "rationale": "チケット再計算後、eval_lomo で最終 BET 率が意味のある水準まで上がった。",
+    "wf_final_bet_rate": 0.027777777777777776,
+    "eval_lomo_final_bet_rate": 0.3333333333333333,
+    "eval_lomo_bet_rate_at_min_race_ev_0": 0.3333333333333333
+  },
+  "race_rows": [
+    {
+      "race_id": "202607180201",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.09103371070541941,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 3.204,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.166078622811537,
+          "gap_pass": true,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.118,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180202",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.3636,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.0264865511523375,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.5015,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180203",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.01741191612516678,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.1533,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.021907670895529696,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.3003,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180204",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.012322769102599135,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.0161,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.07609822715443262,
+          "gap_pass": false,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev",
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180205",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.015563120237483491,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.3283,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.03460883674126265,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.4669,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180206",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.02008148395271589,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.4416,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.05295319647329963,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.1777,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180207",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.010680209896897136,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.0503,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.04650509942254677,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.1513,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180208",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.026605603096042083,
+          "gap_pass": false,
+          "n_candidate_tickets": 5,
+          "max_expected_return_index": 2.4744,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.052831119612639324,
+          "gap_pass": false,
+          "n_candidate_tickets": 4,
+          "max_expected_return_index": 2.7434,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180209",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.04100161150431646,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.3081,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.053648806514558306,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.3322,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180210",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.038176398921126425,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.948,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.06442038579738069,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 2.7858,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180211",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0037976009456187065,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.8176,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.017871967123882726,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.959,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180212",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.008650993989096079,
+          "gap_pass": false,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev",
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.0037309415849016148,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.1412,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180301",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.050315539956733046,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.5384,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.0516454944102267,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.8367,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180302",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0037911192642655633,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.4527,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.031993372697265404,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.2987,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180303",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0,
+          "gap_pass": false,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev",
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.027498661365774585,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.0178,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180304",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.047584086168641127,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.0453,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.08397426682052453,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.3214,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180305",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.04316997369109739,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.1445,
+          "gate_reasons": [
+            "race_type_skip"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.09032747190340382,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.3765,
+          "gate_reasons": [
+            "race_type_skip"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180306",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.040998551709957004,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.0876,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.049725720541005713,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.0394,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180307",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.051597279798846235,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.2098,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.10813986463893238,
+          "gap_pass": true,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.8515,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180308",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.029337732642342212,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.9222,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.12206503491002149,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 4.7169,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180309",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.07444868952642117,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.7033,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.17957500291268944,
+          "gap_pass": true,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.3437,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180310",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.7581,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.009373757530747706,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.4961,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180311",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.08127627119801636,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.4261,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.13818992044028533,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.352,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607180312",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.007058129921420242,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.2462,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.06449555847069771,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.3307,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181001",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.0803,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.012125342024124436,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.286,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181002",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.06729579263682328,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.2521,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.1679410096782163,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.9382,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181003",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.07402009604697611,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.3922,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.1764840767529856,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.4188,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181004",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.021606209730054282,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 2.0581,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.14979004443456076,
+          "gap_pass": true,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.9871,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181005",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.027222838595248766,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.7525,
+          "gate_reasons": [
+            "race_type_skip"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.07527123316368967,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.5275,
+          "gate_reasons": [
+            "race_type_skip"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "race_type_skip"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181006",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.10896388741438007,
+          "gap_pass": true,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.4853,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.2269064957892166,
+          "gap_pass": true,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.1172,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181007",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.05232578018506201,
+          "gap_pass": false,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev",
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.1187010000082634,
+          "gap_pass": true,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181008",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.07000365477962506,
+          "gap_pass": false,
+          "n_candidate_tickets": 0,
+          "max_expected_return_index": null,
+          "gate_reasons": [
+            "min_race_ev",
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_race_ev",
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.1450305964228077,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.1871,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181009",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0422204449443709,
+          "gap_pass": false,
+          "n_candidate_tickets": 2,
+          "max_expected_return_index": 1.603,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.10205189340450294,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.7665,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181010",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.013760610601467355,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.2707,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.010564831440213057,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.2737,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181011",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 2.0111,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.025764550816785567,
+          "gap_pass": false,
+          "n_candidate_tickets": 3,
+          "max_expected_return_index": 1.9986,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "race_id": "202607181012",
+      "race_date": "2026-07-18",
+      "status": "ok",
+      "production_gap_threshold": 0.09963795977435588,
+      "production_min_race_ev": 0.09684028990128832,
+      "variants": {
+        "wf_default": {
+          "gap": 0.0853985658517322,
+          "gap_pass": false,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.2087,
+          "gate_reasons": [
+            "min_confidence_gap"
+          ],
+          "would_bet": false,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [
+                "min_confidence_gap"
+              ],
+              "would_bet": false
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "gap": 0.18145524278308606,
+          "gap_pass": true,
+          "n_candidate_tickets": 1,
+          "max_expected_return_index": 1.3602,
+          "gate_reasons": [],
+          "would_bet": true,
+          "sensitivity_min_race_ev": {
+            "0.0968403": {
+              "min_race_ev": 0.09684028990128832,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0.05": {
+              "min_race_ev": 0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "0": {
+              "min_race_ev": 0.0,
+              "gate_reasons": [],
+              "would_bet": true
+            },
+            "-0.05": {
+              "min_race_ev": -0.05,
+              "gate_reasons": [],
+              "would_bet": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

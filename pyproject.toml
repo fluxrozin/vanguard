@@ -13,7 +13,7 @@ dependencies = [
     "fastapi>=0.131.0",
     "httpx2>=2.3.0",
     "icecream>=2.1.10",
-    "lightgbm>=4.6.0",
+    "lightgbm>=4.6.0,<4.7.0",
     "matplotlib>=3.10.9",
     "numpy>=2.4.2,<2.5",
     "openpyxl>=3.1.5",
@@ -69,7 +69,7 @@ dev = [
     "rich>=14.3.2",
     "ruff>=0.15.1",
     "taskipy>=1.14.1",
-    "ty>=0.0.17",
+    "ty>=0.0.17,<0.0.59",
 ]
 
 # ==============================================================================
@@ -80,6 +80,10 @@ dev = [
 target-version = "py313"
 src = ["src", "tests"]
 line-length = 120
+
+# Docs の整形は Prettier（docs:format）が正本。Ruff 0.16+ の Markdown 内 Python 整形は無効化する
+[tool.ruff.format]
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = [
@@ -748,7 +752,8 @@ ignore = ["DEP003"]
 
 [tool.deptry.per_rule_ignores]
 # uvicorn: CLI 起動 / python-dotenv: pydantic-settings 経由 / openpyxl・pyarrow: pandas バックエンド
-DEP002 = ["uvicorn", "python-dotenv", "openpyxl", "pyarrow", "icecream", "torchvision", "sqlalchemy"]
+# httpx2: starlette TestClient が import（コード上は fastapi.testclient 経由のため deptry 未検出）
+DEP002 = ["uvicorn", "python-dotenv", "openpyxl", "pyarrow", "icecream", "torchvision", "sqlalchemy", "httpx2"]
 
 # ==============================================================================
 # uv

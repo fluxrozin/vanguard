@@ -203,9 +203,7 @@ function V2ProRaceDetailViewContent({
 
   useLayoutEffect(() => {
     resolveProRaceTacticLiveRef.current = ():
-      | ProRaceTacticKey
-      | TrialPresetSegmentKey
-      | null => {
+      ProRaceTacticKey | TrialPresetSegmentKey | null => {
       if (raceTacticOverride !== undefined) {
         return toProRaceTacticApiValue(raceTacticOverride) ?? null;
       }

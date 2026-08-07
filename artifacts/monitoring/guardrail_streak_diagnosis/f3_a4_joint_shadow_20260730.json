@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-07-29T15:50:03.468149+00:00",
+  "approach": "f3_a4_joint_shadow",
+  "sources": [
+    "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260729_round3.json",
+    "artifacts/monitoring/cal_live_1_wp5_shadow_pilot_observation_20260729_round4.json"
+  ],
+  "race_dates": [
+    "2026-07-18",
+    "2026-07-19",
+    "2026-07-25",
+    "2026-07-26"
+  ],
+  "n_races": 144,
+  "production_gap_threshold": 0.09963795977435588,
+  "note": "min_race_ev は dry-run チケットの expected_return_index を参照する。eval_lomo は勝率ギャップを変えるが、本 shadow ではチケット EV は本番経路のまま。",
+  "stages_by_variant": {
+    "wf_default": {
+      "variant": "wf_default",
+      "n_races": 144,
+      "gap_pass_count": 10,
+      "gap_pass_rate": 0.06944444444444445,
+      "gap_and_ev_ok_count": 2,
+      "gap_and_ev_ok_rate": 0.013888888888888888,
+      "final_bet_count": 0,
+      "final_bet_rate": 0.0,
+      "among_gap_pass_reason_counts": {
+        "min_race_ev": 8,
+        "race_type_skip": 2
+      },
+      "counterfactual_ignore_min_race_ev_bet_count": 8,
+      "counterfactual_ignore_min_race_ev_bet_rate": 0.05555555555555555
+    },
+    "eval_lomo_platt": {
+      "variant": "eval_lomo_platt",
+      "n_races": 144,
+      "gap_pass_count": 51,
+      "gap_pass_rate": 0.3541666666666667,
+      "gap_and_ev_ok_count": 6,
+      "gap_and_ev_ok_rate": 0.041666666666666664,
+      "final_bet_count": 0,
+      "final_bet_rate": 0.0,
+      "among_gap_pass_reason_counts": {
+        "min_race_ev": 45,
+        "race_type_skip": 6
+      },
+      "counterfactual_ignore_min_race_ev_bet_count": 45,
+      "counterfactual_ignore_min_race_ev_bet_rate": 0.3125
+    }
+  },
+  "eval_rescues_wf_gap_fail": {
+    "count": 41,
+    "remaining_gate_multiset": {
+      "min_race_ev": 37,
+      "race_type_skip": 4
+    }
+  },
+  "recommendation": {
+    "q_f3_1_joint_shadow": "done",
+    "q_f3_2_threshold_only": "reject_maintain",
+    "q_f3_3_eval_lomo_prod_alone": "reject",
+    "q_f3_4_reopen_cal_live_2": "defer_until_ev_lane",
+    "production_toml_changed": false,
+    "rationale": "eval_lomo は gap 通過率を改善するが、同一チケット EV では最終 BET が 0 のまま。単独本番切替では F3(見送り率 stop)は解消しない。次は EV 側レーン(チケット再計算または min_race_ev 感度)の合議起票。"
+  }
+}

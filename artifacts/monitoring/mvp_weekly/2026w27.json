@@ -36,7 +36,7 @@
   "operation_recommendation": {
     "action": "stop",
     "recommended_bet_size_scale": 0.0,
-    "reason": "cf_drift_status_ok|rollback_guardrail_streak"
+    "reason": "cf_drift_status_ok|no_bet_rate_stop_streak"
   },
   "metrics_source": "correction_summary.metrics_t30",
   "slippage_band_monitoring": {
@@ -259,12 +259,33 @@
   },
   "guardrail_monitoring": {
     "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-033516/scenario_summary.csv",
-    "guardrail_triggered": true,
-    "guardrail_reasons": "daily_stop_consecutive_losses",
-    "guardrail_blocked_races": 7
+    "scope": "iso_week",
+    "guardrail_triggered": false,
+    "guardrail_reasons": "",
+    "guardrail_blocked_races": 0,
+    "full_period": {
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-033516/scenario_summary.csv",
+      "guardrail_triggered": true,
+      "guardrail_reasons": "daily_stop_consecutive_losses",
+      "guardrail_blocked_races": 7
+    },
+    "week_local": {
+      "scope_status": "ok",
+      "week_label": "2026w27",
+      "week_start": "2026-06-29",
+      "week_end": "2026-07-05",
+      "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-033516/bets_detail.csv",
+      "guardrail_triggered": false,
+      "guardrail_reasons": "",
+      "guardrail_blocked_races": 0,
+      "max_loss_streak": 0,
+      "n_bets": 2,
+      "daily_stop_loss_rate": -1.01,
+      "daily_stop_consecutive_losses": 6
+    }
   },
-  "guardrail_triggered": true,
-  "guardrail_reasons": "daily_stop_consecutive_losses",
+  "guardrail_triggered": false,
+  "guardrail_reasons": "",
   "no_bet_rate": 1.0,
   "no_bet_reason_top": "min_confidence_gap",
   "consecutive_no_bet_races": 72,
@@ -340,9 +361,20 @@
   },
   "no_bet_warn_bet_types": [],
   "no_bet_stop_bet_types": [],
-  "rollback_status": "stop",
-  "rollback_reason": "rollback_guardrail_streak",
+  "rollback_status": "ok",
+  "rollback_reason": "rollback_status_ok",
   "rollback_consecutive_roi_lt_1_weeks": 0,
-  "rollback_consecutive_guardrail_weeks": 6,
-  "non_stop_recommendation_streak_weeks": 0
+  "rollback_consecutive_guardrail_weeks": 0,
+  "non_stop_recommendation_streak_weeks": 0,
+  "confidence_gap_monitoring": {
+    "monitoring_status": "ok",
+    "monitoring_status_reason": "available",
+    "predictions_path": "artifacts/monitoring/mvp_weekly/2026w27_predictions_meta_week.csv",
+    "min_confidence_gap_threshold": 0.09963795977435588,
+    "n_races": 72,
+    "gap_p50": 0.07627217553688137,
+    "gap_p90": 0.1615273049313765,
+    "pass_rate_at_threshold": 0.2638888888888889,
+    "note": "レース単位の top1-top2 pred_proba 差。見送り理由の最終判定は portfolio ゲート合成結果を正本とする。"
+  }
 }

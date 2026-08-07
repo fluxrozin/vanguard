@@ -6,6 +6,7 @@ import datetime
 
 from pytest_mock import MockerFixture
 
+from vanguard.repositories import race_repository
 from vanguard.services import race_service
 
 
@@ -29,6 +30,20 @@ def test_compute_minutes_before_start_with_fixed_now(mocker: MockerFixture) -> N
     assert minutes == 30
 
 
+def test_resolve_t6_coverage_expected_clamps_doubled_starter_count() -> None:
+    """出走頭数が代表区分件数の約 2 倍なら代表区分件数を分母にする."""
+    assert race_service._resolve_t6_coverage_expected(starter_count=28, entry_row_count=14) == 14
+    assert race_service._resolve_t6_coverage_expected(starter_count=34, entry_row_count=17) == 17
+
+
+def test_resolve_t6_coverage_expected_keeps_normal_starter_count() -> None:
+    """通常の出走頭数はそのまま使う."""
+    assert race_service._resolve_t6_coverage_expected(starter_count=14, entry_row_count=14) == 14
+    assert race_service._resolve_t6_coverage_expected(starter_count=14, entry_row_count=12) == 14
+    assert race_service._resolve_t6_coverage_expected(starter_count=0, entry_row_count=14) == 14
+    assert race_service._resolve_t6_coverage_expected(starter_count=14, entry_row_count=0) == 14
+
+
 def test_is_t6_odds_ready_below_threshold(mocker: MockerFixture) -> None:
     """t6 カバレッジが閾値未満なら ready=False."""
     mocker.patch(
@@ -36,7 +51,13 @@ def test_is_t6_odds_ready_below_threshold(mocker: MockerFixture) -> None:
         return_value=[
             {"odds_anomaly": {"snapshots": {"t6": 3.5}}},
             {"odds_anomaly": {"snapshots": {"t6": 0}}},
+            {"odds_anomaly": {"snapshots": {}}},
+            {"odds_anomaly": {"snapshots": {}}},
         ],
+    )
+    mocker.patch(
+        "vanguard.services.race_service.fetch_race_pre_race_win_odds_from_history",
+        return_value=[],
     )
     ready, ratio = race_service.is_t6_odds_ready(race_id="r1", starter_count=4, coverage_ratio=0.8)
     assert ready is False
@@ -82,3 +103,24 @@ def test_is_t6_odds_ready_falls_back_to_history(mocker: MockerFixture) -> None:
     ready, ratio = race_service.is_t6_odds_ready(race_id="r1", starter_count=4, coverage_ratio=0.8)
     assert ready is True
     assert ratio == 1.0
+
+
+def test_is_t6_odds_ready_ignores_doubled_starter_count(mocker: MockerFixture) -> None:
+    """名表併存で starter_count が 2 倍でも、代表区分全馬 t6 なら ready=True."""
+    rows = [{"odds_anomaly": {"snapshots": {"t6": float(i + 2)}}} for i in range(14)]
+    mocker.patch(
+        "vanguard.services.race_service.fetch_race_entry_odds_anomaly",
+        return_value=rows,
+    )
+    ready, ratio = race_service.is_t6_odds_ready(race_id="r1", starter_count=28, coverage_ratio=0.8)
+    assert ready is True
+    assert ratio == 1.0
+
+
+def test_starter_count_coalesce_sql_excludes_name_list_division() -> None:
+    """starter_count フォールバック SQL が名表区分を除外し DISTINCT 馬番を数えること."""
+    sql = race_repository._SQL_STARTER_COUNT_COALESCE
+    assert "COUNT(DISTINCT re.horse_number)" in sql
+    assert "re.horse_number IS NOT NULL" in sql
+    assert "<> '1'" in sql
+    assert "COUNT(*)" not in sql.replace("COUNT(DISTINCT re.horse_number)", "")

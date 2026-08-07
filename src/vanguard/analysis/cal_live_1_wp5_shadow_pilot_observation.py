@@ -23,6 +23,7 @@ from vanguard.analysis.cal_live_1_wp3_live_resimulation import (
     summarize_gaps,
 )
 from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
+from vanguard.analysis.live_ticket_from_probs import build_tickets_for_probs
 from vanguard.analysis.portfolio_simulator import PortfolioParams
 from vanguard.services.dev_inspection_service import run_dev_dry_run_prediction
 from vanguard.services.inference_engine import RaceScoreLayers, RealtimeMlEngineResult, predict_race_score_layers
@@ -111,17 +112,51 @@ def _analyze_race_shadow(
         if layers.alternate_calibrated_proba_by_horse
         else {}
     )
+    wf_probs = normalize_win_probs(layers.calibrated_proba_by_horse)
+    feature_missing_rate = (
+        latest.dev_debug.data_quality.feature_missing_rate
+        if latest.dev_debug and latest.dev_debug.data_quality
+        else None
+    )
+
+    # 買い目は勝率バリアントごとに再計算する (NO_BET 時の空 tickets による偽 min_race_ev を避ける)
+    eval_tickets = (
+        build_tickets_for_probs(
+            detail=detail,
+            win_probs_by_horse=eval_probs,
+            params=params,
+            reason_suffix="wp5/eval_lomo_platt",
+        )
+        if eval_probs
+        else []
+    )
+    wf_tickets = (
+        build_tickets_for_probs(
+            detail=detail,
+            win_probs_by_horse=wf_probs,
+            params=params,
+            reason_suffix="wp5/wf_default",
+        )
+        if wf_probs
+        else []
+    )
+
     gate_reasons_eval: list[str] = []
     if eval_probs:
         gate_reasons_eval = evaluate_live_race_portfolio_no_bet_gates(
             detail=detail,
-            candidate_tickets=latest.tickets,
+            candidate_tickets=eval_tickets,
             win_probs_by_horse=eval_probs,
-            feature_missing_rate=(
-                latest.dev_debug.data_quality.feature_missing_rate
-                if latest.dev_debug and latest.dev_debug.data_quality
-                else None
-            ),
+            feature_missing_rate=feature_missing_rate,
+            params=params,
+        )
+    gate_reasons_wf: list[str] = []
+    if wf_probs:
+        gate_reasons_wf = evaluate_live_race_portfolio_no_bet_gates(
+            detail=detail,
+            candidate_tickets=wf_tickets,
+            win_probs_by_horse=wf_probs,
+            feature_missing_rate=feature_missing_rate,
             params=params,
         )
 
@@ -139,6 +174,11 @@ def _analyze_race_shadow(
         "production_gap_threshold": production_gap_threshold,
         "eval_lomo_portfolio_gate_reasons": gate_reasons_eval,
         "eval_lomo_would_pass_gap_only": gate_reasons_eval == ["min_confidence_gap"],
+        "eval_lomo_n_candidate_tickets": len(eval_tickets),
+        "eval_lomo_would_bet_with_rebuilt_tickets": gate_reasons_eval == [],
+        "wf_portfolio_gate_reasons_rebuilt": gate_reasons_wf,
+        "wf_would_bet_with_rebuilt_tickets": gate_reasons_wf == [],
+        "ticket_rebuild_applied": True,
     }
 
 
@@ -166,13 +206,17 @@ def _aggregate_shadow_rows(
         }
 
     eval_gap_improved = 0
+    eval_rebuilt_bet = 0
+    wf_rebuilt_bet = 0
     for row in ok_rows:
         wf_gap = _row_variant_gap(row, "wf_default")
         eval_gap = _row_variant_gap(row, "eval_lomo_platt")
-        if wf_gap is None or eval_gap is None:
-            continue
-        if eval_gap > wf_gap + 1e-9:
+        if wf_gap is not None and eval_gap is not None and eval_gap > wf_gap + 1e-9:
             eval_gap_improved += 1
+        if row.get("eval_lomo_would_bet_with_rebuilt_tickets") is True:
+            eval_rebuilt_bet += 1
+        if row.get("wf_would_bet_with_rebuilt_tickets") is True:
+            wf_rebuilt_bet += 1
 
     return {
         "n_races_total": len(rows),
@@ -180,6 +224,13 @@ def _aggregate_shadow_rows(
         "summary_by_variant": summary_by_variant,
         "eval_lomo_gap_improved_race_count": eval_gap_improved,
         "eval_lomo_gap_improved_rate": eval_gap_improved / max(len(ok_rows), 1),
+        "ticket_rebuild": {
+            "applied": True,
+            "wf_would_bet_count": wf_rebuilt_bet,
+            "wf_would_bet_rate": wf_rebuilt_bet / max(len(ok_rows), 1),
+            "eval_lomo_would_bet_count": eval_rebuilt_bet,
+            "eval_lomo_would_bet_rate": eval_rebuilt_bet / max(len(ok_rows), 1),
+        },
     }
 
 

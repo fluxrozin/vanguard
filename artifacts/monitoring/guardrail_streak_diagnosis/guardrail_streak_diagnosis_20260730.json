@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-07-30",
+  "lane_id": "GUARDRAIL-STREAK-DIAG",
+  "weeks": [
+    {
+      "week_label": "2026w24",
+      "action": "stop",
+      "rollback_reason": "rollback_roi_streak_and_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 3,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses|daily_stop_loss_rate",
+      "full_period_blocked_races": 19,
+      "n_bets": 0,
+      "roi_proxy_corrected": 0.0,
+      "no_bet_rate": 0.8611111111111112,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2024-09-01",
+      "full_period_date_max": "2026-04-19",
+      "full_period_n_bets": 85,
+      "full_period_max_loss_streak": 12,
+      "full_period_first_streak6": {
+        "race_date": "2024-10-06",
+        "race_id": "202410060804"
+      },
+      "week_n_bets_from_bets_detail": 0,
+      "week_max_loss_streak": 0,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260623-025001/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w25",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 4,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 8,
+      "roi_proxy_corrected": 1.2875,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-06-21",
+      "full_period_n_bets": 41,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 2,
+      "week_max_loss_streak": 2,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260623-081036/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w26",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 5,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 5,
+      "roi_proxy_corrected": 2.52,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "allocation_zero",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-06-28",
+      "full_period_n_bets": 46,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 5,
+      "week_max_loss_streak": 1,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260709-045557/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w27",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 6,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 2,
+      "roi_proxy_corrected": 3.05,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-07-05",
+      "full_period_n_bets": 48,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 2,
+      "week_max_loss_streak": 0,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-033516/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w28",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 7,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 4,
+      "roi_proxy_corrected": 0.0,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-07-12",
+      "full_period_n_bets": 52,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 4,
+      "week_max_loss_streak": 4,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-151341/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w29",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 8,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 2,
+      "roi_proxy_corrected": 1.35,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-07-19",
+      "full_period_n_bets": 54,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 2,
+      "week_max_loss_streak": 1,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260729-133446/scenario_summary.csv"
+    },
+    {
+      "week_label": "2026w30",
+      "action": "stop",
+      "rollback_reason": "rollback_guardrail_streak",
+      "rollback_consecutive_guardrail_weeks": 9,
+      "full_period_guardrail_triggered": true,
+      "full_period_guardrail_reasons": "daily_stop_consecutive_losses",
+      "full_period_blocked_races": 7,
+      "n_bets": 5,
+      "roi_proxy_corrected": 0.7,
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "no_bet_status_reason": "no_bet_rate_stop_streak",
+      "no_bet_reason_top": "min_confidence_gap",
+      "full_period_date_min": "2026-02-07",
+      "full_period_date_max": "2026-07-26",
+      "full_period_n_bets": 59,
+      "full_period_max_loss_streak": 10,
+      "full_period_first_streak6": {
+        "race_date": "2026-05-30",
+        "race_id": "202605300504"
+      },
+      "week_n_bets_from_bets_detail": 5,
+      "week_max_loss_streak": 3,
+      "week_would_trigger_consecutive6": false,
+      "scenario_summary_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260729-180025/scenario_summary.csv"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "P0",
+      "title": "週次 guardrail_monitoring が全期間 scenario_summary 由来",
+      "detail": "mvp_weekly_summary._extract_guardrail_monitoring は run 配下 scenario_summary の先頭行を読む。ISO 週に限定しない。",
+      "code": "scripts/mvp_weekly_summary.py::_extract_guardrail_monitoring"
+    },
+    {
+      "id": "F2",
+      "severity": "P0",
+      "title": "全期間の初回 6 連敗が 2026-05-30 に固定され、以降の全週が triggered=True",
+      "detail": "c02 系 w25–w30 の bets_detail 上、初回 streak>=6 は 2026-05-30 race 202605300504。週ローカル max streak は 0–4 で閾値未達。"
+    },
+    {
+      "id": "F3",
+      "severity": "P1",
+      "title": "独立経路: no_bet_rate≈1.0 が min_confidence_gap 主導で stop 連続",
+      "detail": "w25–w30 は no_bet_status=stop (no_bet_rate_stop_streak)。guardrail を週スコープ化しても no_bet 経路で stop が残る可能性が高い。"
+    },
+    {
+      "id": "F4",
+      "severity": "P2",
+      "title": "daily_stop_consecutive_losses の streak は日次リセットされない",
+      "detail": "meta_model_runner の loss_streak は日付切替で day_bet/halted_today のみリセット。連敗カウンタは日をまたいで蓄積する。",
+      "code": "src/vanguard/analysis/meta_model_runner.py"
+    }
+  ]
+}

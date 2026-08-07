@@ -1,17 +1,10 @@
 /** サーキットブレーカー API レスポンス型 (monitor_only). */
 
 export type BreakerSeverity =
-  | "info"
-  | "watch"
-  | "defensive"
-  | "deep"
-  | "recovery";
+  "info" | "watch" | "defensive" | "deep" | "recovery";
 
 export type ChecklistStatus =
-  | "met"
-  | "not_met"
-  | "insufficient_observation"
-  | "not_available";
+  "met" | "not_met" | "insufficient_observation" | "not_available";
 
 export type GaugeEligibilityStatus =
   | "met"

@@ -1,0 +1,322 @@
+{
+  "dry_run": false,
+  "weeks": [
+    "2026w22",
+    "2026w23",
+    "2026w24",
+    "2026w25",
+    "2026w26",
+    "2026w27",
+    "2026w28",
+    "2026w29",
+    "2026w30"
+  ],
+  "results": [
+    {
+      "week_label": "2026w22",
+      "status": "ok",
+      "before": {
+        "action": "shrink",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_roi_streak_warn",
+        "rollback_consecutive_guardrail_weeks": 1,
+        "no_bet_status": "ok"
+      },
+      "scope": "full_period_fallback:bets_detail_missing",
+      "week_local": {
+        "scope_status": "bets_detail_missing",
+        "week_label": "2026w22",
+        "week_start": "2026-05-25",
+        "week_end": "2026-05-31",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260601-221724/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 0,
+        "n_bets": 0,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "shrink",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_roi_streak_warn",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "ok",
+        "no_bet_status_reason": "no_bet_status_ok"
+      }
+    },
+    {
+      "week_label": "2026w23",
+      "status": "ok",
+      "before": {
+        "action": "shrink",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_roi_streak_and_guardrail_streak_warn",
+        "rollback_consecutive_guardrail_weeks": 2,
+        "no_bet_status": "warn"
+      },
+      "scope": "full_period_fallback:bets_detail_missing",
+      "week_local": {
+        "scope_status": "bets_detail_missing",
+        "week_label": "2026w23",
+        "week_start": "2026-06-01",
+        "week_end": "2026-06-07",
+        "bets_detail_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260608-152750/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 0,
+        "n_bets": 0,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "shrink",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_roi_streak_warn",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "warn",
+        "no_bet_status_reason": "consecutive_no_bet_races_warn"
+      }
+    },
+    {
+      "week_label": "2026w24",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_roi_streak_and_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 3,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w24",
+        "week_start": "2026-06-08",
+        "week_end": "2026-06-14",
+        "bets_detail_path": "artifacts/meta_model/meta_model_layer1_pure_l1_1_i2_production_w23_20260602/20260623-025001/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 0,
+        "n_bets": 0,
+        "daily_stop_loss_rate": -0.03,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_roi_streak_warn",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w25",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 4,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w25",
+        "week_start": "2026-06-15",
+        "week_end": "2026-06-21",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260623-081036/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 2,
+        "n_bets": 2,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w26",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 5,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w26",
+        "week_start": "2026-06-22",
+        "week_end": "2026-06-28",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260709-045557/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 1,
+        "n_bets": 5,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w27",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 6,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w27",
+        "week_start": "2026-06-29",
+        "week_end": "2026-07-05",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-033516/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 0,
+        "n_bets": 2,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w28",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 7,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w28",
+        "week_start": "2026-07-06",
+        "week_end": "2026-07-12",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260717-151341/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 4,
+        "n_bets": 4,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w29",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 8,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w29",
+        "week_start": "2026-07-13",
+        "week_end": "2026-07-19",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260729-133446/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 1,
+        "n_bets": 2,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    },
+    {
+      "week_label": "2026w30",
+      "status": "ok",
+      "before": {
+        "action": "stop",
+        "guardrail_triggered": true,
+        "rollback_reason": "rollback_guardrail_streak",
+        "rollback_consecutive_guardrail_weeks": 9,
+        "no_bet_status": "stop"
+      },
+      "scope": "iso_week",
+      "week_local": {
+        "scope_status": "ok",
+        "week_label": "2026w30",
+        "week_start": "2026-07-20",
+        "week_end": "2026-07-26",
+        "bets_detail_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260729-180025/bets_detail.csv",
+        "guardrail_triggered": false,
+        "guardrail_reasons": "",
+        "guardrail_blocked_races": 0,
+        "max_loss_streak": 3,
+        "n_bets": 5,
+        "daily_stop_loss_rate": -1.01,
+        "daily_stop_consecutive_losses": 6
+      },
+      "after": {
+        "action": "stop",
+        "guardrail_triggered": false,
+        "rollback_reason": "rollback_status_ok",
+        "rollback_consecutive_guardrail_weeks": 0,
+        "no_bet_status": "stop",
+        "no_bet_status_reason": "no_bet_rate_stop_streak"
+      }
+    }
+  ]
+}

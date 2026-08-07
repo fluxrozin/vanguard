@@ -8,11 +8,7 @@ import type { DevRaceSummaryItem } from "@/lib/dev-inspection-types";
 import { fetchDevRaceSummaries } from "@/lib/dev-api-client";
 
 export type DevRaceListFilter =
-  | "all"
-  | "fallback"
-  | "no_bet"
-  | "ml_failed"
-  | "auto";
+  "all" | "fallback" | "no_bet" | "ml_failed" | "auto";
 
 interface DevRaceListFiltersProps {
   dateStr: string;

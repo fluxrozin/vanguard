@@ -325,6 +325,7 @@ uv run task analysis:check-weekly-operation-status -- \
    - `warn`: `rollback_roi_streak_warn` / `rollback_guardrail_streak_warn`（2 週連続）
    - `stop`: `rollback_guardrail_streak` または `rollback_roi_streak_and_guardrail_streak`（3 週連続）
    - `rollback_roi_streak` 単独は `warn` に留め、`operation_recommendation.action=shrink` で継続運用する
+   - **ガードレール週次フラグ（2026-07-30〜）**: `mvp_weekly` の `guardrail_triggered` は **ISO 週ローカル**（`bets_detail` を当週に限定して再計算）を正本とする。全期間 walk-forward の `scenario_summary` 値は `guardrail_monitoring.full_period` に併記するのみ（汚染防止 — [A1](../analysis/evidence/guardrail_week_local_a1_20260730.md)）
 4. **Doctrine auto-halt**（`src/vanguard/analysis/auto_halt.py`・Plan §5.7）— **監視専用**（2026-06-02 格下げ）:
    - **出力のみ**: `run_weekly_pipeline.py` が `*_auto_halt_precheck.json`（`monitoring_only: true`）と週次 JSON `doctrine_alignment.auto_halt_*` を記録。**`staking_mode` は上書きしない**。
    - **運用正本**: shrink / stop / continue は **`operation_recommendation`**（rollback 系・§4.2.1 項 1–3, 5–7）。auto-halt の `should_halt=true` は **参考信号**（P13 ダッシュボード・合議材料）。
@@ -655,7 +656,7 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-07-17 現在**: P0-A は **2026w28 まで完走** · 次 **2026w29 DB 待ち**（0 行）。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-07-29 現在**: P0-A は **2026w30 まで完走** · 次 **2026w31 DB 待ち**（0 行）。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 
@@ -664,7 +665,7 @@ OAuth 関連（Phase 5 以降）:
 | `meta_model.joblib` 等 `meta_*` | `artifacts/models/` 配置済          | §5.1.3 に従い同期                                                                           |
 | API キャッシュ破棄              | `docker compose restart api` 実施済 | 同左                                                                                        |
 | Meta live smoke                 | `_load_engine()` OK・65 特徴        | 予測 1 件で `strategy_summary` 確認推奨                                                     |
-| 週次 P0                         | **2026w28 完走**（2026-07-17）      | [`results-history.md`](../history/results-history.md) §6.51 · 次は **2026w29**（DB 到達後） |
+| 週次 P0                         | **2026w30 完走**（2026-07-29）      | [`results-history.md`](../history/results-history.md) §6.53 · 次は **2026w31**（DB 到達後） |
 
 詳細: [`otp_ops_recommended_sequence_20260601.md`](../analysis/evidence/otp_ops_recommended_sequence_20260601.md)。
 
@@ -849,9 +850,23 @@ flowchart TD
 
 **ロールバック**: `VANGUARD_STAGE1_CALIBRATION_LAYER=wf_default` またはキー削除 → 手順 4 再実行。
 
-**禁止**: 本番 TOML の自動差替 · `eval_lomo_platt` への切替は round 2 合議後のみ。
+**禁止**: 本番 TOML の自動差替。`eval_lomo_platt` 本番切替は **Q-CAL-LIVE-2b 可決済**（[activation](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md) · [設計](../analysis/evidence/f3_a4_ticket_rebuild_prod_path_design_20260730.md)）。閾値のみ緩和は否決維持。
 
-正本: [`stage1_live_calibration_council_minutes_20260709.md`](../analysis/evidence/stage1_live_calibration_council_minutes_20260709.md) · manifest `artifacts/monitoring/cal_live_1/cal_live_1_shadow_pilot_manifest.json`
+#### 5.1.3.2 CAL-LIVE eval_lomo 本番切替（2026-07-30 合議可決）
+
+**目的**: active 校正を `eval_lomo_platt` にし、買い目も同じ勝率から再計算する。
+
+| 順  | 作業             | 確認                                                                   |
+| --- | ---------------- | ---------------------------------------------------------------------- |
+| 1   | eval_lomo 成果物 | `stage1_calibrator_eval_lomo_platt.joblib`                             |
+| 2   | `.env`           | `VANGUARD_STAGE1_CALIBRATION_LAYER=eval_lomo_platt`                    |
+| 3   | 投入前検証       | `uv run task app:verify-cal-live-1-shadow-dual`（engine が eval_lomo） |
+| 4   | API 再起動       | `docker compose restart api`（開発ホスト / **NAS 本番それぞれ**）      |
+| 5   | ログ             | `calibration_layer=eval_lomo_platt`                                    |
+
+**ロールバック**: `wf_default` または `shadow_dual` → 手順 4。TOML は触らない。
+
+正本: [`stage1_live_calibration_eval_lomo_prod_activation_20260730.md`](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md)
 
 ### 5.2 予測品質の監査
 

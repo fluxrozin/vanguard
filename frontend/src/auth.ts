@@ -110,8 +110,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       if (account?.provider === "google") {
         const googleProfile = profile as
-          | { email_verified?: boolean }
-          | undefined;
+          { email_verified?: boolean } | undefined;
         if (googleProfile?.email_verified === false) {
           return false;
         }

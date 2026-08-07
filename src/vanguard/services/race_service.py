@@ -477,17 +477,46 @@ def _pre_race_odds_coverage_from_history(*, race_id: str, expected: int) -> floa
     return covered / expected
 
 
+def _resolve_t6_coverage_expected(*, starter_count: int, entry_row_count: int) -> int:
+    """t6 カバレッジ分母を決定する.
+
+    出走馬名表と本番出馬表の併存などで starter_count が約 2 倍になっているときは、
+    代表区分の取得件数を優先する (自動予測が t6_ratio=0.5 で止まるのを防ぐ)。
+    """
+    if entry_row_count <= 0:
+        return starter_count if starter_count > 0 else 1
+    if starter_count <= 0:
+        return entry_row_count
+    if starter_count >= entry_row_count * 2:
+        return entry_row_count
+    return starter_count
+
+
 def is_t6_odds_ready(*, race_id: str, starter_count: int, coverage_ratio: float) -> tuple[bool, float]:
     """t6 オッズスナップショットのカバレッジが閾値以上か判定する.
 
     odds_anomaly.t6 が未到着のときは odds_win_history の pre-race 最新値で代替判定する。
     """
     rows = fetch_race_entry_odds_anomaly(race_id)
-    expected = starter_count if starter_count > 0 else max(len(rows), 1)
+    expected = _resolve_t6_coverage_expected(
+        starter_count=starter_count,
+        entry_row_count=len(rows),
+    )
     anomaly_ratio, _ = _t6_coverage_from_odds_anomaly(rows, expected=expected)
     if anomaly_ratio >= coverage_ratio:
         return True, anomaly_ratio
 
     history_ratio = _pre_race_odds_coverage_from_history(race_id=race_id, expected=expected)
     ratio = max(anomaly_ratio, history_ratio)
+    if ratio < coverage_ratio:
+        logger.info(
+            "t6 カバレッジ不足",
+            race_id=race_id,
+            starter_count=starter_count,
+            expected=expected,
+            entry_rows=len(rows),
+            anomaly_ratio=round(anomaly_ratio, 3),
+            history_ratio=round(history_ratio, 3),
+            threshold=coverage_ratio,
+        )
     return ratio >= coverage_ratio, ratio

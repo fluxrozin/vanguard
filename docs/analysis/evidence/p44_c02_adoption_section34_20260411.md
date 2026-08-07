@@ -66,14 +66,14 @@ uv run python scripts/p44_run_ablation_meta_chain.py \
 - [x] **`artifacts/models` への `stage1_*` 同期**: c02 Run の `models/` を **`artifacts/models/`** に上書きコピー（`cp -a`）。時刻: **2026-04-11**（`stage1_model.joblib` 等が **20260411-052200** 由来）。
 - [x] **API キャッシュ破棄**: リポジトリ直下で **`docker compose restart api`** を実行（**2026-04-11**・exit 0）。別ホストでは同相当の再起動または `invalidate_cache()` を実施すること。
 - [x] **主レーン メタの再学習（本番用・`fair_compare=false`）**: `meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml` の **`[data] input_path`** を c02 メタ CSV に更新し、  
-       `uv run python -m vanguard.analysis.meta_model_runner --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml --output-root artifacts/meta_model`  
-       を実行。**Run**: `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-121819/`（`predictions_meta.csv`・`run_meta.json`）。`mean_pr_auc=0.293747`・`n_features=60`・`fair_compare=false`。
+      `uv run python -m vanguard.analysis.meta_model_runner --config configs/backtest/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13.toml --output-root artifacts/meta_model`  
+      を実行。**Run**: `artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260411-121819/`（`predictions_meta.csv`・`run_meta.json`）。`mean_pr_auc=0.293747`・`n_features=60`・`fair_compare=false`。
 
 ## F. 運用ゲート（strict 確定オッズ）
 
 - [x] **c02 `predictions` キー整合**:  
-       `uv run python scripts/export_confirmed_odds_for_predictions.py --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260411-052200/predictions.csv --output-path artifacts/confirmed_odds/full_confirmed_odds_c02_p44_adoption_20260411_test_end_20260405.csv --strict`  
-       → **`missing_keys=0`**（**2026-04-11**）。
+      `uv run python scripts/export_confirmed_odds_for_predictions.py --predictions-path artifacts/backtest/unified_opt_best_t67_fsd21_p44_stage2_c02_prev_excuse_pair_ev030_slip003/20260411-052200/predictions.csv --output-path artifacts/confirmed_odds/full_confirmed_odds_c02_p44_adoption_20260411_test_end_20260405.csv --strict`  
+      → **`missing_keys=0`**（**2026-04-11**）。
 - [x] **P0-A（新週到達後）**: **2026w15** を `execution-backlog.md` の「P0-A 実施記録（2026w15）」に記録（2026-04-16）。
 
 ## G. 文書・変更管理

@@ -2,10 +2,7 @@ import { cn } from "@/lib/utils";
 
 /** レース番号バッジの operational 状態（netkeiba 同型: 赤=確定 / 青=未確定） */
 export type RaceNumberBadgeOperationalState =
-  | "next"
-  | "confirmed"
-  | "pending"
-  | "default";
+  "next" | "confirmed" | "pending" | "default";
 
 /** API の result_confirmed を正本とする結果確定判定 */
 export function isRaceResultConfirmed(

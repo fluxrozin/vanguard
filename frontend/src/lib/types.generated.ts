@@ -1388,15 +1388,10 @@ export interface components {
        * @enum {string}
        */
       current_state:
-        | "NORMAL"
-        | "WATCH"
-        | "DEFENSIVE"
-        | "DEEP"
-        | "RECOVERY_PENDING";
+        "NORMAL" | "WATCH" | "DEFENSIVE" | "DEEP" | "RECOVERY_PENDING";
       /** Previous State */
       previous_state?:
-        | ("NORMAL" | "WATCH" | "DEFENSIVE" | "DEEP" | "RECOVERY_PENDING")
-        | null;
+        ("NORMAL" | "WATCH" | "DEFENSIVE" | "DEEP" | "RECOVERY_PENDING") | null;
       /** Transition Reason */
       transition_reason?: string | null;
       /** Trigger Id */
@@ -1491,8 +1486,7 @@ export interface components {
       recovery_checklist: components["schemas"]["RecoveryChecklistItem"][];
       shadow_comparison_summary: components["schemas"]["ShadowComparisonSummary"];
       manual_override_status?:
-        | components["schemas"]["ManualOverrideStatus"]
-        | null;
+        components["schemas"]["ManualOverrideStatus"] | null;
       /**
        * Auto Switch Enabled
        * @default false
@@ -1829,10 +1823,7 @@ export interface components {
        * @enum {string}
        */
       settlement_outcome:
-        | "settled"
-        | "full_refund"
-        | "race_cancelled"
-        | "horse_scratched";
+        "settled" | "full_refund" | "race_cancelled" | "horse_scratched";
     };
     /**
      * EvaluationResultPlace
@@ -2080,8 +2071,7 @@ export interface components {
         | null;
       /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
       single_race_applied_options?:
-        | components["schemas"]["SingleRaceOptionPreset"]
-        | null;
+        components["schemas"]["SingleRaceOptionPreset"] | null;
       /**
        * Session Mode
        * @description 旧 PLAY スナップショット互換 (常に pro)
@@ -2305,8 +2295,7 @@ export interface components {
       };
       /** @description UI-19: 戦術別最大連敗指標 (過去検証・参考。配分は自動変更しない) */
       pro_race_tactic_streak_reference?:
-        | components["schemas"]["ProRaceTacticStreakReference"]
-        | null;
+        components["schemas"]["ProRaceTacticStreakReference"] | null;
       /**
        * Q4 Sealed Pro Race Tactics
        * @description Q4 封印中の PRO 戦術 UI キー (選択不可)
@@ -2327,9 +2316,7 @@ export interface components {
        * @enum {string}
        */
       mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
+        "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
     };
     /**
      * PortfolioMutationCommitResponse
@@ -2343,9 +2330,7 @@ export interface components {
        * @enum {string}
        */
       mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
+        "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
       /** Applied At */
       applied_at: string;
       /** Runtime Override Path */
@@ -2361,9 +2346,7 @@ export interface components {
        * @enum {string}
        */
       mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
+        "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
       /** Max Bet Per Race */
       max_bet_per_race?: number | null;
       /** Max Bet Per Day */
@@ -2404,9 +2387,7 @@ export interface components {
        * @enum {string}
        */
       mutation_kind:
-        | "parameter_change"
-        | "bankroll_adjustment"
-        | "temporary_guardrail";
+        "parameter_change" | "bankroll_adjustment" | "temporary_guardrail";
       /** Max Bet Per Race Before Jpy */
       max_bet_per_race_before_jpy: number;
       /** Max Bet Per Race After Jpy */
@@ -2526,8 +2507,7 @@ export interface components {
           )
         | null;
       single_race_overrides?:
-        | components["schemas"]["SingleRaceOverrides"]
-        | null;
+        components["schemas"]["SingleRaceOverrides"] | null;
       /**
        * Single Race Preset
        * @description 単体レース最適化時に UI で選んでいたプリセット鍵 (スナップショット保存・復元用)
@@ -2649,8 +2629,7 @@ export interface components {
       /** Inference Path */
       inference_path?: components["schemas"]["InferencePathStep"][];
       bet_rating_decomposition?:
-        | components["schemas"]["BetRecommendationDecomposition"]
-        | null;
+        components["schemas"]["BetRecommendationDecomposition"] | null;
     };
     /**
      * PredictionEvaluationResponse
@@ -2864,8 +2843,7 @@ export interface components {
         | null;
       /** @description 単体レース最適化時に実際に適用した制約値(上書きマージ後)。long_horizon 時は null */
       single_race_applied_options?:
-        | components["schemas"]["SingleRaceOptionPreset"]
-        | null;
+        components["schemas"]["SingleRaceOptionPreset"] | null;
       /**
        * Session Mode
        * @description 旧 PLAY スナップショット互換 (常に pro)
@@ -3370,8 +3348,7 @@ export interface components {
       /** Inference Path */
       inference_path?: components["schemas"]["InferencePathStep"][];
       bet_rating_decomposition?:
-        | components["schemas"]["BetRecommendationDecomposition"]
-        | null;
+        components["schemas"]["BetRecommendationDecomposition"] | null;
       source_divergence?: components["schemas"]["SourceDivergenceDebug"] | null;
       /** Investigation Bundle */
       investigation_bundle?: {
@@ -4007,11 +3984,9 @@ export interface components {
       /** Candidates */
       candidates?: components["schemas"]["ShadowComparisonCandidate"][];
       shadow_filter_diagnostics?:
-        | components["schemas"]["ShadowFilterDiagnostics"]
-        | null;
+        components["schemas"]["ShadowFilterDiagnostics"] | null;
       shadow_accounting_basis?:
-        | components["schemas"]["ShadowAccountingBasis"]
-        | null;
+        components["schemas"]["ShadowAccountingBasis"] | null;
     };
     /**
      * ShadowFilterDiagnostics
@@ -5539,8 +5514,7 @@ export interface operations {
     requestBody?: {
       content: {
         "application/json":
-          | components["schemas"]["EvaluatePredictionRequest"]
-          | null;
+          components["schemas"]["EvaluatePredictionRequest"] | null;
       };
     };
     responses: {

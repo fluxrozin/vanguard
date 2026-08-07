@@ -43,6 +43,7 @@ class TestResolveActiveLayerId:
     """resolve_active_layer_id のテスト."""
 
     def test_defaults_to_wf_default(self, mocker: MockerFixture) -> None:
+        mocker.patch("vanguard.services.stage1_calibration_layer._ensure_project_dotenv_loaded")
         mocker.patch.dict("os.environ", {}, clear=True)
         assert resolve_active_layer_id() == "wf_default"
 

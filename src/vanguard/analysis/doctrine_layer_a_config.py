@@ -19,7 +19,7 @@ DOCTRINE_FORWARD_WEEKS: dict[str, str] = {
 }
 
 # execution-backlog P0-B.1 の次週データ到達プローブ
-P0_WEEK_LABEL = "2026w29"
+P0_WEEK_LABEL = "2026w31"
 
 ADOPTION_GATE_ROI_MIN = 1.00
 ADOPTION_GATE_MAX_DRAWDOWN_MIN = -0.20

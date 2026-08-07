@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 from vanguard.analysis.cal_live_1_wp5_shadow_pilot_observation import (
     ShadowPilotVerdict,
@@ -45,6 +46,8 @@ def test_aggregate_shadow_rows_counts_improvements() -> None:
                 "wf_default": {"0.10": False},
                 "eval_lomo_platt": {"0.10": False},
             },
+            "eval_lomo_would_bet_with_rebuilt_tickets": True,
+            "wf_would_bet_with_rebuilt_tickets": False,
         },
         {
             "status": "ok",
@@ -53,11 +56,16 @@ def test_aggregate_shadow_rows_counts_improvements() -> None:
                 "wf_default": {"0.10": False},
                 "eval_lomo_platt": {"0.10": False},
             },
+            "eval_lomo_would_bet_with_rebuilt_tickets": False,
+            "wf_would_bet_with_rebuilt_tickets": False,
         },
     ]
     summary = _aggregate_shadow_rows(rows, production_gap_threshold=0.10)
     assert summary["eval_lomo_gap_improved_race_count"] == 1
     assert summary["n_races_ok"] == 2
+    ticket_rebuild = cast(dict[str, object], summary["ticket_rebuild"])
+    assert ticket_rebuild["eval_lomo_would_bet_count"] == 1
+    assert ticket_rebuild["wf_would_bet_count"] == 0
 
 
 def test_build_shadow_pilot_verdict_rejects_prod_by_default() -> None:

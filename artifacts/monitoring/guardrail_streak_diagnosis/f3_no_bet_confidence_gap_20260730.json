@@ -1,0 +1,86 @@
+{
+  "threshold": 0.09963795977435588,
+  "portfolio_config": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "weeks": [
+    {
+      "week_label": "2026w24",
+      "no_bet_rate": 0.8611111111111112,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.041387910585365395,
+      "pass_rate_at_threshold": 0.1527777777777778,
+      "n_races": 72,
+      "reason_top": "min_confidence_gap"
+    },
+    {
+      "week_label": "2026w25",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.060620300751879685,
+      "pass_rate_at_threshold": 0.2777777777777778,
+      "n_races": 72,
+      "reason_top": "min_confidence_gap"
+    },
+    {
+      "week_label": "2026w26",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.07627217553688137,
+      "pass_rate_at_threshold": 0.375,
+      "n_races": 72,
+      "reason_top": "allocation_zero"
+    },
+    {
+      "week_label": "2026w27",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.07627217553688137,
+      "pass_rate_at_threshold": 0.2638888888888889,
+      "n_races": 72,
+      "reason_top": "min_confidence_gap"
+    },
+    {
+      "week_label": "2026w28",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.034596341574296904,
+      "pass_rate_at_threshold": 0.19444444444444445,
+      "n_races": 36,
+      "reason_top": "min_confidence_gap"
+    },
+    {
+      "week_label": "2026w29",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.038995215311004805,
+      "pass_rate_at_threshold": 0.2361111111111111,
+      "n_races": 72,
+      "reason_top": "min_confidence_gap"
+    },
+    {
+      "week_label": "2026w30",
+      "no_bet_rate": 1.0,
+      "no_bet_status": "stop",
+      "action": "stop",
+      "gap_p50": 0.0634148930523857,
+      "pass_rate_at_threshold": 0.2777777777777778,
+      "n_races": 72,
+      "reason_top": "min_confidence_gap"
+    }
+  ],
+  "cal_live_r3_r4": {
+    "n_races": 144,
+    "wf_pass_at_threshold": 0.069,
+    "eval_lomo_pass_at_threshold": 0.354,
+    "among_eval_gap_pass_remaining": {
+      "min_race_ev": 45,
+      "race_type_skip": 6
+    },
+    "note": "eval_lomo で gap 通過しても min_race_ev でほぼ全滅"
+  }
+}

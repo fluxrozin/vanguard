@@ -5,11 +5,7 @@ export const SINGLE_RACE_OPT_ACCORDION_VALUE = "single-race-opt" as const;
 export type RacePredictUiStrategyMode = "long_horizon" | "single_race_opt";
 
 export type RacePredictUiPresetKey =
-  | "conservative"
-  | "standard"
-  | "diversify"
-  | "aggressive"
-  | "gamble";
+  "conservative" | "standard" | "diversify" | "aggressive" | "gamble";
 
 const STORAGE_KEY = "vanguard:race-predict-ui-prefs";
 const PREFS_VERSION = 1;

@@ -129,3 +129,4 @@ bash scripts/ops/tactic_v3_operator_prod_activation.sh
 | 2026-06-25 | —      | AUD-26 **週次 KPI** メモ · 機械 smoke PASS                 | [`tactic_preset_v3_operator_observation_20260625_weekly.md`](./tactic_preset_v3_operator_observation_20260625_weekly.md)     |
 | 2026-07-09 | —      | AUD-26 週次 KPI（w26）· CAL-LIVE-1 リンク                  | [`tactic_preset_v3_operator_observation_20260709_weekly.md`](./tactic_preset_v3_operator_observation_20260709_weekly.md)     |
 | 2026-07-17 | —      | AUD-26 週次 KPI（w27）· smoke PASS · CAL-LIVE round2       | [`tactic_preset_v3_operator_observation_20260717_weekly.md`](./tactic_preset_v3_operator_observation_20260717_weekly.md)     |
+| 2026-07-29 | —      | AUD-26 週次 KPI（w29/w30）· smoke PASS · CAL-LIVE r3/r4    | [`tactic_preset_v3_operator_observation_20260729_weekly.md`](./tactic_preset_v3_operator_observation_20260729_weekly.md)     |

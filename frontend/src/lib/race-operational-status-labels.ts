@@ -1,11 +1,7 @@
 import type { RaceOperationalStatusItem } from "@/lib/types";
 
 export type RaceOperationalStatusTone =
-  | "muted"
-  | "info"
-  | "success"
-  | "warning"
-  | "danger";
+  "muted" | "info" | "success" | "warning" | "danger";
 
 export interface RaceOperationalStatusDisplay {
   symbol: string;

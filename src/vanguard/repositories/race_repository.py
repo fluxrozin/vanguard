@@ -123,6 +123,25 @@ _SQL_PREFERRED_DATA_DIVISION_CASE = """
         ELSE NULL
 """
 
+# races.starter_count が 0 のときのフォールバック。
+# 出走馬名表 (data_division='1') は馬番 NULL が多く、本番区分と併存すると COUNT(*) が約 2 倍になる。
+# 自動予測の t6 カバレッジ分母が 0.5 に張り付く原因になるため、馬番あり・名表以外だけを数える。
+_SQL_STARTER_COUNT_COALESCE = """
+    COALESCE(
+        NULLIF(r.starter_count, 0),
+        (
+            SELECT COUNT(DISTINCT re.horse_number)
+            FROM race_entries re
+            WHERE re.race_id = r.race_id
+              AND re.is_cancelled = false
+              AND re.exception_cd = '0'
+              AND re.horse_number IS NOT NULL
+              AND COALESCE(re.data_division, '') <> '1'
+        ),
+        0
+    )
+"""
+
 # 出馬表 UI に表示可能な出走馬が存在するか。data_division='1' 出走馬名表のみは除外する。
 _SQL_HAS_DISPLAYABLE_RACE_ENTRIES = """
 EXISTS (
@@ -170,7 +189,7 @@ WHERE r.race_date IS NOT NULL
   AND {_SQL_RACE_DATE_FILTER.strip()}
 """
 
-_SQL_RACES_BY_DATE = """
+_SQL_RACES_BY_DATE = f"""
 SELECT
     r.race_id,
     COALESCE(r.race_name, '') AS race_name,
@@ -184,17 +203,7 @@ SELECT
     COALESCE(r.track_condition_cd, '0') AS track_condition_cd,
     r.weather_cd,
     r.grade_cd,
-    COALESCE(
-        NULLIF(r.starter_count, 0),
-        (
-            SELECT COUNT(*)
-            FROM race_entries re
-            WHERE re.race_id = r.race_id
-              AND re.is_cancelled = false
-              AND re.exception_cd = '0'
-        ),
-        0
-    ) AS starter_count,
+    {_SQL_STARTER_COUNT_COALESCE.strip()} AS starter_count,
     (
         SELECT CASE
             WHEN EXISTS (
@@ -251,7 +260,7 @@ WHERE r.race_date = %s
 ORDER BY r.race_id
 """
 
-_SQL_RACE_INFO = """
+_SQL_RACE_INFO = f"""
 SELECT
     r.race_id,
     COALESCE(r.race_name, '') AS race_name,
@@ -274,17 +283,7 @@ SELECT
     r.weight_class_cd,
     r.eligibility_codes,
     r.eligibility_name,
-    COALESCE(
-        NULLIF(r.starter_count, 0),
-        (
-            SELECT COUNT(*)
-            FROM race_entries re
-            WHERE re.race_id = r.race_id
-              AND re.is_cancelled = false
-              AND re.exception_cd = '0'
-        ),
-        0
-    ) AS starter_count,
+    {_SQL_STARTER_COUNT_COALESCE.strip()} AS starter_count,
     (
         SELECT CASE
             WHEN EXISTS (

@@ -13,6 +13,7 @@ from itertools import islice
 from pathlib import Path
 from typing import cast
 
+from vanguard.analysis.confidence_gap_monitoring import build_confidence_gap_monitoring
 from vanguard.analysis.doctrine_gate1_forward import compute_p20_weekly_bets
 from vanguard.analysis.portfolio_simulator import PortfolioParams, update_kelly_bankroll_from_weekly_pnl
 from vanguard.analysis.ruin_probability import (
@@ -22,6 +23,7 @@ from vanguard.analysis.ruin_probability import (
     estimate_ruin_probability_monte_carlo,
     per_bet_roi_from_stakes,
 )
+from vanguard.analysis.week_local_guardrail import build_guardrail_monitoring_for_week
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 
@@ -96,6 +98,11 @@ def _parse_args() -> argparse.Namespace:
         "--shadow-weekly-path",
         default="",
         help="P1 Shadow Kelly 比較用の週次 JSON パス (指定時 staking_mode_shadow_diff を出力)",
+    )
+    parser.add_argument(
+        "--portfolio-config-path",
+        default="artifacts/portfolio_opt/best_portfolio_config.toml",
+        help="min_confidence_gap 参照用の portfolio TOML (confidence_gap_monitoring 用)",
     )
     return parser.parse_args()
 
@@ -1133,44 +1140,35 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
     }
 
 
-def _extract_guardrail_monitoring(*, run_meta_path: Path) -> dict[str, object]:
-    """scenario_summary.csv からガードレール発火状況を抽出する."""
-    scenario_summary_path = run_meta_path.parent / "scenario_summary.csv"
-    if not scenario_summary_path.exists():
-        return {
-            "scenario_summary_path": str(scenario_summary_path),
-            "guardrail_triggered": False,
-            "guardrail_reasons": "",
-            "guardrail_blocked_races": 0,
-        }
-
-    with scenario_summary_path.open(encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        first = next(reader, None)
-
-    if not isinstance(first, dict):
-        return {
-            "scenario_summary_path": str(scenario_summary_path),
-            "guardrail_triggered": False,
-            "guardrail_reasons": "",
-            "guardrail_blocked_races": 0,
-        }
-
-    triggered_raw = str(first.get("guardrail_triggered", "")).strip().lower()
-    triggered = triggered_raw in {"true", "1", "yes"}
-    reasons = str(first.get("guardrail_reasons", "")).strip()
-    blocked_races_raw = first.get("guardrail_blocked_races", 0)
+def _load_min_confidence_gap_threshold(portfolio_config_path: Path) -> float:
+    """portfolio TOML から min_confidence_gap を読む。欠落時は本番正本既定値."""
+    default = 0.09963795977435588
+    if not portfolio_config_path.is_file():
+        return default
     try:
-        blocked_races = int(float(str(blocked_races_raw)))
-    except ValueError:
-        blocked_races = 0
+        payload = tomllib.loads(portfolio_config_path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return default
+    no_bet = payload.get("no_bet")
+    if isinstance(no_bet, dict) and "min_confidence_gap" in no_bet:
+        try:
+            return float(no_bet["min_confidence_gap"])
+        except (TypeError, ValueError):
+            return default
+    return default
 
-    return {
-        "scenario_summary_path": str(scenario_summary_path),
-        "guardrail_triggered": triggered,
-        "guardrail_reasons": reasons,
-        "guardrail_blocked_races": blocked_races,
-    }
+
+def _extract_guardrail_monitoring(*, run_meta_path: Path, week_label: str) -> dict[str, object]:
+    """週次 rollback 用ガードレールを ISO 週ローカルで抽出し、全期間を併記する.
+
+    正本: `guardrail_triggered` = ISO 週ローカル(bets_detail あり)。
+    監査: `full_period` に scenario_summary 全期間値を残す。
+    bets_detail 欠落時のみ全期間へフォールバックする。
+    """
+    return cast(
+        dict[str, object],
+        build_guardrail_monitoring_for_week(run_meta_path=run_meta_path, week_label=week_label),
+    )
 
 
 def _count_recent_threshold_streak(
@@ -1509,7 +1507,12 @@ def main() -> None:
         week_label=args.week_label,
         output_dir=output_dir,
     )
-    guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path)
+    guardrail_monitoring = _extract_guardrail_monitoring(run_meta_path=run_meta_path, week_label=args.week_label)
+    gap_threshold = _load_min_confidence_gap_threshold(Path(str(args.portfolio_config_path)))
+    confidence_gap_monitoring = build_confidence_gap_monitoring(
+        predictions_path=predictions_path,
+        min_confidence_gap=gap_threshold,
+    )
     dynamic_blend_monitoring = _extract_dynamic_blend_monitoring(str(args.dynamic_blend_selection_path))
     runtime_correction_monitoring = _extract_runtime_correction_monitoring(str(args.runtime_correction_profile_path))
     t30_max_minutes, t60_max_minutes = _resolve_runtime_bucket_thresholds(str(args.runtime_correction_profile_path))
@@ -1553,6 +1556,7 @@ def main() -> None:
         "triage_breakdown": triage_breakdown,
         "no_bet_monitoring": no_bet_monitoring,
         "guardrail_monitoring": guardrail_monitoring,
+        "confidence_gap_monitoring": confidence_gap_monitoring,
         "guardrail_triggered": bool(guardrail_monitoring.get("guardrail_triggered", False)),
         "guardrail_reasons": str(guardrail_monitoring.get("guardrail_reasons", "")),
         "no_bet_rate": _to_float(no_bet_monitoring.get("no_bet_rate", 0.0)),
