@@ -11,8 +11,6 @@ import {
 } from "@/lib/format-utils";
 import type { PredictionSnapshotListItem } from "@/lib/types";
 
-import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
-
 /** PRO 予測履歴プルダウン: 予測未選択（最新 DB 出馬表） */
 export const PREDICTION_TIMELINE_RACE_CARD_ONLY_LABEL = "出馬表のみ（最新 DB）";
 
@@ -44,9 +42,16 @@ export function formatPredictionTimelineChip(
   row: PredictionSnapshotListItem,
 ): string {
   const time = formatJstTimestamp(row.generated_at);
-  const decision = getPredictionDecisionLabel(row.decision);
   const strategy = strategyLabel(row);
-  return `${time} · ${strategy} · ${decision}`;
+  const betStars = row.bet_recommendation_stars ?? 0;
+  const confStars = row.prediction_confidence_stars ?? 0;
+  let strength = "分析できない";
+  if (betStars > 0) {
+    strength = `勝負度 ${betStars}/5`;
+  } else if (confStars > 0) {
+    strength = `分析信頼度 ${confStars}/5`;
+  }
+  return `${time} · ${strategy} · ${strength}`;
 }
 
 const EVALUATION_OUTCOME_LABELS = {

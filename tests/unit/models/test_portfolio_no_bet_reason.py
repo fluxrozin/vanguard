@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from vanguard.models.portfolio_no_bet_reason import (
+    is_unanalyzable_no_bet_reason,
     parse_portfolio_no_bet_reason_field,
     resolve_no_bet_reason_code,
+    resolve_race_level_primary_token,
 )
 
 
@@ -48,3 +50,26 @@ def test_resolve_staking_halt_priority() -> None:
 
 def test_resolve_defaults_to_ev_below() -> None:
     assert resolve_no_bet_reason_code() == "EV_BELOW_THRESHOLD"
+
+
+def test_is_unanalyzable_no_bet_reason() -> None:
+    assert is_unanalyzable_no_bet_reason("RACE_TYPE_SKIP") is True
+    assert is_unanalyzable_no_bet_reason("STAKING_HALT") is True
+    assert is_unanalyzable_no_bet_reason("MIN_CONFIDENCE_GAP") is False
+    assert is_unanalyzable_no_bet_reason("EV_BELOW_THRESHOLD") is False
+    assert is_unanalyzable_no_bet_reason(None) is False
+
+
+def test_resolve_race_level_primary_prefers_gap_over_allocation() -> None:
+    """レース単位監視では予測差を配分ゼロより先に主因とする."""
+    assert (
+        resolve_race_level_primary_token(
+            "win:allocation_zero|show:min_confidence_gap",
+            decision="NO_BET",
+        )
+        == "min_confidence_gap"
+    )
+
+
+def test_resolve_race_level_primary_bet() -> None:
+    assert resolve_race_level_primary_token("", decision="BET") == "BET"

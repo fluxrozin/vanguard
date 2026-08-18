@@ -5,7 +5,7 @@ export const STRATEGY_NAME_LABELS: Record<string, string> = {
   portfolio_opt_pipeline: "保存データ予測",
   portfolio_opt_fallback: "簡易予測",
   portfolio_opt_limited: "試用予測",
-  portfolio_opt_nobet: "見送り(購入候補なし)",
+  portfolio_opt_nobet: "買い目なし",
 };
 
 const UNRESOLVED_STRATEGY_LABEL = "予測種別を特定できない";

@@ -188,12 +188,12 @@ function resolvePatSectionHeading(
 ): { title: string; subtitle: string | null } {
   if (race != null) {
     return {
-      title: isReference ? "参考候補" : "推奨馬券",
-      subtitle: isReference ? "購入非推奨" : null,
+      title: "推奨馬券",
+      subtitle: null,
     };
   }
   return {
-    title: isReference ? "PAT買い方（参考・購入非推奨）" : "PAT買い方指示",
+    title: isReference ? "PAT買い方（参考）" : "PAT買い方指示",
     subtitle: null,
   };
 }

@@ -744,14 +744,14 @@ PRO コンフィグ・プリセット設定と同列の監査対象。
 
 OpenAPI 上の正本は `/openapi.json` の `RealtimeMlDiagnostics` スキーマとする。
 
-### 5.7 BET 推奨総合スコア（`bet_recommendation_score` / `bet_recommendation_stars`）
+### 5.7 勝負度（`bet_recommendation_score` / `bet_recommendation_stars`）
 
 `PredictionResultPayload` および `LatestPredictionResponse`（成功ジョブの `result` を含む）に、レース単位の推奨強さを表す次を含める。
 
-| フィールド                 | 型        | 意味                                                                                                                      |
-| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `bet_recommendation_score` | `integer` | **0〜100**。`decision=BET` かつ採用チケットがあるときに算出する総合スコア。見送り等は **0** である。                      |
-| `bet_recommendation_stars` | `integer` | **0〜5**。`bet_recommendation_score` を 20 点幅で量子化した UI 用の段階（1〜20→1 … 81〜100→5）。見送り等は **0** である。 |
+| フィールド                 | 型        | 意味                                                                                                                                              |
+| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bet_recommendation_score` | `integer` | **0〜100**。表示用チケット（BET の採用券、または差・期待値ゲート時の参考買い目）があるときに算出する総合スコア。分析できないときは **0** である。 |
+| `bet_recommendation_stars` | `integer` | **0〜5**。`bet_recommendation_score` を 20 点幅で量子化した UI 用の段階（1〜20→1 … 81〜100→5）。分析できないときは **0** である。                 |
 
 算出の概要（詳細はサーバー実装 `prediction_service._compute_bet_recommendation_rating` を正とする）:
 

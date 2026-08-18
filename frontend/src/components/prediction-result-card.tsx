@@ -12,14 +12,16 @@ import {
   formatTicketSelection,
   formatTicketSelectionCompact,
   formatYen,
-  getNoBetStatusClass,
-  getNoBetStatusLabel,
-  type NoBetStatus,
 } from "@/lib/format-utils";
 import { PredictionEvaluationPanel } from "@/components/prediction-evaluation-panel";
 import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
-import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
+import { UnanalyzablePredictionPanel } from "@/components/v2/unanalyzable-prediction-panel";
 import {
+  advisoryTickets,
+  isUnanalyzablePrediction,
+} from "@/lib/prediction-advisory";
+import {
+  resolveEffectiveNoBetReasonCode,
   shouldShowRealtimeMlEmptyCandidatesNotice,
   shouldShowRealtimeMlFailureWarning,
 } from "@/lib/resolve-effective-no-bet-reason";
@@ -72,121 +74,6 @@ function sortTicketsByRecoveryExpectation(
     if (confDiff !== 0) return confDiff;
     return buildTicketKey(a).localeCompare(buildTicketKey(b));
   });
-}
-
-function NoBetSection({
-  prediction,
-  portfolioBudget = null,
-}: {
-  prediction: LatestPredictionResponse;
-  portfolioBudget?: PortfolioBudgetSnapshot | null;
-}) {
-  return (
-    <div className="space-y-3">
-      <NoBetReasonPanel
-        prediction={prediction}
-        portfolioBudget={portfolioBudget}
-      />
-      {prediction.no_bet_reason_code_by_bet_type && (
-        <div className="space-y-1 rounded border border-amber-200 bg-amber-100/60 p-2 text-xs">
-          <p className="font-medium">券種別見送り理由</p>
-          {Object.entries(prediction.no_bet_reason_code_by_bet_type).map(
-            ([betType, code]) => {
-              const statusMap = prediction.no_bet_status_by_bet_type ?? {};
-              const labelMap = prediction.no_bet_reason_label_by_bet_type ?? {};
-              const nextActionMap =
-                prediction.no_bet_next_action_by_bet_type ?? {};
-              const status =
-                (statusMap[betType as keyof typeof statusMap] as NoBetStatus) ??
-                "warn";
-              const nextAction =
-                (nextActionMap[
-                  betType as keyof typeof nextActionMap
-                ] as string) ?? "再予測条件を確認すること";
-              return (
-                <div
-                  key={betType}
-                  className="space-y-1 rounded border border-amber-200 bg-white/70 px-2 py-1"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">
-                      {getBetTypeLabel(betType)}
-                    </span>
-                    <span className="text-right">
-                      {(labelMap[betType as keyof typeof labelMap] as string) ??
-                        code}
-                    </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${getNoBetStatusClass(status)}`}
-                    >
-                      {getNoBetStatusLabel(status)}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-amber-800">
-                    次アクション: {nextAction}
-                  </p>
-                </div>
-              );
-            },
-          )}
-        </div>
-      )}
-      {prediction.reference_tickets &&
-        prediction.reference_tickets.length > 0 && (
-          <div className="border-muted-foreground/25 bg-muted/20 space-y-2 rounded border border-dashed p-2 opacity-60">
-            <div className="flex items-center gap-2">
-              <p className="text-muted-foreground/80 text-xs font-medium">
-                参考候補（見送り中）
-              </p>
-              <Badge
-                variant="outline"
-                className="text-muted-foreground/80 text-[10px]"
-              >
-                購入非推奨
-              </Badge>
-            </div>
-            {sortTicketsByRecoveryExpectation(prediction.reference_tickets).map(
-              (ticket) => {
-                const betLabel = getBetTypeLabel(ticket.bet_type);
-                return (
-                  <div
-                    key={`ref-${buildTicketKey(ticket)}`}
-                    className="border-muted-foreground/20 bg-muted/10 rounded border p-2"
-                  >
-                    <div className="space-y-1 sm:hidden">
-                      <p className="text-muted-foreground/75 text-xs leading-snug font-normal">
-                        {formatTicketSelectionCompact(ticket)}
-                      </p>
-                      <p className="text-muted-foreground/70 text-[11px] leading-relaxed">
-                        {betLabel} 想定: {ticket.recommended_bet_unit}円 /
-                        信頼度: {(ticket.confidence * 100).toFixed(1)}% /
-                        期待指数: {ticket.expected_return_index.toFixed(2)}
-                      </p>
-                    </div>
-                    <div className="hidden sm:block">
-                      <p className="text-muted-foreground/75 flex items-center gap-2 font-normal">
-                        <span>{formatTicketSelection(ticket)}</span>
-                        <Badge
-                          variant="secondary"
-                          className="text-muted-foreground/80 bg-muted/50"
-                        >
-                          {betLabel}
-                        </Badge>
-                      </p>
-                      <p className="text-muted-foreground/70 text-xs">
-                        参考指標: 信頼度 {(ticket.confidence * 100).toFixed(1)}%
-                        / 期待値指数 {ticket.expected_return_index.toFixed(2)} /
-                        想定投資 {ticket.recommended_bet_unit}円
-                      </p>
-                    </div>
-                  </div>
-                );
-              },
-            )}
-          </div>
-        )}
-    </div>
-  );
 }
 
 function StrategySummarySection({
@@ -351,17 +238,19 @@ export function PredictionResultCard({
   predictionEvaluationError?: string | null;
   portfolioBudget?: PortfolioBudgetSnapshot | null;
 }) {
-  const ticketsToShow =
-    prediction.decision === "BET"
-      ? prediction.tickets
-      : (prediction.reference_tickets ?? []);
+  const unanalyzable = isUnanalyzablePrediction(prediction, portfolioBudget);
+  const effectiveReason = resolveEffectiveNoBetReasonCode(
+    prediction.no_bet_reason_code,
+    portfolioBudget,
+  );
+  const ticketsToShow = advisoryTickets(prediction, portfolioBudget);
 
   return (
     <Card>
       <CardHeader className="space-y-2 pb-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-            {prediction.decision === "NO_BET" ? "レース見送り" : "購入候補馬券"}
+            {unanalyzable ? "分析できない" : "購入候補馬券"}
             <PredictionConfidenceStars
               score={prediction.prediction_confidence_score}
               stars={prediction.prediction_confidence_stars}
@@ -378,16 +267,18 @@ export function PredictionResultCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
+        {unanalyzable ? (
+          <UnanalyzablePredictionPanel reasonCode={effectiveReason} />
+        ) : null}
         <PatInstructionPanel
           tickets={ticketsToShow}
-          isReference={prediction.decision === "NO_BET"}
+          isReference={false}
           race={race}
           headingTrailing={
             ticketsToShow.length > 0 ? (
               <BetStrengthStars
                 score={prediction.bet_recommendation_score}
                 stars={prediction.bet_recommendation_stars}
-                decision={prediction.decision}
                 compact
               />
             ) : undefined
@@ -429,46 +320,41 @@ export function PredictionResultCard({
             )}
         </div>
         <div className="space-y-2">
-          {prediction.decision === "NO_BET" ? (
-            <NoBetSection
-              prediction={prediction}
-              portfolioBudget={portfolioBudget}
-            />
-          ) : (
-            sortTicketsByRecoveryExpectation(prediction.tickets).map(
-              (ticket) => {
-                const betLabel = getBetTypeLabel(ticket.bet_type);
-                return (
-                  <div
-                    key={buildTicketKey(ticket)}
-                    className="rounded-md border p-3"
-                  >
-                    <div className="space-y-1 sm:hidden">
-                      <p className="text-sm leading-snug font-medium">
-                        {formatTicketSelectionCompact(ticket)}
-                      </p>
-                      <p className="text-muted-foreground text-xs leading-relaxed">
-                        {betLabel} 推奨: {ticket.recommended_bet_unit}円 /
-                        信頼度: {(ticket.confidence * 100).toFixed(1)}% /
-                        期待指数: {ticket.expected_return_index.toFixed(2)}
-                      </p>
+          {prediction.decision === "BET"
+            ? sortTicketsByRecoveryExpectation(prediction.tickets).map(
+                (ticket) => {
+                  const betLabel = getBetTypeLabel(ticket.bet_type);
+                  return (
+                    <div
+                      key={buildTicketKey(ticket)}
+                      className="rounded-md border p-3"
+                    >
+                      <div className="space-y-1 sm:hidden">
+                        <p className="text-sm leading-snug font-medium">
+                          {formatTicketSelectionCompact(ticket)}
+                        </p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {betLabel} 推奨: {ticket.recommended_bet_unit}円 /
+                          信頼度: {(ticket.confidence * 100).toFixed(1)}% /
+                          期待指数: {ticket.expected_return_index.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="hidden sm:block">
+                        <p className="flex items-center gap-2 font-medium">
+                          <span>{formatTicketSelection(ticket)}</span>
+                          <Badge variant="secondary">{betLabel}</Badge>
+                        </p>
+                        <p className="text-muted-foreground">
+                          推奨投資: {ticket.recommended_bet_unit}円 / 信頼度:{" "}
+                          {(ticket.confidence * 100).toFixed(1)}% / 期待値指数:{" "}
+                          {ticket.expected_return_index.toFixed(2)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="hidden sm:block">
-                      <p className="flex items-center gap-2 font-medium">
-                        <span>{formatTicketSelection(ticket)}</span>
-                        <Badge variant="secondary">{betLabel}</Badge>
-                      </p>
-                      <p className="text-muted-foreground">
-                        推奨投資: {ticket.recommended_bet_unit}円 / 信頼度:{" "}
-                        {(ticket.confidence * 100).toFixed(1)}% / 期待値指数:{" "}
-                        {ticket.expected_return_index.toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              },
-            )
-          )}
+                  );
+                },
+              )
+            : null}
         </div>
         <StrategySummarySection summary={prediction.strategy_summary} />
         {prediction.single_race_applied_options != null ? (
@@ -518,7 +404,7 @@ function RealtimeMlDiagnosticsNotice({
     return (
       <div className="text-muted-foreground rounded-md border px-3 py-2 text-sm">
         <p className="text-foreground font-medium">
-          リアルタイム推論は成功（買い候補0件のため見送り）
+          リアルタイム推論は成功したが、買い目を作れなかった
         </p>
         {diagnostics.failure_message ? (
           <p className="mt-1">{diagnostics.failure_message}</p>

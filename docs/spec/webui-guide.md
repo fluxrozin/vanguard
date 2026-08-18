@@ -137,7 +137,7 @@ P17 Stage 4 リリース時点で **legacy 用 `single-race-options` REST は廃
 
 #### 3.2.1 予測種別・参照時点の必須表示（P17・予測正本ポリシー）
 
-v3 PRO 1 レース結果では、`decision`（**購入推奨** / **見送り** — `prediction-decision-labels.ts`）と**独立して**次を常時表示する（`PredictionSourceAudit` / `operations-guide.md` §5.0 参照）。
+v3 PRO 1 レース結果では、`decision`（監査用の BET/NO_BET）と**独立して**次を常時表示する（`PredictionSourceAudit` / `operations-guide.md` §5.0 参照）。Operator の主判断は **分析信頼度** と **勝負度** の星である。
 
 | フィールド                                           | ユーザー向け表示                                                                               |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -170,11 +170,11 @@ Vol.V §06-a の転写。**Status: Stable（v3.0）** — 理由ラベル · shr
 
 #### 3.4.2 3 層 UX
 
-| Layer    | ユーザーへの表現                                                 |
-| -------- | ---------------------------------------------------------------- |
-| LAYER 01 | 単体レースの **購入推奨 / 見送り**（`decision`）と理由ラベルのみ |
-| LAYER 02 | EV ゲート・予算・ガードレールは非表示で自動適用                  |
-| LAYER 03 | 理由種別ラベルのみ返却（数値詳細なし）                           |
+| Layer    | ユーザーへの表現                                                                   |
+| -------- | ---------------------------------------------------------------------------------- |
+| LAYER 01 | 単体レースの **分析信頼度** と **勝負度**（星）。見送り Badge は出さない           |
+| LAYER 02 | EV ゲート・予算・ガードレールは非表示で自動適用（監査の `decision` は内部に残す）  |
+| LAYER 03 | 内部理由は Dev のみ。Operator は星の低さで判断する。分析できないときはその旨を出す |
 
 #### 3.4.3 理由ラベル正本
 
@@ -222,10 +222,10 @@ Vol.V §06-a の転写。**Status: Stable（v3.0）** — 理由ラベル · shr
 
 ### 5.2 見送り表示規約
 
-- 見送り理由をユーザーが解釈可能な表現で表示する
-- 券種別 no-bet 理由を確認できること
-- EV ゲート系のユーザー向け文言は **「優位性が低い」** を用いる（旧「弱い」表記は禁止）。正本は `NO_BET_REASON_LABELS` / `no-bet-labels.ts`（§3.4.3）
-- 券種別理由は **券種バッジ → テキスト** の順で表示する（`V2PredictionResult`）
+- Operator 画面に「見送り」と出さない。判断は分析信頼度と勝負度の星で行う。
+- 新馬・欠損・購入停止・推論失敗は **分析できない** と出す。
+- 内部の `no_bet_reason` は Dev と週次監査用に残す。
+- EV ゲート系の Dev 文言は **「優位性が低い」** を用いる（旧「弱い」表記は禁止）。正本は `NO_BET_REASON_LABELS` / `no-bet-labels.ts`（§3.4.3）
 
 ## 6. 変更管理
 
@@ -667,14 +667,14 @@ flowchart TD
 
 | 要素                      | 表示場所                              | 表示内容                                                                                   | 非表示                                             |
 | ------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| `no_bet_reason_label`     | PRO 1 レース結果                      | 種別ラベル + `no_bet_next_action`                                                          | EV・Kelly・MILP 内部値                             |
-| `decision`                | 同上（Badge）                         | **購入推奨** / **見送り**（`prediction-decision-labels.ts`）                               | `BET` / `NO_BET` 生表示                            |
-| 予測種別・参照時点        | 同上（`PredictionSourceAudit`）       | §3.2.1・`prediction-source-labels.ts`                                                      | 採用経路・内部略語                                 |
-| 券種別見送り理由          | **Dev `/dev` のみ**（アコーディオン） | **券種別の見送り理由**（`no_bet_*_by_bet_type` ラベル）                                    | Operator `/` では非表示。閾値数値・`NO_BET` 生表示 |
+| `no_bet_reason_label`     | **Dev のみ**                          | 内部理由 + `no_bet_next_action`                                                            | Operator では非表示。EV・Kelly・MILP 内部値        |
+| `decision`                | 同上（監査バーには出さない）          | Operator は星2軸。Dev は内部 `BET` / `NO_BET` を残してよい                                 | `BET` / `NO_BET` 生表示                            |
+| 予測種別・参照時点        | 同上（`PredictionSourceAudit`）       | §3.2.1・`prediction-source-labels.ts`。星（分析信頼度・勝負度）を常時表示                  | 採用経路・内部略語                                 |
+| 券種別見送り理由          | **Dev `/dev` のみ**（アコーディオン） | **券種別の内部理由**（`no_bet_*_by_bet_type` ラベル）                                      | Operator `/` では非表示。閾値数値・`NO_BET` 生表示 |
 | 運用の状態（旧 shrink）   | PRO / Dev ダッシュボード              | **いまの運用の状態**等の平易ラベル（§9.12.9・`resolveShrinkPhaseLabel`）                   | `shrink` / `continue` 生値・乗数の生値             |
 | auto-halt                 | PRO ダッシュボード                    | 停止シグナル(監視) — 発火条件の参考表示。運用正本は「運用の指示」（operations-guide §4.2） | —                                                  |
 | `realtime_ml_diagnostics` | 1 レース（失敗時のみ）                | 既存 v2.x 同等                                                                             | —                                                  |
-| 予測履歴（Timeline）      | PRO 1 レース                          | `PredictionTimelinePanel` — 実行日時・購入推奨/見送り・戦略・点数・金額（§9.10）           | `prediction_version` 生表示                        |
+| 予測履歴（Timeline）      | PRO 1 レース                          | `PredictionTimelinePanel` — 実行日時・戦術・勝負度の星・点数・金額（§9.10）                | `prediction_version` 生表示・見送り Badge          |
 | 推奨馬券（PAT）           | PRO 1 レース                          | `PatInstructionPanel` compact 表記（§9.9.6）                                               | 馬名付き 1 点 1 行                                 |
 
 正本ラベル: `frontend/src/constants/no-bet-labels.ts`（P16 Stage 0）。v3.0 では Badge + Tooltip コンポーネントに統一（Stage 2）。
@@ -1251,24 +1251,24 @@ Status: **Frozen supplement**（2026-05-26 ユーザー意思決定）。
 
 #### 9.9.2 禁止例と翻訳（代表）
 
-| 内部・禁止表示（例）                          | ユーザー向け表示（例）                                       | 備考                                                                                                                                                 |
-| --------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `n_bets` / `cg1_cumulative_n_bets`            | **購入件数** / **累積購入件数**                              | 「n_bets」「件数 n_bets」等の混在禁止                                                                                                                |
-| `2026w17` / `week_label`                      | **2026年 第17週**                                            | ISO 週番号は括弧内に `(2026-W17)` 可                                                                                                                 |
-| `rollback_reason` / `rollback_status`         | **運用状態** + 理由ラベル（`ROLLBACK_REASON_LABELS` 経由）   | 生コード（`rollback_roi_streak_warn` 等）禁止                                                                                                        |
-| `recommended_action`                          | **通常運用** / **縮退中** 等のフェーズ名（§9.3 shrink 表示） | `shrink` / `continue` 等の生値禁止                                                                                                                   |
-| `session_mode` / `vessel` / `play_session_id` | **本格運用**（`session_mode=pro` 固定）                      | `PRO`/`PLAY` 単独、**遊びモード**（obsolete）、`session:` 接頭辞、セッション ID、Stage 番号                                                          |
-| `job_id` / `prediction_version`               | **非表示**（開発・サポート用コピーは別途検討可）             | ジョブ復元用 URL クエリは可、本文ラベル禁止                                                                                                          |
-| `race_id`（12 桁）                            | レース名・**N R**・競馬場名                                  | 識別子単体の見出し禁止                                                                                                                               |
-| `BET` / `NO_BET`（単独英字）                  | **購入推奨** / **見送り**                                    | `prediction-decision-labels.ts`。Badge でも内部 enum 名禁止                                                                                          |
-| `data_version` / `snapshot_at` 生文字列       | **最終更新: 2026/05/25 16:17**（JST）                        | 下記 §9.9.3                                                                                                                                          |
-| `EV_BELOW_THRESHOLD` 等 reason code           | `no_bet_reason_label` または定数表の日本語ラベル             | §9.3・`no-bet-labels.ts`。レース全体: **現時点では優位性が低いため**。券種別（Accordion）: 券種 Badge + **優位性が低いため**（券種名の二重表示禁止） |
-| `portfolio_opt_realtime`                      | **リアルタイム予測**                                         | `prediction-source-labels.ts`                                                                                                                        |
-| `portfolio_opt_pipeline`                      | **保存データ予測**                                           | 同上。「パイプライン CSV」等の内部名禁止                                                                                                             |
-| `portfolio_opt_fallback`                      | **簡易予測**                                                 | 同上                                                                                                                                                 |
-| `portfolio_opt_limited`                       | **試用予測**                                                 | 同上                                                                                                                                                 |
-| `portfolio_opt_nobet`                         | **見送り(購入候補なし)**                                     | 同上（`PredictionSourceAudit` の予測種別 Badge）。未登録キーは **予測種別を特定できない**                                                            |
-| `max_drawdown` / `roi_proxy` 等               | **非表示**（数値・略語とも）                                 | 設定プレビュー（§9.4）では **要約文**に翻訳してよい（生の metric 名・PASS/FAIL 禁止）                                                                |
+| 内部・禁止表示（例）                          | ユーザー向け表示（例）                                            | 備考                                                                                                                                                 |
+| --------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `n_bets` / `cg1_cumulative_n_bets`            | **購入件数** / **累積購入件数**                                   | 「n_bets」「件数 n_bets」等の混在禁止                                                                                                                |
+| `2026w17` / `week_label`                      | **2026年 第17週**                                                 | ISO 週番号は括弧内に `(2026-W17)` 可                                                                                                                 |
+| `rollback_reason` / `rollback_status`         | **運用状態** + 理由ラベル（`ROLLBACK_REASON_LABELS` 経由）        | 生コード（`rollback_roi_streak_warn` 等）禁止                                                                                                        |
+| `recommended_action`                          | **通常運用** / **縮退中** 等のフェーズ名（§9.3 shrink 表示）      | `shrink` / `continue` 等の生値禁止                                                                                                                   |
+| `session_mode` / `vessel` / `play_session_id` | **本格運用**（`session_mode=pro` 固定）                           | `PRO`/`PLAY` 単独、**遊びモード**（obsolete）、`session:` 接頭辞、セッション ID、Stage 番号                                                          |
+| `job_id` / `prediction_version`               | **非表示**（開発・サポート用コピーは別途検討可）                  | ジョブ復元用 URL クエリは可、本文ラベル禁止                                                                                                          |
+| `race_id`（12 桁）                            | レース名・**N R**・競馬場名                                       | 識別子単体の見出し禁止                                                                                                                               |
+| `BET` / `NO_BET`（単独英字）                  | Operator では出さない。Dev 内部監査のみ **購入推奨** / **見送り** | `prediction-decision-labels.ts`。Operator Badge では使わない                                                                                         |
+| `data_version` / `snapshot_at` 生文字列       | **最終更新: 2026/05/25 16:17**（JST）                             | 下記 §9.9.3                                                                                                                                          |
+| `EV_BELOW_THRESHOLD` 等 reason code           | `no_bet_reason_label` または定数表の日本語ラベル                  | §9.3・`no-bet-labels.ts`。レース全体: **現時点では優位性が低いため**。券種別（Accordion）: 券種 Badge + **優位性が低いため**（券種名の二重表示禁止） |
+| `portfolio_opt_realtime`                      | **リアルタイム予測**                                              | `prediction-source-labels.ts`                                                                                                                        |
+| `portfolio_opt_pipeline`                      | **保存データ予測**                                                | 同上。「パイプライン CSV」等の内部名禁止                                                                                                             |
+| `portfolio_opt_fallback`                      | **簡易予測**                                                      | 同上                                                                                                                                                 |
+| `portfolio_opt_limited`                       | **試用予測**                                                      | 同上                                                                                                                                                 |
+| `portfolio_opt_nobet`                         | **買い目なし**                                                    | 同上（`PredictionSourceAudit` の予測種別 Badge）。未登録キーは **予測種別を特定できない**                                                            |
+| `max_drawdown` / `roi_proxy` 等               | **非表示**（数値・略語とも）                                      | 設定プレビュー（§9.4）では **要約文**に翻訳してよい（生の metric 名・PASS/FAIL 禁止）                                                                |
 
 上表は代表例である。**新規 API フィールドを UI に載せる前**に、本節または `format-utils` / 定数ラベルへマッピングを追加すること。
 
@@ -1327,16 +1327,16 @@ Status: **Frozen supplement**（2026-05-26 — legacy `PatInstructionPanel` と 
 
 v3（`/v2/*`）および legacy の**推奨馬券・参考候補**は、場外 PAT 入力用の **compact 表記**で表示する。馬名・枠色・人気等は**出さない**。
 
-| 項目               | 規範                                                                                                                                                                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 正本コンポーネント | `PatInstructionPanel`（`frontend/src/components/pat-instruction-panel.tsx`）                                                                                                                                           |
-| 行生成ロジック     | `buildPatInstructionLines`（`frontend/src/lib/pat-instruction-lines.ts`）                                                                                                                                              |
-| compact 表記       | `formatPatInstruction().compact` — 例: `3 - 7`、`1 > 3,5`、`1,3,5`                                                                                                                                                     |
-| 軸馬グルーピング   | ワイド/馬連: 軸流し、馬単: 1着/2着流し、三連: 1-2着固定で3着流し、単勝/複勝: 馬番まとめ                                                                                                                                |
-| 禁止               | `formatTicketSelectionCompact`（馬名付き）による 1 点 1 行リストを推奨馬券の主表示に使うこと                                                                                                                           |
-| 見出し             | 1 レース画面（`race` あり）: **推奨馬券** / 見送り参考: **参考候補**（補助「購入非推奨」）。`race` なし: **PAT買い方指示** / **PAT買い方（参考・購入非推奨）**。レース名・日付行は sticky ヘッダと重複するため出さない |
-| 合計               | 各行の推奨投資額合計を **合計購入金額（推奨投資の合計）** として表示                                                                                                                                                   |
-| 禁止               | 「場外 PAT でそのまま入力」等の運用メモをユーザー画面に載せること。`formatTicketSelectionCompact`（馬名付き）を推奨馬券の主表示に使うこと                                                                              |
+| 項目               | 規範                                                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 正本コンポーネント | `PatInstructionPanel`（`frontend/src/components/pat-instruction-panel.tsx`）                                                                                                                                                                    |
+| 行生成ロジック     | `buildPatInstructionLines`（`frontend/src/lib/pat-instruction-lines.ts`）                                                                                                                                                                       |
+| compact 表記       | `formatPatInstruction().compact` — 例: `3 - 7`、`1 > 3,5`、`1,3,5`                                                                                                                                                                              |
+| 軸馬グルーピング   | ワイド/馬連: 軸流し、馬単: 1着/2着流し、三連: 1-2着固定で3着流し、単勝/複勝: 馬番まとめ                                                                                                                                                         |
+| 禁止               | `formatTicketSelectionCompact`（馬名付き）による 1 点 1 行リストを推奨馬券の主表示に使うこと                                                                                                                                                    |
+| 見出し             | 1 レース画面（`race` あり）: **推奨馬券**。差・期待値ゲートで監査上 NO_BET でも参考買い目があれば同じ見出し。新馬等の分析できないときは買い目を出さない。`race` なし: **PAT買い方指示**。レース名・日付行は sticky ヘッダと重複するため出さない |
+| 合計               | 各行の推奨投資額合計を **合計購入金額（推奨投資の合計）** として表示                                                                                                                                                                            |
+| 禁止               | 「場外 PAT でそのまま入力」等の運用メモをユーザー画面に載せること。`formatTicketSelectionCompact`（馬名付き）を推奨馬券の主表示に使うこと                                                                                                       |
 
 legacy `PredictionResultCard` と v3 `V2PredictionResult` は同一 `PatInstructionPanel` を共有すること。
 
@@ -1438,9 +1438,9 @@ PRO 1 レース画面（`/race/*`）の **予測履歴 UX** を正本とする�
 | 削除後 fetch           | `useV2RacePredict` は削除直後に **楽観的に一覧から除去**し、`recentlyDeletedVersionsRef` で削除済み `prediction_version` への GET を抑止する（404 をコンソールに出さない）                                                                                  |
 | 404 扱い               | 版指定 404 は UI エラーにしない（正常系）。履歴 **0 件でも** `PredictionTimelinePanel` を表示し、プルダウン先頭 **「出馬表のみ」** のみ選択可能とする                                                                                                       |
 | 永続化                 | Docker 再起動後も `./var/predictions/` から復元                                                                                                                                                                                                             |
-| モバイル               | **カスタムプルダウン**（Popover — 2 件以上時）。**トリガー・メニュー項目とも 2 行固定**（1 行目: 日時·戦術·購入推奨/見送り / 2 行目: 点数·金額 等）                                                                                                         |
+| モバイル               | **カスタムプルダウン**（Popover — 2 件以上時）。**トリガー・メニュー項目とも 2 行固定**（1 行目: 日時·戦術·勝負度 / 2 行目: 点数·金額 等）                                                                                                                  |
 | PC                     | **カスタムプルダウン**（同一 Popover — モバイル/PC 共通・2 行表示）                                                                                                                                                                                         |
-| ラベル                 | §9.9 — `formatJstTimestamp` + 予測種別（戦術なしは「標準」）+ **購入推奨/見送り**（`prediction-timeline-labels.ts`）。例: `2026-05-26 15:35:19 · 標準 · 見送り`                                                                                             |
+| ラベル                 | §9.9 — `formatJstTimestamp` + 予測種別（戦術なしは「標準」）+ **勝負度 n/5** または **分析できない**（`prediction-timeline-labels.ts`）。例: `2026-05-26 15:35:19 · 標準 · 勝負度 3/5`                                                                      |
 | 点数・金額（履歴行）   | BET 時のみ `tickets` の点数・合計金額。NO_BET 時は **0 点・0 円**（`reference_tickets` は結果パネルの参考表示のみ）。採用 run は補助行に **採用** を付与                                                                                                    |
 | PRO 評価               | `POST .../prediction/evaluate`。表示中 run と URL `pv` 一致時のみ実行（legacy 同等）                                                                                                                                                                        |
 | 配置順（予測パネル内） | **ステータス**（`PredictionSourceAudit`）→ **予測履歴**（`PredictionTimelinePanel`）→ 予測結果詳細（`V2PredictionResult` / PAT）→ 予測実行 UI → PRO 評価                                                                                                    |
@@ -1471,12 +1471,12 @@ Status: **Frozen supplement**（2026-05-26 UX follow-up）。**正本は §9.10.
 
 v3 PRO 1 レース画面の `RaceCardTable` に、**表示中の予測 run** があるときのみ **「予想」列** を挿入する（馬名ブロックとオッズの間）。netkeiba の予想印・ML 勝率・confidence / ERI 数値は **表示しない**（§9.3 内部数値非表示と整合）。印は **Vanguard 独自体系**であり netkeiba 予想印ではない。
 
-| 印  | 意味         | 導出（`mark_basis=budget_tickets`・`race-prediction-marks.ts`）                     |
-| --- | ------------ | ----------------------------------------------------------------------------------- |
-| ◎   | 本推奨の軸   | 本推奨チケット（`decision=BET` の `tickets`）の `horse_number` うち、推奨額合計最大 |
-| ○   | 本推奨の相手 | 本推奨チケットに含まれるが ◎ 以外の馬                                               |
-| △   | 参考         | 見送り（`decision≠BET`）時の `reference_tickets` のみに含まれる馬                   |
-| ―   | 推奨なし     | 上記いずれにも該当しない馬（セルは em dash）                                        |
+| 印  | 意味         | 導出（`mark_basis=budget_tickets`・`race-prediction-marks.ts`）                         |
+| --- | ------------ | --------------------------------------------------------------------------------------- |
+| ◎   | 本推奨の軸   | 本推奨チケット（`decision=BET` の `tickets`）の `horse_number` うち、推奨額合計最大     |
+| ○   | 本推奨の相手 | 本推奨チケットに含まれるが ◎ 以外の馬                                                   |
+| △   | 参考         | 監査上 NO_BET のとき `reference_tickets` のみに含まれる馬（画面では推奨馬券として出す） |
+| ―   | 推奨なし     | 上記いずれにも該当しない馬（セルは em dash）                                            |
 
 | 項目           | 規範                                                                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |

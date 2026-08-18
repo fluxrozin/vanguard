@@ -10,8 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { PatInstructionPanel } from "@/components/pat-instruction-panel";
 import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
 import { NoBetReasonPanel } from "@/components/v2/no-bet-reason-panel";
+import { UnanalyzablePredictionPanel } from "@/components/v2/unanalyzable-prediction-panel";
 import { resolveNoBetReasonLabel } from "@/constants/no-bet-labels";
 import { getBetTypeLabel } from "@/lib/bet-types";
+import {
+  advisoryTickets,
+  isUnanalyzablePrediction,
+} from "@/lib/prediction-advisory";
 import {
   resolveEffectiveNoBetReasonCode,
   shouldShowRealtimeMlEmptyCandidatesNotice,
@@ -52,17 +57,24 @@ export function V2PredictionResult({
   predictionEvaluationError = null,
 }: V2PredictionResultProps) {
   const isBet = prediction.decision === "BET";
+  const unanalyzable = isUnanalyzablePrediction(prediction, portfolioBudget);
+  const effectiveReason = resolveEffectiveNoBetReasonCode(
+    prediction.no_bet_reason_code,
+    portfolioBudget,
+  );
   const betTypeEntries = Object.entries(
     prediction.no_bet_reason_code_by_bet_type ?? {},
   );
-  const ticketsToShow = isBet
-    ? prediction.tickets
-    : (prediction.reference_tickets ?? []);
+  const ticketsToShow = advisoryTickets(prediction, portfolioBudget);
   const mlDiagnostics = prediction.realtime_ml_diagnostics;
 
   return (
     <div className="space-y-4">
-      {!isBet && (
+      {unanalyzable ? (
+        <UnanalyzablePredictionPanel reasonCode={effectiveReason} />
+      ) : null}
+
+      {showDevDiagnostics && !isBet && (
         <NoBetReasonPanel
           prediction={prediction}
           portfolioBudget={portfolioBudget}
@@ -73,11 +85,11 @@ export function V2PredictionResult({
         <Accordion type="single" collapsible className="rounded-md border px-3">
           <AccordionItem value="bet-type-reasons" className="border-none">
             <AccordionTrigger className="hover:no-underline">
-              券種別の見送り理由
+              券種別の内部理由
             </AccordionTrigger>
             <AccordionContent className="space-y-2">
               {betTypeEntries.map(([betType, code]) => {
-                const effectiveCode = resolveEffectiveNoBetReasonCode(
+                const resolvedCode = resolveEffectiveNoBetReasonCode(
                   code,
                   portfolioBudget,
                 );
@@ -86,7 +98,7 @@ export function V2PredictionResult({
                 ] as NoBetStatus | undefined;
                 const nextAction =
                   prediction.no_bet_next_action_by_bet_type?.[betType];
-                const reasonText = resolveNoBetReasonLabel(effectiveCode);
+                const reasonText = resolveNoBetReasonLabel(resolvedCode);
                 return (
                   <div key={betType} className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -121,13 +133,12 @@ export function V2PredictionResult({
       {ticketsToShow.length > 0 && (
         <PatInstructionPanel
           tickets={ticketsToShow}
-          isReference={!isBet}
+          isReference={false}
           race={race}
           headingTrailing={
             <BetStrengthStars
               score={prediction.bet_recommendation_score}
               stars={prediction.bet_recommendation_stars}
-              decision={prediction.decision}
               compact
             />
           }
@@ -158,16 +169,18 @@ export function V2PredictionResult({
         </div>
       ) : null}
 
-      {shouldShowRealtimeMlEmptyCandidatesNotice(mlDiagnostics) ? (
+      {shouldShowRealtimeMlEmptyCandidatesNotice(mlDiagnostics) &&
+      ticketsToShow.length === 0 &&
+      !unanalyzable ? (
         <div className="text-muted-foreground rounded-md border px-3 py-2 text-xs">
           <p className="text-foreground font-medium">
-            リアルタイム推論は成功（買い候補0件のため見送り）
+            リアルタイム推論は成功したが、買い目を作れなかった
           </p>
           {mlDiagnostics?.failure_message ? (
             <p className="mt-1">{mlDiagnostics.failure_message}</p>
           ) : (
             <p className="mt-1">
-              期待値や購入額の条件を満たす券がなく、見送りとなった。
+              分析信頼度の星を見て、買うかどうかを判断すること。
             </p>
           )}
         </div>

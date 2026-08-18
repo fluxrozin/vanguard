@@ -1,9 +1,14 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { BetStrengthStars } from "@/components/v2/bet-strength-stars";
+import { PredictionConfidenceStars } from "@/components/v2/prediction-confidence-stars";
 import { getStrategyNameLabel } from "@/constants/prediction-source-labels";
-import { getPredictionDecisionLabel } from "@/constants/prediction-decision-labels";
 import { getAppliedOddsReferenceParts, formatYen } from "@/lib/format-utils";
+import {
+  advisoryRecommendedTotal,
+  isUnanalyzablePrediction,
+} from "@/lib/prediction-advisory";
 import {
   isStakingExecutionHalted,
   resolveEffectiveStrategyName,
@@ -78,6 +83,11 @@ export function PredictionSourceAudit({
   );
   const stakingHalted = isStakingExecutionHalted(portfolioBudget);
   const isPastPostTime = isPastRacePostTime(prediction.computed_minutes_before);
+  const unanalyzable = isUnanalyzablePrediction(prediction, portfolioBudget);
+  const recommendedTotal = advisoryRecommendedTotal(
+    prediction,
+    portfolioBudget,
+  );
 
   return (
     <div
@@ -85,11 +95,21 @@ export function PredictionSourceAudit({
       data-testid="prediction-source-audit"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Badge
-          variant={prediction.decision === "BET" ? "default" : "secondary"}
-        >
-          {getPredictionDecisionLabel(prediction.decision)}
-        </Badge>
+        <PredictionConfidenceStars
+          score={prediction.prediction_confidence_score}
+          stars={prediction.prediction_confidence_stars}
+          compact
+        />
+        <BetStrengthStars
+          score={prediction.bet_recommendation_score}
+          stars={prediction.bet_recommendation_stars}
+          compact
+        />
+        {unanalyzable && (
+          <Badge variant="outline" className={VG_STATE_BADGE.warning}>
+            分析できない
+          </Badge>
+        )}
         <Badge
           variant="outline"
           className={cn("font-medium", PRO_ACCENT_BADGE)}
@@ -135,8 +155,7 @@ export function PredictionSourceAudit({
       </p>
       <p className="text-muted-foreground font-numeric tabular-nums">
         レース予算上限: {formatYen(prediction.strategy_summary.budget_per_race)}{" "}
-        / 推奨合計:{" "}
-        {formatYen(prediction.strategy_summary.total_recommended_bet)}
+        / 推奨合計: {formatYen(recommendedTotal)}
       </p>
       {stakingHalted && (
         <p className="text-muted-foreground">

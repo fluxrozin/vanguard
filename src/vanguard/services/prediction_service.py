@@ -35,7 +35,10 @@ from vanguard.analysis.bet_type_calibrator import (
     predict_trio_probability,
 )
 from vanguard.analysis.bet_type_spec import apply_bet_type_spec_if_enabled
-from vanguard.analysis.live_portfolio_gates import evaluate_live_race_portfolio_no_bet_gates
+from vanguard.analysis.live_portfolio_gates import (
+    evaluate_live_race_portfolio_no_bet_gates,
+    filter_live_tickets_for_confidence_gap_scope,
+)
 from vanguard.analysis.milp_selector import select_tickets_milp_api
 from vanguard.analysis.pipeline_deploy_rescore import (
     DEPLOY_PROBA_COLUMN,
@@ -58,7 +61,10 @@ from vanguard.app_db.user_race_manual_lock import upsert_manual_prediction_lock
 from vanguard.config import settings_api
 from vanguard.models.dev_debug import EntryHorseDevMetrics, EntryProbabilitySource
 from vanguard.models.odds_observation import OddsObservation
-from vanguard.models.portfolio_no_bet_reason import resolve_no_bet_reason_code
+from vanguard.models.portfolio_no_bet_reason import (
+    is_unanalyzable_no_bet_reason,
+    resolve_no_bet_reason_code,
+)
 from vanguard.models.prediction import (
     ALL_BET_TYPES,
     EMPTY_TICKET_CANDIDATES_MESSAGE,
@@ -2789,6 +2795,16 @@ def _build_portfolio_gate_no_bet_payload(
         params=params,
         fallback_used=fallback_used,
     )
+    if is_unanalyzable_no_bet_reason(reason_code) or not reference_tickets:
+        bet_rating = BetRecommendationRating(score=0, stars=0)
+    else:
+        bet_rating = _compute_bet_recommendation_rating(
+            race_id=detail.race_id,
+            tickets=reference_tickets,
+            fallback_used=fallback_used,
+            race_win_probs=gate_win_probs,
+            horse_to_bracket=_horse_to_bracket_from_race_detail(detail),
+        )
     win_probs, probability_source = _resolve_entry_metrics_win_probabilities(
         detail,
         bet_rating_win_probs=bet_rating_win_probs,
@@ -2846,8 +2862,8 @@ def _build_portfolio_gate_no_bet_payload(
         tickets=[],
         reference_tickets=reference_tickets,
         strategy_summary=summary,
-        bet_recommendation_score=0,
-        bet_recommendation_stars=0,
+        bet_recommendation_score=bet_rating.score,
+        bet_recommendation_stars=bet_rating.stars,
         prediction_confidence_score=confidence.score,
         prediction_confidence_stars=confidence.stars,
         single_race_preset=single_race_preset_for_response,
@@ -3644,6 +3660,51 @@ def _build_prediction_payload_from_resolved_candidates(
             pro_race_tactic=pro_race_tactic,
         )
 
+    candidate_tickets = filter_live_tickets_for_confidence_gap_scope(
+        candidate_tickets=candidate_tickets,
+        win_probs_by_horse=race_wp_for_gates,
+        params=params,
+    )
+    if not candidate_tickets:
+        reason_code = resolve_no_bet_reason_code(gate_reasons=("min_confidence_gap",))
+        logger.info(
+            "live portfolio 差ゲート券種スコープにより候補が空",
+            race_id=detail.race_id,
+            reason_code=reason_code,
+        )
+        return _build_portfolio_gate_no_bet_payload(
+            detail=detail,
+            data_version=data_version,
+            snapshot_at=snapshot_at,
+            fallback_used=fallback_used,
+            realtime_ml_diagnostics=realtime_ml_diagnostics,
+            computed_minutes_before=computed_minutes_before,
+            applied_minutes_before=applied_minutes_before,
+            reason_code=reason_code,
+            portfolio_gate_reasons=["min_confidence_gap"],
+            candidate_tickets=candidate_tickets,
+            source_path=source_path,
+            bet_rating_win_probs=bet_rating_win_probs,
+            params=params,
+            strategy_mode=strategy_mode,
+            single_race_preset_for_response=single_race_preset_for_response,
+            single_race_applied_options=single_race_applied_options,
+            objective_name=objective_name,
+            show_wide_enabled=show_wide_enabled,
+            grade_special_target=grade_special_target,
+            ev_thresholds=ev_thresholds,
+            budget_per_race=budget_per_race,
+            budget_per_day=budget_per_day,
+            feature_missing_rate=resolved_feature_rate,
+            runtime_odds_factor=runtime_odds_factor,
+            runtime_slippage_rate=runtime_slippage_rate,
+            runtime_minute_bucket=runtime_minute_bucket,
+            runtime_correction_profile=runtime_correction_profile,
+            budget_override=budget_override,
+            max_tickets_override=max_tickets_override,
+            pro_race_tactic=pro_race_tactic,
+        )
+
     if not show_wide_enabled:
         candidate_tickets = [x for x in candidate_tickets if x.bet_type == "win"]
     executable_candidates = [x for x in candidate_tickets if x.expected_return_index >= ev_thresholds[x.bet_type]]
@@ -3776,7 +3837,6 @@ def _build_prediction_payload_from_resolved_candidates(
     )
     bet_rating = _compute_bet_recommendation_rating(
         race_id=detail.race_id,
-        decision=decision,
         tickets=tickets,
         fallback_used=fallback_used,
         race_win_probs=race_wp_for_rating,
@@ -4089,7 +4149,6 @@ def _build_prediction_payload_odds_approximation_fallback(
     )
     bet_rating = _compute_bet_recommendation_rating(
         race_id=detail.race_id,
-        decision=decision,
         tickets=tickets,
         fallback_used=fallback_used,
         race_win_probs=_win_probabilities_by_horse_from_race_detail(detail),
@@ -4778,15 +4837,14 @@ def _composite_0_1_from_portfolio_metrics(
 def _compute_bet_recommendation_rating(
     *,
     race_id: str,
-    decision: PredictionDecision,
     tickets: Sequence[PredictionTicket],
     fallback_used: bool,
     race_win_probs: dict[int, float] | None = None,
     horse_to_bracket: dict[int, int] | None = None,
 ) -> BetRecommendationRating:
-    """採用チケットからレース単位の総合スコア(100点)と星(5段階)を算出する.
+    """表示用チケットからレース単位の総合スコア(100点)と星(5段階)を算出する.
 
-    ``decision != "BET"`` またはチケットが空のときは (0, 0)。
+    チケットが空のときは (0, 0)。``decision`` が NO_BET でもチケットがあれば算出する。
 
     ``race_win_probs`` は呼び出し元が **ML 正規化周辺** または **オッズ逆数正規化** のいずれかを渡す。
     チケットの全馬番をカバーし正規化可能なときは **Plackett-Luce** で着順をモンテカルロし、
@@ -4802,7 +4860,7 @@ def _compute_bet_recommendation_rating(
 
     フォールバック経由の候補は ``raw`` を 1 段階下げる (星1段階控えめと同様)。
     """
-    if decision != "BET" or not tickets:
+    if not tickets:
         return BetRecommendationRating(score=0, stars=0)
     total_stake = sum(float(t.recommended_bet_unit) for t in tickets)
 

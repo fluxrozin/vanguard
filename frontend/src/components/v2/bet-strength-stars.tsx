@@ -3,12 +3,10 @@
 import { Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import type { LatestPredictionResponse } from "@/lib/types";
 
 interface BetStrengthStarsProps {
   score: number;
   stars: number;
-  decision: LatestPredictionResponse["decision"];
   /** コンパクト表示（監査バー向け） */
   compact?: boolean;
 }
@@ -17,17 +15,11 @@ interface BetStrengthStarsProps {
 export function BetStrengthStars({
   score,
   stars,
-  decision,
   compact = false,
 }: BetStrengthStarsProps) {
-  const filled =
-    decision === "BET" ? Math.max(0, Math.min(5, Math.round(stars))) : 0;
-  const displayScore =
-    decision === "BET" ? Math.max(0, Math.min(100, Math.round(score))) : 0;
-  const label =
-    decision === "BET"
-      ? `勝負度 ${displayScore} 点満点中、星 ${filled} / 5（期待利益・MLまたはオッズ由来の勝率で着順シミュレーションした的中確率とばらつきから算出）`
-      : "勝負度なし（見送り）";
+  const filled = Math.max(0, Math.min(5, Math.round(stars)));
+  const displayScore = Math.max(0, Math.min(100, Math.round(score)));
+  const label = `勝負度 ${displayScore} 点満点中、星 ${filled} / 5（期待利益・MLまたはオッズ由来の勝率で着順シミュレーションした的中確率とばらつきから算出）`;
 
   return (
     <div
@@ -58,7 +50,7 @@ export function BetStrengthStars({
           />
         ))}
       </div>
-      {!compact && decision === "BET" ? (
+      {!compact && displayScore > 0 ? (
         <span className="text-foreground text-sm font-bold tabular-nums">
           ({displayScore}/100)
         </span>

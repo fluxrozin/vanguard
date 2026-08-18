@@ -376,6 +376,8 @@ def snapshot_list_item_from_latest(
         purchase_status=purchase_status,
         total_recommended_bet=total_recommended_bet,
         ticket_count=ticket_count,
+        bet_recommendation_stars=latest.bet_recommendation_stars,
+        prediction_confidence_stars=latest.prediction_confidence_stars,
         prediction_source=latest.prediction_source,
     )
 

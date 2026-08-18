@@ -625,8 +625,8 @@ def test_predict_returns_no_bet_when_threshold_not_met(monkeypatch) -> None:
     job_body = job_res.json()
     assert job_body["status"] == "succeeded"
     assert job_body["result"]["decision"] == "NO_BET"
-    assert job_body["result"]["bet_recommendation_stars"] == 0
-    assert job_body["result"]["bet_recommendation_score"] == 0
+    assert 0 <= job_body["result"]["bet_recommendation_stars"] <= 5
+    assert 0 <= job_body["result"]["bet_recommendation_score"] <= 100
     assert job_body["result"]["no_bet_reason_code"] == "EV_BELOW_THRESHOLD"
     assert job_body["result"]["no_bet_reason_label"] == "現時点では優位性が低いため"
     assert job_body["result"]["no_bet_next_action"] is None
@@ -1881,15 +1881,35 @@ def test_build_prediction_payload_stops_when_fallback_circuit_opens(monkeypatch)
 
 
 def test_compute_bet_recommendation_rating_nobet_empty_tickets() -> None:
-    """見送りまたは空チケットではスコア・星ともに 0 であること."""
+    """空チケットではスコア・星ともに 0 であること."""
     out = prediction_service._compute_bet_recommendation_rating(
         race_id="unit_nobet",
-        decision="NO_BET",
         tickets=[],
         fallback_used=False,
     )
     assert out.score == 0
     assert out.stars == 0
+
+
+def test_compute_bet_recommendation_rating_from_display_tickets() -> None:
+    """decision に依らず、表示用チケットがあれば勝負度を算出すること."""
+    ticket = PredictionTicket(
+        race_id="202605010811",
+        horse_number=1,
+        horse_name="A",
+        bet_type="win",
+        confidence=1.0,
+        expected_return_index=1.12,
+        recommended_bet_unit=100,
+    )
+    out = prediction_service._compute_bet_recommendation_rating(
+        race_id="unit_advisory",
+        tickets=[ticket],
+        fallback_used=False,
+        race_win_probs=None,
+    )
+    assert 1 <= out.score <= 100
+    assert 1 <= out.stars <= 5
 
 
 def test_compute_bet_recommendation_rating_fallback_reduces_one_star_band() -> None:
@@ -1905,14 +1925,12 @@ def test_compute_bet_recommendation_rating_fallback_reduces_one_star_band() -> N
     )
     strong = prediction_service._compute_bet_recommendation_rating(
         race_id="unit_fb",
-        decision="BET",
         tickets=[ticket],
         fallback_used=False,
         race_win_probs=None,
     )
     reduced = prediction_service._compute_bet_recommendation_rating(
         race_id="unit_fb",
-        decision="BET",
         tickets=[ticket],
         fallback_used=True,
         race_win_probs=None,
@@ -2046,7 +2064,6 @@ def test_compute_bet_recommendation_rating_frame_quinella_plackett_path() -> Non
     horse_to_bracket = {1: 1, 2: 2, 3: 3, 4: 4}
     out = prediction_service._compute_bet_recommendation_rating(
         race_id="stable_fq_pl_test",
-        decision="BET",
         tickets=[fq],
         fallback_used=False,
         race_win_probs=probs,

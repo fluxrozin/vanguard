@@ -45,6 +45,45 @@ _PRIORITY: tuple[str, ...] = (
     "min_confidence_gap",
 )
 
+# レース単位の週次監視用。早期ゲート (予測差・EV) を配分ゼロより先に数える。
+RACE_LEVEL_MONITORING_PRIORITY: tuple[str, ...] = (
+    "staking_halt",
+    "race_type_skip",
+    "min_confidence_gap",
+    "min_race_ev",
+    "skip_if_feature_missing_rate_gt",
+    "skip_if_odds_drop_gt",
+    "skip_if_volatility_gt",
+    "decision_score_below_threshold",
+    "insufficient_runners",
+    "allocation_zero",
+    "max_bet_per_day",
+    "min_total_expected_profit_jpy",
+    "tactic_min_distinct_horses",
+    "single_race_gate_min_ticket_count",
+    "no_feasible_tickets",
+    "no_candidate",
+)
+
+
+# Operator 画面では「分析できない」とし、勝負度は出さない。監査の decision は残す。
+UNANALYZABLE_NO_BET_REASON_CODES: frozenset[NoBetReasonCode] = frozenset(
+    {
+        "RACE_TYPE_SKIP",
+        "FEATURE_MISSING_SKIP",
+        "FALLBACK_CIRCUIT_OPEN",
+        "STAKING_HALT",
+        "ODDS_UNAVAILABLE",
+        "EMPTY_ENTRIES",
+        "DAILY_BUDGET_LIMIT",
+    }
+)
+
+
+def is_unanalyzable_no_bet_reason(reason_code: NoBetReasonCode | None) -> bool:
+    """新馬・欠損・購入停止など、星判断の材料を出さない理由か."""
+    return reason_code is not None and reason_code in UNANALYZABLE_NO_BET_REASON_CODES
+
 
 def resolve_no_bet_reason_code(
     *,
@@ -86,3 +125,25 @@ def parse_portfolio_no_bet_reason_field(reason_field: str) -> tuple[str, ...]:
         else:
             tokens.append(segment)
     return tuple(tokens)
+
+
+def resolve_race_level_primary_token(
+    reason_field: str,
+    *,
+    decision: str = "",
+) -> str:
+    """レース単位の見送り主因トークンを返す (週次監視・診断用).
+
+    券種別カウントの ``no_bet_reason_top`` とは別に、1 レース 1 票で主因を決める。
+    BET または理由空は ``BET`` を返す。
+    """
+    if str(decision).strip().upper() == "BET":
+        return "BET"
+    tokens = parse_portfolio_no_bet_reason_field(reason_field)
+    if not tokens:
+        return "BET"
+    token_set = set(tokens)
+    for preferred in RACE_LEVEL_MONITORING_PRIORITY:
+        if preferred in token_set:
+            return preferred
+    return tokens[0]

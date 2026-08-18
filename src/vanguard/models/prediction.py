@@ -621,7 +621,8 @@ class PredictionResultPayload(BaseModel):
             "同一レース内の結合構造に沿って合計損益の平均・標準偏差と"
             "少なくとも1枚的中確率を推定して正規化・重み付き合成する。"
             "単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。"
-            "勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。"
+            "勝率が使えないときは券間独立近似にフォールバックする。"
+            "表示用チケットがあれば算出する。分析できないときは0。"
             "フォールバック経由時は内部スケールを1段下げて控えめに補正する"
         ),
     )
@@ -631,7 +632,7 @@ class PredictionResultPayload(BaseModel):
         le=5,
         description=(
             "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。"
-            "見送り等は0。API ではスコアと整合するようサーバーが設定する"
+            "分析できないときは0。API ではスコアと整合するようサーバーが設定する"
         ),
     )
     prediction_confidence_score: int = Field(
@@ -745,6 +746,18 @@ class PredictionSnapshotListItem(BaseModel):
     )
     total_recommended_bet: int = Field(default=0, ge=0, description="推奨投資合計 (円)")
     ticket_count: int = Field(default=0, ge=0, description="推奨馬券点数 (BET 時 tickets のみ。NO_BET 時は 0)")
+    bet_recommendation_stars: int = Field(
+        default=0,
+        ge=0,
+        le=5,
+        description="勝負度の星。参考買い目から算出した場合も含む",
+    )
+    prediction_confidence_stars: int = Field(
+        default=0,
+        ge=0,
+        le=5,
+        description="分析信頼度の星",
+    )
     prediction_source: PredictionSource | None = Field(
         default=None,
         description="予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null",
@@ -847,7 +860,8 @@ class LatestPredictionResponse(BaseModel):
             "同一レース内の結合構造に沿って合計損益の平均・標準偏差と"
             "少なくとも1枚的中確率を推定して正規化・重み付き合成する。"
             "単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。"
-            "勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。"
+            "勝率が使えないときは券間独立近似にフォールバックする。"
+            "表示用チケットがあれば算出する。分析できないときは0。"
             "フォールバック経由時は内部スケールを1段下げて控えめに補正する"
         ),
     )
@@ -857,7 +871,7 @@ class LatestPredictionResponse(BaseModel):
         le=5,
         description=(
             "bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。"
-            "見送り等は0。API ではスコアと整合するようサーバーが設定する"
+            "分析できないときは0。API ではスコアと整合するようサーバーが設定する"
         ),
     )
     prediction_confidence_score: int = Field(

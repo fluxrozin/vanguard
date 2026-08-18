@@ -798,7 +798,10 @@ def build_inference_path(
 
 def compute_bet_rating_decomposition(latest: LatestPredictionResponse) -> BetRecommendationDecomposition | None:
     """bet_recommendation_score の内訳を算出する."""
-    if latest.decision != "BET" or not latest.tickets:
+    tickets: list[PredictionTicket] = list(latest.tickets)
+    if not tickets:
+        tickets = list(latest.reference_tickets or [])
+    if not tickets:
         return None
 
     import random
@@ -816,7 +819,6 @@ def compute_bet_rating_decomposition(latest: LatestPredictionResponse) -> BetRec
         _race_win_probs_cover_tickets,
     )
 
-    tickets: list[PredictionTicket] = list(latest.tickets)
     total_stake = sum(float(t.recommended_bet_unit) for t in tickets)
 
     win_probs: dict[int, float] = {}
@@ -856,7 +858,6 @@ def compute_bet_rating_decomposition(latest: LatestPredictionResponse) -> BetRec
 
     rating = _compute_bet_recommendation_rating(
         race_id=latest.race_id,
-        decision=latest.decision,
         tickets=tickets,
         fallback_used=latest.fallback_used,
         race_win_probs=win_probs or None,

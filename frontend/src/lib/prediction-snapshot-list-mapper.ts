@@ -28,6 +28,8 @@ export function mapLatestPredictionToSnapshotListItem(
     purchase_status: null,
     total_recommended_bet: totalRecommendedBet,
     ticket_count: ticketCount,
+    bet_recommendation_stars: latest.bet_recommendation_stars ?? 0,
+    prediction_confidence_stars: latest.prediction_confidence_stars ?? 0,
     is_adopted: false,
   };
 }

@@ -95,6 +95,8 @@ def test_snapshot_list_item_no_bet_ignores_reference_tickets() -> None:
     row = snapshot_list_item_from_latest(latest)
     assert row.ticket_count == 0
     assert row.total_recommended_bet == 0
+    assert row.bet_recommendation_stars == 0
+    assert row.prediction_confidence_stars == 0
     assert row.data_version == "dv_test"
     assert row.snapshot_at == "2026-05-10T12:00:00+09:00"
 

@@ -588,11 +588,11 @@ auto-halt の `should_halt=true` は **監視信号** である。実際の停�
 
 「予測の正本」は **用途ごとに1つ** とし、混同を避ける。いずれも API 応答の **`strategy_summary.strategy_name`** で実際の予測種別（ユーザー向けラベルは `prediction-source-labels.ts`）を追跡する。
 
-| 用途                         | 正本                                                                       | 備考                                                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **採用ゲート・週次監査**     | 週次パイプライン成果物（`predictions_meta.csv`・`mvp_weekly/<week>.json`） | forward 正式判定・Gate 通過の根拠。`operations-guide.md` §3                                                         |
-| **PRO 当日 購入推奨/見送り** | `POST /api/races/{race_id}/predict` の応答（`strategy_summary` 一式）      | ユーザーがその場で依拠する判断。`webui-guide.md` §3.2.1                                                             |
-| **フォールバック**           | 正本ではない（劣化モード）                                                 | `fallback_used=true` または `portfolio_opt_fallback` / `portfolio_opt_pipeline`（意図しない経路）時は UI で明示する |
+| 用途                     | 正本                                                                       | 備考                                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **採用ゲート・週次監査** | 週次パイプライン成果物（`predictions_meta.csv`・`mvp_weekly/<week>.json`） | forward 正式判定・Gate 通過の根拠。`operations-guide.md` §3                                                         |
+| **PRO 当日の星と判断**   | `POST /api/races/{race_id}/predict` の応答（`strategy_summary` 一式）      | ユーザーはその場の分析信頼度・勝負度の星で判断する。`webui-guide.md` §3.2.1                                         |
+| **フォールバック**       | 正本ではない（劣化モード）                                                 | `fallback_used=true` または `portfolio_opt_fallback` / `portfolio_opt_pipeline`（意図しない経路）時は UI で明示する |
 
 #### 5.0.0.1 環境変数 `VANGUARD_UI_PREDICTION_MODE`
 

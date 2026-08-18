@@ -2030,13 +2030,13 @@ export interface components {
       strategy_summary: components["schemas"]["PredictionStrategySummary"];
       /**
        * Bet Recommendation Score
-       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。表示用チケットがあれば算出する。分析できないときは0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
        * @default 0
        */
       bet_recommendation_score: number;
       /**
        * Bet Recommendation Stars
-       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
+       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。分析できないときは0。API ではスコアと整合するようサーバーが設定する
        * @default 0
        */
       bet_recommendation_stars: number;
@@ -2802,13 +2802,13 @@ export interface components {
       strategy_summary: components["schemas"]["PredictionStrategySummary"];
       /**
        * Bet Recommendation Score
-       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。見送り等は0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
+       * @description レース単位のBET推奨の総合スコア(100点満点・整数)。Plackett-Luce 着順のモンテカルロに用いる勝率は、リアルタイムMLで候補を生成した場合はML出力をレース内で正規化した周辺勝率、それ以外は出馬表オッズの逆数正規化である。同一レース内の結合構造に沿って合計損益の平均・標準偏差と少なくとも1枚的中確率を推定して正規化・重み付き合成する。単勝のみかつ馬番が互いに異なるときは的中確率を排他的和 min(1,sum p) で厳密化する。勝率が使えないときは券間独立近似にフォールバックする。表示用チケットがあれば算出する。分析できないときは0。フォールバック経由時は内部スケールを1段下げて控えめに補正する
        * @default 0
        */
       bet_recommendation_score: number;
       /**
        * Bet Recommendation Stars
-       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。見送り等は0。API ではスコアと整合するようサーバーが設定する
+       * @description bet_recommendation_score を20点幅で量子化した表示用の強さ(1〜5)。分析できないときは0。API ではスコアと整合するようサーバーが設定する
        * @default 0
        */
       bet_recommendation_stars: number;
@@ -3013,6 +3013,18 @@ export interface components {
        * @default 0
        */
       ticket_count: number;
+      /**
+       * Bet Recommendation Stars
+       * @description 勝負度の星。参考買い目から算出した場合も含む
+       * @default 0
+       */
+      bet_recommendation_stars: number;
+      /**
+       * Prediction Confidence Stars
+       * @description 分析信頼度の星
+       * @default 0
+       */
+      prediction_confidence_stars: number;
       /**
        * Prediction Source
        * @description 予測トリガ (manual=手動 / auto=自動予測)。旧スナップショットは null
