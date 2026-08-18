@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-06-08T13:18:37.165143+00:00",
+  "generated_at": "2026-08-12T05:56:02.190451+00:00",
   "approach": "phase_t_release_b_live_micro_ops",
-  "mode": "review",
+  "mode": "full",
   "release_scope": "Release_B_admin_only_experimental",
   "ops_contract": {
     "activation_mode": "live_micro",
@@ -41,30 +41,40 @@
       "activation_mode": "live_micro",
       "manual_purchase_logging": true,
       "real_betting": false,
-      "activated_at": "2026-06-08T13:05:13.428983+00:00"
+      "activated_at": "2026-08-12T05:56:02.166726+00:00"
     }
   },
-  "ops_drill": {},
+  "ops_drill": {
+    "log_path": "var/release_b/experimental_events.jsonl",
+    "state_path": "var/release_b/runtime_state.json",
+    "activation_path": "var/release_b/live_micro_activation.json",
+    "race_ids": [
+      "202606080511",
+      "202606080512"
+    ],
+    "manual_purchase_pairs": 1,
+    "evaluate_races": 2
+  },
   "ops_window": {
-    "race_date": "2026-06-08",
-    "kind": "race_date_explicit",
-    "event_count": 116,
+    "race_date": null,
+    "kind": "full_log_bootstrap",
+    "event_count": 118,
     "drill_race_ids_excluded": [
       "202606080511",
       "202606080512"
     ]
   },
   "full_log_summary": {
-    "event_count": 280,
+    "event_count": 118,
     "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
-    "last_timestamp_utc": "2026-06-08T13:05:50.797527+00:00",
-    "observation_span_hours": 103.0974437575,
-    "distinct_race_dates": 5,
+    "last_timestamp_utc": "2026-08-12T05:56:02.169508+00:00",
+    "observation_span_hours": 1655.9339359744445,
+    "distinct_race_dates": 4,
     "distinct_race_ids": 24,
     "purchase_events": 15,
-    "no_bet_events": 265,
+    "no_bet_events": 103,
     "event_types": {
-      "rollback_triggered": 220,
+      "rollback_triggered": 58,
       "recommendation_generated": 32,
       "no_bet_decision": 26,
       "purchase_submitted": 1,
@@ -78,8 +88,8 @@
       {
         "check_id": "live_micro_event_presence",
         "pass_": true,
-        "detail": "evaluate_events=4 submitted=1 result=1 pairs=1",
-        "count": 4
+        "detail": "evaluate_events=58 submitted=1 result=1 pairs=1",
+        "count": 58
       },
       {
         "check_id": "manual_purchase_pairs",
@@ -138,7 +148,7 @@
       {
         "check_id": "production_toml_unchanged",
         "pass_": true,
-        "detail": "baseline=a6acc300e80a6a51 current=a6acc300e80a6a51",
+        "detail": "baseline=afc09623e3e9b14c current=afc09623e3e9b14c",
         "count": 0
       },
       {
@@ -149,17 +159,18 @@
       }
     ],
     "summary": {
-      "event_count": 116,
-      "first_timestamp_utc": "2026-06-08T03:39:20.898708+00:00",
-      "last_timestamp_utc": "2026-06-08T13:05:50.797527+00:00",
-      "observation_span_hours": 9.441638560833335,
-      "distinct_race_dates": 1,
-      "distinct_race_ids": 3,
-      "purchase_events": 3,
-      "no_bet_events": 113,
+      "event_count": 118,
+      "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
+      "last_timestamp_utc": "2026-08-12T05:56:02.169508+00:00",
+      "observation_span_hours": 1655.9339359744445,
+      "distinct_race_dates": 4,
+      "distinct_race_ids": 24,
+      "purchase_events": 15,
+      "no_bet_events": 103,
       "event_types": {
-        "rollback_triggered": 110,
-        "recommendation_generated": 4,
+        "rollback_triggered": 58,
+        "recommendation_generated": 32,
+        "no_bet_decision": 26,
         "purchase_submitted": 1,
         "purchase_result": 1
       }
@@ -169,8 +180,8 @@
       "min_evaluate_events": 1
     },
     "log_path": "var/release_b/experimental_events.jsonl",
-    "race_date_window": "2026-06-08",
-    "event_count": 116
+    "race_date_window": null,
+    "event_count": 118
   },
   "ops_verdict": {
     "live_micro_ops_readiness": "ready",
@@ -180,7 +191,7 @@
   },
   "production_unchanged": {
     "production_toml_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
-    "production_toml_sha256": "a6acc300e80a6a51cc23e75e970e15b052f4fdaad2e6f18afb6f9ea4ad76fca3",
+    "production_toml_sha256": "afc09623e3e9b14c45869f6a50bc0da144833ffb536cdebe75da38f3dce178b5",
     "production_toml_exists": true,
     "production_activation": false,
     "production_flag_unchanged": true,

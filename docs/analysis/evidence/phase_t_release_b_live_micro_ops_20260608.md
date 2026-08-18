@@ -1,43 +1,54 @@
-# Phase T Release B — Live Micro Ops Review
+# Phase T Release B — Live Micro Manual Purchase Ops
 
-- generated_at: **2026-06-08**
-- race_date: **2026-06-08**
-- bootstrap: [`phase_t_release_b_live_micro_ops_20260608.md`](./phase_t_release_b_live_micro_ops_20260608.md)
+- generated_at: **2026-08-12**
+- handoff: [`phase_t_t6b_handoff_closure_20260608.md`](./phase_t_t6b_handoff_closure_20260608.md)
+- readiness: [`phase_t_release_b_live_micro_experiment_readiness_20260608.md`](./phase_t_release_b_live_micro_experiment_readiness_20260608.md)
 
 ## 0. Verdict
 
-| 項目                              | 結果                 |
-| --------------------------------- | -------------------- |
-| **release_b_manual_purchase_ops** | **PASS**             |
-| **live_micro_ops_readiness**      | **ready**            |
-| **ops_window_kind**               | `race_date_explicit` |
-| **race_date**                     | `2026-06-08`         |
+| 項目                              | 結果                                                         |
+| --------------------------------- | ------------------------------------------------------------ |
+| **live_micro_ops_readiness**      | **ready**                                                    |
+| **release_b_manual_purchase_ops** | **PASS**                                                     |
+| **real_betting_automation**       | **False**                                                    |
+| **manual_purchase_logging**       | **True**                                                     |
+| **candidate**                     | `t5_ft_pure_ext_a_positive_residual_v2a_top2_calibrated_v2c` |
+| **policy**                        | `top2_per_race`                                              |
 
-**要点**: 実運用後の JSONL を開催日単位で再監査した記録である。
-自動投票は行わない。
+**要点**: evaluate は dry-run 固定。JRA 投票は人手。API は submitted/result の JSONL 記録のみ。
 
-## 1. 監査窓
+## 1. 前提ゲート
 
-- window events: **116**
-- full log events: **280**
-- purchase_submitted (window): **1**
+- live micro readiness: **True**
+- T6-B handoff closed: **True**
+- runtime active: **True**
+
+## 2. 運用ドリル
+
+- evaluate races: **2**
+- manual purchase pairs: **1**
 - log path: `var/release_b/experimental_events.jsonl`
 
-## 2. ログ監査
+## 3. ログ監査
 
 - review verdict: **PASS**
-- purchase_events (window): **3**
-- event_types (window): {'rollback_triggered': 110, 'recommendation_generated': 4, 'purchase_submitted': 1, 'purchase_result': 1}
+- event_count: **118**
+- purchase_events: **15**
+- event_types: {'rollback_triggered': 58, 'recommendation_generated': 32, 'no_bet_decision': 26, 'purchase_submitted': 1, 'purchase_result': 1}
 
-## 3. 本番設定の非変更
+## 4. 開催日運用チェックリスト
 
-- portfolio TOML sha256: `a6acc300e80a6a51…`
+1. `GET /api/release-b/experimental/status` で rollback / budget を確認
+2. `POST /evaluate` (dry-run=true) で候補と skip 理由を確認
+3. ガード OK の馬のみ JRA で人手購入
+4. `POST /manual-purchase` phase=submitted を記録
+5. レース後 phase=result を記録
+6. 日次で JSONL 完全性・予算・rollback を確認
+7. 実運用後: `uv run task analysis:run-phase-t-release-b-live-micro-ops -- --mode review --race-date YYYY-MM-DD`
+
+## 5. 本番設定の非変更
+
+- portfolio TOML sha256: `afc09623e3e9b14c…`
 - production_activation: **False**
-
-## 4. 再実行
-
-```bash
-uv run task analysis:run-phase-t-release-b-live-micro-ops -- --mode review --race-date 2026-06-08
-```
 
 JSON 正本: `artifacts/monitoring/phase_t_release_b_live_micro_ops_20260608.json`

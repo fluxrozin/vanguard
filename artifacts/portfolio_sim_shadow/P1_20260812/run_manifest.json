@@ -1,0 +1,17 @@
+{
+  "phase": "P1",
+  "stage": "1.A_shadow_eval_prep",
+  "generated_at": "2026-08-12T17:56:07+09:00",
+  "prod_portfolio_toml": "configs/portfolio/budget_profile_5000_180000.toml",
+  "shadow_portfolio_toml": "configs/portfolio/budget_profile_5000_180000_shadow_kelly_full.toml",
+  "output_dirs": {
+    "prod": "artifacts/portfolio_sim_shadow/P1_20260812/prod",
+    "kelly_full": "artifacts/portfolio_sim_shadow/P1_20260812/kelly_full"
+  },
+  "next_steps": [
+    "週次パイプラインを prod TOML (staking_mode=fixed) で実行",
+    "同一週を shadow TOML (fractional_kelly, kelly_fraction=0.25) で --portfolio-config-path 指定して再実行",
+    "mvp_weekly_summary に --shadow-weekly-path で shadow 週次 JSON を渡す",
+    "scripts/compare_shadow_kelly_week.py で差分 JSON を生成"
+  ]
+}

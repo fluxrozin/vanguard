@@ -356,17 +356,18 @@ uv run task analysis:check-weekly-operation-status -- \
 
 #### 4.2.3 P7 shrink 乗数（guardrail_multiplier · 2026-06-09 開発実装）
 
-**開発レーンで `guardrail_multiplier` を実装した。** 週次シミュレーションとライブ推論の賭け金に、前週 `operation_recommendation` · auto-halt warn（0.5）· runtime `temporary_bet_size_scale` を合成した乗数を掛ける。
+**開発レーンで `guardrail_multiplier` を実装した。** 乗数の意味は経路ごとに分ける（2026-08-14 · 自己ラッチ防止）。
 
-| 項目           | 規則                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| 正本コード     | `src/vanguard/analysis/guardrail_multiplier.py` · `PortfolioParams.guardrail_multiplier` |
-| 週次配線       | `run_weekly_pipeline.py` — 券種別監査 JSON に乗数を記録                                  |
-| ライブ配線     | `prediction_service.py` — `_load_portfolio_params()` でマージ                            |
-| 本番 TOML      | **自動反映しない** — 開発モードではオフライン検証が正本                                  |
-| auto-halt 停止 | **変更なし** — §4.2.2 の「ライブ非配線」判断を維持                                       |
+| 項目               | 規則                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 正本コード         | `src/vanguard/analysis/guardrail_multiplier.py` · `PortfolioParams.guardrail_multiplier`                                                      |
+| 週次・見送り率監査 | **前週 stop/shrink を賭け金に載せない** — `build_weekly_portfolio_health_audit_context`。`race_decision` / `no_bet_rate` は TOML 戦略の健康度 |
+| 週次・監視記録     | `*_auto_halt_precheck.json` の `portfolio_health_audit.monitoring_would_apply_multiplier` に「掛けたら何倍か」だけ残す                        |
+| ライブ配線         | 週次乗数は **AUD-30 で削除済み** — 手動 `temporary_bet_size_scale` のみ（§4.2.3a）                                                            |
+| 本番 TOML          | **自動反映しない**                                                                                                                            |
+| 禁止（自己ラッチ） | 前週 `action=stop` → 監査シミュレーションを 0 円 → 見送り 100% → 再 stop、の循環                                                              |
 
-証跡: [`dev_lane_impl_batch_20260609.md`](../analysis/evidence/dev_lane_impl_batch_20260609.md)。
+証跡: [`dev_lane_impl_batch_20260609.md`](../analysis/evidence/dev_lane_impl_batch_20260609.md) · [`weekly_portfolio_health_audit_latch_prevention_20260814.md`](../analysis/evidence/weekly_portfolio_health_audit_latch_prevention_20260814.md)。
 
 #### 4.2.3a 本番ライブへの週次ガードレール適用（AUD-30 · 2026-06-20 削除完了）
 
@@ -403,15 +404,15 @@ uv run task analysis:check-weekly-operation-status -- \
 
 v2 PRO ライブ推論で **機械的に賭け金・経路を縮小/停止**する層を 1 表に固定する。
 
-| 層                     | 役割                                                                              | 既定                    | 環境変数 / 正本                                 |
-| ---------------------- | --------------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
-| 週次 shrink 乗数       | 前週 `operation_recommendation` + auto-halt warn を `guardrail_multiplier` に合成 | 週次 JSON 依存          | §4.2.3 · `guardrail_multiplier.py`              |
-| ライブ週次ガードレール | §4.2.3a — 本番賭け金への週次適用                                                  | **削除済み**（AUD-30）  | §4.2.3a · 監視のみ                              |
-| 手動賭け金 override    | `temporary_bet_size_scale` のみ `_compute_bet_amount` / MILP 後処理へ配線         | 有効（M-14）            | `apply_runtime_bet_size_override`               |
-| MILP 安全柵            | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減                       | 有効（M-13）            | `milp_selector.py`                              |
-| fallback サーキット    | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                            | **ON**（2026-06-12）    | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
-| 予算上限               | レース/日次/券種 cap                                                              | TOML + runtime override | `PortfolioParams`                               |
-| auto-halt 直接停止     | ライブ `staking_mode` 上書き                                                      | **OFF（意図的）**       | §4.2.2                                          |
+| 層                     | 役割                                                                      | 既定                    | 環境変数 / 正本                                 |
+| ---------------------- | ------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------- |
+| 週次 shrink 乗数       | 監視 would-apply のみ（見送り率監査の賭け金には載せない · 2026-08-14）    | 監視 JSON 依存          | §4.2.3 · `guardrail_multiplier.py`              |
+| ライブ週次ガードレール | §4.2.3a — 本番賭け金への週次適用                                          | **削除済み**（AUD-30）  | §4.2.3a · 監視のみ                              |
+| 手動賭け金 override    | `temporary_bet_size_scale` のみ `_compute_bet_amount` / MILP 後処理へ配線 | 有効（M-14）            | `apply_runtime_bet_size_override`               |
+| MILP 安全柵            | `staking_mode=halt` · `kelly_max_bet_per_ticket` · 乗数半減               | 有効（M-13）            | `milp_selector.py`                              |
+| fallback サーキット    | ML 失敗→パイプライン CSV フォールバックの連発で NO_BET                    | **ON**（2026-06-12）    | `VANGUARD_FALLBACK_CIRCUIT_ENABLED`（未設定=1） |
+| 予算上限               | レース/日次/券種 cap                                                      | TOML + runtime override | `PortfolioParams`                               |
+| auto-halt 直接停止     | ライブ `staking_mode` 上書き                                              | **OFF（意図的）**       | §4.2.2                                          |
 
 fallback サーキットが開いたときは `FALLBACK_CIRCUIT_OPEN` で NO_BET となる。手動点検完了まで `_fallback_circuit_open` をリセットすること（`invalidate_cache()` または API 再起動）。
 
@@ -520,8 +521,9 @@ uv run task app:verify-bet-type-spec-staging
 | 2. NAS 反映         | `git pull` → `bash scripts/deploy/deploy-vanguard.sh "${PROJECT_PATH}"`                   | `/health` 200                                                |
 | 3. NAS smoke        | `docker compose exec api uv run python scripts/smoke_tactic_preset_v3_staging.py`         | exit 0                                                       |
 | 4. 目視             | 管理者ログイン → `/race/[id]` で **U4 本線 3 択**（標準 / 利益最大 / 別券種）各で予測実行 | 各 snapshot `tactic_profile_version=v3`                      |
+| 5. 戦術別 KPI（影） | `uv run task ops:aud26-tactic-weekly-kpi`                                                 | JSON 出力 · 週次メモへ転記                                   |
 
-正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26**。
+正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26** · KPI 手順 [`aud26_tactic_weekly_kpi_procedure_20260815.md`](../analysis/evidence/aud26_tactic_weekly_kpi_procedure_20260815.md)。
 
 **禁止**: prod 週次 TOML 差替 · Phase Q 封印窓を採用根拠にした正式 GO 宣言 · `/pro/*` 復活。
 
@@ -866,7 +868,8 @@ flowchart TD
 
 **ロールバック**: `wf_default` または `shadow_dual` → 手順 4。TOML は触らない。
 
-正本: [`stage1_live_calibration_eval_lomo_prod_activation_20260730.md`](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md)
+正本: [`stage1_live_calibration_eval_lomo_prod_activation_20260730.md`](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md)  
+1 開催観察: [`eval_lomo_prod_one_meet_observation_20260816.md`](../analysis/evidence/eval_lomo_prod_one_meet_observation_20260816.md)（2026-08-16 · ロールバックなし）
 
 ### 5.2 予測品質の監査
 

@@ -1,6 +1,6 @@
 # Phase T Release B — Dry-run Log Review Gate
 
-- generated_at: **2026-08-07**
+- generated_at: **2026-08-12**
 - 前提: [`phase_t_release_b_dry_run_activation_20260605.md`](./phase_t_release_b_dry_run_activation_20260605.md)
 
 ## 0. Verdict
