@@ -1313,7 +1313,7 @@ def _run_portfolio_audit(
         staking_mode_for_simulation=params.staking_mode,
     )
     from vanguard.analysis.guardrail_multiplier import (
-        apply_combined_guardrail_multiplier,
+        build_weekly_portfolio_health_audit_context,
         load_prior_operation_recommendation,
     )
     from vanguard.analysis.portfolio_toml import load_effective_budget_dict, resolve_runtime_path
@@ -1325,12 +1325,18 @@ def _run_portfolio_audit(
     )
     override_path = resolve_runtime_path(settings_api.portfolio_runtime_override_path)
     runtime_effective = load_effective_budget_dict(override_path=override_path)
-    params = apply_combined_guardrail_multiplier(
+    # 見送り率・race_decision は TOML 戦略の健康度を測る。前週 stop 乗数は載せない (自己ラッチ防止)。
+    params, health_audit_meta = build_weekly_portfolio_health_audit_context(
         params,
         operation_recommendation=prior_op_rec,
         auto_halt_status=str(halt_precheck.get("status", "active")),
         runtime_effective=runtime_effective,
     )
+    halt_precheck = {
+        **halt_precheck,
+        "portfolio_health_audit": health_audit_meta,
+        "staking_mode_for_simulation": params.staking_mode,
+    }
     if halt_precheck["status"] != "active":
         logger.info(
             "auto_halt_monitoring",
@@ -1340,6 +1346,7 @@ def _run_portfolio_audit(
             should_halt=halt_precheck["should_halt"],
             staking_mode_for_simulation=params.staking_mode,
             prior_bet_count=halt_precheck["prior_bet_count"],
+            monitoring_would_apply_multiplier=health_audit_meta.get("monitoring_would_apply_multiplier"),
         )
 
     from vanguard.analysis.bet_type_calibrator import load_calibrators
@@ -1430,12 +1437,15 @@ def _run_portfolio_audit(
             reference_bankroll_jpy=float(params.kelly_bankroll),
             ruin_probability_mc=ruin_p,
         )
-        halt_precheck = build_auto_halt_precheck_audit(
-            week_label=week_label,
-            variant_label=variant_label,
-            history=refreshed_history,
-            staking_mode_for_simulation=params.staking_mode,
-        )
+        halt_precheck = {
+            **build_auto_halt_precheck_audit(
+                week_label=week_label,
+                variant_label=variant_label,
+                history=refreshed_history,
+                staking_mode_for_simulation=params.staking_mode,
+            ),
+            "portfolio_health_audit": health_audit_meta,
+        }
         halt_audit_path.write_text(
             json.dumps(halt_precheck, ensure_ascii=False, indent=2),
             encoding="utf-8",

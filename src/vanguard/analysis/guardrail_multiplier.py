@@ -242,6 +242,69 @@ def apply_runtime_bet_size_override(
     )
 
 
+def build_weekly_portfolio_health_audit_context(
+    params: PortfolioParams,
+    *,
+    operation_recommendation: Mapping[str, object] | None = None,
+    auto_halt_status: str | None = None,
+    runtime_effective: Mapping[str, object] | None = None,
+    shrink_on_auto_halt_warn: bool = True,
+) -> tuple[PortfolioParams, dict[str, object]]:
+    """見送り率・race_decision 用の週次監査 params と監視メタを返す.
+
+    前週 ``operation_recommendation`` / auto-halt の乗数は **監視記録のみ**とし、
+    監査シミュレーションの賭け金には載せない (停止→配分ゼロ→再停止の自己ラッチ防止).
+
+    手動 ``temporary_bet_size_scale`` も監査には載せない (戦略 TOML の健康度を測るため).
+
+    Args:
+        params: TOML から読んだ PortfolioParams.
+        operation_recommendation: 前週の運用推奨 (監視用).
+        auto_halt_status: auto-halt 状態 (監視用).
+        runtime_effective: runtime override (監視用の would-apply 計算にのみ使用).
+        shrink_on_auto_halt_warn: warn 時に 0.5 とするか.
+
+    Returns:
+        (監査用 params, 監視メタ dict). 監査用 params は乗数 1.0・元の staking_mode を維持する.
+    """
+    op_mult = resolve_guardrail_multiplier_from_operation_recommendation(operation_recommendation)
+    parts: list[float] = [op_mult]
+    if auto_halt_status is not None:
+        parts.append(
+            resolve_guardrail_multiplier_from_auto_halt_status(
+                status=auto_halt_status,
+                shrink_on_warn=shrink_on_auto_halt_warn,
+            )
+        )
+    parts.append(resolve_guardrail_multiplier_from_runtime_override(runtime_effective))
+    monitoring_would_apply = combine_guardrail_multipliers(*parts)
+    prior_action = (
+        str(operation_recommendation.get("action"))
+        if operation_recommendation and operation_recommendation.get("action") is not None
+        else None
+    )
+    meta: dict[str, object] = {
+        "health_audit_applies_weekly_guardrail": False,
+        "health_audit_guardrail_multiplier": 1.0,
+        "monitoring_would_apply_multiplier": monitoring_would_apply,
+        "would_halt_if_applied_to_audit": monitoring_would_apply <= 0.0,
+        "prior_operation_recommendation_action": prior_action,
+        "auto_halt_status": auto_halt_status,
+        "latch_prevention": True,
+        "latch_prevention_note": (
+            "見送り率算出の portfolio 監査は前週 stop/shrink 乗数を賭け金に載せない。監視用 would-apply のみ記録する。"
+        ),
+    }
+    logger.info(
+        "weekly_portfolio_health_audit_params",
+        health_audit_guardrail_multiplier=1.0,
+        monitoring_would_apply_multiplier=monitoring_would_apply,
+        prior_operation_action=prior_action,
+        auto_halt_status=auto_halt_status,
+    )
+    return params, meta
+
+
 def build_weekly_guardrail_monitoring_snapshot(
     *,
     monitoring_dir: Path = MVP_WEEKLY_DIR,

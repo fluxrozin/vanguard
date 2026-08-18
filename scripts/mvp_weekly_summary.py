@@ -24,6 +24,7 @@ from vanguard.analysis.ruin_probability import (
     per_bet_roi_from_stakes,
 )
 from vanguard.analysis.week_local_guardrail import build_guardrail_monitoring_for_week
+from vanguard.models.portfolio_no_bet_reason import resolve_race_level_primary_token
 from vanguard.services.pro_mode_stats_filter import exclude_play_from_mvp_weekly_bet_rows
 
 
@@ -662,6 +663,8 @@ def _build_no_bet_unavailable_payload(*, race_decision_path: Path, reason_code: 
         "no_bet_reason_top": reason_code,
         "no_bet_reason_distribution": {reason_code: 0},
         "no_bet_reason_distribution_by_bet_type": {bet_type: {reason_code: 0} for bet_type in NO_BET_BET_TYPES},
+        "no_bet_reason_primary_race_level": reason_code,
+        "no_bet_reason_primary_race_level_distribution": {},
         "consecutive_no_bet_races": 0,
         "grade_special_monitoring": {
             "target_grade_codes": sorted(GRADE_SPECIAL_TARGET_CODES),
@@ -1045,6 +1048,7 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
     reason_counter: collections.Counter[str] = collections.Counter()
     reason_counter_by_bet_type: dict[str, collections.Counter[str]] = {}
     no_bet_races_by_bet_type: collections.Counter[str] = collections.Counter()
+    race_level_primary_counter: collections.Counter[str] = collections.Counter()
     grade_target_total_races = 0
     grade_target_no_bet_races = 0
     grade_target_bet_races = 0
@@ -1053,6 +1057,8 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
     for row in ordered_rows:
         decision = row.get("decision", "").strip().upper()
         is_no_bet = decision == "NO_BET"
+        raw_reason = row.get("no_bet_reason", "").strip()
+        race_level_primary_counter[resolve_race_level_primary_token(raw_reason, decision=decision)] += 1
         grade_cd = row.get("grade_cd", "").strip().upper()
         is_grade_target = grade_cd in GRADE_SPECIAL_TARGET_CODES
         if is_grade_target:
@@ -1067,7 +1073,6 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
             no_bet_races += 1
             current_streak += 1
             max_streak = max(max_streak, current_streak)
-            raw_reason = row.get("no_bet_reason", "").strip()
             seen_bet_types: set[str] = set()
             for token in raw_reason.split("|"):
                 reason = token.strip()
@@ -1099,6 +1104,7 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
         for bet_type in NO_BET_BET_TYPES
     }
     no_bet_reason_top = reason_counter.most_common(1)[0][0] if reason_counter else ""
+    race_level_primary_top = race_level_primary_counter.most_common(1)[0][0] if race_level_primary_counter else ""
     reason_distribution_by_bet_type = {
         bet_type: dict(counter) for bet_type, counter in reason_counter_by_bet_type.items()
     }
@@ -1123,6 +1129,8 @@ def _extract_no_bet_monitoring(*, run_meta_path: Path, week_label: str, output_d
         "no_bet_reason_top": no_bet_reason_top,
         "no_bet_reason_distribution": dict(reason_counter),
         "no_bet_reason_distribution_by_bet_type": reason_distribution_by_bet_type,
+        "no_bet_reason_primary_race_level": race_level_primary_top,
+        "no_bet_reason_primary_race_level_distribution": dict(race_level_primary_counter),
         "consecutive_no_bet_races": int(max_streak),
         "grade_special_monitoring": {
             "target_grade_codes": sorted(GRADE_SPECIAL_TARGET_CODES),

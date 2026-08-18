@@ -284,6 +284,10 @@ def test_extract_no_bet_monitoring_from_race_decision_csv(tmp_path: Path) -> Non
     assert str(result["no_bet_reason_top"]) == "no_candidate"
     assert int(result["consecutive_no_bet_races"]) == 2
     assert result["no_bet_reason_distribution_by_bet_type"] == {"unknown": {"no_candidate": 2, "max_bet_per_day": 1}}
+    assert str(result["no_bet_reason_primary_race_level"]) in {"no_candidate", "max_bet_per_day", "BET"}
+    assert int(result["no_bet_reason_primary_race_level_distribution"]["BET"]) == 1
+    assert int(result["no_bet_reason_primary_race_level_distribution"]["no_candidate"]) == 2
+    assert int(result["no_bet_reason_primary_race_level_distribution"]["max_bet_per_day"]) == 1
 
 
 def test_extract_no_bet_monitoring_parses_reason_by_bet_type(tmp_path: Path) -> None:
