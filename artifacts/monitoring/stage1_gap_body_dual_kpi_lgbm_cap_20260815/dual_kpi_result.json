@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-08-15T05:00:34.944224+00:00",
+  "approach": "stage1_gap_body_dual_kpi_lgbm_cap",
+  "lane_id": "GAP-BODY-1",
+  "work_package": "GB-DKPI",
+  "models_dir": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_lgbm_cap/models",
+  "gap_result_path": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_lgbm_cap/gap_result.json",
+  "gap_verdict": {
+    "decision": "no_go",
+    "gap_p50": 0.07972294375184096,
+    "pass_rate_at_0_10": 0.41203703703703703,
+    "gap_zero_rate": 0.0,
+    "p50_go": false,
+    "pass_go": false,
+    "zero_ok": true,
+    "baseline_a_eval": {
+      "gap_p50": 0.061,
+      "pass_rate_at_0_10": 0.329,
+      "gap_zero_rate": 0.0,
+      "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+    }
+  },
+  "gap_pass": false,
+  "roi_verdict": {
+    "strict_all_weeks_non_inferior": false,
+    "relaxed_aggregate_and_le1_week_worse": false,
+    "weeks_worse_count": 3,
+    "week_rows": [
+      {
+        "week_label": "2026w30",
+        "primary_roi": 0.4198703703703704,
+        "shadow_roi": 0.32537906137184114,
+        "non_inferior": false
+      },
+      {
+        "week_label": "2026w31",
+        "primary_roi": 2.200878048780488,
+        "shadow_roi": 0.43938988095238096,
+        "non_inferior": false
+      },
+      {
+        "week_label": "2026w32",
+        "primary_roi": 1.7894637223974763,
+        "shadow_roi": 0.4850980392156863,
+        "non_inferior": false
+      }
+    ],
+    "roi_pass": false
+  },
+  "roi_pass": false,
+  "dual_decision": "no_go",
+  "weeks": {
+    "2026w30": {
+      "primary": {
+        "n_bets": 82.0,
+        "total_bet": 54000.0,
+        "total_return": 22673.0,
+        "roi": 0.4198703703703704
+      },
+      "shadow": {
+        "n_bets": 87.0,
+        "total_bet": 55400.0,
+        "total_return": 18026.0,
+        "roi": 0.32537906137184114
+      },
+      "regen": {
+        "week_label": "2026w30",
+        "n_races": 72,
+        "n_ok": 72,
+        "n_failed": 0,
+        "failed_sample": [],
+        "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w30_predictions_dual_lgbm_cap.csv"
+      }
+    },
+    "2026w31": {
+      "primary": {
+        "n_bets": 32.0,
+        "total_bet": 20500.0,
+        "total_return": 45118.0,
+        "roi": 2.200878048780488
+      },
+      "shadow": {
+        "n_bets": 105.0,
+        "total_bet": 67200.0,
+        "total_return": 29527.0,
+        "roi": 0.43938988095238096
+      },
+      "regen": {
+        "week_label": "2026w31",
+        "n_races": 72,
+        "n_ok": 72,
+        "n_failed": 0,
+        "failed_sample": [],
+        "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w31_predictions_dual_lgbm_cap.csv"
+      }
+    },
+    "2026w32": {
+      "primary": {
+        "n_bets": 54.0,
+        "total_bet": 31700.0,
+        "total_return": 56726.0,
+        "roi": 1.7894637223974763
+      },
+      "shadow": {
+        "n_bets": 100.0,
+        "total_bet": 66300.0,
+        "total_return": 32162.0,
+        "roi": 0.4850980392156863
+      },
+      "regen": {
+        "week_label": "2026w32",
+        "n_races": 72,
+        "n_ok": 72,
+        "n_failed": 0,
+        "failed_sample": [],
+        "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w32_predictions_dual_lgbm_cap.csv"
+      }
+    }
+  },
+  "aggregate": {
+    "primary": {
+      "n_bets": 168.0,
+      "total_bet": 106200.0,
+      "total_return": 124517.0,
+      "roi": 1.1724764595103578
+    },
+    "shadow": {
+      "n_bets": 292.0,
+      "total_bet": 188900.0,
+      "total_return": 79715.0,
+      "roi": 0.42199576495500263
+    },
+    "delta_roi": -0.7504806945553553,
+    "delta_n_bets": 124.0
+  },
+  "regen_meta": {
+    "2026w30": {
+      "week_label": "2026w30",
+      "n_races": 72,
+      "n_ok": 72,
+      "n_failed": 0,
+      "failed_sample": [],
+      "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w30_predictions_dual_lgbm_cap.csv"
+    },
+    "2026w31": {
+      "week_label": "2026w31",
+      "n_races": 72,
+      "n_ok": 72,
+      "n_failed": 0,
+      "failed_sample": [],
+      "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w31_predictions_dual_lgbm_cap.csv"
+    },
+    "2026w32": {
+      "week_label": "2026w32",
+      "n_races": 72,
+      "n_ok": 72,
+      "n_failed": 0,
+      "failed_sample": [],
+      "out_csv": "artifacts/monitoring/stage1_gap_body_dual_kpi_lgbm_cap_20260815/2026w32_predictions_dual_lgbm_cap.csv"
+    }
+  },
+  "production_toml_auto_apply": false,
+  "threshold_relaxation": false
+}

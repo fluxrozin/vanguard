@@ -1,0 +1,2162 @@
+[
+  {
+    "race_id": "202607250101",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08876238667510011
+    }
+  },
+  {
+    "race_id": "202607250102",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.16503456221198148
+    }
+  },
+  {
+    "race_id": "202607250103",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08740642025634002
+    }
+  },
+  {
+    "race_id": "202607250104",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0413396127681844
+    }
+  },
+  {
+    "race_id": "202607250105",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.14831573655103072
+    }
+  },
+  {
+    "race_id": "202607250106",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250107",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.04794973544973541
+    }
+  },
+  {
+    "race_id": "202607250108",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03322841792443171
+    }
+  },
+  {
+    "race_id": "202607250109",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.11708482676224607
+    }
+  },
+  {
+    "race_id": "202607250110",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01821373710774621
+    }
+  },
+  {
+    "race_id": "202607250111",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250112",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.122627998567848
+    }
+  },
+  {
+    "race_id": "202607250401",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250402",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250403",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.09664331097681741
+    }
+  },
+  {
+    "race_id": "202607250404",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.2044912470185861
+    }
+  },
+  {
+    "race_id": "202607250405",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1344027927853047
+    }
+  },
+  {
+    "race_id": "202607250406",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.09731228035440281
+    }
+  },
+  {
+    "race_id": "202607250407",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06919268314859381
+    }
+  },
+  {
+    "race_id": "202607250408",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250409",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250410",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.045563325563325624
+    }
+  },
+  {
+    "race_id": "202607250411",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0359642652241621
+    }
+  },
+  {
+    "race_id": "202607250412",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0634148930523857
+    }
+  },
+  {
+    "race_id": "202607250701",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1436396835057821
+    }
+  },
+  {
+    "race_id": "202607250702",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607250703",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19182068171644182
+    }
+  },
+  {
+    "race_id": "202607250704",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.027450627828223606
+    }
+  },
+  {
+    "race_id": "202607250705",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.14294038900700842
+    }
+  },
+  {
+    "race_id": "202607250706",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01821373710774621
+    }
+  },
+  {
+    "race_id": "202607250707",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19182068171644182
+    }
+  },
+  {
+    "race_id": "202607250708",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05487729683068199
+    }
+  },
+  {
+    "race_id": "202607250709",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.09664331097681741
+    }
+  },
+  {
+    "race_id": "202607250710",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.027450627828223606
+    }
+  },
+  {
+    "race_id": "202607250711",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1585922637920101
+    }
+  },
+  {
+    "race_id": "202607250712",
+    "week_label": "2026w30",
+    "race_date": "2026-07-25",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1436396835057821
+    }
+  },
+  {
+    "race_id": "202607260101",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0392254220456803
+    }
+  },
+  {
+    "race_id": "202607260102",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08740642025634002
+    }
+  },
+  {
+    "race_id": "202607260103",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.02832244008714596
+    }
+  },
+  {
+    "race_id": "202607260104",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.028522039757994805
+    }
+  },
+  {
+    "race_id": "202607260105",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0951773707396244
+    }
+  },
+  {
+    "race_id": "202607260106",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0359642652241621
+    }
+  },
+  {
+    "race_id": "202607260107",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1344027927853047
+    }
+  },
+  {
+    "race_id": "202607260108",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06986165252617921
+    }
+  },
+  {
+    "race_id": "202607260109",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06919268314859381
+    }
+  },
+  {
+    "race_id": "202607260110",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06919268314859381
+    }
+  },
+  {
+    "race_id": "202607260111",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.009236890720477398
+    }
+  },
+  {
+    "race_id": "202607260112",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03322841792443171
+    }
+  },
+  {
+    "race_id": "202607260401",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.14294038900700842
+    }
+  },
+  {
+    "race_id": "202607260402",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19182068171644182
+    }
+  },
+  {
+    "race_id": "202607260403",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0392254220456803
+    }
+  },
+  {
+    "race_id": "202607260404",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0897559023609446
+    }
+  },
+  {
+    "race_id": "202607260405",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1832482993197277
+    }
+  },
+  {
+    "race_id": "202607260406",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01821373710774621
+    }
+  },
+  {
+    "race_id": "202607260407",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0634148930523857
+    }
+  },
+  {
+    "race_id": "202607260408",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0359642652241621
+    }
+  },
+  {
+    "race_id": "202607260409",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0
+    }
+  },
+  {
+    "race_id": "202607260410",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06442740659608129
+    }
+  },
+  {
+    "race_id": "202607260411",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06334841628959278
+    }
+  },
+  {
+    "race_id": "202607260412",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1186054089279896
+    }
+  },
+  {
+    "race_id": "202607260701",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.173167801361634
+    }
+  },
+  {
+    "race_id": "202607260702",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.07627217553688137
+    }
+  },
+  {
+    "race_id": "202607260703",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0936423054070113
+    }
+  },
+  {
+    "race_id": "202607260704",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03322841792443171
+    }
+  },
+  {
+    "race_id": "202607260705",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0634148930523857
+    }
+  },
+  {
+    "race_id": "202607260706",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.060620300751879685
+    }
+  },
+  {
+    "race_id": "202607260707",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.15579767149150409
+    }
+  },
+  {
+    "race_id": "202607260708",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03322841792443171
+    }
+  },
+  {
+    "race_id": "202607260709",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1044142614601018
+    }
+  },
+  {
+    "race_id": "202607260710",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01821373710774621
+    }
+  },
+  {
+    "race_id": "202607260711",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05417800233190831
+    }
+  },
+  {
+    "race_id": "202607260712",
+    "week_label": "2026w30",
+    "race_date": "2026-07-26",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05487729683068199
+    }
+  },
+  {
+    "race_id": "202608010101",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.030219493557790855
+    }
+  },
+  {
+    "race_id": "202608010102",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0017333866095131933
+    }
+  },
+  {
+    "race_id": "202608010103",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.11365004179115672
+    }
+  },
+  {
+    "race_id": "202608010104",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.026426378338097495
+    }
+  },
+  {
+    "race_id": "202608010105",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.015317251108628416
+    }
+  },
+  {
+    "race_id": "202608010106",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.056839402033681694
+    }
+  },
+  {
+    "race_id": "202608010107",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05999857877787779
+    }
+  },
+  {
+    "race_id": "202608010108",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06174216376868319
+    }
+  },
+  {
+    "race_id": "202608010109",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0705204528107154
+    }
+  },
+  {
+    "race_id": "202608010110",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.04250578554433129
+    }
+  },
+  {
+    "race_id": "202608010111",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01759766347141481
+    }
+  },
+  {
+    "race_id": "202608010112",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0642912384293805
+    }
+  },
+  {
+    "race_id": "202608010401",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0205313765798458
+    }
+  },
+  {
+    "race_id": "202608010402",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1667795439350495
+    }
+  },
+  {
+    "race_id": "202608010403",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.04146573793197779
+    }
+  },
+  {
+    "race_id": "202608010404",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.001000614358043897
+    }
+  },
+  {
+    "race_id": "202608010405",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1406352489653183
+    }
+  },
+  {
+    "race_id": "202608010406",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0437327071657483
+    }
+  },
+  {
+    "race_id": "202608010407",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.012601088515525494
+    }
+  },
+  {
+    "race_id": "202608010408",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0287833968153286
+    }
+  },
+  {
+    "race_id": "202608010409",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.040054254534890615
+    }
+  },
+  {
+    "race_id": "202608010410",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.07553057279648699
+    }
+  },
+  {
+    "race_id": "202608010411",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0395659534867161
+    }
+  },
+  {
+    "race_id": "202608010412",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.007795064879031213
+    }
+  },
+  {
+    "race_id": "202608010701",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.09277417343970659
+    }
+  },
+  {
+    "race_id": "202608010702",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.16221456399665868
+    }
+  },
+  {
+    "race_id": "202608010703",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.15830021012149662
+    }
+  },
+  {
+    "race_id": "202608010704",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05320540691370389
+    }
+  },
+  {
+    "race_id": "202608010705",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.014546007207180384
+    }
+  },
+  {
+    "race_id": "202608010706",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.07367327434146428
+    }
+  },
+  {
+    "race_id": "202608010707",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0117892012006819
+    }
+  },
+  {
+    "race_id": "202608010708",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0674734541850244
+    }
+  },
+  {
+    "race_id": "202608010709",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.09725306183688628
+    }
+  },
+  {
+    "race_id": "202608010710",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1042641487085891
+    }
+  },
+  {
+    "race_id": "202608010711",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0715302195266353
+    }
+  },
+  {
+    "race_id": "202608010712",
+    "week_label": "2026w31",
+    "race_date": "2026-08-01",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05490564593454811
+    }
+  },
+  {
+    "race_id": "202608020101",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.012687231768565996
+    }
+  },
+  {
+    "race_id": "202608020102",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.010305739497985092
+    }
+  },
+  {
+    "race_id": "202608020103",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06606217614082208
+    }
+  },
+  {
+    "race_id": "202608020104",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03949722113024551
+    }
+  },
+  {
+    "race_id": "202608020105",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.006452043447150807
+    }
+  },
+  {
+    "race_id": "202608020106",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.00679661339245291
+    }
+  },
+  {
+    "race_id": "202608020107",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.04531218722000331
+    }
+  },
+  {
+    "race_id": "202608020108",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.11685591665994283
+    }
+  },
+  {
+    "race_id": "202608020109",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.2279834959630455
+    }
+  },
+  {
+    "race_id": "202608020110",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0035687699007161122
+    }
+  },
+  {
+    "race_id": "202608020111",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01962209513093044
+    }
+  },
+  {
+    "race_id": "202608020112",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.00627205592064739
+    }
+  },
+  {
+    "race_id": "202608020401",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06032191236426099
+    }
+  },
+  {
+    "race_id": "202608020402",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1405883595960421
+    }
+  },
+  {
+    "race_id": "202608020403",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.11870859967729991
+    }
+  },
+  {
+    "race_id": "202608020404",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.002437176946075502
+    }
+  },
+  {
+    "race_id": "202608020405",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1562212504911854
+    }
+  },
+  {
+    "race_id": "202608020406",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.011009859379052495
+    }
+  },
+  {
+    "race_id": "202608020407",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0798475161750381
+    }
+  },
+  {
+    "race_id": "202608020408",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.013256716661027595
+    }
+  },
+  {
+    "race_id": "202608020409",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0030166480232867027
+    }
+  },
+  {
+    "race_id": "202608020410",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.020983912605013505
+    }
+  },
+  {
+    "race_id": "202608020411",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.161923358939207
+    }
+  },
+  {
+    "race_id": "202608020412",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.011814631889584308
+    }
+  },
+  {
+    "race_id": "202608020701",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.12059525467400803
+    }
+  },
+  {
+    "race_id": "202608020702",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.12081350659253992
+    }
+  },
+  {
+    "race_id": "202608020703",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1030923534544409
+    }
+  },
+  {
+    "race_id": "202608020704",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.014015848341771803
+    }
+  },
+  {
+    "race_id": "202608020705",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.009114883034345503
+    }
+  },
+  {
+    "race_id": "202608020706",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19428045253594278
+    }
+  },
+  {
+    "race_id": "202608020707",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.04618046299592832
+    }
+  },
+  {
+    "race_id": "202608020708",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05560801431257539
+    }
+  },
+  {
+    "race_id": "202608020709",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08918091083414162
+    }
+  },
+  {
+    "race_id": "202608020710",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06597160027275728
+    }
+  },
+  {
+    "race_id": "202608020711",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0551765359369672
+    }
+  },
+  {
+    "race_id": "202608020712",
+    "week_label": "2026w31",
+    "race_date": "2026-08-02",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.10399980623711888
+    }
+  },
+  {
+    "race_id": "202608080101",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.040711273125443995
+    }
+  },
+  {
+    "race_id": "202608080102",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.009769497369497906
+    }
+  },
+  {
+    "race_id": "202608080103",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.014081729105020702
+    }
+  },
+  {
+    "race_id": "202608080104",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03083207825376519
+    }
+  },
+  {
+    "race_id": "202608080105",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05727129093307509
+    }
+  },
+  {
+    "race_id": "202608080106",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.012828845643009207
+    }
+  },
+  {
+    "race_id": "202608080107",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.14128634344643376
+    }
+  },
+  {
+    "race_id": "202608080108",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1819777141916749
+    }
+  },
+  {
+    "race_id": "202608080109",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.039802989984825995
+    }
+  },
+  {
+    "race_id": "202608080110",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0663836414091388
+    }
+  },
+  {
+    "race_id": "202608080111",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.02146582217107801
+    }
+  },
+  {
+    "race_id": "202608080112",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05633915948485119
+    }
+  },
+  {
+    "race_id": "202608080401",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0009173217455181043
+    }
+  },
+  {
+    "race_id": "202608080402",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.038356150601664696
+    }
+  },
+  {
+    "race_id": "202608080403",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1437107067311036
+    }
+  },
+  {
+    "race_id": "202608080404",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03744248901799291
+    }
+  },
+  {
+    "race_id": "202608080405",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0909038018375887
+    }
+  },
+  {
+    "race_id": "202608080406",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.15059779893991374
+    }
+  },
+  {
+    "race_id": "202608080407",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1839866977220519
+    }
+  },
+  {
+    "race_id": "202608080408",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.004632558009659712
+    }
+  },
+  {
+    "race_id": "202608080409",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.044300173808592816
+    }
+  },
+  {
+    "race_id": "202608080410",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19034802133322
+    }
+  },
+  {
+    "race_id": "202608080411",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.024779180586014915
+    }
+  },
+  {
+    "race_id": "202608080412",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.15835479120117169
+    }
+  },
+  {
+    "race_id": "202608080701",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.028544745517695702
+    }
+  },
+  {
+    "race_id": "202608080702",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.28826863702150807
+    }
+  },
+  {
+    "race_id": "202608080703",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.12256163073848861
+    }
+  },
+  {
+    "race_id": "202608080704",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.23976121559281668
+    }
+  },
+  {
+    "race_id": "202608080705",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.003639249819133411
+    }
+  },
+  {
+    "race_id": "202608080706",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1290924503467766
+    }
+  },
+  {
+    "race_id": "202608080707",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.30367628651334433
+    }
+  },
+  {
+    "race_id": "202608080708",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.012760059326921896
+    }
+  },
+  {
+    "race_id": "202608080709",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06772541110098998
+    }
+  },
+  {
+    "race_id": "202608080710",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0370836225455831
+    }
+  },
+  {
+    "race_id": "202608080711",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.008158148966840306
+    }
+  },
+  {
+    "race_id": "202608080712",
+    "week_label": "2026w32",
+    "race_date": "2026-08-08",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0931547207262872
+    }
+  },
+  {
+    "race_id": "202608090101",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0725534229078891
+    }
+  },
+  {
+    "race_id": "202608090102",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08369110026043478
+    }
+  },
+  {
+    "race_id": "202608090103",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.013728973514530604
+    }
+  },
+  {
+    "race_id": "202608090104",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.010268694549928
+    }
+  },
+  {
+    "race_id": "202608090105",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.013152874382550792
+    }
+  },
+  {
+    "race_id": "202608090106",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.022664556912264405
+    }
+  },
+  {
+    "race_id": "202608090107",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.006401241190053003
+    }
+  },
+  {
+    "race_id": "202608090108",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.005164530765185776
+    }
+  },
+  {
+    "race_id": "202608090109",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.003653615383883091
+    }
+  },
+  {
+    "race_id": "202608090110",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.008420387684945907
+    }
+  },
+  {
+    "race_id": "202608090111",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0032218402386975376
+    }
+  },
+  {
+    "race_id": "202608090112",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1598735062872065
+    }
+  },
+  {
+    "race_id": "202608090401",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0429847585711271
+    }
+  },
+  {
+    "race_id": "202608090402",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0934824003016422
+    }
+  },
+  {
+    "race_id": "202608090403",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1509728810390065
+    }
+  },
+  {
+    "race_id": "202608090404",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.030131235262117792
+    }
+  },
+  {
+    "race_id": "202608090405",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.07875570086333344
+    }
+  },
+  {
+    "race_id": "202608090406",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.03566358223841809
+    }
+  },
+  {
+    "race_id": "202608090407",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.039899614732859384
+    }
+  },
+  {
+    "race_id": "202608090408",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1584621322984933
+    }
+  },
+  {
+    "race_id": "202608090409",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.06195939052564331
+    }
+  },
+  {
+    "race_id": "202608090410",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.31714591834009465
+    }
+  },
+  {
+    "race_id": "202608090411",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.15644314620855151
+    }
+  },
+  {
+    "race_id": "202608090412",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.1258522387774033
+    }
+  },
+  {
+    "race_id": "202608090701",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.19606018867497355
+    }
+  },
+  {
+    "race_id": "202608090702",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.01347430772708852
+    }
+  },
+  {
+    "race_id": "202608090703",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.126199602758903
+    }
+  },
+  {
+    "race_id": "202608090704",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08269529231960551
+    }
+  },
+  {
+    "race_id": "202608090705",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.05231739304710141
+    }
+  },
+  {
+    "race_id": "202608090706",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.2243180745197312
+    }
+  },
+  {
+    "race_id": "202608090707",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.13529787688893652
+    }
+  },
+  {
+    "race_id": "202608090708",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.22142217470643108
+    }
+  },
+  {
+    "race_id": "202608090709",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.08193518679686329
+    }
+  },
+  {
+    "race_id": "202608090710",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.046315554832407624
+    }
+  },
+  {
+    "race_id": "202608090711",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.0018313018700027994
+    }
+  },
+  {
+    "race_id": "202608090712",
+    "week_label": "2026w32",
+    "race_date": "2026-08-09",
+    "status": "inference_failed",
+    "ml_status": "missing_features",
+    "gaps_by_variant": {
+      "weekly_csv_pred_proba": 0.23799068264112158
+    }
+  }
+]

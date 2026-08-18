@@ -1,0 +1,487 @@
+{
+  "generated_at": "2026-08-15T02:24:12.868660+00:00",
+  "approach": "stage1_gap_body_objective_smoke",
+  "lane_id": "GAP-BODY-1",
+  "config_path": "configs/backtest/layer1_pure_wf_gap_body_obj_sqrt_smoke_20260815.toml",
+  "run_name": "layer1_pure_wf_gap_body_obj_sqrt_smoke_20260815",
+  "assemble": {
+    "shadow_models_dir": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_sqrt/models",
+    "copied": [
+      "stage1_model.joblib",
+      "stage1_calibrator.joblib",
+      "stage1_te_maps.joblib",
+      "stage1_feature_columns.json",
+      "stage1_calibrator_eval_lomo_platt.joblib"
+    ],
+    "n_features": 70,
+    "eval_lomo_copied": true,
+    "ranker_present": false
+  },
+  "baseline_a_eval": {
+    "gap_p50": 0.061,
+    "pass_rate_at_0_10": 0.329,
+    "gap_zero_rate": 0.0,
+    "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+  },
+  "verdict": {
+    "decision": "no_go",
+    "gap_p50": 0.011195266279760578,
+    "pass_rate_at_0_10": 0.009259259259259259,
+    "gap_zero_rate": 0.0,
+    "p50_go": false,
+    "pass_go": false,
+    "zero_ok": true,
+    "baseline_a_eval": {
+      "gap_p50": 0.061,
+      "pass_rate_at_0_10": 0.329,
+      "gap_zero_rate": 0.0,
+      "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+    }
+  },
+  "gap": {
+    "summary": {
+      "n_races_total": 216,
+      "n_races_ok": 216,
+      "n_races_failed": 0,
+      "summary_by_variant": {
+        "weekly_csv_pred_proba": {
+          "n_races": 216,
+          "gap_p50": 0.05705534648337839,
+          "gap_p90": 0.16206896146793284,
+          "gap_mean": 0.07452094404654776,
+          "gap_zero_rate": 0.037037037037037035,
+          "min_confidence_gap_fire_rate": 0.7175925925925926,
+          "threshold_pass_rates": {
+            "0.10": {
+              "pass_count": 61,
+              "pass_rate": 0.2824074074074074,
+              "threshold": 0.1
+            },
+            "0.07": {
+              "pass_count": 87,
+              "pass_rate": 0.4027777777777778,
+              "threshold": 0.07
+            },
+            "0.05": {
+              "pass_count": 118,
+              "pass_rate": 0.5462962962962963,
+              "threshold": 0.05
+            }
+          }
+        },
+        "raw_normalized": {
+          "n_races": 216,
+          "gap_p50": 0.0043021355731209035,
+          "gap_p90": 0.015916060231700037,
+          "gap_mean": 0.006886272312441389,
+          "gap_zero_rate": 0.0,
+          "min_confidence_gap_fire_rate": 1.0,
+          "threshold_pass_rates": {
+            "0.10": {
+              "pass_count": 0,
+              "pass_rate": 0.0,
+              "threshold": 0.1
+            },
+            "0.07": {
+              "pass_count": 0,
+              "pass_rate": 0.0,
+              "threshold": 0.07
+            },
+            "0.05": {
+              "pass_count": 1,
+              "pass_rate": 0.004629629629629629,
+              "threshold": 0.05
+            }
+          }
+        },
+        "wf_default": {
+          "n_races": 216,
+          "gap_p50": 0.0,
+          "gap_p90": 0.06865669430842856,
+          "gap_mean": 0.022082449408786734,
+          "gap_zero_rate": 0.5925925925925926,
+          "min_confidence_gap_fire_rate": 0.9768518518518519,
+          "threshold_pass_rates": {
+            "0.10": {
+              "pass_count": 5,
+              "pass_rate": 0.023148148148148147,
+              "threshold": 0.1
+            },
+            "0.07": {
+              "pass_count": 21,
+              "pass_rate": 0.09722222222222222,
+              "threshold": 0.07
+            },
+            "0.05": {
+              "pass_count": 48,
+              "pass_rate": 0.2222222222222222,
+              "threshold": 0.05
+            }
+          }
+        },
+        "eval_lomo_platt": {
+          "n_races": 216,
+          "gap_p50": 0.011195266279760578,
+          "gap_p90": 0.042964976570557006,
+          "gap_mean": 0.018708958775709224,
+          "gap_zero_rate": 0.0,
+          "min_confidence_gap_fire_rate": 0.9907407407407407,
+          "threshold_pass_rates": {
+            "0.10": {
+              "pass_count": 2,
+              "pass_rate": 0.009259259259259259,
+              "threshold": 0.1
+            },
+            "0.07": {
+              "pass_count": 9,
+              "pass_rate": 0.041666666666666664,
+              "threshold": 0.07
+            },
+            "0.05": {
+              "pass_count": 16,
+              "pass_rate": 0.07407407407407407,
+              "threshold": 0.05
+            }
+          }
+        }
+      },
+      "eval_lomo_gap_improved_vs_wf_count": 144,
+      "eval_lomo_gap_improved_vs_wf_rate": 0.6666666666666666
+    },
+    "summary_by_week": {
+      "2026w30": {
+        "n_races_total": 72,
+        "n_races_ok": 72,
+        "n_races_failed": 0,
+        "summary_by_variant": {
+          "weekly_csv_pred_proba": {
+            "n_races": 72,
+            "gap_p50": 0.0634148930523857,
+            "gap_p90": 0.1583128045619595,
+            "gap_mean": 0.07563597774175372,
+            "gap_zero_rate": 0.1111111111111111,
+            "min_confidence_gap_fire_rate": 0.7222222222222222,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 20,
+                "pass_rate": 0.2777777777777778,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 30,
+                "pass_rate": 0.4166666666666667,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 43,
+                "pass_rate": 0.5972222222222222,
+                "threshold": 0.05
+              }
+            }
+          },
+          "raw_normalized": {
+            "n_races": 72,
+            "gap_p50": 0.003972873823559285,
+            "gap_p90": 0.015773536043215373,
+            "gap_mean": 0.006993767295156661,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 1.0,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.05
+              }
+            }
+          },
+          "wf_default": {
+            "n_races": 72,
+            "gap_p50": 0.0,
+            "gap_p90": 0.07961393233124632,
+            "gap_mean": 0.02576245135536539,
+            "gap_zero_rate": 0.5277777777777778,
+            "min_confidence_gap_fire_rate": 0.9583333333333334,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 3,
+                "pass_rate": 0.041666666666666664,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 9,
+                "pass_rate": 0.125,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 17,
+                "pass_rate": 0.2361111111111111,
+                "threshold": 0.05
+              }
+            }
+          },
+          "eval_lomo_platt": {
+            "n_races": 72,
+            "gap_p50": 0.010835388653152277,
+            "gap_p90": 0.04300253433757813,
+            "gap_mean": 0.01898528351305519,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 0.9861111111111112,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 1,
+                "pass_rate": 0.013888888888888888,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 3,
+                "pass_rate": 0.041666666666666664,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 6,
+                "pass_rate": 0.08333333333333333,
+                "threshold": 0.05
+              }
+            }
+          }
+        },
+        "eval_lomo_gap_improved_vs_wf_count": 44,
+        "eval_lomo_gap_improved_vs_wf_rate": 0.6111111111111112
+      },
+      "2026w31": {
+        "n_races_total": 72,
+        "n_races_ok": 72,
+        "n_races_failed": 0,
+        "summary_by_variant": {
+          "weekly_csv_pred_proba": {
+            "n_races": 72,
+            "gap_p50": 0.054055526424126,
+            "gap_p90": 0.14063056002839067,
+            "gap_mean": 0.061955859468887896,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 0.7638888888888888,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 17,
+                "pass_rate": 0.2361111111111111,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 25,
+                "pass_rate": 0.3472222222222222,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 37,
+                "pass_rate": 0.5138888888888888,
+                "threshold": 0.05
+              }
+            }
+          },
+          "raw_normalized": {
+            "n_races": 72,
+            "gap_p50": 0.0047234152453682135,
+            "gap_p90": 0.016662620528235972,
+            "gap_mean": 0.007214094977954803,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 1.0,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.05
+              }
+            }
+          },
+          "wf_default": {
+            "n_races": 72,
+            "gap_p50": 0.0,
+            "gap_p90": 0.07014191081557138,
+            "gap_mean": 0.02132734250808251,
+            "gap_zero_rate": 0.625,
+            "min_confidence_gap_fire_rate": 0.9861111111111112,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 1,
+                "pass_rate": 0.013888888888888888,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 8,
+                "pass_rate": 0.1111111111111111,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 16,
+                "pass_rate": 0.2222222222222222,
+                "threshold": 0.05
+              }
+            }
+          },
+          "eval_lomo_platt": {
+            "n_races": 72,
+            "gap_p50": 0.012789847662540946,
+            "gap_p90": 0.04845849916063502,
+            "gap_mean": 0.01980046702831537,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 1.0,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 4,
+                "pass_rate": 0.05555555555555555,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 7,
+                "pass_rate": 0.09722222222222222,
+                "threshold": 0.05
+              }
+            }
+          }
+        },
+        "eval_lomo_gap_improved_vs_wf_count": 52,
+        "eval_lomo_gap_improved_vs_wf_rate": 0.7222222222222222
+      },
+      "2026w32": {
+        "n_races_total": 72,
+        "n_races_ok": 72,
+        "n_races_failed": 0,
+        "summary_by_variant": {
+          "weekly_csv_pred_proba": {
+            "n_races": 72,
+            "gap_p50": 0.05680522520896314,
+            "gap_p90": 0.19548897194079817,
+            "gap_mean": 0.08597099492900166,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 0.6666666666666666,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 24,
+                "pass_rate": 0.3333333333333333,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 32,
+                "pass_rate": 0.4444444444444444,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 38,
+                "pass_rate": 0.5277777777777778,
+                "threshold": 0.05
+              }
+            }
+          },
+          "raw_normalized": {
+            "n_races": 72,
+            "gap_p50": 0.0040300123494163426,
+            "gap_p90": 0.013896027949242907,
+            "gap_mean": 0.006450954664212702,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 1.0,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 0,
+                "pass_rate": 0.0,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 1,
+                "pass_rate": 0.013888888888888888,
+                "threshold": 0.05
+              }
+            }
+          },
+          "wf_default": {
+            "n_races": 72,
+            "gap_p50": 0.0,
+            "gap_p90": 0.06166184840762667,
+            "gap_mean": 0.019157554362912294,
+            "gap_zero_rate": 0.625,
+            "min_confidence_gap_fire_rate": 0.9861111111111112,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 1,
+                "pass_rate": 0.013888888888888888,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 4,
+                "pass_rate": 0.05555555555555555,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 15,
+                "pass_rate": 0.20833333333333334,
+                "threshold": 0.05
+              }
+            }
+          },
+          "eval_lomo_platt": {
+            "n_races": 72,
+            "gap_p50": 0.010724397847140757,
+            "gap_p90": 0.04018920589977466,
+            "gap_mean": 0.017341125785757115,
+            "gap_zero_rate": 0.0,
+            "min_confidence_gap_fire_rate": 0.9861111111111112,
+            "threshold_pass_rates": {
+              "0.10": {
+                "pass_count": 1,
+                "pass_rate": 0.013888888888888888,
+                "threshold": 0.1
+              },
+              "0.07": {
+                "pass_count": 2,
+                "pass_rate": 0.027777777777777776,
+                "threshold": 0.07
+              },
+              "0.05": {
+                "pass_count": 3,
+                "pass_rate": 0.041666666666666664,
+                "threshold": 0.05
+              }
+            }
+          }
+        },
+        "eval_lomo_gap_improved_vs_wf_count": 48,
+        "eval_lomo_gap_improved_vs_wf_rate": 0.6666666666666666
+      }
+    },
+    "n_jobs": 216,
+    "production_min_confidence_gap": 0.09963795977435588
+  },
+  "gap_race_rows_path": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_sqrt/gap_race_rows.json",
+  "production_toml_auto_apply": false,
+  "promote_models_to_canonical": false,
+  "objective_variant": "obj_sqrt"
+}

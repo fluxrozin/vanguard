@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-08-15T02:48:22.565483+00:00",
+  "approach": "stage1_gap_body_objective_smoke",
+  "lane_id": "GAP-BODY-1",
+  "work_package": "GB-2",
+  "variants": {
+    "obj_sqrt": {
+      "config_path": "configs/backtest/layer1_pure_wf_gap_body_obj_sqrt_smoke_20260815.toml",
+      "out_root": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_sqrt",
+      "verdict": {
+        "decision": "no_go",
+        "gap_p50": 0.011195266279760578,
+        "pass_rate_at_0_10": 0.009259259259259259,
+        "gap_zero_rate": 0.0,
+        "p50_go": false,
+        "pass_go": false,
+        "zero_ok": true,
+        "baseline_a_eval": {
+          "gap_p50": 0.061,
+          "pass_rate_at_0_10": 0.329,
+          "gap_zero_rate": 0.0,
+          "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+        }
+      }
+    },
+    "obj_lgbm_cap": {
+      "config_path": "configs/backtest/layer1_pure_wf_gap_body_obj_lgbm_cap_smoke_20260815.toml",
+      "out_root": "artifacts/monitoring/stage1_gap_body_objective_shadow_20260815/obj_lgbm_cap",
+      "verdict": {
+        "decision": "no_go",
+        "gap_p50": 0.07972294375184096,
+        "pass_rate_at_0_10": 0.41203703703703703,
+        "gap_zero_rate": 0.0,
+        "p50_go": false,
+        "pass_go": false,
+        "zero_ok": true,
+        "baseline_a_eval": {
+          "gap_p50": 0.061,
+          "pass_rate_at_0_10": 0.329,
+          "gap_zero_rate": 0.0,
+          "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+        }
+      }
+    }
+  },
+  "any_go_or_conditional": false,
+  "production_toml_auto_apply": false,
+  "promote_models_to_canonical": false
+}

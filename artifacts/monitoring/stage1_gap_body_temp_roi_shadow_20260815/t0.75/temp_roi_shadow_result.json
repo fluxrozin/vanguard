@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-08-15T04:47:47.676227+00:00",
+  "approach": "stage1_gap_body_temp_roi_shadow",
+  "lane_id": "GAP-BODY-1",
+  "work_package": "GB-ROI",
+  "temperature": 0.75,
+  "variant_label": "shadow_temp0p75",
+  "week_labels": [
+    "2026w30",
+    "2026w31",
+    "2026w32"
+  ],
+  "portfolio_config_path": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "weeks": {
+    "2026w30": {
+      "predictions_path": "artifacts/monitoring/stage1_gap_body_temp_roi_shadow_20260815/t0.75/2026w30_predictions_temp0.75.csv",
+      "shadow_metrics_path": "artifacts/monitoring/mvp_weekly/2026w30_shadow_temp0p75_metrics_by_bet_type.json",
+      "primary": {
+        "n_bets": 82.0,
+        "total_bet": 54000.0,
+        "total_return": 22673.0,
+        "roi": 0.4198703703703704
+      },
+      "shadow": {
+        "n_bets": 53.0,
+        "total_bet": 35600.0,
+        "total_return": 7703.0,
+        "roi": 0.21637640449438203
+      },
+      "primary_week_json": {
+        "n_bets": 5,
+        "roi_proxy_corrected": 0.7,
+        "no_bet_rate": 0.7361111111111112
+      }
+    },
+    "2026w31": {
+      "predictions_path": "artifacts/monitoring/stage1_gap_body_temp_roi_shadow_20260815/t0.75/2026w31_predictions_temp0.75.csv",
+      "shadow_metrics_path": "artifacts/monitoring/mvp_weekly/2026w31_shadow_temp0p75_metrics_by_bet_type.json",
+      "primary": {
+        "n_bets": 32.0,
+        "total_bet": 20500.0,
+        "total_return": 45118.0,
+        "roi": 2.200878048780488
+      },
+      "shadow": {
+        "n_bets": 85.0,
+        "total_bet": 53400.0,
+        "total_return": 100567.0,
+        "roi": 1.8832771535580524
+      },
+      "primary_week_json": {
+        "n_bets": 4,
+        "roi_proxy_corrected": 0.825,
+        "no_bet_rate": 0.8611111111111112
+      }
+    },
+    "2026w32": {
+      "predictions_path": "artifacts/monitoring/stage1_gap_body_temp_roi_shadow_20260815/t0.75/2026w32_predictions_temp0.75.csv",
+      "shadow_metrics_path": "artifacts/monitoring/mvp_weekly/2026w32_shadow_temp0p75_metrics_by_bet_type.json",
+      "primary": {
+        "n_bets": 54.0,
+        "total_bet": 31700.0,
+        "total_return": 56726.0,
+        "roi": 1.7894637223974763
+      },
+      "shadow": {
+        "n_bets": 92.0,
+        "total_bet": 58800.0,
+        "total_return": 72566.0,
+        "roi": 1.2341156462585035
+      },
+      "primary_week_json": {
+        "n_bets": 3,
+        "roi_proxy_corrected": 0.0,
+        "no_bet_rate": 0.7083333333333334
+      }
+    }
+  },
+  "aggregate": {
+    "primary": {
+      "n_bets": 168.0,
+      "total_bet": 106200.0,
+      "total_return": 124517.0,
+      "roi": 1.1724764595103578
+    },
+    "shadow": {
+      "n_bets": 230.0,
+      "total_bet": 147800.0,
+      "total_return": 180836.0,
+      "roi": 1.2235182679296346
+    },
+    "delta_roi": 0.051041808419276746,
+    "delta_n_bets": 62.0,
+    "delta_total_bet": 41600.0
+  },
+  "production_toml_auto_apply": false,
+  "temperature_prod_enable": false,
+  "threshold_relaxation": false
+}

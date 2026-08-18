@@ -1,0 +1,256 @@
+{
+  "temperatures": {
+    "0.80": {
+      "aggregate": {
+        "primary": {
+          "n_bets": 168.0,
+          "total_bet": 106200.0,
+          "total_return": 124517.0,
+          "roi": 1.1724764595103578
+        },
+        "shadow": {
+          "n_bets": 190.0,
+          "total_bet": 122800.0,
+          "total_return": 171273.0,
+          "roi": 1.3947312703583061
+        },
+        "delta_roi": 0.2222548108479483,
+        "delta_n_bets": 22.0,
+        "delta_total_bet": 16600.0
+      },
+      "weeks": {
+        "2026w30": {
+          "primary": {
+            "n_bets": 82.0,
+            "total_bet": 54000.0,
+            "total_return": 22673.0,
+            "roi": 0.4198703703703704
+          },
+          "shadow": {
+            "n_bets": 36.0,
+            "total_bet": 23600.0,
+            "total_return": 7703.0,
+            "roi": 0.32639830508474577
+          }
+        },
+        "2026w31": {
+          "primary": {
+            "n_bets": 32.0,
+            "total_bet": 20500.0,
+            "total_return": 45118.0,
+            "roi": 2.200878048780488
+          },
+          "shadow": {
+            "n_bets": 79.0,
+            "total_bet": 52200.0,
+            "total_return": 90654.0,
+            "roi": 1.7366666666666666
+          }
+        },
+        "2026w32": {
+          "primary": {
+            "n_bets": 54.0,
+            "total_bet": 31700.0,
+            "total_return": 56726.0,
+            "roi": 1.7894637223974763
+          },
+          "shadow": {
+            "n_bets": 75.0,
+            "total_bet": 47000.0,
+            "total_return": 72916.0,
+            "roi": 1.551404255319149
+          }
+        }
+      }
+    },
+    "0.85": {
+      "aggregate": {
+        "primary": {
+          "n_bets": 168.0,
+          "total_bet": 106200.0,
+          "total_return": 124517.0,
+          "roi": 1.1724764595103578
+        },
+        "shadow": {
+          "n_bets": 176.0,
+          "total_bet": 115900.0,
+          "total_return": 74990.0,
+          "roi": 0.64702329594478
+        },
+        "delta_roi": -0.5254531635655778,
+        "delta_n_bets": 8.0,
+        "delta_total_bet": 9700.0
+      },
+      "weeks": {
+        "2026w30": {
+          "primary": {
+            "n_bets": 82.0,
+            "total_bet": 54000.0,
+            "total_return": 22673.0,
+            "roi": 0.4198703703703704
+          },
+          "shadow": {
+            "n_bets": 36.0,
+            "total_bet": 24400.0,
+            "total_return": 7703.0,
+            "roi": 0.3156967213114754
+          }
+        },
+        "2026w31": {
+          "primary": {
+            "n_bets": 32.0,
+            "total_bet": 20500.0,
+            "total_return": 45118.0,
+            "roi": 2.200878048780488
+          },
+          "shadow": {
+            "n_bets": 69.0,
+            "total_bet": 46300.0,
+            "total_return": 33015.0,
+            "roi": 0.7130669546436285
+          }
+        },
+        "2026w32": {
+          "primary": {
+            "n_bets": 54.0,
+            "total_bet": 31700.0,
+            "total_return": 56726.0,
+            "roi": 1.7894637223974763
+          },
+          "shadow": {
+            "n_bets": 71.0,
+            "total_bet": 45200.0,
+            "total_return": 34272.0,
+            "roi": 0.7582300884955753
+          }
+        }
+      }
+    },
+    "0.75": {
+      "aggregate": {
+        "primary": {
+          "n_bets": 168.0,
+          "total_bet": 106200.0,
+          "total_return": 124517.0,
+          "roi": 1.1724764595103578
+        },
+        "shadow": {
+          "n_bets": 230.0,
+          "total_bet": 147800.0,
+          "total_return": 180836.0,
+          "roi": 1.2235182679296346
+        },
+        "delta_roi": 0.051041808419276746,
+        "delta_n_bets": 62.0,
+        "delta_total_bet": 41600.0
+      },
+      "weeks": {
+        "2026w30": {
+          "primary": {
+            "n_bets": 82.0,
+            "total_bet": 54000.0,
+            "total_return": 22673.0,
+            "roi": 0.4198703703703704
+          },
+          "shadow": {
+            "n_bets": 53.0,
+            "total_bet": 35600.0,
+            "total_return": 7703.0,
+            "roi": 0.21637640449438203
+          }
+        },
+        "2026w31": {
+          "primary": {
+            "n_bets": 32.0,
+            "total_bet": 20500.0,
+            "total_return": 45118.0,
+            "roi": 2.200878048780488
+          },
+          "shadow": {
+            "n_bets": 85.0,
+            "total_bet": 53400.0,
+            "total_return": 100567.0,
+            "roi": 1.8832771535580524
+          }
+        },
+        "2026w32": {
+          "primary": {
+            "n_bets": 54.0,
+            "total_bet": 31700.0,
+            "total_return": 56726.0,
+            "roi": 1.7894637223974763
+          },
+          "shadow": {
+            "n_bets": 92.0,
+            "total_bet": 58800.0,
+            "total_return": 72566.0,
+            "roi": 1.2341156462585035
+          }
+        }
+      }
+    },
+    "0.70": {
+      "aggregate": {
+        "primary": {
+          "n_bets": 168.0,
+          "total_bet": 106200.0,
+          "total_return": 124517.0,
+          "roi": 1.1724764595103578
+        },
+        "shadow": {
+          "n_bets": 256.0,
+          "total_bet": 163700.0,
+          "total_return": 196885.0,
+          "roi": 1.20271838729383
+        },
+        "delta_roi": 0.030241927783472233,
+        "delta_n_bets": 88.0,
+        "delta_total_bet": 57500.0
+      },
+      "weeks": {
+        "2026w30": {
+          "primary": {
+            "n_bets": 82.0,
+            "total_bet": 54000.0,
+            "total_return": 22673.0,
+            "roi": 0.4198703703703704
+          },
+          "shadow": {
+            "n_bets": 64.0,
+            "total_bet": 41900.0,
+            "total_return": 23752.0,
+            "roi": 0.5668735083532219
+          }
+        },
+        "2026w31": {
+          "primary": {
+            "n_bets": 32.0,
+            "total_bet": 20500.0,
+            "total_return": 45118.0,
+            "roi": 2.200878048780488
+          },
+          "shadow": {
+            "n_bets": 92.0,
+            "total_bet": 58100.0,
+            "total_return": 100567.0,
+            "roi": 1.7309294320137694
+          }
+        },
+        "2026w32": {
+          "primary": {
+            "n_bets": 54.0,
+            "total_bet": 31700.0,
+            "total_return": 56726.0,
+            "roi": 1.7894637223974763
+          },
+          "shadow": {
+            "n_bets": 100.0,
+            "total_bet": 63700.0,
+            "total_return": 72566.0,
+            "roi": 1.1391836734693876
+          }
+        }
+      }
+    }
+  }
+}
