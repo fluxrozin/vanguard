@@ -37,7 +37,7 @@
 1. **Vanguard は何のために存在するか** — 「当たる予測」だけでなく、**馬券として続けられる判断** を支援する
 2. **データがどこから来て、どこへ流れるか** — レース → 予測 → 買い目 → 画面
 3. **予測と馬券がなぜ分かれているか** — 勝ちそうな馬と、買う価値のある馬券は別問題
-4. **ユーザーが画面で何を見ているか** — 買う／見送り、金額、戦術の意味
+4. **ユーザーが画面で何を見ているか** — 星の数、金額、戦術の意味
 5. **どこまでが「今できていること」か** — 研究途中と本番利用可能の区別
 
 ---
@@ -62,7 +62,7 @@
 | 第 1 章  | [01-goal-and-north-star.md](01-goal-and-north-star.md)             | 目的（North Star）と、なぜ構成が複雑か   |
 | 第 2 章  | [02-what-is-vanguard.md](02-what-is-vanguard.md)                   | やること／やらないこと、周辺システム     |
 | 第 3 章  | [03-data-and-tech-stack.md](03-data-and-tech-stack.md)             | データ・技術・ファイルの置き場           |
-| 第 4 章  | [04-pipeline-end-to-end.md](04-pipeline-end-to-end.md)             | レースから「買う／見送り」までの流れ     |
+| 第 4 章  | [04-pipeline-end-to-end.md](04-pipeline-end-to-end.md)             | レースから買い目提案までの流れ           |
 | 第 5 章  | [05-prediction-layers.md](05-prediction-layers.md)                 | 予測の 4 段階                            |
 | 第 6 章  | [06-betting-and-money-layers.md](06-betting-and-money-layers.md)   | 馬券・資金の 4 段階                      |
 | 第 7 章  | [07-two-execution-paths.md](07-two-execution-paths.md)             | ライブ予測と週次バッチ、オッズの使い分け |

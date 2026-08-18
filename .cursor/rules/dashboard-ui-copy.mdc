@@ -58,7 +58,7 @@ alwaysApply: false
 
 ## API キーの表示
 
-- `strategy_summary.strategy_name` は `getStrategyNameLabel`（`prediction-source-labels.ts`）で日本語化する（`portfolio_opt_nobet` → **見送り(購入候補なし)** 等）
+- `strategy_summary.strategy_name` は `getStrategyNameLabel`（`prediction-source-labels.ts`）で日本語化する（`portfolio_opt_nobet` → **買い目なし** 等）
 - `latest_rollback_status` · `guardrail_reasons` · `recommended_action` の `reason` は、表示前に `resolveRollbackStatusLabel` / `resolveRollbackReasonLabel` / `resolveGuardrailReasonLabels` / `formatRecommendedAction` で日本語化する
 - 変換できない値は生キーを出さず、「—」または「〜を特定できない」等の平易文にする（`resolve*Label` のフォールバックに任せる）
 

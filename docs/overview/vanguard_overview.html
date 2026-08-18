@@ -1259,11 +1259,11 @@
               <div class="layer-icon layer-icon-2">②</div>
               <div>
                 <div class="layer-title">買い目と金額の提案</div>
-                <div class="layer-subtitle">BET / NO_BET</div>
+                <div class="layer-subtitle">星と買い目</div>
               </div>
             </div>
             <div class="layer-body">
-              「買う／見送り」と具体的な券種・買い方・金額を提示する
+              分析信頼度と勝負度の星、具体的な券種・買い方・金額を提示する
             </div>
           </div>
           <div class="layer-card">
@@ -1665,8 +1665,8 @@
         </div>
         <h2 class="chapter-title">レースから馬券までの一本道</h2>
         <p class="chapter-lead">
-          1 レースを例に、DB の行が「BUY /
-          NO_BET」として画面に返るまでの処理を順番に追う。
+          1 レースを例に、DB
+          の行が買い目と星として画面に返るまでの処理を順番に追う。
           オッズをどのステップで・どのように使うかの境界が重要。
         </p>
 
@@ -2113,7 +2113,7 @@
                 画面に返す
               </div>
               <div style="font-size: 13px; color: var(--text-sec)">
-                買い目・金額・期待値・見送り理由。JSON スナップショットとして
+                買い目・金額と星。JSON スナップショットとして
                 <code>var/predictions/</code> に保存。
               </div>
             </div>
@@ -2160,7 +2160,7 @@
               <tr>
                 <td>NO_BET は故障</td>
                 <td>
-                  条件を満たさないから見送る<strong>正常動作</strong>であることが多い
+                  条件を満たさない<strong>正常動作</strong>であることが多い。画面は星で判断する
                 </td>
               </tr>
             </tbody>
@@ -2638,17 +2638,17 @@
           <strong>不可</strong>（API 422）。
         </div>
 
-        <h3>BET と NO_BET の意味</h3>
+        <h3>星で判断する</h3>
         <div class="two-col">
           <div class="callout callout-tip">
-            <div class="callout-title">BET（買う）</div>
-            期待値ゲート・予算制約を満たす買い目が 1 点以上存在する。<br />
-            提案を確認し、<strong>自己責任</strong>で購入判断をする。
+            <div class="callout-title">分析信頼度・勝負度</div>
+            予測の確かさと、買い目の勝負としての強さを星で出す。<br />
+            星が少なければ見送ってよい。<strong>自己責任</strong>で購入判断をする。
           </div>
           <div class="callout callout-info">
-            <div class="callout-title">NO_BET（見送り）</div>
-            条件を満たす買い目がない。<strong>賭けないことがシステムの推奨</strong>。<br />
-            「予測失敗」ではなく「見送りが正解のレース」であることが多い。
+            <div class="callout-title">分析できない</div>
+            新馬・データ不足・購入停止など、星で判断できる材料がない。<br />
+            そのレースは買わない。内部の買う/買わない判定は監査用に残る。
           </div>
         </div>
       </section>
@@ -3153,14 +3153,15 @@
                   提案内容を読む
                 </div>
                 <div style="font-size: 13px; color: var(--text-sec)">
-                  推奨馬券（PAT 短い表記）、見送り理由、参考候補を確認
+                  推奨馬券（PAT
+                  短い表記）。星が少なければ見送ってよい。分析できないときは買い目なし
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <h3>推奨馬券の読み方</h3>
+        <h3>星の読み方</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -3172,22 +3173,19 @@
             </thead>
             <tbody>
               <tr>
-                <td>
-                  <span class="badge badge-active" style="font-size: 13px"
-                    >BET</span
-                  >
-                </td>
-                <td>条件を満たす買い目あり</td>
-                <td>内容を確認し、<strong>自己責任</strong>で購入判断</td>
+                <td>分析信頼度の星</td>
+                <td>予測そのものの確かさ</td>
+                <td>星が少なければ、買う判断を慎重にする</td>
               </tr>
               <tr>
-                <td>
-                  <span class="badge badge-off" style="font-size: 13px"
-                    >NO_BET</span
-                  >
-                </td>
-                <td>買う価値なし（条件未満）</td>
-                <td><strong>賭けない</strong>ことが推奨</td>
+                <td>勝負度の星</td>
+                <td>その買い目の勝負としての強さ</td>
+                <td>星が少なければ、見送ってよい</td>
+              </tr>
+              <tr>
+                <td>分析できない</td>
+                <td>星で判断できる材料がない</td>
+                <td>そのレースは買わない</td>
               </tr>
             </tbody>
           </table>
@@ -3277,7 +3275,7 @@
         </div>
         <h2 class="chapter-title">安全装置・限界・ロードマップ</h2>
         <p class="chapter-lead">
-          なぜ「見送り」や「賭け金抑制」が厚いのか。今の Vanguard
+          なぜ「買うレースを絞る」ことや「賭け金抑制」が厚いのか。今の Vanguard
           で保証できないことと、開発チームが向かっている先を正直に伝える。
         </p>
 
@@ -3551,8 +3549,8 @@
               <strong>提案は参考情報</strong> — 最終判断と資金管理は自己責任
             </li>
             <li>
-              <strong>NO_BET を尊重</strong> —
-              見送りが多い週はシステムがリスクを避けている
+              <strong>星が少ないときは見送ってよい</strong> —
+              買うレースが少ない週はシステムがリスクを避けている
             </li>
             <li>
               <strong>ダッシュボードは 3 性能を分けて見る</strong> —

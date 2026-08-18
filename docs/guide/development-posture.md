@@ -45,6 +45,7 @@
 | **2026-07-30** | **A1 完了** — 週ローカル guardrail · w22–w30 バックフィル — [A1](../analysis/evidence/guardrail_week_local_a1_20260730.md)                                                                                                  | F1 解消 · stop 残因は見送り率（F3 / A4）                          |
 | **2026-07-30** | **eval_lomo 本番投入**（開発ホスト）— [activation](../analysis/evidence/stage1_live_calibration_eval_lomo_prod_activation_20260730.md) · [2b](../analysis/evidence/stage1_live_calibration_q_cal_live_2_reopen_20260730.md) | NAS `.env` 反映と API 再起動が残 · TOML 不変                      |
 | **2026-08-07** | **P0-A w31 全鎖** · Doctrine 層 A（skip-primary）· 運用継続 B — [w31](../analysis/evidence/p0a_w31_prep_20260807.md) · [batch B](../analysis/evidence/ops_weekly_batch_b_20260807.md)                                       | 次 **2026w32**（DB 待ち）· Gate1 は 2 週 PASS 待ち · `stop` 継続  |
+| **2026-08-18** | **Operator 星判断** — 見送り Badge 廃止 · 分析信頼度/勝負度 — [合議](../analysis/evidence/advisory_stars_ui_council_minutes_20260818.md)                                                                                   | 画面のみ。週次見送り率監査・自動購入件数は不変                    |
 
 **現在地ラベル**: 本番運用停止の **効力開始** は **2026-06-08** · **再開** は **2026-06-21** である。
 

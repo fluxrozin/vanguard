@@ -319,7 +319,7 @@ sequenceDiagram
     API-->>UI: チケット + 戦略サマリ + 監査値
 
     User->>UI: 結果を確認
-    Note over UI: BET: 券種・金額・期待値<br/>NO_BET: 見送り理由<br/>監査: diagnostics
+    Note over UI: 分析信頼度・勝負度の星<br/>推奨馬券（PAT）<br/>分析できないときは買い目なし<br/>監査 decision は内部
 ```
 
 ### 7.2 予測モード別の経路選択

@@ -356,7 +356,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - response: `200 OK` — `PredictionEvaluationResponse`（`total_stake_jpy`, `total_return_jpy`, `total_profit_jpy`, `recovery_rate`, `tickets` 各 `EvaluatedTicketResult`）
 - errors:
   - `404 Not Found` — `PREDICTION_NOT_FOUND` / `PAYOUTS_NOT_FOUND`（当該レースの払戻行が 1 件も無い場合）
-  - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（見送り・チケット 0 件・レース不一致）
+  - `400 Bad Request` — `EVALUATION_NOT_APPLICABLE` / `RACE_MISMATCH`（チケット 0 件・監査上 NO_BET・レース不一致）
 
 **返還・取消の現行境界（2026-07-17）**:
 
@@ -402,7 +402,7 @@ C 実装時: `_apply_runtime_snapshot_odds` の解決結果を `OddsObservation`
 - 用途: PRO 予算設定の参照、変更影響プレビュー、2 段階確定（Vol.VI §04）
 - `GET /api/portfolio/budget`:
   - response: `200 OK` — `PortfolioBudgetSnapshot`（有効値: `budget_profile` + `active_overrides` マージ）
-  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `staking_mode`（budget_profile 参照）, `effective_staking_mode`（週次ガードレール適用後 · UI 見送り理由読み替えに使用）, `guardrail_multiplier`（**0=購入停止の正本信号**）, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 正式表示 · 過去検証の連敗指標）
+  - 主要フィールド: `kelly_bankroll_jpy`, `max_bet_per_race_jpy`, `max_bet_per_day_jpy`, `staking_mode`（budget_profile 参照）, `effective_staking_mode`（週次ガードレール適用後 · Dev 内部理由ラベルの読み替えに使用）, `guardrail_multiplier`（**0=購入停止の正本信号**）, `has_runtime_override`, `temporary_guardrail_until`, `temporary_bet_size_scale`, `budget_profile_path`, `runtime_override_path`, `pro_race_tactic_budget_caps`, `pro_race_tactic_streak_reference`（UI-19 正式表示 · 過去検証の連敗指標）
   - **I3 ガードレール契約（R-i3-001 · AUD-30 2026-06-20/21）**: 週次シミュレーションの購入停止は **`guardrail_multiplier=0` を正本**とする。`apply_combined_guardrail_multiplier` が `staking_mode=halt` を併記するのは MILP / `live_portfolio_gates` 等の **下流互換派生**であり、二重の独立停止信号ではない。**本番ライブ**では週次 `guardrail_multiplier` は **賭け金に適用しない**（`apply_runtime_bet_size_override` は手動 `temporary_bet_size_scale` のみ）。UI は `guardrail_multiplier` を **週次監視**として表示し、live 購入停止の主因と混同しない（AUD-30 Phase 2 · 2026-06-21）。
 - `POST /api/portfolio/mutation/preview`:
   - request body: `mutation_kind` (`parameter_change | bankroll_adjustment | temporary_guardrail`) と種別に応じたフィールド（`temporary_guardrail` では `temporary_until`・`bet_size_scale` 必須）
@@ -580,6 +580,8 @@ PRO コンフィグ・プリセット設定と同列の監査対象。
 
 ### 5.2 レース判定状態（見送り機構）
 
+`decision=NO_BET` は **監査・週次見送り率** 用の内部判定である。Operator 画面は「見送り」と出さず、分析信頼度・勝負度の星で判断する（§5.5 · `webui-guide.md` LAYER 01）。
+
 予測結果は次を必須で持つこと。
 
 - `decision`: `BET | NO_BET | ERROR`
@@ -688,13 +690,15 @@ PRO コンフィグ・プリセット設定と同列の監査対象。
 3. UI は `fallback_used=true` を明示表示する
 4. 監査用に `data_version` を必須返却する
 
-### 5.5 見送り表示規約
+### 5.5 Operator 表示規約（星判断 · 2026-08-18）
 
-1. `decision=NO_BET` は「購入見送り」を明示表示する
-2. `decision=NO_BET` は `no_bet_reason` を必ず表示する
-3. `decision=BET` のみ `tickets` を購入候補として表示する
-4. `reference_tickets` は「参考候補（購入非推奨）」として表示する
-5. EV ゲート系ラベルは **「優位性が低い」** を用いる（`NO_BET_REASON_LABELS` / `no-bet-labels.ts`）。旧「弱い」表記は禁止。スナップショット読込時は `refresh_no_bet_display_labels()` で再生成する
+正本 UI は `webui-guide.md` LAYER 01 / §5.2。合議: [`advisory_stars_ui_council_minutes_20260818.md`](../analysis/evidence/advisory_stars_ui_council_minutes_20260818.md)。
+
+1. Operator 画面に `decision` の **購入推奨 / 見送り Badge を出さない**。主表示は **分析信頼度** と **勝負度** の星である
+2. 差不足・期待値不足などソフトゲートで `decision=NO_BET` でも、`reference_tickets` があれば **推奨馬券** として出し、勝負度は参考買い目から算出する（監査の `decision` は残す）
+3. 新馬・特徴欠損・購入停止・サーキット・オッズなし・出馬なし・日次予算上限は **分析できない** とする。推奨馬券は出さず、勝負度は 0 である
+4. `no_bet_reason` / 券種別理由は **Dev と週次監査** 用に残す。Operator では出さない
+5. EV ゲート系の Dev 文言は **「優位性が低い」** を用いる（`NO_BET_REASON_LABELS` / `no-bet-labels.ts`）。旧「弱い」表記は禁止。スナップショット読込時は `refresh_no_bet_display_labels()` で再生成する
 
 ### 5.6 `RealtimeMlDiagnostics` 契約（リアルタイム ML 診断）
 
