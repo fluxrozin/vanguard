@@ -119,14 +119,15 @@ bash scripts/ops/tactic_v3_operator_prod_activation.sh
 
 ## 9. 実施ログ
 
-| 日付       | 実施者 | 内容                                                       | 結果                                                                                                                         |
-| ---------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 2026-06-08 | —      | Operator 本番試用 GO 宣言 · ops スクリプト追加             | 文書化完了 · NAS 反映は運用者実施                                                                                            |
-| 2026-06-23 | —      | AUD-26 チェックポイント（約 2 週）· 機械 smoke PASS        | [`tactic_preset_v3_operator_observation_20260623.md`](./tactic_preset_v3_operator_observation_20260623.md)                   |
-| 2026-06-23 | —      | §3 即時タスク再確認 · 機械 smoke PASS                      | [`tactic_preset_v3_operator_observation_20260623_batch2.md`](./tactic_preset_v3_operator_observation_20260623_batch2.md)     |
-| 2026-06-25 | —      | §6 · §2 UI を U4 **3 択** に改訂（旧 5 択手順は obsolete） | 本節 §6 · [`operations-guide.md`](../../guide/operations-guide.md) §3.1.2                                                    |
-| 2026-06-25 | 運用者 | **NAS 目視** — §6 改訂（1 レース × 3 戦術 · v3 確認）      | ✅ PASS — [`tactic_preset_v3_operator_observation_20260625_nas.md`](./tactic_preset_v3_operator_observation_20260625_nas.md) |
-| 2026-06-25 | —      | AUD-26 **週次 KPI** メモ · 機械 smoke PASS                 | [`tactic_preset_v3_operator_observation_20260625_weekly.md`](./tactic_preset_v3_operator_observation_20260625_weekly.md)     |
-| 2026-07-09 | —      | AUD-26 週次 KPI（w26）· CAL-LIVE-1 リンク                  | [`tactic_preset_v3_operator_observation_20260709_weekly.md`](./tactic_preset_v3_operator_observation_20260709_weekly.md)     |
-| 2026-07-17 | —      | AUD-26 週次 KPI（w27）· smoke PASS · CAL-LIVE round2       | [`tactic_preset_v3_operator_observation_20260717_weekly.md`](./tactic_preset_v3_operator_observation_20260717_weekly.md)     |
-| 2026-07-29 | —      | AUD-26 週次 KPI（w29/w30）· smoke PASS · CAL-LIVE r3/r4    | [`tactic_preset_v3_operator_observation_20260729_weekly.md`](./tactic_preset_v3_operator_observation_20260729_weekly.md)     |
+| 日付       | 実施者 | 内容                                                       | 結果                                                                                                                                                                    |
+| ---------- | ------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-06-08 | —      | Operator 本番試用 GO 宣言 · ops スクリプト追加             | 文書化完了 · NAS 反映は運用者実施                                                                                                                                       |
+| 2026-06-23 | —      | AUD-26 チェックポイント（約 2 週）· 機械 smoke PASS        | [`tactic_preset_v3_operator_observation_20260623.md`](./tactic_preset_v3_operator_observation_20260623.md)                                                              |
+| 2026-06-23 | —      | §3 即時タスク再確認 · 機械 smoke PASS                      | [`tactic_preset_v3_operator_observation_20260623_batch2.md`](./tactic_preset_v3_operator_observation_20260623_batch2.md)                                                |
+| 2026-06-25 | —      | §6 · §2 UI を U4 **3 択** に改訂（旧 5 択手順は obsolete） | 本節 §6 · [`operations-guide.md`](../../guide/operations-guide.md) §3.1.2                                                                                               |
+| 2026-06-25 | 運用者 | **NAS 目視** — §6 改訂（1 レース × 3 戦術 · v3 確認）      | ✅ PASS — [`tactic_preset_v3_operator_observation_20260625_nas.md`](./tactic_preset_v3_operator_observation_20260625_nas.md)                                            |
+| 2026-06-25 | —      | AUD-26 **週次 KPI** メモ · 機械 smoke PASS                 | [`tactic_preset_v3_operator_observation_20260625_weekly.md`](./tactic_preset_v3_operator_observation_20260625_weekly.md)                                                |
+| 2026-07-09 | —      | AUD-26 週次 KPI（w26）· CAL-LIVE-1 リンク                  | [`tactic_preset_v3_operator_observation_20260709_weekly.md`](./tactic_preset_v3_operator_observation_20260709_weekly.md)                                                |
+| 2026-07-17 | —      | AUD-26 週次 KPI（w27）· smoke PASS · CAL-LIVE round2       | [`tactic_preset_v3_operator_observation_20260717_weekly.md`](./tactic_preset_v3_operator_observation_20260717_weekly.md)                                                |
+| 2026-07-29 | —      | AUD-26 週次 KPI（w29/w30）· smoke PASS · CAL-LIVE r3/r4    | [`tactic_preset_v3_operator_observation_20260729_weekly.md`](./tactic_preset_v3_operator_observation_20260729_weekly.md)                                                |
+| 2026-08-15 | —      | 戦術別 KPI 影集計手順追加 · w30–w32 初回 · smoke PASS      | [`aud26_tactic_weekly_kpi_procedure_20260815.md`](./aud26_tactic_weekly_kpi_procedure_20260815.md) · [週次](./tactic_preset_v3_operator_observation_20260815_weekly.md) |

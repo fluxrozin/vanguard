@@ -1,0 +1,128 @@
+{
+  "generated_at": "2026-08-15T05:18:07.790033+00:00",
+  "approach": "aud26_tactic_weekly_kpi",
+  "lane_id": "AUD-26",
+  "note": "週次予測 CSV を固定し、Operator UI 本線 3 戦術の PortfolioParams を重ねた影監査。単体レース UI の完全再現ではない。本番 TOML 非反映。",
+  "week_labels": [
+    "2026w30",
+    "2026w31",
+    "2026w32"
+  ],
+  "base_toml": "artifacts/portfolio_opt/best_portfolio_config.toml",
+  "primary_aggregate": {
+    "n_bets": 168.0,
+    "total_bet": 106200.0,
+    "total_return": 124517.0,
+    "roi": 1.1724764595103578,
+    "weeks": {
+      "2026w30": {
+        "n_bets": 82.0,
+        "total_bet": 54000.0,
+        "total_return": 22673.0,
+        "roi": 0.4198703703703704
+      },
+      "2026w31": {
+        "n_bets": 32.0,
+        "total_bet": 20500.0,
+        "total_return": 45118.0,
+        "roi": 2.200878048780488
+      },
+      "2026w32": {
+        "n_bets": 54.0,
+        "total_bet": 31700.0,
+        "total_return": 56726.0,
+        "roi": 1.7894637223974763
+      }
+    }
+  },
+  "by_tactic": {
+    "standard": {
+      "label": "標準",
+      "weeks": {
+        "2026w30": {
+          "n_bets": 82.0,
+          "total_bet": 54000.0,
+          "total_return": 22673.0,
+          "roi": 0.4198703703703704
+        },
+        "2026w31": {
+          "n_bets": 32.0,
+          "total_bet": 20500.0,
+          "total_return": 45118.0,
+          "roi": 2.200878048780488
+        },
+        "2026w32": {
+          "n_bets": 54.0,
+          "total_bet": 31700.0,
+          "total_return": 56726.0,
+          "roi": 1.7894637223974763
+        }
+      },
+      "aggregate": {
+        "n_bets": 168.0,
+        "total_bet": 106200.0,
+        "total_return": 124517.0,
+        "roi": 1.1724764595103578
+      }
+    },
+    "focus": {
+      "label": "利益最大",
+      "weeks": {
+        "2026w30": {
+          "n_bets": 54.0,
+          "total_bet": 71700.0,
+          "total_return": 19400.0,
+          "roi": 0.2705718270571827
+        },
+        "2026w31": {
+          "n_bets": 22.0,
+          "total_bet": 26700.0,
+          "total_return": 69343.0,
+          "roi": 2.5971161048689138
+        },
+        "2026w32": {
+          "n_bets": 43.0,
+          "total_bet": 56300.0,
+          "total_return": 30451.0,
+          "roi": 0.5408703374777976
+        }
+      },
+      "aggregate": {
+        "n_bets": 119.0,
+        "total_bet": 154700.0,
+        "total_return": 119194.0,
+        "roi": 0.7704848093083387
+      }
+    },
+    "defensive": {
+      "label": "別券種",
+      "weeks": {
+        "2026w30": {
+          "n_bets": 73.0,
+          "total_bet": 72000.0,
+          "total_return": 30264.0,
+          "roi": 0.42033333333333334
+        },
+        "2026w31": {
+          "n_bets": 31.0,
+          "total_bet": 29700.0,
+          "total_return": 29105.0,
+          "roi": 0.9799663299663299
+        },
+        "2026w32": {
+          "n_bets": 48.0,
+          "total_bet": 42200.0,
+          "total_return": 48243.0,
+          "roi": 1.1431990521327013
+        }
+      },
+      "aggregate": {
+        "n_bets": 152.0,
+        "total_bet": 143900.0,
+        "total_return": 107612.0,
+        "roi": 0.7478248783877692
+      }
+    }
+  },
+  "production_toml_auto_apply": false
+}
