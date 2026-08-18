@@ -1,0 +1,5 @@
+{
+  "ranking_aux_mode": "blend",
+  "ranking_aux_weight": 0.15,
+  "ranking_aux_target_col": "target_win"
+}

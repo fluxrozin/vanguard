@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-08-14T17:57:31.950959+00:00",
+  "approach": "stage1_ranking_aux_gap_shadow",
+  "decision": "no_go",
+  "primary_weight": "w015",
+  "w010": "aborted_after_w015_no_go",
+  "verdict_w015": {
+    "decision": "no_go",
+    "gap_p50": 0.06084732356568321,
+    "pass_rate_at_0_10": 0.3333333333333333,
+    "gap_zero_rate": 0.0,
+    "p50_go": false,
+    "pass_go": false,
+    "zero_ok": true,
+    "baseline_a_eval": {
+      "gap_p50": 0.061,
+      "pass_rate_at_0_10": 0.329,
+      "gap_zero_rate": 0.0,
+      "source": "weekly_gap_layer_shadow_diag_20260815 eval_lomo_platt (216R)"
+    }
+  },
+  "production_toml_auto_apply": false,
+  "evidence": "docs/analysis/evidence/stage1_ranking_aux_gap_shadow_20260815.md"
+}
