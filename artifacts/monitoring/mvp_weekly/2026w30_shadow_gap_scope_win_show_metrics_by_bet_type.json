@@ -1,0 +1,52 @@
+{
+  "exacta": {
+    "n_bets": 50,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 47800,
+    "total_return": 0,
+    "total_profit": -47800,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "show": {
+    "n_bets": 18,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 28300,
+    "total_return": 0,
+    "total_profit": -28300,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "trifecta": {
+    "n_bets": 23,
+    "n_hits": 1,
+    "hit_rate": 0.043478260869565216,
+    "total_bet": 4800,
+    "total_return": 19569,
+    "total_profit": 14769,
+    "roi": 4.076875,
+    "roi_slippage_3pct": 3.9545833333333333
+  },
+  "trio": {
+    "n_bets": 65,
+    "n_hits": 1,
+    "hit_rate": 0.015384615384615385,
+    "total_bet": 18800,
+    "total_return": 16405,
+    "total_profit": -2395,
+    "roi": 0.8726063829787234,
+    "roi_slippage_3pct": 0.846436170212766
+  },
+  "win": {
+    "n_bets": 18,
+    "n_hits": 1,
+    "hit_rate": 0.05555555555555555,
+    "total_bet": 7100,
+    "total_return": 3104,
+    "total_profit": -3996,
+    "roi": 0.4371830985915493,
+    "roi_slippage_3pct": 0.423943661971831
+  }
+}

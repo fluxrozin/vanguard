@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-08-15T05:10:24.803205+00:00",
+  "approach": "stage1_gap_rule_scope_shadow",
+  "lane_id": "GAP-RULE-1",
+  "work_package": "GR-C1",
+  "rule": {
+    "min_confidence_gap_numeric_unchanged": true,
+    "production_threshold_source": "artifacts/portfolio_opt/best_portfolio_config.toml",
+    "confidence_gap_applies_to_bet_types": [
+      "win"
+    ],
+    "note": "差不足でも単勝以外は候補に残す。閾値 ≈0.10 は下げない。"
+  },
+  "portfolio_config_path": "artifacts/portfolio_opt/shadow_gap_rule_scope_20260815/best_portfolio_config_gap_scope_win.toml",
+  "weeks": {
+    "2026w30": {
+      "primary": {
+        "n_bets": 82.0,
+        "total_bet": 54000.0,
+        "total_return": 22673.0,
+        "roi": 0.4198703703703704
+      },
+      "shadow": {
+        "n_bets": 221.0,
+        "total_bet": 162500.0,
+        "total_return": 72433.0,
+        "roi": 0.44574153846153847
+      }
+    },
+    "2026w31": {
+      "primary": {
+        "n_bets": 32.0,
+        "total_bet": 20500.0,
+        "total_return": 45118.0,
+        "roi": 2.200878048780488
+      },
+      "shadow": {
+        "n_bets": 94.0,
+        "total_bet": 68900.0,
+        "total_return": 85984.0,
+        "roi": 1.247953555878084
+      }
+    },
+    "2026w32": {
+      "primary": {
+        "n_bets": 54.0,
+        "total_bet": 31700.0,
+        "total_return": 56726.0,
+        "roi": 1.7894637223974763
+      },
+      "shadow": {
+        "n_bets": 107.0,
+        "total_bet": 76200.0,
+        "total_return": 72525.0,
+        "roi": 0.9517716535433071
+      }
+    }
+  },
+  "aggregate": {
+    "primary": {
+      "n_bets": 168.0,
+      "total_bet": 106200.0,
+      "total_return": 124517.0,
+      "roi": 1.1724764595103578
+    },
+    "shadow": {
+      "n_bets": 422.0,
+      "total_bet": 307600.0,
+      "total_return": 230942.0,
+      "roi": 0.7507867360208063
+    },
+    "delta_roi": -0.4216897234895516,
+    "delta_n_bets": 254.0
+  },
+  "roi_verdict": {
+    "strict_all_weeks_non_inferior": false,
+    "relaxed_aggregate_and_le1_week_worse": false,
+    "weeks_worse_count": 2,
+    "week_rows": [
+      {
+        "week_label": "2026w30",
+        "primary_roi": 0.4198703703703704,
+        "shadow_roi": 0.44574153846153847,
+        "non_inferior": true
+      },
+      {
+        "week_label": "2026w31",
+        "primary_roi": 2.200878048780488,
+        "shadow_roi": 1.247953555878084,
+        "non_inferior": false
+      },
+      {
+        "week_label": "2026w32",
+        "primary_roi": 1.7894637223974763,
+        "shadow_roi": 0.9517716535433071,
+        "non_inferior": false
+      }
+    ],
+    "roi_pass": false
+  },
+  "more_bets_than_primary": true,
+  "dual_decision": "no_go",
+  "production_toml_auto_apply": false,
+  "threshold_relaxation": false
+}

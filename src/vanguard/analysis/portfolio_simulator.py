@@ -58,6 +58,8 @@ class NoBetConfig(BaseModel):
     skip_if_feature_missing_rate_gt: float = 0.30
     min_race_ev: float = 0.0
     min_confidence_gap: float = 0.03
+    # None: 差不足でレース全体 NO_BET(現行)。非空: 閾値数値は据え置き、指定券種だけ候補除外。
+    confidence_gap_applies_to_bet_types: list[str] | None = None
 
 
 class GradeSpecialConfig(BaseModel):
@@ -978,18 +980,54 @@ def _build_trio_trifecta_candidates(
     return pd.DataFrame(rows)
 
 
+def _race_confidence_gap(race_df: pd.DataFrame) -> float | None:
+    """1位-2位 pred_proba 差。出走が足りなければ None."""
+    if "pred_proba" not in race_df.columns:
+        return None
+    top = race_df.sort_values("pred_proba", ascending=False).head(2)
+    if len(top) < 2:
+        return None
+    return float(top.iloc[0]["pred_proba"] - top.iloc[1]["pred_proba"])
+
+
+def _confidence_gap_scope_set(params: PortfolioParams) -> set[str] | None:
+    """差ゲートの券種スコープ。None はレース全体ブロック(現行)."""
+    raw = params.no_bet.confidence_gap_applies_to_bet_types
+    if raw is None:
+        return None
+    scoped = {str(x).strip() for x in raw if str(x).strip()}
+    return scoped
+
+
+def apply_confidence_gap_bet_type_scope_to_candidates(
+    race_df: pd.DataFrame,
+    race_candidates: pd.DataFrame,
+    params: PortfolioParams,
+) -> pd.DataFrame:
+    """差不足時、スコープ指定券種だけ候補から落とす(閾値数値は不変)."""
+    scope = _confidence_gap_scope_set(params)
+    if scope is None or race_candidates.empty or "bet_type" not in race_candidates.columns:
+        return race_candidates
+    gap = _race_confidence_gap(race_df)
+    if gap is None or gap >= float(params.no_bet.min_confidence_gap):
+        return race_candidates
+    out = race_candidates[~race_candidates["bet_type"].astype(str).isin(scope)].copy()
+    return out
+
+
 def _race_no_bet_reasons(race_df: pd.DataFrame, race_candidates: pd.DataFrame, params: PortfolioParams) -> list[str]:
     reasons: list[str] = []
     max_ev = float(race_candidates["ev_adj"].max()) if not race_candidates.empty else -999.0
     if max_ev < params.no_bet.min_race_ev:
         reasons.append("min_race_ev")
-    top = race_df.sort_values("pred_proba", ascending=False).head(2)
-    if len(top) >= 2:
-        gap = float(top.iloc[0]["pred_proba"] - top.iloc[1]["pred_proba"])
-        if gap < params.no_bet.min_confidence_gap:
-            reasons.append("min_confidence_gap")
-    else:
+    gap = _race_confidence_gap(race_df)
+    if gap is None:
         reasons.append("insufficient_runners")
+    else:
+        scope = _confidence_gap_scope_set(params)
+        # スコープ指定時はレース全体ブロックにしない(候補フィルタ側で扱う)
+        if scope is None and gap < float(params.no_bet.min_confidence_gap):
+            reasons.append("min_confidence_gap")
 
     def _col_max(col_name: str) -> float:
         if col_name not in race_df.columns:
@@ -1393,7 +1431,13 @@ def _simulate_window_one_race(
         race_candidates = race_candidates.copy()
         race_candidates["race_type"] = race_type_label
 
+    n_candidates_before_gap_scope = len(race_candidates)
+    race_candidates = apply_confidence_gap_bet_type_scope_to_candidates(race_df, race_candidates, params)
+    gap_scope_emptied = n_candidates_before_gap_scope > 0 and race_candidates.empty
+
     reasons = _race_no_bet_reasons(race_df, race_candidates, params)
+    if gap_scope_emptied and "min_confidence_gap" not in reasons:
+        reasons.append("min_confidence_gap")
     from vanguard.analysis.maiden_race import append_race_exclusion_reasons
 
     append_race_exclusion_reasons(
