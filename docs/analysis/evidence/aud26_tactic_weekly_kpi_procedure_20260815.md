@@ -8,7 +8,8 @@
 - 初回結果（w30–w32）: 標準が合算回収がいちばん良い。利益最大・別券種は買い方も変わるが合算回収は下回る。
 
 タスク: `uv run task ops:aud26-tactic-weekly-kpi`  
-生 JSON: `artifacts/monitoring/aud26_tactic_weekly_kpi_20260815/aud26_tactic_weekly_kpi.json`
+生 JSON（初回）: `artifacts/monitoring/aud26_tactic_weekly_kpi_20260815/aud26_tactic_weekly_kpi.json`  
+生 JSON（直近 w31–w33）: `artifacts/monitoring/aud26_tactic_weekly_kpi_20260819/aud26_tactic_weekly_kpi.json`
 
 ---
 
@@ -19,7 +20,7 @@
 | 1   | 機械 smoke    | `uv run task app:smoke-tactic-preset-v3-staging`                                  |
 | 2   | 戦術別 KPI 影 | `uv run task ops:aud26-tactic-weekly-kpi`                                         |
 | 3   | 週次メモ更新  | `docs/analysis/evidence/tactic_preset_v3_operator_observation_YYYYMMDD_weekly.md` |
-| 4   | 新週 DB       | `2026w33` は **未到達**（2026-08-15 時点 0 行）                                   |
+| 4   | 新週 DB       | `2026w34` は **未到達**（2026-08-19 時点）                                        |
 
 任意の週:
 
@@ -54,6 +55,7 @@ uv run task ops:aud26-tactic-weekly-kpi -- --week-labels 2026w32
 
 ## 4. 更新履歴
 
-| 日付       | 内容                             |
-| ---------- | -------------------------------- |
-| 2026-08-15 | 集計手順追加 · 初回 w30–w32 実行 |
+| 日付       | 内容                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------- |
+| 2026-08-15 | 集計手順追加 · 初回 w30–w32 実行                                                      |
+| 2026-08-19 | w31–w33 再実行 — [weekly](./tactic_preset_v3_operator_observation_20260819_weekly.md) |

@@ -1,9 +1,9 @@
 {
   "ready": true,
-  "week_label": "2026w32",
-  "week_end": "2026-08-09",
-  "unified_test_end": "2026-08-09",
-  "expected_test_end": "2026-08-09",
+  "week_label": "2026w33",
+  "week_end": "2026-08-16",
+  "unified_test_end": "2026-08-16",
+  "expected_test_end": "2026-08-16",
   "checks": [
     {
       "name": "config_exists:stage1_c02",
@@ -13,7 +13,7 @@
     {
       "name": "test_end_covers_week:stage1_c02",
       "ok": true,
-      "detail": "test_end=2026-08-09 week_end=2026-08-09"
+      "detail": "test_end=2026-08-16 week_end=2026-08-16"
     },
     {
       "name": "config_exists:stage1_stepe",
@@ -23,7 +23,7 @@
     {
       "name": "test_end_covers_week:stage1_stepe",
       "ok": true,
-      "detail": "test_end=2026-08-09 week_end=2026-08-09"
+      "detail": "test_end=2026-08-16 week_end=2026-08-16"
     },
     {
       "name": "config_exists:meta_primary",
@@ -33,7 +33,7 @@
     {
       "name": "test_end_covers_week:meta_primary",
       "ok": true,
-      "detail": "test_end=2026-08-09 week_end=2026-08-09"
+      "detail": "test_end=2026-08-16 week_end=2026-08-16"
     },
     {
       "name": "config_exists:meta_shadow",
@@ -43,17 +43,17 @@
     {
       "name": "test_end_covers_week:meta_shadow",
       "ok": true,
-      "detail": "test_end=2026-08-09 week_end=2026-08-09"
+      "detail": "test_end=2026-08-16 week_end=2026-08-16"
     },
     {
       "name": "test_end_all_configs_match",
       "ok": true,
-      "detail": "unified=2026-08-09"
+      "detail": "unified=2026-08-16"
     },
     {
       "name": "expected_test_end_matches_toml",
       "ok": true,
-      "detail": "expected=2026-08-09 toml=2026-08-09"
+      "detail": "expected=2026-08-16 toml=2026-08-16"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Phase T Release B — Live Micro Experiment Readiness
 
-- generated_at: **2026-08-12**
+- generated_at: **2026-08-19**
 - 前提: [`phase_t_release_b_dry_run_log_review_20260605.md`](./phase_t_release_b_dry_run_log_review_20260605.md)
 
 ## 0. Verdict

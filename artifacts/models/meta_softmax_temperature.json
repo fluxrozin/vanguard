@@ -1,5 +1,5 @@
 {
   "schema_version": 1,
   "temperature": 0.1769230769230769,
-  "oof_logloss": 0.22308458274339632
+  "oof_logloss": 0.2227286912077489
 }

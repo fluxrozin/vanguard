@@ -37,6 +37,7 @@
   - [6.54 週次 P0-A **2026w31**（2026-08-07）](#654-週次-p0-a-2026w312026-08-07)
   - [6.55 週次 P0-A **2026w32**（2026-08-12）](#655-週次-p0-a-2026w322026-08-12)
   - [6.56 Operator 星判断（2026-08-18）](#656-operator-星判断2026-08-18)
+  - [6.57 週次 P0-A **2026w33**（2026-08-19）](#657-週次-p0-a-2026w332026-08-19)
 
 ---
 
@@ -46,7 +47,7 @@
 
 **レイヤ分離**（[`docs-sync.md`](../guide/docs-sync.md) §1）: 週次 P0 の再現手順・数値は evidence `p0a_wNN_prep` が正本、§6 は要約のみ。直近キューは [`execution-backlog.md`](../guide/execution-backlog.md) 開発優先キュー · [`development-posture.md`](../guide/development-posture.md)。
 
-**直近 §6**: §6.56 Operator 星判断（2026-08-18）· §6.55 **2026w32** P0-A（`stop`）· §6.54 **2026w31** P0-A · §6.48 **本番運用再開**（2026-06-21）· §6.45 は **2026-06-08 時点の履歴**。
+**直近 §6**: §6.57 **2026w33** P0-A（`stop`）· §6.56 Operator 星判断（2026-08-18）· §6.55 **2026w32** P0-A · §6.48 **本番運用再開**（2026-06-21）· §6.45 は **2026-06-08 時点の履歴**。
 
 ## 2. 基準線履歴
 
@@ -734,3 +735,15 @@
 | UI 正本 | [`webui-guide.md`](../spec/webui-guide.md) LAYER 01 · [`api-and-data-contract.md`](../spec/api-and-data-contract.md) §5.5                                         |
 | 入門    | [`09-using-the-web-ui.md`](../overview/09-using-the-web-ui.md)                                                                                                    |
 | 閾値    | `min_confidence_gap` 据え置き。本番 TOML 未変更                                                                                                                   |
+
+### 6.57 週次 P0-A **2026w33**（2026-08-19）
+
+| 項目       | 内容                                                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| データ到達 | DB **975 行**（開催 2026-08-15〜16 · 72 レース）                                                                                                                     |
+| Primary    | `mvp_weekly/2026w33.json`（`stop` · `no_bet_rate_stop_streak` · `n_bets=1` · ROI 補正後 **0%**）· 確定オッズ `full_confirmed_odds_p0a_2026w33_test_end_20260816.csv` |
+| 鎖         | c02 R1 `.../LEGACY_ODDS/20260818-234155/` · Meta Run `.../20260819-051509/`                                                                                          |
+| 層 A       | `--skip-primary` 完走（shadow Kelly + Gate1 forward）— [forward](../analysis/evidence/doctrine_integration_gate1_forward_20260818.md)                                |
+| 運用継続 B | AUD-26 · Release B · 停止判定 — [batch B](../analysis/evidence/ops_weekly_batch_b_20260819.md)                                                                       |
+| 証跡       | [`p0a_w33_prep_20260819.md`](../analysis/evidence/p0a_w33_prep_20260819.md)                                                                                          |
+| evidence   | 本節のみ                                                                                                                                                             |

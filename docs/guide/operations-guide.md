@@ -523,7 +523,7 @@ uv run task app:verify-bet-type-spec-staging
 | 4. 目視             | 管理者ログイン → `/race/[id]` で **U4 本線 3 択**（標準 / 利益最大 / 別券種）各で予測実行 | 各 snapshot `tactic_profile_version=v3`                      |
 | 5. 戦術別 KPI（影） | `uv run task ops:aud26-tactic-weekly-kpi`                                                 | JSON 出力 · 週次メモへ転記                                   |
 
-正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26** · KPI 手順 [`aud26_tactic_weekly_kpi_procedure_20260815.md`](../analysis/evidence/aud26_tactic_weekly_kpi_procedure_20260815.md)。
+正本: [`tactic_preset_v3_operator_prod_activation_20260608.md`](../analysis/evidence/tactic_preset_v3_operator_prod_activation_20260608.md) · backlog **AUD-26** · KPI 手順 [`aud26_tactic_weekly_kpi_procedure_20260815.md`](../analysis/evidence/aud26_tactic_weekly_kpi_procedure_20260815.md) · 直近週次 [`tactic_preset_v3_operator_observation_20260819_weekly.md`](../analysis/evidence/tactic_preset_v3_operator_observation_20260819_weekly.md)。
 
 **禁止**: prod 週次 TOML 差替 · Phase Q 封印窓を採用根拠にした正式 GO 宣言 · `/pro/*` 復活。
 
@@ -658,7 +658,7 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-07-29 現在**: P0-A は **2026w30 まで完走** · 次 **2026w31 DB 待ち**（0 行）。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-08-19 現在**: P0-A は **2026w33 まで完走** · 次 **2026w34 DB 待ち**。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 

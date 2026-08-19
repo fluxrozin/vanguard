@@ -55,12 +55,11 @@
       "max_drawdown": -0.000996710854181202,
       "n_bets": 8,
       "zone_share": {
-        "A": 0.0,
-        "B": 0.0,
-        "C": 0.0
+        "A": 0.0375,
+        "B": 0.64375,
+        "C": 0.31875
       },
-      "zone_share_within_anchor": false,
-      "staking_mode_shadow_diff_present": true
+      "zone_share_within_anchor": false
     },
     {
       "week_label": "2026w26",
@@ -74,12 +73,11 @@
       "max_drawdown": 0.0,
       "n_bets": 5,
       "zone_share": {
-        "A": 0.0,
-        "B": 0.0,
-        "C": 0.0
+        "A": 0.05116959064327485,
+        "B": 0.4239766081871345,
+        "C": 0.5248538011695907
       },
-      "zone_share_within_anchor": false,
-      "staking_mode_shadow_diff_present": true
+      "zone_share_within_anchor": false
     }
   ],
   "p13_progress": {
@@ -94,8 +92,8 @@
       "2026w25",
       "2026w26"
     ],
-    "layer_a_streak": 2,
-    "layer_a_completed_weeks": 2,
+    "layer_a_streak": 4,
+    "layer_a_completed_weeks": 4,
     "accelerated_ready": true,
     "forward_only_ready": true,
     "gate_ready": true
@@ -142,9 +140,9 @@
         "doctrine_week": "W3",
         "week_label": "2026w25",
         "zone_share": {
-          "A": 0.0,
-          "B": 0.0,
-          "C": 0.0
+          "A": 0.0375,
+          "B": 0.64375,
+          "C": 0.31875
         },
         "within_anchor": false,
         "prod_weekly_exists": true
@@ -153,9 +151,9 @@
         "doctrine_week": "W4",
         "week_label": "2026w26",
         "zone_share": {
-          "A": 0.0,
-          "B": 0.0,
-          "C": 0.0
+          "A": 0.05116959064327485,
+          "B": 0.4239766081871345,
+          "C": 0.5248538011695907
         },
         "within_anchor": false,
         "prod_weekly_exists": true
@@ -174,10 +172,10 @@
     "p13_gate_ready": true,
     "p13_accelerated_ready": true,
     "p13_layer_b_streak": 2,
-    "p13_layer_a_completed": 2,
+    "p13_layer_a_completed": 4,
     "gate1_layer_a_started": true,
     "zone_share_forward_weeks": 4,
     "zone_share_within_anchor_weeks": 0
   },
-  "generated_at": "2026-08-12T08:56:07.685750+00:00"
+  "generated_at": "2026-08-18T21:16:30.437360+00:00"
 }
