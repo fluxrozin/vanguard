@@ -1,0 +1,1 @@
+uv run python scripts/run_five_presets_performance_audit.py --lineup legacy_five --review-id 20260925_five_presets_performance_audit_fpa003

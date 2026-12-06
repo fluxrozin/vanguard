@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-09-24T14:56:55.314224+00:00",
+  "audit_path": "artifacts/correction_factor/weekly/slippage_band_audit_20260924.csv",
+  "parameters": {
+    "min_bets_per_band": 50,
+    "min_real_confirmed_ratio": 0.3,
+    "impact_to_rate_coef": 0.5,
+    "rate_min": 0.0,
+    "rate_max": 0.2
+  },
+  "recommended_rates": {
+    "3.5-10": 0.03,
+    "10-30": 0.03,
+    "30+": 0.03
+  },
+  "per_band": {
+    "3.5-10": {
+      "base_rate": 0.03,
+      "recommended_rate": 0.03,
+      "total_bets": 17,
+      "rows_with_bets": 6,
+      "weighted_slippage_impact_band": 0.02764705882352932,
+      "weighted_real_confirmed_ratio": 1.0,
+      "decision": "keep_base_insufficient_bets"
+    },
+    "10-30": {
+      "base_rate": 0.03,
+      "recommended_rate": 0.03,
+      "total_bets": 0,
+      "rows_with_bets": 0,
+      "weighted_slippage_impact_band": 0.0,
+      "weighted_real_confirmed_ratio": 0.0,
+      "decision": "keep_base_insufficient_bets"
+    },
+    "30+": {
+      "base_rate": 0.03,
+      "recommended_rate": 0.03,
+      "total_bets": 0,
+      "rows_with_bets": 0,
+      "weighted_slippage_impact_band": 0.0,
+      "weighted_real_confirmed_ratio": 0.0,
+      "decision": "keep_base_insufficient_bets"
+    }
+  }
+}

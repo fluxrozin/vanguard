@@ -83,7 +83,7 @@
 1. **開発姿勢**: `docs/guide/development-posture.md`（**本番運用あり** · 2026-06-21 再開）
 2. 直近作業: `docs/guide/execution-backlog.md`（開発優先キュー）
 3. 運用手順: `docs/guide/operations-guide.md`（**週次手順は現在有効**）
-4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-08-19** · P0-A は w33 まで完走 · 次 w34 DB 待ち）
+4. 戦略判断: `docs/guide/strategy-and-roadmap.md`（**現在地 2026-09-25** · P0-A は w38 まで完走 · 次 w39 週末待ち）
 5. ドキュメント同期: `docs/guide/docs-sync.md`（正本更新トリガー一覧）
 6. 設計仕様: `docs/spec/system-design.md`
 7. Layer1/Decision: `docs/spec/layer1-decision-layer-spec.md`

@@ -1,0 +1,6 @@
+metric_id,system_id,purchase_rate_pct,n_bet_races
+BA03,standard,58.59705704495062,2907
+BA03,conservative,60.51199354968756,3002
+BA03,diversified,0.4233017536786938,21
+BA03,aggressive,95.96855472686958,4761
+BA03,gamble,53.41664986897803,2650

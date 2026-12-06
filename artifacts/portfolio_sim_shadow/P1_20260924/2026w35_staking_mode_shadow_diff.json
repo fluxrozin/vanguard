@@ -1,0 +1,18 @@
+{
+  "week_label": "2026w35",
+  "prod_weekly_path": "artifacts/monitoring/mvp_weekly/2026w35.json",
+  "shadow_weekly_path": "artifacts/monitoring/mvp_weekly/2026w35_shadow_kelly_full.json",
+  "prod": {
+    "roi_proxy_corrected": 0.0,
+    "max_drawdown": -0.001002004008016032,
+    "n_bets": 3
+  },
+  "kelly_full": {
+    "roi_proxy_corrected": 0.04109583258617729,
+    "max_drawdown": -89100.0,
+    "n_bets": 96
+  },
+  "roi_proxy_diff_pct": 0.0,
+  "max_drawdown_diff": -89099.998997996,
+  "n_bets_diff_pct": 3100.0
+}

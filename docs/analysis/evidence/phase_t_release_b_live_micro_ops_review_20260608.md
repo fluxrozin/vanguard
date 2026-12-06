@@ -1,6 +1,6 @@
 # Phase T Release B — Live Micro Ops Review
 
-- generated_at: **2026-08-19**
+- generated_at: **2026-09-25**
 - race_date: **2026-06-08**
 - bootstrap: [`phase_t_release_b_live_micro_ops_20260608.md`](./phase_t_release_b_live_micro_ops_20260608.md)
 

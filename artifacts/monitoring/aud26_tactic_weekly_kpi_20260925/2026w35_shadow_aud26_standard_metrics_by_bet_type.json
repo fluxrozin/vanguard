@@ -1,0 +1,42 @@
+{
+  "exacta": {
+    "n_bets": 1,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 800,
+    "total_return": 0,
+    "total_profit": -800,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "show": {
+    "n_bets": 10,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 13800,
+    "total_return": 0,
+    "total_profit": -13800,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "trio": {
+    "n_bets": 11,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 2500,
+    "total_return": 0,
+    "total_profit": -2500,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  },
+  "win": {
+    "n_bets": 10,
+    "n_hits": 0,
+    "hit_rate": 0.0,
+    "total_bet": 4800,
+    "total_return": 0,
+    "total_profit": -4800,
+    "roi": 0.0,
+    "roi_slippage_3pct": 0.0
+  }
+}

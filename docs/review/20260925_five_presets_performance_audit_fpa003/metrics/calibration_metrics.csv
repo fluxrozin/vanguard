@@ -1,0 +1,2 @@
+metric_id,value,reason,improvement
+M06,N/A,artifact JSON 参照,summary.json の calibration_ece を参照

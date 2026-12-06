@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-08-19T00:32:52.053293+00:00",
+  "generated_at": "2026-09-25T07:29:25.253864+00:00",
   "data_kind": "forward_ops",
   "validation_period": {
     "start": "2026-06-13",
-    "end": "2026-08-16",
-    "n_weeks": 52,
+    "end": "2026-09-20",
+    "n_weeks": 57,
     "week_labels": [
       "2025w23",
       "2025w24",
@@ -57,10 +57,15 @@
       "2026w22",
       "2026w23",
       "2026w24",
-      "2026w33"
+      "2026w33",
+      "2026w34",
+      "2026w35",
+      "2026w36",
+      "2026w37",
+      "2026w38"
     ],
-    "n_races": 30,
-    "n_bets": 101
+    "n_races": 92,
+    "n_bets": 284
   },
   "backtest_conditions": {
     "available": true,
@@ -116,15 +121,15 @@
         "key": "production",
         "label": "実運用",
         "available": true,
-        "roi": 0.4579962192816635,
-        "hit_rate": 0.0297029702970297,
-        "max_drawdown": -0.2530269737227664,
+        "roi": 0.5572551319648094,
+        "hit_rate": 0.04929577464788732,
+        "max_drawdown": -0.7432939778421289,
         "monthly_positive_rate": 0.0,
-        "n_bets": 101,
-        "n_races": 30,
-        "total_bet": 52900,
-        "total_return": 24228,
-        "total_profit": -28672
+        "n_bets": 284,
+        "n_races": 92,
+        "total_bet": 170500,
+        "total_return": 95012,
+        "total_profit": -75488
       }
     },
     {
@@ -198,49 +203,49 @@
   ],
   "metrics_by_bet_type": {
     "exacta": {
-      "n_bets": 15,
+      "n_bets": 32,
       "n_hits": 0,
       "hit_rate": 0.0,
-      "total_bet": 8200,
+      "total_bet": 21000,
       "total_return": 0,
-      "total_profit": -8200,
+      "total_profit": -21000,
       "roi": 0.0
     },
     "show": {
-      "n_bets": 25,
-      "n_hits": 3,
-      "hit_rate": 0.12,
-      "total_bet": 29100,
-      "total_return": 24228,
-      "total_profit": -4872,
-      "roi": 0.8325773195876288
+      "n_bets": 74,
+      "n_hits": 10,
+      "hit_rate": 0.13513513513513514,
+      "total_bet": 95900,
+      "total_return": 70840,
+      "total_profit": -25060,
+      "roi": 0.7386861313868613
     },
     "trifecta": {
-      "n_bets": 6,
+      "n_bets": 11,
       "n_hits": 0,
       "hit_rate": 0.0,
-      "total_bet": 800,
+      "total_bet": 1700,
       "total_return": 0,
-      "total_profit": -800,
+      "total_profit": -1700,
       "roi": 0.0
     },
     "trio": {
-      "n_bets": 26,
+      "n_bets": 82,
       "n_hits": 0,
       "hit_rate": 0.0,
-      "total_bet": 4400,
+      "total_bet": 16400,
       "total_return": 0,
-      "total_profit": -4400,
+      "total_profit": -16400,
       "roi": 0.0
     },
     "win": {
-      "n_bets": 29,
-      "n_hits": 0,
-      "hit_rate": 0.0,
-      "total_bet": 10400,
-      "total_return": 0,
-      "total_profit": -10400,
-      "roi": 0.0
+      "n_bets": 85,
+      "n_hits": 4,
+      "hit_rate": 0.047058823529411764,
+      "total_bet": 35500,
+      "total_return": 24172,
+      "total_profit": -11328,
+      "roi": 0.6809014084507042
     }
   },
   "rank_by_model": {
@@ -249,28 +254,28 @@
     "rows": [
       {
         "rank": 1,
-        "n_races": 144,
-        "win_rate": 0.2986111111111111
+        "n_races": 432,
+        "win_rate": 0.3472222222222222
       },
       {
         "rank": 2,
-        "n_races": 135,
-        "win_rate": 0.2074074074074074
+        "n_races": 423,
+        "win_rate": 0.19148936170212766
       },
       {
         "rank": 3,
-        "n_races": 134,
-        "win_rate": 0.1417910447761194
+        "n_races": 422,
+        "win_rate": 0.12796208530805686
       },
       {
         "rank": 4,
-        "n_races": 136,
-        "win_rate": 0.08823529411764706
+        "n_races": 424,
+        "win_rate": 0.08726415094339622
       },
       {
         "rank": 5,
-        "n_races": 131,
-        "win_rate": 0.0916030534351145
+        "n_races": 419,
+        "win_rate": 0.07398568019093078
       }
     ]
   },
@@ -281,23 +286,23 @@
       {
         "key": "model_rank1",
         "label": "モデル1位",
-        "win_rate": 0.2986111111111111,
-        "top3_contains_winner_rate": 0.6458333333333334,
-        "n_races": 144
+        "win_rate": 0.3472222222222222,
+        "top3_contains_winner_rate": 0.6666666666666666,
+        "n_races": 432
       },
       {
         "key": "popularity_rank1",
         "label": "人気1位",
-        "win_rate": 0.3263888888888889,
-        "top3_contains_winner_rate": 0.6041666666666666,
-        "n_races": 144
+        "win_rate": 0.33796296296296297,
+        "top3_contains_winner_rate": 0.6435185185185185,
+        "n_races": 432
       },
       {
         "key": "odds_rank1",
         "label": "オッズ1位(低オッズ)",
-        "win_rate": 0.3263888888888889,
-        "top3_contains_winner_rate": 0.6041666666666666,
-        "n_races": 144
+        "win_rate": 0.33796296296296297,
+        "top3_contains_winner_rate": 0.6435185185185185,
+        "n_races": 432
       }
     ]
   },
@@ -314,7 +319,7 @@
       {
         "dimension": "odds_band",
         "bucket": "10〜20",
-        "n_bets": 9,
+        "n_bets": 29,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -322,71 +327,71 @@
       {
         "dimension": "odds_band",
         "bucket": "20+",
-        "n_bets": 61,
-        "roi": 0.0,
-        "hit_rate": 0.0,
+        "n_bets": 158,
+        "roi": 0.38798828125,
+        "hit_rate": 0.012658227848101266,
         "sufficient_sample": true
       },
       {
         "dimension": "odds_band",
         "bucket": "3.0〜5.0",
-        "n_bets": 6,
-        "roi": 0.0,
-        "hit_rate": 0.0,
+        "n_bets": 18,
+        "roi": 1.119871244635193,
+        "hit_rate": 0.2777777777777778,
         "sufficient_sample": false
       },
       {
         "dimension": "odds_band",
         "bucket": "5.0〜10",
-        "n_bets": 25,
-        "roi": 0.9888979591836735,
-        "hit_rate": 0.12,
-        "sufficient_sample": false
+        "n_bets": 79,
+        "roi": 0.5888715486194478,
+        "hit_rate": 0.08860759493670886,
+        "sufficient_sample": true
       },
       {
         "dimension": "zone",
         "bucket": "A",
-        "n_bets": 6,
-        "roi": 0.0,
-        "hit_rate": 0.0,
+        "n_bets": 20,
+        "roi": 0.17234567901234568,
+        "hit_rate": 0.05,
         "sufficient_sample": false
       },
       {
         "dimension": "zone",
         "bucket": "B",
-        "n_bets": 60,
-        "roi": 0.0,
-        "hit_rate": 0.0,
+        "n_bets": 178,
+        "roi": 0.5244942648592283,
+        "hit_rate": 0.03932584269662921,
         "sufficient_sample": true
       },
       {
         "dimension": "zone",
         "bucket": "C",
-        "n_bets": 35,
-        "roi": 0.9808906882591093,
-        "hit_rate": 0.08571428571428572,
+        "n_bets": 86,
+        "roi": 0.6513684210526316,
+        "hit_rate": 0.06976744186046512,
         "sufficient_sample": true
       },
       {
         "dimension": "bet_type",
         "bucket": "exacta",
-        "n_bets": 15,
+        "n_bets": 32,
         "roi": 0.0,
         "hit_rate": 0.0,
-        "sufficient_sample": false
+        "sufficient_sample": true
       },
       {
         "dimension": "bet_type",
         "bucket": "show",
-        "n_bets": 25,
-        "roi": 0.8325773195876288,
-        "hit_rate": 0.12,
-        "sufficient_sample": false
+        "n_bets": 74,
+        "roi": 0.7386861313868613,
+        "hit_rate": 0.13513513513513514,
+        "sufficient_sample": true
       },
       {
         "dimension": "bet_type",
         "bucket": "trifecta",
-        "n_bets": 6,
+        "n_bets": 11,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -394,26 +399,34 @@
       {
         "dimension": "bet_type",
         "bucket": "trio",
-        "n_bets": 26,
+        "n_bets": 82,
         "roi": 0.0,
         "hit_rate": 0.0,
-        "sufficient_sample": false
+        "sufficient_sample": true
       },
       {
         "dimension": "bet_type",
         "bucket": "win",
-        "n_bets": 29,
-        "roi": 0.0,
-        "hit_rate": 0.0,
-        "sufficient_sample": false
+        "n_bets": 85,
+        "roi": 0.6809014084507042,
+        "hit_rate": 0.047058823529411764,
+        "sufficient_sample": true
       },
       {
         "dimension": "venue",
         "bucket": "中京",
-        "n_bets": 16,
-        "roi": 1.0183495145631067,
-        "hit_rate": 0.0625,
+        "n_bets": 26,
+        "roi": 0.9258192090395481,
+        "hit_rate": 0.07692307692307693,
         "sufficient_sample": false
+      },
+      {
+        "dimension": "venue",
+        "bucket": "中山",
+        "n_bets": 59,
+        "roi": 0.9351715039577836,
+        "hit_rate": 0.1016949152542373,
+        "sufficient_sample": true
       },
       {
         "dimension": "venue",
@@ -426,18 +439,18 @@
       {
         "dimension": "venue",
         "bucket": "新潟",
-        "n_bets": 20,
+        "n_bets": 39,
         "roi": 0.0,
         "hit_rate": 0.0,
-        "sufficient_sample": false
+        "sufficient_sample": true
       },
       {
         "dimension": "venue",
         "bucket": "札幌",
-        "n_bets": 22,
-        "roi": 0.5066666666666667,
-        "hit_rate": 0.045454545454545456,
-        "sufficient_sample": false
+        "n_bets": 60,
+        "roi": 0.4023134328358209,
+        "hit_rate": 0.03333333333333333,
+        "sufficient_sample": true
       },
       {
         "dimension": "venue",
@@ -450,33 +463,33 @@
       {
         "dimension": "venue",
         "bucket": "阪神",
-        "n_bets": 17,
-        "roi": 0.0,
-        "hit_rate": 0.0,
-        "sufficient_sample": false
+        "n_bets": 74,
+        "roi": 0.509041769041769,
+        "hit_rate": 0.04054054054054054,
+        "sufficient_sample": true
       },
       {
         "dimension": "distance_band",
         "bucket": "1000m台",
-        "n_bets": 83,
-        "roi": 0.42107981220657276,
-        "hit_rate": 0.024096385542168676,
+        "n_bets": 217,
+        "roi": 0.5086140888208269,
+        "hit_rate": 0.041474654377880185,
         "sufficient_sample": true
       },
       {
         "dimension": "distance_band",
         "bucket": "2000m台",
-        "n_bets": 14,
-        "roi": 0.0,
-        "hit_rate": 0.0,
-        "sufficient_sample": false
+        "n_bets": 54,
+        "roi": 0.5108722741433022,
+        "hit_rate": 0.05555555555555555,
+        "sufficient_sample": true
       },
       {
         "dimension": "distance_band",
         "bucket": "3000m以上",
-        "n_bets": 4,
-        "roi": 4.193333333333333,
-        "hit_rate": 0.25,
+        "n_bets": 13,
+        "roi": 1.5624358974358974,
+        "hit_rate": 0.15384615384615385,
         "sufficient_sample": false
       },
       {
@@ -490,7 +503,7 @@
       {
         "dimension": "venue_distance",
         "bucket": "中京 1400m",
-        "n_bets": 3,
+        "n_bets": 6,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -498,7 +511,7 @@
       {
         "dimension": "venue_distance",
         "bucket": "中京 1600m",
-        "n_bets": 3,
+        "n_bets": 4,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -514,7 +527,63 @@
       {
         "dimension": "venue_distance",
         "bucket": "中京 2000m",
-        "n_bets": 1,
+        "n_bets": 3,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中京 3330m",
+        "n_bets": 4,
+        "roi": 1.9656666666666667,
+        "hit_rate": 0.25,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1200m",
+        "n_bets": 21,
+        "roi": 1.0561805555555555,
+        "hit_rate": 0.14285714285714285,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1600m",
+        "n_bets": 6,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 1800m",
+        "n_bets": 12,
+        "roi": 1.127922077922078,
+        "hit_rate": 0.08333333333333333,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2000m",
+        "n_bets": 9,
+        "roi": 1.2143103448275863,
+        "hit_rate": 0.1111111111111111,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 2200m",
+        "n_bets": 6,
+        "roi": 1.5013333333333334,
+        "hit_rate": 0.16666666666666666,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "中山 3200m",
+        "n_bets": 5,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -537,6 +606,14 @@
       },
       {
         "dimension": "venue_distance",
+        "bucket": "新潟 1000m",
+        "n_bets": 3,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
         "bucket": "新潟 1200m",
         "n_bets": 8,
         "roi": 0.0,
@@ -546,7 +623,15 @@
       {
         "dimension": "venue_distance",
         "bucket": "新潟 1400m",
-        "n_bets": 3,
+        "n_bets": 6,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 1600m",
+        "n_bets": 1,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -554,6 +639,14 @@
       {
         "dimension": "venue_distance",
         "bucket": "新潟 1800m",
+        "n_bets": 7,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "新潟 2000m",
         "n_bets": 4,
         "roi": 0.0,
         "hit_rate": 0.0,
@@ -562,7 +655,7 @@
       {
         "dimension": "venue_distance",
         "bucket": "新潟 2200m",
-        "n_bets": 2,
+        "n_bets": 7,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -578,7 +671,7 @@
       {
         "dimension": "venue_distance",
         "bucket": "札幌 1000m",
-        "n_bets": 5,
+        "n_bets": 13,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -586,15 +679,23 @@
       {
         "dimension": "venue_distance",
         "bucket": "札幌 1200m",
-        "n_bets": 6,
-        "roi": 1.5846808510638297,
-        "hit_rate": 0.16666666666666666,
+        "n_bets": 25,
+        "roi": 0.44333333333333336,
+        "hit_rate": 0.04,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "札幌 1700m",
+        "n_bets": 8,
+        "roi": 1.5041379310344827,
+        "hit_rate": 0.125,
         "sufficient_sample": false
       },
       {
         "dimension": "venue_distance",
         "bucket": "札幌 1800m",
-        "n_bets": 3,
+        "n_bets": 6,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -642,15 +743,23 @@
       {
         "dimension": "venue_distance",
         "bucket": "阪神 1200m",
-        "n_bets": 9,
+        "n_bets": 25,
+        "roi": 1.229922480620155,
+        "hit_rate": 0.08,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 1400m",
+        "n_bets": 4,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
       },
       {
         "dimension": "venue_distance",
-        "bucket": "阪神 1400m",
-        "n_bets": 3,
+        "bucket": "阪神 1600m",
+        "n_bets": 13,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -658,7 +767,23 @@
       {
         "dimension": "venue_distance",
         "bucket": "阪神 1800m",
-        "n_bets": 5,
+        "n_bets": 18,
+        "roi": 0.0,
+        "hit_rate": 0.0,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2000m",
+        "n_bets": 12,
+        "roi": 0.6833802816901409,
+        "hit_rate": 0.08333333333333333,
+        "sufficient_sample": false
+      },
+      {
+        "dimension": "venue_distance",
+        "bucket": "阪神 2200m",
+        "n_bets": 2,
         "roi": 0.0,
         "hit_rate": 0.0,
         "sufficient_sample": false
@@ -670,8 +795,8 @@
     "available": true,
     "reason": "ok",
     "max_losing_streak_days": 4,
-    "high_payout_share_top_decile": 0.4329394085362937,
-    "profit_factor": 0.41843072172285095,
+    "high_payout_share_top_decile": 0.22515180799530246,
+    "profit_factor": 0.5136141753779151,
     "interpretation": "リスク指標は目立った偏りがない。"
   },
   "forward_ops_charts": {
@@ -693,6 +818,42 @@
       {
         "date": "2026-08-16",
         "cumulative_profit": -28671
+      },
+      {
+        "date": "2026-08-22",
+        "cumulative_profit": -21249
+      },
+      {
+        "date": "2026-08-23",
+        "cumulative_profit": -30649
+      },
+      {
+        "date": "2026-08-29",
+        "cumulative_profit": -42749
+      },
+      {
+        "date": "2026-08-30",
+        "cumulative_profit": -52549
+      },
+      {
+        "date": "2026-09-05",
+        "cumulative_profit": -64639
+      },
+      {
+        "date": "2026-09-06",
+        "cumulative_profit": -56226
+      },
+      {
+        "date": "2026-09-12",
+        "cumulative_profit": -57826
+      },
+      {
+        "date": "2026-09-13",
+        "cumulative_profit": -55283
+      },
+      {
+        "date": "2026-09-20",
+        "cumulative_profit": -75487
       }
     ],
     "monthly_profit": [
@@ -702,7 +863,11 @@
       },
       {
         "month": "2026-08",
-        "profit": -20061
+        "profit": -43939
+      },
+      {
+        "month": "2026-09",
+        "profit": -22938
       }
     ]
   },
@@ -715,12 +880,12 @@
     "available": true,
     "reason": "ok",
     "roi_verdict": "below_low",
-    "model_verdict": "below_low",
+    "model_verdict": "normal",
     "drawdown_verdict": "below_low",
     "overall_verdict": "caution",
     "recommended_preset_label": "勝負",
     "recommendation_comment": "回収またはドローダウンが想定を下回っている。shrink フェーズの遵守を優先する。",
-    "strong_condition_label": "Zone「C」で実運用が相対良好"
+    "strong_condition_label": null
   },
   "preset_streak_reference": {
     "available": true,
@@ -775,22 +940,27 @@
     ]
   },
   "layer_c": {
-    "generated_at": "2026-08-19T00:32:52.069514+00:00",
+    "generated_at": "2026-09-25T07:29:25.280519+00:00",
     "layer": "C",
     "t_preset": "2026-05-28",
     "note": "§4.27 係数 v1 凍結の正本窓。層 O (OOF MILP) は係数決定に使わない。",
     "available": true,
     "reason": "ok",
-    "n_bets_total": 101,
-    "n_races_total": 30,
-    "n_bets_unmapped": 101,
+    "n_bets_total": 284,
+    "n_races_total": 92,
+    "n_bets_unmapped": 284,
     "date_range": {
       "start": "2026-06-13",
-      "end": "2026-08-16"
+      "end": "2026-09-20"
     },
     "week_labels_in_window": [
       "2026w24",
-      "2026w33"
+      "2026w33",
+      "2026w34",
+      "2026w35",
+      "2026w36",
+      "2026w37",
+      "2026w38"
     ],
     "closure_gates": {
       "c1_layer_o_updated": true,
@@ -804,40 +974,55 @@
       {
         "key": "unmapped",
         "label": "戦術未紐付",
-        "n_bets": 101,
-        "n_races": 30,
-        "roi": 0.4579962192816635,
-        "hit_rate": 0.0297029702970297,
-        "total_bet": 52900,
-        "total_return": 24228,
-        "total_profit": -28671,
+        "n_bets": 284,
+        "n_races": 92,
+        "roi": 0.5572551319648094,
+        "hit_rate": 0.04929577464788732,
+        "total_bet": 170500,
+        "total_return": 95012,
+        "total_profit": -75487,
         "bet_type_share": {
-          "win": 0.2871287128712871,
-          "trio": 0.25742574257425743,
-          "show": 0.24752475247524752,
-          "exacta": 0.1485148514851485,
-          "trifecta": 0.0594059405940594
+          "win": 0.2992957746478873,
+          "trio": 0.2887323943661972,
+          "show": 0.2605633802816901,
+          "exacta": 0.11267605633802817,
+          "trifecta": 0.03873239436619718
         },
         "closure_c3_met": true
       }
     ],
     "portfolio_bets_paths": [
       "artifacts/monitoring/mvp_weekly/2026w24_portfolio_bets.csv",
-      "artifacts/monitoring/mvp_weekly/2026w33_portfolio_bets.csv"
+      "artifacts/monitoring/mvp_weekly/2026w33_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w34_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w35_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w36_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w37_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w38_portfolio_bets.csv"
     ]
   },
   "audit": {
     "source_progress_path": "artifacts/monitoring/mvp_weekly/progress.json",
     "portfolio_bets_paths": [
       "artifacts/monitoring/mvp_weekly/2026w24_portfolio_bets.csv",
-      "artifacts/monitoring/mvp_weekly/2026w33_portfolio_bets.csv"
+      "artifacts/monitoring/mvp_weekly/2026w33_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w34_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w35_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w36_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w37_portfolio_bets.csv",
+      "artifacts/monitoring/mvp_weekly/2026w38_portfolio_bets.csv"
     ],
     "predictions_paths": [
       "artifacts/monitoring/mvp_weekly/2026w24_predictions_meta_week.csv",
-      "artifacts/monitoring/mvp_weekly/2026w33_predictions_meta_week.csv"
+      "artifacts/monitoring/mvp_weekly/2026w33_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w34_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w35_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w36_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w37_predictions_meta_week.csv",
+      "artifacts/monitoring/mvp_weekly/2026w38_predictions_meta_week.csv"
     ],
-    "n_portfolio_files_loaded": 2,
-    "n_predictions_files_loaded": 2,
+    "n_portfolio_files_loaded": 7,
+    "n_predictions_files_loaded": 7,
     "skipped_variant_week_labels": [
       "2026w02-fast-r3",
       "2026w03-fast-r3",

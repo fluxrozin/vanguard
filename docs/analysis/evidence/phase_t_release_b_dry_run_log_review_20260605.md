@@ -1,6 +1,6 @@
 # Phase T Release B — Dry-run Log Review Gate
 
-- generated_at: **2026-08-19**
+- generated_at: **2026-09-25**
 - 前提: [`phase_t_release_b_dry_run_activation_20260605.md`](./phase_t_release_b_dry_run_activation_20260605.md)
 
 ## 0. Verdict
@@ -17,9 +17,9 @@
 ## 1. ログ概要
 
 - log path: `var/release_b/experimental_events.jsonl`
-- event_count: **55**
-- observation_span_hours: **24.916666666666668**
-- distinct_race_dates: **2**
+- event_count: **57**
+- observation_span_hours: **1818.5652356622222**
+- distinct_race_dates: **3**
 
 ## 2. 監査観点
 

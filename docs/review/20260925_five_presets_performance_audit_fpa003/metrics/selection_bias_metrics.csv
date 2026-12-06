@@ -1,0 +1,3 @@
+metric_id,value,reason,improvement
+SB01,0.9999958203508021,best=diversified n_trials=5,—
+SB02,0.25,PBO OK,—

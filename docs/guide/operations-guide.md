@@ -658,7 +658,7 @@ OAuth 関連（Phase 5 以降）:
 2. **乖離は既知の残差** — 本番で 15 分前に予測した run と、週次 walk-forward の t6 行は **同一 BET を再現しない**（合議: ロジカル一貫性優先）。`analysis:audit-prediction-source-divergence` および週次メモに τ 差を記録する。
 3. **D 本番化** — 段階 2–3 は **2026-06-01 完了**（開発ホスト）。ゲート: `runtime-profile-replay`（w19–w21）・分単位集計（[`otp_d3_tau_phase_d_20260601.md`](../analysis/evidence/otp_d3_tau_phase_d_20260601.md)）。**既知の残差（§7.1）** は同証跡および [`weekly_memo_otp_d3_known_residuals_20260601.md`](../../artifacts/monitoring/mvp_weekly/weekly_memo_otp_d3_known_residuals_20260601.md) を週次メモに追記する。
 4. **表示の正本** — 履歴再現は `entry_snapshot` + `applied_minutes_before`（`api-and-data-contract.md` §4.7.1–4.7.2）。`computed_minutes_before` は「いつ押したか」の補助であり、参照オッズの τ ではない。
-5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-08-19 現在**: P0-A は **2026w33 まで完走** · 次 **2026w34 DB 待ち**。
+5. **P0 / Doctrine データ待ち** — `uv run task analysis:probe-doctrine-forward-weeks` → `artifacts/monitoring/doctrine_layer_a/forward_week_probe_latest.json`。**2026-09-25 現在**: P0-A は **2026w38 まで完走** · 次 **2026w39**（週末データ待ち）。
 
 #### 5.0.0.4.1 OTP-D3 デプロイチェック（2026-06-01）
 

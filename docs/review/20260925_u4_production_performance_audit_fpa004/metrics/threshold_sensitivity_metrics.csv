@@ -1,0 +1,2 @@
+metric_id,value,reason,improvement
+TH01,N/A,性能監査では閾値探索禁止,探索 evidence へ分離

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-19T00:33:54.852249+00:00",
+  "generated_at": "2026-09-25T07:27:57.112298+00:00",
   "approach": "phase_t_release_b_live_micro_experiment_readiness",
   "release_scope": "Release_B_admin_only_experimental",
   "live_micro_fixed": {
@@ -32,18 +32,18 @@
     },
     "log_review_json": "artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json",
     "review_summary": {
-      "event_count": 55,
+      "event_count": 57,
       "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
-      "last_timestamp_utc": "2026-06-05T06:55:00+00:00",
-      "observation_span_hours": 24.916666666666668,
-      "distinct_race_dates": 2,
+      "last_timestamp_utc": "2026-08-19T00:33:54.848384+00:00",
+      "observation_span_hours": 1818.5652356622222,
+      "distinct_race_dates": 3,
       "distinct_race_ids": 22,
       "purchase_events": 12,
-      "no_bet_events": 43,
+      "no_bet_events": 45,
       "event_types": {
         "recommendation_generated": 28,
         "no_bet_decision": 26,
-        "rollback_triggered": 1
+        "rollback_triggered": 3
       }
     }
   },
@@ -148,18 +148,18 @@
       },
       "log_review_json": "artifacts/monitoring/phase_t_release_b_dry_run_log_review_20260605.json",
       "review_summary": {
-        "event_count": 55,
+        "event_count": 57,
         "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
-        "last_timestamp_utc": "2026-06-05T06:55:00+00:00",
-        "observation_span_hours": 24.916666666666668,
-        "distinct_race_dates": 2,
+        "last_timestamp_utc": "2026-08-19T00:33:54.848384+00:00",
+        "observation_span_hours": 1818.5652356622222,
+        "distinct_race_dates": 3,
         "distinct_race_ids": 22,
         "purchase_events": 12,
-        "no_bet_events": 43,
+        "no_bet_events": 45,
         "event_types": {
           "recommendation_generated": 28,
           "no_bet_decision": 26,
-          "rollback_triggered": 1
+          "rollback_triggered": 3
         }
       }
     },
@@ -274,7 +274,7 @@
       "manual_purchase_logging": true,
       "production_activation": false,
       "admin_only_experimental_runtime": "active",
-      "activated_at": "2026-08-19T00:33:54.850599+00:00"
+      "activated_at": "2026-09-25T07:27:57.111920+00:00"
     }
   },
   "readiness_verdict": {

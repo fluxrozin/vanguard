@@ -1,0 +1,11 @@
+{
+  "week_label": "2026w38",
+  "variant_label": "shadow_kelly_full",
+  "source": "doctrine_shadow_weekly_builder",
+  "prod_weekly_path": "artifacts/monitoring/mvp_weekly/2026w38.json",
+  "portfolio_bets_path": "artifacts/monitoring/mvp_weekly/2026w38_shadow_kelly_full_portfolio_bets.csv",
+  "run_meta_path": "artifacts/meta_model/meta_model_t67_fsd21_aligned_burdon_lane_reopt_v1_w13/20260925-033412/run_meta.json",
+  "n_bets": 43,
+  "roi_proxy_corrected": 0.04698081855388813,
+  "max_drawdown": 0.0
+}

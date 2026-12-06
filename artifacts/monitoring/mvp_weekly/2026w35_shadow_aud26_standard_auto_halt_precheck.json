@@ -1,0 +1,27 @@
+{
+  "week_label": "2026w35",
+  "variant_label": "shadow_aud26_standard",
+  "monitoring_only": true,
+  "status": "halt",
+  "triggered": [
+    "consecutive_losses_20",
+    "rolling_50_roi_below_0_85",
+    "rolling_100_drawdown_25pct",
+    "weekly_roi_below_0_7"
+  ],
+  "should_halt": true,
+  "staking_mode_for_simulation": "fractional_kelly",
+  "prior_bet_count": 673,
+  "prior_weekly_roi": 0.0,
+  "ruin_probability_mc": 0.0,
+  "portfolio_health_audit": {
+    "health_audit_applies_weekly_guardrail": false,
+    "health_audit_guardrail_multiplier": 1.0,
+    "monitoring_would_apply_multiplier": 0.0,
+    "would_halt_if_applied_to_audit": true,
+    "prior_operation_recommendation_action": "stop",
+    "auto_halt_status": "halt",
+    "latch_prevention": true,
+    "latch_prevention_note": "見送り率算出の portfolio 監査は前週 stop/shrink 乗数を賭け金に載せない。監視用 would-apply のみ記録する。"
+  }
+}

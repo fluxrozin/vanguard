@@ -1,0 +1,65 @@
+{
+  "week_label": "2026w34",
+  "recommended_action": "stop",
+  "operation_reason": "cf_drift_status_ok|no_bet_rate_stop_streak",
+  "rollback_reason": "rollback_roi_streak_warn",
+  "guardrail_reasons": "",
+  "n_bets": 2,
+  "no_bet_rate": 0.8888888888888888,
+  "cf_drift_rate": null,
+  "cf_drift_status": "ok",
+  "lookback_weeks": 4,
+  "overall_ok": false,
+  "findings": [
+    {
+      "check": "recommended_action_allowed",
+      "ok": false,
+      "actual": "stop",
+      "allowed": [
+        "continue",
+        "shrink"
+      ]
+    },
+    {
+      "check": "cf_drift_rate_not_exceeded",
+      "ok": false,
+      "actual": null,
+      "threshold": 0.12
+    },
+    {
+      "check": "cf_drift_status_allowed",
+      "ok": true,
+      "actual": "ok",
+      "allowed": [
+        "ok",
+        "warn"
+      ]
+    },
+    {
+      "check": "rollback_not_streak",
+      "ok": true,
+      "actual": "rollback_roi_streak_warn"
+    },
+    {
+      "check": "n_bets_not_too_low",
+      "ok": true,
+      "actual": 2,
+      "baseline_median": 3.5,
+      "ratio": 0.5714285714285714,
+      "threshold_ratio": 0.5
+    },
+    {
+      "check": "no_bet_rate_not_worsened",
+      "ok": false,
+      "actual": 0.8888888888888888,
+      "baseline_median": 0.7291666666666667,
+      "diff": 0.1597222222222221,
+      "threshold_diff": 0.1
+    },
+    {
+      "check": "drift_monitoring_present",
+      "ok": true,
+      "note": "drift_monitoring_missing"
+    }
+  ]
+}

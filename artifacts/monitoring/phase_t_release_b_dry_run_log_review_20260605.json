@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-08-19T00:33:54.087337+00:00",
+  "generated_at": "2026-09-25T07:27:52.408552+00:00",
   "approach": "phase_t_release_b_dry_run_log_review",
   "log_path": "var/release_b/experimental_events.jsonl",
   "activation_prerequisite": {
@@ -21,8 +21,8 @@
       {
         "check_id": "observation_period",
         "pass_": true,
-        "detail": "events=55 span_hours=24.92 race_dates=2 synthetic_fraction=0.02",
-        "count": 55
+        "detail": "events=57 span_hours=1818.57 race_dates=3 synthetic_fraction=0.05",
+        "count": 57
       },
       {
         "check_id": "admin_only_scope",
@@ -75,8 +75,8 @@
       {
         "check_id": "rollback_behavior",
         "pass_": true,
-        "detail": "rollback_events=1 post_no_bet=True",
-        "count": 1
+        "detail": "rollback_logged_no_post_evaluate",
+        "count": 3
       },
       {
         "check_id": "production_toml_unchanged",
@@ -92,18 +92,18 @@
       }
     ],
     "summary": {
-      "event_count": 55,
+      "event_count": 57,
       "first_timestamp_utc": "2026-06-04T06:00:00+00:00",
-      "last_timestamp_utc": "2026-06-05T06:55:00+00:00",
-      "observation_span_hours": 24.916666666666668,
-      "distinct_race_dates": 2,
+      "last_timestamp_utc": "2026-08-19T00:33:54.848384+00:00",
+      "observation_span_hours": 1818.5652356622222,
+      "distinct_race_dates": 3,
       "distinct_race_ids": 22,
       "purchase_events": 12,
-      "no_bet_events": 43,
+      "no_bet_events": 45,
       "event_types": {
         "recommendation_generated": 28,
         "no_bet_decision": 26,
-        "rollback_triggered": 1
+        "rollback_triggered": 3
       }
     },
     "thresholds": {
@@ -113,7 +113,7 @@
       "max_synthetic_race_fraction": 0.2
     },
     "log_path": "var/release_b/experimental_events.jsonl",
-    "event_count": 55
+    "event_count": 57
   },
   "gate_verdict": {
     "dry_run_log_review": "PASS",
